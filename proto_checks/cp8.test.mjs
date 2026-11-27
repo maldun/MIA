@@ -50,7 +50,8 @@ test('FR-92: the form shows the known fields of each kind and the rest as text',
   assert.deepEqual(formFor(base.nodes[1], W).fields.map((f) => f.name), ['toolbox_id']);
   const master = { id: 'm', data: { type: 'master', toolbox_id: 'control.loop', stop: { max_repetitions: 3 }, note: 'kept', extra: { a: 1 } } };
   const f = formFor(master, W);
-  assert.deepEqual(f.fields.map((x) => x.name), ['toolbox_id', 'stop.max_repetitions', 'stop.max_seconds']);
+  // round 06 CP26: `task` is a field of the loop-controlling step (TYPE_SCHEMAS knows it); it went through "other" before
+  assert.deepEqual(f.fields.map((x) => x.name), ['toolbox_id', 'stop.max_repetitions', 'stop.max_seconds', 'task']);
   assert.deepEqual(JSON.parse(f.other), { note: 'kept', extra: { a: 1 } });
 });
 

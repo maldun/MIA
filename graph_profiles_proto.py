@@ -12,6 +12,8 @@ A field is {name, label, input, ...}: `name` is a path into the node's `data` ("
   choice    one of a list: `options` (fixed), or `list` = "toolbox" with `filter` (the toolbox answer, entries matching every key of the filter);
             `required` true: one must be chosen; `keep_unknown` true: a stored value outside the list stays choosable, marked
 `need_one_of` [[field names]]: at least one of the named fields has a value (a loop-controlling step needs a stop limit).
+`closed` true (round 06 CP26): no key at the top of the node's data beyond the type and the listed fields, as TYPE_SCHEMAS (the "other" text box
+then stays empty for that type); a context category is open.
 Messages for the owner are part of the profile only where a field needs its own words (`message`); the page has the general ones.
 """
 try:
@@ -22,17 +24,19 @@ except ImportError:
 _WORKFLOW = {
     "editable": True,
     "node_types": [
-        {"type": "data", "name": "data step", "start": {"type": "data"},
+        {"type": "data", "name": "data step", "start": {"type": "data"}, "closed": True,
          "fields": [{"name": "value", "label": "value (JSON)", "input": "json"},
                     {"name": "parameters", "label": "parameters (JSON object)", "input": "json", "object": True}]},
-        {"type": "transform", "name": "processing step", "start": {"type": "transform", "toolbox_id": ""},
+        {"type": "transform", "name": "processing step", "start": {"type": "transform", "toolbox_id": ""}, "closed": True,
          "fields": [{"name": "toolbox_id", "label": "tool (toolbox entry)", "input": "choice", "list": "toolbox", "filter": {"controller": False},
                      "required": True, "keep_unknown": True, "message": "A processing step needs a tool."}]},
-        {"type": "master", "name": "loop-controlling step", "start": {"type": "master", "toolbox_id": "", "stop": {"max_repetitions": 1}},
+        {"type": "master", "name": "loop-controlling step", "start": {"type": "master", "toolbox_id": "", "stop": {"max_repetitions": 1}}, "closed": True,
          "fields": [{"name": "toolbox_id", "label": "tool (toolbox entry)", "input": "choice", "list": "toolbox", "filter": {"controller": True},
                      "required": True, "keep_unknown": True, "message": "A processing step needs a tool."},
                     {"name": "stop.max_repetitions", "label": "stop after repetitions", "input": "number", "above": 0, "whole": True},
-                    {"name": "stop.max_seconds", "label": "stop after seconds", "input": "number", "above": 0}],
+                    {"name": "stop.max_seconds", "label": "stop after seconds", "input": "number", "above": 0},
+                    # round 06 CP26: TYPE_SCHEMAS knows `task`; without it the closed type would refuse a stored task (it went through "other" text before)
+                    {"name": "task", "label": "task (JSON object)", "input": "json", "object": True}],
          "need_one_of": [{"fields": ["stop.max_repetitions", "stop.max_seconds"],
                           "message": "A loop-controlling step needs a limit: repetitions or seconds."}]},
     ],

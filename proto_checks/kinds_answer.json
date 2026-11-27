@@ -34,6 +34,7 @@
    "editable": true,
    "node_types": [
     {
+     "closed": true,
      "fields": [
       {
        "input": "json",
@@ -54,6 +55,7 @@
      "type": "data"
     },
     {
+     "closed": true,
      "fields": [
       {
        "filter": {
@@ -76,6 +78,7 @@
      "type": "transform"
     },
     {
+     "closed": true,
      "fields": [
       {
        "filter": {
@@ -101,6 +104,12 @@
        "input": "number",
        "label": "stop after seconds",
        "name": "stop.max_seconds"
+      },
+      {
+       "input": "json",
+       "label": "task (JSON object)",
+       "name": "task",
+       "object": true
       }
      ],
      "name": "loop-controlling step",
