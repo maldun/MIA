@@ -25,6 +25,7 @@ import accounts_api
 import graph_model
 import graph_changes
 import graph_rules_proto
+import graph_context_proto
 import graph_profiles_proto
 import graph_run
 import graph_store_move
@@ -102,10 +103,10 @@ def _unreachable(error):
 def create_app(backend, accounts_store, port=8801, live=None, aside=None):
     """backend: the store that is read (the copy MIA runs on); live: the live store that every change is written to (the same store when it is None)"""
     app = Flask(__name__, static_folder=None)
-    model = graph_model.GraphModel(Storage(backend), author="viewer")
+    model = graph_context_proto.ContextGraphModel(Storage(backend), author="viewer")     # round 06 CP26: keeps the header of a context graph
     live_backend = live if live is not None else backend
     aside = aside or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "proto_aside")
-    wmodel = model if live is None else graph_model.GraphModel(Storage(live_backend), author="viewer")   # writes go to the live store (FR-95)
+    wmodel = model if live is None else graph_context_proto.ContextGraphModel(Storage(live_backend), author="viewer")   # writes go to the live store (FR-95)
     service = SessionService(accounts_store)
     box = make_toolbox()
     app.register_blueprint(accounts_api.create_accounts_blueprint(service))
@@ -237,7 +238,10 @@ def create_app(backend, accounts_store, port=8801, live=None, aside=None):
             return None
         # round 04 CP19: the stored kind goes with the graph, so a context graph is checked and kept with its own rule set (it was dropped before)
         return {"id": graph_id, **({"kind": stored["kind"]} if "kind" in stored else {}), "context_graph_id": stored["context_graph_id"], "testbench_id": stored["testbench_id"],
-                "description": sent.get("description", stored["description"]), "nodes": sent["nodes"], "edges": sent["edges"]}
+                "description": sent.get("description", stored["description"]), "nodes": sent["nodes"], "edges": sent["edges"],
+                # round 06 CP26, CP29: the header of a context graph (categories, relations, budget) as sent, or as stored when the request leaves it out
+                **({key: sent[key] if key in sent else stored[key] for key in graph_context_proto.EXTRAS if key in sent or key in stored}
+                   if stored.get("kind") == "context" else {})}
 
     @app.post("/api/v2/graphs/<path:graph_id>/restore")
     def restore(graph_id):

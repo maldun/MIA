@@ -92,11 +92,12 @@ check("OC-2 the same graph with the value given runs", ran["status"] != "refused
 # OC-2 and D-404: kinds
 ctx_read = graph_model.GraphModel(Storage(live)).read_graph("ctx.one")
 r_check = o.post(U + "ctx.one/check", json={"graph": {"nodes": ctx_read["nodes"], "edges": ctx_read["edges"]}}, headers=ORIGIN).get_json()
-check("D-404 the check route checks a stored context graph with the context rule set (it keeps its rules)", saved_ctx.saved and r_check["rules"] == [], r_check)
+# round 06 CP27: a context graph kept before round 06 (no categories, no source notes) breaks exactly the rules for those, nothing of the workflow set
+check("D-404 the check route checks a stored context graph with the context rule set (it keeps its rules)", saved_ctx.saved and [i["rule"] for i in r_check["rules"]] == ["category", "source_note", "relation"], r_check)
 dup = copy.deepcopy(ctx_read)
 dup["edges"].append(dict(dup["edges"][0], id="e9"))
 r_check = o.post(U + "ctx.one/check", json={"graph": {"nodes": dup["nodes"], "edges": dup["edges"]}}, headers=ORIGIN).get_json()
-check("D-404 a broken context graph is named by the context rule set only (no workflow rule about kinds of steps or adjacency)", pairs(r_check["rules"]) == [("duplicate_connection", ["e9"])], r_check)
+check("D-404 a broken context graph is named by the context rule set only (no workflow rule about kinds of steps or adjacency)", pairs(r_check["rules"])[0] == ("duplicate_connection", ["e9"]) and [r for r, _ in pairs(r_check["rules"])][1:] == ["category", "source_note", "relation"], r_check)
 ran = o.post(U + "ctx.one/run", json={}, headers=ORIGIN)
 check("FR-64 a stored context graph cannot run: refused naming the kind, no step ran",
       ran.status_code == 422 and pairs(ran.get_json()["broken"]) == [("kind_cannot_run", ["context"])] and ran.get_json()["ran"] == [], ran.get_json())

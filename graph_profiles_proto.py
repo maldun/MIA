@@ -17,8 +17,9 @@ then stays empty for that type); a context category is open.
 Messages for the owner are part of the profile only where a field needs its own words (`message`); the page has the general ones.
 """
 try:
-    from . import graph_rule_set
+    from . import graph_context_proto, graph_rule_set
 except ImportError:
+    import graph_context_proto
     import graph_rule_set
 
 _WORKFLOW = {
@@ -53,5 +54,6 @@ def kinds_answer():
     out = {}
     for kind, entry in graph_rule_set.kinds().items():
         profile = PROFILES.get(kind, {"editable": False, "reason": "The editor has no description of this kind of graph.", "node_types": [], "connection_fields": []})
-        out[kind] = {"rules": list(entry["rules"]), "runs": entry["runs"], **profile}
+        rules = list(graph_context_proto.RULES) if kind == "context" else list(entry["rules"])     # round 06 CP27: the seven rules of D-634
+        out[kind] = {"rules": rules, "runs": entry["runs"], **profile}
     return {"kinds": out, "unknown_reason": "The program does not know this kind of graph."}

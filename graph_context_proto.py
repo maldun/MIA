@@ -202,13 +202,16 @@ def _source_note(graph):
 def _relation(graph):
     rels = {r["name"]: r for r in graph.get("relations") or [] if isinstance(r, dict) and "name" in r}
     type_of = {n.get("id"): _data(n).get("type") for n in graph.get("nodes") or []}
+    known = {c.get("id") for c in categories_of(graph)}
     bad = []
     for edge in graph.get("edges") or []:
         rel = rels.get(_data(edge).get("relation"))
         a, b = edge.get("from"), edge.get("to")
         if rel is None:
             bad.append(str(edge.get("id")))
-        elif a in type_of and b in type_of and (type_of[a] not in rel.get("from", []) or type_of[b] not in rel.get("to", [])):
+        # an end whose category is unknown is named by the category rule already (one cause, one item; ASM-14)
+        elif (a in type_of and b in type_of and type_of[a] in known and type_of[b] in known
+              and (type_of[a] not in rel.get("from", []) or type_of[b] not in rel.get("to", []))):
             bad.append(str(edge.get("id")))
     return bad
 

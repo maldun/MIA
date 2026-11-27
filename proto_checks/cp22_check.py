@@ -64,7 +64,8 @@ wf = copy.deepcopy(cur["graph"]); wf["description"] = "changed by cp22"
 kept = o.put("/api/v2/graphs/cp2.multi", json={"graph": {"description": wf["description"], "nodes": wf["nodes"], "edges": wf["edges"]}, "expected_version": cur["current"]}, headers=ORIGIN)
 check("a workflow graph is still kept as a new version", kept.status_code == 200 and kept.get_json()["changed"] is True, str(kept.get_json()))
 checked = o.post("/api/v2/graphs/ctx.one/check", json={"graph": {"nodes": r_ctx["graph"]["nodes"], "edges": r_ctx["graph"]["edges"]}}, headers=ORIGIN)
-check("the check route still checks a context graph with the context rules", checked.status_code == 200 and checked.get_json()["rules"] == [], str(checked.get_json()))
+# round 06 CP27: a context graph kept before round 06 has no categories and no source notes, so the seven rules name exactly those (CP26 finding)
+check("the check route still checks a context graph with the context rules", checked.status_code == 200 and [i["rule"] for i in checked.get_json()["rules"]] == ["category", "source_note", "relation"], str(checked.get_json()))
 
 failed = [r for r in results if not r[1]]
 print(f"\n{len(results)} checks, {len(failed)} failed")

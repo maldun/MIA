@@ -4,7 +4,7 @@ import json, os, sys, tempfile, time
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [REPO]
 os.chdir(REPO)
-import accounts, graph_proto_app, graph_rule_set
+import accounts, graph_context_proto, graph_proto_app, graph_rule_set
 from storage import Storage
 from storage_files import FileBackend
 from proto_checks.make_sample_store import populate
@@ -27,7 +27,8 @@ answer = o.get("/api/v2/kinds").get_json()
 registry = graph_rule_set.kinds()
 check("every kind of the registry is answered, no other", set(answer["kinds"]) == set(registry), str(sorted(answer["kinds"])))
 check("the rules and 'runs' of each kind are the registry's, in its order",
-      all(answer["kinds"][k]["rules"] == list(registry[k]["rules"]) and answer["kinds"][k]["runs"] == registry[k]["runs"] for k in registry))
+      # round 06 CP27: the context kind answers the seven rules of D-634 (the registry's amendment is for Plan); the other kinds the registry's
+      all(answer["kinds"][k]["rules"] == (list(graph_context_proto.RULES) if k == "context" else list(registry[k]["rules"])) and answer["kinds"][k]["runs"] == registry[k]["runs"] for k in registry))
 wf, cx = answer["kinds"]["workflow"], answer["kinds"]["context"]
 check("workflow is editable with the three types of IF-301 (data, processing, loop-controlling)",
       wf["editable"] is True and [t["type"] for t in wf["node_types"]] == list(graph_rule_set.STEP_TYPES))

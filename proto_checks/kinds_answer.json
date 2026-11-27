@@ -8,7 +8,11 @@
    "rules": [
     "step_identity",
     "connection_endpoints",
-    "duplicate_connection"
+    "duplicate_connection",
+    "category",
+    "budget",
+    "source_note",
+    "relation"
    ],
    "runs": false
   },
