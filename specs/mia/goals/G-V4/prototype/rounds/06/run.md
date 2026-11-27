@@ -1,6 +1,6 @@
 # Prototype run 06: G-V4.CONTEXT (MVP), to confirm the decisions of step 0 before the requirements
 
-**Authorized by:** [ ] Stefan Reiterer (owner)        <!-- empty until the owner authorizes; no checkpoint starts before -->
+**Authorized by:** [x] Stefan Reiterer (owner)        <!-- empty until the owner authorizes; no checkpoint starts before -->
 **Date:** 2026-11-28 (drafted by the agent, D-636)
 **Level:** MVP        <!-- the minimum that works end to end for the outcomes in scope; no polish -->
 **Scope:** the design decided at CONTEXT's step 0 (D-630 to D-638, applying D-429), tried once before CONTEXT's requirements are written: FR-75 of `specs/mia/goals/G-V4.CONTEXT/top-level-spec.md` and OC-1 of `specs/mia/goals/G-V4.CONTEXT/goal.md`. In detail: categories, relations and budget in the header of each context graph, re-used by copying (D-632); a category described by CP21's field list, the JSON schema derived from it and checked on the backend (D-633); the seven rules of the context kind (D-634); one context graph edited in round 05's editor (EDIT builds the real core later, D-631). Starts from round 05's code (`graph_profiles_proto.py`, the kind guard `kind_refusal`, `graph_rules_proto.py`, `graph_app_v2/edit-model.js`, `edit-panel.js`; `cp21` to `cp23` checks). Not in this round: the editor core as such (round 02, EDIT), the layout of the editing panel (round 05 CP24, EDIT), a finished run's graph (FR-97, a later VIEW slice, D-635), building context graphs from documents and proposals of categories (BUILDER), a shared catalogue (D-632)
