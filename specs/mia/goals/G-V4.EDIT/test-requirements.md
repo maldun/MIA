@@ -24,7 +24,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Draft
+- Status: Draft (accepted by group, D-667; Status for the owner to set)
 
 ### TR-EDIT-002 – The golden store and VIEW's fixture graphs
 - Applies to: TC-IF-104-28 to TC-IF-104-32, TC-API-071 to TC-API-080, TC-WFM-192, TC-GA-052 to TC-GA-063, TC-GA-065 to TC-GA-073
@@ -35,7 +35,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: the golden examples and the owner's CP22 run used exactly these graphs; `odd.plan` can only exist written around the Storage layer (cp19's finding), as a newer program would leave it.
 - Credibility aspect: validity domain
 - Verified by: inspection (the helper's text equals the fixture at that commit; the fixture folder unchanged against `goal/v4`)
-- Status: Draft
+- Status: Draft (accepted by group, D-667; Status for the owner to set)
 
 ### TR-EDIT-003 – The throw-away stores
 - Applies to: TC-IF-104-28 to TC-IF-104-32, TC-API-071 to TC-API-080, TC-WFM-192, TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066 to TC-GA-073, TC-GA-039 (changed)
@@ -46,7 +46,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: an unknown kind's read path differs per backend only in how members are fetched; the rest is plain data that IF-102's contract suite keeps equal on both backends. A shared store would let one check see another's versions.
 - Credibility aspect: stand-in fidelity
 - Verified by: inspection (no check opens a path outside its temporary folder; the PostgreSQL variant shows in the run as run or skipped with reason)
-- Status: Draft
+- Status: Draft (accepted by group, D-667; Status for the owner to set)
 
 ### TR-EDIT-004 – The page on the IF-104 v3 mock
 - Applies to: TC-GA-052, TC-GA-053, TC-GA-055 to TC-GA-057, TC-GA-059, TC-GA-061 to TC-GA-065
@@ -57,7 +57,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: the mock is only as good as its contract suite (decomposition rule); a mock with its own rules would let the page pass on reports the backend never gives.
 - Credibility aspect: stand-in fidelity
 - Verified by: the IF-104 v3 contract suite on both sides
-- Status: Draft
+- Status: Draft (accepted by group, D-667; Status for the owner to set)
 
 ### TR-EDIT-005 – The real page in Firefox
 - Applies to: TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066 to TC-GA-073, TC-GA-039 (changed)
@@ -68,7 +68,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: VIEW's browser checks work so; 1500 px is the width at which the owner judged layout B (CP24, finding 16); a fixed sleep makes a check slow and still flaky.
 - Credibility aspect: measurement conditions
 - Verified by: inspection (the check opens `/` of the backend under test and reads the page's own title; no `wait_for_timeout` other than the one named)
-- Status: Draft
+- Status: Draft (accepted by group, D-667; Status for the owner to set)
 
 ### TR-EDIT-006 – Each guard and block can fail
 - Applies to: TC-API-075, TC-API-078, TC-API-080, TC-GA-055, TC-GA-057, TC-GA-059, TC-GA-060, TC-GA-064, TC-GA-070, TC-GA-072
@@ -79,7 +79,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: a guard check that stays green without its guard proves nothing; these are the behaviours the owner would not see until data is lost.
 - Credibility aspect: power and false-alarm rate
 - Verified by: the runs, recorded in the implementation log of the task that builds each guard
-- Status: Draft
+- Status: Draft (accepted by group, D-667; Status for the owner to set)
 
 ### TR-EDIT-007 – Protected material
 - Applies to: TC-GA-039 (changed), TC-GA-058, TC-IF-104-28 to TC-IF-104-32
@@ -90,7 +90,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: REQ-GA-043 and REQ-GA-064 change VIEW's behaviour; nothing else of v1, v2 or VIEW may change, and the implementing session must not adjust a check to its code.
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-edit` at Verify
-- Status: Draft
+- Status: Draft (accepted by group, D-667; Status for the owner to set)
 
 ### TR-EDIT-008 – The injected text
 - Applies to: TC-GA-071
@@ -101,7 +101,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: as TR-CONTEXT-009: element injection, script, attribute break-out, entity decoding and long text; counting elements and dialogs catches injection in whichever part of the editor it happens.
 - Credibility aspect: validity domain
 - Verified by: inspection (the check fails on a page that sets `innerHTML` from one field, tried once at Implement)
-- Status: Draft
+- Status: Draft (accepted by group, D-667; Status for the owner to set)
 
 ### TR-EDIT-009 – The made-up kind
 - Applies to: TC-GA-064, TC-API-073
@@ -112,7 +112,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: round 05 finding 2 showed the editor's generality with exactly this kind; a list of forbidden words makes "names no kind" checkable.
 - Credibility aspect: validity domain
 - Verified by: inspection (the helper's text equals the fixture at that commit)
-- Status: Draft
+- Status: Draft (accepted by group, D-667; Status for the owner to set)
 
 ### TR-EDIT-010 – The smoke check reads only
 - Applies to: SMOKE-EDIT-001
@@ -123,4 +123,4 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: a smoke check must not change what it checks; the live store is the owner's data.
 - Credibility aspect: measurement conditions
 - Verified by: inspection (the smoke script sends GET only; its run is recorded in the deployment record)
-- Status: Draft
+- Status: Draft (accepted by group, D-667; Status for the owner to set)
