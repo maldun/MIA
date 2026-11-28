@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.CONTEXT – context graphs in the graph app
 
-**Status:** Draft (agent, 2026-11-28); open questions decided (D-646); HR-001 to HR-008 wait for the owner's item review
+**Status:** Approved (agent, 2026-11-28); open questions decided (D-646); HR-001 to HR-008 wait for the owner's item review
 **Top-level spec:** `top-level-spec.md` (FR-75; REQ-GA-006)   **Owner:** Stefan Reiterer   **Date:** 2026-11-28
 **Basis:** the validated prototype round 06 (`../G-V4/prototype/rounds/06/`, branch `prototype/g-v4`; all outcome rows met, D-645; carry-over D-640), round 05's editor profile (CP21), the decisions D-429, D-631 to D-634, D-639 to D-644, the drafts A-225 (IF-301 v6) and A-226 (CONTEXT's part of IF-104 v3, inside EDIT's A-210).
 
@@ -141,4 +141,4 @@ Keep together: below the split signals (one top-level item, one user task, one s
 ## Approval
 Reviewed item by item with the owner (review log: `../../review-log.md`). The approval of the whole document is the owner's: tick the box (in Emacs `C-c C-c` on the line) or say so in the chat; the agent then sets the status to Approved and never before.
 
-- [ ] Approved by maldun (owner). Date:
+- [X] Approved by maldun (owner). Date:
