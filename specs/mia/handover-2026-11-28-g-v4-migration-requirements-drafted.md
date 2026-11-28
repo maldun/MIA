@@ -24,7 +24,7 @@ Owner's boxes still open: the goal update (Agreement row), the high-level spec, 
 
 ## Things to know
 - Numbers: decisions D-565 to D-599, amendments A-240 and up, deferrals TD-100 and up. Requirement blocks (D-564): REQ-WFM-200+, REQ-SLY-040+, REQ-RTB-040+, REQ-RUN-060+, checks with the same numbers. EDIT and CONTEXT number in parallel; check their branches before you use a number.
-- Joint amendment A-240: VIEW's agreement taken by delegation (VIEW uses no snapshot operation). CONTEXT answered on 2026-11-28 (D-567): no technical objection, its notes are in the text, the agreement is the owner's to give. EDIT had no running session: ask it when one runs. The owner's install waits for both.
+- Joint amendment A-240: VIEW's agreement taken by delegation (VIEW uses no snapshot operation). CONTEXT answered on 2026-11-28 (D-567); the CONTEXT session reports the owner's confirmation of CONTEXT's agreement (D-568, to be confirmed by the owner's box). EDIT had no running session: ask it when one runs. The owner's install waits for both.
 - The survey found no `data/` folder in the worktree. The host's `data/db` holds `workflows/review.json` (one version) only; the volume `mia-data` and any database were not visible. The trial on a copy of the owner's real data is the owner's step.
 - Tests that will change (not protected): `tests/test_review_wiring.py` (review in `workflows`), `tests/test_run_workflow.py` (`sync_skills`), the TD-99 pin in `tests/test_core_stored_graph.py`.
 
