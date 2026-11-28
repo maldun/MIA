@@ -7,6 +7,9 @@ throw-away store, anna the owner, ben the second account). The checks read only 
 VIEW's hooks (specs/mia/goals/G-V4.VIEW/page-interface-note.md), visible text and what the API answers. They wait on page state; the only fixed wait
 is TC-GA-058's 2 s hold. A hook that is not there fails the check within HOOK ms with its name. Skipped with the reason where Playwright or its
 Firefox is missing, never passed.
+TC-GA-067's Tab part and TC-GA-069 press Tab through `tab`: headed Firefox goes from the page's last control to its toolbar and from there to the page's start;
+headless Firefox keeps the focus on the last control. So a Tab that leaves the focus where it was, outside the body and not cancelled by the page,
+counts as reaching the address bar, and the focus is put on the body, from where the next Tab starts at the top of the page (D-679, amendment A-212).
 Run with: /home/maldun/prog/Python/venvs/mia312/bin/python tests/acceptance/test_graph_edit_browser.py
 """
 import glob
@@ -475,8 +478,19 @@ class EditBrowserCheck(unittest.TestCase):
         self.assertEqual(page.locator("[data-area=side-panel]").count(), 0)
         self.assertEqual(round(page.locator("[data-area=picture]").bounding_box()["width"]), wide)
 
+    def tab(self, page):
+        """one Tab, with the page's end as headed Firefox has it (D-679, A-212): a Tab that leaves the focus on the same element (not the body), and that
+        the page did not cancel, reached the address bar; the focus then goes to the body, so the next Tab starts at the top of the page. A page that
+        moves the focus itself (a trap that sends it back to the top) or cancels the Tab never gets the body, so the pass from body to body never closes"""
+        page.evaluate("() => { window.__tabEvent = null; addEventListener('keydown', e => { window.__tabEvent = e; }, {capture: true, once: true}); }")
+        before = page.evaluate_handle("() => document.activeElement")
+        page.keyboard.press("Tab")
+        if page.evaluate("""h => { const a = document.activeElement, e = window.__tabEvent;
+                return a === h && a !== document.body && a !== document.documentElement && !!e && !e.defaultPrevented; }""", before):
+            page.evaluate("() => { const b = document.body; b.tabIndex = -1; b.focus(); b.removeAttribute('tabindex'); }")
+
     def focus_trail(self, page, limit=200):
-        """Tab only: the group of the focused element after each press, for one full pass from the address bar (body) back to it"""
+        """Tab only (`tab`): the group of the focused element after each press, for one full pass from the address bar (body) back to it"""
         describe = """() => { const a = document.activeElement;
             if (!a || a === document.body || a === document.documentElement) return 'body';
             if (a.id === 'edit-start') return 'edit'; if (a.id === 'edit-undo') return 'undo'; if (a.id === 'edit-redo') return 'redo';
@@ -492,7 +506,7 @@ class EditBrowserCheck(unittest.TestCase):
             return a.tagName.toLowerCase(); }"""
         trail = []
         for _ in range(limit):
-            page.keyboard.press("Tab")
+            self.tab(page)
             trail.append(page.evaluate(describe))
             if trail.count("body") == 2:
                 break
@@ -594,7 +608,7 @@ class EditBrowserCheck(unittest.TestCase):
             self.assertEqual(COLOUR_LITERAL.findall(text), [], os.path.relpath(path, REPO))
 
     def reach(self, page, selector, list_item=None, limit=120):
-        """Tab (and ArrowDown inside the list `list_item`) until the focused element matches `selector`; the focus is read after every key (TR-VIEW-012)"""
+        """Tab (`tab`; ArrowDown inside the list `list_item`) until the focused element matches `selector`; the focus is read after every key (TR-VIEW-012)"""
         focused = lambda: page.evaluate("""() => { const a = document.activeElement; if (!a || a === document.body) return 'body';
             return a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + [...a.attributes].filter(x => x.name.startsWith('data-')).map(x => '[' + x.name + '=' + x.value + ']').join(''); }""")
         matches = lambda: page.evaluate("s => !!document.activeElement && document.activeElement.matches(s)", selector)
@@ -603,9 +617,12 @@ class EditBrowserCheck(unittest.TestCase):
             if matches():
                 return
             in_list = list_item and page.evaluate("s => !!document.activeElement && document.activeElement.matches(s)", list_item)
-            page.keyboard.press("ArrowDown" if in_list else "Tab")
+            if in_list:
+                page.keyboard.press("ArrowDown")
+            else:
+                self.tab(page)
             if in_list and focused() == trail[-1]:
-                page.keyboard.press("Tab")                                 # the list's end
+                self.tab(page)                                             # the list's end
             trail.append(focused())
         self.fail("%s not reached by keyboard; focus went %s" % (selector, trail[-12:]))
 

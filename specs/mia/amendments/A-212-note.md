@@ -106,4 +106,4 @@ Scratch copy `/home/maldun/.claude-work/jobs/380e92d6/tmp/scratch-a212` (`git ar
 
 The defects were made in the scratch copy's `graph_app/editor.js` only and undone afterwards (compared byte for byte with `ba7bb976`).
 
-- Approval: [ ] the owner
+- Approval: [X] the owner
