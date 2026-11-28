@@ -267,3 +267,8 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - When: `python -m MIA.migrate move-documents --trial` runs on that copy
 - Then: it exits 0, the live data is unchanged, and the report lists every old graph with `review` at `differences none`
 - And: the time of the trial is printed
+
+## Approval
+The approval of the whole test spec (checks, edge inputs, smoke row, scenarios) is the owner's: tick the box (in Emacs `C-c C-c` on the line); the agent then sets the status to Approved and never before.
+
+- [ ] Approved by maldun (owner). Date:
