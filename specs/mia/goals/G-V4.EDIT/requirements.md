@@ -434,14 +434,14 @@
 - Level: low   Subject: GraphApp
 - Group: FP
 - Text: When the owner selects a step while editing, the Graph app shall show the keys of its data that its type's field list does not name as one editable JSON text.
-- Rationale: refines FR-92 ("any other field as editable text"); a closed type refuses unknown keys on keep (REQ-GTB-022), which the rule report then names
+- Rationale: refines FR-92 ("any other field as editable text"); a closed type refuses unknown keys on keep (REQ-GTB-022), which the rule report then names; `type` is named by no field list, so it is edited here and the form follows it (D-662)
 - Parent: FR-92
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a `data` step with `{"type": "data", "value": 1, "note": "x"}` shows `value` in the form and `{"note": "x"}` as the other-fields text; changing the text to `{"note": "y"}` changes only `note` in the working copy (exact)
+- Acceptance criterion: a `data` step with `{"type": "data", "value": 1, "note": "x"}` shows `value` in the form and `{"type": "data", "note": "x"}` as the other-fields text; changing `note` to `"y"` there changes only `note` in the working copy; changing `type` to `"transform"` there shows the form of a processing step (exact)
 - Verified by: TC-GA-062
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group FP (D-628), Status for the owner to set
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group FP (D-628), Status for the owner to set; criterion made explicit for `type` after the group review (D-662, Step 3), comes back for the owner's look
 
 ### REQ-GA-074 – A value that does not fit is refused
 - Level: low   Subject: GraphApp
