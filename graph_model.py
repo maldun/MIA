@@ -48,6 +48,12 @@ def check_graph(graph):
     return _parts(graph_rule_set.rule_report(graph))
 
 
+def live_store(backend, author="mia"):
+    """STUB (G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-060, TR-MIGRATION-008): the GraphModel on the live graph backend, the one function web_app.py
+    calls for its Core's `graph_store=`; raises until the task of plan.md builds it."""
+    raise NotImplementedError("not built yet (G-V4.GRAPHSTORE.MIGRATION)")
+
+
 # REQ-RUN-047 (A-190): the order lives in the rule set, so the graph run imports nothing of MIA but it; the same function for the callers here
 order_of = graph_rule_set.order_of
 

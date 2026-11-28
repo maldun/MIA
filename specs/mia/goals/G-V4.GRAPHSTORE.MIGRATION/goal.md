@@ -27,7 +27,7 @@ Inside the scope of G-V4.GRAPHSTORE (`../G-V4.GRAPHSTORE/goal.md`). The new requ
 | Item | In/Out | Reason |
 |---|---|---|
 | FR-47 | in | snapshots capture stored graphs and restore one as a new version (OC-10 of G-V4; D-561 (1), (2)) |
-| FR-36 | partly | a skill record points at its stored graph (FR-62 of the group spec); the skill definition itself is unchanged |
+| FR-36 | out | a skill record carries a chat command; no skill defines one, and a written command would register a new chat command; `Core` finds a skill's graph by `<pipeline>@<version>` (REQ-RUN-042); withdrawn by delegation, D-571 |
 | FR-45 | partly | the converted pipelines become an import path (FR-61, FR-62); the import is used for the six skills with equivalence suites; the nine user-interface skills are imported by G-V4.GRAPHAPI.SWITCH (D-562 (2)) |
 | FR-40, FR-30, NFR-8, REQ-GA-008 | out | the stored truth and the transfer are the other two parts |
 
@@ -72,7 +72,7 @@ Group spec FR-61, FR-62; decisions D-361, D-373, D-374, D-473, D-474, D-560 to D
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | the group's research, spikes and top-level spec (approved 2026-11-20, D-389, D-390) |
-| Plan | open | started 2026-11-28 on `goal/v4.graphstore.migration` from `goal/v4` at `d3d449bb`, by delegation (D-560); step 0: owner points D-561, delegated points D-562; step 1a: `high-level-spec.md` reviewed by group by delegation (D-563), the owner's box open; step 1b: `requirements.md` (36) reviewed by group by delegation (D-564), the owner's signatures open; step 2: model parts and notes, A-240 and A-241 drafted (D-565); step 3: `test-spec.md` (29 checks, SMOKE-MIGRATION-001) and `test-requirements.md` (TR-MIGRATION-001 to 012) reviewed by group by delegation (D-566), the owner's signatures open; next step 4 (red tests, own session) |
+| Plan | open | started 2026-11-28 on `goal/v4.graphstore.migration` from `goal/v4` at `d3d449bb`, by delegation (D-560); step 0: owner points D-561, delegated points D-562; step 1a: `high-level-spec.md` reviewed by group by delegation (D-563), the owner's box open; step 1b: `requirements.md` (36) reviewed by group by delegation (D-564), the owner's signatures open; step 2: model parts and notes, A-240 and A-241 drafted (D-565); step 3: `test-spec.md` (29 checks, SMOKE-MIGRATION-001) and `test-requirements.md` (TR-MIGRATION-001 to 012) reviewed by group by delegation (D-566), the owner's signatures open; step 4: red tests staged with `tools/apply_amendment_a240.sh` (D-570), findings D-571 (REQ-WFM-220 withdrawn, FR-36 out); next step 5 |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |

@@ -7,6 +7,9 @@ Migration between the file storage and the database, and the library export and 
   python -m MIA.migrate library-seed   --data DIR --folder DIR [--dry-run]
   python -m MIA.migrate lag            --data DIR | --database-url URL  --copy DIR
   python -m MIA.migrate sync           --data DIR | --database-url URL  --copy DIR
+  python -m MIA.migrate move-documents --trial | --real  --data DIR | --database-url URL  [--reports DIR]   (not built yet)
+  python -m MIA.migrate retire         --report PATH  --data DIR | --database-url URL  [--archive DIR]    (not built yet)
+  python -m MIA.migrate import SKILL... [--yes]  --data DIR | --database-url URL                          (not built yet)
 
 Each direction is one command and both use the same code (graph_store_transfer.move_store), so a round trip gives back the files. A second run
 copies nothing; a target with a different history is a conflict, a record that put would refuse and a graph whose header names a missing step,
@@ -35,6 +38,9 @@ except ImportError:  # used as plain script / in tests
     from storage_files import FileBackend
 
 
+MIGRATION = ("move-documents", "retire", "import")      # STUBS of G-V4.GRAPHSTORE.MIGRATION until its tasks build them
+
+
 class CannotOpen(Exception):
     """The database cannot be opened: no driver, or the server does not answer."""
 
@@ -56,12 +62,19 @@ def _open_postgres(url):
 
 def _parser():
     parser = argparse.ArgumentParser(prog="migrate", description=__doc__.split("\n\n")[0])
-    parser.add_argument("command", choices=("files-to-db", "db-to-files", "library-export", "library-seed", "lag", "sync"))
+    parser.add_argument("command", choices=("files-to-db", "db-to-files", "library-export", "library-seed", "lag", "sync") + MIGRATION)
+    parser.add_argument("skills", nargs="*", help="the skills to import (import; G-V4.GRAPHSTORE.MIGRATION)")
     parser.add_argument("--copy", help="the copy folder (lag, sync; G-V4.GRAPHSTORE.TRANSFER, REQ-SLY-039)")
     parser.add_argument("--data", help="the data folder of the file storage (lag, sync: the live store when no --database-url is given)")
     parser.add_argument("--database-url", help="the PostgreSQL address (files-to-db, db-to-files; lag, sync: the live store)")
     parser.add_argument("--folder", help="the library folder (library-export, library-seed)")
     parser.add_argument("--dry-run", action="store_true", help="say what would be copied, write nothing")
+    parser.add_argument("--trial", action="store_true", help="move-documents on a copy of the live store")
+    parser.add_argument("--real", action="store_true", help="move-documents on the live store")
+    parser.add_argument("--reports", help="the folder of the move reports (move-documents)")
+    parser.add_argument("--report", help="the real-move report (retire)")
+    parser.add_argument("--archive", help="the folder of the archive (retire)")
+    parser.add_argument("--yes", action="store_true", help="agree to the listed differences (import)")
     return parser
 
 
@@ -78,6 +91,9 @@ def main(argv=None, open_db=_open_postgres):
 def _run(argv, open_db):
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.command in MIGRATION:
+        print("not built yet (G-V4.GRAPHSTORE.MIGRATION)")
+        return 1
     if args.command in ("lag", "sync"):
         return _copy_command(parser, args, open_db)
     if not args.data:

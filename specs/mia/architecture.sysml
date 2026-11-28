@@ -540,10 +540,10 @@ package MIA_Architecture {
         }
         part graphImport {
             doc /* G-V4.GRAPHSTORE.MIGRATION (planned, new module graph_import.py, listed in the modules once it exists): a skill's pipeline, converted and bound as RUN's checks convert it, stored once as the graph
-                   `<pipeline name>@<pipeline version>`; a later import lists the differences and adds a version only with the owner's yes; the
-                   skill record points at the graph; the nine user-interface skills are refused until SWITCH (REQ-WFM-216 to 221); the
+                   `<pipeline name>@<pipeline version>`; a later import lists the differences and adds a version only with the owner's yes; no
+                   skill record is written (D-571); the nine user-interface skills are refused until SWITCH (REQ-WFM-216 to 219, 221); the
                    command import of migrate.py; tools/eval.py stores its throw-away graph through the same function. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("skill_record.py", "tools/eval.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("tools/eval.py"); }
         }
         part skillScaffold {
             doc /* Target: template, checklist and time record for the path from idea to promoted skill (FR-20). */

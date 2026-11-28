@@ -1,8 +1,8 @@
 # Test specification: G-V4.GRAPHSTORE.MIGRATION
 
-**Requirements:** `requirements.md` (REQ-WFM-200 to 228, REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Draft (2026-11-28, agent by delegation, D-560)
+**Requirements:** `requirements.md` (REQ-WFM-200 to 228 without 220 (withdrawn, D-571), REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Draft (2026-11-28, agent by delegation, D-560)
 
-Where they go at the merge: the TC-WFM rows and TC-IF-203-13 to 15 into the test spec of N-2.3, TC-SLY-042 into N-3.1, TC-RTB-040 and TC-IF-302-15 into N-3.3, the TC-RUN rows into N-2.4.1, SMOKE-MIGRATION-001 into the root smoke table. This file stays as the record of the goal.
+Where they go at the merge: the TC-WFM rows and TC-IF-203-18 to 21 into the test spec of N-2.3, TC-SLY-042 into N-3.1, TC-RTB-040 and TC-IF-302-15 into N-3.3, the TC-RUN rows into N-2.4.1, SMOKE-MIGRATION-001 into the root smoke table. This file stays as the record of the goal.
 
 Every check is exact: the expected values are IDs, versions, texts, record lists and counts. No check needs a model: runs use the fake model with scripted replies (TR-MIGRATION-007), and no prompt, schema or model step changes, so there is no eval criterion and no statistical check. The import is checked to give exactly the graphs RUN's equivalence runs used (TC-WFM-209), so RUN's decision on the six skills (D-495) carries over unchanged. Every store check runs on a throw-away files store, and the ones marked "both" also on a throw-away PostgreSQL 16 (TR-MIGRATION-005); no check reads or writes the owner's data (TR-MIGRATION-011).
 
@@ -20,7 +20,7 @@ Every check is exact: the expected values are IDs, versions, texts, record lists
 | TC-WFM-208 | REQ-WFM-215 | component | 1 | store with old `review` and `ctx`, a real-move report; the removal behind a failing backend that fails the removal of `ctx`, then run again with the same report | first run: archive written, `review` removed, `ctx` left; second run: no old row, one archive file with both | exact |
 | TC-SLY-042 | REQ-SLY-040 | component | 1 | both backends with `workflows/review` (two versions) and `graphs/review` | after `remove("workflows", "review")`: `versions` empty, `ids("workflows")` without it; `graphs/review` keeps its versions; green from the start (it guards the existing `remove`) | exact |
 | TC-WFM-217 | REQ-WFM-228 | component | 1 | the store of TC-WFM-207 (d) with old `review` and `ctx` and stored graphs, every backend `remove` logged | the removes name only `workflows/review` and `context_graphs/ctx`; every other record keeps its versions | exact |
-| TC-WFM-209 | REQ-WFM-216, REQ-WFM-217, REQ-WFM-220 | component | 1 | an empty throw-away store; the six skills; their fixtures in `tests/fixtures/graphs` (TR-MIGRATION-003) | each first import gives version 1 of `<pipeline>@<version>` equal in steps and connections to its fixture; a second import of verify_claim answers `unchanged` and keeps one version; the skill record of verify_claim is `{command: verify_claim, workflow_graph_id: verify.single@1, context_graph_id: ""}` with one version | exact |
+| TC-WFM-209 | REQ-WFM-216, REQ-WFM-217 | component | 1 | an empty throw-away store; the six skills; their fixtures in `tests/fixtures/graphs` (TR-MIGRATION-003) | each first import gives version 1 of `<pipeline>@<version>` equal in steps and connections to its fixture; a second import of verify_claim answers `unchanged` and keeps one version | exact |
 | TC-WFM-210 | REQ-WFM-218, REQ-WFM-219 | component | 1 | the store of TC-WFM-209; one prompt of the stored verify_claim graph changed by hand (version 2) | the import without a yes lists that step as changed with the field and keeps 2 versions; with the yes version 3 equals the converted pipeline; versions 1 and 2 unchanged | exact |
 | TC-WFM-211 | REQ-WFM-221 | component | 0 | an empty store; chat; a test skill bound to `verify.number_gate@5` | chat: `refused: chat stays on the old runner until G-V4.GRAPHAPI.SWITCH`; the test skill: `refused:` with the converter's reason; the store unchanged | exact |
 | TC-RUN-060 | REQ-RUN-060 | component | 2 | the app's Core built by the app's own start function on a throw-away files store holding the imported verify_claim graph (TR-MIGRATION-008); scripted replies | verify_claim runs from the stored graph; its run record has `graph` `verify.single@1` and `graph_version` 1 | exact |
@@ -34,7 +34,7 @@ Every check is exact: the expected values are IDs, versions, texts, record lists
 | TC-WFM-215 | REQ-WFM-226 | component | 1 | (a) an empty store; (b) a store with old `review`; (c) a store with stored `review`; the review extension registered on each | (a) stored `review` version 1 equal to the move's result for the extension's document, no `workflows` row; (b) no stored graph; (c) no new version | exact |
 | TC-WFM-216 | REQ-WFM-227 | inspection and component | 0 | the production modules, read with `ast` (calls of `save`/`put` with the kind or table `workflows` or `context_graphs`); `sync_skills` on a store with the 15 skills | writes found only in `workflow_library.py` and `graph_api.py`; `sync_skills` writes no `workflows` row | exact |
 | TC-RTB-040 | REQ-RTB-040 | unit | 0 | golden 6 of IF-302 v16 and its three broken variants | `None`; `{schema, source_version}`; `{schema, from_version}`; `{schema, entries}` | exact |
-| TC-IF-203-13 to TC-IF-203-16 | REQ-WFM-222 to REQ-WFM-225 | contract | 1 | golden 13 to 16 of IF-203 v4 (16 only once IF-301 v6 of CONTEXT is merged into `goal/v4`; skipped before, TR-MIGRATION-010), real side and mock side | as the golden examples | exact |
+| TC-IF-203-18 to TC-IF-203-21 | REQ-WFM-222 to REQ-WFM-225 | contract | 1 | golden 13 to 16 of IF-203 v4 (TC-IF-203-10 to 17 are the v2 suite's, D-571) (16 only once IF-301 v6 of CONTEXT is merged into `goal/v4`; skipped before, TR-MIGRATION-010), real side and mock side | as the golden examples | exact |
 | TC-IF-302-15 | REQ-RTB-040 | contract | 0 | golden 6 of IF-302 v16, real side and mock side | as golden 6 | exact |
 
 The G-V2.SNAPSHOT checks (TC-WFM-061 to 066, TC-IF-203-08 to 12) and the IF-302 v15 suite stay as they are and green: v4 and v16 add, they do not change (TR-MIGRATION-010).
@@ -149,12 +149,12 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - Then: the removes name only `workflows/review` and `context_graphs/ctx`
 - And: every record of every other table keeps its versions
 
-### TC-WFM-209 – The first import, again without a change, and the skill record
-- Verifies: REQ-WFM-216, REQ-WFM-217, REQ-WFM-220
+### TC-WFM-209 – The first import, and again without a change
+- Verifies: REQ-WFM-216, REQ-WFM-217
 - Given: an empty throw-away store and the six skills with their fixtures in `tests/fixtures/graphs`
 - When: each skill is imported, then verify_claim once more
 - Then: each graph is version 1 of `<pipeline>@<version>`, equal in steps and connections to its fixture
-- And: the second import answers `unchanged` and keeps one version; the skill record of verify_claim is `{command: verify_claim, workflow_graph_id: verify.single@1, context_graph_id: ""}` in one version
+- And: the second import answers `unchanged` and keeps one version
 
 ### TC-WFM-210 – A changed import shows the differences, then adds a version with the yes
 - Verifies: REQ-WFM-218, REQ-WFM-219
@@ -247,7 +247,7 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - Then: golden 6 gives `None`
 - And: the variants give `schema` with `source_version`, `from_version`, `entries`
 
-### TC-IF-203-13 to TC-IF-203-16 – Contract suite IF-203 v4
+### TC-IF-203-18 to TC-IF-203-21 – Contract suite IF-203 v4
 - Verifies: REQ-WFM-222 to REQ-WFM-225
 - Given: golden 13 to 16 of IF-203 v4 (16: a context graph's header restored whole, an old context graph refused; runs once IF-301 v6 is merged), on the real library and on the mock
 - When: each is run

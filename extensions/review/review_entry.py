@@ -38,3 +38,9 @@ def ensure_review_workflow(library, author="library"):
         return False
     library.save("workflows", REVIEW_ID, review_workflow(), author)
     return True
+
+
+def ensure_review_graph(storage, author="library"):
+    """STUB (G-V4.GRAPHSTORE.MIGRATION, REQ-WFM-226): saves the stored `review` only when neither `workflows/review` nor a stored `review` exists;
+    raises until the task of plan.md builds it."""
+    raise NotImplementedError("not built yet (G-V4.GRAPHSTORE.MIGRATION)")

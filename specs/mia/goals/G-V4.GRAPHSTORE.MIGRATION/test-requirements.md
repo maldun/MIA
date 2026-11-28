@@ -16,7 +16,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 | 5 | SM | The smoke check on the owner's copy | TR-MIGRATION-012 |
 
 ### TR-MIGRATION-001 – Exact values
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-13, TC-IF-203-14, TC-IF-203-15, TC-IF-302-15
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-302-15
 - Requirement: REQ-WFM-200
 - Group: EX
 - Kind: unit
@@ -77,8 +77,8 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Source: TR-CORE-001, TR-CORE-002 (the failing backend counts writes and fails at a given one); TR-TRANSFER-004 (an interruption check fails on the write count first)
 - Group: EP
 - Kind: setup
-- Text: Interruptions shall be made by `tests/helpers/core_stores.FailingBackend`, extended to count and fail removals and plain file writes, failing at a named operation number; each check shall first assert that the faulty run did at least one write and stopped at the named one, and records that break a rule shall be written below the save path through the backend itself.
-- Rationale: an interruption check that writes nothing would pass with code that never writes; the extension is protected helper material, staged with the red tests (step 4).
+- Text: Interruptions shall be made by `tests/helpers/core_stores.FailingBackend` (it counts appends, removals, cut backs and plain file writes), failing at a named operation number; each check shall first assert that the faulty run did at least one write and stopped at the named one, and records that break a rule shall be written below the save path through the backend itself.
+- Rationale: an interruption check that writes nothing would pass with code that never writes. No extension was needed: `FailingBackend` already counts removals and file writes since TRANSFER. Exception (D-571): the archive of TC-WFM-207 (c) lies outside the store, so its failing write is made by an archive path below a plain file.
 - Credibility aspect: fidelity of stand-ins
 - Verified by: known answer (the write counts)
 - Status: Draft
@@ -118,7 +118,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Status: Draft
 
 ### TR-MIGRATION-010 – Protected checks stay unchanged
-- Applies to: TC-IF-203-13, TC-IF-203-14, TC-IF-203-15, TC-IF-302-15, TC-WFM-212
+- Applies to: TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-302-15, TC-WFM-212
 - Requirement: REQ-WFM-222
 - Group: CR
 - Kind: setup
