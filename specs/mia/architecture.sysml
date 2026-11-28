@@ -737,8 +737,8 @@ package MIA_Architecture {
                    backend's start and orderly stop; a whole-store move into a copy under the copy's lock (D-549); records no graph names
                    listed, set aside and synced like a graph (A-196); PostgresBackend opens a dropped connection again on the next call
                    (V-3 of VIEW, REQ-API-021, 050).
-                   G-V4.GRAPHSTORE.MIGRATION (planned): both backends remove every version of a record of workflows or context_graphs and refuse
-                   any other table (a backend operation beside IF-102, for the owner's removal of the old rows only; REQ-SLY-040, 041). */
+                   G-V4.GRAPHSTORE.MIGRATION (planned): the owner's removal of the old rows uses the backends' existing remove, which removes every
+                   version of a record (REQ-SLY-040); the removal itself touches only workflows and context_graphs (REQ-WFM-228, D-569). */
             @Implementation { :>> status = ImplementationStatus::partly;
                               :>> modules = ("storage.py", "storage_files.py", "storage_postgres.py", "storage_copy.py", "migrate.py", "accounts.py",
                                              "graph_store_transfer.py"); }

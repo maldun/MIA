@@ -16,7 +16,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 | 5 | SM | The smoke check on the owner's copy | TR-MIGRATION-012 |
 
 ### TR-MIGRATION-001 – Exact values
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-13, TC-IF-203-14, TC-IF-203-15, TC-IF-302-15
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-13, TC-IF-203-14, TC-IF-203-15, TC-IF-302-15
 - Requirement: REQ-WFM-200
 - Group: EX
 - Kind: unit
@@ -107,11 +107,11 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Status: Draft
 
 ### TR-MIGRATION-009 – Each check can fail
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216
 - Requirement: HR-002
 - Group: CR
 - Kind: setup
-- Text: In the task that turns a check green, a planted defect shall make it fail, logged in the implementation log: only the newest version moved; a note dropped; a derived document moved; one graph saved before the bad one is found; a version moved twice on a re-run; the trial writing to the live store; a fingerprint of other rows accepted; removal before the archive; a removal of `graphs`; an import that always adds a version; a changed import saved without the yes; chat imported; a Core without store in the app; no `graph_unused`; a store error raised; a run without its answer step started; a snapshot without graph items; a restore by pointer; a half restore; an old item not mapped; review seeded over an old row; a `workflows` write left in `sync_skills`.
+- Text: In the task that turns a check green, a planted defect shall make it fail, logged in the implementation log: only the newest version moved; a note dropped; a derived document moved; one graph saved before the bad one is found; a version moved twice on a re-run; the trial writing to the live store; a fingerprint of other rows accepted; removal before the archive; a removed version left behind; a remove of `graphs`; an import that always adds a version; a changed import saved without the yes; chat imported; a Core without store in the app; no `graph_unused`; a store error raised; a run without its answer step started; a snapshot without graph items; a restore by pointer; a half restore; an old item not mapped; review seeded over an old row; a `workflows` write left in `sync_skills`.
 - Rationale: a check that cannot fail proves nothing; the list names one defect per check, each the likeliest way the requirement is missed.
 - Credibility aspect: discriminating power
 - Verified by: inspection (the implementation log)

@@ -35,7 +35,7 @@
 |---|---|---|---|
 | 1 | MV | The move: every old version becomes a version of a stored graph (HR-004) | REQ-WFM-200, REQ-WFM-201, REQ-WFM-202, REQ-WFM-203, REQ-WFM-204, REQ-WFM-205, REQ-WFM-206, REQ-WFM-207 |
 | 2 | TR | Trial, real move and report (HR-001, HR-002) | REQ-WFM-208, REQ-WFM-209, REQ-WFM-210, REQ-WFM-211, REQ-WFM-212 |
-| 3 | RM | The old rows stay until the owner removes them (HR-003) | REQ-WFM-213, REQ-WFM-214, REQ-WFM-215, REQ-SLY-040, REQ-SLY-041 |
+| 3 | RM | The old rows stay until the owner removes them (HR-003) | REQ-WFM-213, REQ-WFM-214, REQ-WFM-215, REQ-WFM-228, REQ-SLY-040 |
 | 4 | IM | A skill's pipeline is imported once (HR-005) | REQ-WFM-216, REQ-WFM-217, REQ-WFM-218, REQ-WFM-219, REQ-WFM-220, REQ-WFM-221 |
 | 5 | SW | Skills run from their stored graph in the app, and the run says why not (HR-006, HR-007) | REQ-RUN-060, REQ-RUN-061, REQ-RUN-062, REQ-RUN-063, REQ-RUN-064 |
 | 6 | SN | Snapshots of stored graphs (HR-008, HR-009) | REQ-WFM-222, REQ-WFM-223, REQ-WFM-224, REQ-WFM-225 |
@@ -256,31 +256,31 @@
 - Status: Draft
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
 
-### REQ-SLY-040 – The backends remove an old row
+### REQ-SLY-040 – The backends remove every version of an old row
 - Level: low   Subject: Persistence
 - Group: RM
 - Text: When asked to remove a record of `workflows` or `context_graphs`, the Persistence backends shall remove every version of that record.
-- Rationale: refines HR-003; the tables are not deletable through IF-102, so the removal is a backend operation beside TRANSFER's `cut`, limited to the two old tables (D-562 (7))
+- Rationale: refines HR-003; the removal uses the backends' existing `remove` (IF-102 has no delete for these tables); this check guards that it leaves no version behind on either backend (D-569)
 - Parent: HR-003
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: on both backends, removing `workflows/review` makes `get` answer `not_found` and the record leaves the list; (exact)
+- Acceptance criterion: on both backends, after removing `workflows/review` (two versions) `versions` gives an empty list and `ids("workflows")` no longer has it, while `graphs/review` keeps its versions (exact)
 - Verified by: TC-SLY-042
 - Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; step 4, 2026-11-28: the refusal of other tables moved to REQ-WFM-228 (D-569)
 
-### REQ-SLY-041 – The removal is refused for every other table
-- Level: low   Subject: Persistence
+### REQ-WFM-228 – The removal touches only the old tables
+- Level: low   Subject: TaskRuntime
 - Group: RM
-- Text: If asked to remove a record of any table other than `workflows` and `context_graphs`, then the Persistence backends shall refuse it as `invalid` and change nothing.
-- Rationale: refines HR-003; the removal must never reach the stored graphs or any other versioned table (FR-57: no version deleted)
+- Text: When the owner removes the old rows, Workflow management shall remove records of `workflows` and `context_graphs` only.
+- Rationale: refines HR-003; the backends' `remove` is generic (TRANSFER's sync uses it on the copy), so the limit lives in the removal, not in the backends (D-569); FR-57: no version of a stored graph is deleted
 - Parent: HR-003
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: on both backends, removing `graphs/review` raises `StorageError("invalid")` and every record keeps its versions (exact)
-- Verified by: TC-SLY-042
+- Acceptance criterion: the log of every backend `remove` during the removal of TC-WFM-207 (d) names only `workflows/review` and `context_graphs/ctx`; every record of every other table keeps its versions (exact)
+- Verified by: TC-WFM-217
 - Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 4, 2026-11-28, new (replaces REQ-SLY-041, D-569)
 
 ## Group IM – a skill's pipeline is imported once
 

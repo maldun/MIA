@@ -1,6 +1,6 @@
 # Test specification: G-V4.GRAPHSTORE.MIGRATION
 
-**Requirements:** `requirements.md` (REQ-WFM-200 to 227, REQ-SLY-040, 041, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Draft (2026-11-28, agent by delegation, D-560)
+**Requirements:** `requirements.md` (REQ-WFM-200 to 228, REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Draft (2026-11-28, agent by delegation, D-560)
 
 Where they go at the merge: the TC-WFM rows and TC-IF-203-13 to 15 into the test spec of N-2.3, TC-SLY-042 into N-3.1, TC-RTB-040 and TC-IF-302-15 into N-3.3, the TC-RUN rows into N-2.4.1, SMOKE-MIGRATION-001 into the root smoke table. This file stays as the record of the goal.
 
@@ -18,7 +18,8 @@ Every check is exact: the expected values are IDs, versions, texts, record lists
 | TC-WFM-206 | REQ-WFM-210, REQ-WFM-211, REQ-WFM-212 | component | 1 | (a) `review` version 1; (b) an old graph with two equal consecutive versions; (c) a planted fault that drops the note of `search`; the fingerprint of (a) computed by hand (TR-MIGRATION-004) | (a) text row `review: steps 17/17, connections 16/16, versions 1/1, differences none`, the same numbers in the JSON; kind `trial` for the trial and `real` for the real move, both with the hand-computed fingerprint; (b) `version 2: not kept, same content as version 1`; (c) `description: note of search missing` | exact |
 | TC-WFM-207 | REQ-WFM-213, REQ-WFM-214 | component | 1 | store after a real move of `review`; removal asked with (a) the trial report, (b) the real report after a new old version of `review`, (c) the real report with a failing archive write, (d) the real report | (a) `refused: not a real-move report`; (b) `refused: the old rows changed since the report`; (c) refused, no row removed; (a) to (c) every old row still there; (d) the archive file holds every old row and version with the report's fingerprint, then no old row is left | exact |
 | TC-WFM-208 | REQ-WFM-215 | component | 1 | store with old `review` and `ctx`, a real-move report; the removal behind a failing backend that fails the removal of `ctx`, then run again with the same report | first run: archive written, `review` removed, `ctx` left; second run: no old row, one archive file with both | exact |
-| TC-SLY-042 | REQ-SLY-040, REQ-SLY-041 | component | 1 | both backends with `workflows/review` (two versions) and `graphs/review` | removing `workflows/review`: `get` gives `not_found`, `list_ids("workflows")` no longer has it; removing `graphs/review`: `StorageError("invalid")`, every record keeps its versions | exact |
+| TC-SLY-042 | REQ-SLY-040 | component | 1 | both backends with `workflows/review` (two versions) and `graphs/review` | after `remove("workflows", "review")`: `versions` empty, `ids("workflows")` without it; `graphs/review` keeps its versions; green from the start (it guards the existing `remove`) | exact |
+| TC-WFM-217 | REQ-WFM-228 | component | 1 | the store of TC-WFM-207 (d) with old `review` and `ctx` and stored graphs, every backend `remove` logged | the removes name only `workflows/review` and `context_graphs/ctx`; every other record keeps its versions | exact |
 | TC-WFM-209 | REQ-WFM-216, REQ-WFM-217, REQ-WFM-220 | component | 1 | an empty throw-away store; the six skills; their fixtures in `tests/fixtures/graphs` (TR-MIGRATION-003) | each first import gives version 1 of `<pipeline>@<version>` equal in steps and connections to its fixture; a second import of verify_claim answers `unchanged` and keeps one version; the skill record of verify_claim is `{command: verify_claim, workflow_graph_id: verify.single@1, context_graph_id: ""}` with one version | exact |
 | TC-WFM-210 | REQ-WFM-218, REQ-WFM-219 | component | 1 | the store of TC-WFM-209; one prompt of the stored verify_claim graph changed by hand (version 2) | the import without a yes lists that step as changed with the field and keeps 2 versions; with the yes version 3 equals the converted pipeline; versions 1 and 2 unchanged | exact |
 | TC-WFM-211 | REQ-WFM-221 | component | 0 | an empty store; chat; a test skill bound to `verify.number_gate@5` | chat: `refused: chat stays on the old runner until G-V4.GRAPHAPI.SWITCH`; the test skill: `refused:` with the converter's reason; the store unchanged | exact |
@@ -47,7 +48,7 @@ The G-V2.SNAPSHOT checks (TC-WFM-061 to 066, TC-IF-203-08 to 12) and the IF-302 
 | REQ-WFM-211 | two equal consecutive old versions | TC-WFM-206 | reported as not kept |
 | REQ-WFM-213 | a new old version after the real move | TC-WFM-207 | removal refused |
 | REQ-WFM-215 | removal interrupted after the archive | TC-WFM-208 | finished on re-run, one archive |
-| REQ-SLY-041 | a table other than the two old ones | TC-SLY-042 | `invalid`, nothing removed |
+| REQ-WFM-228 | stored graphs in the same store | TC-WFM-217 | no remove outside the two old tables |
 | REQ-WFM-217 | an import with no change | TC-WFM-209 | `unchanged`, no version |
 | REQ-RUN-063 | a store error other than `not_found` | TC-RUN-063 | the run goes on, the error recorded |
 | REQ-WFM-224 | an old version that breaks today's rules | TC-WFM-213 | the whole restore put back |
@@ -134,12 +135,19 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - Then: after the first run the archive is written, `review` is gone and `ctx` is left
 - And: after the second there is no old row and one archive file holding both
 
-### TC-SLY-042 – The backends remove an old row, and only an old row
-- Verifies: REQ-SLY-040, REQ-SLY-041
+### TC-SLY-042 – The backends remove every version of an old row
+- Verifies: REQ-SLY-040
 - Given: the files backend and the PostgreSQL backend, each with `workflows/review` in two versions and `graphs/review`
-- When: `workflows/review` is removed, then `graphs/review`
-- Then: `workflows/review` answers `not_found` and leaves the list
-- And: the removal of `graphs/review` raises `StorageError("invalid")` and every record keeps its versions
+- When: `workflows/review` is removed
+- Then: its versions are gone and it leaves the list of `workflows`
+- And: `graphs/review` keeps its versions
+
+### TC-WFM-217 – The removal touches only the old tables
+- Verifies: REQ-WFM-228
+- Given: a store after a real move with old `review` and `ctx`, the stored graphs, and every backend `remove` logged
+- When: the owner removes the old rows with the real report
+- Then: the removes name only `workflows/review` and `context_graphs/ctx`
+- And: every record of every other table keeps its versions
 
 ### TC-WFM-209 – The first import, again without a change, and the skill record
 - Verifies: REQ-WFM-216, REQ-WFM-217, REQ-WFM-220
