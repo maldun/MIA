@@ -96,3 +96,24 @@
 | TC-WFM-174 | check | 7b875c6f4ddc | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted (TC-IF-301-41 block covers 41 to 46) |
 | TC-API-069 | check | 14af2d4d7fde | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted (TC-IF-301-41 block covers 41 to 46) |
 | TC-API-070 | check | 9c0d056d0a18 | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted (TC-IF-301-41 block covers 41 to 46) |
+| TC-GA-042 | check | d20d409405c0 | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| TC-GA-043 | check | 9a2018a1800a | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| TC-GA-044 | check | 0fef237e924e | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| TC-GA-045 | check | 70ac5b38418b | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| TC-GA-046 | check | 6bf6ae5d15ed | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| TC-GA-047 | check | b050294a8f5b | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| TC-GA-048 | check | 81296a004392 | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| TC-GA-049 | check | 87fbca0239c0 | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| TC-GA-050 | check | 8fd4ae8b1557 | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| TC-GA-051 | check | 3bc45774dead | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| SMOKE-CONTEXT-001 | check | 59c342306fc2 | Stefan Reiterer | 2026-11-28 | approved | group review of the checks, accepted |
+| TR-CONTEXT-001 | test requirement | c41104852aee | Stefan Reiterer | 2026-11-28 | skimmed | unit kind, signed off as a group |
+| TR-CONTEXT-002 | test requirement | 2e3a529c3445 | Stefan Reiterer | 2026-11-28 | approved | group review, accepted |
+| TR-CONTEXT-003 | test requirement | 99d0d2c04938 | Stefan Reiterer | 2026-11-28 | approved | group review, accepted |
+| TR-CONTEXT-004 | test requirement | 325127d3cc47 | Stefan Reiterer | 2026-11-28 | approved | group review, accepted |
+| TR-CONTEXT-005 | test requirement | c4f555458340 | Stefan Reiterer | 2026-11-28 | approved | group review, accepted |
+| TR-CONTEXT-006 | test requirement | 2f4543ca9089 | Stefan Reiterer | 2026-11-28 | approved | group review, accepted |
+| TR-CONTEXT-007 | test requirement | 2ba98449b773 | Stefan Reiterer | 2026-11-28 | approved | group review, accepted |
+| TR-CONTEXT-008 | test requirement | 6ac5d1bd770a | Stefan Reiterer | 2026-11-28 | approved | group review, accepted |
+| TR-CONTEXT-009 | test requirement | c5e6b81511c1 | Stefan Reiterer | 2026-11-28 | approved | group review, accepted |
+| TR-CONTEXT-010 | test requirement | 2ad39e837eaf | Stefan Reiterer | 2026-11-28 | approved | group review, accepted |
