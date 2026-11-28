@@ -1,5 +1,6 @@
 // The graph viewer page (N-5, G-V4.VIEW, page-interface-note.md): the frame of the owner's layout (D-425) and the controller the page and the
-// checks drive. Everything is read-only; the areas of later subgoals are present and empty (REQ-GA-013).
+// checks drive. Everything is read-only; the areas of later subgoals are present and empty (REQ-GA-013). An editor added to it (G-V4.EDIT) works
+// through the editor interface at the end of the controller (G-V4.EDIT page-interface-note.md section 2); without one the page is VIEW's.
 import { storeEntry, graphStatus } from './store-note.js';
 import { filterGraphs, entryLabel } from './list-filter.js';
 import { pictureOf } from './adapter.js';
@@ -66,6 +67,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       el('div', { class: 'later-parts' }, later('REPLAY'), later('RUN'))),
     area('footer', 'status-bar', 'Graph status', status));
   const statusBar = status.parentElement;
+  const areaOf = (name) => root.querySelector(`[data-area=${name}]`);
   let graphs = [];
   let typed = '';
   let drawing = null;
@@ -77,6 +79,11 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   let versions = null;     // the versions of the open graph, once its history is opened (REQ-GA-038)
   let storeAnswer = null;  // what the store route said at start (REQ-GA-018)
   let storeFailed = false; // a later route answered 503: the entry says so until a route answers again (V-10)
+  let working = null;      // the editor's working copy, drawn in place of the shown version (G-V4.EDIT)
+  // what an editor listens to or decides; with no editor nothing is called and the page stays VIEW's
+  const editor = { opened: [], selection: [], connect: [], decorate: [], guard: null };
+  const tell = (listeners, ...args) => listeners.forEach((fn) => fn(...args));
+  const graphShown = () => working ?? shown?.graph;
 
   /** a list entry: a tab stop of its own; Enter or a click opens it, the arrow keys move to the next or previous shown entry */
   function entry(g) {
@@ -148,18 +155,36 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       drawing = makeDrawing(canvas);
       drawing.onDragEnd(({ id, x, y }) => { moved[id] = { x: Math.round(x), y: Math.round(y) }; });
       drawing.onSelect?.(({ step, connection }) => (step ? controller.selectStep(step) : connection ? controller.selectConnection(connection) : controller.selectNothing()));
+      drawing.onConnect?.((ends) => tell(editor.connect, ends));
     }
     return drawing;
   }
 
   /** the picture of the shown version at its places; what cannot be drawn and the steps listed in the left column (REQ-GA-024 to 031) */
   function draw() {
+    working = null;
     picture = pictureOf(shown);
     theDrawing().show({ nodes: placed(picture.nodes, saved, moved), edges: picture.edges }, drawingOptions(settings));
+    drawing.setConnecting?.(false);
     problemList.replaceChildren(...(shown.problems ?? []).map((p) => el('li', { 'data-problem': p.problem }, problemText(p))));
     stepList.replaceChildren(...picture.nodes.map((n) => stepEntry(n.id)));
     selection.replaceChildren(hint);
     status.textContent = graphStatus(shown);
+  }
+
+  /** the editor's working copy in place of the shown version: the steps keep the places they have in the picture, a new step is placed by the
+   *  solver; an end that is not there is drawn as a missing step; a drag between two steps is a connection (G-V4.EDIT section 2, 4) */
+  function drawWorkingCopy(graph) {
+    working = graph;
+    const ids = new Set(graph.nodes.map((n) => n.id));
+    const problems = graph.edges.flatMap((e) => ['from', 'to'].filter((end) => !ids.has(e[end]))
+      .map((end) => ({ problem: 'missing_step', connection: e.id, step: e[end], end })));
+    picture = pictureOf({ graph: { ...shown.graph, ...graph }, steps: shown.steps, problems });
+    const shownPlaces = theDrawing().positions();
+    drawing.show({ nodes: placed(picture.nodes, { ...saved, ...shownPlaces }, moved), edges: picture.edges }, drawingOptions(settings));
+    drawing.setConnecting?.(true);
+    stepList.replaceChildren(...picture.nodes.map((n) => stepEntry(n.id)));
+    selection.replaceChildren(hint);
   }
 
   /** a step of the step list: the other way to a step besides the picture, by Tab, the arrow keys and Enter (REQ-GA-041) */
@@ -190,6 +215,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       item.addEventListener('keydown', (event) => { if (event.key === 'Enter') controller.showVersion(v.version); });
       return item;
     }));
+    for (const item of historyList.children) tell(editor.decorate, item, Number(item.dataset.version), item.dataset.current === 'true');
     const offer = (button, on) => (on ? button.removeAttribute('disabled') : button.setAttribute('disabled', ''));
     offer(historyOpen, openId !== null);
     offer(previousButton, Boolean(versions) && neighbour(versions, number, 'previous') !== null);
@@ -237,40 +263,30 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     },
     /** the current version of a graph with its saved arrangement, drawn; the status bar names it (REQ-GA-017, 021, 030) */
     async open(id) {
-      let answer;
-      let arrangement;
-      try {
-        [answer, arrangement] = await Promise.all([api.readGraph(id), api.readArrangement(id)]);
-      } catch (err) {
-        return refused(err);
-      }
-      answered();
-      if (id !== openId) moved = {};
-      openId = id;
-      shown = answer;
-      saved = arrangement.positions;
-      versions = null;
-      markOpen();
-      draw();
-      showHistory();
+      if (!(await mayLeave())) return;
+      return openGraph(id);
     },
     /** a step's fields and stored text in the left column (REQ-GA-036, 037); a missing step names only its kind */
     async selectStep(id) {
-      const step = shown?.graph.nodes.find((n) => n.id === id);
+      const step = graphShown()?.nodes.find((n) => n.id === id);
       const node = picture?.nodes.find((n) => n.id === id);
       if (!node) return controller.selectNothing();
-      const kind = step ? kindOf(step, isWorkflow(shown.graph)).kind : node.kind;
-      showSelection(`step ${id}`, stepFields(step ?? { id }, kind, isWorkflow(shown.graph) ? shown.steps?.[id] : null), step ?? { id, missing: true });
+      const workflow = isWorkflow(graphShown());
+      const kind = step ? kindOf(step, workflow).kind : node.kind;
+      showSelection(`step ${id}`, stepFields(step ?? { id }, kind, workflow ? shown.steps?.[id] : null), step ?? { id, missing: true });
+      tell(editor.selection, { step: id });
     },
     /** a connection's ends, role and stored text in the left column (REQ-GA-036) */
     async selectConnection(id) {
-      const edge = shown?.graph.edges.find((e) => e.id === id);
+      const edge = graphShown()?.edges.find((e) => e.id === id);
       if (!edge) return controller.selectNothing();
       showSelection(`connection ${id}`, connectionFields(edge), edge);
+      tell(editor.selection, { connection: id });
     },
     /** nothing selected leaves the left column without fields (REQ-GA-044) */
     async selectNothing() {
       selection.replaceChildren(hint);
+      tell(editor.selection, {});
     },
     /** the versions of the open graph, newest first (REQ-GA-038) */
     async openHistory() {
@@ -285,6 +301,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     },
     /** an earlier (or the current) version, drawn read-only and named in the status bar (REQ-GA-039) */
     async showVersion(version) {
+      if (!(await mayLeave())) return;
       let answer;
       try {
         answer = await api.readGraph(openId, version);
@@ -295,6 +312,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       shown = answer;
       draw();
       showHistory();
+      tell(editor.opened, answer);
     },
     /** one version older or newer; nothing beyond the ends (REQ-GA-040) */
     async previous() { return step('previous'); },
@@ -313,7 +331,59 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       moved = {};
       theDrawing().show({ nodes: layered(picture.nodes, picture.edges), edges: picture.edges }, drawingOptions(settings, 'layered'));
     },
+
+    // ---- the editor interface (G-V4.EDIT page-interface-note.md section 2)
+    /** fn(answer) after open, showVersion and reopen, with the read answer of route 4 */
+    onOpened(fn) { editor.opened.push(fn); },
+    /** fn({step} or {connection} or {}) on every selection; the left column keeps its read-only content (REQ-GA-080) */
+    onSelection(fn) { editor.selection.push(fn); },
+    /** fn({from, to}) when the owner drags from one step to another while a working copy is drawn (section 4; not in section 2's table, see the T-03 log) */
+    onConnect(fn) { editor.connect.push(fn); },
+    /** the working copy {description, nodes, edges} drawn in place of the shown version; null draws the shown version again */
+    drawWorking(graph) {
+      if (!shown) return;
+      if (graph) drawWorkingCopy(graph);
+      else draw();
+    },
+    /** the drawing's places, whole pixels */
+    positions() { return drawing ? drawing.positions() : {}; },
+    /** the open graph's current version read again (after Keep and Restore); asks no guard */
+    async reopen() {
+      if (openId !== null) await openGraph(openId);
+    },
+    /** fn() resolves to true or false; open and showVersion ask it first and do nothing on false (REQ-GA-069) */
+    guardLeaving(fn) { editor.guard = fn; },
+    /** fn(item, version, current) for every history entry after it is drawn (REQ-GA-070) */
+    decorateHistory(fn) { editor.decorate.push(fn); },
+    /** the elements an editor adds to */
+    areas() { return { actionsRow: areaOf('actions-row'), leftColumn: areaOf('left-column'), picture: areaOf('picture') }; },
   };
+
+  async function mayLeave() {
+    return editor.guard ? Boolean(await editor.guard()) : true;
+  }
+
+  /** the current version of a graph with its saved arrangement, drawn (open without asking, as reopen needs it) */
+  async function openGraph(id) {
+    let answer;
+    let arrangement;
+    try {
+      [answer, arrangement] = await Promise.all([api.readGraph(id), api.readArrangement(id)]);
+    } catch (err) {
+      return refused(err);
+    }
+    answered();
+    if (id !== openId) moved = {};
+    openId = id;
+    shown = answer;
+    saved = arrangement.positions;
+    versions = null;
+    markOpen();
+    draw();
+    showHistory();
+    tell(editor.opened, answer);
+  }
+
   async function step(direction) {
     const version = versions && shown ? neighbour(versions, shown.version, direction) : null;
     if (version !== null) await controller.showVersion(version);
