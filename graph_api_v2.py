@@ -32,7 +32,7 @@ except ImportError:
 STORES = ("files", "database")
 EDITOR_OPS = ("add_step", "remove_step", "change_step", "add_connection", "remove_connection", "change_connection")      # `restore` is the restore route's
 WRITES = ("POST", "PUT", "PATCH", "DELETE")
-OPEN_ROUTES = ("graph_api_v2.me", "graph_api_v2.store")      # they answer while the store is down: `store` says so itself (REQ-API-021)
+OPEN_ROUTES = ("graph_api_v2.me", "graph_api_v2.store", "graph_api_v2.kinds")      # they answer while the store is down: `store` says so itself (REQ-API-021); `kinds` needs no store (IF-104 v3 route 12)
 
 
 def store_setting(cfg):
@@ -460,6 +460,15 @@ def create_graph_v2_blueprint(backend, store, is_owner, allowed_origins, *, live
     @bp.get("/graphs/<graph_id>/changes", endpoint="changes")
     def changes(graph_id):
         return jsonify(reader.changes(graph_id))
+
+    # IF-104 v3 routes 12 and 13 (G-V4.EDIT): stubs of Plan step 4, written in the implementing task
+    @bp.get("/kinds", endpoint="kinds")
+    def kinds():
+        return error(501, "not_written")
+
+    @bp.get("/toolbox", endpoint="toolbox")
+    def toolbox():
+        return error(501, "not_written")
     return bp
 
 
