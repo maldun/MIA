@@ -692,5 +692,5 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
 - Target check: specified only
 - Decision: D-493, 2026-11-28
-- Sign-off: [ ]
+- Sign-off: [X]
 - Status: open

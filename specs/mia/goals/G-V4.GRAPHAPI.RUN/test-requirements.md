@@ -113,8 +113,8 @@ At the merge TR-RUN-001 to 012 go unchanged into the protected `specs/mia/test-r
 - Rationale: D-476: RUN's checks do not wait for MIGRATION's import; the save path, not a hand-written file, so a stored graph is one the rules accepted; a count proves the graph was read from the store and not taken from memory; a fresh store per check, so one check cannot feed another. The eval harness runs the app's Core, not a test helper, so it has no counter to wrap; the header names what was stored, and the guard stops the run if the core fell back to the old runner, which only the stored path can avoid in these runs (`build_core` passes no `conversion_dir`) (A-192, D-492, V-3 of the first Verify).
 - Credibility aspect: stand-in fidelity
 - Verified by: inspection
-- Status: Draft (Text and Rationale changed by A-192, D-492; Approved before; the owner re-approves)
-
+- Status: Approved
+  
 ### TR-RUN-010 – The contract suites, both sides, older suites untouched
 - Applies to: TC-IF-301-35, TC-IF-301-36, TC-IF-301-37, TC-IF-301-38, TC-IF-301-39, TC-RUN-043
 - Requirement: REQ-GTB-053
