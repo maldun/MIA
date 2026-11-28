@@ -406,8 +406,10 @@ package MIA_Architecture {
                    a placed step can be dragged again (D-618); light and dark, keyboard, Tab order (REQ-GA-056 to 089, REQ-GA-043 changed).
                    Drawing, selection and opening stay in viewer.js, which offers the editor an interface (finding 19, D-616 F19): the
                    selection while editing, the opened graph or version, a working copy drawn in place of the stored steps, the places for
-                   the arrangement, the graph opened again after Keep. Content: WorkflowEdit. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_app/viewer.js", "graph_app/api.js", "graph_app/drawing.js"); }
+                   the arrangement, the graph opened again after Keep. Content: WorkflowEdit.
+                   Built so far (T-03): the viewer's editor interface in viewer.js; in drawing.js a placed step can be moved again
+                   (REQ-GA-064, D-670) and the connecting drag (setConnecting, onConnect). */
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_app/viewer.js", "graph_app/api.js", "graph_app/drawing.js"); }
         }
         part nodeEditor {
             doc /* Edits one node or edge as a JSON document; saving creates a new version. Superseded for the graph app by editorCore (G-V4.EDIT, REQ-GA-002 refined by FR-68, FR-92). */

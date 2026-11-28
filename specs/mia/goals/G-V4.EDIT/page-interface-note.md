@@ -42,6 +42,7 @@ All methods that act return a promise that settles when the page has drawn the r
 | `guardLeaving(fn)` | `fn()` resolves to true or false; `open` and `showVersion` ask it first and do nothing on false (REQ-GA-069) |
 | `decorateHistory(fn)` | `fn(item, version, current)` for every history entry after it is drawn (Restore beside it, REQ-GA-070) |
 | `areas()` | `{actionsRow, leftColumn, picture}`: the elements the editor adds to |
+| `onConnect(fn)` | `fn({from, to})` when a connecting drag of the drawing ends on another step (section 4, passed through; added by D-676) |
 
 VIEW's checks stay green: none of these changes what the viewer shows without an editor.
 

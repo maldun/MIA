@@ -6,6 +6,7 @@ Goal: G-V4.EDIT   Line of work: goal/v4.edit   Supervision: supervised (plan gat
 |---|---|---|---|---|
 | T-01 Kinds and toolbox | done | see `git log` ("feat: T-01 kinds and toolbox") | TC-IF-104-28, 29 (mock, files, postgres); TC-API-071 to 074; `tests/test_graph_profiles.py` (3 unit tests) | TC-IF-104-30 to 32 stay red until T-02 |
 | T-02 Guard, header fields, `change_header`, read path | done | see `git log` ("feat: T-02 guard, header fields, change_header, read path") | TC-IF-104-30 to 32 (mock, files, postgres); TC-API-075 to 078; TC-WFM-192 (files, postgres); TC-API-071 to 074, 079, 080 still green; `tests/test_graph_api_edit.py` (11 unit tests) | one VIEW unit test changed (deviation 1) |
+| T-03 Viewer's editor interface, drawing | done | see `git log` ("feat: T-03 viewer's editor interface and drawing") | TC-GA-058 (3 runs); VIEW's node checks 15/15; VIEW's browser checks TC-GA-033 to 040 with TC-GA-039 before A-211 (3 runs); `tests/js` 244/244 | ran in parallel with T-02 on its own branch `goal/v4.edit.t03`; one addition to the interface, see open questions |
 
 ## T-01: Kinds and toolbox
 
@@ -72,4 +73,27 @@ Goal: G-V4.EDIT   Line of work: goal/v4.edit   Supervision: supervised (plan gat
 - The header fields of a context graph are taken by check and save, but the Storage layer cannot keep them until G-V4.CONTEXT (IF-301 v6). Save of `context` is refused by the guard until then, so this is not reachable through route 9 yet.
 
 **Traceability:** as at T-01, `trace_check.py` reports EDIT's REQ IDs (now also REQ-API-074 to 078, REQ-WFM-172 in `tests/test_graph_api_edit.py`) as unknown until the merge moves them into the node files.
+
+## T-03: The viewer's editor interface and the drawing
+
+Branch `goal/v4.edit.t03` (from `goal/v4.edit` at `c3c676ba`), in parallel with T-02; only page files, no Python file.
+
+**What was done**
+- `graph_app/drawing.js` (REQ-GA-064, D-670): a dropped step is no longer given `fixed`; the steps handed with `fixed: true` (a saved place) and the dropped ones are "held": fixed only while the solver runs and released once the picture has settled (the solver is off then, so they stay). Switching the arrangement on holds them again while it settles, so REQ-GA-032 still holds with the arrangement on. What the viewer hands to `show` is unchanged (TC-GA-026 stays).
+- `drawing.js`: `setConnecting(on)` (the library then drags neither steps nor the view) and `onConnect(fn)`: the ends are the steps under the pointer at the drag's start and end (`getNodeAt`); a drag onto its own step or onto empty space calls nothing, and a connecting drag is not reported as a drop. Checked once on the real vendored vis-network in Firefox with a throw-away probe (not kept): a -> b reported once, the self-drag nothing, a not moved; with connecting off the same drag moved a by 80 px.
+- `graph_app/viewer.js`: the editor interface of `page-interface-note.md` section 2: `onOpened` (after open, showVersion and reopen), `onSelection` (selectStep, selectConnection, selectNothing, so also picture clicks and the step list), `drawWorking(graph | null)` (the working copy at the places the picture shows, new steps placed by the solver, missing ends drawn as missing steps, the step list from the working copy, selection of its steps through VIEW's `selectStep`; connecting on; `null` draws the stored version, connecting off), `positions`, `reopen` (asks no guard), `guardLeaving` (asked by open and showVersion, so also by previous and next), `decorateHistory`, `areas`. Listeners are lists; without an editor nothing is called and the page is VIEW's.
+- `tests/js/graph-drawing-scheme.test.mjs` line 54 changed test-first (D-670, A-211 note): a dropped step is held without `fixed` (title names REQ-GA-064).
+- New unit tests, written first and seen red (11 of 11 failing, line 54 failing too): `tests/js/graph-drawing-edit.test.mjs` (4: saved place released after settling; dropped step not fixed and held while the arrangement settles; connecting drag; connecting off is a move), `tests/js/graph-viewer-editor.test.mjs` (7: one per interface method group, plus the connect hand-over).
+- `specs/mia/architecture.sysml`: `editorCore` doc names what T-03 built, status `partly`. `check_sysml.sh` and `check_sysml_model.py` OK.
+
+**Tests green (my runs, feedback only):** TC-GA-058 (`test_graph_edit_browser.py`, only its case) red before (second drag ended 100 px short: "a dropped step must not stay fixed"), then green in 3 of 3 runs, and once more after the tidy; `node --test tests/acceptance/graph_view_page.test.mjs` 15/15; VIEW's browser checks in their pre-A-211 form (`goal/v4`'s `test_graph_view_browser.py`, run unchanged from a temporary copy with its `__file__` set to the repository's path so the helpers resolve) 8/8 (TC-GA-033 to 040) in 3 of 3 runs; the current file's TC-GA-033 to 038 and 040 7/7 once; the current TC-GA-039 (A-211) fails at `#edit-start`, as expected until T-04; `node --test "tests/js/*.test.mjs"` 244/244.
+
+**Findings:** none beyond what the task names (REQ-GA-064's defect reproduced by TC-GA-058 and by line 54 before the fix).
+
+**Deviations**
+- The viewer controller has one method more than section 2's table: `onConnect(fn)`, `fn({from, to})` when the owner drags from one step to another while a working copy is drawn. Section 4 says the viewer calls the drawing's `setConnecting` and `onConnect`, but `createEditor` gets only `{document, viewer, api}`, so the editor can hear a connecting drag only through the viewer; section 2 names no method for it. I chose the drawing's own name; connecting is switched by `drawWorking` (on with a working copy, off with `null` and on every stored drawing), which matches section 4's "in edit mode".
+
+**Open questions for Verify**
+1. The added `onConnect` of the viewer (above): the owner to confirm the name, or a plan amendment to section 2 (D-668 fixed the names). No protected check uses it; T-04's editor will. **Settled: the owner kept the name (D-676, 2026-11-28); section 2 of `page-interface-note.md` lists it.**
+2. TR-EDIT-006 names no T-03 check, so no deliberate-defect run was due; TC-GA-058 was seen failing on the unfixed drawing (above).
 
