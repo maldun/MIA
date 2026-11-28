@@ -351,8 +351,9 @@ package MIA_Architecture {
                    entry with its field lists until IF-301 v6, D-614 (2); a kind without a profile and, until CONTEXT, `context` not
                    editable), route 13 `toolbox`, one guard `unknown_kind` / `not_editable` on save and restore before any other check of
                    the body, header fields refused for a workflow graph, `change_header` entries derived and required in the editor's list
-                   (REQ-API-069 to 078). */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py"); }
+                   (REQ-API-069 to 078). Routes 12 and 13 built in T-01 (profile table in graph_profiles.py); guard, header fields
+                   and `change_header` follow in T-02. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py", "graph_profiles.py"); }
         }
         part variantStore {
             doc /* Target: character variants as data (shown or hidden parts, colours), stored like presets; a workflow names one, the chat has the default. */

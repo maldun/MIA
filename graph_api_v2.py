@@ -14,7 +14,7 @@ import math
 from flask import Blueprint, Flask, g, jsonify, request
 
 try:
-    from . import accounts, accounts_api, graph_model, graph_rule_set
+    from . import accounts, accounts_api, graph_model, graph_profiles, graph_rule_set
     from .graph_store_transfer import lag_summary
     from .storage import Storage, StorageError
     from .toolbox import Toolbox, ToolboxError
@@ -23,6 +23,7 @@ except ImportError:
     import accounts
     import accounts_api
     import graph_model
+    import graph_profiles
     import graph_rule_set
     from graph_store_transfer import lag_summary
     from storage import Storage, StorageError
@@ -246,6 +247,11 @@ class GraphReader:
             items.append({"version": entry["version"], **record, "author": entry["author"], "time": entry["time"]})
         return items
 
+    def toolbox_entries(self):
+        """route 13 (REQ-API-073): every entry that is not retired, sorted by ID; the loop controllers are the IDs starting with `control.`"""
+        return [{"id": tid, "trust": entry["trust"], "lifecycle": entry["lifecycle"], "controller": tid.startswith("control.")}
+                for tid, entry in ((tid, self.toolbox.look_up(tid)) for tid in self.toolbox.offer())]
+
     def sent_graph(self, graph_id, body):
         """the graph a request describes: the sent steps and connections under the stored header; `description` taken when sent (IF-104 v2 save body)"""
         stored = self.read_graph(graph_id)
@@ -461,14 +467,13 @@ def create_graph_v2_blueprint(backend, store, is_owner, allowed_origins, *, live
     def changes(graph_id):
         return jsonify(reader.changes(graph_id))
 
-    # IF-104 v3 routes 12 and 13 (G-V4.EDIT): stubs of Plan step 4, written in the implementing task
     @bp.get("/kinds", endpoint="kinds")
     def kinds():
-        return error(501, "not_written")
+        return jsonify(graph_profiles.kinds_answer())
 
     @bp.get("/toolbox", endpoint="toolbox")
     def toolbox():
-        return error(501, "not_written")
+        return jsonify(reader.toolbox_entries())
     return bp
 
 
