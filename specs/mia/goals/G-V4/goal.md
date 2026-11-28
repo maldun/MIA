@@ -128,6 +128,11 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 
 The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the scoped record IDs and their refusal (IF-301), the one rule set of eight rules, and the arrangement record. Until then they are named in `consistency-review.md` section 4.
 
+## Joint amendments
+| Amendment | Interface | Author | Agreed by | State |
+|---|---|---|---|---|
+| A-210 (with A-226) | IF-104 v3 | G-V4.EDIT | G-V4.VIEW, G-V4.REPLAY, G-V4.CONTEXT, G-V4.EDITPLUS (D-612) | agreed 2026-11-28; applied by the parent (owner-run) before EDIT's red tests |
+
 ## Agreement
 | Subgoal | Agreed by | Date |
 |---|---|---|
