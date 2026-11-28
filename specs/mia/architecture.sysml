@@ -343,7 +343,10 @@ package MIA_Architecture {
                    entry create_app(backend, accounts_store, store, allowed_origins), REQ-API-030), adapted from the prototype's graph_proto_app.py (R5)
                    on CORE's GraphModel. Reads (list, graph, versions, arrangement, changes, store, me) for every session; check, save, restore and
                    arrangement writes for the owner only; the store (files or PostgreSQL) named by the store setting; a refused save names the
-                   broken rule (IF-301 v4 of RULES); the record of changes derived, checked and written once. */
+                   broken rule (IF-301 v4 of RULES); the record of changes derived, checked and written once.
+                   G-V4.CONTEXT (target): the context entry of the `kinds` answer of IF-104 v3 and the header fields `categories`, `relations`,
+                   `budget` in the graph body of check and save (A-226, REQ-API-067, 068); the route itself, `change_header` and restore with the
+                   rule report are G-V4.EDIT's (A-210, D-646 (1)). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py"); }
         }
         part variantStore {
@@ -380,6 +383,13 @@ package MIA_Architecture {
         part historyList {
             doc /* Target (G-V4.VIEW): the versions of the open graph newest first, an earlier version shown read-only with its number and time, previous and next (REQ-GA-038 to 040). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/viewer.js", "graph_app/history.js"); }
+        }
+        part contextEditing {
+            doc /* Target (G-V4.CONTEXT, on G-V4.EDIT's editor core, D-631): the context profile in the editor (step types from the
+                   header, a source note on every item, only the relations the two ends allow), the header edited as JSON text and copied
+                   from another context graph in the working copy, shape, colour and name per category from a page-side table with its
+                   legend, every piece of context content put in as text (REQ-GA-046 to 055). Content: ContextGraphContent. */
+            @Implementation { :>> status = ImplementationStatus::proposed; }
         }
         part nodeEditor {
             doc /* Edits one node or edge as a JSON document; saving creates a new version. */
@@ -476,7 +486,9 @@ package MIA_Architecture {
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("plans.py"); }
         }
         part workflowGraph {
-            doc /* Target: workflows and agent sessions stored as process graphs and generated into runner configuration. */
+            doc /* Target: workflows and agent sessions stored as process graphs and generated into runner configuration.
+                   G-V4.CONTEXT (target): the save keeps a context graph's `categories`, `relations` and `budget` in its header and the read
+                   gives them per version; each context step is checked against its own graph's categories (REQ-WFM-169 to 171). */
             @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("context_graph.py", "graph_model.py"); }
         }
         part scheduler {
@@ -726,7 +738,9 @@ package MIA_Architecture {
                    schemas, versions never deleted. Today a graph is one versioned document (graph_tables.py).
                    G-V4.VIEW: the record tables `arrangements` (one per graph, no version) and `graph_changes` (written once, per kept
                    version) of IF-302 v15 (A-172) in record_tables.py, read and written by the graph API v2 (REQ-RTB-010, 011).
-                   G-V4.GRAPHAPI.RULES: the registry of kinds, the rule report and the run check of IF-301 v4 (A-170), in graph_rule_set.py. */
+                   G-V4.GRAPHAPI.RULES: the registry of kinds, the rule report and the run check of IF-301 v4 (A-170), in graph_rule_set.py.
+                   G-V4.CONTEXT (target): IF-301 v6 (A-225): the header of a context graph, the field language (`fields_to_schema`,
+                   `category_schemas`), the eight rules of the context kind, `toolbox_id` not empty (REQ-GTB-061 to 072, REQ-GTB-035). */
             @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_tables.py", "graph_rules.py", "graph_rule_set.py", "record_tables.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
@@ -809,6 +823,7 @@ package MIA_AgentView {
     item def ChatHistory { @Untrusted { origin = "model"; } doc /* Earlier turns, which contain model output and quoted web text. */ }
     item def GeneratedScript { @Untrusted { origin = "model"; } doc /* A check script written by a model; runs only in the sandbox. */ }
     item def Verdict { attribute status : String; }
+    item def ContextGraphContent { @Untrusted { origin = "web"; } doc /* Fields, category and relation names and source notes of a context graph. Typed by the owner today; later filled from documents and web text by the builder (G-V4.BUILDER), so shown as text and never run (HR-006 of G-V4.CONTEXT, REQ-GA-054). */ }
     item def WorkflowEdit { @Untrusted { origin = "user"; } doc /* A workflow, prompt or context graph edited by a user in the graph app (TB-edit). Users are trusted (CON-6); the edit is validated and versioned. */ }
 
     port def UserTextPort { out item userText : UserMessage; }
