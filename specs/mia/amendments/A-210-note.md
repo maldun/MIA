@@ -18,4 +18,4 @@ Status: **draft, review points decided (D-611); agreed by VIEW, REPLAY, CONTEXT 
 
 ## Next
 - Done: review points decided (D-611); VIEW, REPLAY, CONTEXT and EDITPLUS agree (D-612; row in the Joint amendments table of `goals/G-V4/goal.md`).
-- The parent applies v3 to `contracts/IF-104-graph-api.md` (an owner-run step, as A-225's script); EDIT's step 4 writes the v3 mocks and suites red.
+- The parent applies v3 to `contracts/IF-104-graph-api.md` by the owner-run script `tools/apply_amendment_a210.sh` (look first, then `--do`; it stops if v1 or v2 text changed beyond the two intended lines); the draft's title and history row say agreed (D-612). EDIT's step 4 writes the v3 mocks and suites red.
