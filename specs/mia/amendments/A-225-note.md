@@ -1,13 +1,13 @@
 # A-225: IF-301 v6, the header of a context graph, the field language and the eight rules of the context kind (G-V4.CONTEXT Plan, 2026-11-28)
 
-Status: **draft for the owner's review; a joint amendment of IF-301, which is frozen at G-V4 (D-631).** Consumers to agree: VIEW, EDIT, CONTEXT, the run (G-V4.GRAPHAPI.RUN).
+Status: **draft, review points decided (D-641); waiting for the consumers' agreement; a joint amendment of IF-301, which is frozen at G-V4 (D-631).** Consumers to agree: VIEW, EDIT, CONTEXT, the run (G-V4.GRAPHAPI.RUN).
 
 - Text: `A-225/IF-301-graph-tables.md`, a full copy of IF-301 v5 as RUN's A-189 draft has it (`goal/v4.graphapi.run` at `362180c7`) with the v6 changes. v5 is not merged into `goal/v4` yet, so A-225 is applied after RUN's merge; if v5 changes before then, A-225 is rebased onto it.
 - From: prototype round 06 (`prototype/g-v4`, CP26 to CP29, findings 2, 3, 6, 8, 10), decisions D-632 to D-634, D-639 (F2, F6, F10) and the carry-over D-640.
 - What changes (section "What changes against v5"): the header extras `categories`, `relations`, `budget` of a context graph; the field language with `fields_to_schema` and `category_schemas`; the context kind with eight rules (`header`, `step_identity`, `connection_endpoints`, `duplicate_connection`, `category`, `budget`, `source_note`, `relation`); `toolbox_id` not empty; golden 37 to 42; decision 21.
 - Not in IF-301: keeping the header extras on save and read (`graph_model`, a `HEADER` per kind; prototype finding 3) is a requirement of the Workflow management (N-2.3) for CONTEXT's `requirements.md`. `change_header`, the save body with the header, restore with the rule report, and the `kinds` answer are IF-104 v3 (A-226).
 
-## Points for the owner's review (the agent's readings, not yet decided)
+## Points for the owner's review (decided as written, D-641 (1) to (4), 2026-11-28; point 5 is a check, not a decision)
 1. **`header` covers categories and relations only;** the budget stays rule 5 (`budget`) of D-634, so a bad budget is one item (the D-639 row says so).
 2. **One cause, one item, made consistent with ASM-14:** a step of a category the `header` rule names, and a connection whose listed relation the `header` rule names, are not named again by `category` or `relation` (golden 40). The prototype named such steps under `category` too (finding 6).
 3. **`header` names every malformed part** (`categories`, `categories.<id>`, `relations`, each once), as every rule of the report does; the prototype's `header_problem` stopped at the first. `check_record("graphs")`, the Storage layer's guard, names the first part only, as every record check does.

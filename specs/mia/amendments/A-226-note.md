@@ -1,6 +1,6 @@
 # A-226: IF-104 v3, CONTEXT's part (the `kinds` answer, the header in the graph body, `change_header`, restore with the rule report) (G-V4.CONTEXT Plan, 2026-11-28)
 
-Status: **draft for the owner's review.** IF-104 v3 is EDIT's amendment A-210 (`kinds`, `toolbox`, `copy-step`; D-605, D-631); this is the part CONTEXT drafts for it. EDIT merges it into A-210's text when its Plan resumes; both go to G-V4 as one joint amendment (VIEW, REPLAY, CONTEXT, EDIT agree). Builds on IF-301 v6 (A-225).
+Status: **draft, review points decided (D-641); goes into EDIT's A-210.** IF-104 v3 is EDIT's amendment A-210 (`kinds`, `toolbox`, `copy-step`; D-605, D-631); this is the part CONTEXT drafts for it. EDIT merges it into A-210's text when its Plan resumes; both go to G-V4 as one joint amendment (VIEW, REPLAY, CONTEXT, EDIT agree). Builds on IF-301 v6 (A-225).
 
 From: prototype rounds 05 (CP21) and 06 (CP27 to CP29, findings 5, 7, 11), D-631, D-633, D-639 (F7, F9, F11), D-640.
 
@@ -32,6 +32,6 @@ A restore of a version that today's rules refuse answers `422 {"error": "rules_b
 - Shape, words and colour per category in the picture come from a page-side table of the graph app (D-639 F9, D-429 (6)); no field of the API.
 - Category editing in CONTEXT is the header as JSON text plus a copy from another graph, in the page's working copy (D-639 F11, ASM-16): no copy route; the copy is kept by route 9 with `change_header` entries.
 
-## Points for the owner's review
+## Points for the owner's review (decided as written, D-641 (5), (6), 2026-11-28)
 1. `change_header` also covers `description` (route 9 already takes it, and today a changed description makes a version with no entry). The agent recommends it; it touches workflow graphs too.
 2. Header fields sent for a workflow graph are refused rather than ignored.
