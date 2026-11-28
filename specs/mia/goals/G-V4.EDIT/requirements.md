@@ -160,7 +160,7 @@
 - Acceptance criterion: golden 15: saving `cp2.multi` with only a new description gives a new version whose record lists one entry `change_header` with `target: "description"`, `before` the old and `after` the new text; with a changed step too, the `change_step` entry has `n` 1 and the `change_header` entry `n` 2 (exact)
 - Verified by: TC-IF-104-32, TC-API-077
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-226 §3, round 06 finding 7)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-226 §3, round 06 finding 7); accepted by group CH (D-624), Status for the owner to set
 
 ### REQ-API-078 – The editor's entries must cover the header
 - Level: low   Subject: WebApplication
@@ -173,7 +173,7 @@
 - Acceptance criterion: saving `cp2.multi` with a new description and an entry list without `change_header` gives 422 `changes_do_not_match` and no version; the same list with the `change_header` entry is kept with `logged: true` (exact)
 - Verified by: TC-API-078
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 "Entries")
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 "Entries"); accepted by group CH (D-624), Status for the owner to set
 
 ## Group RD – reading a graph of an unknown kind
 
@@ -188,7 +188,7 @@
 - Acceptance criterion: golden 14: `odd.plan` (kind `plan`, two versions, written into the store's files) is listed with `kind: "plan"`, and `read_graph` of each version gives its steps and connections with `kind: "plan"` and no error, on the files and the PostgreSQL backend (exact)
 - Verified by: TC-IF-104-31, TC-WFM-192
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, finding 7)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, finding 7); accepted by group RD (D-625), Status for the owner to set
 
 ## Group EC – the editor core in the page
 
