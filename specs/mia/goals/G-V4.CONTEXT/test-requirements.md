@@ -93,15 +93,17 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Status: Approved
 
 ### TR-CONTEXT-008 – Protected material
-- Applies to: TC-GTB-063, TC-WFM-174, TC-IF-301-41 to TC-IF-301-46
+- Applies to: TC-GTB-063, TC-WFM-174, TC-IF-301-41 to TC-IF-301-46; since A-227 also the checks that save or read the older context fixtures: TC-WFM-164 to TC-WFM-170, TC-WFM-173, TC-WFM-175, TC-WFM-177, TC-GTB-036, TC-WFM-184, the TRANSFER checks TC-SLY-009 to TC-SLY-040 and TC-API-060 to TC-API-067 (the sample store with `context.cp13`), the VIEW checks that seed `ctx.small`
 - Requirement: REQ-GTB-035
 - Group: CR
 - Kind: setup
-- Text: The protected checks of v1 to v5 shall be unchanged except the five files A-225's test amendment names (`tests/acceptance/test_rules_rule_set.py`, `tests/acceptance/contract/test_if_301_v4_rule_set.py`, `tests/helpers/mocks/if_301_graph_tables_v4.py`, `tests/helpers/rules_graphs.py`, and the free `tests/test_graph_rule_set.py`) and TC-WFM-174's fixture; those change only by that amendment, written outside the implementing session.
-- Rationale: the context rule list changes from three to eight (REQ-GTB-035); nothing else of v1 to v5 may change (checked 2026-11-28: 422 and 1141 tests pass with the tightened tool).
+- Text: The protected checks of v1 to v5 shall be unchanged except the files A-225's test amendment names (`tests/acceptance/test_rules_rule_set.py`, `tests/acceptance/contract/test_if_301_v4_rule_set.py`, `tests/helpers/mocks/if_301_graph_tables_v4.py`, `tests/helpers/rules_graphs.py`, the free `tests/test_graph_rule_set.py`, and TC-WFM-174's fixture) and the older context fixtures A-227 names (`tests/fixtures/graphs/context.cp13.json` with its generator `tools/make_core_fixtures.py`, the graph `ctx.small` of `tests/fixtures/graph_view/graphs.json`, and the context graphs written in `tests/acceptance/test_core_context_and_history.py`, `tests/acceptance/test_core_both_stores.py` and `tests/acceptance/test_rules_save.py`). A-227 adds to those context graphs only a header (categories, relations, budget), relations and source notes, and changes no expected value; all of them change only by these amendments, written outside the implementing session.
+- Text in force until A-227 is approved (approved 2026-11-28): The protected checks of v1 to v5 shall be unchanged except the five files A-225's test amendment names (`tests/acceptance/test_rules_rule_set.py`, `tests/acceptance/contract/test_if_301_v4_rule_set.py`, `tests/helpers/mocks/if_301_graph_tables_v4.py`, `tests/helpers/rules_graphs.py`, and the free `tests/test_graph_rule_set.py`) and TC-WFM-174's fixture; those change only by that amendment, written outside the implementing session.
+- Rationale: the context rule list changes from three to eight (REQ-GTB-035), so the context graphs the older checks save must keep the eight rules; giving them a header and source notes keeps what each check is about, while a check that tested only its own rule would otherwise also meet the new ones (D-649: 68 failures on a scratch copy without A-227). Nothing else of v1 to v5 may change (checked 2026-11-28: 422 and 1141 tests pass with the tightened tool).
 - Credibility aspect: reviewer independence
-- Verified by: the diff of the protected folders against `plan-baseline-context` at Verify
-- Status: Approved
+- Verified by: the diff of the protected folders and of the two fixture files against `plan-baseline-context` at Verify
+- Status: Draft (A-227 proposed; the approved text of 2026-11-28 stays in force until the owner approves)
+- History: G-V4.CONTEXT Plan, 2026-11-28, new (approved); Plan step 4, 2026-11-29, changed by A-227 (D-649: the older context fixtures, the widened file list), Draft for the owner's re-approval
 
 ### TR-CONTEXT-009 – The injected text
 - Applies to: TC-GA-050

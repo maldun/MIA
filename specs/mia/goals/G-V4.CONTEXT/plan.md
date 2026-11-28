@@ -35,7 +35,7 @@ Part 1 (backend), staged 2026-11-28 in `specs/mia/amendments/A-225/tests/`, show
 - Already green: TC-GTB-055 (today's header check accepts every header; it turns meaningful with TC-GTB-056); the mock side of TC-IF-301-41 to 46 and of the v4 suite; the v1, v2 and v5 suites.
 - The same tests with the v6 mock laid over `graph_tables` and `graph_rule_set` (scratch only): TC-GTB-055 to 069 and TC-GTB-037 to 045 green, so the expected values are reachable.
 - TR-CONTEXT-003: 1,500 steps; counts with TYPE_SCHEMAS of v5 recorded in TC-GTB-062 (`RECORDED_COUNTS`): data accepted 257, extra 50, parameters 193; transform accepted 181, extra 39, toolbox_id 280; master accepted 23, extra 39, stop 17, stop.max_repetitions 202, stop.max_seconds 70, task 24, toolbox_id 125.
-- Open (handover of the staging): with the eight rules live, protected tests outside TR-CONTEXT-008's list save context graphs without categories or source notes and would be refused (test_core_save 23, test_core_context_and_history 7 besides TC-WFM-174, test_core_both_stores 2, test_rules_save 2, test_transfer_* 34 failures on the scratch copy).
+- Settled by D-649 (A-227 drafted 2026-11-29, `specs/mia/amendments/A-227-note.md`, installed with A-225 by the same script): the older context fixtures get the header, relations and source notes of IF-301 v6. After the install, besides the reds above: the exact read-backs of `context.cp13` (TC-WFM-165, 169: 28 subtests; TC-WFM-177: 2) stay red until T-03 keeps the header (the owner's point in the note). TC-GTB-056's relation case uses `ctx.lookup`'s header and the unknown category `person` (D-650).
 
 ## Tasks
 | Task | Implements | Green when | Depends on |

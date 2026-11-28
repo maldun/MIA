@@ -82,13 +82,13 @@ class HeaderAndFieldLanguage(unittest.TestCase):
         topic_with_date = [dict(c) for c in lookup()["categories"]]
         topic_with_date[2] = dict(topic_with_date[2], fields=[{"name": "title", "input": "date"}])
         without_id = [dict(c) for c in lookup()["categories"]] + [{"name": "nameless", "fields": []}]
-        # The header of golden 37 (only `topic`) for the relation to `claim`: ctx.lookup has a category `claim`, so a relation to it is well
-        # formed there; REQ-GTB-062's acceptance criterion names golden 37 for this case.
-        golden37_claim = {"id": "ctx.a", "data": dict(golden37_header(), relations=[{"name": "about", "from": ["topic"], "to": ["claim"]}])}
+        # ctx.lookup has the categories claim, source and topic, so the relation leads to `person` (a category of ctx.other only); its name
+        # `mentions` is new, so the unknown category is the one cause (D-650: ctx.lookup's header in all five cases)
+        to_unknown = [dict(r) for r in lookup()["relations"]] + [{"name": "mentions", "from": ["claim"], "to": ["person"]}]
         cases = [  # label, the header record, the part named
             ("budget 0", lookup_header(budget=0), "budget"),
             ("budget true", lookup_header(budget=True), "budget"),
-            ("a relation to claim (golden 37)", golden37_claim, "relations"),
+            ("a relation to a category the header lacks", lookup_header(relations=to_unknown), "relations"),
             ("a category without id", lookup_header(categories=without_id), "categories"),
             ("a field of topic with the input date", lookup_header(categories=topic_with_date), "categories.topic"),
         ]

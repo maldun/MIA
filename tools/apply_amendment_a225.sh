@@ -5,11 +5,15 @@
 # against the new mock and the real modules. Also installed: the red backend tests of CONTEXT (TC-GTB-055 to 069, TC-WFM-189 to 191), their helper
 # context_graphs.py (ctx.lookup and ctx.other of prototype round 06 at 079eb7e9, TR-CONTEXT-002; the generator of TR-CONTEXT-003 with its counts),
 # and the five protected files whose context rule list or fixture changes with REQ-GTB-035 and REQ-WFM-156 (TR-CONTEXT-008).
+# A-227 (D-649, drafted 2026-11-28): the older context fixtures get the header, relations and source notes of IF-301 v6, so the protected checks of
+# CORE, RULES, TRANSFER and VIEW keep the eight rules: tests/fixtures/graphs/context.cp13.json (with its generator tools/make_core_fixtures.py),
+# ctx.small of tests/fixtures/graph_view/graphs.json, and the context graphs written in test_core_context_and_history.py, test_core_both_stores.py
+# and test_rules_save.py (specs/mia/amendments/A-227-note.md; TR-CONTEXT-008 widened). Install only with A-227 and TR-CONTEXT-008 approved.
 # The free unit test tests/test_graph_rule_set.py changes in T-02, not here. The page and API red tests (part 2) come with a later script.
 # Drafts in specs/mia/amendments/A-225/.
 # INSTALL IT ON THE LINE OF WORK goal/v4.context.
 #   bash tools/apply_amendment_a225.sh           show the diff (changes nothing); add --report for the readable form
-#   bash tools/apply_amendment_a225.sh --do      install and run the checks; commit afterwards as "plan: A-225 installed (red tests of CONTEXT, backend)"
+#   bash tools/apply_amendment_a225.sh --do      install and run the checks; commit afterwards as "plan: A-225 and A-227 installed (red tests of CONTEXT, backend)"
 set -eu
 cd "$(dirname "$0")/.."
 . tools/amendment_lib.sh
@@ -28,6 +32,12 @@ copy "$A/tests/helpers/rules_graphs.py" tests/helpers/rules_graphs.py
 copy "$A/tests/acceptance/contract/test_if_301_v4_rule_set.py" tests/acceptance/contract/test_if_301_v4_rule_set.py
 copy "$A/tests/acceptance/test_rules_rule_set.py" tests/acceptance/test_rules_rule_set.py
 copy "$A/tests/acceptance/test_core_context_and_history.py" tests/acceptance/test_core_context_and_history.py
+# A-227
+copy "$A/tests/fixtures/graphs/context.cp13.json" tests/fixtures/graphs/context.cp13.json
+copy "$A/tools/make_core_fixtures.py" tools/make_core_fixtures.py
+copy "$A/tests/fixtures/graph_view/graphs.json" tests/fixtures/graph_view/graphs.json
+copy "$A/tests/acceptance/test_core_both_stores.py" tests/acceptance/test_core_both_stores.py
+copy "$A/tests/acceptance/test_rules_save.py" tests/acceptance/test_rules_save.py
 finish
 
 echo
@@ -40,3 +50,13 @@ for f in tests/acceptance/contract/test_if_301_v6_context.py tests/acceptance/te
          tests/acceptance/contract/test_if_301_v2_graph_tables.py tests/acceptance/contract/test_if_301_graph_tables.py; do
     printf '%-62s ' "$f"; "$PY" "$f" 2>&1 | tail -1
 done
+echo
+echo "== A-227: the generator gives the installed fixtures; the checks fed by the older context fixtures"
+echo "   (green except the exact read-backs of context.cp13 until T-03 keeps the header: test_core_save 28 subtests, TC-WFM-177 2; TC-WFM-174 as above)"
+"$PY" tools/make_core_fixtures.py --check
+for f in tests/acceptance/test_core_save.py tests/acceptance/test_core_both_stores.py tests/acceptance/test_rules_save.py \
+         tests/acceptance/test_transfer_backend.py tests/acceptance/test_transfer_interrupt.py tests/acceptance/test_transfer_move.py \
+         tests/acceptance/test_transfer_sets.py tests/acceptance/test_transfer_sync.py tests/acceptance/test_view_backend.py; do
+    printf '%-62s ' "$f"; "$PY" "$f" 2>&1 | grep -E '^(OK|FAILED)' | tail -1
+done
+printf '%-62s ' "tests/acceptance/graph_view_page.test.mjs"; node --test tests/acceptance/graph_view_page.test.mjs 2>&1 | grep -E '^# (pass|fail)' | tr '\n' ' '; echo

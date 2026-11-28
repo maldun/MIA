@@ -43,17 +43,32 @@ def model(store, author="ann"):
     return graph_model.GraphModel(store, author=author)
 
 
+# A-227 (D-649): the header and the source notes IF-301 v6 asks of a context graph, so the context graphs of these checks keep the eight rules
+# of the context kind and each check still meets only the rule it is about: open categories without a required field, the relation
+# `supports` (source to claim) and `about` (between any two of the three categories), the source note NOTE on every step and connection.
+CATEGORIES = [{"id": "claim", "fields": [{"name": "text", "input": "text"}]}, {"id": "source", "fields": [{"name": "url", "input": "text"}]},
+              {"id": "note", "fields": [{"name": "text", "input": "text"}]}]
+RELATIONS = [{"name": "supports", "from": ["source"], "to": ["claim"]},
+             {"name": "about", "from": ["claim", "source", "note"], "to": ["claim", "source", "note"]}]
+NOTE = "the check"
+
+
 def step(local_id, category, **fields):
-    return {"id": local_id, "data": dict({"type": category}, **fields)}
+    return {"id": local_id, "data": dict({"type": category, "source": NOTE}, **fields)}
 
 
 def connection(local_id, start, end, **data):
     return {"id": local_id, "from": start, "to": end, "data": data}
 
 
+def context_connection(local_id, start, end, relation):
+    """A-227: a connection of a context graph, with its relation and the source note NOTE."""
+    return connection(local_id, start, end, relation=relation, source=NOTE)
+
+
 def context_graph(graph_id, nodes, edges, description="a context graph"):
     return {"id": graph_id, "kind": "context", "context_graph_id": "", "testbench_id": "", "description": description,
-            "nodes": nodes, "edges": edges}
+            "categories": copy.deepcopy(CATEGORIES), "relations": copy.deepcopy(RELATIONS), "nodes": nodes, "edges": edges}
 
 
 def workflow_graph(graph_id, description="a workflow graph"):
@@ -80,7 +95,7 @@ class ContextGraphs(unittest.TestCase):
         store = new_store(self)
         graph = context_graph("c", [step("claim", "claim", text="water boils at 100 C"), step("source", "source", url="local:book-1"),
                                     step("note", "note", text="ctx")],
-                              [connection("e1", "source", "claim", relation="supports"), connection("e2", "claim", "note")])
+                              [context_connection("e1", "source", "claim", "supports"), context_connection("e2", "claim", "note", "about")])
         # When: it is saved
         result = model(store).save_graph(graph)
         # Then: it is saved as version 1 of the graph
@@ -153,8 +168,9 @@ class ContextGraphs(unittest.TestCase):
         -> ["e1"] (the connection that has the missing end); nothing written. An empty context graph `empty` -> saved, one header version."""
         claim, source = step("claim", "claim", text="t"), step("source", "source")
         cases = (("repeated step", [claim, step("claim", "note")], [], ["claim"]),
-                 ("repeated connection", [claim, source], [connection("e1", "source", "claim"), connection("e1", "claim", "source")], ["e1"]),
-                 ("missing step", [claim], [connection("e1", "claim", "ghost")], ["e1"]))
+                 ("repeated connection", [claim, source],
+                  [context_connection("e1", "source", "claim", "supports"), context_connection("e1", "claim", "source", "about")], ["e1"]),
+                 ("missing step", [claim], [context_connection("e1", "claim", "ghost", "about")], ["e1"]))
         for name, nodes, edges, named in cases:
             with self.subTest(name):
                 # Given: a context graph with a repeated step ID, a repeated connection ID or a connection to a missing step
@@ -308,7 +324,7 @@ class ReadingAndHistory(unittest.TestCase):
     @staticmethod
     def _retag_support_connection(graph):
         edge = next(e for e in graph["edges"] if e["id"] == "e1")
-        edge["data"] = {"relation": "refutes"}
+        edge["data"]["relation"] = "refutes"         # A-227: the relation changes, the source note stays (context.cp13 lists `refutes`)
         graph["description"] = "context.cp13, third version"
         return graph
 
