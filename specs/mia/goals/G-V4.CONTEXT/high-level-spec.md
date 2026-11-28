@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.CONTEXT – context graphs in the graph app
 
-**Status:** Draft (agent, 2026-11-28), for the owner's review; nothing here is decided beyond the decisions it names
+**Status:** Draft (agent, 2026-11-28); open questions decided (D-646); HR-001 to HR-008 wait for the owner's item review
 **Top-level spec:** `top-level-spec.md` (FR-75; REQ-GA-006)   **Owner:** Stefan Reiterer   **Date:** 2026-11-28
 **Basis:** the validated prototype round 06 (`../G-V4/prototype/rounds/06/`, branch `prototype/g-v4`; all outcome rows met, D-645; carry-over D-640), round 05's editor profile (CP21), the decisions D-429, D-631 to D-634, D-639 to D-644, the drafts A-225 (IF-301 v6) and A-226 (CONTEXT's part of IF-104 v3, inside EDIT's A-210).
 
@@ -39,7 +39,7 @@ CONTEXT adds no node and no new technology. It gives the context kind what the w
 No new dependency is added.
 
 ## 3. High-level requirements
-Hard bounds: **none proposed.** The prototype's checks of a context graph take milliseconds; no user task depends on a time limit. The kinds `rule`, `measure` and `constraint` follow RULES' approved high-level spec (D-416).
+Hard bounds: **none** (owner, D-646 (3)). The prototype's checks of a context graph take milliseconds; no user task depends on a time limit. The kinds `rule`, `measure` and `constraint` follow RULES' approved high-level spec (D-416).
 
 ### HR-001 – The header of a context graph
 - Kind: rule
@@ -119,7 +119,7 @@ No new node. Interfaces that change: **IF-301 v6** (A-225; agreed by every consu
 | Proposed goal / subgoal | Outcome it delivers | Top-level items | Why this cut | How it is checked |
 |---|---|---|---|---|
 | CONTEXT (this) | the owner changes a context graph with its own categories, relations, budget and rules | FR-75, REQ-GA-006 | one leaf after EDIT; about 15 to 20 requirements and five tasks expected (IF-301 v6 in the tables and the rule set; the header in the model; the context profile and the header editor in the page; the look per category; the browser walk) | HR-007, HR-008 |
-Keep together: below the split signals (one top-level item, one user task, one supervision). A split into a backend part (IF-301 v6, the model) and a page part would let the backend start before EDIT's merge; it costs a second line of work for a few tasks. The agent recommends keeping together.
+Keep together: below the split signals (one top-level item, one user task, one supervision). A split into a backend part (IF-301 v6, the model) and a page part would let the backend start before EDIT's merge; it costs a second line of work for a few tasks. Kept together (owner, D-646 (2)).
 
 ## 5. Integration with the existing system
 - Changed: `graph_tables.py` (header fields, the field language, `fields_to_schema`, `category_schemas`, `toolbox_id` not empty), `graph_rule_set.py` (the context entry of the registry, the rules `header`, `category`, `budget`, `source_note`, `relation`), `graph_model.py` (`HEADER` per kind, the categories of the header in the context step check), the profile table of the `kinds` answer (EDIT's module) and the page modules of EDIT's core (the context profile, the header editor, the copy, the look per category). The contract `contracts/IF-301-graph-tables.md` to v6 with its suite (protected: through A-225 at G-V4).
@@ -131,10 +131,10 @@ Keep together: below the split signals (one top-level item, one user task, one s
 ## 6. Risks and open questions
 | Risk / question | Impact | Mitigation / owner |
 |---|---|---|
-| CONTEXT's Implement waits for EDIT's core, whose Plan resumes only after CONTEXT's Plan | CONTEXT's code starts late | the split of section 4 (backend first) is the alternative; owner |
+| CONTEXT's Implement waits for EDIT's core, whose Plan resumes only after CONTEXT's Plan | CONTEXT's code starts late | **decided (D-646 (2)):** accepted; no backend-first split |
 | A-225 is applied only after RUN's merge (v5) | IF-301 v6 cannot be merged before RUN | RUN is at Verify; D-644 found no rebase needed |
 | A-226 needs REPLAY's agreement inside A-210 | `change_header` waits | asked when A-210 goes to G-V4 |
-| Who implements which part of IF-104 v3: EDIT the routes and the record of changes, CONTEXT the context entry of the profile and the header fields of the body (this spec's reading of D-631 and D-643) | double or missing work | owner, in the HLS questionnaire |
+| Who implements which part of IF-104 v3 | double or missing work | **decided (D-646 (1)):** EDIT the routes, `change_header` and restore; CONTEXT the context entry of the profile and the header fields of the body |
 | Context graphs kept before this design (test and prototype stores) break `category` and `source_note` | none in real use | D-639 F4: Deploy's preflight confirms the live store holds none |
 | Content of a context graph is untrusted text | markup injection in the page | HR-006; one check per field kind in step 3 |
 
