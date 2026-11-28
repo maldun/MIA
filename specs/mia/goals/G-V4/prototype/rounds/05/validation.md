@@ -54,8 +54,8 @@ Remarks on the chosen layout (what to change before it becomes a requirement):
 ## Open decisions found (see `prototype-report.md`)
 | # | Question | Agent's recommendation | Owner's decision |
 |---|---|---|---|
-| F5 | Is the `kinds` route a read route (any logged-in account) or an owner route? | a read route: a guest's viewer can use the words and shapes too | |
-| F9 | Saving the arrangement of a graph the editor cannot change (unknown kind): allowed or refused? | allowed: the arrangement is not a version | |
+| F5 | Is the `kinds` route a read route (any logged-in account) or an owner route? | already decided: a read route (D-611 (1), A-210) | decided, nothing to fill |
+| F9 | Saving the arrangement of a graph the editor cannot change (unknown kind): allowed or refused? | already decided: allowed (D-611 (3), A-210) | decided, nothing to fill |
 | F14 | The rule report and Keep stay in view while the form scrolls, in the chosen layout: a requirement of EDIT? | yes | |
 | F17 | The left column's heading in edit mode (layout A only): "Editing" instead of "Selection"? | yes, if A is chosen | |
 | F19 | The editor's hooks into VIEW's product `viewer.js` (one viewer with an editor interface) rather than a second viewer: changed in EDIT's task, VIEW's checks kept green? | yes | |
