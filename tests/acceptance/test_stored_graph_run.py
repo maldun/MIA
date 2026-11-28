@@ -1,6 +1,6 @@
 """Acceptance tests of the stored-graph path of the run (G-V4.GRAPHAPI.RUN, protected after the Plan gate): TC-RUN-044 to TC-RUN-047, TC-WFM-187 and
-TC-RUN-048 (A-190), TC-WFM-187 and
-TC-WFM-115 (REQ-RUN-042 to 046, REQ-WFM-168, REQ-WFM-115) against Core with `graph_store=` (D-480), on the scripted replies of REQ-WFM-058 and a throw-away
+TC-RUN-048 (A-190), TC-RUN-050 (A-191), TC-WFM-187 and
+TC-WFM-115 (REQ-RUN-042 to 046, REQ-RUN-048, REQ-WFM-168, REQ-WFM-115) against Core with `graph_store=` (D-480), on the scripted replies of REQ-WFM-058 and a throw-away
 files store (TR-RUN-005, -006, -009). The model here is the scripted fake: it shows the code path, never decides an eval criterion. TC-RUN-045 is green from the
 start (it guards a run without a stored graph); the others are red until the runner task. "No step ran" is shown by the model and the tools as markers: every
 step of verify_claim with an effect goes through one of them, and the sound twin of each check shows they fire (TR-RUN-006).
@@ -150,6 +150,46 @@ class RunFromTheStore(StoreCase):
                 # Then: it read the stored graph once and gives the recorded answer
                 self.assertEqual(len(store.reads), 1)
                 self.assertEqual(json.loads(json.dumps(result.answer)), recorded[skill]["answer"])
+
+    @mark.req("REQ-RUN-048")
+    def test_a_variant_run_does_not_use_the_stored_graph(self):
+        """TC-RUN-050 (A-191): a run with a variant pipeline reads the store 0 times, has no graph in its record and runs as the same variant without a store.
+
+        Example: verify_claim with verify.jury@1 against a store holding verify.single@1: reads [], 3 model calls, done, as on a Core without a store.
+        """
+        for skill, variant in (("verify_claim", "verify.jury@1"), ("research", "research.baseline@1")):
+            with self.subTest(skill=skill):
+                # Given: the skill's own graph saved into a throw-away store with the counted read; the variant; the scripted replies
+                store = ThrowAwayStore()
+                self.addCleanup(store.close)
+                store.save(GRAPHS[skill + ".md"])
+                # When: the skill runs its scripted input with the variant, against the store and on a Core without a store
+                result, rec, core = variant_run(skill, variant, store)
+                without, bare = variant_run(skill, variant, None)[:2]
+                # Then: the store was read 0 times, and the run record has neither graph nor graph_version
+                self.assertEqual(store.reads, [])
+                record = run_record(core, result)
+                self.assertEqual(("graph" in record, "graph_version" in record), (False, False))
+                # And: the model calls and the answer equal those of the same variant without a store
+                self.assertEqual((result.status, without.status), ("done", "done"))
+                self.assertIsNone(first_difference(bare.model_calls(), rec.model_calls()), "%s: the calls differ" % skill)
+                self.assertEqual(json.loads(json.dumps(result.answer)), json.loads(json.dumps(without.answer)))
+                # And: the sound twin, the same skill without a variant, reads its store once (the counter can fire)
+                twin = ThrowAwayStore()
+                self.addCleanup(twin.close)
+                twin.save(GRAPHS[skill + ".md"])
+                stored_run(skill, twin, tempfile.mkdtemp(prefix="run-log-"))
+                self.assertEqual(len(twin.reads), 1)
+
+
+def variant_run(skill, variant, store):
+    """Core with the variant pipeline given by the caller, with `graph_store=` the store or none, on the scripted replies; returns (result, recording, core)"""
+    from core import Core
+    from library import Library
+    rec = Recording()
+    extra = {"graph_store": store} if store is not None else {}
+    core = Core(SKILLS, Library(LIBRARY), tempfile.mkdtemp(prefix="run-log-"), model=RecordingModel(ScriptedModel(), rec), tools=scripted_tools(rec), **extra)
+    return core.run(skill, INPUTS[skill], pipeline=variant, started_by="command"), rec, core
 
 
 class SameCallsAndOutputs(StoreCase):

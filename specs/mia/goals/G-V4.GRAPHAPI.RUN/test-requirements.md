@@ -61,7 +61,7 @@ At the merge TR-RUN-001 to 012 go unchanged into the protected `specs/mia/test-r
 - Status: Approved
 
 ### TR-RUN-005 – The fake model server
-- Applies to: TC-WFM-187, TC-RUN-044, TC-RUN-045, TC-RUN-046, TC-RUN-047, TC-RUN-048
+- Applies to: TC-WFM-187, TC-RUN-044, TC-RUN-045, TC-RUN-046, TC-RUN-047, TC-RUN-048, TC-RUN-050
 - Requirement: REQ-WFM-168
 - Group: EP
 - Kind: setup
@@ -83,7 +83,7 @@ At the merge TR-RUN-001 to 012 go unchanged into the protected `specs/mia/test-r
 - Status: Approved
 
 ### TR-RUN-007 – Each check is shown able to fail
-- Applies to: TC-GTB-048, TC-GTB-050, TC-GTB-051, TC-GTB-052, TC-GTB-053, TC-WFM-185, TC-WFM-186, TC-RUN-042, TC-RUN-044, TC-RUN-046, TC-RUN-047, TC-RUN-048, TC-RUN-049, TC-WFM-187
+- Applies to: TC-GTB-048, TC-GTB-050, TC-GTB-051, TC-GTB-052, TC-GTB-053, TC-WFM-185, TC-WFM-186, TC-RUN-042, TC-RUN-044, TC-RUN-046, TC-RUN-047, TC-RUN-048, TC-RUN-049, TC-RUN-050, TC-WFM-187
 - Requirement: REQ-GTB-060
 - Group: CR
 - Kind: setup
@@ -105,7 +105,7 @@ At the merge TR-RUN-001 to 012 go unchanged into the protected `specs/mia/test-r
 - Status: Approved
 
 ### TR-RUN-009 – The throw-away store and the counted read
-- Applies to: TC-RUN-044, TC-RUN-045, TC-RUN-046, TC-RUN-047, TC-RUN-048, TC-WFM-187, TC-WFM-115, TC-WFM-110, TC-WFM-111, TC-WFM-112, TC-WFM-113, TC-WFM-114, SMOKE-RUN-001
+- Applies to: TC-RUN-044, TC-RUN-045, TC-RUN-046, TC-RUN-047, TC-RUN-048, TC-RUN-050, TC-WFM-187, TC-WFM-115, TC-WFM-110, TC-WFM-111, TC-WFM-112, TC-WFM-113, TC-WFM-114, SMOKE-RUN-001
 - Requirement: REQ-RUN-042
 - Group: EP
 - Kind: setup

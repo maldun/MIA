@@ -36,7 +36,7 @@
 | 2 | RV | The rule set reads the loaded graph, with the same answers (HR-001, HR-006) | REQ-GTB-059, REQ-GTB-060, REQ-GTB-043 (changed) |
 | 3 | OR | The order of steps on the loaded graph, ties in the order steps became ready (FR-65, HR-002) | REQ-WFM-166, REQ-WFM-167, REQ-RUN-016 (changed) |
 | 4 | RN | The run reads the loaded graph, one step at a time (FR-65, HR-001, HR-002, HR-003) | REQ-RUN-040, REQ-RUN-041, REQ-RUN-047 (A-190) (and REQ-RUN-030 to 035 taken in unchanged, below) |
-| 5 | SP | A skill runs from its stored graph, and its run record says which (HR-004) | REQ-RUN-042, REQ-RUN-043, REQ-RUN-044, REQ-RUN-045, REQ-RUN-046 (A-190) |
+| 5 | SP | A skill runs from its stored graph, and its run record says which (HR-004) | REQ-RUN-042, REQ-RUN-043, REQ-RUN-044, REQ-RUN-045, REQ-RUN-046 (A-190), REQ-RUN-048 (A-191) |
 | 6 | EQ | The six skills give the same results from their stored graph (NFR-17, HR-007) | REQ-WFM-168, REQ-WFM-110 (changed), REQ-WFM-111 (changed), REQ-WFM-112 (changed), REQ-WFM-113 (changed), REQ-WFM-114 (changed), REQ-WFM-115 (changed) |
 
 ## Group LG – the loader
@@ -310,6 +310,19 @@ REQ-RUN-030 to REQ-RUN-035 (Stage gets inputs, outputs and settings; per-output 
 - Verified by: TC-RUN-048
 - Status: Approved
 - History: G-V4.GRAPHAPI.RUN T-03, 2026-11-27, new by amendment A-190 (D-485, owner's word in the questionnaire); Approved confirmed in Emacs on 2026-11-27
+
+### REQ-RUN-048 – A variant run does not use the stored graph
+- Level: low-2   Subject: TaskRuntime
+- Group: SP
+- Text: When a skill runs with a pipeline given by the caller, the Pipeline runner shall run that pipeline as before this change, without reading the store.
+- Rationale: a variant (`Core.run(..., pipeline=...)`, as the eval harness and the evidence tests use it) is not the skill's graph, so the skill's stored graph does not stand for it; the code of T-03 already does so (`core.py` `run`), and no requirement said it (implementation log, "Unspecified behavior", row 1; owner D-488). How variants run once stored graphs are the only path is for G-V4.GRAPHAPI.SWITCH
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with the skill's graph saved in a throw-away store, a run with a variant pipeline reads the store 0 times, its run record has no `graph` field, and its model calls and answer equal those of the same variant without a store (0 differences)
+- Verified by: TC-RUN-050
+- Status: Draft
+- History: G-V4.GRAPHAPI.RUN before Verify, 2026-11-28, new by amendment A-191 (D-488, owner's questionnaire)
 
 ## Group EQ – the six skills from their stored graph
 

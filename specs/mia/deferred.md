@@ -634,3 +634,48 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Decision: D-502 (3), 2026-11-25
 - Sign-off: [X]
 - Status: open
+
+## TD-96 – A stored graph that is not used says so
+- Kind: defer
+- Requirement: REQ-RUN-042 (implementation log of G-V4.GRAPHAPI.RUN, "Unspecified behavior" row 2)
+- Interim criterion: a skill whose stored graph has an `ask_user` step while `ask` is given, or whose pipeline cannot be converted, runs on the old runner as before; nothing records that the stored graph was not used
+- Target: such a run either runs from the stored graph, is refused, or its run record names the stored graph that was not used and why; decided with the run path of SWITCH
+- Reason: no stored graph exists in the live store before G-V4.GRAPHSTORE.MIGRATION, so it cannot happen in use yet; SWITCH makes stored graphs the run path (owner D-488)
+- Effort: about an hour plus a check, once the target is decided
+- Risk of the gap: an eval or a run log shows the old runner where a stored graph was expected. Mitigation: the run record has no `graph` field then (REQ-RUN-044)
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Target check: specified only
+- Decision: D-488, 2026-11-28
+- Sign-off: [ ]
+- Status: open
+
+## TD-97 – A stored graph without its result step
+- Kind: defer
+- Requirement: REQ-RUN-046 (open point of A-190; "Unspecified behavior" row 3)
+- Interim criterion: a stored graph that lacks the data step the skill's pipeline names as its result runs to `done` with no answer (None)
+- Target: the run ends refused, naming the missing result step, the graph ID and the version, as REQ-RUN-045 does for a broken rule
+- Reason: only an edited stored graph can lack it, and editing comes with G-V4.EDIT; SWITCH makes stored graphs the run path (owner D-488)
+- Effort: under an hour plus a check
+- Risk of the gap: an edited graph answers nothing without saying why. Mitigation: no stored graph is edited before EDIT's merge
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Target check: specified only
+- Decision: D-488, 2026-11-28
+- Sign-off: [ ]
+- Status: open
+
+## TD-98 – `tests/plain_modules.py` may no longer be needed
+- Kind: defer
+- Requirement: – (test support; F-3 of G-V3.REPORT, F-7 of G-V4.GRAPHAPI.RUN)
+- Interim criterion: `tests/plain_modules.py` hides the package `MIA` for four converted-skill test modules, as before
+- Target: the shim is removed, and the four modules pass without it in the unit suite
+- Reason: after F-7's fix (T-05) the second `common_operations` should no longer appear; outside RUN's tasks (owner D-489)
+- Effort: under an hour
+- Risk of the gap: none in use; a test shim hides how the modules import
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH, or the next change of those four test modules, whichever first
+- Target check: specified only
+- Decision: D-489, 2026-11-28
+- Sign-off: [ ]
+- Status: open
