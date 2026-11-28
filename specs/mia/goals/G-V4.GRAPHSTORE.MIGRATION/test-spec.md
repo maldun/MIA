@@ -1,6 +1,6 @@
 # Test specification: G-V4.GRAPHSTORE.MIGRATION
 
-**Requirements:** `requirements.md` (REQ-WFM-200 to 228 without 220 (withdrawn, D-571), REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Draft (2026-11-28, agent by delegation, D-560)
+**Requirements:** `requirements.md` (REQ-WFM-200 to 228 without 220 (withdrawn, D-571), REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Approved by the owner 2026-11-28 (box at the end); written by the agent by delegation (D-560)
 
 Where they go at the merge: the TC-WFM rows and TC-IF-203-18 to 21 into the test spec of N-2.3, TC-SLY-042 into N-3.1, TC-RTB-040 and TC-IF-302-15 into N-3.3, the TC-RUN rows into N-2.4.1, SMOKE-MIGRATION-001 into the root smoke table. This file stays as the record of the goal.
 
@@ -271,4 +271,4 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 ## Approval
 The approval of the whole test spec (checks, edge inputs, smoke row, scenarios) is the owner's: tick the box (in Emacs `C-c C-c` on the line); the agent then sets the status to Approved and never before.
 
-- [ ] Approved by maldun (owner). Date:
+- [X] Approved by maldun (owner). Date: 2026-11-28

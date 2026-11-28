@@ -102,4 +102,4 @@ Regression set: after every task the unit suite (`discover -s tests`, 2676 tests
 - Notes for other subgoals: SWITCH finds TD-96, 97, 99 closed and the import's refusal of the nine user-interface skills to lift (REQ-WFM-221); the retirement of the document form (IF-104 v1, `graph_rules.py`, the library kinds `workflows`, `context_graphs`) is its own amendment after the owner confirms the real move (D-368 (2)).
 
 ## Plan gate
-- [ ] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (red tests staged in `red-tests/`, A-240 and A-241 staged). Date:
+- [X] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (red tests staged in `red-tests/`, A-240 and A-241 staged). Date: 2026-11-28

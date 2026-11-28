@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.GRAPHSTORE.MIGRATION – today's graphs moved, skills imported and run from their stored graph, snapshots of stored graphs
 
-**Status:** Draft (2026-11-28, written by the agent by delegation, D-560); the approval of the whole document is the owner's box below
+**Status:** Approved by the owner 2026-11-28 (box below); written by the agent by delegation (D-560)
 **Top-level spec:** `../G-V4.GRAPHSTORE/top-level-spec.md` (FR-61, FR-62 of the group spec; FR-47 of the product spec, `specs/mia/requirements.md`)   **Owner:** Stefan Reiterer   **Date:** 2026-11-28
 **Basis:** the read-only survey of 2026-11-28 (in D-562), CORE, TRANSFER and RUN as merged into `goal/v4` (`d3d449bb`), the owner's points D-561 and the delegated points D-562.
 
@@ -59,7 +59,7 @@ Hard bounds: **none** (the data is small: one old graph on the host and at most 
 - Text: The trial of the move shall run on a copy of the live store and leave every record of the live store unchanged.
 - Rationale: FR-61's outcome ("nothing real changes"); D-373 (a trial on a copy first).
 - Depends on: DEP-3, DEP-4
-- Status: Draft
+- Status: Approved
 
 ### HR-002 – One report per move
 - Kind: rule
@@ -67,7 +67,7 @@ Hard bounds: **none** (the data is small: one old graph on the host and at most 
 - Text: Each trial and each real move shall produce a report that compares every old graph with its stored graph by steps, connections and versions and names every difference besides the new names.
 - Rationale: FR-61's outcome; `review`'s notes in the description are the one named difference (D-561 (3)); derived documents are listed with the graph that replaces them (D-562 (3)).
 - Depends on: DEP-5
-- Status: Draft
+- Status: Approved
 
 ### HR-003 – Old rows stay until the owner confirms
 - Kind: rule
@@ -75,7 +75,7 @@ Hard bounds: **none** (the data is small: one old graph on the host and at most 
 - Text: The old rows shall stay until the owner removes them with the fingerprint of a real-move report whose rows are still unchanged, and the removal shall archive every old row and version before removing any.
 - Rationale: FR-61 ("the old graphs remain until the owner confirms"); D-562 (7).
 - Depends on: DEP-3
-- Status: Draft
+- Status: Approved
 
 ### HR-004 – Every old version becomes a version
 - Kind: rule
@@ -83,7 +83,7 @@ Hard bounds: **none** (the data is small: one old graph on the host and at most 
 - Text: The move shall save every version of every old graph, oldest first, as a version of the stored graph with the same ID and record its origin in a `migrate` entry.
 - Rationale: OC-1 ("reads back as before", versions); the entry serves the restore of old snapshots (D-561 (2)).
 - Depends on: DEP-2
-- Status: Draft
+- Status: Approved
 
 ### HR-005 – A skill's pipeline is imported once
 - Kind: rule
@@ -91,7 +91,7 @@ Hard bounds: **none** (the data is small: one old graph on the host and at most 
 - Text: The import shall store a skill's converted pipeline as its stored graph once, add nothing when it is unchanged, and add a version for a changed one only after showing the differences and getting the owner's yes.
 - Rationale: FR-62's outcome; D-374 (2).
 - Depends on: DEP-2, DEP-5
-- Status: Draft
+- Status: Approved
 
 ### HR-006 – Skills run from their stored graph in the app
 - Kind: rule
@@ -99,7 +99,7 @@ Hard bounds: **none** (the data is small: one old graph on the host and at most 
 - Text: The app shall run a skill with a stored graph from that graph, and the run record of a skill run that uses no stored graph shall say why.
 - Rationale: FR-62 ("the run says so"); OC-3; TD-96 and TD-99 settled (D-561 (4), D-562 (5)).
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
 
 ### HR-007 – A stored graph without its result step is refused
 - Kind: rule
@@ -107,7 +107,7 @@ Hard bounds: **none** (the data is small: one old graph on the host and at most 
 - Text: A run from a stored graph that lacks the data step the skill's pipeline names as its result shall be refused before any model or tool call, naming the step, the graph and the version.
 - Rationale: TD-97 settled (D-561 (4)); as REQ-RUN-045 for a broken rule.
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
 
 ### HR-008 – Snapshots capture stored graphs
 - Kind: technology
@@ -115,7 +115,7 @@ Hard bounds: **none** (the data is small: one old graph on the host and at most 
 - Text: A snapshot shall name the current version of every stored graph, and its restore shall save each named content as a new version through IF-203 v4.
 - Rationale: OC-2; D-561 (1); IF-203 is frozen at G-V4, so v4 is a joint amendment (A-240).
 - Depends on: DEP-2
-- Status: Draft
+- Status: Approved
 
 ### HR-009 – Snapshots from before the move still restore
 - Kind: rule
@@ -123,7 +123,7 @@ Hard bounds: **none** (the data is small: one old graph on the host and at most 
 - Text: The restore of a snapshot item of an old graph whose row was removed shall restore the stored version whose `migrate` entry names that row and version.
 - Rationale: OC-2 ("restores either"); D-561 (2).
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
 
 ### HR-010 – The document form gets no new rows
 - Kind: rule
@@ -131,7 +131,7 @@ Hard bounds: **none** (the data is small: one old graph on the host and at most 
 - Text: After the move, no part of MIA shall write a row of the document form.
 - Rationale: a removed `review` would come back at the next start (D-562 (4)).
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
 
 ## 4. Split proposal
 ### Nodes (decomposition)
@@ -162,4 +162,4 @@ Expected tasks (step 5): the move and the report; the trial and the commands; th
 ## Approval
 The approval of the whole document is the owner's: tick the box (in Emacs `C-c C-c` on the line) or say so in the chat; the agent then sets the status to Approved and never before.
 
-- [ ] Approved by maldun (owner). Date:
+- [X] Approved by maldun (owner). Date: 2026-11-28

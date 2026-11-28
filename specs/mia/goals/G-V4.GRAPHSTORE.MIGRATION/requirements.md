@@ -1,6 +1,6 @@
 # Requirements: G-V4.GRAPHSTORE.MIGRATION (low level, new items)
 
-**Top-level spec:** `specs/mia/goals/G-V4.GRAPHSTORE/top-level-spec.md` (FR-61, FR-62; FR-47 of `specs/mia/requirements.md`)   **High-level spec:** `high-level-spec.md` of this folder (HR-001 to HR-010, reviewed by group by delegation, D-563)   **Status:** Draft (2026-11-28, written by the agent by delegation, D-560; for the group review)   **Plan baseline:** –
+**Top-level spec:** `specs/mia/goals/G-V4.GRAPHSTORE/top-level-spec.md` (FR-61, FR-62; FR-47 of `specs/mia/requirements.md`)   **High-level spec:** `high-level-spec.md` of this folder (HR-001 to HR-010, reviewed by group by delegation, D-563)   **Status:** Approved by the owner in batch in Emacs, 2026-11-29 (written by the agent by delegation, D-560)   **Plan baseline:** –
 
 <!-- Where they go at the merge: groups MV, TR, RM (the commands), IM, SN, DW into N-2.3 (REQ-WFM); the removal operation of the backends (RM) into N-3.1 (REQ-SLY);
      the `migrate` entry (IF) into N-3.3 (REQ-RTB, with REQ-RTB-011); the run in the app (SW) into N-2.4.1 (REQ-RUN).
@@ -54,8 +54,8 @@
 - Verification method: Test
 - Acceptance criterion: a store with `review` in three versions and a context graph `ctx` in one gives stored graphs `review` with versions 1 to 3 and `ctx` with version 1 (exact); version n of `review` is made from old version n
 - Verified by: TC-WFM-200
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-201 – A process step becomes a transform with the graph's code
 - Level: low   Subject: TaskRuntime
@@ -67,8 +67,8 @@
 - Verification method: Test
 - Acceptance criterion: `review` as the extension writes it gives 8 transform steps, each with `toolbox_id` `review_chat.run_review`, and its 9 data steps stay of type `data` with the same IDs (exact)
 - Verified by: TC-WFM-201
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-202 – Title and notes go into the description
 - Level: low   Subject: TaskRuntime
@@ -80,8 +80,8 @@
 - Verification method: Test
 - Acceptance criterion: the description of `review` version 1 is `Literature review` followed by 17 lines, the first `<first step ID>: <its note>` as in `STAGES` (exact text); a version without title and notes gives an empty description
 - Verified by: TC-WFM-201
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-203 – Connections keep their order and get IDs
 - Level: low   Subject: TaskRuntime
@@ -93,8 +93,8 @@
 - Verification method: Test
 - Acceptance criterion: the 16 connections of `review` become `e1` to `e16` in the old order with the same ends (exact); a connection that had an ID keeps it
 - Verified by: TC-WFM-201
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-204 – Derived documents are listed, not moved
 - Level: low   Subject: TaskRuntime
@@ -106,8 +106,8 @@
 - Verification method: Test
 - Acceptance criterion: a store with derived documents of verify_claim (imported) and chat (not imported) gives no stored graph for either document and two report rows: `verify_claim → verify.single@1`, `chat → not imported yet` (exact)
 - Verified by: TC-WFM-202
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-205 – Each moved version names its origin
 - Level: low   Subject: TaskRuntime
@@ -119,8 +119,8 @@
 - Verification method: Test
 - Acceptance criterion: the record `review/2` holds `kind` `migrate` and one entry with `source_table` `workflows`, `source_id` `review`, `source_version` 2 and the old author and time of that version (exact)
 - Verified by: TC-WFM-200
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-206 – All or nothing
 - Level: low   Subject: TaskRuntime
@@ -132,8 +132,8 @@
 - Verification method: Test
 - Acceptance criterion: a store with `review` and a document `bad` with a step of kind `loop` saves nothing (no header, no step record, no `graph_changes` record) and its report names `bad` with `node_identity` (exact)
 - Verified by: TC-WFM-203
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-207 – A move run again adds nothing, an interrupted one finishes
 - Level: low   Subject: TaskRuntime
@@ -145,8 +145,8 @@
 - Verification method: Test
 - Acceptance criterion: running the move twice gives the same stored versions and records as running it once; a move stopped after `review` version 1 (failing backend) and run again ends with versions 1 to 3 and one `migrate` entry each (exact)
 - Verified by: TC-WFM-204
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ## Group TR – trial, real move and report
 
@@ -160,8 +160,8 @@
 - Verification method: Test
 - Acceptance criterion: a store with the old graph `review` and a stored graph `review` saved by hand moves nothing and reports `review` with `conflict` (exact)
 - Verified by: TC-WFM-203
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-209 – The trial runs on a copy
 - Level: low   Subject: TaskRuntime
@@ -173,8 +173,8 @@
 - Verification method: Test
 - Acceptance criterion: on a files store and on a PostgreSQL store, the list of `[table, id, version, data, author, time]` of every record is the same before and after the trial, and the throw-away store holds the moved graphs (exact)
 - Verified by: TC-WFM-205
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-210 – The report compares every old graph
 - Level: low   Subject: TaskRuntime
@@ -186,8 +186,8 @@
 - Verification method: Test
 - Acceptance criterion: the report of the move of `review` has the row `review: steps 17/17, connections 16/16, versions 1/1, differences none` in the text file and the same numbers in the JSON file (exact)
 - Verified by: TC-WFM-206
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-211 – What counts as a difference
 - Level: low   Subject: TaskRuntime
@@ -199,8 +199,8 @@
 - Verification method: Test
 - Acceptance criterion: `review` reports none; an old graph with two equal consecutive versions reports `version 2: not kept, same content as version 1`; a fault that drops one note reports `description: note of <step> missing` (exact)
 - Verified by: TC-WFM-206
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-212 – The report carries the fingerprint of the rows it compared
 - Level: low   Subject: TaskRuntime
@@ -212,8 +212,8 @@
 - Verification method: Test
 - Acceptance criterion: the fingerprint in the report equals the SHA-256 computed by hand for a store with `review` version 1 (value in the test, computed from the canonical JSON); the trial and the real move of the same rows give the same fingerprint (exact)
 - Verified by: TC-WFM-206
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ## Group RM – the old rows stay until the owner removes them
 
@@ -227,8 +227,8 @@
 - Verification method: Test
 - Acceptance criterion: a trial report gives `refused: not a real-move report`; a real-move report followed by a new version of `review` gives `refused: the old rows changed since the report`; in both cases every old row is still there (exact)
 - Verified by: TC-WFM-207
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-214 – The archive comes first
 - Level: low   Subject: TaskRuntime
@@ -240,8 +240,8 @@
 - Verification method: Test
 - Acceptance criterion: the archive file `<data>/reports/migration/<time>-archive.json` holds every `[table, id, version, data, author, time]` of the old rows and its fingerprint equals the report's; with a failing archive write no row is removed (exact)
 - Verified by: TC-WFM-207
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-215 – A removal run again finishes
 - Level: low   Subject: TaskRuntime
@@ -253,8 +253,8 @@
 - Verification method: Test
 - Acceptance criterion: a removal stopped after one of two old rows (failing backend) and run again with the same report ends with no old row and one archive file holding both (exact)
 - Verified by: TC-WFM-208
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-SLY-040 – The backends remove every version of an old row
 - Level: low   Subject: Persistence
@@ -266,8 +266,8 @@
 - Verification method: Test
 - Acceptance criterion: on both backends, after removing `workflows/review` (two versions) `versions` gives an empty list and `ids("workflows")` no longer has it, while `graphs/review` keeps its versions (exact)
 - Verified by: TC-SLY-042
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; step 4, 2026-11-28: the refusal of other tables moved to REQ-WFM-228 (D-569)
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; step 4, 2026-11-28: the refusal of other tables moved to REQ-WFM-228 (D-569); Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-228 – The removal touches only the old tables
 - Level: low   Subject: TaskRuntime
@@ -279,8 +279,8 @@
 - Verification method: Test
 - Acceptance criterion: the log of every backend `remove` during the removal of TC-WFM-207 (d) names only `workflows/review` and `context_graphs/ctx`; every record of every other table keeps its versions (exact)
 - Verified by: TC-WFM-217
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 4, 2026-11-28, new (replaces REQ-SLY-041, D-569)
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 4, 2026-11-28, new (replaces REQ-SLY-041, D-569); Approved in batch in Emacs on 2026-11-29
 
 ## Group IM – a skill's pipeline is imported once
 
@@ -294,8 +294,8 @@
 - Verification method: Test
 - Acceptance criterion: importing each of the six skills into an empty store gives version 1 of its graph, equal in steps and connections to its fixture in `tests/fixtures/graphs` (exact)
 - Verified by: TC-WFM-209
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-217 – Importing again without a change adds nothing
 - Level: low   Subject: TaskRuntime
@@ -307,8 +307,8 @@
 - Verification method: Test
 - Acceptance criterion: a second import of verify_claim answers `unchanged` and the graph keeps one version (exact)
 - Verified by: TC-WFM-209
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-218 – A changed import shows the differences first
 - Level: low   Subject: TaskRuntime
@@ -320,8 +320,8 @@
 - Verification method: Test
 - Acceptance criterion: after one prompt of the stored verify_claim graph is changed by hand (version 2), an import lists that step as changed with its field and keeps 2 versions (exact)
 - Verified by: TC-WFM-210
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-219 – With the owner's yes a changed import adds a version
 - Level: low   Subject: TaskRuntime
@@ -333,8 +333,8 @@
 - Verification method: Test
 - Acceptance criterion: the import of TC-WFM-210 with the yes gives version 3 equal to the converted pipeline; versions 1 and 2 are unchanged (exact)
 - Verified by: TC-WFM-210
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-221 – What the import refuses
 - Level: low   Subject: TaskRuntime
@@ -346,8 +346,8 @@
 - Verification method: Test
 - Acceptance criterion: importing chat answers `refused: chat stays on the old runner until G-V4.GRAPHAPI.SWITCH`; importing a skill bound to `verify.number_gate@5` answers `refused:` with the converter's reason; the store is unchanged (exact)
 - Verified by: TC-WFM-211
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ## Group SW – skills run from their stored graph in the app
 
@@ -361,8 +361,8 @@
 - Verification method: Test
 - Acceptance criterion: the app built on a files store with the imported verify_claim graph runs verify_claim from it on scripted replies; its run record has `graph` `verify.single@1` and `graph_version` 1 (exact)
 - Verified by: TC-RUN-060
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-061 – A run without a stored graph says so
 - Level: low-2   Subject: TaskRuntime
@@ -374,8 +374,8 @@
 - Verification method: Test
 - Acceptance criterion: a run of chat with an empty store has `graph_unused` `{"reason": "none_stored"}` and no `graph`; a variant run (REQ-RUN-048) has `{"reason": "variant"}`; a run from a stored graph has no `graph_unused` (exact)
 - Verified by: TC-RUN-061
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-062 – A stored graph that is not used is named (TD-96)
 - Level: low-2   Subject: TaskRuntime
@@ -387,8 +387,8 @@
 - Verification method: Test
 - Acceptance criterion: a stored graph with an `ask_user` step run with `ask` (reasons `ask_user` while `ask` is given, `not_convertible` for a pipeline that no longer converts) gives `graph_unused` `{"reason": "ask_user", "graph": <id>, "version": 1}`; a skill whose pipeline no longer converts gives `{"reason": "not_convertible", ...}` (exact)
 - Verified by: TC-RUN-062
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-063 – A store error does not stop the skill (TD-99)
 - Level: low-2   Subject: TaskRuntime
@@ -400,8 +400,8 @@
 - Verification method: Test
 - Acceptance criterion: a store whose `graph_versions` raises `StorageError("unavailable")` gives a finished run of verify_claim on scripted replies with `graph_unused` `{"reason": "store_error", "detail": "unavailable"}` (the error's code); the TD-99 pin of RUN's unit test changes with it (exact)
 - Verified by: TC-RUN-063
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-064 – A stored graph without its answer step is refused (TD-97)
 - Level: low-2   Subject: TaskRuntime
@@ -413,8 +413,8 @@
 - Verification method: Test
 - Acceptance criterion: the stored verify_claim graph saved without its answer step gives status `refused`, an error naming the step ID, the graph `verify.single@1` and `version 2`, and zero model and tool calls on the scripted model (exact)
 - Verified by: TC-RUN-064
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ## Group SN – snapshots of stored graphs
 
@@ -428,8 +428,8 @@
 - Verification method: Test
 - Acceptance criterion: a store with stored graphs `review` (version 3) and `verify.single@1` (version 1) gives a snapshot with the graph items `{graphs, review, 3}` and `{graphs, verify.single@1, 1}` beside its library items (exact)
 - Verified by: TC-WFM-212, TC-IF-203-18
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-223 – A restore saves the named content as a new version
 - Level: low   Subject: TaskRuntime
@@ -441,8 +441,8 @@
 - Verification method: Test
 - Acceptance criterion: a snapshot with `{graphs, review, 1}` restored while `review` is at version 3 gives version 4 equal in content to version 1 and its `graph_changes` record with one `restore` entry targeting 1; a graph already equal gets no version (exact)
 - Verified by: TC-WFM-212, TC-IF-203-18
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-224 – A restore that cannot save a graph changes nothing
 - Level: low   Subject: TaskRuntime
@@ -454,8 +454,8 @@
 - Verification method: Test
 - Acceptance criterion: a snapshot whose first graph item restores and whose second names a version that breaks rule `cycle` is refused with that graph and rule; the first graph's newest content equals its content before the restore (exact)
 - Verified by: TC-WFM-213, TC-IF-203-19
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-225 – A snapshot from before the move still restores
 - Level: low   Subject: TaskRuntime
@@ -467,8 +467,8 @@
 - Verification method: Test
 - Acceptance criterion: snapshot before the move (`{workflows, review, 1}`), move, a new stored version 2, removal of the old rows, restore: `review` gets version 3 equal in content to stored version 1; an item no `migrate` entry names is refused `not_found` with the item (exact)
 - Verified by: TC-WFM-214, TC-IF-203-20
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ## Group DW – the document form gets no new rows
 
@@ -482,8 +482,8 @@
 - Verification method: Test
 - Acceptance criterion: an empty store gets stored `review` version 1 equal to the move's result for the extension's document and no `workflows` row; a store with the old row gets no stored graph at start; a store with stored `review` gets no new version (exact)
 - Verified by: TC-WFM-215
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-227 – No writer of the document form is left
 - Level: low   Subject: TaskRuntime
@@ -495,8 +495,8 @@
 - Verification method: Test
 - Acceptance criterion: a search of the production modules finds a write of kind `workflows` or `context_graphs` only in `workflow_library.py` and `graph_api.py`; `sync_skills` on a store with skills writes no `workflows` row (exact)
 - Verified by: TC-WFM-216
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
 ## Group IF – the `migrate` entry
 
@@ -510,5 +510,5 @@
 - Verification method: Test
 - Acceptance criterion: `validate("graph_changes", ...)` gives `None` for the record of `review` version 1 with `from_version` 0 and one entry (golden 6 of IF-302 v16); without `source_version` it gives `{rule: schema, detail: source_version}`; `from_version` 0 with `version` 2 gives detail `from_version`; two entries give detail `entries` (exact)
 - Verified by: TC-RTB-040, TC-IF-302-15
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29

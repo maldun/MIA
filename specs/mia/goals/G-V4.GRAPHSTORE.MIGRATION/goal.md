@@ -63,10 +63,10 @@ Group spec FR-61, FR-62; decisions D-361, D-373, D-374, D-473, D-474, D-560 to D
 | local model server with the pinned models (Ollama) | stand-in | scripted replies; no model is needed for the migration |
 
 ## Agreement
-| Subgoal | Agreed by | Date |
-|---|---|---|
-| G-V4.GRAPHSTORE.MIGRATION | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.GRAPHSTORE.MIGRATION, update of 2026-11-28 (D-561, D-562) | [ ] Stefan Reiterer (owner) | |
+| Subgoal                                                        | Agreed by                   |       Date |
+|----------------------------------------------------------------|-----------------------------|------------|
+| G-V4.GRAPHSTORE.MIGRATION                                      | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.GRAPHSTORE.MIGRATION, update of 2026-11-28 (D-561, D-562) | [X] Stefan Reiterer (owner) | 2026-11-28 |
 
 ## Phases
 | Phase | State | Record or reason |
