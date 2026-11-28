@@ -47,7 +47,7 @@ All methods that act return a promise that settles when the page has drawn the r
 VIEW's checks stay green: none of these changes what the viewer shows without an editor.
 
 ## 3. Hooks in the page (attributes; the checks read only these and visible text)
-- Actions row: `#edit-start` (Edit; `disabled` with the reason in `[data-kind-note]` beside it when the kind cannot be edited, REQ-GA-078), `#edit-undo`, `#edit-redo` (REQ-GA-081), `#restore-shown` ("Restore this version", REQ-GA-071). The `[data-later=EDIT]` line goes.
+- Actions row: `#edit-start` (Edit; `disabled` with the reason in `[data-kind-note]` beside it when the kind cannot be edited, REQ-GA-078), `#edit-undo`, `#edit-redo` (REQ-GA-081), `#restore-shown` ("Restore this version", REQ-GA-071). The `[data-later=EDIT]` line stays (VIEW's protected TC-GA-033 requires it; D-677), beside Edit.
 - History: in each entry that is not current, `button[data-restore="<n>"]` (REQ-GA-070).
 - Side panel: `[data-area=side-panel]` (aside, visible label "Editing") right of the picture, present only while editing; its parts in this order, each `[data-part=<name>]`: `rules`, `add-step`, `connect`, `form`, `changes`, `keep`, `discard` (REQ-GA-079).
   - `rules`: one `[data-rule="<rule>"]` per broken rule, its text holding the rule's text and its parts; `[data-rules-ok]` when none.

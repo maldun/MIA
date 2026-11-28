@@ -352,15 +352,15 @@
 ### REQ-GA-067 – A refused keep or restore is said
 - Level: low   Subject: GraphApp
 - Group: EC
-- Text: If a keep or restore is refused with `rules_broken`, `refused`, `unknown_kind` or `not_editable`, then the Graph app shall name the broken rules or the reason in the side panel and keep the working copy unchanged.
+- Text: If a keep or restore is refused with `rules_broken`, `refused`, `unknown_kind` or `not_editable`, then the Graph app shall name the broken rules or the reason in the side panel (for a restore outside an editing session: in the actions row) and keep the working copy unchanged.
 - Rationale: refines FR-70, FR-72, FR-73; a rule may break between the last check and the keep (another session), or a restore may break a rule of today
 - Parent: FR-70
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock, a keep answered 422 `rules_broken` with the rule `cycle` shows `cycle` and its text; a restore answered 422 `not_editable` shows the reason; the working copy is unchanged after each (exact)
 - Verified by: TC-GA-059
-- Status: Approved
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
+- Status: Draft
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; changed at T-04, 2026-11-28 (D-678): a restore is offered only outside an editing session, where there is no side panel, so its refusal is named in the actions row; back to Draft for the owner to approve
 
 ### REQ-GA-068 – Discard asks first
 - Level: low   Subject: GraphApp
