@@ -1,7 +1,9 @@
-"""The move of the old graph documents into the stored form (N-2.3, G-V4.GRAPHSTORE.MIGRATION; REQ-WFM-200 to 215, REQ-WFM-228). STUB.
+"""The move of the old graph documents into the stored form (N-2.3, G-V4.GRAPHSTORE.MIGRATION; REQ-WFM-200 to 215, REQ-WFM-228).
 
-The names are those of specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/interface.md, fixed by the red acceptance tests (Plan step 4, D-570). Every
-function raises NotImplementedError until the tasks of plan.md build it, so the checks fail on it and never on an ImportError.
+An old graph is a record of `workflows` or `context_graphs` in the document form {nodes, edges, title, implemented_by}. The move saves every
+version of every old graph that is not a derived document (written by run_workflow.sync_skills, a `skill` key) as the next version of the stored
+graph with the same ID, through CORE's save path, and writes one `migrate` record of changes per saved version (IF-302 v16). The names are those of
+specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/interface.md.
 
 - to_stored(graph_id, doc, kind="workflow") -> {"graph": <stored form>} | {"refused": {"rule", "detail"}}
 - move_documents(storage, author="migration") -> report; real_move(storage) -> report (kind `real`)
@@ -10,8 +12,27 @@ function raises NotImplementedError until the tasks of plan.md build it, so the 
 - write_report(report, folder) -> (json_path, txt_path)
 - remove_old_rows(storage, report_path, archive_folder) -> {"removed", "archive"}; refuses with MigrationRefused
 """
+import hashlib
+import json
+import os
+import tempfile
+from datetime import datetime, timezone
+
+try:
+    from . import graph_rule_set
+    from .graph_model import GraphModel
+    from .storage import Storage, StorageError, table_definitions
+    from .storage_files import FileBackend
+except ImportError:  # used as plain script / in tests
+    import graph_rule_set
+    from graph_model import GraphModel
+    from storage import Storage, StorageError, table_definitions
+    from storage_files import FileBackend
 
 NOT_BUILT = "not built yet (G-V4.GRAPHSTORE.MIGRATION)"
+OLD_TABLES = {"workflows": "workflow", "context_graphs": "context"}      # the old table and the kind of the stored graph it becomes
+STEP_TYPES = {"process": "transform", "data": "data"}
+NOT_IMPORTED = "not imported yet"
 
 
 class MigrationRefused(Exception):
@@ -19,27 +40,231 @@ class MigrationRefused(Exception):
 
 
 def to_stored(graph_id, doc, kind="workflow"):
-    raise NotImplementedError(NOT_BUILT)
+    """One old version in the stored form (REQ-WFM-201 to 203): a process step becomes a transform with the document's `implemented_by`, the title
+    and the notes go into `description`, a connection without ID gets `e<n>` by its position."""
+    steps = []
+    for node in doc["nodes"]:
+        step_type = STEP_TYPES.get(node.get("kind"))
+        if step_type is None:
+            return {"refused": {"rule": "node_identity", "detail": node.get("id")}}
+        data = {"type": step_type}
+        if step_type == "transform":
+            if not doc.get("implemented_by"):
+                return {"refused": {"rule": "schema_break", "detail": "toolbox_id"}}
+            data["toolbox_id"] = doc["implemented_by"]
+        steps.append({"id": node["id"], "data": data})
+    connections = [{"id": e.get("id", "e%d" % n), "from": e["from"], "to": e["to"], "data": e.get("data", {})} for n, e in enumerate(doc["edges"], start=1)]
+    lines = ([doc["title"]] if doc.get("title") else []) + ["%s: %s" % (n["id"], n["note"]) for n in doc["nodes"] if n.get("note")]
+    graph = {"id": graph_id, **({"kind": "context"} if kind == "context" else {}), "context_graph_id": "", "testbench_id": "",
+             "description": "\n".join(lines), "nodes": steps, "edges": connections}
+    return {"graph": graph}
 
 
-def move_documents(storage, author="migration"):
-    raise NotImplementedError(NOT_BUILT)
-
-
-def trial(live_backend, folder=None):
-    raise NotImplementedError(NOT_BUILT)
-
-
-def real_move(storage):
-    raise NotImplementedError(NOT_BUILT)
+def _old_graphs(backend):
+    """[(table, id, [entries])] of every old graph, by table and ID"""
+    return [(table, record_id, backend.versions(table, record_id)) for table in OLD_TABLES for record_id in sorted(backend.ids(table))]
 
 
 def fingerprint(backend):
-    raise NotImplementedError(NOT_BUILT)
+    """The SHA-256 of the canonical JSON of the sorted [table, id, version, data, author, time] of every old row (REQ-WFM-212)."""
+    rows = sorted(_old_rows(backend), key=lambda row: json.dumps(row, sort_keys=True))
+    return hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def _old_rows(backend):
+    return [[table, record_id, n, entry["doc"], entry["author"], entry["time"]]
+            for table, record_id, found in _old_graphs(backend) for n, entry in enumerate(found, start=1)]
+
+
+def _now():
+    return datetime.now(timezone.utc)
+
+
+def _derived_row(storage, record_id, newest):
+    """REQ-WFM-204: a derived document names its skill's stored graph, the pipeline `<name>@<version>` the import saves it as"""
+    pipeline = newest.get("pipeline")
+    imported = isinstance(pipeline, str) and bool(storage.backend.versions("graphs", pipeline))
+    return {"document": record_id, "skill": newest["skill"], "graph": pipeline if imported else NOT_IMPORTED}
+
+
+def _check(model, graph):
+    """The refused rows of one converted version: the rule report of its kind, else the save path's first refusal (REQ-WFM-206)"""
+    report = graph_rule_set.rule_report(graph)
+    if report:
+        return [{"rule": item["rule"], "detail": ", ".join(item["parts"])} for item in report]
+    nodes, edges = model._scoped(graph)      # the save path's own checks, run before anything is written
+    refused = model._first_refusal(graph, graph.get("kind", "workflow"), nodes, edges)
+    return [{"rule": refused.rule, "detail": refused.detail}] if refused else []
+
+
+def _moved_sources(storage, graph_id, table):
+    """({old version: stored version} named by the `migrate` records of the graph, or None when a stored version has no such record (REQ-WFM-208),
+    the pending record of the next version or None). A record whose version was not saved is pending: an interrupted move wrote it first."""
+    stored = len(storage.backend.versions("graphs", graph_id))
+    moved, pending = {}, None
+    for version in range(1, stored + 2):
+        found = storage.backend.versions("graph_changes", "%s/%d" % (graph_id, version))
+        entry = found[-1]["doc"]["entries"][0] if found and found[-1]["doc"].get("kind") == "migrate" else None
+        if entry is not None and (entry["source_table"], entry["source_id"]) != (table, graph_id):
+            entry = None
+        if version > stored:
+            pending = entry
+        elif entry is None:
+            return None, None
+        else:
+            moved[entry["source_version"]] = version
+    return moved, pending
+
+
+def _plan(storage, model):
+    """Every old graph converted and checked before the first write (REQ-WFM-206): (work, derived rows, refused rows)"""
+    work, derived, refused = [], [], []
+    tables_of = {}
+    for table, record_id, found in _old_graphs(storage.backend):
+        tables_of.setdefault(record_id, []).append(table)
+    for table, record_id, found in _old_graphs(storage.backend):
+        if not found:
+            continue
+        if "skill" in found[-1]["doc"]:
+            derived.append(_derived_row(storage, record_id, found[-1]["doc"]))
+            continue
+        if len(tables_of[record_id]) > 1:
+            refused.append({"graph": record_id, "rule": "conflict", "detail": "in %s" % " and ".join(tables_of[record_id])})
+            continue
+        moved, pending = _moved_sources(storage, record_id, table)
+        if moved is None:
+            refused.append({"graph": record_id, "rule": "conflict", "detail": "a stored version without a migrate entry"})
+            continue
+        graphs, problems = [], []
+        for entry in found:
+            converted = to_stored(record_id, entry["doc"], OLD_TABLES[table])
+            problems = [converted["refused"]] if "refused" in converted else _check(model, converted["graph"])
+            if problems:
+                break
+            graphs.append(converted["graph"])
+        refused += [dict({"graph": record_id}, **p) for p in problems]
+        work.append({"table": table, "id": record_id, "entries": found, "graphs": graphs, "moved": moved, "pending": pending})
+    return work, derived, refused
+
+
+def _content(graph):
+    return {k: v for k, v in graph.items() if k != "id"}
+
+
+def _save_versions(storage, model, item, author):
+    """Saves each old version that no `migrate` record names, oldest first (REQ-WFM-200, 205, 207); the record is written first, so an interrupted
+    move finds it as pending and saves the version it names. Returns {old version: stored version or None for not kept}."""
+    graph_id, kept = item["id"], dict(item["moved"])
+    for n, (entry, graph) in enumerate(zip(item["entries"], item["graphs"]), start=1):
+        if n in kept:
+            continue
+        stored = len(storage.backend.versions("graphs", graph_id))
+        if stored and _content(model.read_graph(graph_id)) == _content(graph):
+            kept[n] = None                    # the save path keeps no version of the same content (REQ-WFM-211)
+            continue
+        version = stored + 1
+        if item["pending"] is None or item["pending"]["source_version"] != n:
+            record = {"graph": graph_id, "version": version, "from_version": version - 1, "kind": "migrate",
+                      "entries": [{"n": 1, "op": "migrate", "source_table": item["table"], "source_id": graph_id, "source_version": n,
+                                   "source_author": entry["author"], "source_time": entry["time"]}]}
+            storage.put("graph_changes", "%s/%d" % (graph_id, version), record, author, expected_version=0)
+        item["pending"] = None
+        saved = model.save_graph(graph)
+        if not saved.saved:
+            raise StorageError("invalid", rule=saved.rule, detail=saved.detail)
+        kept[n] = saved.version
+    return kept
+
+
+def _differences(expected, actual):
+    """REQ-WFM-211: every step, connection or field of the converted old version that the stored version does not hold"""
+    found = []
+    have = actual["description"].split("\n")
+    lines = expected["description"].split("\n") if expected["description"] else []
+    for step in expected["nodes"]:
+        line = next((l for l in lines if l.startswith(step["id"] + ": ")), None)
+        if line is not None and line not in have:
+            found.append("description: note of %s missing" % step["id"])
+    if lines and not lines[0].startswith(tuple(s["id"] + ": " for s in expected["nodes"])) and lines[0] != have[0]:
+        found.append("description: title differs")
+    for what, key in (("step", "nodes"), ("connection", "edges")):
+        stored = {part["id"]: part for part in actual[key]}
+        for part in expected[key]:
+            other = stored.get(part["id"])
+            if other is None:
+                found.append("%s %s missing" % (what, part["id"]))
+                continue
+            for field in sorted(set(part) | set(other)):
+                if field != "id" and part.get(field) != other.get(field):
+                    found.append("%s %s: %s differs" % (what, part["id"], field))
+        found += ["%s %s added" % (what, i) for i in stored if i not in {p["id"] for p in expected[key]}]
+    return found
+
+
+def _row(model, item, kept):
+    """the report row of one old graph (REQ-WFM-210)"""
+    differences = []
+    for n, graph in enumerate(item["graphs"], start=1):
+        if kept[n] is None:
+            differences.append("version %d: not kept, same content as version %d" % (n, n - 1))
+            continue
+        differences += ["version %d: %s" % (n, d) if len(item["graphs"]) > 1 else d for d in _differences(graph, model.read_graph(item["id"], kept[n]))]
+    newest_old = item["entries"][-1]["doc"]
+    newest = model.read_graph(item["id"])
+    versions = len({v for v in kept.values() if v is not None})
+    return {"graph": item["id"], "table": item["table"], "steps": [len(newest_old["nodes"]), len(newest["nodes"])],
+            "connections": [len(newest_old["edges"]), len(newest["edges"])], "versions": [len(item["entries"]), versions], "differences": differences}
+
+
+def move_documents(storage, author="migration", kind="real"):
+    """The move on one Storage (REQ-WFM-200, 204 to 208, 210, 211): all or nothing, every old graph checked before the first write."""
+    model = GraphModel(storage, author=author)
+    report = {"kind": kind, "time": _now().isoformat(timespec="seconds"), "fingerprint": fingerprint(storage.backend), "moved": False,
+              "rows": [], "derived": [], "refused": []}
+    work, report["derived"], report["refused"] = _plan(storage, model)
+    if report["refused"]:
+        return report
+    kept = [_save_versions(storage, model, item, author) for item in work]
+    report["rows"] = [_row(model, item, done) for item, done in zip(work, kept)]
+    report["moved"] = True
+    return report
+
+
+def real_move(storage):
+    """The move on the live store, report kind `real`."""
+    return move_documents(storage, kind="real")
+
+
+def trial(live_backend, folder=None):
+    """The move on a copy of every record of the live store in a new files store (REQ-WFM-209); the live store is only read. Returns (report, folder)."""
+    folder = folder or tempfile.mkdtemp(prefix="mia-migration-trial-")
+    copy = FileBackend(folder)
+    for table in sorted(table_definitions()):
+        for record_id in live_backend.ids(table):
+            for entry in live_backend.versions(table, record_id):
+                copy.append(table, record_id, entry)
+    return move_documents(Storage(copy), kind="trial"), folder
+
+
+def report_lines(report):
+    """the readable text of a report (REQ-WFM-210)"""
+    lines = ["%s move, %s, fingerprint %s, %s" % (report["kind"], report["time"], report["fingerprint"], "moved" if report["moved"] else "nothing moved")]
+    lines += ["%s: steps %d/%d, connections %d/%d, versions %d/%d, differences %s"
+              % (r["graph"], *r["steps"], *r["connections"], *r["versions"], "; ".join(r["differences"]) or "none") for r in report["rows"]]
+    lines += ["%s → %s" % (r["document"], r["graph"]) for r in report["derived"]]
+    lines += ["refused %s: %s %s" % (r["graph"], r["rule"], r["detail"]) for r in report["refused"]]
+    return lines
 
 
 def write_report(report, folder):
-    raise NotImplementedError(NOT_BUILT)
+    """`<folder>/<time>-<kind>.json` and `.txt` of the same content (REQ-WFM-210); returns both paths"""
+    os.makedirs(folder, exist_ok=True)
+    base = os.path.join(folder, "%s-%s" % (_now().strftime("%Y%m%dT%H%M%S%fZ"), report["kind"]))
+    with open(base + ".json", "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=1)
+    with open(base + ".txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(report_lines(report)) + "\n")
+    return base + ".json", base + ".txt"
 
 
 def remove_old_rows(storage, report_path, archive_folder):
