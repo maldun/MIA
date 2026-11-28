@@ -346,7 +346,12 @@ package MIA_Architecture {
                    broken rule (IF-301 v4 of RULES); the record of changes derived, checked and written once.
                    G-V4.CONTEXT (target): the context entry of the `kinds` answer of IF-104 v3 and the header fields `categories`, `relations`,
                    `budget` in the graph body of check and save (A-226, REQ-API-067, 068); the route itself, `change_header` and restore with the
-                   rule report are G-V4.EDIT's (A-210, D-646 (1)). */
+                   rule report are G-V4.EDIT's (A-210, D-646 (1)).
+                   G-V4.EDIT (target, IF-104 v3, A-210): route 12 `kinds` from a profile table beside the registry of kinds (the workflow
+                   entry with its field lists until IF-301 v6, D-614 (2); a kind without a profile and, until CONTEXT, `context` not
+                   editable), route 13 `toolbox`, one guard `unknown_kind` / `not_editable` on save and restore before any other check of
+                   the body, header fields refused for a workflow graph, `change_header` entries derived and required in the editor's list
+                   (REQ-API-069 to 078). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py"); }
         }
         part variantStore {
@@ -391,8 +396,20 @@ package MIA_Architecture {
                    legend, every piece of context content put in as text (REQ-GA-046 to 055). Content: ContextGraphContent. */
             @Implementation { :>> status = ImplementationStatus::proposed; }
         }
+        part editorCore {
+            doc /* Target (G-V4.EDIT): the editor core in layout B (D-616): a working copy with undo and redo, nothing written before Keep;
+                   add, remove and connect (also by dragging from step to step, D-617); the rule report of route 8 after every change, Keep
+                   disabled while a rule is broken; Keep with expected_version and the entries with their reasons, a conflict told with the
+                   working copy intact; Discard and leaving ask first (D-620, D-621); Restore beside each older version (D-619); forms,
+                   choices and checks only from the kinds answer (HR-001); a kind the editor cannot change shown read-only with its reason;
+                   a placed step can be dragged again (D-618); light and dark, keyboard, Tab order (REQ-GA-056 to 089, REQ-GA-043 changed).
+                   Drawing, selection and opening stay in viewer.js, which offers the editor an interface (finding 19, D-616 F19): the
+                   selection while editing, the opened graph or version, a working copy drawn in place of the stored steps, the places for
+                   the arrangement, the graph opened again after Keep. Content: WorkflowEdit. */
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_app/viewer.js", "graph_app/api.js", "graph_app/drawing.js"); }
+        }
         part nodeEditor {
-            doc /* Edits one node or edge as a JSON document; saving creates a new version. */
+            doc /* Edits one node or edge as a JSON document; saving creates a new version. Superseded for the graph app by editorCore (G-V4.EDIT, REQ-GA-002 refined by FR-68, FR-92). */
             @Implementation { :>> status = ImplementationStatus::proposed; }
         }
         part versionStore {
@@ -488,7 +505,9 @@ package MIA_Architecture {
         part workflowGraph {
             doc /* Target: workflows and agent sessions stored as process graphs and generated into runner configuration.
                    G-V4.CONTEXT (target): the save keeps a context graph's `categories`, `relations` and `budget` in its header and the read
-                   gives them per version; each context step is checked against its own graph's categories (REQ-WFM-169 to 171). */
+                   gives them per version; each context step is checked against its own graph's categories (REQ-WFM-169 to 171).
+                   G-V4.EDIT (target): a stored graph of a kind it does not know is read with its stored kind, each member from the known
+                   table that holds its record (REQ-WFM-172, round 05 finding 7). */
             @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("context_graph.py", "graph_model.py"); }
         }
         part scheduler {

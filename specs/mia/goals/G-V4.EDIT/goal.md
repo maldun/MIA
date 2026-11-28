@@ -101,12 +101,13 @@ As a consumer of IF-301, EDIT agrees to RUN's joint amendment A-189 (D-604, 2026
 | EDIT as one goal (12 top-level items, 8 outcome criteria) | keep together (D-471 (4)) | tasks ordered core first, then arrangement save, copy of a step, live store | 2026-11-23 |
 | EDIT with TD-91 to TD-94 added (16 items, 10 outcome criteria) | superseded by the next row | proposed by the agent 2026-11-27: keep together, the four as one task early in the order | |
 | EDIT's core apart from the rest, since CONTEXT's Implement waits for the core (D-631) | split (D-608): EDIT = the core, merged into `goal/v4` alone; G-V4.EDITPLUS (arrangement save, copy, live store, TD-91 to TD-94) after it | the core reaches CONTEXT about four tasks earlier; cost: a second small plan and merge | 2026-11-28 |
+| EDIT's core after step 1b: 46 requirements (above the signal of about 25); backend IF-104 v3 and the read path as a subgoal of its own | keep together (D-622) | review group by group in about two sittings; tasks ordered backend first; the page groups depend on each other, a cut costs a plan and a merge | 2026-11-28 |
 
 ## Phases
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | `top-level-spec.md` approved 2026-11-20 (D-389 to D-391) |
-| Plan | open | started 2026-11-27 on `goal/v4.edit` (D-600); step 0 drafted; prototype round 05 ran CP21 to CP23 (`prototype/g-v4`, report `rounds/05/prototype-report.md`); paused 2026-11-28 until G-V4.CONTEXT is planned (D-606); resumed 2026-11-28 (D-607); split (D-608); round 05 reopened for CP24 and CP25 (D-609) |
+| Plan | open | started 2026-11-27 on `goal/v4.edit` (D-600); step 0 drafted; prototype round 05 ran CP21 to CP23 (`prototype/g-v4`, report `rounds/05/prototype-report.md`); paused 2026-11-28 until G-V4.CONTEXT is planned (D-606); resumed 2026-11-28 (D-607); split (D-608); round 05 reopened for CP24 and CP25 (D-609), closed (D-616 to D-619); step 1b and 2 drafted 2026-11-28 (`requirements.md`, 46 items in nine groups; D-620 to D-622; the editor core in `architecture.sysml`) |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |
