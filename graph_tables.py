@@ -86,6 +86,16 @@ def types():
     return {type_id: copy.deepcopy(TYPE_SCHEMAS[type_id]) for type_id in sorted(TYPE_SCHEMAS)}
 
 
+def fields_to_schema(type_id, fields, need_one_of=None, closed=False):
+    """IF-301 v6 (A-225, REQ-GTB-063 to 065): the JSON schema of a node of `type_id` from its field list. Stub of the red tests, built in T-01."""
+    raise NotImplementedError("fields_to_schema: G-V4.CONTEXT T-01")
+
+
+def category_schemas(header):
+    """IF-301 v6 (A-225, REQ-GTB-066): {category ID: schema} of a context graph's header. Stub of the red tests, built in T-01."""
+    raise NotImplementedError("category_schemas: G-V4.CONTEXT T-01")
+
+
 def _error_path(error):
     """(order, named): the path of a schema error as text and the path that names the broken field. A missing required key is named by that key
     but ordered at the path of its object; an additional field is named by its own key, the first in sorted order when there are several (REQ-GTB-022)."""

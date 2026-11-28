@@ -29,6 +29,14 @@ Line of work `goal/v4.context` (worktree `.claude/worktrees/goal-v4-context`), m
 ## State at the red commit
 To be filled at each install: which checks are red for the right reason (assertion, not import), which already pass (none expected), the counts of TR-CONTEXT-003 recorded before any schema change.
 
+Part 1 (backend), staged 2026-11-28 in `specs/mia/amendments/A-225/tests/`, shown on a scratch copy with `tools/apply_amendment_a225.sh --do` (venv mia312):
+- Red by assertion: TC-GTB-056, 061, 063 to 069; TC-WFM-174, 189 to 191; TC-IF-301-41, 43 to 46 (real side); TC-GTB-037 and TC-IF-301-27 (real side; the context list of eight).
+- Red by `NotImplementedError` of the stubs `graph_tables.fields_to_schema` and `category_schemas`: TC-GTB-057, 058, 059, 060, 062; TC-IF-301-42 (real side). No import or collection error.
+- Already green: TC-GTB-055 (today's header check accepts every header; it turns meaningful with TC-GTB-056); the mock side of TC-IF-301-41 to 46 and of the v4 suite; the v1, v2 and v5 suites.
+- The same tests with the v6 mock laid over `graph_tables` and `graph_rule_set` (scratch only): TC-GTB-055 to 069 and TC-GTB-037 to 045 green, so the expected values are reachable.
+- TR-CONTEXT-003: 1,500 steps; counts with TYPE_SCHEMAS of v5 recorded in TC-GTB-062 (`RECORDED_COUNTS`): data accepted 257, extra 50, parameters 193; transform accepted 181, extra 39, toolbox_id 280; master accepted 23, extra 39, stop 17, stop.max_repetitions 202, stop.max_seconds 70, task 24, toolbox_id 125.
+- Open (handover of the staging): with the eight rules live, protected tests outside TR-CONTEXT-008's list save context graphs without categories or source notes and would be refused (test_core_save 23, test_core_context_and_history 7 besides TC-WFM-174, test_core_both_stores 2, test_rules_save 2, test_transfer_* 34 failures on the scratch copy).
+
 ## Tasks
 | Task | Implements | Green when | Depends on |
 |---|---|---|---|
