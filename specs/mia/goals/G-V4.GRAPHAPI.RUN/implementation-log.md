@@ -82,9 +82,9 @@ Goal: G-V4.GRAPHAPI.RUN   Line of work: goal/v4.graphapi.run   Supervision: supe
 ## Unspecified behavior (decisions no requirement covers)
 | Decision | Where in code | Proposed requirement or amendment |
 |---|---|---|
-| A variant run (`Core.run(..., pipeline=...)`) stays on the old runner even when the variant's graph is stored (as on the converted path) | `core.py` `run` | none yet; REQ-RUN-042 speaks of "a skill"; ask in Verify |
-| A stored graph with an `ask_user` step while `ask` is given, or whose pipeline cannot be converted, falls back to the old runner without saying so (as on the converted path) | `core.py` `_run_converted` | open; the stored graph is then ignored silently |
-| A stored graph without the result step runs to `done` with no answer | `skill_converter.run_converted` | open point of A-190 (an error naming the step, if wanted) |
+| A variant run (`Core.run(..., pipeline=...)`) stays on the old runner even when the variant's graph is stored (as on the converted path) | `core.py` `run` | REQ-RUN-048 by A-191 (D-488) |
+| A stored graph with an `ask_user` step while `ask` is given, or whose pipeline cannot be converted, falls back to the old runner without saying so (as on the converted path) | `core.py` `_run_converted` | deferred to SWITCH, TD-96 (D-488) |
+| A stored graph without the result step runs to `done` with no answer | `skill_converter.run_converted` | deferred to SWITCH, TD-97 (D-488) |
 
 ## Eval runs (dev split only)
 
@@ -115,12 +115,12 @@ None: no new bad output (every wrong case is wrong in the baseline too).
 - `networkx` is imported at the top of `graph_rule_set.py` (it is a dependency now); the mock imports it inside `load` only so the protected suite could import before T-01.
 
 ## Open questions for Phase 4
-- T-05: `tests/plain_modules.py` (F-3 of G-V3.REPORT) still hides the package for four converted-skill test modules; with F-7 fixed it may no longer be needed (not in T-05's Touches, left as it is).
-- T-04: the plan's command `--select req:<ID>` fits no case of the five suites; the criteria were decided by their lines (`select=`, all dev cases), see "Eval runs". Correct the command in `plan.md` / CLAUDE.md template if Verify agrees.
-- T-04: the old baselines of `1fb0c35` have no `split:dev` tags, so no paired check against them is possible with the tools; the per-case count (0 differences in 196 cases) was done by a short script, not by `eval_decide.py`.
+- T-05: `tests/plain_modules.py` (F-3 of G-V3.REPORT) still hides the package for four converted-skill test modules; with F-7 fixed it may no longer be needed (not in T-05's Touches, left as it is). **Decided:** stays; TD-98 (D-489).
+- T-04: the plan's command `--select req:<ID>` fits no case of the five suites; the criteria were decided by their lines (`select=`, all dev cases), see "Eval runs". **Decided (D-489):** `plan.md` corrected; CLAUDE.md is the owner's.
+- T-04: the old baselines of `1fb0c35` have no `split:dev` tags, so no paired check against them is possible with the tools; the per-case count (0 differences in 196 cases) was done by a short script, not by `eval_decide.py`. **Decided (D-489):** threshold rules in Verify, the count repeated as evidence, new baselines at Commit.
 - T-04: which graph MIGRATION will store for a skill is not decided here; `--stored` stores the one the in-memory graph path runs today (see Decisions).
 - F-8: rebuild the image with network once, then `test_delivery_on_stack.py` again.
-- T-03: REQ-RUN-046 and 047 (A-190) to approve; the three rows under "Unspecified behavior".
+- T-03: REQ-RUN-046 and 047 (A-190) to approve; the three rows under "Unspecified behavior" (decided, D-488: A-191, TD-96, TD-97).
 - T-03: the refusal of REQ-RUN-045 runs `run_check` in `Core` with the run's inputs as given (the converted stages have no `prepare`), so it answers as GraphRunner's own check; GraphRunner keeps its check for every other caller.
 - A-189: the re-approval of REQ-GTB-060 and REQ-GTB-043 (changed) and the agreement of IF-301's consumers.
 - The sentence of rule 3 ("a connection leads to or from a step that does not exist") also covers a connection without an ID now; a better sentence would change the oracle's answers for golden 27 and 31.

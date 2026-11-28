@@ -14,6 +14,7 @@ Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-run`, branch `g
 A first T-05 version kept the import as a fallback; TC-WFM-118 (thin entries at most 12 lines) went red in the regression set, so the fallback went. Logged in the T-05 row.
 
 ## Waiting for the owner
+- **Before Verify (2026-11-28, D-487 to D-489):** install A-191 (`bash tools/apply_amendment_a191.sh`, then `--do`, commit "plan: A-191 installed"): REQ-RUN-048 with TC-RUN-050 (a variant run does not use the stored graph) and the deferrals TD-96 to TD-98; then approve REQ-RUN-048 and tick the three sign-offs. VIEW agreed to A-189 (D-487). `plan.md`'s decide command has no `--select` any more (D-489).
 - F-8: build the image once with network (the pip layer of the merged `requirements.txt` is not cached), then `tests/test_delivery_on_stack.py` while Ollama runs.
 - REQ-GTB-043 (Draft, A-189) and the IF-301 consumers' agreement to A-189 (D-483).
 - The open questions of the log (the plan's `--select req:<ID>`, the old baselines without `split:dev` tags, the three rows of "Unspecified behavior", `tests/plain_modules.py` after F-7).
@@ -22,7 +23,7 @@ A first T-05 version kept the import as a fallback; TC-WFM-118 (thin entries at 
 Load `dev-workflow`, `verify-phase`, `agent-app`, `agent-app-verify`. Inputs: `specs/mia/goals/G-V4.GRAPHAPI.RUN/` (goal, plan, requirements, test spec, test requirements, implementation log), the commits `2379dc0a` to `259a64b8`, the dev runs `eval/runs/*__stored__*.jsonl`. The eval criteria REQ-WFM-110 to 114 are decided in Verify on the pinned model (the holdout stays relaxed by TD-88); before any model run `ListAgents` and a message to every session; Ollama is stopped and is started only on the owner's word. Verify must not reuse this session's context.
 
 ## Next free numbers (RUN)
-Decisions D-487; amendments A-191; checks TC-IF-301-40, TC-GTB-054, TC-WFM-188, TC-RUN-050; test requirements TR-RUN-013; findings F-9.
+Decisions D-490; amendments A-192; deferrals TD-99; checks TC-IF-301-40, TC-GTB-054, TC-WFM-188, TC-RUN-051; test requirements TR-RUN-013; findings F-9.
 
 ## Start prompt for the new session
 > Verify G-V4.GRAPHAPI.RUN. Work in `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-run` (branch `goal/v4.graphapi.run`). Read `CLAUDE.md` and `specs/mia/handover-2026-11-28-g-v4-run-verify-next.md`; load `dev-workflow`, `verify-phase`, `agent-app`, `agent-app-verify`. You are an independent reviewer: start from the plan package and the branch, not from the implementation chat. Ask the owner before starting Ollama; message every running session before a model run. Do not push; hand the owner `git push -4`.
