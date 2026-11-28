@@ -49,8 +49,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 37 of IF-301 v6 gives `None`; the same header without `categories`, `relations` and `budget` gives `None` (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26, `header_problem`)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26, `header_problem`); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GTB-062 – A malformed header is refused
 - Level: low   Subject: Persistence
@@ -62,8 +62,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 37 with `"budget": 0` names `budget`, with `true` names `budget`; with the relation's `to` = `["claim"]` names `relations`; with a category without `id` names `categories`; with a field `input` = `"date"` names `categories.topic` (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-WFM-169 – The header is kept with the graph
 - Level: low   Subject: TaskRuntime
@@ -75,8 +75,8 @@
 - Verification method: Test
 - Acceptance criterion: saving `ctx.lookup` with a changed `budget` and no other change gives version 2 whose header holds the new budget, version 1 keeps the old one; saving it again unchanged gives no new version (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26, `ContextGraphModel._write`)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26, `ContextGraphModel._write`); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-WFM-170 – The header is read with every version
 - Level: low   Subject: TaskRuntime
@@ -88,8 +88,8 @@
 - Verification method: Test
 - Acceptance criterion: after the save of REQ-WFM-169, reading version 1 gives the old budget and reading version 2 the new one; a context graph saved without them reads without the three keys (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, `ContextGraphModel.read_graph`)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, `ContextGraphModel.read_graph`); Approved in batch in Emacs on 2026-11-28
 
 ## Group FL – one description of a type of step
 
@@ -103,8 +103,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 38 of IF-301 v6; a field `stop.max_seconds` (`number`, `above` 0, `required`) makes `stop` a required object and refuses `{"stop": {}}` and `{"stop": {"max_seconds": 0}}` (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype rounds 05 CP21 and 06 CP26, `fields_to_schema`)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype rounds 05 CP21 and 06 CP26, `fields_to_schema`); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GTB-064 – At least one of a group
 - Level: low   Subject: Persistence
@@ -116,8 +116,8 @@
 - Verification method: Test
 - Acceptance criterion: the field list of `master` with the group `stop.max_repetitions`, `stop.max_seconds` refuses `{"type": "master", "toolbox_id": "x", "stop": {}}` and accepts it with either limit (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GTB-065 – Categories are open
 - Level: low   Subject: Persistence
@@ -129,8 +129,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 38 (open and closed); a `transform` step with a field `note` is `schema_break` naming `note`, as in v5 (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 10)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 10); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GTB-066 – The categories of a header as schemas
 - Level: low   Subject: Persistence
@@ -142,8 +142,8 @@
 - Verification method: Test
 - Acceptance criterion: for golden 37 the answer has the key `topic` with the schema of REQ-GTB-063; with a second category whose field has `input` `"date"` that category is not in the answer and nothing raises (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, `category_schemas`)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, `category_schemas`); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GTB-067 – A processing step names a tool
 - Level: low   Subject: Persistence
@@ -155,8 +155,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 42 of IF-301 v6, for `transform` and for `master`; `toolbox_id` `"x"` is accepted (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 2; checked against the v1 to v5 suites 2026-11-28, A-225 point 5)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 2; checked against the v1 to v5 suites 2026-11-28, A-225 point 5); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-WFM-171 – Each context step is checked against its own graph's categories
 - Level: low   Subject: TaskRuntime
@@ -168,8 +168,8 @@
 - Verification method: Test
 - Acceptance criterion: a step `{"type": "topic"}` without the required `title` is refused and no version is written; the same graph with `title` is saved (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26); Approved in batch in Emacs on 2026-11-28
 
 ## Group RS – the eight rules of the context kind
 
@@ -184,8 +184,8 @@
 - Acceptance criterion: `kinds()["context"]["rules"]` is exactly these eight names in this order; `runs` is false; two identical connections under different IDs give `duplicate_connection` naming the second ID, as in force (exact)
 - Binding: fixed
 - Verified by: TC-GTB-037, TC-GTB-038 (changed), planned (step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.RULES Plan step 1b, 2026-11-22, new; verified 2026-11-22; G-V4.CONTEXT Plan step 1b, 2026-11-28, changed (A-225, D-634, D-639 F6); the approved text stays in force until this change is approved
+- Status: Approved
+- History: G-V4.GRAPHAPI.RULES Plan step 1b, 2026-11-22, new; verified 2026-11-22; G-V4.CONTEXT Plan step 1b, 2026-11-28, changed (A-225, D-634, D-639 F6); the approved text stays in force until this change is approved; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GTB-068 – The header rule
 - Level: low   Subject: Persistence
@@ -197,8 +197,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 40 of IF-301 v6; a header with both a malformed category `topic` and a relation to an unknown category names `categories.topic`, then `relations` (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 6)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 6); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GTB-069 – The category rule
 - Level: low   Subject: Persistence
@@ -210,8 +210,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 39 (`c1` of the unknown category `claim`), golden 41 (`p1`), and golden 40 (`t1` not named while `categories.topic` is) of IF-301 v6 (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GTB-070 – The budget rule
 - Level: low   Subject: Persistence
@@ -223,8 +223,8 @@
 - Verification method: Test
 - Acceptance criterion: budgets `-1`, `0`, `true`, `"5"` and NaN are each named; `2000`, `0.5` and no budget are not (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GTB-071 – The source note rule
 - Level: low   Subject: Persistence
@@ -236,8 +236,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 39 (`c1` with `""`); a connection with `"source": "  "` and one without `source` are named after the steps (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GTB-072 – The relation rule
 - Level: low   Subject: Persistence
@@ -249,8 +249,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 39 with relation `knows` names `e1`; `about` from `topic` to `topic` where `about` allows only `from` `claim` names `e1`; golden 40 and 41 do not name it (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27, finding 8)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27, finding 8); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-WFM-156 – No workflow rules for a context graph (changed)
 - Level: low   Subject: TaskRuntime
@@ -263,8 +263,8 @@
 - Acceptance criterion: AC-CORE-16 with a header that lists the category and a relation allowing it, and a source note on every item: two connected steps of the same category and a cycle are accepted by this check (exact)
 - Binding: open
 - Verified by: TC-WFM-174 (changed)
-- Status: Draft
-- History: G-V4.GRAPHSTORE.CORE Plan step 1b, 2026-11-21, new; verified 2026-11-22; G-V4.CONTEXT Plan step 1b, 2026-11-28, acceptance criterion changed (A-225); the approved criterion stays in force until this change is approved
+- Status: Approved
+- History: G-V4.GRAPHSTORE.CORE Plan step 1b, 2026-11-21, new; verified 2026-11-22; G-V4.CONTEXT Plan step 1b, 2026-11-28, acceptance criterion changed (A-225); the approved criterion stays in force until this change is approved; Approved in batch in Emacs on 2026-11-28
 
 ## Group ED – editing a context graph
 
@@ -278,8 +278,8 @@
 - Verification method: Test
 - Acceptance criterion: the entry `context` has `editable` true, `types_from` `"header"`, `node_fields` with the required text field `source`, and `connection_fields` with the required choice `relation` (`list` `"relations"`) and the required text `source`; `rules` are those of REQ-GTB-035 (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `graph_profiles_proto._CONTEXT`)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `graph_profiles_proto._CONTEXT`); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-API-068 – The header in the graph body
 - Level: low   Subject: WebApplication
@@ -291,8 +291,8 @@
 - Verification method: Test
 - Acceptance criterion: a check of `ctx.lookup` with `"budget": 0` reports `budget`; a save with a new relation keeps it in the new version; a save without the three keys keeps the stored ones (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, CP29)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, CP29); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-046 – The step types are the graph's categories
 - Level: low   Subject: GraphApp
@@ -304,8 +304,8 @@
 - Verification method: Test
 - Acceptance criterion: for `ctx.lookup` the choice lists its categories in header order; after copying `person` from `ctx.other` it lists `person` too; after undo it does not (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `profileFor`)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `profileFor`); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-047 – A source note on every item
 - Level: low   Subject: GraphApp
@@ -317,8 +317,8 @@
 - Verification method: Test
 - Acceptance criterion: the form of a step and of a connection of `ctx.lookup` has the field "source note"; clearing it shows the field's message and the rule `source_note` naming the item (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-048 – Only relations the two ends allow
 - Level: low   Subject: GraphApp
@@ -330,8 +330,8 @@
 - Verification method: Test
 - Acceptance criterion: in `ctx.lookup`, from a `claim` step to `t.water` only `about` is offered; between two steps no relation allows, the form says that no relation of the graph allows this connection and offers none (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `relationsBetween`)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `relationsBetween`); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-049 – The header edited as JSON text
 - Level: low   Subject: GraphApp
@@ -343,8 +343,8 @@
 - Verification method: Test
 - Acceptance criterion: setting the budget to 0 in the text shows the rule `budget` and disables Keep; undo restores the budget and enables Keep (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP29, `setHeader`)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP29, `setHeader`); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-050 – Header text that is not JSON
 - Level: low   Subject: GraphApp
@@ -356,8 +356,8 @@
 - Verification method: Test
 - Acceptance criterion: the text `{"budget": 5,` and the text `[1]` each give a message next to the text, and the working copy, the undo list and the rule report stay as before (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP29)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP29); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-051 – Copy categories and relations from another graph
 - Level: low   Subject: GraphApp
@@ -369,8 +369,8 @@
 - Verification method: Test
 - Acceptance criterion: copying `person` and `knows_about` from `ctx.other` into `ctx.lookup` adds both; copying `topic` names `topic` as already present and adds nothing for it; undo removes the copy (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP29, `copyDefinitions`)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP29, `copyDefinitions`); Approved in batch in Emacs on 2026-11-28
 
 ## Group LK – the look per category
 
@@ -384,8 +384,8 @@
 - Verification method: Test
 - Acceptance criterion: with a table giving `topic` an ellipse and `claim` a box, the steps of `ctx.lookup` are drawn so; a step of the category `person`, not in the table, gets the default look and the label `person` (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-053 – The legend of a context graph
 - Level: low   Subject: GraphApp
@@ -397,8 +397,8 @@
 - Verification method: Test
 - Acceptance criterion: opening `ctx.lookup` shows each category of its steps with its shape and colour in the legend and no "data step" or "processing step"; opening a workflow graph shows the workflow legend (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28
 
 ## Group SC – content is text
 
@@ -412,8 +412,8 @@
 - Verification method: Test
 - Acceptance criterion: a context graph whose category name, relation name, a field value and a source note are each `<img src=x onerror=alert(1)>` shows that text literally in the form, the step list, the legend and the picture labels, and no element `img` is created (exact)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-28
 
 ## Group AC – end to end
 
@@ -427,8 +427,8 @@
 - Verification method: Test
 - Acceptance criterion: AC-1 as in `rounds/06/validation.md` (add a `claim`, see the rules, fill it and its source note, connect it by `about`, keep, restore version 1) ends with versions 2 and 3; for one graph per context rule, the rule report of the check, the refused keep and the refused restore are equal (0 differences)
 - Verified by: planned (step 3)
-- Status: Draft
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28 browser walk)
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28 browser walk); Approved in batch in Emacs on 2026-11-28
 
 ## Assumptions
 | ID | Assumption | Checked by |
