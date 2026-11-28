@@ -24,7 +24,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Draft
+- Status: Approved
 
 ### TR-CONTEXT-002 – The two context graphs of round 06
 - Applies to: TC-GTB-055, TC-GTB-056, TC-WFM-189 to TC-WFM-191, TC-API-069, TC-API-070, TC-GA-042 to TC-GA-051
@@ -35,7 +35,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: the owner judged the design on these graphs; checks on other data would not show that the built thing is what was validated.
 - Credibility aspect: validity domain
 - Verified by: inspection (the helper's text equals the fixture at that commit)
-- Status: Draft
+- Status: Approved
 
 ### TR-CONTEXT-003 – The generated steps
 - Applies to: TC-GTB-062
@@ -46,7 +46,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: the 20 samples of CP26 found the disagreement; a wider sample shows there is no other. Fixed seeds make the set the same on every run; the check is exact, not statistical.
 - Credibility aspect: repetitions and seeds
 - Verified by: inspection (the recorded counts show every detail of `schema_break` that `TYPE_SCHEMAS` can give, at least once)
-- Status: Draft
+- Status: Approved
 
 ### TR-CONTEXT-004 – The throw-away store
 - Applies to: TC-WFM-174, TC-WFM-189 to TC-WFM-191, TC-API-069, TC-API-070, TC-GA-050, TC-GA-051
@@ -57,7 +57,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: the header is plain data in the `graphs` table, which IF-102 keeps the same on both backends (its contract suite); the files store needs no service. A shared store would let one check see another's versions.
 - Credibility aspect: stand-in fidelity
 - Verified by: inspection (no check opens a path outside its temporary folder)
-- Status: Draft
+- Status: Approved
 
 ### TR-CONTEXT-005 – The page on the IF-104 v3 mock
 - Applies to: TC-GA-042 to TC-GA-049
@@ -68,7 +68,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: the mock is only as good as its contract suite (decomposition rule); taking the answer of TC-API-069 keeps the profile the page reads equal to the backend's.
 - Credibility aspect: stand-in fidelity
 - Verified by: the IF-104 v3 contract suite on both sides
-- Status: Draft
+- Status: Approved
 
 ### TR-CONTEXT-006 – The real page in Firefox
 - Applies to: TC-GA-050, TC-GA-051
@@ -79,7 +79,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: VIEW's browser checks work so (DEP-5, DEP-6); the prototype page differs from the product's (its own stylesheet, 2026-11-28), so only the product page counts.
 - Credibility aspect: measurement conditions
 - Verified by: inspection (the check opens `/` of the backend under test and reads the page's own title)
-- Status: Draft
+- Status: Approved
 
 ### TR-CONTEXT-007 – Each rule check can fail
 - Applies to: TC-GTB-063 to TC-GTB-068, TC-IF-301-43 to TC-IF-301-45
@@ -90,7 +90,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: a rule check that stays green without its rule proves nothing; the exceptions of D-641 (2) are the subtle part.
 - Credibility aspect: power and false-alarm rate
 - Verified by: the ten runs, recorded in the implementation log of the task that builds the rules
-- Status: Draft
+- Status: Approved
 
 ### TR-CONTEXT-008 – Protected material
 - Applies to: TC-GTB-063, TC-WFM-174, TC-IF-301-41 to TC-IF-301-46
@@ -101,7 +101,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: the context rule list changes from three to eight (REQ-GTB-035); nothing else of v1 to v5 may change (checked 2026-11-28: 422 and 1141 tests pass with the tightened tool).
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `plan-baseline-context` at Verify
-- Status: Draft
+- Status: Approved
 
 ### TR-CONTEXT-009 – The injected text
 - Applies to: TC-GA-050
@@ -112,7 +112,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: covers element injection, script, attribute break-out, entity decoding and long text; counting elements and dialogs catches injection whichever part of the page or the picture does it.
 - Credibility aspect: validity domain
 - Verified by: inspection (the check fails on a page that sets `innerHTML` from one field, tried once at Implement)
-- Status: Draft
+- Status: Approved
 
 ### TR-CONTEXT-010 – The smoke check reads the live store only
 - Applies to: SMOKE-CONTEXT-001
@@ -123,4 +123,4 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: D-639 F2 and F4 rest on "none exist in the live store"; only the live store can show it, and a smoke check must not change what it checks.
 - Credibility aspect: measurement conditions
 - Verified by: inspection (the smoke script opens the store read only; its run is recorded in the deployment record)
-- Status: Draft
+- Status: Approved
