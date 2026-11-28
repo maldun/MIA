@@ -224,16 +224,16 @@ class Saving(Stored):
         self.assertEqual((status, answer), (200, {"version": 1, "changed": False, "logged": None, "entries": 0}))
         self.assertEqual((self.stored_versions(), self.records()), (1, []))
 
-    @mark.req("REQ-API-032")
-    def test_a_new_description_is_a_version_without_entries(self):
-        """Example: only the description changed -> version 2, entries 0; the header keeps context_graph_id ctx."""
+    @mark.req("REQ-API-032", "REQ-API-077")
+    def test_a_new_description_is_a_version_with_one_header_entry(self):
+        """Example: only the description changed -> version 2, entries 1 (change_header since G-V4.EDIT, REQ-API-077); the header keeps context_graph_id ctx."""
         # Given g.one with a new description
         graph = small("g.one")
         graph["description"] = "another text"
         # When anna saves it
         status, answer = self.save({"graph": sent(graph)})
-        # Then it is version 2 with no entries, and the stored header is kept
-        self.assertEqual((status, answer), (200, {"version": 2, "changed": True, "logged": True, "entries": 0}))
+        # Then it is version 2 with its one header entry, and the stored header is kept
+        self.assertEqual((status, answer), (200, {"version": 2, "changed": True, "logged": True, "entries": 1}))
         stored = graph_model.GraphModel(Storage(self.backend)).read_graph("g.one")
         self.assertEqual((stored["description"], stored["context_graph_id"], stored["testbench_id"]), ("another text", "ctx", "tb"))
 

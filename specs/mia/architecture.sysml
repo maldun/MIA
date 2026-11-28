@@ -351,8 +351,8 @@ package MIA_Architecture {
                    entry with its field lists until IF-301 v6, D-614 (2); a kind without a profile and, until CONTEXT, `context` not
                    editable), route 13 `toolbox`, one guard `unknown_kind` / `not_editable` on save and restore before any other check of
                    the body, header fields refused for a workflow graph, `change_header` entries derived and required in the editor's list
-                   (REQ-API-069 to 078). Routes 12 and 13 built in T-01 (profile table in graph_profiles.py); guard, header fields
-                   and `change_header` follow in T-02. */
+                   (REQ-API-069 to 078). Routes 12 and 13 built in T-01 (profile table in graph_profiles.py); guard (reading
+                   graph_profiles.kinds_answer(), ASM-12), header fields and `change_header` built in T-02. */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py", "graph_profiles.py"); }
         }
         part variantStore {
@@ -507,8 +507,8 @@ package MIA_Architecture {
             doc /* Target: workflows and agent sessions stored as process graphs and generated into runner configuration.
                    G-V4.CONTEXT (target): the save keeps a context graph's `categories`, `relations` and `budget` in its header and the read
                    gives them per version; each context step is checked against its own graph's categories (REQ-WFM-169 to 171).
-                   G-V4.EDIT (target): a stored graph of a kind it does not know is read with its stored kind, each member from the known
-                   table that holds its record (REQ-WFM-172, round 05 finding 7). */
+                   G-V4.EDIT (built in T-02, graph_model.py): a stored graph of a kind it does not know is read with its stored kind, each
+                   member from the known table that holds its record (REQ-WFM-172, round 05 finding 7). */
             @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("context_graph.py", "graph_model.py"); }
         }
         part scheduler {
