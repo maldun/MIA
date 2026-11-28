@@ -6,7 +6,13 @@
 const copy = (x) => structuredClone(x);
 const entry = (op, target, before, after) => ({ op, target, before, after, reason: null });
 const link = (e) => ({ from: e.from, to: e.to, data: copy(e.data ?? {}) });
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** JSON text with the keys of every object sorted, so that the same content in another key order compares equal */
+const canonical = (x) => JSON.stringify(x, (_, v) => (v && typeof v === 'object' && !Array.isArray(v)
+  ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v));
+const same = (a, b) => canonical(a) === canonical(b);
+
+/** the kind of a read graph: IF-104 v2 leaves `kind` out for a workflow graph */
+export const kindOf = (graph) => graph?.kind ?? 'workflow';
 
 /** {editable, reason, profile} of a kind in the kinds answer (route 12); a graph without kind is a workflow graph */
 export function profileOf(kindsAnswer, kind) {
@@ -95,7 +101,21 @@ export function fieldText(field, data) {
   return field.input === 'json' ? JSON.stringify(value) : String(value);
 }
 
-/** {data} with the typed text taken at the field's path (empty text removes the key), or {error} naming why it is refused */
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const empty = (v) => v === undefined || v === null || v === '';
+const labelOf = (field) => field.label ?? field.name;
+
+/** the reason a value does not fit its field's checks of the profile (REQ-GA-074), or null; the field's `message` when it gives one */
+function misfit(field, value) {
+  const reason = (text) => field.message ?? text;
+  if (empty(value)) return field.required ? reason(`${labelOf(field)} is needed.`) : null;
+  if (field.object && !isObject(value)) return `${labelOf(field)} must be a JSON object.`;
+  if (field.above !== undefined && !(value > field.above)) return `${labelOf(field)} must be above ${field.above}.`;
+  if (field.whole && !Number.isInteger(value)) return `${labelOf(field)} must be a whole number.`;
+  return null;
+}
+
+/** {data} with the typed text taken at the field's path (empty text removes the key), or {error} naming why it is refused (REQ-GA-074) */
 export function fieldValue(field, data, text) {
   let value;
   if (text.trim() === '') value = undefined;
@@ -105,7 +125,54 @@ export function fieldValue(field, data, text) {
     value = Number(text.trim());
     if (!Number.isFinite(value)) return { error: 'This is not a number.' };
   } else value = text;
+  const error = misfit(field, field.input === 'text' && typeof value === 'string' && value.trim() === '' ? undefined : value);
+  if (error) return { error };
   const next = copy(data);
   setPath(next, field.name, value);
   return { data: next };
+}
+
+/** the message of a `need_one_of` group of the step type that holds `typed` and of which `data` has no field, or null (REQ-GA-074) */
+export function groupProblem(nodeType, data, typed) {
+  const group = (nodeType?.need_one_of ?? []).find((g) => g.fields.includes(typed) && g.fields.every((name) => empty(getPath(data, name))));
+  if (!group) return null;
+  return group.message ?? `One of ${group.fields.join(', ')} is needed.`;
+}
+
+/** the content without the paths its fields name; an object left empty by that goes too (REQ-GA-073) */
+export function otherFields(fields, data) {
+  const rest = copy(data ?? {});
+  for (const { name } of fields) {
+    const keys = name.split('.');
+    const parents = [rest];
+    for (const k of keys.slice(0, -1)) parents.push(isObject(parents.at(-1)?.[k]) ? parents.at(-1)[k] : undefined);
+    if (!parents.at(-1) || !(keys.at(-1) in parents.at(-1))) continue;
+    delete parents.at(-1)[keys.at(-1)];
+    for (let i = keys.length - 1; i > 0; i -= 1) if (Object.keys(parents[i]).length === 0) delete parents[i - 1][keys[i - 1]];
+  }
+  return rest;
+}
+
+/** {data}: the typed other-fields text with the values of the form's fields kept at their paths, or {error} (REQ-GA-073, 074) */
+export function withOtherFields(fields, data, text) {
+  let typed;
+  try { typed = JSON.parse(text); } catch { return { error: 'This is not JSON.' }; }
+  if (!isObject(typed)) return { error: 'The other fields must be a JSON object.' };
+  for (const { name } of fields) {
+    const value = getPath(data ?? {}, name);
+    if (value !== undefined) setPath(typed, name, copy(value));
+  }
+  return { data: typed };
+}
+
+/** the options of a choice as {value, text}: its fixed `options`, or the entries of its `list` answer matching every key of its `filter`
+ *  as "<id> (<trust>, <lifecycle>)" after an empty one (REQ-GA-075); a stored value outside them stays choosable */
+export function choiceOptions(field, lists, current) {
+  const options = field.list
+    ? [{ value: '', text: '' }, ...(lists?.[field.list] ?? [])
+      .filter((entry) => Object.entries(field.filter ?? {}).every(([k, v]) => entry[k] === v))
+      .map((entry) => ({ value: entry.id, text: `${entry.id} (${entry.trust}, ${entry.lifecycle})` }))]
+    : (field.options ?? ['']).map((o) => ({ value: o, text: o }));
+  if (!options.some((o) => o.value === current)) options.push({ value: current, text: current });
+  return options;
 }

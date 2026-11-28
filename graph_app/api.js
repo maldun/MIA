@@ -15,8 +15,6 @@ export function httpApi(fetchFn, base = '/api/v2') {
   /** a write of the editor (route 8, 9, 10): JSON with the session (page-interface-note.md section 1) */
   const send = (method, path, body) => call(path, { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const graph = (id) => `/graphs/${encodeURIComponent(id)}`;
-  // G-V4.EDIT stub of Plan step 4 for T-05's toolbox (page-interface-note.md section 1)
-  const notWritten = () => { throw new Error('not written'); };
   return {
     me: () => get('/me'),
     store: () => get('/store'),
@@ -25,7 +23,7 @@ export function httpApi(fetchFn, base = '/api/v2') {
     versions: (id) => get(`${graph(id)}/versions`),
     readArrangement: (id) => get(`${graph(id)}/arrangement`),
     kinds: () => get('/kinds'),
-    toolbox: notWritten,
+    toolbox: () => get('/toolbox'),
     check: (id, g) => send('POST', `${graph(id)}/check`, { graph: g }),
     save: (id, { graph: g, expected_version, changes }) => send('PUT', graph(id), { graph: g, expected_version, changes }),
     restore: (id, version, reason) => send('POST', `${graph(id)}/restore`, { version, reason }),

@@ -1,9 +1,11 @@
 // The editor of the graph app (N-5, G-V4.EDIT, page-interface-note.md): added to a viewer through its editor interface (section 2), it puts
 // Edit, Undo and Redo into the actions row and, while an editing session runs, the side panel right of the picture. The working copy lives
 // only here until Keep (HR-004): every change is checked by route 8 (REQ-GA-061), Keep sends it with the opened version and the session's
-// entries (REQ-GA-065), and a conflict or refusal loses nothing (REQ-GA-066, 067). Discard and leaving ask first (REQ-GA-068, 069). Every text
-// from the store or the owner goes in as text, never as markup.
-import { profileOf, workingCopy, addStep, removeStep, removeConnection, addConnection, changeData, fieldText, fieldValue } from './edit-model.js';
+// entries (REQ-GA-065), and a conflict or refusal loses nothing (REQ-GA-066, 067). Discard and leaving ask first (REQ-GA-068, 069). Outside a
+// session it offers Restore in the history and for an older version shown (REQ-GA-070, 071); a kind it cannot change is named with its reason
+// (REQ-GA-078). Forms come from the profile (edit-panel.js, HR-001). Every text from the store or the owner goes in as text, never as markup.
+import { profileOf, kindOf, workingCopy, addStep, removeStep, removeConnection, addConnection, changeData } from './edit-model.js';
+import { fieldControl, itemForm, option } from './edit-panel.js';
 import { start, push, undo as undone, redo as redone, canUndo, canRedo } from './undo-stack.js';
 
 const KEEP_NOTE = 'Fix the rules above to keep';
@@ -26,13 +28,17 @@ export function createEditor({ document, viewer, api }) {
   const editButton = button('edit-start', 'Edit');
   const undoButton = button('edit-undo', 'Undo');
   const redoButton = button('edit-redo', 'Redo');
+  const kindNote = el('span', { 'data-kind-note': '', class: 'kind-note' });
+  const restoreShown = button('restore-shown', 'Restore this version');
   const actionMessage = el('p', { class: 'edit-message', role: 'alert' });
   const hint = el('p', { 'data-edit-hint': '', class: 'hint' }, 'The form is in the side panel on the right.');
   offer(editButton, false);
   undoButton.hidden = true;
   redoButton.hidden = true;
-  // the [data-later=EDIT] line stays: VIEW's protected TC-GA-033 asks for it, page-interface-note.md section 3 says it goes (open question, T-04 log)
-  actionsRow.append(editButton, undoButton, redoButton, actionMessage);
+  kindNote.hidden = true;
+  restoreShown.hidden = true;
+  // the [data-later=EDIT] line stays beside Edit: VIEW's protected TC-GA-033 asks for it (D-677)
+  actionsRow.append(editButton, kindNote, undoButton, redoButton, restoreShown, actionMessage);
   const confirm = confirmation();
 
   let kinds = null;        // the promise of the kinds answer (route 12), read once
@@ -41,6 +47,8 @@ export function createEditor({ document, viewer, api }) {
   let session = null;      // the editing session: see edit()
   let panel = null;        // the side panel's elements while a session runs
   let unloadWatched = false;
+  let restoring = false;   // a restore is being written: the history entry's own click must not show another version meanwhile
+  let historyItems = new Map();   // version -> history entry of the open graph, for its Restore button (REQ-GA-070)
   const present = () => session.history.present;
 
   function theKinds() {
@@ -48,9 +56,48 @@ export function createEditor({ document, viewer, api }) {
     return kinds;
   }
 
-  async function showEditOffer() {
-    const answer = await theKinds();
-    offer(editButton, Boolean(opened) && !session && opened.version === opened.current && profileOf(answer, opened.graph.kind).editable);
+  /** the profile's lists a field may choose from (`list` of a choice), read when a session starts (REQ-GA-075) */
+  const LIST_SOURCES = { toolbox: () => api.toolbox() };
+  async function theLists(profile) {
+    const names = new Set([...(profile.node_types ?? []).flatMap((t) => t.fields ?? []), ...(profile.connection_fields ?? [])]
+      .map((f) => f.list).filter((name) => name && LIST_SOURCES[name]));
+    const lists = {};
+    await Promise.all([...names].map(async (name) => { lists[name] = await LIST_SOURCES[name]().catch(() => []); }));
+    return lists;
+  }
+
+  /** Edit, Restore and the kind note for the version shown (REQ-GA-056, 070, 071, 078); before the kinds answer nothing is offered */
+  async function showOffers() {
+    await theKinds();
+    const { editable, reason } = profileOf(kindsAnswer, opened ? kindOf(opened.graph) : null);
+    const older = Boolean(opened) && opened.version !== opened.current;
+    offer(editButton, Boolean(opened) && editable && !session && !older);
+    kindNote.hidden = !opened || editable;
+    kindNote.textContent = kindNote.hidden ? '' : `Kind: ${kindOf(opened.graph)}. ${reason ?? 'The kinds of graphs could not be read.'}`;
+    restoreShown.hidden = !(editable && older && !session);
+    showRestoreButtons();
+  }
+
+  const restoreOffered = () => Boolean(opened) && !session && kindsAnswer !== null && profileOf(kindsAnswer, kindOf(opened.graph)).editable;
+
+  /** Restore beside every history entry but the current one, only outside a session and for an editable kind (REQ-GA-070) */
+  function showRestoreButtons() {
+    const on = restoreOffered();
+    for (const [version, { item, current }] of historyItems) {
+      const there = item.querySelector('button[data-restore]');
+      if (!on || current) there?.remove();
+      else if (!there) item.append(restoreButton(version));
+    }
+  }
+
+  function restoreButton(version) {
+    const b = el('button', { type: 'button', 'data-restore': String(version), class: 'restore' }, 'Restore');
+    b.addEventListener('click', (event) => {
+      event.stopPropagation?.();
+      controller.restore(version);
+    });
+    b.addEventListener('keydown', (event) => event.stopPropagation?.());
+    return b;
   }
 
   /** the in-page confirmation (REQ-GA-068, 069): ask(question) resolves to true on Yes, false on No or Escape */
@@ -96,11 +143,11 @@ export function createEditor({ document, viewer, api }) {
     const choice = (attrs, label) => { const s = el('select', attrs); return [s, el('label', {}, `${label} `, s)]; };
     const p = { rules: el('ul', { class: 'rules' }), changes: el('ol', { class: 'changes' }), form: part('form'), message: el('p', { 'data-edit-message': '', role: 'alert' }) };
     const [addType, addLabel] = choice({ 'data-add-type': '' }, 'Type');
-    addType.append(...(profile.node_types ?? []).map((t) => el('option', { value: t.type }, t.name ?? t.type)));
+    addType.append(...(profile.node_types ?? []).map((t) => option(el, t.type, t.name ?? t.type)));
     addType.value = profile.node_types?.[0]?.type ?? '';
     [p.from, p.fromLabel] = choice({ 'data-connect': 'from' }, 'From');
     [p.to, p.toLabel] = choice({ 'data-connect': 'to' }, 'To');
-    p.fields = (profile.connection_fields ?? []).map((f) => control(f, '', { 'data-connect-field': f.name }));
+    p.fields = (profile.connection_fields ?? []).map((f) => fieldControl(el, f, '', { 'data-connect-field': f.name }, session.lists));
     p.keep = button('edit-keep', 'Keep');
     p.keepPart = part('keep', p.keep);
     p.aside = el('aside', { 'data-area': 'side-panel', 'aria-label': 'Editing', class: 'area side-panel' }, el('h2', {}, 'Editing'),
@@ -119,20 +166,6 @@ export function createEditor({ document, viewer, api }) {
     on('edit-keep', () => controller.keep());
     on('edit-discard', () => controller.discard());
     return p;
-  }
-
-  /** a field of the profile as an input (text, number), a select (choice) or a textarea (json), inside its label */
-  function control(field, text, attrs) {
-    const tag = field.input === 'json' ? 'textarea' : field.input === 'choice' ? 'select' : 'input';
-    const input = el(tag, attrs);
-    if (tag === 'input') input.setAttribute('type', 'text');
-    if (tag === 'select') {
-      const options = [...(field.options ?? [''])];
-      if (!options.includes(text)) options.push(text);
-      input.append(...options.map((o) => el('option', { value: o }, o)));
-    }
-    input.value = text;
-    return { input, label: el('label', {}, `${field.label ?? field.name} `, input) };
   }
 
   async function addTheConnection() {
@@ -162,7 +195,6 @@ export function createEditor({ document, viewer, api }) {
     panel.message.textContent = [session.message, session.checkProblem].filter(Boolean).join(' ');
     offer(undoButton, canUndo(session.history));
     offer(redoButton, canRedo(session.history));
-    renderForm();
   }
 
   /** Keep is offered once something changed, while the last check answered with no broken rule (REQ-GA-062) */
@@ -173,7 +205,7 @@ export function createEditor({ document, viewer, api }) {
     const ids = working.nodes.map((n) => n.id);
     for (const end of [panel.from, panel.to]) {
       const kept = ids.includes(end.value) ? end.value : ids[0] ?? '';
-      end.replaceChildren(...ids.map((id) => el('option', { value: id }, id)));
+      end.replaceChildren(...ids.map((id) => option(el, id, id)));
       end.value = kept;
     }
   }
@@ -186,7 +218,8 @@ export function createEditor({ document, viewer, api }) {
     return el('li', { 'data-change': n }, `${WORDS[e.op] ?? e.op} ${e.target} `, reason);
   }
 
-  /** the form of the selected step or connection: its fields from the profile, applied on change (REQ-GA-060; T-05 completes it) */
+  /** the form of the selected step or connection, from the profile (REQ-GA-072 to 077); built again only when the selection or the working
+   *  copy changes, so a refused value stays visible with its reason */
   function renderForm() {
     const { step, connection } = session.selected;
     const what = step ? 'step' : 'connection';
@@ -195,21 +228,9 @@ export function createEditor({ document, viewer, api }) {
       panel.form.replaceChildren(el('h3', {}, 'Form'), el('p', { class: 'hint' }, 'Select a step or a connection to change it.'));
       return;
     }
-    const fields = step ? session.profile.node_types?.find((t) => t.type === item.data?.type)?.fields ?? [] : session.profile.connection_fields ?? [];
-    const remove = el('button', { type: 'button' }, `Remove ${what}`);
-    remove.addEventListener('click', () => (step ? controller.removeStep(step) : controller.removeConnection(connection)));
-    panel.form.replaceChildren(el('h3', {}, `${what} ${item.id}`), ...fields.map((f) => formField(f, what, item)), remove);
-  }
-
-  function formField(field, what, item) {
-    const { input, label } = control(field, fieldText(field, item.data ?? {}), { 'data-form-field': field.name });
-    const error = el('span', { 'data-form-error': field.name, class: 'form-error' });
-    input.addEventListener('change', () => {
-      const typed = fieldValue(field, item.data ?? {}, String(input.value));
-      error.textContent = typed.error ?? '';
-      if (!typed.error) apply(changeData(present().working, what, item.id, typed.data));
-    });
-    return el('div', { class: 'form-field' }, label, error);
+    panel.form.replaceChildren(...itemForm(el, { what, item, profile: session.profile, lists: session.lists,
+      apply: (data) => apply(changeData(present().working, what, item.id, data)),
+      remove: () => (step ? controller.removeStep(step) : controller.removeConnection(connection)) }));
   }
 
   // ---- changes, checks, Keep
@@ -232,6 +253,7 @@ export function createEditor({ document, viewer, api }) {
     const mine = s.seq;
     s.pending = true;
     render();
+    renderForm();
     let report = null;
     let problem = '';
     try {
@@ -265,7 +287,7 @@ export function createEditor({ document, viewer, api }) {
     undoButton.hidden = true;
     redoButton.hidden = true;
     if (redraw) viewer.drawWorking(null);
-    showEditOffer();
+    showOffers();
   }
 
   const entriesSent = () => present().entries.map((e, i) => ({ ...e, reason: session.reasons[i]?.trim() || null }));
@@ -274,20 +296,23 @@ export function createEditor({ document, viewer, api }) {
     /** an editing session on the shown current version of an editable kind, with empty inputs (REQ-GA-056) */
     async edit() {
       if (session || !opened || opened.version !== opened.current) return;
-      const { editable, profile } = profileOf(await theKinds(), opened.graph.kind);
+      const { editable, profile } = profileOf(await theKinds(), kindOf(opened.graph));
       if (!editable || session) return;
+      const lists = await theLists(profile);
+      if (session) return;
       watchUnload();
-      session = { id: opened.graph.id, version: opened.version, profile, history: start({ working: workingCopy(opened.graph), entries: [] }),
+      session = { id: opened.graph.id, version: opened.version, profile, lists, history: start({ working: workingCopy(opened.graph), entries: [] }),
         reasons: [], report: [], pending: false, checkProblem: '', message: '', changedOnce: false, seq: 0, selected: {} };
       panel = buildPanel(profile);
       picture.parentElement.insertBefore(panel.aside, picture.nextElementSibling);
       leftColumn.insertBefore(hint, leftColumn.children[1] ?? null);
-      offer(editButton, false);
       undoButton.hidden = false;
       redoButton.hidden = false;
       actionMessage.textContent = '';
+      showOffers();
       viewer.drawWorking(present().working);
       render();
+      renderForm();
     },
     /** a step of a profile type with its start content and a free ID; resolves to the ID (REQ-GA-057) */
     async addStep(type) { return session ? apply(addStep(present().working, type, session.profile)) : undefined; },
@@ -332,15 +357,18 @@ export function createEditor({ document, viewer, api }) {
     async discard() {
       if (session && (await mayDrop())) endSession(true);
     },
-    /** restores a version outside an editing session and shows the new current version (REQ-GA-067; T-05 offers it) */
+    /** restores a version outside an editing session and shows the new current version (REQ-GA-067, 070, 071) */
     async restore(version) {
-      if (session || !opened) return;
+      if (session || !opened || restoring) return;
       actionMessage.textContent = '';
+      restoring = true;
       try {
         await api.restore(opened.graph.id, version, null);
       } catch (err) {
         actionMessage.textContent = refusal('Restore', err);
         return;
+      } finally {
+        restoring = false;
       }
       await viewer.reopen();
     },
@@ -352,10 +380,15 @@ export function createEditor({ document, viewer, api }) {
   };
 
   viewer.onOpened((answer) => {
+    if (opened?.graph.id !== answer.graph.id) historyItems = new Map();   // entries drawn again later replace theirs, by version
     opened = answer;
     if (session) endSession(false);       // the guard let the viewer go on, or Keep read the graph again
     actionMessage.textContent = '';
-    showEditOffer();
+    showOffers();
+  });
+  viewer.decorateHistory((item, version, current) => {
+    historyItems.set(version, { item, current });
+    showRestoreButtons();
   });
   viewer.onSelection((selected) => {
     if (!session) return;
@@ -363,9 +396,10 @@ export function createEditor({ document, viewer, api }) {
     renderForm();
   });
   viewer.onConnect(({ from, to }) => controller.connect(from, to));
-  viewer.guardLeaving(mayDrop);
+  viewer.guardLeaving(() => (restoring ? false : mayDrop()));
   editButton.addEventListener('click', () => controller.edit());
   undoButton.addEventListener('click', () => controller.undo());
   redoButton.addEventListener('click', () => controller.redo());
+  restoreShown.addEventListener('click', () => controller.restore(opened.version));
   return controller;
 }

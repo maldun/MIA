@@ -120,3 +120,48 @@ test('REQ-GA-069: leaving the page while changes are not kept raises the browser
   assert.equal(event.defaultPrevented, true);
   assert.equal(event.returnValue, '');
 });
+
+test('REQ-GA-070: Restore beside a history entry restores only, and Edit takes the Restore buttons out of a history already open', async () => {
+  // Example: cp2.multi history open, Restore beside 2 clicked (the entry's own click shows a version) -> one restore, version 5 shown,
+  // no read of version 2 afterwards; history opened again, Edit -> no button[data-restore] left.
+  // Given cp2.multi with its history open
+  const { root, viewer, mock, editor } = await opened(['cp2.multi'], 'cp2.multi');
+  await viewer.openHistory();
+  // When Restore beside version 2 is clicked
+  root.querySelector('button[data-restore="2"]').click();
+  await settle();
+  // Then one restore was sent, no version 2 was read for showing, and version 5 is shown
+  assert.equal(writes(mock).length, 1);
+  assert.equal(mock.requests.filter((r) => r.method === 'GET' && r.query?.version === '2').length, 0);
+  assert.ok(textOf(root, '[data-area=status-bar]').includes('version 5'));
+  // When the history is opened again and Edit chosen
+  await viewer.openHistory();
+  assert.equal(root.querySelectorAll('button[data-restore]').length, 4);
+  await editor.edit();
+  // Then no Restore is left in it; after Discard the buttons come back
+  assert.equal(root.querySelectorAll('button[data-restore]').length, 0);
+  await editor.discard();
+  await settle();
+  assert.equal(root.querySelectorAll('button[data-restore]').length, 4);
+});
+
+test('REQ-GA-075: the lists of the profile are read when a session starts; an unreadable list leaves only the stored value to choose', async () => {
+  // Example: no toolbox read before Edit; Edit -> one GET /api/v2/toolbox; toolbox answering 503 -> step.write's choice offers '' and t4.
+  // Given cp2.multi open, and a second page whose store does not answer the toolbox
+  const { mock, editor } = await opened(['cp2.multi'], 'cp2.multi');
+  const toolboxReads = () => mock.requests.filter((r) => r.path === '/api/v2/toolbox').length;
+  assert.equal(toolboxReads(), 0);
+  // When Edit is chosen
+  await editor.edit();
+  // Then the toolbox was read once
+  assert.equal(toolboxReads(), 1);
+  const other = await opened(['cp2.multi'], 'cp2.multi');
+  const routes = other.mock.fetch;
+  other.mock.fetch = async (input, init) => (String(input).endsWith('/toolbox')
+    ? new Response(JSON.stringify({ error: 'store_unreachable' }), { status: 503 }) : routes(input, init));
+  await other.editor.edit();
+  await other.viewer.selectStep('step.write');
+  await settle();
+  // And there the stored tool stays the one choice besides the empty one
+  assert.deepEqual(other.root.querySelectorAll('[data-form-field="toolbox_id"] option').map((o) => o.value), ['', 't4']);
+});

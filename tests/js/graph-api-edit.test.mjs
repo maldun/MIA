@@ -60,3 +60,16 @@ test('REQ-GA-056: kinds reads route 12', async () => {
   assert.equal(calls[0].url, '/api/v2/kinds');
   assert.equal(calls[0].init?.method ?? 'GET', 'GET');
 });
+
+test('REQ-GA-075: toolbox reads route 13', async () => {
+  // Example: toolbox() -> GET /api/v2/toolbox, the list of entries as answered.
+  // Given the client over a recording fetch answering one entry
+  const entry = { id: 'a.one', trust: 'trusted', lifecycle: 'tested', controller: false };
+  const { calls, fetchFn } = recording(200, [entry]);
+  // When the toolbox is asked
+  const answer = await httpApi(fetchFn).toolbox();
+  // Then route 13 was read with a GET and its answer handed back
+  assert.deepEqual(answer, [entry]);
+  assert.equal(calls[0].url, '/api/v2/toolbox');
+  assert.equal(calls[0].init?.method ?? 'GET', 'GET');
+});
