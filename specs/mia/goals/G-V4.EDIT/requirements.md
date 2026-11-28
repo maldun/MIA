@@ -359,7 +359,7 @@
 - Verification method: Test
 - Acceptance criterion: on the JS mock, a keep answered 422 `rules_broken` with the rule `cycle` shows `cycle` and its text; a restore answered 422 `not_editable` shows the reason; the working copy is unchanged after each (exact)
 - Verified by: TC-GA-059
-- Status: Draft
+- Status: Approved
 - History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; changed at T-04, 2026-11-28 (D-678): a restore is offered only outside an editing session, where there is no side panel, so its refusal is named in the actions row; back to Draft for the owner to approve
 
 ### REQ-GA-068 – Discard asks first
