@@ -41,8 +41,8 @@ Part 1 (backend), staged 2026-11-28 in `specs/mia/amendments/A-225/tests/`, show
 | Task | Implements | Green when | Depends on |
 |---|---|---|---|
 | T-01 IF-301 v6 in the graph tables: header, field language, no empty tool | REQ-GTB-061 to 067 | TC-GTB-055 to 062; TC-IF-301-41, 42, 46 (both sides) | A-225 installed |
-| T-02 The eight rules of the context kind | REQ-GTB-035, REQ-GTB-068 to 072 | TC-GTB-063 to 069; TC-IF-301-43 to 45; the ten runs of TR-CONTEXT-007 | T-01 |
-| T-03 The graph model keeps the header | REQ-WFM-169 to 171, REQ-WFM-156 | TC-WFM-189 to 191, TC-WFM-174 | T-02 |
+| T-02 The eight rules of the context kind | REQ-GTB-035, REQ-GTB-068 to 072 | TC-GTB-063 to 069; TC-IF-301-43 to 45; the ten runs of TR-CONTEXT-007; the check of `tests/test_graph_model_rule_set.py` red under the eight rules (D-651) | T-01 |
+| T-03 The graph model keeps the header | REQ-WFM-169 to 171, REQ-WFM-156 | TC-WFM-189 to 191, TC-WFM-174; TC-WFM-165, 169, 177 (red from A-227's install until the header is kept, D-651) | T-02 |
 | T-04 The API's context entries | REQ-API-067, 068 | TC-API-069, 070 | T-03; EDIT's core merged |
 | T-05 Editing a context graph in the page | REQ-GA-046 to 051 | TC-GA-042 to 047 | T-04; page red tests installed |
 | T-06 The look per category, content as text | REQ-GA-052 to 054 | TC-GA-048 to 050 | T-05 |
