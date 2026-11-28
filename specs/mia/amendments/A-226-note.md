@@ -26,7 +26,7 @@ Form keys beside IF-301's field language: `label`, `message` (own words for a re
 A new `op`: `change_header`, `target` the field name (`categories`, `relations`, `budget`, `description`), `before` and `after` its value (`null` when absent). One entry per changed field, after the step and connection entries. Derived entries (no `changes` sent) include it; an editor's list that changes the header without such an entry is `changes_do_not_match`. IF-302 `graph_changes` is unchanged (it checks only that `entries` is a list). Why: a header change made a version with no entry, which REPLAY cannot play back (round 06 finding 7, NFR-20).
 
 ## 4. Restore answers the rule report (route 10; round 06 finding 5)
-A restore of a version that today's rules refuse answers `422 {"error": "rules_broken", "rules": [...]}` as a save does; nothing is written. v2 answered `{"error": "refused", "rule": null}`.
+A restore of a version that today's rules refuse answers `422 {"error": "rules_broken", "rules": [...]}` as a save does; nothing is written. This is already v2's text (error table, routes 9 and 10) and VIEW's backend answers so (`graph_api_v2.py` `_keep`); the prototype answered `{"error": "refused", "rule": null}` (round 06 finding 5). No change of the interface; corrected 2026-11-28 (D-613).
 
 ## 5. Not in IF-104 (for the record)
 - Shape, words and colour per category in the picture come from a page-side table of the graph app (D-639 F9, D-429 (6)); no field of the API.
