@@ -13,6 +13,7 @@ Status: **draft, review points decided (D-641); agreed by VIEW (D-642), EDIT (D-
 3. **`header` names every malformed part** (`categories`, `categories.<id>`, `relations`, each once), as every rule of the report does; the prototype's `header_problem` stopped at the first. `check_record("graphs")`, the Storage layer's guard, names the first part only, as every record check does.
 4. **The record check of the header also refuses a bad budget** (`schema_break budget`), so the Storage layer never keeps one even if a caller skips the rule report.
 5. **Empty tool:** v5 suites and stored graphs are expected to hold no step with `toolbox_id` `""`; the suite run and Deploy's preflight confirm it (as F4).
+   **Checked 2026-11-28 (agent, read-only, `TYPE_SCHEMAS` tightened in-process only):** no literal or computed empty `toolbox_id` in the code, tests or shipped workflows of `goal/v4.context` and `goal/v4.graphapi.run`. Every test module touching tools, record checks or graph saves gives the same result with and without the tightening: on `goal/v4.context` 35 modules, 422 tests; on `goal/v4.graphapi.run` (v5 suites) 91 modules, 1141 tests; 0 failures, 3 skips (PostgreSQL) each time. CP26 with the tightening: 0 of 20 samples differ between the field lists and `TYPE_SCHEMAS` (2 before). Not checked: the live store (in the stopped stack); that stays with Deploy's preflight (D-639 F2, F4).
 
 ## Next
 - Done: the owner decided the review points (D-641, 2026-11-28).
