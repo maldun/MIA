@@ -1,0 +1,36 @@
+/* PROTOTYPE round 05 CP24 (G-V4.EDIT, D-609): the editor's places in VIEW's frame (graph_app/graph.css), only with the main app's tokens, so light
+   and dark follow as the viewer does. Layout A widens the left column while editing; layout B adds a third column right of the picture. */
+#app.layout-a.editing { grid-template-columns: minmax(20rem, 28rem) minmax(0, 1fr); }
+#app.layout-b.editing { grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr) minmax(20rem, 26rem);
+  grid-template-areas: "list band edit" "list picture edit" "left picture edit" "left actions edit" "history history history" "status status status"; }
+.edit-panel { grid-area: edit; display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; overflow: auto; }
+.edit-panel[hidden], .left-edit[hidden], [hidden] { display: none !important; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.edit-group { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
+.layout-switch { margin-left: auto; font-size: var(--text-sm); color: var(--text-muted); }
+.edit-reason, .undo-note, .edit-note { font-size: var(--text-sm); color: var(--text-muted); }
+.edit-note { margin: 0 0 var(--space-1); }
+.left-edit { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-2); }
+.edit-box h3 { margin: var(--space-2) 0 var(--space-1); font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); }
+.rules { margin: 0; padding-left: var(--space-4); font-size: var(--text-sm); color: var(--danger); }
+.rules:empty { display: none; }
+.session-changes { margin: 0; padding-left: var(--space-4); font-size: var(--text-sm); }
+.session-changes input { margin-top: var(--space-1); width: 100%; box-sizing: border-box; }
+.detail { font-size: var(--text-sm); }
+.detail label { display: flex; flex-direction: column; gap: 2px; margin: var(--space-1) 0; }
+.detail textarea, .detail input { width: 100%; box-sizing: border-box; }
+.detail ul[role=listbox] { list-style: none; margin: var(--space-1) 0; padding: 0; max-height: 8rem; overflow: auto; }
+.detail li[role=option] { padding: 2px var(--space-2); border-radius: var(--radius-sm); cursor: pointer; }
+.detail li[aria-selected=true], .detail li[role=option]:hover { background: var(--hover); }
+.field-error { margin: 2px 0; color: var(--danger); }
+.edit-buttons { display: flex; gap: var(--space-2); }
+.actions button, .actions input, .actions select, .edit-panel button, .edit-panel input, .edit-panel select, .left-edit button, .left-edit input,
+.left-edit select, .left-edit textarea, .edit-panel textarea { font: inherit; font-size: var(--text-sm); color: var(--text); background: var(--field);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); }
+.actions button[disabled], .edit-panel button[disabled], .left-edit button[disabled] { color: var(--text-muted); opacity: 0.6; }
+#keep:not([disabled]) { border-color: var(--accent); }
+/* the rule report stays in view above a long form (A and B), Keep and Discard stay in view below it (B): first look in the browser */
+.edit-box[data-edit=rules] { position: sticky; top: calc(-1 * var(--space-3)); z-index: 1; background: var(--glass-solid); padding-bottom: var(--space-1); border-bottom: 1px solid var(--border); }
+.left-edit .edit-box[data-edit=rules] { top: 0; }
+.edit-buttons { position: sticky; bottom: calc(-1 * var(--space-3)); z-index: 1; background: var(--glass-solid); padding: var(--space-2) 0; border-top: 1px solid var(--border); }
+.edit-group, .edit-group label, .edit-group span { font-size: var(--text-sm); }

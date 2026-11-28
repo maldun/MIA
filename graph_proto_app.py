@@ -112,7 +112,7 @@ def create_app(backend, accounts_store, port=8801, live=None, aside=None):
     app.register_blueprint(accounts_api.create_accounts_blueprint(service))
     # a browser sends the Origin of the page with every login and change; the guard refuses every other one (bad_origin), so the pages of this host are allowed
     origins = ["http://127.0.0.1:%d" % port, "http://localhost:%d" % port]
-    accounts_api.install_guard(app, service, open_paths=("/",), open_prefixes=("/static/", "/page/"), allowed_origins=lambda: origins)
+    accounts_api.install_guard(app, service, open_paths=("/",), open_prefixes=("/static/", "/page/", "/edit/"), allowed_origins=lambda: origins)
 
     def summary(graph_id):
         head = model.tables.get("graphs", graph_id)
@@ -475,6 +475,19 @@ def create_app(backend, accounts_store, port=8801, live=None, aside=None):
     @app.get("/page/<path:name>")
     def page(name):
         for folder in ("graph_app_v2", "graph_app"):
+            if os.path.exists(os.path.join(REPO, folder, name)):
+                return send_from_directory(os.path.join(REPO, folder), name)
+        return jsonify({"error": "not_found"}), 404
+
+    @app.get("/edit/")
+    def edit_index():
+        """PROTOTYPE round 05 CP24 (D-609): VIEW's page with the editor in layout A or B (?layout=A|B)"""
+        return send_from_directory(os.path.join(REPO, "graph_app_edit"), "index.html")
+
+    @app.get("/edit/<path:name>")
+    def edit_page(name):
+        # CP24's own files first, then VIEW's page (the frame, drawing, tokens), then round 05/06's editor modules
+        for folder in ("graph_app_edit", "graph_app", "graph_app_v2"):
             if os.path.exists(os.path.join(REPO, folder, name)):
                 return send_from_directory(os.path.join(REPO, folder), name)
         return jsonify({"error": "not_found"}), 404
