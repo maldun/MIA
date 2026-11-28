@@ -31,7 +31,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Requirement: REQ-WFM-172
 - Group: DA
 - Kind: setup
-- Text: The backend checks shall use the golden store of IF-104 v3: v2's store (TR-VIEW-002's `tests/fixtures/graph_view/` graphs, `cp2.multi` with versions 1 to 4) plus `ctx.one` (a context graph with two categories, one relation, two versions), `plan.b` (a second workflow graph) and `odd.plan` (kind `plan`, two versions), the last written around the Storage layer as `put_unknown` of `proto_checks/cp22_check_fixtures.py` at `prototype/g-v4` commit `5106fd08` does it, copied into a test helper with that commit named; TC-API-080 takes one graph per workflow rule from `tests/helpers/rules_graphs.py` unchanged. The page checks use the same graphs through the JS mock.
+- Text: The contract cases shall use the golden store of IF-104 v3 on v2's store as the v2 contract suite builds it (its `cp2.multi` with versions 1 to 4, `sample.code`, `sample.broken`), the other backend checks and the page and browser checks VIEW's fixture folder `tests/fixtures/graph_view/` (TR-VIEW-002); both plus `ctx.one` (a context graph with two versions; its two categories and one relation only after G-V4.CONTEXT's merge, the store cannot keep them before, D-671), `plan.b` (a second workflow graph) and `odd.plan` (kind `plan`, two versions), the last written around the Storage layer as `put_unknown` of `proto_checks/cp22_check_fixtures.py` at `prototype/g-v4` commit `5106fd08` does it, copied into a test helper with that commit named; TC-API-080 takes one graph per workflow rule from `tests/helpers/rules_graphs.py` unchanged. The page checks use the same graphs through the JS mock.
 - Rationale: the golden examples and the owner's CP22 run used exactly these graphs; `odd.plan` can only exist written around the Storage layer (cp19's finding), as a newer program would leave it.
 - Credibility aspect: validity domain
 - Verified by: inspection (the helper's text equals the fixture at that commit; the fixture folder unchanged against `goal/v4`)
@@ -119,8 +119,8 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Requirement: REQ-API-069
 - Group: EP
 - Kind: setup
-- Text: SMOKE-EDIT-001 shall run on the target host after the release is started, as the owner and as the second account of the deployment, sending only GET requests; it writes nothing and changes no version.
+- Text: SMOKE-EDIT-001 shall run on the target host after the release is started, with two sessions the operator made by logging in through the browser (the owner and the second account, given as their `mia_session` cookies in `MIA_SMOKE_OWNER_COOKIE` and `MIA_SMOKE_GUEST_COOKIE`), sending only GET requests; it logs in nowhere, writes nothing and changes no version; without the two cookies it reports that it cannot run (D-674).
 - Rationale: a smoke check must not change what it checks; the live store is the owner's data.
 - Credibility aspect: measurement conditions
-- Verified by: inspection (the smoke script sends GET only; its run is recorded in the deployment record)
+- Verified by: inspection (the smoke script sends GET only, the page's other requests aborted and listed; its run is recorded in the deployment record)
 - Status: Draft (accepted by group, D-667; Status for the owner to set)

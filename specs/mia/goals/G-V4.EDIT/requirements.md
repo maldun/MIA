@@ -464,10 +464,10 @@
 - Parent: FR-92
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: on the JS mock's toolbox of five entries (two controllers), the `toolbox_id` of a `transform` offers the three others, of a `master` the two controllers, each with trust and lifecycle (exact)
+- Acceptance criterion: on the toolbox of TC-API-074 (five entries, `b.two` retired, two controllers), the `toolbox_id` of a `transform` offers `a.one` and `z.last`, of a `master` `control.loop` and `control.wait`, each with trust and lifecycle (exact)
 - Verified by: TC-GA-063
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set; criterion corrected to the toolbox of TC-API-074 (D-671, step 4), back for the owner's look
 
 ### REQ-GA-076 – The fields of a connection
 - Level: low   Subject: GraphApp

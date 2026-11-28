@@ -80,3 +80,6 @@ The editor core (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19, REQ-GA-002 to REQ
 | Commit | open | |
 | Deploy | open | |
 | Validate | open | the first test run, G-V5 (parked, D-386) |
+
+## Notes for Plan
+- IF-104 v3 golden 11 and 12 (installed with A-210) copy "step `a` of `cp2.multi`", which has no step `a` (its steps are `var.in`, `step.write`, `var.out`). EDITPLUS's plan corrects both to an existing step by joint amendment when it writes their contract cases (D-673, found in EDIT's step 4).

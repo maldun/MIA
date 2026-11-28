@@ -30,7 +30,7 @@ Every check is exact: the expected value is a status and error code, a version n
 | TC-API-080 | HR-008 | component | 1 | the v3 backend; `owner`; one workflow graph per rule of IF-301's workflow list, each breaking only that rule (RULES' rule graphs, TR-EDIT-002); each graph stored, then checked, saved, and restored from a version that breaks the rule | route 8's `rules`, route 9's `rules_broken` and route 10's `rules_broken` are equal per graph; no version written by the refused calls | 0 differences |
 | TC-WFM-192 | REQ-WFM-172 | component | 1 | `odd.plan` (kind `plan`, two versions) written into a files store and into a throw-away PostgreSQL 16 store as a newer program would (TR-EDIT-002) | `list_graphs` names it with kind `plan`; `read_graph` of version 1 and 2 gives its steps and connections and `kind: "plan"`; no exception | exact |
 | TC-GA-052 | REQ-GA-056 | page | 1 | the page on the JS mock, `cp2.multi` version 4, the owner | Edit shows the side panel with an empty rule report and no changes; after typing a connection name, Discard, opening `sample.code` and Edit, every editing input is empty | exact |
-| TC-GA-053 | REQ-GA-057, REQ-GA-058 | page | 1 | as TC-GA-052, in edit mode | two added `transform` steps: two new distinct IDs, start content of golden 9, both handed to the drawing; removing `step.write`: the working copy lacks it, `e1` and `e2`, three entries; removing one connection keeps both steps; no save request | exact |
+| TC-GA-053 | REQ-GA-057, REQ-GA-058 | page | 1 | as TC-GA-052, in edit mode | two added `transform` steps: two new distinct IDs, start content of golden 9, both handed to the drawing; removing `step.write`: the working copy lacks it, `e1` and `e2`, three entries; on a fresh page removing `e2` keeps both its steps (D-671); no save request | exact |
 | TC-GA-054 | REQ-GA-059, REQ-GA-060 | browser | 2 | the real page in Firefox, `cp2.multi`, the owner | edit mode: a drag from `var.in` to `var.out` opens the connection form with both ends; confirm adds `var.in`→`var.out`; cancel adds nothing; outside edit mode the drag moves the step and opens no form; the form way: from `var.in`, to `var.out`, role `order` adds that connection; the choices list exactly the working copy's step IDs | exact |
 | TC-GA-055 | REQ-GA-061, REQ-GA-062 | page | 1 | as TC-GA-052, in edit mode, the mock's check answering the real rule set (TR-EDIT-004) | before a change Keep disabled; `var.out`→`step.write` sends one check, shows `cycle` with its text and parts, Keep disabled with "Fix the rules above to keep"; Undo sends one check, no rule, Keep enabled | exact |
 | TC-GA-056 | REQ-GA-063, REQ-GA-081 | page | 1 | as TC-GA-052, in edit mode | after Edit Undo and Redo disabled; three changes, Undo twice, Redo once: working copy and drawing show changes 1 and 2, two entries, only check requests; after a fourth change Redo disabled | exact |
@@ -177,7 +177,7 @@ SMOKE-EDIT-001 (above).
 ### TC-GA-053 – Add and remove
 - Verifies: REQ-GA-057, REQ-GA-058
 - Given: `cp2.multi` in edit mode
-- When: the owner adds two processing steps, then removes the processing step `step.write`, then removes one connection
+- When: the owner adds two processing steps, then removes the processing step `step.write`; on a fresh page, removes connection `e2`
 - Then: the two new steps have different new IDs and the start content of a processing step, and both are drawn
 - And: removing `step.write` also removes its two connections (three entries); removing a connection keeps its steps; nothing is saved
 
@@ -300,14 +300,14 @@ SMOKE-EDIT-001 (above).
 
 ### TC-GA-070 – Another account sees no editing control
 - Verifies: REQ-GA-086, HR-009
-- Given: the real page in Firefox as the second account, `cp2.multi`
+- Given: the real page in Firefox as the second account, `cp2.multi`; on the same server the owner sees Edit, so the check can fail (D-672, TR-EDIT-006)
 - When: it opens the current version and version 2
 - Then: no Edit, Undo, Redo, Restore, "Restore this version" or side panel is in the page
 
 ### TC-GA-071 – Content in the editor is text
 - Verifies: REQ-GA-087
-- Given: `sample.code` and a graph whose step ID, a field value, a tool and a connection name are each a payload of TR-EDIT-008
-- When: the owner edits them and opens the forms, the choices, the other-fields text and the changes
+- Given: `sample.code` and a graph whose step ID, a field value, a tool and a connection name are each a payload of TR-EDIT-008 (saved through route 9 as the owner)
+- When: the owner edits them, opens the forms, the choices and the changes, and types a payload into the other-fields text (a closed type cannot store an extra key, D-672)
 - Then: each payload is shown exactly as stored
 - And: no element of a payload is created and no dialog opens
 
@@ -316,7 +316,7 @@ SMOKE-EDIT-001 (above).
 - Given: the real page in Firefox on a fresh store with `cp2.multi`, the owner
 - When: the owner adds a step and a connection, changes a field through its form and one through the other-fields text, tries a value the form refuses, undoes two changes and redoes one, tries a connection that makes a cycle and sees the rule, keeps, and restores version 2
 - Then: version 5 holds exactly the kept changes and version 6 has the content of version 2
-- And: nothing was written before Keep; check and keep named the same rules for every rule-breaking working copy
+- And: nothing was written before Keep; each rule-breaking working copy, sent as a save outside the page (Keep is disabled in the page), is refused with the same rules the check named (D-672); Restore from the history list asks nothing
 
 ### TC-GA-073 – AC-2 in the browser
 - Verifies: REQ-GA-089
