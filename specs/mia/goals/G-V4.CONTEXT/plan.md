@@ -13,7 +13,7 @@ Line of work `goal/v4.context` (worktree `.claude/worktrees/goal-v4-context`), m
 - Source of each fact (P26): `requirements.md` of this folder; the generated block of `specs/mia/architecture.sysml` (`python3 -I tools/gen_node_requirements_model.py .`).
 
 ## Before the first task (the owner)
-1. Sign HR-008 in `high-level-spec.md` (still Draft) and fill the date of its approval box.
+1. ~~Sign HR-008 and date the high-level spec~~: done 2026-11-28.
 2. After RUN's merge into `goal/v4`: merge `goal/v4` into this branch; the agent rebases A-225's text on the merged v5 if it changed (D-644: unchanged so far).
 3. Step 4, part 1, in a session of its own (start prompt in `handover-2026-11-28-g-v4-context-red-tests.md`): the backend red tests, staged in `specs/mia/amendments/A-225/tests/` (protected folders are denied to agents): the IF-301 v6 contract suite and mock, the changed files of TR-CONTEXT-008, the acceptance tests of TC-GTB-055 to 069 and TC-WFM-189 to 191, 174; the generator of TR-CONTEXT-003 with its recorded counts.
 4. `bash tools/apply_amendment_a225.sh --do` (written in step 4 like A-187's script: IF-301 v6 text, suite, mock, the staged tests), commit "plan: A-225 installed (red tests of CONTEXT, backend)".
@@ -93,7 +93,7 @@ To be filled at each install: which checks are red for the right reason (asserti
 - Done when: TC-GA-051 green; the smoke check reports the graphs of a test store that break it and nothing on a clean one
 
 ## Open points before the gate
-- HR-008 still Draft (Before the first task, 1).
+- ~~HR-008 still Draft~~: signed 2026-11-28.
 - Numbers: CONTEXT took D-630 to D-647 and A-225, A-226; next free A-227; deferrals start at TD-99 (RUN took TD-96 to 98); the session `mia-69` may use D-648 and up (agreed 2026-11-28).
 - EDIT's Plan resumes after this plan gate (D-606, D-631); its A-210 takes A-226 in, and REPLAY's agreement to A-226 is asked there (D-644).
 

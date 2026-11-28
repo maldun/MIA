@@ -6,7 +6,7 @@ Ways of working: decisions as a questionnaire, recommended option first; full ab
 
 ## State
 - Branch `goal/v4.context`, worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-context`.
-- Approved: requirements (29), checks and scenarios (`test-spec.md`), test requirements TR-CONTEXT-001 to 010; HR-001 to 007 (HR-008 waits for the owner's signature).
+- Approved: requirements (29), checks and scenarios (`test-spec.md`), test requirements TR-CONTEXT-001 to 010; HR-001 to HR-008.
 - Drafts agreed by every consumer: A-225 (IF-301 v6, `specs/mia/amendments/A-225/IF-301-graph-tables.md`, golden 37 to 42) and A-226 (CONTEXT's part of IF-104 v3, inside EDIT's A-210).
 
 ## Preconditions (check before writing anything)
