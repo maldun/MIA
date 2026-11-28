@@ -33,7 +33,7 @@ Every check is exact: the expected values are IDs, versions, texts, record lists
 | TC-WFM-215 | REQ-WFM-226 | component | 1 | (a) an empty store; (b) a store with old `review`; (c) a store with stored `review`; the review extension registered on each | (a) stored `review` version 1 equal to the move's result for the extension's document, no `workflows` row; (b) no stored graph; (c) no new version | exact |
 | TC-WFM-216 | REQ-WFM-227 | inspection and component | 0 | the production modules, read with `ast` (calls of `save`/`put` with the kind or table `workflows` or `context_graphs`); `sync_skills` on a store with the 15 skills | writes found only in `workflow_library.py` and `graph_api.py`; `sync_skills` writes no `workflows` row | exact |
 | TC-RTB-040 | REQ-RTB-040 | unit | 0 | golden 6 of IF-302 v16 and its three broken variants | `None`; `{schema, source_version}`; `{schema, from_version}`; `{schema, entries}` | exact |
-| TC-IF-203-13 to TC-IF-203-15 | REQ-WFM-222 to REQ-WFM-225 | contract | 1 | golden 13 to 15 of IF-203 v4, real side and mock side | as the golden examples | exact |
+| TC-IF-203-13 to TC-IF-203-16 | REQ-WFM-222 to REQ-WFM-225 | contract | 1 | golden 13 to 16 of IF-203 v4 (16 only once IF-301 v6 of CONTEXT is merged into `goal/v4`; skipped before, TR-MIGRATION-010), real side and mock side | as the golden examples | exact |
 | TC-IF-302-15 | REQ-RTB-040 | contract | 0 | golden 6 of IF-302 v16, real side and mock side | as golden 6 | exact |
 
 The G-V2.SNAPSHOT checks (TC-WFM-061 to 066, TC-IF-203-08 to 12) and the IF-302 v15 suite stay as they are and green: v4 and v16 add, they do not change (TR-MIGRATION-010).
@@ -239,9 +239,9 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - Then: golden 6 gives `None`
 - And: the variants give `schema` with `source_version`, `from_version`, `entries`
 
-### TC-IF-203-13 to TC-IF-203-15 – Contract suite IF-203 v4
+### TC-IF-203-13 to TC-IF-203-16 – Contract suite IF-203 v4
 - Verifies: REQ-WFM-222 to REQ-WFM-225
-- Given: golden 13 to 15 of IF-203 v4, on the real library and on the mock
+- Given: golden 13 to 16 of IF-203 v4 (16: a context graph's header restored whole, an old context graph refused; runs once IF-301 v6 is merged), on the real library and on the mock
 - When: each is run
 - Then: both sides answer as the golden example
 - And: the v2 and v3 rows of the suite stay green unchanged

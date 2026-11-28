@@ -448,7 +448,7 @@
 - Level: low   Subject: TaskRuntime
 - Group: SN
 - Text: When the owner restores a snapshot, Workflow management shall save the content of each graph item's version as a new version with a `restore` entry, unless the content is unchanged.
-- Rationale: refines HR-008; nothing is deleted (FR-57); the same keep path as the v2 restore route (REQ-API-041, D-561 (1))
+- Rationale: refines HR-008; nothing is deleted (FR-57); the same keep path as the v2 restore route (REQ-API-041, D-561 (1)); the content is the whole stored form, for a context graph with its header's categories, relations and budget (IF-301 v6, CONTEXT's note, D-567)
 - Parent: HR-008
 - Priority: Must
 - Verification method: Test
@@ -461,7 +461,7 @@
 - Level: low   Subject: TaskRuntime
 - Group: SN
 - Text: If a graph item's named version breaks a rule of IF-301, then Workflow management shall put back every item the restore already changed and refuse the restore naming the graph and the rule.
-- Rationale: refines HR-008; as G-V2's restore rolls back (D-240); a put-back graph gets its content from before the restore as a new version, since no version is deleted
+- Rationale: refines HR-008; as G-V2's restore rolls back (D-240); a put-back graph gets its content from before the restore as a new version, since no version is deleted; a context graph stored before IF-301 v6 (no categories, no source notes) is refused this way, which is expected (CONTEXT's note, D-567)
 - Parent: HR-008
 - Priority: Must
 - Verification method: Test
