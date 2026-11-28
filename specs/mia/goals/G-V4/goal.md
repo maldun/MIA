@@ -9,7 +9,7 @@ Opened 2026-11-20 on the owner's request ("G-V4 starts a bigger rework"). Scope 
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4
-- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT, G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.BUILDER (after CONTEXT)
+- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT)
 - Status: Proposed
 
 ## Owner's scope of 2026-11-20 (D-360)
@@ -59,6 +59,7 @@ Written here so they are not lost; Plan turns them into `Kind: measure` items (M
 | viewer stages | split: G-V4.VIEW, G-V4.EDIT, G-V4.REPLAY, each with all seven phases | owner 2026-11-20 (D-360) | 2026-11-20 |
 | size of GRAPHSTORE and GRAPHAPI by descendants (about 90 and 96 requirements, most of them verified in G-V1 and G-V2) | split by the owner on 2026-11-20 (D-392) into three parts each: GRAPHSTORE.CORE, .TRANSFER, .MIGRATION and GRAPHAPI.RULES, .RUN, .CODE (26 to 42 requirements each by descendants; the cut into tasks follows in step 5) | the number comes from the descendants of 5 and 6 top-level items, not from new work | 2026-11-20 |
 | editing context graphs | split: G-V4.CONTEXT | owner 2026-11-20 (D-369) | 2026-11-20 |
+| EDIT's tasks after the core (arrangement save, copy of a step, live store, TD-91 to TD-94) | split: G-V4.EDITPLUS beside G-V4.EDIT, so EDIT's core reaches `goal/v4` alone and CONTEXT's Implement can start | owner 2026-11-28 (D-608) | 2026-11-28 |
 | the context-graph builder (goal C) | split: G-V4.BUILDER, the largest and last graph subgoal; first slice documents only (proposed) | owner 2026-11-20 (D-380) | 2026-11-20 |
 
 ## Scope
@@ -81,7 +82,7 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 | FR-21 | partly | the graph app needs login and attributes every edit to the account (G-V4.EDIT); no change to accounts |
 | NFR-3 | in | stored code and imported steps stay data until the toolbox runs them (G-V4.GRAPHAPI, THR-013); the refusal of harmful imports with a recorded case is in G-V5.LEFTOVER |
 | REQ-GA-010 | in | the viewer works inside the home network and loads nothing from outside (NFR-13 of G-V4.VIEW); the rest of NFR-5 is not changed |
-| REQ-GA-021, REQ-GA-027, REQ-GA-037, REQ-GA-045 | in | the Targets of TD-91 to TD-94, deferred from G-V4.VIEW to the Plan of G-V4.EDIT (D-502, D-600 (2)) |
+| REQ-GA-021, REQ-GA-027, REQ-GA-037, REQ-GA-045 | in | the Targets of TD-91 to TD-94, deferred from G-V4.VIEW to the Plan of G-V4.EDIT (D-502, D-600 (2)), carried by G-V4.EDITPLUS since the split (D-608) |
 | NFR-6 | partly | the graph app is reached only through the same authenticated access (G-V4.VIEW); no change to the access rules |
 | NFR-8 | in | files and database behave the same behind the storage interface (G-V4.GRAPHSTORE) |
 | NFR-9 | partly | the graph app runs as its own container (G-V4.VIEW); the other containers are unchanged |
@@ -137,6 +138,7 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | G-V4.REPLAY | [x] Stefan Reiterer (owner) | 2026-11-20 |
 | G-V4.CONTEXT | [x] Stefan Reiterer (owner) | 2026-11-20 |
 | G-V4.BUILDER | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.EDITPLUS (split from G-V4.EDIT, D-608) | [ ] | |
 
 ## Phases
 | Phase | State | Record or reason |
