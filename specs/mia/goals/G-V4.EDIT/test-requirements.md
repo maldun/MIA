@@ -90,7 +90,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: REQ-GA-043 and REQ-GA-064 change VIEW's behaviour; nothing else of v1, v2 or VIEW may change, and the implementing session must not adjust a check to its code.
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-edit` at Verify
-- Status: Draft
+- Status: Approved
 - History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again
 
 ### TR-EDIT-008 – The injected text
