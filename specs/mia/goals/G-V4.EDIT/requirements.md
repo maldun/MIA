@@ -400,7 +400,7 @@
 - Acceptance criterion: the history of `cp2.multi` (versions 1 to 4) shows Restore beside 3, 2 and 1 and not beside 4; choosing it beside 2 sends one restore of version 2 and then shows version 5 as current; in edit mode no Restore is shown (exact)
 - Verified by: TC-GA-061
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-619)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-619); accepted by group RS (D-627), Status for the owner to set
 
 ### REQ-GA-071 – Restore the version shown
 - Level: low   Subject: GraphApp
@@ -413,7 +413,7 @@
 - Acceptance criterion: showing version 2 of `cp2.multi` offers "Restore this version" in the actions row; on version 4 it is not shown; choosing it sends one restore of version 2 (exact)
 - Verified by: TC-GA-061
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: ASM-18, D-619)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: ASM-18, D-619); accepted by group RS (D-627), Status for the owner to set
 
 ## Group FP – forms from the profile
 
@@ -428,7 +428,7 @@
 - Acceptance criterion: selecting a `master` step with `stop.max_repetitions` 3 shows its `toolbox_id` as a choice and `stop.max_repetitions`, `stop.max_seconds` as number fields with the stored values and the labels of golden 9 (exact)
 - Verified by: TC-GA-062
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set
 
 ### REQ-GA-073 – Other fields as text
 - Level: low   Subject: GraphApp
@@ -441,7 +441,7 @@
 - Acceptance criterion: a `data` step with `{"type": "data", "value": 1, "note": "x"}` shows `value` in the form and `{"note": "x"}` as the other-fields text; changing the text to `{"note": "y"}` changes only `note` in the working copy (exact)
 - Verified by: TC-GA-062
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group FP (D-628), Status for the owner to set
 
 ### REQ-GA-074 – A value that does not fit is refused
 - Level: low   Subject: GraphApp
@@ -454,7 +454,7 @@
 - Acceptance criterion: `stop.max_seconds` = `-1` names the field ("above 0"); both stop limits cleared names the group's message; other-fields text `{"note":` names "not JSON"; the working copy is unchanged after each (exact)
 - Verified by: TC-GA-063
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set
 
 ### REQ-GA-075 – A choice from the toolbox
 - Level: low   Subject: GraphApp
@@ -467,7 +467,7 @@
 - Acceptance criterion: on the JS mock's toolbox of five entries (two controllers), the `toolbox_id` of a `transform` offers the three others, of a `master` the two controllers, each with trust and lifecycle (exact)
 - Verified by: TC-GA-063
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set
 
 ### REQ-GA-076 – The fields of a connection
 - Level: low   Subject: GraphApp
@@ -480,7 +480,7 @@
 - Acceptance criterion: selecting connection `e1` of `cp2.multi` shows `role` as a choice and `as` as a text, both empty as stored; changing `role` to `order` changes only `data.role` (exact)
 - Verified by: TC-GA-062
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set
 
 ### REQ-GA-077 – A kind the page has never seen
 - Level: low   Subject: GraphApp
@@ -493,7 +493,7 @@
 - Acceptance criterion: on the JS mock with a kind `demo` (a required text, a whole number, a fixed choice, a connection field `relation`), a `demo` graph can be edited: add a step, fill its form, a missing required text is refused, connect with a relation; no word of the workflow profile appears in the side panel (exact)
 - Verified by: TC-GA-064
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, finding 2)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, finding 2); accepted by group FP (D-628), Status for the owner to set
 
 ### REQ-GA-078 – A kind the editor cannot change
 - Level: low   Subject: GraphApp
@@ -506,7 +506,7 @@
 - Acceptance criterion: on the JS mock, `ctx.one` shows "context" and the reason of REQ-API-072, Edit disabled, and no Restore in its history; `odd.plan` shows "plan" and the `unknown_reason` (exact)
 - Verified by: TC-GA-065
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group FP (D-628), Status for the owner to set
 
 ## Group LY – layout B, look and keyboard
 
@@ -521,7 +521,7 @@
 - Acceptance criterion: in Firefox at 1500 px width in edit mode, the side panel is right of the picture and holds these seven parts top to bottom; outside edit mode there is no side panel and the picture is as wide as in VIEW (exact)
 - Verified by: TC-GA-066
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24 layout B, D-616)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24 layout B, D-616); accepted by group LY (D-629), Status for the owner to set
 
 ### REQ-GA-080 – The left column while editing
 - Level: low   Subject: GraphApp
@@ -534,7 +534,7 @@
 - Acceptance criterion: in edit mode the left column shows the step list and the hint and no input; choosing a step in the list selects it and shows its form in the side panel (exact)
 - Verified by: TC-GA-066
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: ASM-19, D-616)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: ASM-19, D-616); accepted by group LY (D-629), Status for the owner to set
 
 ### REQ-GA-081 – Undo and Redo in the actions row
 - Level: low   Subject: GraphApp
@@ -547,7 +547,7 @@
 - Acceptance criterion: after Edit both are disabled; after one change Undo is enabled, Redo disabled; after Undo the reverse (exact)
 - Verified by: TC-GA-056
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24); accepted by group LY (D-629), Status for the owner to set
 
 ### REQ-GA-082 – Rule report and Keep stay in view
 - Level: low   Subject: GraphApp
@@ -560,7 +560,7 @@
 - Acceptance criterion: in Firefox at 1500 × 900 px with a `transform` form open and the side panel scrolled to its end, the rule report and Keep are both inside the visible part of the panel (exact)
 - Verified by: TC-GA-067
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (F14, D-616)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (F14, D-616); accepted by group LY (D-629), Status for the owner to set
 
 ### REQ-GA-083 – Tab order follows the reading order
 - Level: low   Subject: GraphApp
@@ -573,7 +573,7 @@
 - Acceptance criterion: in Firefox, pressing Tab from the address bar in edit mode reaches Edit, Undo, Redo, the step list, the picture, then the first control of the side panel, before the history and the status bar (exact)
 - Verified by: TC-GA-067
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (finding 20)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (finding 20); accepted by group LY (D-629), Status for the owner to set
 
 ### REQ-GA-084 – The editor in light and dark
 - Level: low   Subject: GraphApp
@@ -586,7 +586,7 @@
 - Acceptance criterion: in Firefox with `mia.theme` dark and light, the computed background and text colour of the side panel, a form field and the rule report equal the token values of that theme; the editor's style sheet has no colour literal outside `tokens.css` (exact)
 - Verified by: TC-GA-068
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-616)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-616); accepted by group LY (D-629), Status for the owner to set
 
 ### REQ-GA-085 – Editing by keyboard
 - Level: low   Subject: GraphApp
@@ -599,7 +599,7 @@
 - Acceptance criterion: in Firefox with key presses only, the owner opens `cp2.multi`, chooses Edit, adds a `data` step, sets its value, connects it to `step.write` through the form, undoes and redoes the connection, and keeps: version 5 (exact)
 - Verified by: TC-GA-069
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: REQ-GA-041, D-617)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: REQ-GA-041, D-617); accepted by group LY (D-629), Status for the owner to set
 
 ## Group SC – only the owner edits; content is text
 
