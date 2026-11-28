@@ -1,6 +1,6 @@
 # A-226: IF-104 v3, CONTEXT's part (the `kinds` answer, the header in the graph body, `change_header`, restore with the rule report) (G-V4.CONTEXT Plan, 2026-11-28)
 
-Status: **draft, review points decided (D-641); goes into EDIT's A-210.** IF-104 v3 is EDIT's amendment A-210 (`kinds`, `toolbox`, `copy-step`; D-605, D-631); this is the part CONTEXT drafts for it. EDIT merges it into A-210's text when its Plan resumes; both go to G-V4 as one joint amendment (VIEW, REPLAY, CONTEXT, EDIT agree). Builds on IF-301 v6 (A-225).
+Status: **draft, review points decided (D-641); agreed by VIEW (D-642) and EDIT (D-643); goes into EDIT's A-210 (REPLAY agrees there).** IF-104 v3 is EDIT's amendment A-210 (`kinds`, `toolbox`, `copy-step`; D-605, D-631); this is the part CONTEXT drafts for it. EDIT merges it into A-210's text when its Plan resumes; both go to G-V4 as one joint amendment (VIEW, REPLAY, CONTEXT, EDIT agree). Builds on IF-301 v6 (A-225).
 
 From: prototype rounds 05 (CP21) and 06 (CP27 to CP29, findings 5, 7, 11), D-631, D-633, D-639 (F7, F9, F11), D-640.
 
