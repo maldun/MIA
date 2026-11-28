@@ -15,6 +15,6 @@ Status: **draft, review points decided (D-641); waiting for the consumers' agree
 5. **Empty tool:** v5 suites and stored graphs are expected to hold no step with `toolbox_id` `""`; the suite run and Deploy's preflight confirm it (as F4).
 
 ## Next
-- The owner reviews this draft and the points above (questionnaire).
+- Done: the owner decided the review points (D-641, 2026-11-28).
 - VIEW, EDIT and the run agree (rows in the Joint amendments table of `goals/G-V4/goal.md`), then the parent applies it after RUN's merge.
 - The contract suite for v6 (`tests/acceptance/contract/test_if_301_v6_context.py`, golden 37 to 42, the CP26 agreement check) is written in CONTEXT's Plan step 4, outside this note.
