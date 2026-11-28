@@ -7,8 +7,8 @@ Migration between the file storage and the database, and the library export and 
   python -m MIA.migrate library-seed   --data DIR --folder DIR [--dry-run]
   python -m MIA.migrate lag            --data DIR | --database-url URL  --copy DIR
   python -m MIA.migrate sync           --data DIR | --database-url URL  --copy DIR
-  python -m MIA.migrate move-documents --trial | --real  --data DIR | --database-url URL  [--reports DIR]   (not built yet)
-  python -m MIA.migrate retire         --report PATH  --data DIR | --database-url URL  [--archive DIR]    (not built yet)
+  python -m MIA.migrate move-documents --trial | --real  --data DIR | --database-url URL  [--reports DIR]
+  python -m MIA.migrate retire         --report PATH  --data DIR | --database-url URL  [--archive DIR]
   python -m MIA.migrate import SKILL... [--yes]  --data DIR | --database-url URL                          (not built yet)
 
 Each direction is one command and both use the same code (graph_store_transfer.move_store), so a round trip gives back the files. A second run
@@ -17,6 +17,12 @@ connection end or an unknown kind are named (exit code 1 for all) and nothing is
 group and the library entries (REQ-SLY-009). The database side is opened only when it is needed,
 so a file-only installation never imports a database driver. A missing source folder, a database that cannot be opened and a refused copy are
 one line each with exit code 1, not a traceback.
+
+move-documents moves the old graph documents (`workflows`, `context_graphs`) into the stored form (G-V4.GRAPHSTORE.MIGRATION): `--trial` on a
+copy of the live store in a new temporary files store, `--real` on the live store; it prints the report and writes it as `<time>-<kind>.json` and
+`.txt` into --reports (default `<data>/reports/migration`); exit 0 when moved, 1 when refused (REQ-WFM-209, 210). retire removes the old rows with
+a real-move report of the current rows, after an archive into --archive (default the folder of the report); exit 1 with the reason when refused
+(REQ-WFM-213 to 215).
 
 lag and sync keep a copy folder in step with the live store (the data folder, or the database when an address is given; REQ-SLY-039): lag prints
 one line per graph that is not current, sync brings the copy to the live store, names what it set aside and is refused while another sync holds
@@ -27,18 +33,20 @@ import os
 import sys
 
 try:
+    from . import graph_migration
     from .graph_store_transfer import lag, move_store, sync_store
-    from .storage import StorageError
+    from .storage import Storage, StorageError
     from .storage_copy import copy_records, library_tables
     from .storage_files import FileBackend
 except ImportError:  # used as plain script / in tests
+    import graph_migration
     from graph_store_transfer import lag, move_store, sync_store
-    from storage import StorageError
+    from storage import Storage, StorageError
     from storage_copy import copy_records, library_tables
     from storage_files import FileBackend
 
 
-MIGRATION = ("move-documents", "retire", "import")      # STUBS of G-V4.GRAPHSTORE.MIGRATION until its tasks build them
+MIGRATION = ("move-documents", "retire", "import")      # G-V4.GRAPHSTORE.MIGRATION
 
 
 class CannotOpen(Exception):
@@ -91,9 +99,11 @@ def main(argv=None, open_db=_open_postgres):
 def _run(argv, open_db):
     parser = _parser()
     args = parser.parse_args(argv)
-    if args.command in MIGRATION:
+    if args.command == "import":
         print("not built yet (G-V4.GRAPHSTORE.MIGRATION)")
         return 1
+    if args.command in MIGRATION:
+        return _migration_command(parser, args, open_db)
     if args.command in ("lag", "sync"):
         return _copy_command(parser, args, open_db)
     if not args.data:
@@ -155,6 +165,60 @@ def _copy_command(parser, args, open_db):
     print("synced %d records, set aside %d graphs" % (answer["records"], len(answer["set_aside"])))
     for graph_id, named in sorted(answer["set_aside"].items()):     # named to the owner (REQ-SLY-027): which versions, in which file
         print("  %s: versions %s set aside in %s (%s)" % (graph_id, named["versions"], os.path.join(args.copy, named["file"]), named["reason"]))
+    return 0
+
+
+def _open_live(parser, args, open_db):
+    """the live store of a migration command: the database when an address is given, else the data folder"""
+    if not (args.data or args.database_url):
+        parser.error("%s needs the live store (--data or --database-url)" % args.command)
+    if not args.database_url and not os.path.isdir(args.data):
+        raise CannotOpen("no such folder: %s" % args.data)
+    return open_db(args.database_url) if args.database_url else FileBackend(args.data)
+
+
+def _migration_command(parser, args, open_db):
+    """move-documents and retire (G-V4.GRAPHSTORE.MIGRATION)"""
+    if args.command == "move-documents" and args.trial == args.real:
+        parser.error("move-documents needs exactly one of --trial and --real")
+    if args.command == "retire" and not args.report:
+        parser.error("retire needs --report")
+    reports = args.reports or (os.path.join(args.data, "reports", "migration") if args.data else None)
+    if args.command == "move-documents" and not reports:
+        parser.error("move-documents on a database needs --reports")
+    try:
+        live = _open_live(parser, args, open_db)
+    except CannotOpen as err:
+        print("cannot open the live store: %s" % err)
+        return 1
+    try:
+        if args.command == "retire":
+            return _retire(live, args)
+        if args.trial:
+            report, copy = graph_migration.trial(live)
+            print("trial store: %s" % copy)
+        else:
+            report = graph_migration.real_move(Storage(live))
+    except StorageError as err:
+        print(_explain(err))
+        return 1
+    finally:
+        live.close()
+    for line in graph_migration.report_lines(report):
+        print(line)
+    json_path, txt_path = graph_migration.write_report(report, reports)
+    print("report: %s and %s" % (json_path, txt_path))
+    return 0 if report["moved"] else 1
+
+
+def _retire(live, args):
+    try:
+        answer = graph_migration.remove_old_rows(Storage(live), args.report, args.archive or os.path.dirname(os.path.abspath(args.report)))
+    except graph_migration.MigrationRefused as err:
+        print("refused: %s" % err)
+        return 1
+    print("archive: %s" % answer["archive"])
+    print("removed %d old records: %s" % (len(answer["removed"]), ", ".join("%s/%s" % tuple(r) for r in answer["removed"]) or "none"))
     return 0
 
 

@@ -29,7 +29,6 @@ except ImportError:  # used as plain script / in tests
     from storage import Storage, StorageError, table_definitions
     from storage_files import FileBackend
 
-NOT_BUILT = "not built yet (G-V4.GRAPHSTORE.MIGRATION)"
 OLD_TABLES = {"workflows": "workflow", "context_graphs": "context"}      # the old table and the kind of the stored graph it becomes
 STEP_TYPES = {"process": "transform", "data": "data"}
 NOT_IMPORTED = "not imported yet"
@@ -267,5 +266,47 @@ def write_report(report, folder):
     return base + ".json", base + ".txt"
 
 
+def _sorted_rows(backend):
+    return sorted(_old_rows(backend), key=lambda row: json.dumps(row, sort_keys=True))
+
+
+def _archive_of(archive_folder, fingerprint_hex):
+    """the path of an archive in the folder written for these rows, or None"""
+    if not os.path.isdir(archive_folder):
+        return None
+    for name in sorted(os.listdir(archive_folder)):
+        if name.endswith("-archive.json"):
+            path = os.path.join(archive_folder, name)
+            with open(path, encoding="utf-8") as f:
+                if json.load(f).get("fingerprint") == fingerprint_hex:
+                    return path
+    return None
+
+
 def remove_old_rows(storage, report_path, archive_folder):
-    raise NotImplementedError(NOT_BUILT)
+    """Removes every record of `workflows` and `context_graphs` (REQ-WFM-213 to 215, 228): only with a real-move report of the current rows,
+    after a durable archive of every old row. A removal interrupted after its archive accepts the same report again while every row left is in
+    that archive. Returns {"removed": [[table, id]], "archive": path}."""
+    with open(report_path, encoding="utf-8") as f:
+        report = json.load(f)
+    if report.get("kind") != "real" or not report.get("moved"):
+        raise MigrationRefused("not a real-move report: %s (kind %s, %s)" % (report_path, report.get("kind"), "moved" if report.get("moved") else "nothing moved"))
+    backend = storage.backend
+    rows = _sorted_rows(backend)
+    archive = _archive_of(archive_folder, report["fingerprint"])
+    if fingerprint(backend) != report["fingerprint"]:
+        kept = None
+        if archive is not None:
+            with open(archive, encoding="utf-8") as f:
+                kept = json.load(f)["rows"]
+        if kept is None or any(row not in kept for row in rows):
+            raise MigrationRefused("the old rows changed since the report %s: run the real move again and use its report" % report_path)
+    if archive is None:
+        os.makedirs(archive_folder, exist_ok=True)
+        archive = os.path.join(archive_folder, "%s-archive.json" % _now().strftime("%Y%m%dT%H%M%S%fZ"))
+        FileBackend._replace(archive, json.dumps({"fingerprint": report["fingerprint"], "rows": rows}, ensure_ascii=False))     # fsync, rename, fsync of the folder
+    removed = []
+    for table, record_id, _ in _old_graphs(backend):
+        backend.remove(table, record_id)      # the old tables only (REQ-WFM-228); the Storage layer refuses a delete there, they are not deletable
+        removed.append([table, record_id])
+    return {"removed": removed, "archive": archive}

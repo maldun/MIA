@@ -34,6 +34,15 @@ The pins are `MP-light` and `MP-full` in `specs/mia/eval-spec.md` (name, digest,
 ## Rollback to the previous image
 Before an update keep the running image under its own tag (`podman tag localhost/mia:latest localhost/mia:pre-vX`) and run `deploy/up.sh backup`. Back (tested for v0.1.0 on 2026-11-02): `podman tag localhost/mia:pre-vX localhost/mia:latest`, `podman rm -f mia_mia_1 mia_graph_1`, `deploy/up.sh db up -d --no-build`; the containers hold no data (the volume `mia-data` and the database stay). Check `podman inspect mia_mia_1 --format '{{.Image}}'` and `bash deploy/preflight.sh` (the model digests are the pins). `MIA_IMAGE` alone does not recreate a running container under podman-compose, and `deploy/up.sh` without `--no-build` rebuilds from the Containerfile. If the old code cannot read newer data: `deploy/up.sh restore ARCHIVE`.
 
+## Move of the old graph documents (once, G-V4.GRAPHSTORE.MIGRATION)
+The old graphs (`workflows`, `context_graphs`) become stored graphs; the old rows stay until step 6. The live store is the one `"store"` of `setup_cfg` names: `--data data/db` for files, `--database-url URL` for the database (with a database, give `--reports DIR`). Run from the folder that holds the package, MIA stopped.
+1. Backup: `deploy/up.sh backup`.
+2. Trial on a copy: `cp -a data/db /tmp/mia-copy`, then `python MIA/tests/smoke/smoke_migration.py --copy /tmp/mia-copy` (SMOKE-MIGRATION-001; it runs `python -m MIA.migrate move-documents --trial --data /tmp/mia-copy`). Green when the copy is unchanged and `review` says `differences none`. A refused graph is named with its rule: nothing moves until it is settled.
+3. Real move: `python -m MIA.migrate move-documents --real --data data/db`. It prints the report and writes `<time>-real.json` and `.txt` into `data/db/reports/migration`; exit 1 means nothing moved (the reason is in the report).
+4. Compare: read the real report beside the trial report: one row per old graph, the same numbers, `differences none`; the derived documents are listed with their skill's graph or `not imported yet`.
+5. Import the six skills: `python -m MIA.migrate import research plan_question verify_claim verify_computable extract_claims extract_claims_rules --data data/db` (a changed import shows its differences and saves only with `--yes`).
+6. Retire the old rows: `python -m MIA.migrate retire --report data/db/reports/migration/<time>-real.json --data data/db`. It writes `<time>-archive.json` (every old row) beside the report first, then removes the old rows. Refused when the report is a trial or the old rows changed since: run step 3 again. Interrupted: run the same command again.
+
 ## Kinds of maintenance
 | Kind | What | Schedule | Owner |
 |---|---|---|---|
