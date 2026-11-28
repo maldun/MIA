@@ -30,7 +30,7 @@ OC-3, OC-7, OC-8 and OC-10 moved to G-V4.EDITPLUS with the split (D-608); their 
 ## Explore result (2026-11-20, D-363)
 `../G-V4.VIEW/research.md`. Decision: the graph rules are checked by a backend check route that the page asks before saving (one rule set after G-V4.GRAPHAPI; the route is an amendment of IF-104 in Plan); the backend still validates on save. Open for Plan: the protected mock of the graph interface for the JavaScript tests (A-36 drafts), conflict handling (`expected_version`).
 
-**Plan start (2026-11-27, D-600 to D-605):** numbers D-600 to D-629 and A-210 to A-224; TD-91 to TD-94 in scope; a prototype round 05 for the editor before the requirements (D-601, `run.md` to be authorized by the owner); a context graph is read-only in EDIT with a note (D-602); `rt_edit` handed to G-V4.GRAPHAPI.CODE, THR-009 updated (D-603); EDIT agrees to RUN's A-189 (D-604); REQ-API-048 stays (D-605).
+**Plan start (2026-11-27, D-600 to D-605):** numbers D-600 to D-629 and A-210 to A-224 (D-600 to D-629 used up; continued with D-660 to D-689, D-660); TD-91 to TD-94 in scope; a prototype round 05 for the editor before the requirements (D-601, `run.md` to be authorized by the owner); a context graph is read-only in EDIT with a note (D-602); `rt_edit` handed to G-V4.GRAPHAPI.CODE, THR-009 updated (D-603); EDIT agrees to RUN's A-189 (D-604); REQ-API-048 stays (D-605).
 
 **Plan points decided before Plan (2026-11-23, D-471):** Plan starts when VIEW is merged into `goal/v4`; IF-104 v3 adds `copy-step`, `kinds` and `toolbox` (joint amendment at G-V4); EDIT builds the live-store writes while MIA runs on a copy in its last task, after TRANSFER is merged; EDIT stays one goal with its tasks ordered core first. VIEW builds the backend side of FR-70 to FR-74, FR-95 and NFR-19 (D-430 (7)).
 
@@ -107,7 +107,7 @@ As a consumer of IF-301, EDIT agrees to RUN's joint amendment A-189 (D-604, 2026
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | `top-level-spec.md` approved 2026-11-20 (D-389 to D-391) |
-| Plan | open | started 2026-11-27 on `goal/v4.edit` (D-600); step 0 drafted; prototype round 05 ran CP21 to CP23 (`prototype/g-v4`, report `rounds/05/prototype-report.md`); paused 2026-11-28 until G-V4.CONTEXT is planned (D-606); resumed 2026-11-28 (D-607); split (D-608); round 05 reopened for CP24 and CP25 (D-609), closed (D-616 to D-619); step 1b and 2 drafted 2026-11-28 (`requirements.md`, 46 items in nine groups; D-620 to D-622; the editor core in `architecture.sysml`) |
+| Plan | open | started 2026-11-27 on `goal/v4.edit` (D-600); step 0 drafted; prototype round 05 ran CP21 to CP23 (`prototype/g-v4`, report `rounds/05/prototype-report.md`); paused 2026-11-28 until G-V4.CONTEXT is planned (D-606); resumed 2026-11-28 (D-607); split (D-608); round 05 reopened for CP24 and CP25 (D-609), closed (D-616 to D-619); step 1b and 2 drafted 2026-11-28 (`requirements.md`, 46 items in nine groups; D-620 to D-622; the editor core in `architecture.sysml`); all groups accepted (D-623 to D-629, D-660, D-661) |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |

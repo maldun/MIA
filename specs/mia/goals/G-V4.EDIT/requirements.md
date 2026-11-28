@@ -1,6 +1,6 @@
 # Requirements: G-V4.EDIT (low level, new and changed items)
 
-**Top-level spec:** `specs/mia/goals/G-V4.EDIT/top-level-spec.md` (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19; REQ-GA-002 to REQ-GA-004)   **High-level spec:** `specs/mia/goals/G-V4.EDIT/high-level-spec.md` (HR-001 to HR-009, accepted by group, D-615)   **Status:** Draft (2026-11-28, written by the agent for Plan step 1b; for the owner's review group by group)
+**Top-level spec:** `specs/mia/goals/G-V4.EDIT/top-level-spec.md` (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19; REQ-GA-002 to REQ-GA-004)   **High-level spec:** `specs/mia/goals/G-V4.EDIT/high-level-spec.md` (HR-001 to HR-009, accepted by group, D-615)   **Status:** Draft (2026-11-28, written by the agent for Plan step 1b); all nine groups accepted by the owner (D-623 to D-629, D-660, D-661); the Status lines are the owner's to set
 
 <!-- The requirements this subgoal adds, and the proposed wording change of one requirement in force (REQ-GA-043).
      Basis: IF-104 v3 (A-210 with A-226, agreed D-612), prototype round 05 (CP21 to CP25, closed D-616; findings 14, 16, 18 to 20, 22 to 24;
@@ -614,7 +614,7 @@
 - Acceptance criterion: as `guest` on `cp2.multi` and on its version 2, the page has no element of the editor's controls (Edit, Undo, Redo, Restore, the side panel) (exact)
 - Verified by: TC-GA-070
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-006, HR-009)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-006, HR-009); accepted by group SC (D-660), Status for the owner to set
 
 ### REQ-GA-087 – Content in the editor is text
 - Level: low   Subject: GraphApp
@@ -627,7 +627,7 @@
 - Acceptance criterion: editing `sample.code`, the step `<img src=x onerror=alert(1)> step "quoted" & more` appears in the step choices, the form and the changes exactly as stored; no `img` element is created and no script runs (exact)
 - Verified by: TC-GA-071
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-007, VIEW golden 3)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-007, VIEW golden 3); accepted by group SC (D-660), Status for the owner to set
 
 ## Group AC – end to end
 
@@ -642,7 +642,7 @@
 - Acceptance criterion: the walk of HR-008 on `cp2.multi` ends with version 5 holding exactly the kept changes and version 6 equal in content to version 2; no write before Keep; the rule reports of check and keep agree for every rule-breaking graph of the walk (exact)
 - Verified by: TC-GA-072
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008); accepted by group AC (D-661), Status for the owner to set
 
 ### REQ-GA-089 – AC-2 in the browser
 - Level: low   Subject: GraphApp
@@ -655,7 +655,7 @@
 - Acceptance criterion: in Firefox, two pages as `owner` edit `cp2.multi` version 4; the first keeps (version 5); the second's Keep says the graph changed to version 5, its working copy deep-equals the one before, and no version 6 exists (exact)
 - Verified by: TC-GA-073
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008); accepted by group AC (D-661), Status for the owner to set
 
 ## Assumptions
 | ID | Assumption | Checked in |
