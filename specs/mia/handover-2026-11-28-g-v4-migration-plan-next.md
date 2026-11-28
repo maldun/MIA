@@ -1,6 +1,6 @@
 # Handover: G-V4 after RUN, next G-V4.GRAPHSTORE.MIGRATION Plan (2026-11-28)
 
-Replaces `handover-2026-11-28-g-v4-run-commit-ready.md` for the graph line (kept as history). The owner chose MIGRATION as the next step on the graph line (2026-11-28, questionnaire after RUN's merge).
+Replaces `handover-2026-11-28-g-v4-run-commit-ready.md` for the graph line (kept as history). The owner chose MIGRATION as the next step on the graph line (2026-11-28, questionnaire after RUN's merge) and delegates it (D-560): the agent decides on its own recommendations and records each choice as taken by delegation; the owner is needed only at the plan gate (boxes, install script), for the real-data run and the removal of old tables, at the Verify verdict, and for merge and push.
 
 ## State of G-V4
 - Merged into `goal/v4`: GRAPHSTORE.CORE, GRAPHSTORE.TRANSFER, GRAPHAPI.RULES, VIEW, GRAPHAPI.RUN (`1392e5ff`, second merge `e3286ec4` with TR-RUN and the stored-graph baselines; goal record `f16c5437`). RUN's Deploy is deferred: SMOKE-RUN-001 runs with the next deployable G-V4 build, as RULES' smoke check does.
@@ -18,10 +18,11 @@ Replaces `handover-2026-11-28-g-v4-run-commit-ready.md` for the graph line (kept
 ## Next steps
 | Step | Who | What |
 |---|---|---|
-| 1 | agent (fresh session) | Create the worktree from `goal/v4`, start Plan step 0 for MIGRATION (goal update, scope, split check), and ask the open points as one questionnaire |
-| 2 | owner | agree to the updated goal, then Plan steps 1a to 4 by group, as for RUN |
+| 1 | agent (fresh session) | Create the worktree from `goal/v4`, start Plan step 0 for MIGRATION (goal update, scope, split check), and decide the open points by delegation (D-560), each recorded |
+| 2 | agent | Plan steps 1a to 4 by delegation; stop for the owner only at the plan gate (boxes, install script) |
+| 3 | agent, owner | Implement by delegation; the owner runs the real-data comparison and removes old tables; fresh session Verify; owner verdict, merge, push |
 
-Numbers: each session works in its own block, because EDIT and CONTEXT number in parallel on their branches. Seen on 2026-11-28 across `goal/v4`, `goal/v4.edit` and `goal/v4.context`: decisions up to D-495 (RUN), D-500 to 504 (VIEW), D-540 to 552 (TRANSFER), D-600 to 667 (EDIT, CONTEXT); amendments up to A-199, A-210, A-211, A-224, A-225; deferrals up to TD-99. **Proposed block for MIGRATION:** decisions D-560 to D-599, amendments A-240 and up, deferrals TD-100 and up. Check the other branches before using the first number of each block. Findings: F-1 and up in MIGRATION's own log.
+Numbers: each session works in its own block, because EDIT and CONTEXT number in parallel on their branches. Seen on 2026-11-28 across `goal/v4`, `goal/v4.edit` and `goal/v4.context`: decisions up to D-495 (RUN), D-500 to 504 (VIEW), D-540 to 552 (TRANSFER), D-600 to 667 (EDIT, CONTEXT); amendments up to A-199, A-210, A-211, A-224, A-225; deferrals up to TD-99. **Block for MIGRATION (D-560):** decisions D-561 to D-599, amendments A-240 and up, deferrals TD-100 and up. Check the other branches before using the first number of each block. Findings: F-1 and up in MIGRATION's own log.
 
 ## Start prompt
-> Plan G-V4.GRAPHSTORE.MIGRATION. Create the worktree with `git worktree add .claude/worktrees/goal-v4-migration -b goal/v4.graphstore.migration goal/v4` and work there. Read `CLAUDE.md` and `specs/mia/handover-2026-11-28-g-v4-migration-plan-next.md`; load `dev-workflow`, `plan-phase`, `agent-app`, `agent-app-plan`. Start with step 0 (the goal record, OC-3's note on the old runner, the deferrals TD-96, TD-97, TD-99) and ask the open points as one questionnaire. Search `review-log.md` for earlier decisions on each topic before you ask. Do not push; hand the owner `git push -4`.
+> Plan G-V4.GRAPHSTORE.MIGRATION. Create the worktree with `git worktree add .claude/worktrees/goal-v4-migration -b goal/v4.graphstore.migration goal/v4` and work there. Read `CLAUDE.md` and `specs/mia/handover-2026-11-28-g-v4-migration-plan-next.md`; load `dev-workflow`, `plan-phase`, `agent-app`, `agent-app-plan`. Start with step 0 (the goal record, OC-3's note on the old runner, the deferrals TD-96, TD-97, TD-99) and decide the open points by delegation (D-560), recording each as such; search `review-log.md` for earlier decisions on each topic first. Stop for the owner only where D-560 or a stop rule of `CLAUDE.md` says so. Do not push; hand the owner `git push -4`.
