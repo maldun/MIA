@@ -279,7 +279,7 @@ None.
 | V-5 | info | REQ-RUN-048 is Draft; the TD-96 to TD-98 sign-offs are open; 3 trace errors clear at the merge's move into the node files | owner |
 | V-6 | info (report) | Re-verify: `agent_check.py` gives 2 errors (A8 on THR-011, G-V2: boundary TB-exchange missing from the trust-boundary table, no red-team case), at HEAD and at 54b85bc1 alike. The first report's "0 errors" was wrong. Not RUN's material and unchanged by RUN | owner: accept as known, or a later goal that owns THR-011 fixes the threat model (Plan amendment there) |
 
-**Status at the re-verify:** V-1 closed (tag set), V-2 closed (A-192, shown able to fail), V-3 closed (6895ad44, TR-RUN-009 re-approved), V-4 deferred (TD-99, signed off), V-5 closed (REQ-RUN-048 Approved, TD-96 to 98 signed off), V-6 open for the owner (info, not blocking).
+**Status at the re-verify:** V-1 closed (tag set), V-2 closed (A-192, shown able to fail), V-3 closed (6895ad44, TR-RUN-009 re-approved), V-4 deferred (TD-99, signed off), V-5 closed (REQ-RUN-048 Approved, TD-96 to 98 signed off), V-6 open for the owner (info, not blocking). At Commit: V-6 accepted as known (D-494).
 
 ## Owner's decisions (questionnaire, 2026-11-28)
 | Finding | Decision | Record | Steps (who) |
