@@ -107,7 +107,7 @@ As a consumer of IF-301, EDIT agrees to RUN's joint amendment A-189 (D-604, 2026
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | `top-level-spec.md` approved 2026-11-20 (D-389 to D-391) |
-| Plan | open | started 2026-11-27 on `goal/v4.edit` (D-600); step 0 drafted; prototype round 05 ran CP21 to CP23 (`prototype/g-v4`, report `rounds/05/prototype-report.md`); paused 2026-11-28 until G-V4.CONTEXT is planned (D-606); resumed 2026-11-28 (D-607); split (D-608); round 05 reopened for CP24 and CP25 (D-609), closed (D-616 to D-619); step 1b and 2 drafted 2026-11-28 (`requirements.md`, 46 items in nine groups; D-620 to D-622; the editor core in `architecture.sysml`); all groups accepted (D-623 to D-629, D-660, D-661); step 3 written and accepted 2026-11-28 (`test-spec.md`, `test-requirements.md`; D-662 to D-667) |
+| Plan | open | started 2026-11-27 on `goal/v4.edit` (D-600); step 0 drafted; prototype round 05 ran CP21 to CP23 (`prototype/g-v4`, report `rounds/05/prototype-report.md`); paused 2026-11-28 until G-V4.CONTEXT is planned (D-606); resumed 2026-11-28 (D-607); split (D-608); round 05 reopened for CP24 and CP25 (D-609), closed (D-616 to D-619); step 1b and 2 drafted 2026-11-28 (`requirements.md`, 46 items in nine groups; D-620 to D-622; the editor core in `architecture.sysml`); all groups accepted (D-623 to D-629, D-660, D-661); step 3 written and accepted 2026-11-28 (`test-spec.md`, `test-requirements.md`; D-662 to D-667); step 4: page interface note (D-668), A-210 mocks and suites and A-211 installed by the owner, red tests at `plan-baseline-edit` (D-669 to D-674); step 5 `plan.md` drafted (seven tasks), for the plan gate |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |
