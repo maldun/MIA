@@ -1,0 +1,261 @@
+# Test specification: G-V4.GRAPHSTORE.MIGRATION
+
+**Requirements:** `requirements.md` (REQ-WFM-200 to 227, REQ-SLY-040, 041, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Draft (2026-11-28, agent by delegation, D-560)
+
+Where they go at the merge: the TC-WFM rows and TC-IF-203-13 to 15 into the test spec of N-2.3, TC-SLY-042 into N-3.1, TC-RTB-040 and TC-IF-302-15 into N-3.3, the TC-RUN rows into N-2.4.1, SMOKE-MIGRATION-001 into the root smoke table. This file stays as the record of the goal.
+
+Every check is exact: the expected values are IDs, versions, texts, record lists and counts. No check needs a model: runs use the fake model with scripted replies (TR-MIGRATION-007), and no prompt, schema or model step changes, so there is no eval criterion and no statistical check. The import is checked to give exactly the graphs RUN's equivalence runs used (TC-WFM-209), so RUN's decision on the six skills (D-495) carries over unchanged. Every store check runs on a throw-away files store, and the ones marked "both" also on a throw-away PostgreSQL 16 (TR-MIGRATION-005); no check reads or writes the owner's data (TR-MIGRATION-011).
+
+## Test cases
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-WFM-200 | REQ-WFM-200, REQ-WFM-205 | component | 1 | store (both) with `review` in three versions (authors `library`, `owner`, `owner`) and a context graph `ctx` in one | stored `review` versions 1 to 3 made from old 1 to 3, stored `ctx` version 1; records `review/1` to `review/3` and `ctx/1` of kind `migrate`, one entry each with the old table, ID, version, author and time | exact |
+| TC-WFM-201 | REQ-WFM-201, REQ-WFM-202, REQ-WFM-203 | unit | 0 | `review_entry.review_workflow()` as the extension writes it (TR-MIGRATION-002); a document with one connection that has the ID `x7`; a document without title and notes | 8 transform steps with `toolbox_id` `review_chat.run_review`, 9 data steps, the same step IDs; description `Literature review` + 17 lines `<step>: <note>` in step order; connections `e1` to `e16` in the old order with the same ends; `x7` kept; the empty document gives an empty description | exact |
+| TC-WFM-202 | REQ-WFM-204 | component | 1 | store with `review`, the derived documents of verify_claim and chat, and the stored graph `verify.single@1` | no stored graph `verify_claim` or `chat`; report rows `verify_claim → verify.single@1` and `chat → not imported yet`; `review` moved | exact |
+| TC-WFM-203 | REQ-WFM-206, REQ-WFM-208 | component | 1 | (a) store with `review` and a document `bad` with a step of kind `loop`; (b) store with old `review` and a stored `review` saved by hand | (a) no header, step, connection or `graph_changes` record written; report names `bad` with `node_identity`; (b) nothing moved, report names `review` with `conflict` | exact record counts |
+| TC-WFM-204 | REQ-WFM-207 | component | 1 | store of TC-WFM-200; the move run twice; the same store behind a failing backend that fails the first write of `review` version 2 (TR-MIGRATION-006), then the move run again without the fault | the second run writes nothing; the interrupted run, run again, ends with versions 1 to 3 and one `migrate` entry each, as one uninterrupted run | exact |
+| TC-WFM-205 | REQ-WFM-209 | component | 2 | live store (both) with `review` (one version), accounts, votes and a skill run; the trial | every `[table, id, version, data, author, time]` of the live store equal before and after; the throw-away store holds stored `review` version 1 and is not inside the live data folder | exact |
+| TC-WFM-206 | REQ-WFM-210, REQ-WFM-211, REQ-WFM-212 | component | 1 | (a) `review` version 1; (b) an old graph with two equal consecutive versions; (c) a planted fault that drops the note of `search`; the fingerprint of (a) computed by hand (TR-MIGRATION-004) | (a) text row `review: steps 17/17, connections 16/16, versions 1/1, differences none`, the same numbers in the JSON; kind `trial` for the trial and `real` for the real move, both with the hand-computed fingerprint; (b) `version 2: not kept, same content as version 1`; (c) `description: note of search missing` | exact |
+| TC-WFM-207 | REQ-WFM-213, REQ-WFM-214 | component | 1 | store after a real move of `review`; removal asked with (a) the trial report, (b) the real report after a new old version of `review`, (c) the real report with a failing archive write, (d) the real report | (a) `refused: not a real-move report`; (b) `refused: the old rows changed since the report`; (c) refused, no row removed; (a) to (c) every old row still there; (d) the archive file holds every old row and version with the report's fingerprint, then no old row is left | exact |
+| TC-WFM-208 | REQ-WFM-215 | component | 1 | store with old `review` and `ctx`, a real-move report; the removal behind a failing backend that fails the removal of `ctx`, then run again with the same report | first run: archive written, `review` removed, `ctx` left; second run: no old row, one archive file with both | exact |
+| TC-SLY-042 | REQ-SLY-040, REQ-SLY-041 | component | 1 | both backends with `workflows/review` (two versions) and `graphs/review` | removing `workflows/review`: `get` gives `not_found`, `list_ids("workflows")` no longer has it; removing `graphs/review`: `StorageError("invalid")`, every record keeps its versions | exact |
+| TC-WFM-209 | REQ-WFM-216, REQ-WFM-217, REQ-WFM-220 | component | 1 | an empty throw-away store; the six skills; their fixtures in `tests/fixtures/graphs` (TR-MIGRATION-003) | each first import gives version 1 of `<pipeline>@<version>` equal in steps and connections to its fixture; a second import of verify_claim answers `unchanged` and keeps one version; the skill record of verify_claim is `{command: verify_claim, workflow_graph_id: verify.single@1, context_graph_id: ""}` with one version | exact |
+| TC-WFM-210 | REQ-WFM-218, REQ-WFM-219 | component | 1 | the store of TC-WFM-209; one prompt of the stored verify_claim graph changed by hand (version 2) | the import without a yes lists that step as changed with the field and keeps 2 versions; with the yes version 3 equals the converted pipeline; versions 1 and 2 unchanged | exact |
+| TC-WFM-211 | REQ-WFM-221 | component | 0 | an empty store; chat; a test skill bound to `verify.number_gate@5` | chat: `refused: chat stays on the old runner until G-V4.GRAPHAPI.SWITCH`; the test skill: `refused:` with the converter's reason; the store unchanged | exact |
+| TC-RUN-060 | REQ-RUN-060 | component | 2 | the app's Core built by the app's own start function on a throw-away files store holding the imported verify_claim graph (TR-MIGRATION-008); scripted replies | verify_claim runs from the stored graph; its run record has `graph` `verify.single@1` and `graph_version` 1 | exact |
+| TC-RUN-061 | REQ-RUN-061 | component | 1 | an empty store; chat; a variant run of verify_claim with `verify.jury@1`; verify_claim with its stored graph | chat: `graph_unused` `{reason: none_stored}`, no `graph`; variant: `{reason: variant}`; stored: no `graph_unused` | exact |
+| TC-RUN-062 | REQ-RUN-062 | component | 1 | (a) a stored graph with an `ask_user` step, run with `ask`; (b) a stored verify_claim graph whose pipeline is made unconvertible in a test library copy | (a) `graph_unused` `{reason: ask_user, graph: <id>, version: 1}`; (b) `{reason: not_convertible, graph: verify.single@1, version: 1}`; both runs end as on the old path | exact |
+| TC-RUN-063 | REQ-RUN-063 | component | 1 | a store whose `graph_versions` raises `StorageError("unavailable")`; verify_claim; scripted replies | the run ends `done` with the answer of the path without a stored graph; `graph_unused` `{reason: store_error, detail: unavailable}`; RUN's TD-99 pin in `tests/test_core_stored_graph.py` replaced | exact |
+| TC-RUN-064 | REQ-RUN-064 | component | 1 | the stored verify_claim graph saved again without its answer step (version 2); a scripted model counting calls; tools counting calls | status `refused`; error names the step ID, `verify.single@1` and `version 2`; 0 model calls, 0 tool calls | exact counts |
+| TC-WFM-212 | REQ-WFM-222, REQ-WFM-223 | component | 1 | stored graphs `review` (3 versions) and `verify.single@1` (1); `snapshot("s")`; `review` saved twice more (version 5); `restore_snapshot("s")` | items `{graphs, review, 3}` and `{graphs, verify.single@1, 1}` beside the library items; after the restore `review` version 6 equals version 3 in content, record `review/6` has one `restore` entry targeting 3; `verify.single@1` gets no version | exact |
+| TC-WFM-213 | REQ-WFM-224 | component | 1 | a snapshot whose first graph item restores and whose second names a version that breaks `cycle` under today's rules (written into the store below the save path, TR-MIGRATION-006) | refused naming that graph and `cycle`; the first graph's newest content equals its content before the call; the snapshot `before restore of s` exists; no version deleted | exact |
+| TC-WFM-214 | REQ-WFM-225, OC-2 | component | 2 | snapshot `before` (`{workflows, review, 1}`); real move; stored `review` version 2 saved; snapshot `after`; removal of the old rows; restore `before`; restore `after`; an item `{workflows, gone, 1}` no `migrate` entry names | restore `before`: `review` version 3 equal to stored version 1; restore `after`: version 4 equal to version 2; the item `gone`: `not_found` with the item, nothing changed | exact |
+| TC-WFM-215 | REQ-WFM-226 | component | 1 | (a) an empty store; (b) a store with old `review`; (c) a store with stored `review`; the review extension registered on each | (a) stored `review` version 1 equal to the move's result for the extension's document, no `workflows` row; (b) no stored graph; (c) no new version | exact |
+| TC-WFM-216 | REQ-WFM-227 | inspection and component | 0 | the production modules, read with `ast` (calls of `save`/`put` with the kind or table `workflows` or `context_graphs`); `sync_skills` on a store with the 15 skills | writes found only in `workflow_library.py` and `graph_api.py`; `sync_skills` writes no `workflows` row | exact |
+| TC-RTB-040 | REQ-RTB-040 | unit | 0 | golden 6 of IF-302 v16 and its three broken variants | `None`; `{schema, source_version}`; `{schema, from_version}`; `{schema, entries}` | exact |
+| TC-IF-203-13 to TC-IF-203-15 | REQ-WFM-222 to REQ-WFM-225 | contract | 1 | golden 13 to 15 of IF-203 v4, real side and mock side | as the golden examples | exact |
+| TC-IF-302-15 | REQ-RTB-040 | contract | 0 | golden 6 of IF-302 v16, real side and mock side | as golden 6 | exact |
+
+The G-V2.SNAPSHOT checks (TC-WFM-061 to 066, TC-IF-203-08 to 12) and the IF-302 v15 suite stay as they are and green: v4 and v16 add, they do not change (TR-MIGRATION-010).
+
+## Edge inputs
+| Requirement | Edge | Test ID | Expected result |
+|---|---|---|---|
+| REQ-WFM-202 | a version without title and without notes | TC-WFM-201 | empty description |
+| REQ-WFM-203 | a connection that already has an ID | TC-WFM-201 | the ID kept |
+| REQ-WFM-207 | the move run twice; interrupted after one version | TC-WFM-204 | nothing written the second time; finished on re-run |
+| REQ-WFM-211 | two equal consecutive old versions | TC-WFM-206 | reported as not kept |
+| REQ-WFM-213 | a new old version after the real move | TC-WFM-207 | removal refused |
+| REQ-WFM-215 | removal interrupted after the archive | TC-WFM-208 | finished on re-run, one archive |
+| REQ-SLY-041 | a table other than the two old ones | TC-SLY-042 | `invalid`, nothing removed |
+| REQ-WFM-217 | an import with no change | TC-WFM-209 | `unchanged`, no version |
+| REQ-RUN-063 | a store error other than `not_found` | TC-RUN-063 | the run goes on, the error recorded |
+| REQ-WFM-224 | an old version that breaks today's rules | TC-WFM-213 | the whole restore put back |
+| REQ-WFM-225 | an old item no `migrate` entry names | TC-WFM-214 | `not_found` |
+| REQ-RTB-040 | `from_version` 0 on a version other than 1 | TC-RTB-040 | `schema`, `from_version` |
+
+## Statistical checks (M19)
+None: no model-dependent behaviour changes. The six skills' stored-graph path was decided in RUN's Verify (D-490, D-495) on the graphs TC-WFM-209 shows the import produces.
+
+## Benchmarks and baselines
+None: no hard bound. The time of a trial on the owner's copy is printed by SMOKE-MIGRATION-001 for the record. No eval baseline is touched.
+
+## Smoke tests (run in Phase 6, target environment)
+| Test ID | Verifies | Target | Conditions | Expected result |
+|---|---|---|---|---|
+| SMOKE-MIGRATION-001 | REQ-WFM-209, REQ-WFM-210 | the owner's host, the installed build, a copy of the owner's live data (run by the owner, D-560) | `python -m MIA.migrate move-documents --trial` on that copy | exit 0; the live data unchanged (checked by the script); the report lists every old graph; `review` with `differences none`; the time printed |
+
+## Validation criteria
+None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked, D-386). The owner's comparison of the real-move report before the removal is part of OC-1 and of the Deploy record, not a validation criterion.
+
+## Scenarios
+
+### TC-WFM-200 – Every old version becomes a version with its origin
+- Verifies: REQ-WFM-200, REQ-WFM-205
+- Given: a throw-away store (files and PostgreSQL) with the old graph `review` in three versions, by `library`, `owner`, `owner`, and a context graph `ctx` in one version
+- When: the move runs
+- Then: stored `review` has versions 1 to 3, version n made from old version n; stored `ctx` has version 1
+- And: the records `review/1` to `review/3` and `ctx/1` are of kind `migrate` with one entry each naming the old table, ID, version, author and time
+
+### TC-WFM-201 – review in the stored form
+- Verifies: REQ-WFM-201, REQ-WFM-202, REQ-WFM-203
+- Given: the document the review extension writes (`review_workflow()`), a document with one connection that has the ID `x7`, and a document without title and notes
+- When: each is converted as the move converts it
+- Then: `review` has 8 transform steps with `toolbox_id` `review_chat.run_review` and 9 data steps with the same IDs as before
+- And: its description is `Literature review` followed by 17 lines `<step>: <note>` in step order
+- And: its connections are `e1` to `e16` in the old order with the same ends; `x7` keeps its ID; the empty document has an empty description
+
+### TC-WFM-202 – Derived documents are listed, not moved
+- Verifies: REQ-WFM-204
+- Given: a store with `review`, the derived documents of verify_claim and chat, and the stored graph `verify.single@1`
+- When: the move runs
+- Then: there is no stored graph `verify_claim` or `chat`, and `review` is moved
+- And: the report lists `verify_claim → verify.single@1` and `chat → not imported yet`
+
+### TC-WFM-203 – All or nothing, and no overwrite
+- Verifies: REQ-WFM-206, REQ-WFM-208
+- Given: (a) a store with `review` and a document `bad` with a step of kind `loop`; (b) a store with old `review` and a stored `review` saved by hand
+- When: the move runs on each
+- Then: (a) no record is written, and the report names `bad` with `node_identity`
+- And: (b) nothing is moved, and the report names `review` with `conflict`
+
+### TC-WFM-204 – Run again, and finish after an interruption
+- Verifies: REQ-WFM-207
+- Given: the store of TC-WFM-200; the same store behind a backend that fails the first write of `review` version 2
+- When: the move runs twice on the first; on the second it runs, fails, and runs again without the fault
+- Then: the second run on the first store writes nothing
+- And: the interrupted store ends with versions 1 to 3 and one `migrate` entry each, like one uninterrupted run
+
+### TC-WFM-205 – The trial changes nothing real
+- Verifies: REQ-WFM-209
+- Given: a live store (files and PostgreSQL) with `review`, accounts, votes and a skill run
+- When: the owner runs the trial
+- Then: every record of the live store, with all its versions, authors and times, is the same as before
+- And: the throw-away store holds stored `review` version 1 and lies outside the live data folder
+
+### TC-WFM-206 – The report compares and carries the fingerprint
+- Verifies: REQ-WFM-210, REQ-WFM-211, REQ-WFM-212
+- Given: (a) `review` in one version, with its fingerprint computed by hand; (b) an old graph with two equal consecutive versions; (c) a fault that drops the note of `search`
+- When: the trial and the real move run on (a), the move on (b) and (c)
+- Then: (a) the text row is `review: steps 17/17, connections 16/16, versions 1/1, differences none`, the JSON has the same numbers, the kinds are `trial` and `real`, both with the hand-computed fingerprint
+- And: (b) reports `version 2: not kept, same content as version 1`; (c) reports `description: note of search missing`
+
+### TC-WFM-207 – Removal only with a matching real-move report, archive first
+- Verifies: REQ-WFM-213, REQ-WFM-214
+- Given: a store after a real move of `review`
+- When: the owner asks for the removal with (a) the trial report, (b) the real report after a new old version of `review`, (c) the real report while the archive write fails, (d) the real report
+- Then: (a) `refused: not a real-move report`; (b) `refused: the old rows changed since the report`; (c) refused; in all three every old row is still there
+- And: (d) the archive file holds every old row and version with the report's fingerprint, and no old row is left
+
+### TC-WFM-208 – An interrupted removal finishes
+- Verifies: REQ-WFM-215
+- Given: a store with old `review` and `ctx` and a real-move report; a backend that fails the removal of `ctx`
+- When: the owner removes, the removal fails, and the owner removes again with the same report
+- Then: after the first run the archive is written, `review` is gone and `ctx` is left
+- And: after the second there is no old row and one archive file holding both
+
+### TC-SLY-042 – The backends remove an old row, and only an old row
+- Verifies: REQ-SLY-040, REQ-SLY-041
+- Given: the files backend and the PostgreSQL backend, each with `workflows/review` in two versions and `graphs/review`
+- When: `workflows/review` is removed, then `graphs/review`
+- Then: `workflows/review` answers `not_found` and leaves the list
+- And: the removal of `graphs/review` raises `StorageError("invalid")` and every record keeps its versions
+
+### TC-WFM-209 – The first import, again without a change, and the skill record
+- Verifies: REQ-WFM-216, REQ-WFM-217, REQ-WFM-220
+- Given: an empty throw-away store and the six skills with their fixtures in `tests/fixtures/graphs`
+- When: each skill is imported, then verify_claim once more
+- Then: each graph is version 1 of `<pipeline>@<version>`, equal in steps and connections to its fixture
+- And: the second import answers `unchanged` and keeps one version; the skill record of verify_claim is `{command: verify_claim, workflow_graph_id: verify.single@1, context_graph_id: ""}` in one version
+
+### TC-WFM-210 – A changed import shows the differences, then adds a version with the yes
+- Verifies: REQ-WFM-218, REQ-WFM-219
+- Given: the store of TC-WFM-209 with one prompt of the verify_claim graph changed by hand (version 2)
+- When: verify_claim is imported without a yes, then with it
+- Then: without the yes the changed step and its field are listed and 2 versions stay
+- And: with the yes version 3 equals the converted pipeline and versions 1 and 2 are unchanged
+
+### TC-WFM-211 – What the import refuses
+- Verifies: REQ-WFM-221
+- Given: an empty store, chat, and a test skill bound to `verify.number_gate@5`
+- When: each is imported
+- Then: chat answers `refused: chat stays on the old runner until G-V4.GRAPHAPI.SWITCH`
+- And: the test skill answers `refused:` with the converter's reason; the store is unchanged
+
+### TC-RUN-060 – The app runs a skill from its stored graph
+- Verifies: REQ-RUN-060
+- Given: a throw-away files store with the imported verify_claim graph; the app's Core built by the app's own start function; scripted replies
+- When: verify_claim runs
+- Then: it runs from the stored graph
+- And: its run record has `graph` `verify.single@1` and `graph_version` 1
+
+### TC-RUN-061 – A run without a stored graph says so
+- Verifies: REQ-RUN-061
+- Given: an empty store; chat; a variant run of verify_claim with `verify.jury@1`; verify_claim with its stored graph
+- When: each runs
+- Then: chat's record has `graph_unused` `{reason: none_stored}` and no `graph`; the variant's has `{reason: variant}`
+- And: the run from the stored graph has no `graph_unused`
+
+### TC-RUN-062 – A stored graph that is not used is named
+- Verifies: REQ-RUN-062
+- Given: (a) a stored graph with an `ask_user` step; (b) a stored verify_claim graph whose pipeline no longer converts in a test copy of the library
+- When: (a) runs with `ask` given; (b) runs
+- Then: (a) records `graph_unused` `{reason: ask_user, graph: <id>, version: 1}`; (b) `{reason: not_convertible, graph: verify.single@1, version: 1}`
+- And: both runs end as on the path without a stored graph
+
+### TC-RUN-063 – A store error does not stop the skill
+- Verifies: REQ-RUN-063
+- Given: a store whose lookup of versions raises `StorageError("unavailable")`; verify_claim; scripted replies
+- When: verify_claim runs
+- Then: it ends `done` with the answer of the path without a stored graph
+- And: its record has `graph_unused` `{reason: store_error, detail: unavailable}`
+
+### TC-RUN-064 – A stored graph without its answer step is refused
+- Verifies: REQ-RUN-064
+- Given: the stored verify_claim graph saved again without its answer step (version 2); a model and tools that count their calls
+- When: verify_claim runs
+- Then: the run ends `refused` with an error naming the step ID, `verify.single@1` and `version 2`
+- And: the model and the tools were called 0 times
+
+### TC-WFM-212 – Snapshots name stored graphs and restore them as new versions
+- Verifies: REQ-WFM-222, REQ-WFM-223
+- Given: stored graphs `review` (3 versions) and `verify.single@1` (1 version)
+- When: the owner takes `s`, `review` is saved twice more, and the owner restores `s`
+- Then: `s` holds `{graphs, review, 3}` and `{graphs, verify.single@1, 1}` beside its library items
+- And: after the restore `review` version 6 equals version 3 in content with one `restore` entry targeting 3; `verify.single@1` gets no version
+
+### TC-WFM-213 – A restore that cannot save a graph changes nothing
+- Verifies: REQ-WFM-224
+- Given: a snapshot whose first graph item restores and whose second names a version that breaks `cycle` under today's rules
+- When: the owner restores it
+- Then: the restore is refused naming that graph and `cycle`
+- And: the first graph's newest content equals its content before the call; `before restore of s` exists; no version is deleted
+
+### TC-WFM-214 – Snapshots from before and after the move both restore (OC-2)
+- Verifies: REQ-WFM-225
+- Given: the snapshot `before` with `{workflows, review, 1}`; the real move; stored `review` version 2; the snapshot `after`; the removal of the old rows; an item `{workflows, gone, 1}` that no `migrate` entry names
+- When: the owner restores `before`, then `after`, then a snapshot with the item `gone`
+- Then: after `before`, `review` version 3 equals stored version 1; after `after`, version 4 equals version 2
+- And: the item `gone` gives `not_found` naming it, and nothing changes
+
+### TC-WFM-215 – review is seeded in the stored form, once
+- Verifies: REQ-WFM-226
+- Given: (a) an empty store; (b) a store with old `review`; (c) a store with stored `review`
+- When: the review extension starts on each
+- Then: (a) gets stored `review` version 1, equal to the move's result for the extension's document, and no `workflows` row
+- And: (b) gets no stored graph; (c) gets no new version
+
+### TC-WFM-216 – No writer of the document form is left
+- Verifies: REQ-WFM-227
+- Given: the production modules, read with `ast`; `sync_skills` on a store with the 15 skills
+- When: the writes of the kind or table `workflows` or `context_graphs` are listed and `sync_skills` runs
+- Then: writes appear only in `workflow_library.py` and `graph_api.py`
+- And: `sync_skills` writes no `workflows` row
+
+### TC-RTB-040 – The `migrate` record of changes
+- Verifies: REQ-RTB-040
+- Given: golden 6 of IF-302 v16 and three variants: without `source_version`, with `from_version` 0 on version 2, with two entries
+- When: each is validated
+- Then: golden 6 gives `None`
+- And: the variants give `schema` with `source_version`, `from_version`, `entries`
+
+### TC-IF-203-13 to TC-IF-203-15 – Contract suite IF-203 v4
+- Verifies: REQ-WFM-222 to REQ-WFM-225
+- Given: golden 13 to 15 of IF-203 v4, on the real library and on the mock
+- When: each is run
+- Then: both sides answer as the golden example
+- And: the v2 and v3 rows of the suite stay green unchanged
+
+### TC-IF-302-15 – Contract suite IF-302 v16
+- Verifies: REQ-RTB-040
+- Given: golden 6 of IF-302 v16, real side and mock side
+- When: each is validated
+- Then: both answer as golden 6
+- And: TC-IF-302-01 to 14 stay green unchanged
+
+### SMOKE-MIGRATION-001 – The trial on a copy of the owner's data
+- Verifies: REQ-WFM-209, REQ-WFM-210
+- Given: the owner's host, the installed build, a copy of the owner's live data (the owner runs it)
+- When: `python -m MIA.migrate move-documents --trial` runs on that copy
+- Then: it exits 0, the live data is unchanged, and the report lists every old graph with `review` at `differences none`
+- And: the time of the trial is printed

@@ -72,7 +72,7 @@ Group spec FR-61, FR-62; decisions D-361, D-373, D-374, D-473, D-474, D-560 to D
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | the group's research, spikes and top-level spec (approved 2026-11-20, D-389, D-390) |
-| Plan | open | started 2026-11-28 on `goal/v4.graphstore.migration` from `goal/v4` at `d3d449bb`, by delegation (D-560); step 0: owner points D-561, delegated points D-562; step 1a: `high-level-spec.md` reviewed by group by delegation (D-563), the owner's box open; step 1b: `requirements.md` (36) reviewed by group by delegation (D-564), the owner's signatures open; step 2: model parts and notes, A-240 and A-241 drafted (D-565) |
+| Plan | open | started 2026-11-28 on `goal/v4.graphstore.migration` from `goal/v4` at `d3d449bb`, by delegation (D-560); step 0: owner points D-561, delegated points D-562; step 1a: `high-level-spec.md` reviewed by group by delegation (D-563), the owner's box open; step 1b: `requirements.md` (36) reviewed by group by delegation (D-564), the owner's signatures open; step 2: model parts and notes, A-240 and A-241 drafted (D-565); step 3: `test-spec.md` (29 checks, SMOKE-MIGRATION-001) and `test-requirements.md` (TR-MIGRATION-001 to 012) reviewed by group by delegation (D-566), the owner's signatures open; next step 4 (red tests, own session) |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |

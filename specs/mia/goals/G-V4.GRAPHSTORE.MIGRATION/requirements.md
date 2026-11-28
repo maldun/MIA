@@ -440,7 +440,7 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a store with stored graphs `review` (version 3) and `verify.single@1` (version 1) gives a snapshot with the graph items `{graphs, review, 3}` and `{graphs, verify.single@1, 1}` beside its library items (exact)
-- Verified by: TC-WFM-212
+- Verified by: TC-WFM-212, TC-IF-203-13
 - Status: Draft
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
 
@@ -453,7 +453,7 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a snapshot with `{graphs, review, 1}` restored while `review` is at version 3 gives version 4 equal in content to version 1 and its `graph_changes` record with one `restore` entry targeting 1; a graph already equal gets no version (exact)
-- Verified by: TC-WFM-212
+- Verified by: TC-WFM-212, TC-IF-203-13
 - Status: Draft
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
 
@@ -466,7 +466,7 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a snapshot whose first graph item restores and whose second names a version that breaks rule `cycle` is refused with that graph and rule; the first graph's newest content equals its content before the restore (exact)
-- Verified by: TC-WFM-213
+- Verified by: TC-WFM-213, TC-IF-203-14
 - Status: Draft
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
 
@@ -479,7 +479,7 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: snapshot before the move (`{workflows, review, 1}`), move, a new stored version 2, removal of the old rows, restore: `review` gets version 3 equal in content to stored version 1; an item no `migrate` entry names is refused `not_found` with the item (exact)
-- Verified by: TC-WFM-214
+- Verified by: TC-WFM-214, TC-IF-203-15
 - Status: Draft
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
 
@@ -522,6 +522,6 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: `validate("graph_changes", ...)` gives `None` for the record of `review` version 1 with `from_version` 0 and one entry (golden 6 of IF-302 v16); without `source_version` it gives `{rule: schema, detail: source_version}`; `from_version` 0 with `version` 2 gives detail `from_version`; two entries give detail `entries` (exact)
-- Verified by: TC-RTB-040
+- Verified by: TC-RTB-040, TC-IF-302-15
 - Status: Draft
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
