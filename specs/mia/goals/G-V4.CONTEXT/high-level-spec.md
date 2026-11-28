@@ -109,7 +109,7 @@ Hard bounds: **none** (owner, D-646 (3)). The prototype's checks of a context gr
 - Rationale: D-633 holds only if the two descriptions never disagree (prototype finding 2).
 - Reference: as HR-007.
 - Detail in: the test requirements of this subgoal.
-- Status: Draft
+- Status: Approved
 
 ## 4. Split proposal
 ### Nodes (decomposition)
@@ -141,4 +141,4 @@ Keep together: below the split signals (one top-level item, one user task, one s
 ## Approval
 Reviewed item by item with the owner (review log: `../../review-log.md`). The approval of the whole document is the owner's: tick the box (in Emacs `C-c C-c` on the line) or say so in the chat; the agent then sets the status to Approved and never before.
 
-- [X] Approved by maldun (owner). Date:
+- [X] Approved by maldun (owner). Date: 2026-11-28
