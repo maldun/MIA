@@ -53,8 +53,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 9 of IF-104 v3: `guest` gets the keys `workflow` and `context`, each `rules` and `runs` equal to IF-301 `kinds()`, and a non-empty `unknown_reason`; without a session 401 `unauthenticated` (exact)
 - Verified by: TC-IF-104-28, TC-API-071
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 route 12; prototype round 05 CP21, `graph_profiles_proto.py`); accepted by group BE (D-623), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 route 12; prototype round 05 CP21, `graph_profiles_proto.py`); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-API-070 – The profile of the workflow kind
 - Level: low   Subject: WebApplication
@@ -66,8 +66,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 9: three types, each `closed: true`; `transform`'s `toolbox_id` a `choice` with `list: "toolbox"` and `filter: {"controller": false}`; `master` has a `need_one_of` group of `stop.max_repetitions` and `stop.max_seconds`; the start content of each type gives an empty rule report for the type's own step rules (exact)
 - Verified by: TC-IF-104-28, TC-API-072
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, findings 1 and 3); accepted by group BE (D-623), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, findings 1 and 3); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-API-071 – A kind without a description is not editable
 - Level: low   Subject: WebApplication
@@ -79,8 +79,8 @@
 - Verification method: Test
 - Acceptance criterion: with a registry that has a third kind `demo` and no profile for it, the answer has `demo` with `editable: false`, that reason, `node_types: []` and `connection_fields: []` (exact)
 - Verified by: TC-API-073
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, ASM-11); accepted by group BE (D-623), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, ASM-11); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-API-072 – The context kind until CONTEXT's merge
 - Level: low   Subject: WebApplication
@@ -92,8 +92,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 9: `context` has `editable: false`, that reason, `node_types: []`, `connection_fields: []`, no `types_from` and no `node_fields` (exact)
 - Verified by: TC-IF-104-28, TC-API-073
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: D-602, A-210); accepted by group BE (D-623), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: D-602, A-210); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-API-073 – The toolbox answer
 - Level: low   Subject: WebApplication
@@ -105,8 +105,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 10: the IDs in sorted order, `controller: true` exactly for the IDs starting with `control.`, no retired entry; without a session 401 (exact)
 - Verified by: TC-IF-104-29, TC-API-074
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 route 13); accepted by group BE (D-623), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 route 13); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-API-074 – A keep or restore of an unknown kind is refused
 - Level: low   Subject: WebApplication
@@ -118,8 +118,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 14: saving `odd.plan` with a broken body and a wrong `expected_version`, and restoring its version 1, each give 422 `unknown_kind` with `kind: "plan"`; the version list is unchanged (exact)
 - Verified by: TC-IF-104-31, TC-API-075
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, findings 6 and 8); accepted by group BE (D-623), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, findings 6 and 8); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-API-075 – A keep or restore of a kind that is not editable is refused
 - Level: low   Subject: WebApplication
@@ -131,8 +131,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 13: saving and restoring `ctx.one` give 422 `not_editable` with `kind: "context"` and the reason of REQ-API-072; reading it, checking it and saving its arrangement answer 200; the version list is unchanged (exact)
 - Verified by: TC-IF-104-30, TC-API-075
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group BE (D-623), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-API-076 – Header fields of a workflow graph are refused
 - Level: low   Subject: WebApplication
@@ -144,8 +144,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 15: sending `categories` for `cp2.multi` to save and to check gives 400 `bad_request` with `field: "categories"`; no version is written (exact)
 - Verified by: TC-IF-104-32, TC-API-076
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210, A-226 §2); accepted by group BE (D-623), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210, A-226 §2); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ## Group CH – every kept version explained
 
@@ -159,8 +159,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 15: saving `cp2.multi` with only a new description gives a new version whose record lists one entry `change_header` with `target: "description"`, `before` the old and `after` the new text; with a changed step too, the `change_step` entry has `n` 1 and the `change_header` entry `n` 2 (exact)
 - Verified by: TC-IF-104-32, TC-API-077
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-226 §3, round 06 finding 7); accepted by group CH (D-624), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-226 §3, round 06 finding 7); accepted by group CH (D-624), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-API-078 – The editor's entries must cover the header
 - Level: low   Subject: WebApplication
@@ -172,8 +172,8 @@
 - Verification method: Test
 - Acceptance criterion: saving `cp2.multi` with a new description and an entry list without `change_header` gives 422 `changes_do_not_match` and no version; the same list with the `change_header` entry is kept with `logged: true` (exact)
 - Verified by: TC-API-078
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 "Entries"); accepted by group CH (D-624), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 "Entries"); accepted by group CH (D-624), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ## Group RD – reading a graph of an unknown kind
 
@@ -187,8 +187,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 14: `odd.plan` (kind `plan`, two versions, written into the store's files) is listed with `kind: "plan"`, and `read_graph` of each version gives its steps and connections with `kind: "plan"` and no error, on the files and the PostgreSQL backend (exact)
 - Verified by: TC-IF-104-31, TC-WFM-192
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, finding 7); accepted by group RD (D-625), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, finding 7); accepted by group RD (D-625), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ## Group EC – the editor core in the page
 
@@ -202,8 +202,8 @@
 - Verification method: Test
 - Acceptance criterion: on `cp2.multi` version 4: Edit shows the side panel with an empty rule report and no changes; after typing a connection name, Discard, opening `sample.code` and Edit, the connection inputs are empty (exact)
 - Verified by: TC-GA-052
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-057 – Add a step
 - Level: low   Subject: GraphApp
@@ -215,8 +215,8 @@
 - Verification method: Test
 - Acceptance criterion: adding a `transform` to `cp2.multi` twice gives two new steps with distinct IDs not used before, each with the start content of golden 9, both drawn; the store's version list is unchanged (exact)
 - Verified by: TC-GA-053
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, round 05 CP21); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, round 05 CP21); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-058 – Remove a step or a connection
 - Level: low   Subject: GraphApp
@@ -228,8 +228,8 @@
 - Verification method: Test
 - Acceptance criterion: removing step `step.write` of `cp2.multi` (connections `e1` and `e2` end at it) leaves the working copy without `step.write`, `e1` and `e2` and records three entries; removing one connection leaves both its steps (exact)
 - Verified by: TC-GA-053
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-059 – Draw a connection in the picture
 - Level: low   Subject: GraphApp
@@ -241,8 +241,8 @@
 - Verification method: Test
 - Acceptance criterion: in Firefox, dragging from `var.in` to `var.out` of `cp2.multi` in edit mode opens the connection form with from `var.in` and to `var.out`; confirming it adds one connection `var.in`→`var.out` to the working copy; cancelling adds nothing; outside edit mode the same drag moves the step and opens no form (exact)
 - Verified by: TC-GA-054
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-617); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-617); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-060 – Connect through the form
 - Level: low   Subject: GraphApp
@@ -254,8 +254,8 @@
 - Verification method: Test
 - Acceptance criterion: on `cp2.multi`, choosing from `var.in`, to `var.out` and role `order` adds one connection with those ends and `data.role` `order`; the from and to choices list exactly the working copy's step IDs (exact)
 - Verified by: TC-GA-054
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-061 – The rule report after every change
 - Level: low   Subject: GraphApp
@@ -267,8 +267,8 @@
 - Verification method: Test
 - Acceptance criterion: on the JS mock, adding a connection `var.out`→`step.write` that closes a cycle in `cp2.multi` sends one check and shows the rule `cycle` with its text and parts; undoing it sends one check and shows no rule (exact)
 - Verified by: TC-GA-055
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, round 05 CP24); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, round 05 CP24); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-062 – No Keep while a rule is broken
 - Level: low   Subject: GraphApp
@@ -280,8 +280,8 @@
 - Verification method: Test
 - Acceptance criterion: with the cycle of REQ-GA-061 Keep is disabled and shows those words; after Undo Keep is enabled; before the first change Keep is disabled because there is nothing to keep (exact)
 - Verified by: TC-GA-055
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-063 – Undo and redo
 - Level: low   Subject: GraphApp
@@ -293,8 +293,8 @@
 - Verification method: Test
 - Acceptance criterion: FR-91's outcome: three changes, Undo twice, Redo once: the working copy and the picture show the first and second change, the changes list holds two entries, no save request was sent; after a fourth change Redo is disabled (exact)
 - Verified by: TC-GA-056
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, `undo-stack.js`); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, `undo-stack.js`); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-043 (changed) – The page writes only on Keep and Restore
 - Level: low   Subject: GraphApp
@@ -306,7 +306,8 @@
 - Verification method: Test
 - Acceptance criterion: during a session of opening, dragging, history, Edit, ten changes, Undo, Redo and Discard the page sends only GET requests and `check` requests to IF-104; Keep sends one `PUT` save and Restore one `POST` restore (exact)
 - Verified by: TC-GA-039 (changed), TC-GA-057
-- Status: Draft (proposed change of the Verified text "The Graph app shall send no request that changes a graph, an arrangement or a version."; the Verified version stays in force until this is approved)
+- Status: Approved (replaces the Verified text of G-V4.VIEW: "The Graph app shall 
+  send no request that changes a graph, an arrangement or a version.")
 - History: G-V4.VIEW, Verified 2026-11-25; G-V4.EDIT Plan step 1b, 2026-11-28, change proposed; accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-064 – A placed step can be moved again
@@ -319,8 +320,8 @@
 - Verification method: Test
 - Acceptance criterion: in Firefox on `sample.code`: drag `step.check` by 100 px, then drag it again by 100 px: it ends 200 px from its first place and stays there for 2 s; with a saved arrangement, a saved step dragged by 100 px moves 100 px (±2 px) (exact)
 - Verified by: TC-GA-058
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-618); VIEW's tests that expect `fixed` (`tests/js/graph-arrangement.test.mjs`, `graph-viewer-arrange.test.mjs`) change with it by amendment; accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-618); VIEW's tests that expect `fixed` (`tests/js/graph-arrangement.test.mjs`, `graph-viewer-arrange.test.mjs`) change with it by amendment; accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-065 – Keep
 - Level: low   Subject: GraphApp
@@ -332,8 +333,8 @@
 - Verification method: Test
 - Acceptance criterion: on the JS mock, two changes on version 4 of `cp2.multi`, a reason typed for the second, Keep: one save with `expected_version: 4`, two entries, the second with the reason; the page then shows version 5 as current and leaves edit mode (exact)
 - Verified by: TC-GA-057
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, `change-log.js`); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, `change-log.js`); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-066 – A conflict loses nothing
 - Level: low   Subject: GraphApp
@@ -345,8 +346,8 @@
 - Verification method: Test
 - Acceptance criterion: on the JS mock answering 409 with `current: 5`: the side panel says the graph changed to version 5; the working copy, the entries and Undo are as before the keep (deep equal) (exact)
 - Verified by: TC-GA-059
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-067 – A refused keep or restore is said
 - Level: low   Subject: GraphApp
@@ -358,8 +359,8 @@
 - Verification method: Test
 - Acceptance criterion: on the JS mock, a keep answered 422 `rules_broken` with the rule `cycle` shows `cycle` and its text; a restore answered 422 `not_editable` shows the reason; the working copy is unchanged after each (exact)
 - Verified by: TC-GA-059
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-068 – Discard asks first
 - Level: low   Subject: GraphApp
@@ -371,8 +372,8 @@
 - Verification method: Test
 - Acceptance criterion: with two changes, Discard asks "Drop 2 changes?"; No keeps the session as it was; Yes shows the stored version 4 and leaves edit mode; with no change Discard leaves without asking (exact)
 - Verified by: TC-GA-060
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-620); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-620); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-069 – Leaving an editing session asks first
 - Level: low   Subject: GraphApp
@@ -384,8 +385,8 @@
 - Verification method: Test
 - Acceptance criterion: with one change, choosing `sample.code` in the list asks "Drop 1 change?"; No keeps `cp2.multi` in edit mode; Yes opens `sample.code`; choosing version 2 in the history asks the same; a reload in Firefox raises the `beforeunload` warning; with no change none of them asks (exact)
 - Verified by: TC-GA-060
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-621); accepted by group EC (D-626), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-621); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ## Group RS – restore
 
@@ -399,8 +400,8 @@
 - Verification method: Test
 - Acceptance criterion: the history of `cp2.multi` (versions 1 to 4) shows Restore beside 3, 2 and 1 and not beside 4; choosing it beside 2 sends one restore of version 2 and then shows version 5 as current; in edit mode no Restore is shown (exact)
 - Verified by: TC-GA-061
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-619); accepted by group RS (D-627), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-619); accepted by group RS (D-627), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-071 – Restore the version shown
 - Level: low   Subject: GraphApp
@@ -412,8 +413,8 @@
 - Verification method: Test
 - Acceptance criterion: showing version 2 of `cp2.multi` offers "Restore this version" in the actions row; on version 4 it is not shown; choosing it sends one restore of version 2 (exact)
 - Verified by: TC-GA-061
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: ASM-18, D-619); accepted by group RS (D-627), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: ASM-18, D-619); accepted by group RS (D-627), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ## Group FP – forms from the profile
 
@@ -427,8 +428,8 @@
 - Verification method: Test
 - Acceptance criterion: selecting a `master` step with `stop.max_repetitions` 3 shows its `toolbox_id` as a choice and `stop.max_repetitions`, `stop.max_seconds` as number fields with the stored values and the labels of golden 9 (exact)
 - Verified by: TC-GA-062
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-073 – Other fields as text
 - Level: low   Subject: GraphApp
@@ -440,8 +441,8 @@
 - Verification method: Test
 - Acceptance criterion: a `data` step with `{"type": "data", "value": 1, "note": "x"}` shows `value` in the form and `{"type": "data", "note": "x"}` as the other-fields text; changing `note` to `"y"` there changes only `note` in the working copy; changing `type` to `"transform"` there shows the form of a processing step (exact)
 - Verified by: TC-GA-062
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group FP (D-628), Status for the owner to set; criterion made explicit for `type` after the group review (D-662, Step 3), comes back for the owner's look
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group FP (D-628), Status for the owner to set; criterion made explicit for `type` after the group review (D-662, Step 3), comes back for the owner's look; Approved confirmed in Emacs on 2026-11-28
 
 ### REQ-GA-074 – A value that does not fit is refused
 - Level: low   Subject: GraphApp
@@ -453,8 +454,8 @@
 - Verification method: Test
 - Acceptance criterion: `stop.max_seconds` = `-1` names the field ("above 0"); both stop limits cleared names the group's message; other-fields text `{"note":` names "not JSON"; the working copy is unchanged after each (exact)
 - Verified by: TC-GA-063
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-075 – A choice from the toolbox
 - Level: low   Subject: GraphApp
@@ -466,8 +467,8 @@
 - Verification method: Test
 - Acceptance criterion: on the toolbox of TC-API-074 (five entries, `b.two` retired, two controllers), the `toolbox_id` of a `transform` offers `a.one` and `z.last`, of a `master` `control.loop` and `control.wait`, each with trust and lifecycle (exact)
 - Verified by: TC-GA-063
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set; criterion corrected to the toolbox of TC-API-074 (D-671, step 4), back for the owner's look
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set; criterion corrected to the toolbox of TC-API-074 (D-671, step 4), back for the owner's look; Approved confirmed in Emacs on 2026-11-28
 
 ### REQ-GA-076 – The fields of a connection
 - Level: low   Subject: GraphApp
@@ -479,8 +480,8 @@
 - Verification method: Test
 - Acceptance criterion: selecting connection `e1` of `cp2.multi` shows `role` as a choice and `as` as a text, both empty as stored; changing `role` to `order` changes only `data.role` (exact)
 - Verified by: TC-GA-062
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-077 – A kind the page has never seen
 - Level: low   Subject: GraphApp
@@ -492,8 +493,8 @@
 - Verification method: Test
 - Acceptance criterion: on the JS mock with a kind `demo` (a required text, a whole number, a fixed choice, a connection field `relation`), a `demo` graph can be edited: add a step, fill its form, a missing required text is refused, connect with a relation; no word of the workflow profile appears in the side panel (exact)
 - Verified by: TC-GA-064
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, finding 2); accepted by group FP (D-628), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, finding 2); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-078 – A kind the editor cannot change
 - Level: low   Subject: GraphApp
@@ -505,8 +506,8 @@
 - Verification method: Test
 - Acceptance criterion: on the JS mock, `ctx.one` shows "context" and the reason of REQ-API-072, Edit disabled, and no Restore in its history; `odd.plan` shows "plan" and the `unknown_reason` (exact)
 - Verified by: TC-GA-065
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group FP (D-628), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ## Group LY – layout B, look and keyboard
 
@@ -520,8 +521,8 @@
 - Verification method: Test
 - Acceptance criterion: in Firefox at 1500 px width in edit mode, the side panel is right of the picture and holds these seven parts top to bottom; outside edit mode there is no side panel and the picture is as wide as in VIEW (exact)
 - Verified by: TC-GA-066
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24 layout B, D-616); accepted by group LY (D-629), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24 layout B, D-616); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-080 – The left column while editing
 - Level: low   Subject: GraphApp
@@ -533,8 +534,8 @@
 - Verification method: Test
 - Acceptance criterion: in edit mode the left column shows the step list and the hint and no input; choosing a step in the list selects it and shows its form in the side panel (exact)
 - Verified by: TC-GA-066
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: ASM-19, D-616); accepted by group LY (D-629), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: ASM-19, D-616); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-081 – Undo and Redo in the actions row
 - Level: low   Subject: GraphApp
@@ -546,8 +547,8 @@
 - Verification method: Test
 - Acceptance criterion: after Edit both are disabled; after one change Undo is enabled, Redo disabled; after Undo the reverse (exact)
 - Verified by: TC-GA-056
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24); accepted by group LY (D-629), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-082 – Rule report and Keep stay in view
 - Level: low   Subject: GraphApp
@@ -559,8 +560,8 @@
 - Verification method: Test
 - Acceptance criterion: in Firefox at 1500 × 900 px with a `transform` form open and the side panel scrolled to its end, the rule report and Keep are both inside the visible part of the panel (exact)
 - Verified by: TC-GA-067
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (F14, D-616); accepted by group LY (D-629), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (F14, D-616); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-083 – Tab order follows the reading order
 - Level: low   Subject: GraphApp
@@ -572,8 +573,8 @@
 - Verification method: Test
 - Acceptance criterion: in Firefox, pressing Tab from the address bar in edit mode reaches Edit, Undo, Redo, the step list, the picture, then the first control of the side panel, before the history and the status bar (exact)
 - Verified by: TC-GA-067
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (finding 20); accepted by group LY (D-629), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (finding 20); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-084 – The editor in light and dark
 - Level: low   Subject: GraphApp
@@ -585,8 +586,8 @@
 - Verification method: Test
 - Acceptance criterion: in Firefox with `mia.theme` dark and light, the computed background and text colour of the side panel, a form field and the rule report equal the token values of that theme; the editor's style sheet has no colour literal outside `tokens.css` (exact)
 - Verified by: TC-GA-068
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-616); accepted by group LY (D-629), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-616); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-085 – Editing by keyboard
 - Level: low   Subject: GraphApp
@@ -598,8 +599,8 @@
 - Verification method: Test
 - Acceptance criterion: in Firefox with key presses only, the owner opens `cp2.multi`, chooses Edit, adds a `data` step, sets its value, connects it to `step.write` through the form, undoes and redoes the connection, and keeps: version 5 (exact)
 - Verified by: TC-GA-069
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: REQ-GA-041, D-617); accepted by group LY (D-629), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: REQ-GA-041, D-617); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ## Group SC – only the owner edits; content is text
 
@@ -613,8 +614,8 @@
 - Verification method: Test
 - Acceptance criterion: as `guest` on `cp2.multi` and on its version 2, the page has no element of the editor's controls (Edit, Undo, Redo, Restore, the side panel) (exact)
 - Verified by: TC-GA-070
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-006, HR-009); accepted by group SC (D-660), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-006, HR-009); accepted by group SC (D-660), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-087 – Content in the editor is text
 - Level: low   Subject: GraphApp
@@ -626,8 +627,8 @@
 - Verification method: Test
 - Acceptance criterion: editing `sample.code`, the step `<img src=x onerror=alert(1)> step "quoted" & more` appears in the step choices, the form and the changes exactly as stored; no `img` element is created and no script runs (exact)
 - Verified by: TC-GA-071
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-007, VIEW golden 3); accepted by group SC (D-660), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-007, VIEW golden 3); accepted by group SC (D-660), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ## Group AC – end to end
 
@@ -641,8 +642,8 @@
 - Verification method: Test
 - Acceptance criterion: the walk of HR-008 on `cp2.multi` ends with version 5 holding exactly the kept changes and version 6 equal in content to version 2; no write before Keep; the rule reports of check and keep agree for every rule-breaking graph of the walk (exact)
 - Verified by: TC-GA-072
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008); accepted by group AC (D-661), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008); accepted by group AC (D-661), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ### REQ-GA-089 – AC-2 in the browser
 - Level: low   Subject: GraphApp
@@ -654,8 +655,8 @@
 - Verification method: Test
 - Acceptance criterion: in Firefox, two pages as `owner` edit `cp2.multi` version 4; the first keeps (version 5); the second's Keep says the graph changed to version 5, its working copy deep-equals the one before, and no version 6 exists (exact)
 - Verified by: TC-GA-073
-- Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008); accepted by group AC (D-661), Status for the owner to set
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008); accepted by group AC (D-661), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
 
 ## Assumptions
 | ID | Assumption | Checked in |

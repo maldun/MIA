@@ -9,4 +9,4 @@ Status: **approved** by the owner (2026-11-28, D-670, questionnaire); the box be
 - What changes without an amendment (`tests/js/`, not protected; VIEW's unit tests of its helpers): `tests/js/graph-drawing-scheme.test.mjs` line 54 expects a dropped step `fixed: true` inside the drawing; it changes in the implementation task that builds REQ-GA-064, test first, and is listed in that task's log.
 - Not changed: every other check of VIEW and of IF-104 v1 and v2 (TR-EDIT-007).
 - How: drafts in `specs/mia/amendments/A-211/tests/acceptance/`, installed by the owner with `tools/apply_amendment_a211.sh` (look first, then `--do`).
-- Approval: [ ] the owner
+- Approval: [X] the owner

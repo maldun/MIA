@@ -103,4 +103,4 @@ Line of work `goal/v4.edit` (worktree `.claude/worktrees/goal-v4-edit`), merges 
 - Notes for other subgoals: CONTEXT fills the `context` profile and switches the field lists to IF-301 v6 (D-614 (2)); EDITPLUS builds the arrangement save (REQ-GA-043 changes again), `copy-step` and the live store.
 
 ## Plan gate
-- [ ] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (red tests at `plan-baseline-edit`). Date:
+- [X] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (red tests at `plan-baseline-edit`). Date:

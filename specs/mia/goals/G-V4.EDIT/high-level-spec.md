@@ -46,7 +46,7 @@ Hard bounds: **none** (owner, D-614 (5)) (as RULES, D-416, and CONTEXT, D-646 (3
 - Text: The page shall build the types of step, their forms and checks, the start content of a new step and the fields of a connection only from the `kinds` answer, and shall name no kind, type or field itself.
 - Rationale: D-403, D-404; CP21 showed it with a made-up kind; CONTEXT adds its profile without changing the page's core.
 - Depends on: DEP-4
-- Status: Draft
+- Status: Approved
 
 ### HR-002 – One guard for kinds the editor cannot change
 - Kind: rule
@@ -54,7 +54,7 @@ Hard bounds: **none** (owner, D-614 (5)) (as RULES, D-416, and CONTEXT, D-646 (3
 - Text: The backend shall refuse a keep or restore of a graph whose kind is unknown or not editable, with the kind and the reason, before any other check of the body, using the same answer the page reads.
 - Rationale: round 05 findings 6 and 8; D-611 (2), (3): reading, the check route and the arrangement stay open.
 - Depends on: DEP-1, DEP-4, DEP-5
-- Status: Draft
+- Status: Approved
 
 ### HR-003 – Rule report while editing, Keep blocked
 - Kind: rule
@@ -62,7 +62,7 @@ Hard bounds: **none** (owner, D-614 (5)) (as RULES, D-416, and CONTEXT, D-646 (3
 - Text: While the owner edits a graph, the page shall show the rule report of the working copy after every change and shall not offer Keep while the report names a broken rule.
 - Rationale: FR-69 "at once … before the owner tries to keep"; one rule set behind the check route (D-363).
 - Depends on: DEP-4, DEP-5
-- Status: Draft
+- Status: Approved
 
 ### HR-004 – A working copy with undo, nothing written before Keep
 - Kind: rule
@@ -70,7 +70,7 @@ Hard bounds: **none** (owner, D-614 (5)) (as RULES, D-416, and CONTEXT, D-646 (3
 - Text: The page shall hold every change of an editing session in a working copy with undo and redo, and shall write nothing to the store before the owner keeps it.
 - Rationale: FR-68, FR-91, D-370.
 - Depends on: DEP-2
-- Status: Draft
+- Status: Approved
 
 ### HR-005 – Every kept version is explained
 - Kind: rule
@@ -78,15 +78,15 @@ Hard bounds: **none** (owner, D-614 (5)) (as RULES, D-416, and CONTEXT, D-646 (3
 - Text: The backend shall record for every kept version one entry per changed step, connection and header field, including the description, in the record of changes.
 - Rationale: A-226 §3: a changed description made a version without an entry, which REPLAY cannot play back (NFR-20).
 - Depends on: DEP-6
-- Status: Draft
+- Status: Approved
 
-### HR-006 – Only the owner edits
+### HR-006 – Only the owner editsy
 - Kind: constraint
 - Parent: NFR-19
 - Text: The page shall offer the editor only to the owner, and the backend shall refuse every change by another account.
 - Rationale: NFR-19, D-370; the backend side is VIEW's (REQ-API-032 to 034), the page side EDIT's.
 - Depends on: DEP-4
-- Status: Draft
+- Status: Approved
 
 ### HR-007 – Content shown as text
 - Kind: constraint
@@ -94,7 +94,7 @@ Hard bounds: **none** (owner, D-614 (5)) (as RULES, D-416, and CONTEXT, D-646 (3
 - Text: The page shall show every field, name and tool of a step in the editor as text, and shall never run or interpret it as markup.
 - Rationale: TLS 3.5: a graph's content may come from outside and contain code text (VIEW's FR-54).
 - Depends on: DEP-2
-- Status: Draft
+- Status: Approved
 
 ### HR-008 – Measure: AC-1 and AC-2 end to end
 - Kind: measure
@@ -105,7 +105,7 @@ Hard bounds: **none** (owner, D-614 (5)) (as RULES, D-416, and CONTEXT, D-646 (3
 - Rationale: AC-1 and AC-2 of the top-level spec.
 - Reference: Fedora host, Python 3.12, Firefox of DEP-3.
 - Detail in: the test requirements of this subgoal.
-- Status: Draft
+- Status: Approved
 
 ### HR-009 – Measure: another account cannot change anything
 - Kind: measure
@@ -116,7 +116,7 @@ Hard bounds: **none** (owner, D-614 (5)) (as RULES, D-416, and CONTEXT, D-646 (3
 - Rationale: NFR-19; the backend side is VIEW's and is checked again with the v3 routes.
 - Reference: as HR-008.
 - Detail in: the test requirements of this subgoal.
-- Status: Draft
+- Status: Approved
 
 NFR-18 has no measure here: it is a validation criterion (VAL, Validate of G-V5). FR-74, FR-94 and FR-95 are G-V4.EDITPLUS's (D-608); the spec check still lists them because they are items of this top-level spec.
 

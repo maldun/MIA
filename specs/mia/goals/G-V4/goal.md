@@ -134,16 +134,16 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | A-210 (with A-226) | IF-104 v3 | G-V4.EDIT | G-V4.VIEW, G-V4.REPLAY, G-V4.CONTEXT, G-V4.EDITPLUS (D-612) | agreed 2026-11-28; applied by the parent (owner-run) before EDIT's red tests |
 
 ## Agreement
-| Subgoal | Agreed by | Date |
-|---|---|---|
-| G-V4.GRAPHSTORE | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.GRAPHAPI | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.VIEW | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.EDIT | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.REPLAY | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.CONTEXT | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.BUILDER | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.EDITPLUS (split from G-V4.EDIT, D-608) | [ ] | |
+| Subgoal                                     | Agreed by                   |       Date |
+|---------------------------------------------|-----------------------------|------------|
+| G-V4.GRAPHSTORE                             | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.GRAPHAPI                               | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.VIEW                                   | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.EDIT                                   | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.REPLAY                                 | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.CONTEXT                                | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.BUILDER                                | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.EDITPLUS (split from G-V4.EDIT, D-608) | [X] Stefan Reiterer (owner) | 2026-11-20 |                        |            |
 
 ## Phases
 | Phase | State | Record or reason |

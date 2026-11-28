@@ -49,9 +49,9 @@ The editor core (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19, REQ-GA-002 to REQ
 | N-3.1 Storage layer (files and PostgreSQL backends, copy) | real | writes go to the live store |
 
 ## Agreement
-| Subgoal | Agreed by | Date |
-|---|---|---|
-| G-V4.EDITPLUS | [ ] | |
+| Subgoal       | Agreed by | Date |
+|---------------|-----------|------|
+| G-V4.EDITPLUS | [X] maldun | 2026-11-28 |
 
 ## Dependencies and bounds
 | Item | Real or stand-in | Note |
