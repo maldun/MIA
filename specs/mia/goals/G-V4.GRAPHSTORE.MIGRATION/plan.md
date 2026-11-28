@@ -12,7 +12,7 @@ Line of work `goal/v4.graphstore.migration` (worktree `.claude/worktrees/goal-v4
 
 ## Before the first task (the owner)
 1. Sign: the goal update (Agreement row), `high-level-spec.md`, the 35 requirements, `test-spec.md`, `test-requirements.md`; then `python tools/gen_node_requirements_model.py`, `python3 -I tools/check_sysml_model.py .`, `bash tools/check_sysml.sh`.
-2. A-240 is a joint amendment: CONTEXT agreed (D-568, reported by its session); **EDIT's agreement is still open** (ask in the EDIT session, or the owner decides for EDIT).
+2. A-240 is a joint amendment: VIEW (D-565), CONTEXT (D-568) and EDIT (owner, D-573) agreed.
 3. `bash tools/apply_amendment_a240.sh` (diff), then `--do` (IF-203 v4, IF-302 v16, MIGRATION's red tests, mocks, helper, smoke script, `deferred.md` with TD-96, 97, 99 closed); commit as "test: MIGRATION acceptance tests (red), A-240 and A-241 installed"; tag `plan-baseline-migration`.
 4. Tick the closing sign-offs of TD-96, TD-97, TD-99 in `specs/mia/deferred.md` and the plan gate below. Then Implement starts in a fresh session on this branch.
 
@@ -94,7 +94,6 @@ Regression set: after every task the unit suite (`discover -s tests`, 2676 tests
 - Done when: the listed tests green; the defects "review seeded over an old row", "a `workflows` write left in `sync_skills`" make their checks fail (logged)
 
 ## Open points before the gate
-- EDIT's agreement to A-240 (joint amendment).
 - The generated requirement block of the model waits for the owner's signatures.
 - Numbers: decisions D-572 to D-599, amendments A-242 and up, deferrals TD-100 and up; requirement blocks of D-564.
 
