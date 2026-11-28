@@ -679,3 +679,18 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Decision: D-489, 2026-11-28
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
 - Status: open
+
+## TD-99 – A storage error while the run looks for its stored graph
+- Kind: defer
+- Requirement: REQ-RUN-042 (V-4 of the first Verify of G-V4.GRAPHAPI.RUN; `Core._stored_graph`)
+- Interim criterion: when the store answers the question for a skill's graph with an error other than `not_found`, `Core.run` ends with that error (raised to the caller); the old runner does not run. A unit test pins it; no requirement says it
+- Target: decided with the run path of SWITCH, beside TD-96: the run either ends with that error named in its run record, or runs on the old runner and its record names the store error
+- Reason: no stored graph and no live store are used by a run before G-V4.GRAPHSTORE.MIGRATION, and SWITCH decides the run path once stored graphs are the only one (owner D-493)
+- Effort: about an hour plus a check, once the target is decided
+- Risk of the gap: a broken or unreachable store stops every skill run with a storage error instead of an answer. Mitigation: no Core in use gets `graph_store=` before SWITCH
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Target check: specified only
+- Decision: D-493, 2026-11-28
+- Sign-off: [ ]
+- Status: open

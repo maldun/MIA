@@ -88,7 +88,7 @@ At the merge TR-RUN-001 to 012 go unchanged into the protected `specs/mia/test-r
 - Group: CR
 - Kind: setup
 - Text: Each of these checks shall be shown able to fail by running it once against a deliberate defect of the unit it checks, before the check is trusted.
-- Rationale: the defects: the loader keeps a second `d1` or drops a parallel connection; data shared, not copied; one rule answering from its old view with one changed branch; ties by ID instead of position; two steps run in a thread pool; the stored graph ignored (the in-memory converted graph runs); version 1 run instead of the newest; the run record without `graph_version`; one prompt changed in the stored graph; the answer taken from the last data step of the stored form (A-190); `graph_run.py` importing `graph_model` (A-190).
+- Rationale: the defects: the loader keeps a second `d1` or drops a parallel connection; data shared, not copied; one rule answering from its old view with one changed branch; ties by ID instead of position; two steps run in a thread pool; the stored graph ignored (the in-memory converted graph runs); version 1 run instead of the newest; the run record without `graph_version`; one prompt changed in the stored graph; the answer taken from the last data step of the stored form (A-190); `graph_run.py` importing `graph_model` (A-190); the guard that keeps a variant run (`pipeline=`) away from the store removed from `core.py`, with the variant's graph stored (A-192, V-2 of the first Verify).
 - Credibility aspect: reviewer independence
 - Verified by: mutation
 - Status: Approved
@@ -109,11 +109,11 @@ At the merge TR-RUN-001 to 012 go unchanged into the protected `specs/mia/test-r
 - Requirement: REQ-RUN-042
 - Group: EP
 - Kind: setup
-- Text: Each of these checks shall save its graphs through CORE's save path into a new files store in a temporary folder, read them through N-2.3 wrapped to count its calls, and delete the store at the end.
-- Rationale: D-476: RUN's checks do not wait for MIGRATION's import; the save path, not a hand-written file, so a stored graph is one the rules accepted; a count proves the graph was read from the store and not taken from memory; a fresh store per check, so one check cannot feed another.
+- Text: Each of these checks shall save its graphs through CORE's save path into a new files store in a temporary folder, read them through N-2.3 wrapped to count its calls, and delete the store at the end. For the eval runs of TC-WFM-110 to 114 the evidence of the read is the run header `stored_graph` (graph ID and version) together with the harness's guard that refuses a case not run from the stored graph (`cost.converted`), instead of a count.
+- Rationale: D-476: RUN's checks do not wait for MIGRATION's import; the save path, not a hand-written file, so a stored graph is one the rules accepted; a count proves the graph was read from the store and not taken from memory; a fresh store per check, so one check cannot feed another. The eval harness runs the app's Core, not a test helper, so it has no counter to wrap; the header names what was stored, and the guard stops the run if the core fell back to the old runner, which only the stored path can avoid in these runs (`build_core` passes no `conversion_dir`) (A-192, D-492, V-3 of the first Verify).
 - Credibility aspect: stand-in fidelity
 - Verified by: inspection
-- Status: Approved
+- Status: Draft (Text and Rationale changed by A-192, D-492; Approved before; the owner re-approves)
 
 ### TR-RUN-010 – The contract suites, both sides, older suites untouched
 - Applies to: TC-IF-301-35, TC-IF-301-36, TC-IF-301-37, TC-IF-301-38, TC-IF-301-39, TC-RUN-043

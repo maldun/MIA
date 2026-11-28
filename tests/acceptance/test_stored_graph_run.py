@@ -1,5 +1,5 @@
 """Acceptance tests of the stored-graph path of the run (G-V4.GRAPHAPI.RUN, protected after the Plan gate): TC-RUN-044 to TC-RUN-047, TC-WFM-187 and
-TC-RUN-048 (A-190), TC-RUN-050 (A-191), TC-WFM-187 and
+TC-RUN-048 (A-190), TC-RUN-050 (A-191, A-192), TC-WFM-187 and
 TC-WFM-115 (REQ-RUN-042 to 046, REQ-RUN-048, REQ-WFM-168, REQ-WFM-115) against Core with `graph_store=` (D-480), on the scripted replies of REQ-WFM-058 and a throw-away
 files store (TR-RUN-005, -006, -009). The model here is the scripted fake: it shows the code path, never decides an eval criterion. TC-RUN-045 is green from the
 start (it guards a run without a stored graph); the others are red until the runner task. "No step ran" is shown by the model and the tools as markers: every
@@ -153,33 +153,67 @@ class RunFromTheStore(StoreCase):
 
     @mark.req("REQ-RUN-048")
     def test_a_variant_run_does_not_use_the_stored_graph(self):
-        """TC-RUN-050 (A-191): a run with a variant pipeline reads the store 0 times, has no graph in its record and runs as the same variant without a store.
+        """TC-RUN-050 (A-191, A-192): with the skill's and the variant's graph stored, a variant run asks the store 0 times, has no graph in its record and runs as without a store.
 
-        Example: verify_claim with verify.jury@1 against a store holding verify.single@1: reads [], 3 model calls, done, as on a Core without a store.
+        Example: verify_claim with verify.jury@1 against a store holding verify.single@1 and verify.jury@1: asked [], reads [], 3 model calls, done, as on a Core without a store.
         """
         for skill, variant in (("verify_claim", "verify.jury@1"), ("research", "research.baseline@1")):
             with self.subTest(skill=skill):
-                # Given: the skill's own graph saved into a throw-away store with the counted read; the variant; the scripted replies
-                store = ThrowAwayStore()
+                # Given: the skill's own graph and the variant's graph saved into a throw-away store that counts both kinds of read (A-192); the scripted replies
+                store = AskCountingStore()
                 self.addCleanup(store.close)
                 store.save(GRAPHS[skill + ".md"])
+                store.save(variant_graph(skill, variant))
                 # When: the skill runs its scripted input with the variant, against the store and on a Core without a store
                 result, rec, core = variant_run(skill, variant, store)
                 without, bare = variant_run(skill, variant, None)[:2]
-                # Then: the store was read 0 times, and the run record has neither graph nor graph_version
-                self.assertEqual(store.reads, [])
+                # Then: the store was asked for no graph's versions and read 0 times, and the run record has neither graph nor graph_version
+                self.assertEqual((store.asked, store.reads), ([], []))
                 record = run_record(core, result)
                 self.assertEqual(("graph" in record, "graph_version" in record), (False, False))
                 # And: the model calls and the answer equal those of the same variant without a store
                 self.assertEqual((result.status, without.status), ("done", "done"))
                 self.assertIsNone(first_difference(bare.model_calls(), rec.model_calls()), "%s: the calls differ" % skill)
                 self.assertEqual(json.loads(json.dumps(result.answer)), json.loads(json.dumps(without.answer)))
-                # And: the sound twin, the same skill without a variant, reads its store once (the counter can fire)
-                twin = ThrowAwayStore()
+                # And: the sound twin, the same skill without a variant against the same kind of store, asks for and reads its own graph once (both counters can fire)
+                twin = AskCountingStore()
                 self.addCleanup(twin.close)
                 twin.save(GRAPHS[skill + ".md"])
+                twin.save(variant_graph(skill, variant))
                 stored_run(skill, twin, tempfile.mkdtemp(prefix="run-log-"))
-                self.assertEqual(len(twin.reads), 1)
+                own = GRAPHS[skill + ".md"]["id"]
+                self.assertEqual((twin.asked, twin.reads), ([own], [(own, None)]))
+
+
+class AskCountingStore(ThrowAwayStore):
+    """the throw-away store of TR-RUN-009 that also counts `graph_versions` as a read (A-192): asking for a graph's versions is how the run looks for it"""
+
+    def __init__(self):
+        super().__init__()
+        self.asked = []
+
+    def graph_versions(self, graph_id):
+        self.asked.append(graph_id)
+        return self.model.graph_versions(graph_id)
+
+
+def variant_graph(skill, variant):
+    """the variant pipeline converted and bound under the skill's settings, as converted_skills() builds a skill's own graph (TR-RULES-004); its ID is `<variant>`"""
+    import pipeline_graph
+    from library import Library
+    from skill_converter import _latest_nodes
+    from skill_store import load_skill
+    cwd = os.getcwd()
+    os.chdir(REPO)
+    try:
+        nodes, lib = _latest_nodes("library/nodes"), Library("library")
+        bound = dict(load_skill(os.path.join("skills", skill + ".md")), pipeline=variant)
+        found = pipeline_graph.convert({k: v for k, v in lib.resolve(variant, "pipeline").items() if not k.startswith("_")}, nodes, 300)
+        graph = pipeline_graph.bind_skill(found["graph"], nodes, bound, None)
+    finally:
+        os.chdir(cwd)
+    assert graph["id"] == variant, "the variant's graph has the ID %s, not %s" % (graph["id"], variant)
+    return graph
 
 
 def variant_run(skill, variant, store):

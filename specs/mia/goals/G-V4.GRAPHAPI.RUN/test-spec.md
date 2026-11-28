@@ -30,7 +30,7 @@ Almost every check is exact: the expected value is an ID, an order, a list of ca
 | TC-RUN-046 | REQ-RUN-044 | component | 1 | the store of TC-RUN-044 with the graph saved twice (versions 1 and 2); an empty store | the run record has `graph` = `verify.single@1` and `graph_version` = 2; with the empty store the record has neither field | exact |
 | TC-RUN-047 | REQ-RUN-045 | component | 1 | the store of TC-RUN-044 with a version 2 that has a cycle; a marker per step | the run ends `refused` naming `cycle`, `verify.single@1` and version 2; every marker was called 0 times; version 1 alone runs and calls the markers | exact counts |
 | TC-RUN-048 | REQ-RUN-046 | component | 2 | the six skills, each saved into a throw-away store; the scripted replies of REQ-WFM-058; the oracle of TR-RUN-002 | each run from the stored graph gives the answer the oracle recorded for the old runner (A-190) | 0 differences |
-| TC-RUN-050 | REQ-RUN-048 | component | 1 | verify_claim and research, each saved into a throw-away store; the variants `verify.jury@1` and `research.baseline@1`; the scripted replies of REQ-WFM-058 | the variant run reads the store 0 times, its record has no `graph`, its model calls and answer equal the same variant's without a store (A-191) | 0 differences |
+| TC-RUN-050 | REQ-RUN-048 | component | 1 | verify_claim and research, each saved into a throw-away store together with its variant's graph (`verify.jury@1`, `research.baseline@1`); the scripted replies of REQ-WFM-058 | the variant run asks the store 0 times (`graph_versions` and `read_graph`), its record has no `graph`, its model calls and answer equal the same variant's without a store (A-191, A-192) | 0 differences |
 | TC-RUN-049 | REQ-RUN-047 | inspection | 0 | the import statements of `graph_run.py` and `graph_rule_set.py`, read with `ast` | only modules of the standard library, `networkx`, `graph_rule_set` and `graph_run` (A-190) | exact |
 | TC-WFM-187 | REQ-WFM-168 | component | 2 | the six skills, each saved into a throw-away store; the fake model server with the scripted replies of REQ-WFM-058 | for each skill the list of model calls (order, prompt, options) from the stored graph equals that of the old runner; a planted change of one option is reported with the first differing call | exact |
 | TC-WFM-115 | REQ-WFM-115 | component | 2 | extract_claims_rules saved into a throw-away store; the 51 dev cases of EV-extraction; no model | the 51 outputs from the stored graph equal the 51 outputs of the old runner run in the same check; a planted difference is reported with a diff naming the case | exact |
@@ -205,13 +205,13 @@ None in this subgoal: RUN's Validate is the first test run of G-V5 (parked, D-38
 - Then: each imported module is in `sys.stdlib_module_names`, is `networkx`, or is `graph_rule_set` or `graph_run` (a relative import `from . import x` counts as `x`)
 - And: a module that imports `graph_model` is reported (the sound twin of the check, TR-RUN-007)
 
-### TC-RUN-050 – A variant run does not use the stored graph (A-191)
+### TC-RUN-050 – A variant run does not use the stored graph (A-191, A-192)
 - Verifies: REQ-RUN-048
-- Given: verify_claim and research, each with its graph saved into its own throw-away store with the counted read (TR-RUN-009); the variants `verify.jury@1` and `research.baseline@1`; the scripted replies of REQ-WFM-058 (TR-RUN-005)
+- Given: verify_claim and research, each with its own graph and its variant's graph (`verify.jury@1`, `research.baseline@1`, converted and bound under the skill's settings) saved into its own throw-away store with the counted read (TR-RUN-009), where asking for a graph's versions (`graph_versions`) counts as a read too (A-192); the scripted replies of REQ-WFM-058 (TR-RUN-005)
 - When: each skill runs its scripted input with its variant, once against its store and once on a Core without a store
-- Then: the store was read 0 times, and the run record has no `graph` and no `graph_version`
+- Then: the store was asked for no graph's versions and read 0 times, and the run record has no `graph` and no `graph_version`
 - And: the model calls (order, prompt, options) and the answer equal those of the run without a store (verify_claim: 3 calls, research: 1, both `done`)
-- And: the sound twin, the same skill without a variant against the same kind of store, reads it once (the counter can fire, TR-RUN-007)
+- And: the sound twin, the same skill without a variant against the same kind of store (both graphs saved), asks for its own graph's versions once and reads its own graph once (both counters can fire, TR-RUN-007)
 
 ### TC-WFM-187 – The same model calls from the stored graph
 - Verifies: REQ-WFM-168
