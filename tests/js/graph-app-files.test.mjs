@@ -27,9 +27,9 @@ test('REQ-GA-010: no own source of the Graph app names an address outside the ho
     }
   }
   // Then
-  // the G-V4.VIEW page (page-interface-note.md); tokens.css is the copy of the main app's tokens (REQ-GA-014); drawing.js until T-09 a stub
+  // the G-V4.VIEW page (page-interface-note.md) with G-V4.EDIT's editor (edit-model.js, undo-stack.js, T-04); tokens.css is the copy of the main app's tokens (REQ-GA-014); drawing.js until T-09 a stub
   assert.deepEqual(sources.map((s) => s.name).sort(),
-    ['adapter.js', 'api.js', 'app.js', 'arrangement.js', 'drawing.js', 'editor.js', 'graph-view.js', 'graph.css', 'history.js', 'index.html', 'list-filter.js', 'panel.js', 'problems.js', 'settings.js', 'step-marks.js', 'store-note.js', 'theme.js', 'tokens.css', 'viewer.js']);
+    ['adapter.js', 'api.js', 'app.js', 'arrangement.js', 'drawing.js', 'edit-model.js', 'editor.js', 'graph-view.js', 'graph.css', 'history.js', 'index.html', 'list-filter.js', 'panel.js', 'problems.js', 'settings.js', 'step-marks.js', 'store-note.js', 'theme.js', 'tokens.css', 'undo-stack.js', 'viewer.js']);
   assert.deepEqual(found, []);
 });
 

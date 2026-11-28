@@ -2,8 +2,8 @@
 // {status, code, detail}.
 
 export function httpApi(fetchFn, base = '/api/v2') {
-  async function get(path) {
-    const answer = await fetchFn(base + path);
+  async function call(path, init) {
+    const answer = await (init ? fetchFn(base + path, init) : fetchFn(base + path));
     const body = await answer.json().catch(() => ({}));
     if (answer.status !== 200) {
       const { error, ...detail } = body ?? {};
@@ -11,8 +11,11 @@ export function httpApi(fetchFn, base = '/api/v2') {
     }
     return body;
   }
+  const get = (path) => call(path);
+  /** a write of the editor (route 8, 9, 10): JSON with the session (page-interface-note.md section 1) */
+  const send = (method, path, body) => call(path, { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const graph = (id) => `/graphs/${encodeURIComponent(id)}`;
-  // G-V4.EDIT stubs of Plan step 4 (page-interface-note.md section 1), written test-first in Implement
+  // G-V4.EDIT stub of Plan step 4 for T-05's toolbox (page-interface-note.md section 1)
   const notWritten = () => { throw new Error('not written'); };
   return {
     me: () => get('/me'),
@@ -21,10 +24,10 @@ export function httpApi(fetchFn, base = '/api/v2') {
     readGraph: (id, version) => get(graph(id) + (version === undefined || version === null ? '' : `?version=${version}`)),
     versions: (id) => get(`${graph(id)}/versions`),
     readArrangement: (id) => get(`${graph(id)}/arrangement`),
-    kinds: notWritten,
+    kinds: () => get('/kinds'),
     toolbox: notWritten,
-    check: (id, graph) => notWritten(),
-    save: (id, body) => notWritten(),
-    restore: (id, version, reason) => notWritten(),
+    check: (id, g) => send('POST', `${graph(id)}/check`, { graph: g }),
+    save: (id, { graph: g, expected_version, changes }) => send('PUT', graph(id), { graph: g, expected_version, changes }),
+    restore: (id, version, reason) => send('POST', `${graph(id)}/restore`, { version, reason }),
   };
 }

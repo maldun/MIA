@@ -7,6 +7,7 @@ Goal: G-V4.EDIT   Line of work: goal/v4.edit   Supervision: supervised (plan gat
 | T-01 Kinds and toolbox | done | see `git log` ("feat: T-01 kinds and toolbox") | TC-IF-104-28, 29 (mock, files, postgres); TC-API-071 to 074; `tests/test_graph_profiles.py` (3 unit tests) | TC-IF-104-30 to 32 stay red until T-02 |
 | T-02 Guard, header fields, `change_header`, read path | done | see `git log` ("feat: T-02 guard, header fields, change_header, read path") | TC-IF-104-30 to 32 (mock, files, postgres); TC-API-075 to 078; TC-WFM-192 (files, postgres); TC-API-071 to 074, 079, 080 still green; `tests/test_graph_api_edit.py` (11 unit tests) | one VIEW unit test changed (deviation 1) |
 | T-03 Viewer's editor interface, drawing | done | see `git log` ("feat: T-03 viewer's editor interface and drawing") | TC-GA-058 (3 runs); VIEW's node checks 15/15; VIEW's browser checks TC-GA-033 to 040 with TC-GA-039 before A-211 (3 runs); `tests/js` 244/244 | ran in parallel with T-02 on its own branch `goal/v4.edit.t03`; one addition to the interface, see open questions |
+| T-04 Editor core | done | see `git log` ("feat: T-04 editor core") | TC-GA-052, 053, 055, 056, 057, 059 (page); TC-GA-054, 060 (3 runs); TC-GA-039 changed and VIEW's browser checks 8/8 (3 runs); TC-GA-058 (3 runs); VIEW's node checks 15/15; `tests/js` 262/262 | TR-EDIT-006 runs for TC-GA-055, 057, 059, 060 logged; two open questions need the owner (1, 2) |
 
 ## T-01: Kinds and toolbox
 
@@ -97,3 +98,43 @@ Branch `goal/v4.edit.t03` (from `goal/v4.edit` at `c3c676ba`), in parallel with 
 1. The added `onConnect` of the viewer (above): the owner to confirm the name, or a plan amendment to section 2 (D-668 fixed the names). No protected check uses it; T-04's editor will. **Settled: the owner kept the name (D-676, 2026-11-28); section 2 of `page-interface-note.md` lists it.**
 2. TR-EDIT-006 names no T-03 check, so no deliberate-defect run was due; TC-GA-058 was seen failing on the unfixed drawing (above).
 
+## T-04: The editor core
+
+**What was done**
+- `graph_app/undo-stack.js` (new): undo and redo over the session's states (`start`, `push`, `undo`, `redo`, `canUndo`, `canRedo`), pure; a new state drops what could be redone (REQ-GA-063).
+- `graph_app/edit-model.js` (new, round 05's module rewritten): `profileOf` (the kinds answer), `workingCopy`, `addStep` (free ID, the type's start content), `removeStep` (its connections' entries first, then the step), `removeConnection`, `addConnection` (only filled fields), `changeData` (step or connection), `fieldText` / `fieldValue` (a field's path into `data`, ASM-10). Entries are IF-104 v2's `{op, target, before, after, reason}` without `n`.
+- `graph_app/editor.js`: `createEditor({document, viewer, api})` with the controller of section 1 (`edit`, `addStep`, `removeStep`, `removeConnection`, `connect`, `undo`, `redo`, `keep`, `discard`, `restore`, `state`). Edit, Undo, Redo in the actions row; the side panel with its seven parts and `[data-edit-message]`; the left column's `[data-edit-hint]`; a check (route 8) after every change, undo and redo, an older answer never replacing a newer one; Keep offered after the session's first change while the last check answered with no broken rule, else `[data-keep-note]`; Keep with `expected_version` and the entries with their reasons, then `reopen`; conflict and refusals said, the session unchanged; Discard and the viewer's `guardLeaving` ask through the in-page `dialog[data-confirm]`; `beforeunload` while changes are not kept. Drag connect through the viewer's `onConnect` (D-676).
+- `graph_app/api.js`: `kinds` (GET route 12), `check`, `save`, `restore` (JSON with `credentials: 'same-origin'`); `toolbox` stays T-05's stub.
+- `graph_app/app.js`: the editor added to the viewer; `window.graphEditTest = {working(), entries()}`.
+- Unit tests in `tests/js/`: `graph-undo-stack.test.mjs` (2, written with the module), `graph-edit-model.test.mjs` (8, seen red: module missing), `graph-api-edit.test.mjs` (3, seen red 3 of 3 on the stubs), `graph-editor.test.mjs` (5: Edit only on the current version of an editable kind; an older check answer does not win; `keep()` with a broken rule sends nothing; a check that does not answer is said; `beforeunload`; written before `editor.js`, first run after it: 4 failed on a missing `after` of the fake DOM, then green); `graph-app-files.test.mjs` lists the two new modules.
+- `specs/mia/architecture.sysml`: `editorCore` doc and modules name T-04's files. `check_sysml.sh` and `check_sysml_model.py` OK.
+
+**Tests green (my runs, feedback only):** `graph_edit_page.test.mjs` TC-GA-052, 053, 055, 056, 057, 059 (6/6); still red, later tasks': TC-GA-061 to 065 (T-05: Restore buttons, forms with other fields, checks, toolbox choice, kind note). `test_graph_edit_browser.py` TC-GA-054, 058, 060 in 3 of 3 runs; the whole file once: TC-GA-073 also green; red: TC-GA-066 to 071 (T-06: layout B, sticky Keep, colours, keyboard, owner only, text of the changes list) and TC-GA-072 (needs T-05's `textarea[data-other-fields]`). `test_graph_view_browser.py` 8/8 (TC-GA-033 to 040, TC-GA-039 changed) in 3 of 3 runs; `graph_view_page.test.mjs` 15/15; `node --test "tests/js/*.test.mjs"` 262/262.
+
+**TR-EDIT-006 (each guard taken out once; the check must fail)** — `editor.js` copied before, restored after each run, sha256 equal before and after (`ef788412…`), then tidied once (`keep()` catch, no change of behaviour) and all checks re-run.
+
+| Check | Guard taken out (one edit in `editor.js`) | Result |
+|---|---|---|
+| TC-GA-055 | Keep never disabled: `offer(panel.keep, true)` | failed: Keep offered before the first change (expected false, actual true) |
+| TC-GA-057 | a save sent on every change: `api.save(...)` in `apply()` | failed: 3 saves instead of 1 |
+| TC-GA-059 | the working copy cleared on a refusal: history reset to the stored version in `keep()`'s catch | failed: `state()` after the conflict not deep-equal to before |
+| TC-GA-060 | Discard and leaving without confirmation: `mayDrop()` returns true (used by Discard and `guardLeaving`; `beforeunload` left in) | failed: `dialog[data-confirm]` not found at the first Discard |
+
+**Findings**
+1. Contradiction (stop condition, owner to decide): `page-interface-note.md` section 3 says "The `[data-later=EDIT]` line goes", but VIEW's protected TC-GA-033 (not changed by A-211) asks for exactly one `[data-area=actions-row] [data-later=EDIT]` line. Removing it turned TC-GA-033 red in 3 of 3 runs; the line stays (comment in `editor.js`), so it now stands beside Edit and reads "Adding and changing steps and connections comes with G-V4.EDIT." Proposal: an amendment of TC-GA-033 (written outside the implementing session, TR-EDIT-007), then the editor removes the line.
+2. Ambiguity (owner to decide): REQ-GA-067 says a refused restore is named "in the side panel", but Restore is offered only outside an editing session (REQ-GA-070, 071), when there is no side panel. The refusal is shown in the actions row (`p.edit-message`, `role=alert`); TC-GA-059 reads the page's text, so it passes either way.
+
+**Deviations**
+- T-04 does parts the plan gives T-05 or T-06, because T-04's checks need them: `api.kinds()` (REQ-GA-057 needs the profile); a minimal form of the selected step or connection (the profile's fields as input, select or textarea, applied on `change`, "not JSON" and "not a number" beside the field) because TC-GA-039 changes `var.in`'s value through `[data-form-field="value"]`; T-05 adds the other-fields text, `need_one_of`, `above`, `whole`, `required` and the toolbox choice. The controller's `restore(version)` (TC-GA-057 and 059 call it; the buttons are T-05's). `[data-edit-hint]` (REQ-GA-080) at no cost.
+- A "Remove step" / "Remove connection" button in the form part: REQ-GA-058 removes "the selected" item, the interface note names no hook for it.
+- The side panel is placed after the picture in the grid without a rule of its own (`graph.css` is T-06's): it takes an implicit row below, and the picture is lower while editing.
+
+**Open questions for Verify** (behaviour users see that no requirement states)
+1. Findings 1 and 2 above.
+2. Texts: "No rule is broken."; a rule as `<rule>: <text> (<parts>)`; conflict "The graph changed to version N meanwhile. Nothing was kept; your changes are still here."; "<Keep|Restore> was refused: …" with the rules, the reason or the record check; "The rules could not be checked (<code>); Keep waits for a check."; the changes list as "added step data.1" and so on; buttons "Edit", "Undo", "Redo", "Add step", "Add connection", "Cancel", "Keep", "Discard", "Remove step", "Yes", "No"; labels "Type", "From", "To"; "Select a step or a connection to change it."; placeholder "reason (optional)".
+3. A new step's ID is `<type>.<n>` (the smallest free n from 1), a new connection's `e<n>`.
+4. Keep stays offered after the session's first change even when every change is undone (REQ-GA-062's criterion: "after Undo Keep is enabled"); such a Keep sends a save that the backend answers `changed: false`, and the page leaves edit mode.
+5. Keep is also disabled while the check of the last change has not answered, or when it failed.
+6. Edit sends no check: the session starts with an empty report (REQ-GA-056's "empty rule report").
+7. Undo and Redo are hidden outside an editing session; Edit is disabled during one.
+8. TR-EDIT-006's TC-GA-060 run took out both confirmations at once (one function); `beforeunload` was left in, the check failed before reaching it.
