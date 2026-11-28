@@ -47,7 +47,7 @@ Inside the scope of G-V4 (`../G-V4/goal.md`). Items are the existing top-level i
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | `top-level-spec.md` approved 2026-11-20 (D-389 to D-391) |
-| Plan | open | started 2026-11-28 on `goal/v4.context` from `goal/v4` at `1a0aefed`; step 0 decided (D-630 to D-637); next: prototype round 06 (D-636, `run.md` for the owner to authorize), then the amendments of the TLS and IF-301 and requirements |
+| Plan | open | started 2026-11-28 on `goal/v4.context` from `goal/v4` at `1a0aefed`; step 0 decided (D-630 to D-637); TLS amended (D-638); prototype round 06 ran CP26 to CP29 on `prototype/g-v4` (report `../G-V4/prototype/rounds/06/prototype-report.md`), waiting for the owner's validation and carry-over; then the IF-301 amendment and requirements |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |
