@@ -4,7 +4,7 @@ Header of a context graph (D-632, applying D-429 (3), (4)): next to the fields o
   categories  [{id, name, fields, need_one_of?}]   the types of node of this graph; `fields` in the field language of round 05 CP21
   relations   [{name, from: [category], to: [category]}]   the types of connection, each with the categories it may join
   budget      a positive number of tokens, optional
-They are versioned with the graph. Re-use is by copy (`copy_definitions`): after the copy they belong to the graph that received them.
+They are versioned with the graph. Re-use is by copy into the working copy (the page's copyDefinitions, CP29): after the copy they belong to the graph that received them.
 
 fields_to_schema(type_id, fields, need_one_of, closed) -> the JSON schema of a node of that type (D-633: the field list is the only description)
 report(graph) -> [{"rule", "parts", "text"}], every broken rule of the seven of D-634 in their fixed order
@@ -231,43 +231,6 @@ def report(graph):
         if parts:
             out.append({"rule": rule, "parts": parts, "text": TEXTS[rule]})
     return out
-
-
-# ---------------------------------------------------------------- re-use by copy (D-632)
-
-def copy_definitions(target, source, categories, relations=()):
-    """(new header extras of `target`, None) with the named categories and relations of `source` copied in, or (None, refusal).
-    A category or relation whose ID is already in the target is refused unless it is the same definition (then it is left as it is); a relation is
-    copied only when every category it names is in the target after the copy."""
-    have = {c["id"]: c for c in categories_of(target)}
-    src = {c["id"]: c for c in categories_of(source)}
-    cats = [copy.deepcopy(c) for c in categories_of(target)]
-    for cid in categories:
-        if cid not in src:
-            return None, {"error": "not_found", "detail": "category %s" % cid}
-        if cid in have:
-            if have[cid] != src[cid]:
-                return None, {"error": "name_taken", "detail": "category %s" % cid}
-            continue
-        cats.append(copy.deepcopy(src[cid]))
-    known = {c["id"] for c in cats}
-    rels = [copy.deepcopy(r) for r in target.get("relations") or []]
-    have_r = {r["name"]: r for r in rels}
-    src_r = {r["name"]: r for r in source.get("relations") or []}
-    for name in relations:
-        if name not in src_r:
-            return None, {"error": "not_found", "detail": "relation %s" % name}
-        rel = src_r[name]
-        if not all(c in known for c in rel["from"] + rel["to"]):
-            return None, {"error": "missing_category", "detail": "relation %s" % name}
-        if name in have_r:
-            if have_r[name] != rel:
-                return None, {"error": "name_taken", "detail": "relation %s" % name}
-            continue
-        rels.append(copy.deepcopy(rel))
-    out = extras(target)
-    out["categories"], out["relations"] = cats, rels
-    return out, None
 
 
 # ---------------------------------------------------------------- the store, with the header extras

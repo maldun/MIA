@@ -7,8 +7,8 @@ import { renderPanel, renderStepList } from './panel.js';
 import { loadSettings, saveSettings, edgeSmooth } from './settings.js';
 import { applyPositions, positionsOf, arrangementNote } from './arrangement.js';
 import { historyEntries, neighbour, versionNote } from './history.js';
-import { addStep, removeStep, changeStep, addConnection, removeConnection, changeConnection, profileFor, relationsBetween, headerOf, nodeTypes } from './edit-model.js';
-import { renderStepEditor, renderConnectionEditor } from './edit-panel.js';
+import { addStep, removeStep, changeStep, addConnection, removeConnection, changeConnection, profileFor, relationsBetween, headerOf, setHeader, copyDefinitions, nodeTypes } from './edit-model.js';
+import { renderStepEditor, renderConnectionEditor, renderHeaderEditor } from './edit-panel.js';
 import * as hist from './undo-stack.js';
 import { storeNote, canEdit, syncMessage } from './store-note.js';
 import { renderCopyPanel, copyMessage } from './copy-panel.js';
@@ -468,7 +468,22 @@ function fillEditChoices(profile) {
   $('conn-text-wrap').hidden = !text;
   $('conn-text-label').textContent = text ? text.label : '';
   $('conn-text').dataset.field = text ? text.name : '';
+  $('edit-header').hidden = profile?.types_from !== 'header';      // round 06 CP29: only a kind whose types live in the graph's header
 }
+function showHeaderEditor() {
+  const sources = graphs.filter((x) => x.kind === 'context' && x.id !== chosen).map((x) => x.id);
+  renderHeaderEditor(document, $('detail'), headerOf(draft), {
+    sources,
+    onApply: (text) => { const r = setHeader(draft, text); if (r.error) note(r.error); else { change(r.graph); fillEditChoices(kindInfo().profile); showHeaderEditor(); } },
+    onCopy: async (from, cats, rels) => {
+      const res = await api(`/api/v2/graphs/${encodeURIComponent(from)}`);
+      if (!res.ok) { note(`The graph ${from} could not be read.`); return; }
+      const r = copyDefinitions(draft, (await res.json()).graph, cats, rels);
+      if (r.error) note(r.error); else { change(r.graph); fillEditChoices(kindInfo().profile); showHeaderEditor(); }
+    },
+  });
+}
+$('edit-header').addEventListener('click', showHeaderEditor);
 $('edit-toggle').addEventListener('click', startEdit);
 $('discard').addEventListener('click', () => { stopEdit(); draw(); });
 $('add-step').addEventListener('click', () => {

@@ -93,6 +93,28 @@ export function renderStepEditor(doc, container, step, { onApply, onRemove, erro
   return { inputs, other, apply, remove };
 }
 
+/** round 06 CP29: the header of a context graph as JSON text, and the copy of categories and relations from another context graph */
+export function renderHeaderEditor(doc, container, header, { sources = [], onApply, onCopy }) {
+  const box = el(doc, 'div');
+  box.append(el(doc, 'h3', 'Categories, relations and budget of this graph'),
+    el(doc, 'p', 'They belong to this graph and are kept with it as a new version. A category is described by its fields (text, json, number, choice).'));
+  const text = el(doc, 'textarea'); text.value = JSON.stringify(header, null, 2); text.rows = 14; text.setAttribute('aria-label', 'categories, relations and budget as JSON');
+  const apply = el(doc, 'button', 'Apply to the working copy'); apply.type = 'button';
+  apply.addEventListener('click', () => onApply(text.value));
+  box.append(text, apply, el(doc, 'h3', 'Copy from another context graph'));
+  const from = el(doc, 'select'); from.setAttribute('aria-label', 'copy from graph');
+  from.replaceChildren(...sources.map((id) => { const o = el(doc, 'option', id); o.value = id; return o; }));
+  const cats = el(doc, 'input'); cats.setAttribute('aria-label', 'categories to copy, separated by commas');
+  const rels = el(doc, 'input'); rels.setAttribute('aria-label', 'relations to copy, separated by commas');
+  const go = el(doc, 'button', 'Copy into the working copy'); go.type = 'button';
+  const list = (s) => String(s.value).split(',').map((x) => x.trim()).filter(Boolean);
+  go.addEventListener('click', () => onCopy(from.value, list(cats), list(rels)));
+  go.disabled = sources.length === 0;
+  box.append(labelled(doc, 'from graph', from), labelled(doc, 'categories (IDs, comma separated)', cats), labelled(doc, 'relations (names, comma separated)', rels), go);
+  container.replaceChildren(box);
+  return { text, apply, from, cats, rels, go };
+}
+
 /** the form of one connection: the connection fields of the profile, and the button to remove it */
 export function renderConnectionEditor(doc, container, link, { onApply, onRemove, profile = null }) {
   const box = el(doc, 'div');

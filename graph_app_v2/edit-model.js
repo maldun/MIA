@@ -36,6 +36,52 @@ export function relationsBetween(graph, from, to) {
 /** round 06 CP29: the header fields of a context graph that travel with the working copy (absent ones stay absent) */
 export const headerOf = (graph) => Object.fromEntries(['categories', 'relations', 'budget'].filter((k) => graph && k in graph).map((k) => [k, graph[k]]));
 
+const HEADER = ['categories', 'relations', 'budget'];
+
+/** round 06 CP29: {graph, error}: the working copy with its header (categories, relations, budget) replaced by the JSON object typed; a key left
+ * out is removed. Only the shape is checked here; the rules of the kind check the rest while editing and on keep */
+export function setHeader(graph, text) {
+  let value;
+  try { value = JSON.parse(text); } catch { return { graph, error: 'This is not valid JSON.' }; }
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return { graph, error: 'This must be a JSON object.' };
+  const extra = Object.keys(value).filter((k) => !HEADER.includes(k));
+  if (extra.length) return { graph, error: `Only ${HEADER.join(', ')} can be set here, not ${extra.join(', ')}.` };
+  if ('categories' in value && !Array.isArray(value.categories)) return { graph, error: 'categories must be a list.' };
+  if ('relations' in value && !Array.isArray(value.relations)) return { graph, error: 'relations must be a list.' };
+  const next = copy(graph);
+  for (const k of HEADER) { if (k in value) next[k] = value[k]; else delete next[k]; }
+  return { graph: next, error: null };
+}
+
+/** round 06 CP29 (D-632): {graph, error}: the working copy with the named categories and relations of another graph copied in; after the copy they
+ * belong to this graph. An ID already here is refused unless it is the same definition; a relation needs all its categories here after the copy */
+export function copyDefinitions(graph, source, categoryIds = [], relationNames = []) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const cats = copy(graph.categories ?? []);
+  const src = new Map((source.categories ?? []).map((c) => [c.id, c]));
+  for (const id of categoryIds) {
+    if (!src.has(id)) return { graph, error: `The other graph has no category "${id}".` };
+    const here = cats.find((c) => c.id === id);
+    if (here && !same(here, src.get(id))) return { graph, error: `A different category "${id}" is already here.` };
+    if (!here) cats.push(copy(src.get(id)));
+  }
+  const known = new Set(cats.map((c) => c.id));
+  const rels = copy(graph.relations ?? []);
+  const srcR = new Map((source.relations ?? []).map((r) => [r.name, r]));
+  for (const name of relationNames) {
+    const r = srcR.get(name);
+    if (!r) return { graph, error: `The other graph has no relation "${name}".` };
+    const missing = [...r.from, ...r.to].filter((c) => !known.has(c));
+    if (missing.length) return { graph, error: `The relation "${name}" needs the categories ${[...new Set(missing)].join(', ')}: copy them too.` };
+    const here = rels.find((x) => x.name === name);
+    if (here && !same(here, r)) return { graph, error: `A different relation "${name}" is already here.` };
+    if (!here) rels.push(copy(r));
+  }
+  const next = copy(graph);
+  next.categories = cats; next.relations = rels;
+  return { graph: next, error: null };
+}
+
 const typeOf = (profile, type) => (profile?.node_types ?? []).find((t) => t.type === type) ?? null;
 
 /** the words for a type of node, or 'unknown' */
