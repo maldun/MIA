@@ -44,7 +44,13 @@ _WORKFLOW = {
     "connection_fields": [{"name": "role", "label": "role", "input": "choice", "options": ["", "settings", "order", "code"]},
                           {"name": "as", "label": "name", "input": "text"}],
 }
-_CONTEXT = {"editable": False, "reason": "Editing context graphs comes with G-V4.CONTEXT.", "node_types": [], "connection_fields": []}
+# round 06 CP28 (D-632 to D-634): the node types of a context graph are the categories in its own header (`types_from`), each category's fields
+# plus `node_fields` (the source note every item carries); the relation is chosen from the header's relations (`list`: "relations")
+_SOURCE = {"name": "source", "label": "source note (where this comes from)", "input": "text", "required": True,
+           "message": "Every item needs a source note."}
+_CONTEXT = {"editable": True, "types_from": "header", "node_types": [], "node_fields": [_SOURCE],
+            "connection_fields": [{"name": "relation", "label": "relation", "input": "choice", "list": "relations", "required": True,
+                                   "message": "A connection needs a relation."}, _SOURCE]}
 PROFILES = {"workflow": _WORKFLOW, "context": _CONTEXT}
 
 

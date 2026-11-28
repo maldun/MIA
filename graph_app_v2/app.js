@@ -7,7 +7,7 @@ import { renderPanel, renderStepList } from './panel.js';
 import { loadSettings, saveSettings, edgeSmooth } from './settings.js';
 import { applyPositions, positionsOf, arrangementNote } from './arrangement.js';
 import { historyEntries, neighbour, versionNote } from './history.js';
-import { addStep, removeStep, changeStep, addConnection, removeConnection, changeConnection, profileOf, nodeTypes } from './edit-model.js';
+import { addStep, removeStep, changeStep, addConnection, removeConnection, changeConnection, profileFor, relationsBetween, headerOf, nodeTypes } from './edit-model.js';
 import { renderStepEditor, renderConnectionEditor } from './edit-panel.js';
 import * as hist from './undo-stack.js';
 import { storeNote, canEdit, syncMessage } from './store-note.js';
@@ -34,7 +34,7 @@ let livePositions = null;
 let isOwner = false;
 let tools = [];
 let kindsAnswer = null;                               // round 05 CP21: GET /api/v2/kinds, the editor profile per kind of graph
-const kindInfo = () => profileOf(kindsAnswer, current?.graph?.kind);   // {editable, reason, profile} of the open graph
+const kindInfo = () => profileFor(kindsAnswer, editing && draft ? draft : current?.graph);   // {editable, reason, profile} of the open graph (round 06: types from its header)
 const hasTool = (type) => (kindInfo().profile?.node_types ?? []).some((t) => t.type === type && t.fields.some((f) => f.list === 'toolbox'));
 let history = null;
 let storeStatus = null;
@@ -378,11 +378,23 @@ function fillEnds() {
     const select = $(id);
     select.replaceChildren(...draft.nodes.map((n) => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.id; return o; }));
   }
+  fillRelations();
 }
+// round 06 CP28: a relation list (`list: 'relations'`) offers only the relations allowed between the two chosen steps
+function fillRelations() {
+  const role = (kindInfo().profile?.connection_fields ?? []).find((f) => f.input === 'choice' && f.options);
+  if (!role || role.list !== 'relations' || !draft) return;
+  const allowed = relationsBetween(draft, $('conn-from').value, $('conn-to').value);
+  $('conn-role').replaceChildren(...allowed.map((v) => { const o = document.createElement('option'); o.value = v; o.textContent = v; return o; }));
+  $('add-conn').disabled = allowed.length === 0;
+  $('add-conn').title = allowed.length ? '' : 'No relation of this graph joins these two kinds of step.';
+}
+$('conn-from').addEventListener('change', fillRelations);
+$('conn-to').addEventListener('change', fillRelations);
 function note(text) { $('edit-note').textContent = text; }
 
 async function checkRules() {
-  const res = await api(`/api/v2/graphs/${encodeURIComponent(chosen)}/check`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ graph: { nodes: draft.nodes, edges: draft.edges } }) });
+  const res = await api(`/api/v2/graphs/${encodeURIComponent(chosen)}/check`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ graph: { nodes: draft.nodes, edges: draft.edges, ...headerOf(draft) } }) });
   if (res.status === 503) { note('The live store cannot be reached: editing is not possible now.'); $('keep').disabled = true; return; }
   const { rules } = await res.json();
   $('rules').replaceChildren(...rules.map((r) => { const li = document.createElement('li'); li.textContent = `${r.rule}: ${r.text} (${r.parts.join(', ')})`; return li; }));
@@ -411,8 +423,13 @@ function showEditor(step, errors = {}) {
   });
 }
 function showConnectionEditor(link) {
+  // round 06 CP28: the relation choice offers the relations allowed between the two ends (and keeps the stored one, so it can be seen and changed)
+  const p = kindInfo().profile;
+  const allowed = relationsBetween(draft, link.from, link.to);
+  const stored = (link.data ?? {}).relation;
+  const profile = p && { ...p, connection_fields: (p.connection_fields ?? []).map((f) => (f.list === 'relations' ? { ...f, options: [...new Set([...(stored ? [stored] : []), ...allowed])] } : f)) };
   renderConnectionEditor(document, $('detail'), link, {
-    profile: kindInfo().profile,
+    profile,
     onApply: (values) => { const r = changeConnection(draft, link.id, values, kindInfo().profile); if (r.error) note(r.error); else change(r.graph); },
     onRemove: () => { change(removeConnection(draft, link.id)); renderPanel(document, $('detail'), null); },
   });
@@ -446,6 +463,11 @@ function fillEditChoices(profile) {
   $('conn-role').hidden = !role;
   $('conn-role').replaceChildren(...(role ? role.options : []).map((v) => { const o = document.createElement('option'); o.value = v; o.textContent = v || '(none)'; return o; }));
   $('conn-role').dataset.field = role ? role.name : '';
+  // round 06 CP28: a text field of the connection (the source note of a context graph) gets the text input of the edit bar
+  const text = (profile?.connection_fields ?? []).find((f) => f.input === 'text');
+  $('conn-text-wrap').hidden = !text;
+  $('conn-text-label').textContent = text ? text.label : '';
+  $('conn-text').dataset.field = text ? text.name : '';
 }
 $('edit-toggle').addEventListener('click', startEdit);
 $('discard').addEventListener('click', () => { stopEdit(); draw(); });
@@ -456,12 +478,13 @@ $('add-step').addEventListener('click', () => {
   change(r.graph);
 });
 $('add-conn').addEventListener('click', () => {
-  const field = $('conn-role').dataset.field;
-  const r = addConnection(draft, $('conn-from').value, $('conn-to').value, field ? { [field]: $('conn-role').value } : {}, kindInfo().profile);
+  const field = $('conn-role').dataset.field, textField = $('conn-text').dataset.field;
+  const values = { ...(field ? { [field]: $('conn-role').value } : {}), ...(textField ? { [textField]: $('conn-text').value } : {}) };
+  const r = addConnection(draft, $('conn-from').value, $('conn-to').value, values, kindInfo().profile);
   if (r.error) note(r.error); else change(r.graph);
 });
 $('keep').addEventListener('click', async () => {
-  const res = await api(`/api/v2/graphs/${encodeURIComponent(chosen)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ graph: { nodes: draft.nodes, edges: draft.edges }, expected_version: current.version, changes: withReasons(sessionChanges(history), reasons) }) });
+  const res = await api(`/api/v2/graphs/${encodeURIComponent(chosen)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ graph: { nodes: draft.nodes, edges: draft.edges, ...headerOf(draft) }, expected_version: current.version, changes: withReasons(sessionChanges(history), reasons) }) });
   const body = await res.json();
   if (res.ok) { stopEdit(); note(''); await loadStoreStatus(); await open(chosen); $('status').textContent = body.changed ? `Kept as version ${body.version} with ${body.entries} recorded change(s)${body.logged === false ? ' (the record could not be written)' : ''}.${body.synced === false ? ` It is in the live store, but the copy could not be updated (${body.sync_problem}): you are looking at the copy (version ${current.version}).` : ''}` : 'Nothing had changed: no new version.'; $('sync').classList.toggle('attention', Boolean(storeStatus?.lag)); return; }
   if (res.status === 409) { note(`The graph changed meanwhile (now version ${body.current}). Nothing was overwritten; discard the changes and open it again.`); return; }

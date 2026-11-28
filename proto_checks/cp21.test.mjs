@@ -23,8 +23,7 @@ test('D-404, D-602: a workflow graph is editable; a context graph and an unknown
   assert.equal(profileOf(ANSWER, 'workflow').editable, true);
   assert.equal(profileOf(ANSWER, undefined).editable, true, 'no kind is a workflow graph (REQ-WFM-153)');
   const cx = profileOf(ANSWER, 'context');
-  assert.equal(cx.editable, false);
-  assert.match(cx.reason, /G-V4\.CONTEXT/);
+  assert.equal(cx.editable, true, 'round 06 CP28: context is editable, its types from the graph (was D-602)');
   const unknown = profileOf(ANSWER, 'mystery');
   assert.equal(unknown.editable, false);
   assert.match(unknown.reason, /does not know .*\(mystery\)/);

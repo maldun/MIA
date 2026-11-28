@@ -50,7 +50,13 @@ for source, step, target, sk, tk in cases:
     check("FR-94 nothing was written in either graph (%s -> %s)" % (sk, tk), (versions(source), versions(target)) == before)
 
 # Given two graphs of the same kind that the editor cannot change, when a step is copied between them, then the reason of that kind is given
-for source, step, target, code, kind in (("ctx.one", "claim", "ctx.two", "not_editable", "context"), ("odd.plan", "n1", "odd.other", "unknown_kind", "plan")):
+# round 06 CP28: context is editable now; a copy between two context graphs kept before round 06 (no categories) is refused by the category rule
+before = versions("ctx.two")
+status, body = copy_step("ctx.one", "claim", "ctx.two")
+check("FR-94 (round 06) a copy between two context graphs without categories is refused naming the category rule",
+      status == 422 and body.get("error") == "rules_broken" and body["rules"][0]["rule"] == "category", "%s %s" % (status, body))
+check("FR-94 nothing was written in the other context graph", versions("ctx.two") == before)
+for source, step, target, code, kind in (("odd.plan", "n1", "odd.other", "unknown_kind", "plan"),):
     before = versions(target)
     status, body = copy_step(source, step, target)
     check("FR-94 a copy between two %s graphs is refused as %s naming the kind" % (kind, code),

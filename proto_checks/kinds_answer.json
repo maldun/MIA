@@ -1,10 +1,34 @@
 {
  "kinds": {
   "context": {
-   "connection_fields": [],
-   "editable": false,
+   "connection_fields": [
+    {
+     "input": "choice",
+     "label": "relation",
+     "list": "relations",
+     "message": "A connection needs a relation.",
+     "name": "relation",
+     "required": true
+    },
+    {
+     "input": "text",
+     "label": "source note (where this comes from)",
+     "message": "Every item needs a source note.",
+     "name": "source",
+     "required": true
+    }
+   ],
+   "editable": true,
+   "node_fields": [
+    {
+     "input": "text",
+     "label": "source note (where this comes from)",
+     "message": "Every item needs a source note.",
+     "name": "source",
+     "required": true
+    }
+   ],
    "node_types": [],
-   "reason": "Editing context graphs comes with G-V4.CONTEXT.",
    "rules": [
     "step_identity",
     "connection_endpoints",
@@ -14,7 +38,8 @@
     "source_note",
     "relation"
    ],
-   "runs": false
+   "runs": false,
+   "types_from": "header"
   },
   "workflow": {
    "connection_fields": [

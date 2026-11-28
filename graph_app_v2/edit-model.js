@@ -12,6 +12,30 @@ export function profileOf(kindsAnswer, kind) {
   return { editable: Boolean(entry.editable), reason: entry.editable ? null : entry.reason, profile: entry };
 }
 
+/** round 06 CP28: {editable, reason, profile} for an open graph. A kind whose types come from the graph's header (`types_from: 'header'`, context)
+ * gets its node types from the graph's categories (their fields plus the kind's `node_fields`) and the options of a field with `list: 'relations'`
+ * from the graph's relations; any other kind is profileOf as before */
+export function profileFor(kindsAnswer, graph) {
+  const info = profileOf(kindsAnswer, graph?.kind);
+  const p = info.profile;
+  if (!p || p.types_from !== 'header') return info;
+  const node_types = (graph?.categories ?? []).map((c) => ({ type: c.id, name: c.name || c.id, fields: [...(c.fields ?? []), ...(p.node_fields ?? [])],
+    start: { type: c.id }, ...(c.need_one_of ? { need_one_of: c.need_one_of } : {}) }));
+  const relations = (graph?.relations ?? []).map((r) => r.name);
+  const connection_fields = (p.connection_fields ?? []).map((f) => (f.list === 'relations' ? { ...f, options: relations } : f));
+  return { ...info, profile: { ...p, node_types, connection_fields } };
+}
+
+/** round 06 CP28: the names of the graph's relations that may join these two steps (by their categories); [] when the graph has none */
+export function relationsBetween(graph, from, to) {
+  const typeOfStep = (id) => (graph?.nodes ?? []).find((n) => n.id === id)?.data?.type;
+  const a = typeOfStep(from), b = typeOfStep(to);
+  return (graph?.relations ?? []).filter((r) => (r.from ?? []).includes(a) && (r.to ?? []).includes(b)).map((r) => r.name);
+}
+
+/** round 06 CP29: the header fields of a context graph that travel with the working copy (absent ones stay absent) */
+export const headerOf = (graph) => Object.fromEntries(['categories', 'relations', 'budget'].filter((k) => graph && k in graph).map((k) => [k, graph[k]]));
+
 const typeOf = (profile, type) => (profile?.node_types ?? []).find((t) => t.type === type) ?? null;
 
 /** the words for a type of node, or 'unknown' */

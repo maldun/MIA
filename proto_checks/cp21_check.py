@@ -32,7 +32,8 @@ check("the rules and 'runs' of each kind are the registry's, in its order",
 wf, cx = answer["kinds"]["workflow"], answer["kinds"]["context"]
 check("workflow is editable with the three types of IF-301 (data, processing, loop-controlling)",
       wf["editable"] is True and [t["type"] for t in wf["node_types"]] == list(graph_rule_set.STEP_TYPES))
-check("context is not editable in EDIT and says why (D-602)", cx["editable"] is False and "G-V4.CONTEXT" in cx["reason"] and cx["node_types"] == [])
+# round 06 CP28: context is editable, its types come from each graph's header (D-632, D-636); D-602's note is gone
+check("context is editable with its types from the graph's header (round 06; was D-602's not editable)", cx["editable"] is True and cx["types_from"] == "header" and cx["node_types"] == [])
 check("an unknown kind has its own words for the page", bool(answer.get("unknown_reason")))
 check("the kinds are answered to any logged-in account (reading), not without a login",
       gst.get("/api/v2/kinds").status_code == 200 and app.test_client().get("/api/v2/kinds").status_code == 401)

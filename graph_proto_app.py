@@ -265,6 +265,8 @@ def create_app(backend, accounts_store, port=8801, live=None, aside=None):
         wmodel.author = g.account
         saved = wmodel.save_graph(old)
         if not saved.saved:
+            if saved.rules:     # round 06 CP28: a restored version that today's rules refuse names them, as a keep does (it said nothing before)
+                return jsonify({"error": "rules_broken", "rules": saved.rules}), 422
             return jsonify({"error": "refused", "rule": saved.rule, "detail": saved.detail}), 422
         if saved.version != current:
             reason = body.get("reason") if isinstance(body.get("reason"), str) and body["reason"].strip() else None
