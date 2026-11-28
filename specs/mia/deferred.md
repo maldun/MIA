@@ -644,10 +644,12 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about an hour plus a check, once the target is decided
 - Risk of the gap: an eval or a run log shows the old runner where a stored graph was expected. Mitigation: the run record has no `graph` field then (REQ-RUN-044)
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Trigger: the Plan of G-V4.GRAPHSTORE.MIGRATION (moved from SWITCH, D-561 (4))
 - Target check: specified only
 - Decision: D-488, 2026-11-28
+- Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
+- Closing sign-off: [ ]
 - Status: open
 
 ## TD-97 – A stored graph without its result step
@@ -659,10 +661,12 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: under an hour plus a check
 - Risk of the gap: an edited graph answers nothing without saying why. Mitigation: no stored graph is edited before EDIT's merge
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Trigger: the Plan of G-V4.GRAPHSTORE.MIGRATION (moved from SWITCH, D-561 (4))
 - Target check: specified only
 - Decision: D-488, 2026-11-28
+- Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
+- Closing sign-off: [ ]
 - Status: open
 
 ## TD-98 – `tests/plain_modules.py` may no longer be needed
@@ -689,8 +693,10 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about an hour plus a check, once the target is decided
 - Risk of the gap: a broken or unreachable store stops every skill run with a storage error instead of an answer. Mitigation: no Core in use gets `graph_store=` before SWITCH
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Trigger: the Plan of G-V4.GRAPHSTORE.MIGRATION (moved from SWITCH, D-561 (4))
 - Target check: specified only
 - Decision: D-493, 2026-11-28
+- Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [X]
+- Closing sign-off: [ ]
 - Status: open

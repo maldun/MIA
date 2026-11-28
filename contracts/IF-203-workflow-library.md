@@ -1,8 +1,8 @@
-# IF-203 – Workflow library, v3
+# IF-203 – Workflow library, v4
 
 Owner (provider): N-2.3 Workflow management   Consumers: N-2.1 API and accounts, N-2.2 Chat agent, N-2.4 Workflow execution   Decided by: N-2   Mock complexity: 2 (in-memory library)   Suite: `tests/acceptance/contract/test_if_203_workflow_library.py`
 
-The library of workflows (and context graphs) as versioned data, with lifecycle and estimate. N-2.1 uses it for IF-104, N-2.2 to select skills, N-2.4 to fetch the workflow it runs. Python calls; draft v0. The graph rules are those of IF-102. Snapshots (v2): a named, never changed record of the state of the skill set; the owner takes, lists and restores them.
+The library of workflows (and context graphs) as versioned data, with lifecycle and estimate. N-2.1 uses it for IF-104, N-2.2 to select skills, N-2.4 to fetch the workflow it runs. Python calls; draft v0. The graph rules are those of IF-102. Snapshots (v2): a named, never changed record of the state of the skill set; the owner takes, lists and restores them. Stored graphs in snapshots (v4): a snapshot also names the newest version of every stored graph (CORE's stored form, IF-301), and a restore saves the named content as a new version.
 
 ## Operations
 | Name | Input | Output | Notes |
@@ -23,6 +23,7 @@ The library of workflows (and context graphs) as versioned data, with lifecycle 
 | **[v2]** `read_snapshot(name)` | | `{"name","time","author","items":[{"kind","id","version","trust","lifecycle"}],"pins":{pin id: model}}` | `trust`, `lifecycle` only on items of kind `transforms` |
 | **[v2]** `list_snapshots(account)` | the calling account | `[{"name","time","author"}]`, oldest first | owner only; exactly these fields (REQ-WFM-062) |
 | **[v2]** `restore_snapshot(name, account)` | | `{"kept_as": <name of the automatic snapshot>}` | owner only. 1. writes the current state as the snapshot `before restore of <name>` (author: the owner); 2. calls `set_current_version` for every item, with the stored version, and writes the stored trust and lifecycle back to every transform (an `untrusted` transform stays `untrusted`, AC-40; evidence of the status change: `restore of <name>`); 3. deletes no version of any item. If a step after 1 fails, the items already changed are changed back, the automatic snapshot stays and the error is raised |
+| **[v4]** graph items of `snapshot` and `restore_snapshot` | | | `snapshot` also writes one item `{"kind": "graphs", "id", "version"}` per stored graph (header table `graphs`), with its newest version. `restore_snapshot` restores a graph item by saving the content of the named version as a new version of that graph; the content is the whole stored form of that version: steps, connections and every header field, for a context graph also `categories`, `relations` and `budget` (IF-301 v6). The rules come first, as the v2 restore route of IF-104 does (REQ-API-041): a version that breaks today's rules is refused, for example a context graph stored before IF-301 v6 without categories or source notes, which is expected and not an error of the restore with a `graph_changes` record holding one `restore` entry; a graph whose newest content equals the named content gets no version; no `current_versions` pointer is written for graphs. An item of kind `workflows` or `context_graphs` whose record no longer exists restores the stored graph version whose `migrate` entry (IF-302 v16) names that kind, id and version, in the same way. If a step fails, the items already changed are changed back; a graph is changed back by saving its content from before the call as a new version |
 | **[v2]** `pins()` | | `{pin id: model}` | the model pins in force (`eval-spec.md`) |
 | **[v2]** `set_current_version(kind, id, version, author)` | | `{"version"}` | makes `version` the current version of the item; creates and deletes no version; the pointer lives in the table `current_versions` (IF-302 v13: one record per `kind/id`, document `{"version": n}`, written with `put`, every move kept). `restore` of v0 and v1 is **unchanged** (a new version with the old content) |
 
@@ -42,6 +43,8 @@ The kinds of `list_ids`, `read`, `save`, `history`, `restore` and `set_current_v
 | **[v2]** unknown snapshot name | `not_found` | nothing changed |
 | **[v2]** `snapshot` with a name that exists | `conflict` | nothing written |
 | **[v2]** `snapshot` with an empty name, or a `set_current_version` to a version that does not exist | `ServiceError("invalid", rule="schema")` | nothing written |
+| **[v4]** a graph item's named version breaks a rule of IF-301 | `ServiceError("invalid", rule=<rule>, detail={"graph": id, "version": n})` | every item changed by this call is changed back (graphs by a new version with their earlier content); the automatic snapshot stays; no version is deleted |
+| **[v4]** an item of an old kind whose record is gone and that no `migrate` entry names | `not_found` with `detail` = the item | as above |
 | **[v2]** the automatic name `before restore of <name>` exists | not an error: the name gets the suffix ` (2)`, ` (3)`, ... | the older snapshot is unchanged |
 
 ## Bounds
@@ -63,6 +66,10 @@ The kinds of `list_ids`, `read`, `save`, `history`, `restore` and `set_current_v
 10. **[v2]** Failure: a second account (created by the owner) calls `snapshot` and `restore_snapshot`: both `forbidden`; list and state unchanged. A `snapshot` with an existing name is `conflict`.
 11. **[v2]** Edge: the snapshot is older than the last 3 versions of every item; after the restore the version list of every item before the call is a prefix of the list after it; an `untrusted` transform in the snapshot is `untrusted` after the restore even if it was `trusted` before.
 12. **[v2]** Edge (failure inside a restore): the write of the third item fails; the first two are changed back, the state equals the one before the call, `before restore of <name>` exists, the error is raised.
+13. **[v4]** Typical: stored graphs `g1` (version 3) and `g2` (version 1); `snapshot("s")` has the items `{graphs, g1, 3}` and `{graphs, g2, 1}`; `g1` is saved twice more (version 5); `restore_snapshot("s")` gives `g1` version 6 with the content of version 3 and a `graph_changes` record `g1/6` with one `restore` entry (target 3); `g2` gets no version.
+14. **[v4]** Failure: the snapshot names `g1` version 2, which breaks the rule `cycle` under today's rules, after `g2`'s item was restored: `invalid` with rule `cycle` and detail `{graph: g1, version: 2}`; `g2`'s newest content equals its content before the call.
+15. **[v4]** Edge (old kind after the move): a snapshot with `{workflows, review, 1}` taken before the move; after the move and the removal of the old rows, `restore_snapshot` restores the stored version of `review` whose `migrate` entry names `workflows`, `review`, 1.
+16. **[v4]** Edge (context graph): a snapshot names version 1 of the context graph `ctx` with the categories `topic`, `claim` and the budget 800; `ctx` is saved with a third category and budget 1200 (version 2); `restore_snapshot` gives version 3 with exactly the categories, relations and budget of version 1. A context graph stored before IF-301 v6 (no categories, a step without a source note) breaks first the rule `category` (its step's type is no category of its header) and the restore is refused as in golden 14.
 
 ## Version history
 | Version | Date | Change | Amendment |
@@ -71,3 +78,4 @@ The kinds of `list_ids`, `read`, `save`, `history`, `restore` and `set_current_v
 | v1 | 2026-11-11 | the kind `transforms` and its meta record: operations `get_meta`, `get_trust`, `get_lifecycle`, `set_trust`, `set_lifecycle`, `set_meta`, golden examples 4 to 7 (suite TC-IF-203-05 to 09) | A-90, A-111 |
 | v2 | 2026-11-18 | snapshot operations (`snapshot`, `read_snapshot`, `list_snapshots`, `restore_snapshot`), `pins()`, kinds `skills` and `snapshots`; `set_current_version` and the table `current_versions` (current-version pointer; `restore` unchanged); `forbidden`; golden examples 8 to 12 | A-90, A-121 |
 | v3 | 2026-11-18 | the place of the snapshot record is named: the table `snapshots` of IF-302 v14 (IF-102 v8); no change of any operation, error or example | A-161 |
+| v4 | (draft 2026-11-28) | graph items in snapshots and their restore as a new version; items of the old kinds restored through the `migrate` entry after the old records are removed; two error rows; golden examples 13 to 16 (16: a context graph's header restored whole; an old context graph refused by today's rules, noted by CONTEXT). v2 and v3 behaviour for the library kinds unchanged (joint amendment at G-V4, IF-203 is frozen; G-V4.GRAPHSTORE.MIGRATION, D-561 (1), (2)) | A-240 |

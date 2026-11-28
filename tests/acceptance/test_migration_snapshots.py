@@ -1,0 +1,187 @@
+"""
+Acceptance tests of stored graphs in snapshots and of the review seed (groups SN and DW of G-V4.GRAPHSTORE.MIGRATION): TC-WFM-212 to TC-WFM-215
+(REQ-WFM-222 to 226; OC-2), on the real WorkflowLibrary (IF-203 v4) over a new files store (TR-MIGRATION-011).
+
+A version that breaks a rule of today is written below the save path, through the backend itself (TR-MIGRATION-006); a snapshot record with a
+chosen item order is written with Storage.put, as the library writes one. The old `review` is the extension's document (TR-MIGRATION-002).
+Red until the snapshot task and graph_migration.py are built.
+
+Run with: python tests/acceptance/test_migration_snapshots.py
+"""
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = HERE
+while not os.path.exists(os.path.join(REPO, "storage.py")):
+    REPO = os.path.dirname(REPO)
+sys.path.insert(0, REPO)
+sys.path.insert(0, os.path.join(REPO, "tests", "helpers"))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
+
+from markers import mark                                     # noqa: E402
+import graph_migration                                       # noqa: E402
+from core_stores import fresh_backend                        # noqa: E402
+from transfer_stores import entries                          # noqa: E402
+import migration_stores as ms                                # noqa: E402
+import review_entry                                          # noqa: E402
+from graph_model import GraphModel                           # noqa: E402
+from storage import Storage                                  # noqa: E402
+from workflow_library import WorkflowLibrary, WorkflowLibraryError   # noqa: E402
+
+OWNER = "anna"
+GRAPH_TABLES = ("graphs", "graph_nodes", "graph_edges", "graph_changes", "workflows", "context_graphs")
+
+
+def temporary(test, prefix):
+    path = tempfile.mkdtemp(prefix=prefix)
+    test.addCleanup(shutil.rmtree, path, True)
+    ms.assert_throw_away(test, path)
+    return path
+
+
+class SnapshotCase(unittest.TestCase):
+    def setUp(self):
+        self.backend = fresh_backend("files", self)
+        ms.assert_throw_away(self, self.backend)
+        self.storage = Storage(self.backend)
+        self.lib = WorkflowLibrary(self.storage, is_owner=lambda account: account == OWNER, pins={"MP-light": "gemma4:12b-it-qat"})
+        self.model = GraphModel(self.storage, OWNER)
+
+    def versions(self, graph_id):
+        return [v["version"] for v in self.model.graph_versions(graph_id)]
+
+    def content(self, graph_id, version=None):
+        return ms.content(self.model.read_graph(graph_id, version))
+
+    def put_snapshot(self, name, items):
+        """a snapshot record with exactly these items, as the library writes one (IF-302 v14)"""
+        self.storage.put("snapshots", name, {"name": name, "time": 1.0, "author": OWNER, "items": items, "pins": {}, "format": 1}, OWNER)
+
+
+class GraphItems(SnapshotCase):
+    @mark.req("REQ-WFM-222", "REQ-WFM-223")
+    def test_a_snapshot_names_the_stored_graphs_and_restores_them_as_new_versions(self):
+        """TC-WFM-212: with review (3 versions) and verify.single@1 (1), snapshot s holds a graph item for each beside the library items; after two
+        more saves of review the restore makes version 6 with the content of version 3 and one restore entry; verify.single@1 gets no version.
+
+        Example: items {graphs, review, 3}, {graphs, verify.single@1, 1}; graph_changes review/6 = {kind: restore, from_version: 5, entries: [{op: restore, target: 3, ...}]}.
+        """
+        # Given: stored review in 3 versions, verify.single@1 in 1, and one skill record in the library
+        for n in (1, 2, 3):
+            ms.stored(self.backend, ms.simple_graph("review", "version %d" % n))
+        ms.stored(self.backend, ms.fixture_at_commit("verify.single@1"), "import")
+        self.lib.save("skills", "s", {"id": "s", "data": {"command": "s", "workflow_graph_id": "review", "context_graph_id": ""}}, OWNER)
+        # When: the owner takes s, review is saved twice more, and the owner restores s
+        self.lib.snapshot("s", OWNER)
+        shot = self.lib.read_snapshot("s")
+        for n in (4, 5):
+            ms.stored(self.backend, ms.simple_graph("review", "version %d" % n))
+        self.lib.restore_snapshot("s", OWNER)
+        # Then: s holds the two graph items with their newest versions beside the library item
+        graphs = sorted((i for i in shot["items"] if i["kind"] == "graphs"), key=lambda i: i["id"])
+        self.assertEqual(graphs, [{"kind": "graphs", "id": "review", "version": 3}, {"kind": "graphs", "id": "verify.single@1", "version": 1}])
+        self.assertEqual([i for i in shot["items"] if i["kind"] != "graphs"], [{"kind": "skills", "id": "s", "version": 1}])
+        # And: review version 6 has the content of version 3 with one restore entry targeting 3; verify.single@1 has no new version
+        self.assertEqual(self.versions("review"), [1, 2, 3, 4, 5, 6])
+        self.assertEqual(self.content("review", 6), self.content("review", 3))
+        self.assertEqual(self.storage.get("graph_changes", "review/6")["doc"],
+                         {"graph": "review", "version": 6, "from_version": 5, "kind": "restore",
+                          "entries": [{"n": 1, "op": "restore", "target": 3, "before": None, "after": None, "reason": "restore of s"}]})
+        self.assertEqual(self.versions("verify.single@1"), [1])
+
+    @mark.req("REQ-WFM-224")
+    def test_a_restore_that_cannot_save_a_graph_changes_nothing(self):
+        """TC-WFM-213: the snapshot's first graph item restores, its second names a version that breaks `cycle` today: the restore is refused naming
+        that graph and the rule, the first graph's newest content is as before, `before restore of s` exists and no version is deleted.
+
+        Example: WorkflowLibraryError("invalid", rule="cycle", detail={"graph": "second", "version": 2}).
+        """
+        # Given: `first` in two versions; `second` sound in version 1 and with a cycle in version 2 (below the save path); the snapshot s naming first@1, second@2
+        for text in ("X", "Y"):
+            ms.stored(self.backend, ms.simple_graph("first", text))
+        ms.stored(self.backend, ms.simple_graph("second", "sound"))
+        self.assertEqual(ms.plant_cycle_version(self.backend, "second"), 2)
+        self.put_snapshot("s", [{"kind": "graphs", "id": "first", "version": 1}, {"kind": "graphs", "id": "second", "version": 2}])
+        newest, before = self.content("first"), {g: self.versions(g) for g in ("first", "second")}
+        # When: the owner restores s
+        with self.assertRaises(WorkflowLibraryError) as refused:
+            self.lib.restore_snapshot("s", OWNER)
+        # Then: refused naming the graph, its version and the rule
+        error = refused.exception
+        self.assertEqual((error.code, error.rule, error.detail), ("invalid", "cycle", {"graph": "second", "version": 2}))
+        # And: first's newest content is its content before the call; the automatic snapshot exists; no version was deleted
+        self.assertEqual(self.content("first"), newest)
+        self.assertIn("before restore of s", [s["name"] for s in self.lib.list_snapshots(OWNER)])
+        for graph_id, found in before.items():
+            self.assertEqual(self.versions(graph_id)[:len(found)], found)
+
+    @mark.req("REQ-WFM-225")
+    def test_snapshots_from_before_and_after_the_move_both_restore(self):
+        """TC-WFM-214 (OC-2): a snapshot taken before the move ({workflows, review, 1}) and one after it both restore after the old rows are removed;
+        an old item no migrate entry names is not_found and changes nothing.
+
+        Example: restore `before` -> review version 3 = stored version 1; restore `after` -> version 4 = version 2; {workflows, gone, 1} -> not_found.
+        """
+        # Given: old review in the library; snapshot `before`; the real move; stored review version 2; snapshot `after`; the old rows removed
+        self.lib.save("workflows", "review", ms.review_document(), "library")
+        self.lib.snapshot("before", OWNER)
+        self.assertIn({"kind": "workflows", "id": "review", "version": 1}, self.lib.read_snapshot("before")["items"])
+        report = graph_migration.real_move(self.storage)
+        first = self.model.read_graph("review")
+        self.assertEqual(ms.stored(self.backend, dict(first, description=first["description"] + "\nedited by the owner")), 2)
+        self.lib.snapshot("after", OWNER)
+        report_path, _ = graph_migration.write_report(report, temporary(self, "reports-"))
+        graph_migration.remove_old_rows(self.storage, report_path, temporary(self, "archive-"))
+        self.assertEqual(self.backend.ids("workflows"), [])
+        # When: the owner restores `before`, then `after`
+        self.lib.restore_snapshot("before", OWNER)
+        after_before = self.versions("review")
+        self.lib.restore_snapshot("after", OWNER)
+        # Then: `before` gave version 3 equal to stored version 1, `after` version 4 equal to version 2
+        self.assertEqual((after_before, self.versions("review")), ([1, 2, 3], [1, 2, 3, 4]))
+        self.assertEqual((self.content("review", 3), self.content("review", 4)), (self.content("review", 1), self.content("review", 2)))
+        # And: an item {workflows, gone, 1} that no migrate entry names is not_found, naming the item, and changes no graph
+        self.put_snapshot("with-gone", [{"kind": "workflows", "id": "gone", "version": 1}])
+        unchanged = entries(self.backend, GRAPH_TABLES)
+        with self.assertRaises(WorkflowLibraryError) as missing:
+            self.lib.restore_snapshot("with-gone", OWNER)
+        self.assertEqual((missing.exception.code, missing.exception.detail), ("not_found", {"kind": "workflows", "id": "gone", "version": 1}))
+        self.assertEqual(entries(self.backend, GRAPH_TABLES), unchanged)
+
+
+class ReviewSeed(unittest.TestCase):
+    def store(self):
+        backend = fresh_backend("files", self)
+        ms.assert_throw_away(self, backend)
+        return backend
+
+    @mark.req("REQ-WFM-226")
+    def test_review_is_seeded_in_the_stored_form_once(self):
+        """TC-WFM-215: on an empty store the review extension saves stored review version 1, equal to the move's result for its document, and no
+        workflows row; on a store with old review or with stored review it saves nothing.
+
+        Example: (a) True, review versions [1], workflows []; (b) False, no stored graph; (c) False, versions [1].
+        """
+        # Given: (a) an empty store, (b) one with old review, (c) one with stored review; the move's result for the extension's document on a twin store
+        empty, old, new = self.store(), ms.review_store(self.store()), self.store()
+        ms.stored(new, ms.simple_graph("review", "the owner's"))
+        twin = ms.review_store(self.store())
+        graph_migration.move_documents(Storage(twin))
+        moved = GraphModel(Storage(twin)).read_graph("review")
+        # When: the review extension starts on each
+        seeded = [review_entry.ensure_review_graph(Storage(b)) for b in (empty, old, new)]
+        # Then: only the empty store got a version: stored review version 1 equal to the move's result, no workflows row
+        self.assertEqual(seeded, [True, False, False])
+        model = GraphModel(Storage(empty))
+        self.assertEqual(([v["version"] for v in model.graph_versions("review")], model.read_graph("review"), empty.ids("workflows")), ([1], moved, []))
+        # And: (b) has no stored graph and its old row unchanged; (c) no new version
+        self.assertEqual((old.ids("graphs"), len(old.versions("workflows", "review"))), ([], 1))
+        self.assertEqual(len(new.versions("graphs", "review")), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

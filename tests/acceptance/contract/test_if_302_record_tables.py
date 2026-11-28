@@ -222,6 +222,28 @@ class RecordTablesContract(unittest.TestCase):
             self.assertEqual(tables.validate("graph_changes", dict(doc, **{field: bad})), {"rule": "schema", "detail": field}, (field, bad))
         self.assertEqual({t for t, d in tables.definitions().items() if d["deletable"]}, {"history", "memory", "tasks", "memos", "skill_runs"})
 
+    @mark.req("IF-302", "REQ-RTB-040")
+    @each_provider(IF)
+    def test_a_migrate_record_names_the_old_record_it_came_from(self, tables):
+        """TC-IF-302-15 (v16, A-241) golden 6: a `graph_changes` record of kind `migrate` with from_version 0 on version 1 and one migrate entry is
+        valid; without source_version, with from_version 0 on version 2, or with two entries it is rule schema naming source_version, from_version
+        and entries; the records of v15 keep their answers (TC-IF-302-14).
+        Example: {"graph": "review", "version": 1, "from_version": 0, "kind": "migrate", "entries": [{"n": 1, "op": "migrate", ...}]} -> None."""
+        # Given golden 6 and its three variants
+        doc = {"graph": "review", "version": 1, "from_version": 0, "kind": "migrate",
+               "entries": [{"n": 1, "op": "migrate", "source_table": "workflows", "source_id": "review", "source_version": 1,
+                            "source_author": "library", "source_time": "2026-10-28T09:00:00"}]}
+        entry = doc["entries"][0]
+        # When each is validated
+        # Then golden 6 is valid
+        self.assertIsNone(tables.validate("graph_changes", doc))
+        # And each variant is rule schema naming its field
+        self.assertEqual(tables.validate("graph_changes", dict(doc, entries=[{k: v for k, v in entry.items() if k != "source_version"}])),
+                         {"rule": "schema", "detail": "source_version"})
+        self.assertEqual(tables.validate("graph_changes", dict(doc, version=2)), {"rule": "schema", "detail": "from_version"})
+        self.assertEqual(tables.validate("graph_changes", dict(doc, entries=[entry, dict(entry, n=2)])), {"rule": "schema", "detail": "entries"})
+        self.assertEqual(tables.definitions()["graph_changes"], {"versioned": True, "deletable": False})
+
 
 if __name__ == "__main__":
     unittest.main()
