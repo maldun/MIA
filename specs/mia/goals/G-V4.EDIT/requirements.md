@@ -54,7 +54,7 @@
 - Acceptance criterion: golden 9 of IF-104 v3: `guest` gets the keys `workflow` and `context`, each `rules` and `runs` equal to IF-301 `kinds()`, and a non-empty `unknown_reason`; without a session 401 `unauthenticated` (exact)
 - Verified by: TC-IF-104-28, TC-API-071
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 route 12; prototype round 05 CP21, `graph_profiles_proto.py`)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 route 12; prototype round 05 CP21, `graph_profiles_proto.py`); accepted by group BE (D-623), Status for the owner to set
 
 ### REQ-API-070 – The profile of the workflow kind
 - Level: low   Subject: WebApplication
@@ -67,7 +67,7 @@
 - Acceptance criterion: golden 9: three types, each `closed: true`; `transform`'s `toolbox_id` a `choice` with `list: "toolbox"` and `filter: {"controller": false}`; `master` has a `need_one_of` group of `stop.max_repetitions` and `stop.max_seconds`; the start content of each type gives an empty rule report for the type's own step rules (exact)
 - Verified by: TC-IF-104-28, TC-API-072
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, findings 1 and 3)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, findings 1 and 3); accepted by group BE (D-623), Status for the owner to set
 
 ### REQ-API-071 – A kind without a description is not editable
 - Level: low   Subject: WebApplication
@@ -80,7 +80,7 @@
 - Acceptance criterion: with a registry that has a third kind `demo` and no profile for it, the answer has `demo` with `editable: false`, that reason, `node_types: []` and `connection_fields: []` (exact)
 - Verified by: TC-API-073
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, ASM-11)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, ASM-11); accepted by group BE (D-623), Status for the owner to set
 
 ### REQ-API-072 – The context kind until CONTEXT's merge
 - Level: low   Subject: WebApplication
@@ -93,7 +93,7 @@
 - Acceptance criterion: golden 9: `context` has `editable: false`, that reason, `node_types: []`, `connection_fields: []`, no `types_from` and no `node_fields` (exact)
 - Verified by: TC-IF-104-28, TC-API-073
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: D-602, A-210)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: D-602, A-210); accepted by group BE (D-623), Status for the owner to set
 
 ### REQ-API-073 – The toolbox answer
 - Level: low   Subject: WebApplication
@@ -106,7 +106,7 @@
 - Acceptance criterion: golden 10: the IDs in sorted order, `controller: true` exactly for the IDs starting with `control.`, no retired entry; without a session 401 (exact)
 - Verified by: TC-IF-104-29, TC-API-074
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 route 13)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 route 13); accepted by group BE (D-623), Status for the owner to set
 
 ### REQ-API-074 – A keep or restore of an unknown kind is refused
 - Level: low   Subject: WebApplication
@@ -119,7 +119,7 @@
 - Acceptance criterion: golden 14: saving `odd.plan` with a broken body and a wrong `expected_version`, and restoring its version 1, each give 422 `unknown_kind` with `kind: "plan"`; the version list is unchanged (exact)
 - Verified by: TC-IF-104-31, TC-API-075
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, findings 6 and 8)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, findings 6 and 8); accepted by group BE (D-623), Status for the owner to set
 
 ### REQ-API-075 – A keep or restore of a kind that is not editable is refused
 - Level: low   Subject: WebApplication
@@ -132,7 +132,7 @@
 - Acceptance criterion: golden 13: saving and restoring `ctx.one` give 422 `not_editable` with `kind: "context"` and the reason of REQ-API-072; reading it, checking it and saving its arrangement answer 200; the version list is unchanged (exact)
 - Verified by: TC-IF-104-30, TC-API-075
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group BE (D-623), Status for the owner to set
 
 ### REQ-API-076 – Header fields of a workflow graph are refused
 - Level: low   Subject: WebApplication
@@ -145,7 +145,7 @@
 - Acceptance criterion: golden 15: sending `categories` for `cp2.multi` to save and to check gives 400 `bad_request` with `field: "categories"`; no version is written (exact)
 - Verified by: TC-IF-104-32, TC-API-076
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210, A-226 §2)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210, A-226 §2); accepted by group BE (D-623), Status for the owner to set
 
 ## Group CH – every kept version explained
 
