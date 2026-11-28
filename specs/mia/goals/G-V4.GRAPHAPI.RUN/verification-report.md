@@ -15,7 +15,7 @@
 
 No deviation is left open, so the proposal is "verified" (the first proposal was "verified with accepted deviations").
 
-- [ ] Verified by the owner (re-verify verdict). Date:
+- [X] Verified by the owner (re-verify verdict). Date: 2026-11-28
 
 ## Verdict of the first Verify
 **Proposal: verified with accepted deviations, after A-192 (V-2) and the fix of V-3, checked in a short re-verify.** Every requirement in scope has evidence I produced myself:
