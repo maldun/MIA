@@ -48,6 +48,12 @@ Goal: G-V4.GRAPHAPI.RUN   Line of work: goal/v4.graphapi.run   Supervision: supe
 | F-8 (environment, not T-04's code): `tests/test_delivery_on_stack.py` skips while Ollama is down; with Ollama started for T-04 it ran and its setUpClass failed: the image is built with `--network none`, and the pip layer for `requirements.txt` as merged from `goal/v4` (TRANSFER) is not in the podman cache ("Could not find a version that satisfies the requirement Flask==3.1.0"). The test is meant to fail rather than download (its own comment, M2, D-148). Green again after one build with network (`deploy/build.sh` or the build of F-2). **Closed 2026-11-28:** the owner built once with network (`podman build --pull=never -f deploy/Containerfile -t localhost/mia:f8-cache .`), then the test ran green on the 3.12 venv with Ollama up | T-04 | the test itself (red 2026-11-28, unit suite 2667 tests, errors=1; green 2026-11-28 after the build) |
 
 ## Plan amendments
+### A-192: TC-RUN-050 stronger, TR-RUN-009 for the eval runs, TD-99 (V-2 to V-4 of the first Verify)
+- Found in: Verify (D-490): V-2 TC-RUN-050 misses a variant run that asks the store; V-3 the eval runs meet TR-RUN-009 only partly; V-4 a storage error in `Core._stored_graph` unspecified
+- Decision: TC-RUN-050 also stores the variant's graph and counts `graph_versions`; TR-RUN-009 names header and `converted` guard as the eval runs' evidence; TD-99 to SWITCH. No code change (the store removal of `--stored` is a Phase 3 fix)
+- Kind: amendment inside RUN's line (no frozen requirement, no interface)
+- Status: drafted (`specs/mia/amendments/A-192-note.md`, `tools/apply_amendment_a192.sh`); to install; TR-RUN-009 to re-approve, TD-99 to sign off
+- Approved by: maldun, 2026-11-28 (D-491 to D-493, questionnaire)
 ### A-190: the answer step of a stored graph, and the graph run on its own (REQ-RUN-046, 047 new; TC-RUN-048, 049)
 - Found in: T-03 (the stored form names no answer step; the owner's re-use of the runner, memory of 2026-11-27)
 - Decision: the answer is the value of the data step the pipeline names as its result; `graph_run.py` and `graph_rule_set.py` import only the standard library, networkx and each other (re-use = module boundary only)
