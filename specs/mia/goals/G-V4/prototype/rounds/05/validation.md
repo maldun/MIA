@@ -51,7 +51,7 @@ The switch "Prototype layout" in the actions row changes the layout at any time,
 
 Remarks on the chosen layout (what to change before it becomes a requirement):
 
-Recorded by the agent from the owner's remarks in the session (D-616 to D-618): the editor must follow dark mode as the product page does (NFR-14); after Save arrangement the steps could not be moved any more (finding 22); drawing a connection by dragging from step to step in the picture was expected (finding 24); in layout A the way to restore was not found (finding 23).
+Recorded by the agent from the owner's remarks in the session (D-616 to D-618): the editor must follow dark mode as the product page does (NFR-14); after Save arrangement the steps could not be moved any more (finding 22); drawing a connection by dragging from step to step in the picture was expected (finding 24); the way to restore was not found, in layout A nor in B (finding 23, D-619; the owner corrected the B row after the session).
 
 ## Open decisions found (see `prototype-report.md`)
 | # | Question | Agent's recommendation | Owner's decision |
