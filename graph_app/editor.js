@@ -12,6 +12,8 @@ const KEEP_NOTE = 'Fix the rules above to keep';
 const WORDS = { add_step: 'added step', remove_step: 'removed step', change_step: 'changed step', add_connection: 'added connection',
   remove_connection: 'removed connection', change_connection: 'changed connection' };
 const changes = (n) => `${n} change${n === 1 ? '' : 's'}`;
+/** a connection's ends in the changes, so its steps are named (REQ-GA-087: as text) */
+const ends = (e) => { const link = e.after ?? e.before; return link?.from !== undefined ? ` from ${link.from} to ${link.to}` : ''; };
 const ruleText = (r) => `${r.rule}: ${r.text} (${(r.parts ?? []).join(', ')})`;
 
 export function createEditor({ document, viewer, api }) {
@@ -24,6 +26,7 @@ export function createEditor({ document, viewer, api }) {
   const button = (id, text) => el('button', { id, type: 'button' }, text);
   const offer = (node, on) => (on ? node.removeAttribute('disabled') : node.setAttribute('disabled', ''));
   const { actionsRow, leftColumn, picture } = viewer.areas();
+  const root = picture.parentElement;
 
   const editButton = button('edit-start', 'Edit');
   const undoButton = button('edit-undo', 'Undo');
@@ -37,10 +40,23 @@ export function createEditor({ document, viewer, api }) {
   redoButton.hidden = true;
   kindNote.hidden = true;
   restoreShown.hidden = true;
-  // the [data-later=EDIT] line stays beside Edit: VIEW's protected TC-GA-033 asks for it (D-677)
-  actionsRow.append(editButton, kindNote, undoButton, redoButton, restoreShown, actionMessage);
-  const confirm = confirmation();
+  let confirm = async () => true;     // the in-page confirmation, made for the owner only
 
+  /** the editor's controls go into the page only for the owner (REQ-GA-086, route 1 `owner`); the backend refuses every other account's
+   *  writes anyway (REQ-API-032 to 034). The actions row moves before the left column, so Tab reaches Edit, Undo and Redo before the step
+   *  list (REQ-GA-083, D-672); the grid still places it under the picture. */
+  async function installForOwner() {
+    const me = await api.me().catch(() => null);
+    if (!me?.owner) return;
+    owner = true;
+    root.insertBefore(actionsRow, leftColumn);
+    // the [data-later=EDIT] line stays beside Edit: VIEW's protected TC-GA-033 asks for it (D-677)
+    actionsRow.append(editButton, kindNote, undoButton, redoButton, restoreShown, actionMessage);
+    confirm = confirmation();
+    showOffers();
+  }
+
+  let owner = false;       // route 1 said the account is the owner (REQ-GA-086)
   let kinds = null;        // the promise of the kinds answer (route 12), read once
   let kindsAnswer = null;
   let opened = null;       // the read answer of the version shown
@@ -71,14 +87,16 @@ export function createEditor({ document, viewer, api }) {
     await theKinds();
     const { editable, reason } = profileOf(kindsAnswer, opened ? kindOf(opened.graph) : null);
     const older = Boolean(opened) && opened.version !== opened.current;
-    offer(editButton, Boolean(opened) && editable && !session && !older);
+    // during a session Edit stays a tab stop, so Tab goes Edit, Undo, Redo (REQ-GA-083); it says it is not available instead
+    offer(editButton, Boolean(opened) && editable && !older);
+    editButton.setAttribute('aria-disabled', String(Boolean(session)));
     kindNote.hidden = !opened || editable;
     kindNote.textContent = kindNote.hidden ? '' : `Kind: ${kindOf(opened.graph)}. ${reason ?? 'The kinds of graphs could not be read.'}`;
     restoreShown.hidden = !(editable && older && !session);
     showRestoreButtons();
   }
 
-  const restoreOffered = () => Boolean(opened) && !session && kindsAnswer !== null && profileOf(kindsAnswer, kindOf(opened.graph)).editable;
+  const restoreOffered = () => owner && Boolean(opened) && !session && kindsAnswer !== null && profileOf(kindsAnswer, kindOf(opened.graph)).editable;
 
   /** Restore beside every history entry but the current one, only outside a session and for an editable kind (REQ-GA-070) */
   function showRestoreButtons() {
@@ -150,14 +168,15 @@ export function createEditor({ document, viewer, api }) {
     p.fields = (profile.connection_fields ?? []).map((f) => fieldControl(el, f, '', { 'data-connect-field': f.name }, session.lists));
     p.keep = button('edit-keep', 'Keep');
     p.keepPart = part('keep', p.keep);
-    p.aside = el('aside', { 'data-area': 'side-panel', 'aria-label': 'Editing', class: 'area side-panel' }, el('h2', {}, 'Editing'),
+    // tabindex -1: the panel scrolls, but Firefox would make the scrolling box itself a tab stop before its first control (REQ-GA-083)
+    p.aside = el('aside', { 'data-area': 'side-panel', 'aria-label': 'Editing', class: 'area side-panel', tabindex: '-1' }, el('h2', {}, 'Editing'),
       part('rules', el('h3', {}, 'Rules'), p.rules),
       part('add-step', el('h3', {}, 'Add a step'), addLabel, button('add-step', 'Add step')),
       part('connect', el('h3', {}, 'Connect'), p.fromLabel, p.toLabel, ...p.fields.map((f) => f.label), button('connect-add', 'Add connection'), button('connect-cancel', 'Cancel')),
       p.form,
       part('changes', el('h3', {}, 'Changes'), p.changes),
-      p.keepPart,
-      part('discard', button('edit-discard', 'Discard')));
+      // Keep and Discard in one footer that stays in view at the panel's bottom (REQ-GA-082, F14)
+      el('div', { class: 'edit-buttons' }, p.keepPart, part('discard', button('edit-discard', 'Discard'))));
     p.keepPart.append(p.message);
     const on = (id, fn) => p.aside.querySelector(`#${id}`).addEventListener('click', fn);
     on('add-step', () => controller.addStep(addType.value));
@@ -215,7 +234,7 @@ export function createEditor({ document, viewer, api }) {
     const reason = el('input', { type: 'text', 'data-reason': n, 'aria-label': `reason for change ${n}`, placeholder: 'reason (optional)' });
     reason.value = session.reasons[i] ?? '';
     reason.addEventListener('change', () => { session.reasons[i] = reason.value; });
-    return el('li', { 'data-change': n }, `${WORDS[e.op] ?? e.op} ${e.target} `, reason);
+    return el('li', { 'data-change': n }, `${WORDS[e.op] ?? e.op} ${e.target}${ends(e)} `, reason);
   }
 
   /** the form of the selected step or connection, from the profile (REQ-GA-072 to 077); built again only when the selection or the working
@@ -283,6 +302,7 @@ export function createEditor({ document, viewer, api }) {
     session = null;
     panel?.aside.remove();
     panel = null;
+    root.classList.remove('editing');
     hint.remove();
     undoButton.hidden = true;
     redoButton.hidden = true;
@@ -295,7 +315,7 @@ export function createEditor({ document, viewer, api }) {
   const controller = {
     /** an editing session on the shown current version of an editable kind, with empty inputs (REQ-GA-056) */
     async edit() {
-      if (session || !opened || opened.version !== opened.current) return;
+      if (!owner || session || !opened || opened.version !== opened.current) return;
       const { editable, profile } = profileOf(await theKinds(), kindOf(opened.graph));
       if (!editable || session) return;
       const lists = await theLists(profile);
@@ -304,7 +324,8 @@ export function createEditor({ document, viewer, api }) {
       session = { id: opened.graph.id, version: opened.version, profile, lists, history: start({ working: workingCopy(opened.graph), entries: [] }),
         reasons: [], report: [], pending: false, checkProblem: '', message: '', changedOnce: false, seq: 0, selected: {} };
       panel = buildPanel(profile);
-      picture.parentElement.insertBefore(panel.aside, picture.nextElementSibling);
+      root.insertBefore(panel.aside, picture.nextElementSibling);
+      root.classList.add('editing');
       leftColumn.insertBefore(hint, leftColumn.children[1] ?? null);
       undoButton.hidden = false;
       redoButton.hidden = false;
@@ -359,7 +380,7 @@ export function createEditor({ document, viewer, api }) {
     },
     /** restores a version outside an editing session and shows the new current version (REQ-GA-067, 070, 071) */
     async restore(version) {
-      if (session || !opened || restoring) return;
+      if (!owner || session || !opened || restoring) return;
       actionMessage.textContent = '';
       restoring = true;
       try {
@@ -401,5 +422,6 @@ export function createEditor({ document, viewer, api }) {
   undoButton.addEventListener('click', () => controller.undo());
   redoButton.addEventListener('click', () => controller.redo());
   restoreShown.addEventListener('click', () => controller.restore(opened.version));
+  installForOwner();
   return controller;
 }

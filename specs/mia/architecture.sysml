@@ -414,8 +414,11 @@ package MIA_Architecture {
                    routes kinds, check, save and restore in api.js. T-05: Restore beside each older history entry and for an older version
                    shown, the kind note of a kind the editor cannot change (editor.js); the forms of steps and connections with the
                    other-fields text, the checks of a typed value and of need_one_of, and the choice from a list answer (toolbox, route 13) in
-                   edit-panel.js and edit-model.js. The side panel is not yet placed as layout B (T-06). */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_app/editor.js", "graph_app/edit-model.js", "graph_app/edit-panel.js", "graph_app/undo-stack.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/drawing.js", "graph_app/app.js"); }
+                   edit-panel.js and edit-model.js. T-06: layout B (the side panel in a third grid column while editing, the rule report
+                   and Keep with Discard sticky, graph.css with tokens only), the actions row moved before the left column for the Tab order
+                   (D-672), Edit a tab stop during a session (aria-disabled), the editor's controls only when route 1 says owner, a
+                   connection's ends named in the changes as text. */
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_app/editor.js", "graph_app/graph.css", "graph_app/edit-model.js", "graph_app/edit-panel.js", "graph_app/undo-stack.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/drawing.js", "graph_app/app.js"); }
         }
         part nodeEditor {
             doc /* Edits one node or edge as a JSON document; saving creates a new version. Superseded for the graph app by editorCore (G-V4.EDIT, REQ-GA-002 refined by FR-68, FR-92). */
