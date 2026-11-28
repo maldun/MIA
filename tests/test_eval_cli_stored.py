@@ -50,14 +50,18 @@ def one_case_suite():
     return suite
 
 
+def write_toy_suite():
+    folder = os.path.join(E.SUITES, "toy")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "suite.json"), "w") as fp:
+        json.dump({"name": "toy", "target": {"kind": "fake", "skill": "verify_claim"}}, fp)
+    with open(os.path.join(folder, "cases.jsonl"), "w") as fp:
+        fp.write(json.dumps({"id": "a", "input": {}, "expect": "pass"}) + "\n")
+
+
 class TheFlag(T.CommandLine):
     def run_variant(self, *extra):
-        folder = os.path.join(E.SUITES, "toy")
-        os.makedirs(folder, exist_ok=True)
-        with open(os.path.join(folder, "suite.json"), "w") as fp:
-            json.dump({"name": "toy", "target": {"kind": "fake", "skill": "verify_claim"}}, fp)
-        with open(os.path.join(folder, "cases.jsonl"), "w") as fp:
-            fp.write(json.dumps({"id": "a", "input": {}, "expect": "pass"}) + "\n")
+        write_toy_suite()
         seen = []
 
         class Harness:
@@ -89,6 +93,63 @@ class TheFlag(T.CommandLine):
             # Then it is refused before the harness
             self.assertIsNone(variant, extra)
             self.assertIn("--stored", message or "")
+
+
+class TheStoreFolder(T.CommandLine):
+    """V-3 of the first Verify (D-492, TR-RUN-009): the throw-away store of `--stored` is deleted when the command ends, however it ends"""
+
+    def folder_after(self, store, run):
+        """the store folder `eval.py run toy --stored` made, after the command ended; `store` and `run` stand in for the store step and the run"""
+        write_toy_suite()
+        made = []
+
+        def store_skill_graph(core, skill, folder):
+            made.append(folder)
+            return store(folder)
+
+        class Harness:
+            def run(self, *args, **kwargs):
+                return run()
+        with mock.patch.object(E, "build_core", lambda *a, **k: None), mock.patch.object(E, "store_skill_graph", store_skill_graph), \
+                mock.patch.object(E, "make_harness", lambda *a, **k: Harness()), mock.patch.object(E.harness, "format_report", lambda run: ""):
+            try:
+                self.main("run", "toy", "--pin", "MP-light", "--stored", "--no-save")
+            except Stop:
+                pass
+        self.assertEqual(len(made), 1)
+        self.assertTrue(os.path.basename(made[0]).startswith("mia-eval-store-"), made[0])
+        return made[0]
+
+    def test_the_store_folder_is_deleted_after_a_run(self):
+        """Example: run toy --stored, the run ends normally -> the mia-eval-store-* folder is gone."""
+        # Given a store step that writes into its folder and a run that ends normally
+        def store(folder):
+            open(os.path.join(folder, "graph.json"), "w").close()
+            return ("g@1", 1)
+        # When the command ends
+        folder = self.folder_after(store, lambda: E.harness.Run({"suite": "toy"}, []))
+        # Then the folder is gone
+        self.assertFalse(os.path.exists(folder))
+
+    def test_the_store_folder_is_deleted_when_the_run_fails(self):
+        """Example: run toy --stored, the run raises -> the error passes on and the folder is gone."""
+        # Given a run that raises
+        def fail():
+            raise Stop()
+        # When the command ends with that error
+        folder = self.folder_after(lambda folder: ("g@1", 1), fail)
+        # Then the folder is gone
+        self.assertFalse(os.path.exists(folder))
+
+    def test_the_store_folder_is_deleted_when_the_graph_is_not_stored(self):
+        """Example: run toy --stored, the store step exits ("cannot be converted") -> the folder is gone."""
+        # Given a store step that gives up
+        def refuse(folder):
+            sys.exit("verify_claim cannot be converted")
+        # When the command ends with that exit
+        folder = self.folder_after(refuse, lambda: None)
+        # Then the folder is gone
+        self.assertFalse(os.path.exists(folder))
 
 
 class TheStore(unittest.TestCase):

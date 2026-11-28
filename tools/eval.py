@@ -20,6 +20,7 @@ Without a name the variant is called "default". The variant options (--skill, --
 import argparse
 import json
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -257,29 +258,34 @@ def main():
     suite = open_suite(args.args[0], args.holdout)
     need_model, need_sandbox = core_needs(suite.target["kind"], bool(args.skill or args.pipeline or args.stored))
     core = build_core(cfg, need_model, need_sandbox)
-    stored = store_skill_graph(core, args.skill or suite.target["skill"], tempfile.mkdtemp(prefix="mia-eval-store-")) if args.stored else None
-    variant = {"name": args.variant}
-    for key in ("skill", "pipeline", "model"):
-        if getattr(args, key):
-            variant[key] = getattr(args, key)
-    if args.converted:
-        variant["converted"] = True
-    if args.stored:
-        variant["stored"] = True
-    only = args.only.split(",") if args.only else None
-    if args.sample:
-        sampled = [c["id"] for c in harness.sample_cases(suite.select(args.tag or None, only, None, args.include_retired), args.sample, args.sample_seed)]
-        if not sampled:
-            sys.exit("the sample is empty: %d is too small for the cases or pairs of this suite" % args.sample)
-        only = sampled
-    count = len(suite.select(args.tag or None, only, args.limit, args.include_retired))
-    print("running %s (%d cases x %d) as variant '%s' ...\n" % (suite.name, count, args.repeats, args.variant))
-    run = make_harness(cfg, core, stored).run(suite, variant, args.repeats, args.tag or None, only, args.limit, None if args.quiet else show_progress,
-                                      pin=pin_record(args.pin), include_retired=args.include_retired)
-    run.header["commit"] = environment(root=REPO)["commit"]          # the version of the code that ran (the only one of a code target)
-    print("\n" + harness.format_report(run))
-    if not args.no_save:
-        print("\nsaved: %s" % run.save(results))
+    store_folder = tempfile.mkdtemp(prefix="mia-eval-store-") if args.stored else None
+    try:
+        stored = store_skill_graph(core, args.skill or suite.target["skill"], store_folder) if args.stored else None
+        variant = {"name": args.variant}
+        for key in ("skill", "pipeline", "model"):
+            if getattr(args, key):
+                variant[key] = getattr(args, key)
+        if args.converted:
+            variant["converted"] = True
+        if args.stored:
+            variant["stored"] = True
+        only = args.only.split(",") if args.only else None
+        if args.sample:
+            sampled = [c["id"] for c in harness.sample_cases(suite.select(args.tag or None, only, None, args.include_retired), args.sample, args.sample_seed)]
+            if not sampled:
+                sys.exit("the sample is empty: %d is too small for the cases or pairs of this suite" % args.sample)
+            only = sampled
+        count = len(suite.select(args.tag or None, only, args.limit, args.include_retired))
+        print("running %s (%d cases x %d) as variant '%s' ...\n" % (suite.name, count, args.repeats, args.variant))
+        run = make_harness(cfg, core, stored).run(suite, variant, args.repeats, args.tag or None, only, args.limit, None if args.quiet else show_progress,
+                                          pin=pin_record(args.pin), include_retired=args.include_retired)
+        run.header["commit"] = environment(root=REPO)["commit"]          # the version of the code that ran (the only one of a code target)
+        print("\n" + harness.format_report(run))
+        if not args.no_save:
+            print("\nsaved: %s" % run.save(results))
+    finally:                                                        # TR-RUN-009, D-492: the throw-away store goes when the command ends, however it ends
+        if store_folder:
+            shutil.rmtree(store_folder, ignore_errors=True)
 
 
 if __name__ == "__main__":

@@ -34,6 +34,7 @@ Goal: G-V4.GRAPHAPI.RUN   Line of work: goal/v4.graphapi.run   Supervision: supe
 | one prompt changed in the stored graph (the first `literal.` step) | TC-WFM-187 |
 | the answer taken from the last data step of the stored form (A-190) | TC-RUN-048 |
 | `graph_run.py` imports `graph_model` (A-190) | TC-RUN-049 |
+| V-3 fix: the throw-away store of `--stored` is deleted (D-492, TR-RUN-009 after A-192) | done | (this commit) | `tests/test_eval_cli_stored.py` (3 new: the `mia-eval-store-*` folder is gone after a normal run, after a run that raises, after a store step that exits; all three red before the fix); kept green: the 5 earlier tests of the module, `tests/test_eval_cli.py`; regression set (2026-11-28): unit suite 2672 tests OK (skipped 5, expected failures 2) | `tools/eval.py run`: the store folder is made before the store step and removed in a `finally` around the store step, the run and the save, so also on an error or exit. No eval path changed, no eval run (handover step 2) |
 
 ## Findings
 | Finding | Task | Covered by test |
