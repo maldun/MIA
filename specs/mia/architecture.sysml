@@ -463,7 +463,11 @@ package MIA_Architecture {
                    run_workflow.py runs a workflow of the library (IF-202) and gives the harness its access (IF-105),
                    tools/sync_workflows.py writes one library workflow per skill (D-112).
                    G-V4.GRAPHAPI.RUN (planned): graph_run.py reads the loaded graph of IF-301 v5 and runs one step at a time; a skill whose
-                   graph is stored runs from its newest version, and the run record names graph and version (REQ-RUN-040 to 045). */
+                   graph is stored runs from its newest version, and the run record names graph and version (REQ-RUN-040 to 045).
+                   G-V4.GRAPHSTORE.MIGRATION (planned): the app gives Core the live graph backend as its store (REQ-RUN-060); a run that uses no
+                   stored graph writes `graph_unused` with its reason (none_stored, variant, ask_user, not_convertible, store_error; REQ-RUN-061 to
+                   063, TD-96, TD-99); a stored graph without the skill's answer step is refused before any call (REQ-RUN-064, TD-97);
+                   sync_skills and tools/sync_workflows.py write no derived document any more (REQ-WFM-227). */
             @Implementation {
                 :>> status = ImplementationStatus::built;
                 :>> modules = ("core.py", "pipeline.py", "pipeline_model.py", "schema_check.py", "run_workflow.py", "tools/sync_workflows.py", "graph_run.py");
@@ -506,8 +510,12 @@ package MIA_Architecture {
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part snapshotStore {
-            doc /* Target (iteration 2, FR-47, G-V2): named snapshots of the skill set (skills, workflow graphs, context graphs, transforms with trust status and lifecycle, model pins), list, restore; a restore keeps the former state as a snapshot and deletes no version; owner only. */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+            doc /* Target (iteration 2, FR-47, G-V2): named snapshots of the skill set (skills, workflow graphs, context graphs, transforms with trust status and lifecycle, model pins), list, restore; a restore keeps the former state as a snapshot and deletes no version; owner only.
+                   G-V4.GRAPHSTORE.MIGRATION (planned, IF-203 v4, A-240): a snapshot names the newest version of every stored graph (graph items);
+                   a restore saves the named content as a new version with a `restore` entry, through the keep path of the graph API v2, and rolls
+                   back on a broken rule; an item of an old graph whose row was removed restores the stored version its `migrate` entry names
+                   (REQ-WFM-222 to 225). */
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("snapshot_store.py", "workflow_library.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part debateRunner {
@@ -522,6 +530,20 @@ package MIA_Architecture {
                    skill until the converted version reproduces the old outcomes on the same suite with the same pins. */
             @Implementation { :>> status = ImplementationStatus::proposed; }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
+        }
+        part graphMigration {
+            doc /* G-V4.GRAPHSTORE.MIGRATION (planned, new module graph_migration.py, listed in the modules once it exists): the move of the old document form (tables workflows, context_graphs) into stored graphs,
+                   every version oldest first with a `migrate` entry, all or nothing; the trial on a throw-away copy; the report with the
+                   fingerprint of the old rows; the owner's removal of the old rows with an archive first (REQ-WFM-200 to 215); the commands
+                   move-documents and retire of migrate.py; the review graph seeded in the stored form (REQ-WFM-226). */
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("migrate.py", "extensions/review/review_entry.py"); }
+        }
+        part graphImport {
+            doc /* G-V4.GRAPHSTORE.MIGRATION (planned, new module graph_import.py, listed in the modules once it exists): a skill's pipeline, converted and bound as RUN's checks convert it, stored once as the graph
+                   `<pipeline name>@<pipeline version>`; a later import lists the differences and adds a version only with the owner's yes; the
+                   skill record points at the graph; the nine user-interface skills are refused until SWITCH (REQ-WFM-216 to 221); the
+                   command import of migrate.py; tools/eval.py stores its throw-away graph through the same function. */
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("skill_record.py", "tools/eval.py"); }
         }
         part skillScaffold {
             doc /* Target: template, checklist and time record for the path from idea to promoted skill (FR-20). */
@@ -714,7 +736,9 @@ package MIA_Architecture {
                    built (T-06) lag_summary (the lag as the store answer counts it, `since` from the headers) and AutoSync, the sync at the
                    backend's start and orderly stop; a whole-store move into a copy under the copy's lock (D-549); records no graph names
                    listed, set aside and synced like a graph (A-196); PostgresBackend opens a dropped connection again on the next call
-                   (V-3 of VIEW, REQ-API-021, 050). */
+                   (V-3 of VIEW, REQ-API-021, 050).
+                   G-V4.GRAPHSTORE.MIGRATION (planned): both backends remove every version of a record of workflows or context_graphs and refuse
+                   any other table (a backend operation beside IF-102, for the owner's removal of the old rows only; REQ-SLY-040, 041). */
             @Implementation { :>> status = ImplementationStatus::partly;
                               :>> modules = ("storage.py", "storage_files.py", "storage_postgres.py", "storage_copy.py", "migrate.py", "accounts.py",
                                              "graph_store_transfer.py"); }
@@ -732,7 +756,9 @@ package MIA_Architecture {
                    version) of IF-302 v15 (A-172) in record_tables.py, read and written by the graph API v2 (REQ-RTB-010, 011).
                    G-V4.GRAPHAPI.RULES: the registry of kinds, the rule report and the run check of IF-301 v4 (A-170), in graph_rule_set.py.
                    G-V4.GRAPHAPI.RUN: the loader of IF-301 v5 (A-187), the operation load of graph_rule_set.py (T-01): the one loaded graph
-                   (a networkx MultiDiGraph, networkx==3.7) that the order, the graph rules and the run read; (planned, T-02) the rule set's own view and copied cycle finder go. */
+                   (a networkx MultiDiGraph, networkx==3.7) that the order, the graph rules and the run read; (planned, T-02) the rule set's own view and copied cycle finder go.
+                   G-V4.GRAPHSTORE.MIGRATION (planned, IF-302 v16, A-241): a `graph_changes` record of kind `migrate` names the old table, ID,
+                   version, author and time each moved version came from (REQ-RTB-040). */
             @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_tables.py", "graph_rules.py", "graph_rule_set.py", "record_tables.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }

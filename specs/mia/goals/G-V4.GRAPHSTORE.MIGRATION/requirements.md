@@ -516,12 +516,12 @@
 ### REQ-RTB-040 – The record of changes accepts a `migrate` record
 - Level: low   Subject: Persistence
 - Group: IF
-- Text: The Record tables shall accept a `graph_changes` record of kind `migrate` whose entries each hold `source_table`, `source_id`, `source_version`, `source_author` and `source_time`, and refuse one missing any of them as `schema_break`.
-- Rationale: refines HR-004 and HR-009; IF-302 v16 (amendment A-241, D-561 (2)); the record stays write-once as A-172 made it
+- Text: The Record tables shall accept a `graph_changes` record of kind `migrate` with exactly one `migrate` entry, and refuse an entry missing one of its fields as `schema` naming that field.
+- Rationale: refines HR-004 and HR-009; IF-302 v16 (amendment A-241, D-561 (2)); the record stays write-once as A-172 made it; the first moved version has no version before it, so `from_version` is 0 there
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: `check_record("graph_changes", ...)` accepts the record of REQ-WFM-205 and refuses the same record without `source_version` with `schema_break` naming it (exact)
+- Acceptance criterion: `validate("graph_changes", ...)` gives `None` for the record of `review` version 1 with `from_version` 0 and one entry (golden 6 of IF-302 v16); without `source_version` it gives `{rule: schema, detail: source_version}`; `from_version` 0 with `version` 2 gives detail `from_version`; two entries give detail `entries` (exact)
 - Verified by: TC-RTB-040
 - Status: Draft
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new
