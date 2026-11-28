@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.EDIT – the editor core in the graph app
 
-**Status:** Draft (agent, 2026-11-28); open questions decided (D-614); HR-001 to HR-009 accepted by group (D-615), for the owner's tick
+**Status:** Approved (owner, 2026-11-28); open questions decided (D-614); HR-001 to HR-009 accepted by group (D-615), for the owner's tick
 **Top-level spec:** `top-level-spec.md` (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19; REQ-GA-002 to REQ-GA-004)   **Owner:** Stefan Reiterer   **Date:** 2026-11-28
 **Basis:** prototype rounds 02 (the editor at MVP level), 05 (CP21 to CP23: the profile from the backend, kinds the editor cannot change, copy within a kind; CP24 and CP25, the layout, reopened by D-609) and 06 (the context profile on the same editor, validated, D-645); decisions D-403, D-404, D-471, D-600 to D-613, D-631, D-633; IF-104 v3 (A-210 with A-226, agreed D-612). Scope after the split (D-608): the arrangement save, the copy of a step, the live store and TD-91 to TD-94 are G-V4.EDITPLUS.
 
@@ -143,10 +143,10 @@ Keep EDIT together: below the split signals after D-608.
 | 1. The layout of the editing panel is open until CP25 | requirements of the page's layout wait | round 05 CP24 runs now (D-609); the layout requirements are written after the owner's choice, the rest before |
 | 2. Where the workflow field lists live before IF-301 v6 | two copies of the field lists (EDIT's profile, CONTEXT's `graph_tables`) for a while | **decided (D-614 (2)):** EDIT keeps the workflow field lists in the profile table; CONTEXT's REQ-GTB-067 / HR-008 then makes the profile read IF-301 v6's lists (one source) |
 | 3. Reading a stored graph of an unknown kind fails today (round 05 finding 7) | FR-72, FR-73 cannot show the graph before refusing | **decided (D-614 (3)):** EDIT fixes the read path (a requirement of N-2.3, REQ-WFM from 172) |
-| 4. VIEW's `step-marks.js` and `panel.js` still name the workflow kind (round 05 finding 4) | a context graph is drawn with workflow shapes until CONTEXT's look table | CONTEXT's look per category (D-639 F9) and a later slice; EDIT's editor core names no kind (HR-001) |
+| 4. VIEW's `step-marks.js` and `panel.js` still name the workflow kind (round 05 finding 4) | a context graph is drawn with workflow shapes until CONTEXT's look table | CONTEXT's look per category (D-639 F9) and a later slice; EDIT's editor core names no kind (HR-001) | G-V4.EDITPLUS (split from G-V4.EDIT, D-608) | [X] Stefan Reiterer (owner) |   2026-11-28    | 
 | 5. Hard bounds | none | **decided (D-614 (5))** |
 
 ## Approval
 Reviewed item by item with the owner (review log: `../../review-log.md`). The approval of the whole document is the owner's: tick the box (in Emacs `C-c C-c` on the line) or say so in the chat; the agent then sets the status to Approved and never before.
 
-- [ ] Approved by maldun (owner). Date:
+- [X] Approved by maldun (owner). Date: 2026-11-28
