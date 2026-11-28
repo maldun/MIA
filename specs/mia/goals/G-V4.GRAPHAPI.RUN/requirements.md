@@ -1,3 +1,5 @@
+
+
 # Requirements: G-V4.GRAPHAPI.RUN (low level, new and changed items)
 
 **Top-level spec:** `specs/mia/goals/G-V4.GRAPHAPI/top-level-spec.md` (FR-65; NFR-17 for the six skills with equivalence suites)   **High-level spec:** `specs/mia/goals/G-V4.GRAPHAPI.RUN/high-level-spec.md` (HR-001 to HR-007, reviewed by group 2026-11-23, D-476)   **Status:** Draft (2026-11-24, written by the agent on the owner's word "do them yourself"; for the owner's review group by group)   **Plan baseline:** –
@@ -321,8 +323,8 @@ REQ-RUN-030 to REQ-RUN-035 (Stage gets inputs, outputs and settings; per-output 
 - Verification method: Test
 - Acceptance criterion: with the skill's graph saved in a throw-away store, a run with a variant pipeline reads the store 0 times, its run record has no `graph` field, and its model calls and answer equal those of the same variant without a store (0 differences)
 - Verified by: TC-RUN-050
-- Status: Draft
-- History: G-V4.GRAPHAPI.RUN before Verify, 2026-11-28, new by amendment A-191 (D-488, owner's questionnaire)
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN before Verify, 2026-11-28, new by amendment A-191 (D-488, owner's questionnaire); Approved confirmed in Emacs on 2026-11-28
 
 ## Group EQ – the six skills from their stored graph
 

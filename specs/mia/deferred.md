@@ -647,7 +647,7 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
 - Target check: specified only
 - Decision: D-488, 2026-11-28
-- Sign-off: [ ]
+- Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
 - Status: open
 
 ## TD-97 – A stored graph without its result step
@@ -662,7 +662,7 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
 - Target check: specified only
 - Decision: D-488, 2026-11-28
-- Sign-off: [ ]
+- Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
 - Status: open
 
 ## TD-98 – `tests/plain_modules.py` may no longer be needed
@@ -677,5 +677,5 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: the Plan of G-V4.GRAPHAPI.SWITCH, or the next change of those four test modules, whichever first
 - Target check: specified only
 - Decision: D-489, 2026-11-28
-- Sign-off: [ ]
+- Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
 - Status: open
