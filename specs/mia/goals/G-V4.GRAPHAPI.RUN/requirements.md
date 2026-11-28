@@ -16,6 +16,8 @@
      Not here: the nine user-interface skills and the removal of the old runner (G-V4.GRAPHAPI.SWITCH, D-474); the real import of the skills
      (G-V4.GRAPHSTORE.MIGRATION, D-473 (1)); trust per step and its mark (G-V4.GRAPHAPI.CODE). -->
 
+**Moved at the merge (2026-11-28, plan.md "At the merge"):** the requirements are now in the node files: REQ-GTB-053 to 060 in `specs/mia/nodes/N-3-database/nodes/N-3.2-workflows-and-context-graphs/requirements.md` (REQ-GTB-043 changed in place), REQ-WFM-166 to 168 in `specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/requirements.md` (REQ-WFM-110 to 115 changed in place), REQ-RUN-040 to 048 in `specs/mia/nodes/N-2-backend/nodes/N-2.4-workflow-execution/nodes/N-2.4.1-pipeline-runner/requirements.md` (REQ-RUN-016 changed in place; REQ-RUN-030 to 035 Approved), each in the section "Iteration 4 (goal G-V4.GRAPHAPI.RUN ...)". The node files are the source from now on (they win over this file for the same ID); this file stays as the record of the goal.
+
 ## Terms
 | Term | Meaning |
 |---|---|

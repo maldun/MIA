@@ -451,3 +451,109 @@ All checks of RULES are exact (rule names, IDs, orders, counts, equalities): no 
 - When: the five malformed graphs of golden 31 are checked, against both
 - Then: each gives a list with the items of "Malformed input", and no exception escapes
 - And: the real module and the mock give the same answer
+
+## Test cases of G-V4.GRAPHAPI.RUN (moved at the merge 2026-11-28)
+Unchanged from `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-spec.md` (with A-188 to A-192); their test requirements TR-RUN-001 to 012 are in `specs/mia/test-requirements.md`. All checks are exact; the contract cases TC-IF-301-35 to 39 are the IF-301 v5 suite (golden 32 to 36).
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-GTB-048 | REQ-GTB-053 | unit | 1 | the 15 converted skill graphs; golden 33 (two connections `e1`, `e2` from `d1` to `t1`) | for each graph the nodes are exactly its step IDs and the edge keys exactly its connection IDs; golden 33 gives two edges `d1 → t1` keyed `e1` and `e2` | exact |
+| TC-GTB-049 | REQ-GTB-054, REQ-GTB-055, REQ-GTB-056 | unit | 1 | the 15 converted skill graphs; the converted `review_full` skill; a stored form with `kind`, `id`, `description` and the same without `kind` | every node's `data` equals the step's `data` and `position` its index; every edge's `data` equals the connection's and `position` its index; the step of `review_full` that reads six data steps has six incoming edges with six names; `G.graph` holds `kind`, `id`, `description`, and `kind` = `workflow` without it | exact |
+| TC-GTB-050 | REQ-GTB-057, REQ-GTB-058 | unit | 0 | the malformed graphs of golden 31; a graph with two steps `d1`; `nodes` = `"x"`; `nodes` = `None`; golden 33 for the copies | no exception; the malformed items and every connection to a left-out step are not in the loaded graph; of two steps `d1` the first is kept with its data and position 0 (A-188); `"x"` and `None` give an empty graph; a change of the loaded graph leaves the stored form unchanged and a change of the stored form leaves the loaded graph unchanged | exact |
+| TC-GTB-051 | REQ-GTB-059 | inspection | 0 | `graph_rule_set.py` after the change; the defect check of TR-RUN-008 | no function builds its own adjacency, writer or cycle view; no copy of a cycle finder; the rules about adjacency, one writer, session setting and stop limit, cycle and unsupplied inputs take the loaded graph from `load` | inspection checklist, every line yes |
+| TC-GTB-052 | REQ-GTB-060, HR-006 | component | 1 | the oracle of TR-RUN-002: `rule_report` and `run_check` answers of IF-301 v4 on the 15 converted skill graphs, the 500 random graphs (TR-RUN-003) and golden 24 to 31 | every answer of the changed code equals the recorded answer | 0 differences |
+| TC-GTB-053 | REQ-GTB-043 (changed), REQ-GTB-060 | component | 0 | a data step `a` and a transform `t` joined by one connection without `id`, with `id` 5, with the empty `id`; a throw-away files store | `rule_report` is exactly `connection_endpoints` naming `None`, `5`, the empty text; `save_graph` refuses each graph naming that part; no exception (A-189) | exact |
+| TC-IF-301-35 | REQ-GTB-053, REQ-GTB-054, REQ-GTB-055 | contract | 1 | golden 32, real side and mock side | as golden 32 | exact |
+| TC-IF-301-36 | REQ-GTB-053, REQ-GTB-056 | contract | 0 | golden 33, both sides | as golden 33 | exact |
+| TC-IF-301-37 | REQ-GTB-057 | contract | 0 | golden 34, both sides | as golden 34 | exact |
+| TC-IF-301-38 | REQ-GTB-058 | contract | 0 | golden 35, both sides | as golden 35 | exact |
+| TC-IF-301-39 | REQ-GTB-043 (changed), REQ-GTB-057 | contract | 0 | golden 36, both sides | as golden 36 (A-189) | exact |
+
+## Edge inputs of G-V4.GRAPHAPI.RUN
+| Requirement | Edge | Test ID | Expected result |
+|---|---|---|---|
+| REQ-GTB-053 | two connections between the same two steps | TC-GTB-048 | two edges, one per connection ID |
+| REQ-GTB-053 | a graph with no steps (`nodes` = `[]`) | TC-GTB-050 | an empty loaded graph |
+| REQ-GTB-057 | a connection to a step that was left out (second `d1` is a different object) | TC-GTB-050 | the connection points at the first `d1` and is kept; a connection to the step `5` is left out |
+| REQ-GTB-057 and REQ-GTB-060 | malformed graphs in `rule_report` | TC-GTB-052 | the items of golden 31 unchanged: identity and ends still come from the stored form |
+
+## Scenarios (G-V4.GRAPHAPI.RUN, reviewed by group 2026-11-24, D-478; A-188 to A-192)
+
+### TC-GTB-048 – One loaded graph with every step and connection
+- Verifies: REQ-GTB-053
+- Given: the 15 converted skill graphs, built at test time (TR-RUN-004); golden 33: steps `d1` (data) and `t1` (transform), connections `e1` and `e2` (`as` = `b`), both from `d1` to `t1`
+- When: each is loaded
+- Then: each loaded graph has exactly the step IDs of its stored form as nodes and exactly its connection IDs as edge keys
+- And: golden 33 gives two edges from `d1` to `t1`, keyed `e1` and `e2`
+
+### TC-GTB-049 – Everything the run needs is on the loaded graph
+- Verifies: REQ-GTB-054, REQ-GTB-055, REQ-GTB-056
+- Given: the 15 converted skill graphs, among them research and verify_computable with master steps and the skills with settings steps; the converted `review_full` skill; a stored form with `kind` = `workflow`, `id` = `g1`, `description` = `test`, and the same form without `kind`
+- When: each is loaded
+- Then: every step's `data` (type, tool, stop limit, settings values) is on its node unchanged, with its index as `position`
+- And: every connection's `data` (role, name) is on its edge unchanged, with its index as `position`
+- And: the step of `review_full` that reads six data steps has six incoming edges with six different names
+- And: the graph attributes hold `kind`, `id` and `description`; without `kind` the attribute `kind` is `workflow`
+
+### TC-GTB-050 – Malformed items are left out; loading copies
+- Verifies: REQ-GTB-057, REQ-GTB-058
+- Given: the malformed graphs of golden 31 (a step `5`, a step without `id`, a connection without `from`, `nodes` = `"x"`); the connection with `data` `[]` of golden 31; a graph with two steps `d1`; `nodes` = `None`; golden 33
+- When: each is loaded
+- Then: no exception escapes; the malformed steps, the second `d1`, the connection without `from` and every connection to a left-out step are missing from the loaded graph; `d1` has the data and the position (0) of the first `d1` (A-188); the connection with `data` `[]` is kept, with empty `data`; `"x"` and `None` give an empty graph
+- And: setting `value` = 9 in the data of `d1` on the loaded golden 33 leaves the stored form equal to a deep copy taken before; changing the stored form's `d1` afterwards leaves the loaded graph as it was
+
+### TC-GTB-051 – The rules read the loaded graph (inspection)
+- Verifies: REQ-GTB-059
+- Given: `graph_rule_set.py` after the change; the checklist of TR-RUN-008
+- When: a reviewer reads the module with the checklist, and the defect check of TR-RUN-007 runs
+- Then: no function in it builds its own adjacency, writer or cycle view, and no copy of a cycle finder remains
+- And: the rules about adjacency, one writer, session setting and stop limit, cycle and unsupplied inputs take the graph that `load` gives
+- And: the rules about step identity, kind of step, connection ends and duplicates still read the stored form (D-477 (3))
+
+### TC-GTB-052 – The same rule answers as IF-301 v4
+- Verifies: REQ-GTB-060, HR-006
+- Given: the oracle recorded at `goal/v4` before any code change (TR-RUN-002): the `rule_report` and `run_check` answers of the 15 converted skill graphs, the 500 random graphs (seed 7, with self loops, TR-RUN-003) and golden 24 to 31
+- When: the changed code answers the same inputs
+- Then: every answer equals the recorded one: the same items, rule by rule, with the same parts in the same order and the same sentences (0 differences)
+
+### TC-GTB-053 – A connection without a text ID is rule 3, and the save refuses it (A-189)
+- Verifies: REQ-GTB-043 (changed), REQ-GTB-060
+- Given: a data step `a` and a transform `t` joined by one connection that has no `id`, the `id` 5 or the empty `id`; a throw-away files store with GraphModel on it
+- When: each graph is checked with `rule_report` and saved with `save_graph`
+- Then: the report is exactly `connection_endpoints` naming `None`, `5` or the empty text
+- And: the save is refused naming that part, and nothing raises (before A-189 the save of the graph without `id` raised `KeyError` once the rules read the loaded graph)
+
+### TC-IF-301-35 – Contract suite IF-301 v5: One loaded graph of `review_full`
+- Verifies: REQ-GTB-053, REQ-GTB-054, REQ-GTB-055
+- Given: golden 32 (`review_full`) of A-187; the real module and the IF-301 v5 mock
+- When: the contract suite runs against each side
+- Then: both sides give the result the golden example states
+- And: the suites of IF-301 v1 to v4 run unchanged and green (TR-RUN-010)
+
+### TC-IF-301-36 – Contract suite IF-301 v5: Parallel connections and the graph's own fields
+- Verifies: REQ-GTB-053, REQ-GTB-056
+- Given: golden 33 (parallel connections) of A-187; the real module and the IF-301 v5 mock
+- When: the contract suite runs against each side
+- Then: both sides give the result the golden example states
+- And: the suites of IF-301 v1 to v4 run unchanged and green (TR-RUN-010)
+
+### TC-IF-301-37 – Contract suite IF-301 v5: Malformed items are left out
+- Verifies: REQ-GTB-057
+- Given: golden 34 (left out) of A-187; the real module and the IF-301 v5 mock
+- When: the contract suite runs against each side
+- Then: both sides give the result the golden example states
+- And: the suites of IF-301 v1 to v4 run unchanged and green (TR-RUN-010)
+
+### TC-IF-301-38 – Contract suite IF-301 v5: Loading copies
+- Verifies: REQ-GTB-058
+- Given: golden 35 (copies) of A-187; the real module and the IF-301 v5 mock
+- When: the contract suite runs against each side
+- Then: both sides give the result the golden example states
+- And: the suites of IF-301 v1 to v4 run unchanged and green (TR-RUN-010)
+
+### TC-IF-301-39 – Contract suite IF-301 v5: A connection without a text ID
+- Verifies: REQ-GTB-043, REQ-GTB-057
+- Given: golden 36 (connection IDs) of A-189; the real module and the IF-301 v5 mock
+- When: the contract suite runs against each side
+- Then: both sides give the result the golden example states
+- And: the suites of IF-301 v1 to v4 run unchanged and green (TR-RUN-010)
