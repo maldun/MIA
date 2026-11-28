@@ -631,16 +631,16 @@ Requirements of the subgoal G-V4.GRAPHAPI.RULES (goal record `specs/mia/goals/G-
 ### REQ-GTB-043 – Rule 3, connection ends
 - Level: low   Subject: Persistence
 - Group: RD
-- Text: The Graph tables shall report the rule `connection_endpoints` for every connection whose start or end names no step of the graph, naming those connections.
-- Rationale: refines HR-002; today's runner refuses the same before a run (REQ-RUN-016, `graph_run.py`)
+- Text: The Graph tables shall report the rule `connection_endpoints` for every connection whose start or end names no step of the graph, or whose ID is not a non-empty text, naming those connections.
+- Rationale: in force: "…for every connection whose start or end names no step of the graph, naming those connections"; changed because `load` leaves out a connection without a non-empty text ID (REQ-GTB-057), so the rules on the loaded graph would not see it and the save would reach the record checks with it and raise (T-02 finding, A-189, D-483); the part is the ID as text, `"None"` when missing, as for a step (REQ-GTB-040)
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a connection `e2` from `a` to the missing step `z` gives `connection_endpoints` naming `e2` (exact)
+- Acceptance criterion: a connection `e2` from `a` to the missing step `z` gives `connection_endpoints` naming `e2` (exact, in force); a connection from the data step `a` to the transform `t` without `id` gives `connection_endpoints` naming `None`, with `id` 5 naming `5`, with the empty `id` naming the empty text, and saving each graph is refused naming that part, with no exception (exact)
 - Binding: fixed
-- Verified by: TC-GTB-042
+- Verified by: TC-GTB-042, TC-GTB-053, TC-IF-301-39
 - Status: Verified
-- History: G-V4.GRAPHAPI.RULES Plan step 1b, 2026-11-22, new (basis: prototype round 04, CP17); verified (G-V4.GRAPHAPI.RULES verification report, verdict ticked by the owner 2026-11-22) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RULES/requirements.md` at the merge (plan.md, "At the merge").
+- History: G-V4.GRAPHAPI.RULES Plan step 1b, 2026-11-22, new (basis: prototype round 04, CP17); verified (G-V4.GRAPHAPI.RULES verification report, verdict ticked by the owner 2026-11-22) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RULES/requirements.md` at the merge (plan.md, "At the merge"); G-V4.GRAPHAPI.RUN Implement T-02, 2026-11-25, changed (A-189, D-483); Approved confirmed in Emacs on 2026-11-27; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28); text replaced here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge").
 
 ### REQ-GTB-044 – Rule 4, duplicate connection
 - Level: low   Subject: Persistence
@@ -767,3 +767,133 @@ Requirements of the subgoal G-V4.GRAPHAPI.RULES (goal record `specs/mia/goals/G-
 - Verified by: TC-GTB-045
 - Status: Verified
 - History: G-V4.GRAPHAPI.RULES Plan step 1b, 2026-11-22, new (basis: Q-6, prototype round 04, finding 1); verified (G-V4.GRAPHAPI.RULES verification report, verdict ticked by the owner 2026-11-22) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RULES/requirements.md` at the merge (plan.md, "At the merge").
+
+## Iteration 4 (goal G-V4.GRAPHAPI.RUN, the stored graph as one graph for the order, the rules and the run; moved at the merge 2026-11-28)
+Requirements of the subgoal G-V4.GRAPHAPI.RUN (goal record `specs/mia/goals/G-V4.GRAPHAPI.RUN/`: plan, test requirements TR-RUN-001 to 012, verification report). Verified 2026-11-28 (both boxes ticked by the owner, the first Verify and the re-verify); Verify findings: V-1 closed (tag set), V-2 by A-192, V-3 fixed (`6895ad44`, D-492), V-4 deferred as TD-99, V-5 closed (REQ-RUN-048 Approved, TD-96 to TD-98 signed off), V-6 accepted as known (D-494). The texts are those of the goal file with the approved changes in force (A-188 to A-192, the plan gate); the Status lines stay Approved until the owner sets Verified. The loader and the rule set on it are offered through IF-301 v5 (`contracts/IF-301-graph-tables.md`, A-187).
+
+## Terms of G-V4.GRAPHAPI.RUN
+| Term | Meaning |
+|---|---|
+| stored form | a graph as `{"kind"?, "nodes": [{"id", "data"}], "edges": [{"id", "from", "to", "data"}]}` with local IDs, as CORE saves and reads it and IF-301 v4 checks it |
+| loaded graph | the networkx `MultiDiGraph` that `load` builds from a stored form: one node per step (key: the step ID), one edge per connection (key: the connection ID) |
+| position (of a step or connection) | its index, from 0, in the `nodes` or `edges` list of the stored form |
+| well-formed step | a step whose ID is a non-empty text and that is the first step with that ID in the list |
+| well-formed connection | a connection whose ID is a non-empty text, that is the first connection with that ID, and whose `from` and `to` name well-formed steps |
+| reads from (step A reads from step B) | the loaded graph has an edge from B to A; a processing step reads from its input data steps, a data step from its writer |
+| ready (step) | while the order is built: a step not yet ordered whose every step it reads from is already ordered |
+| stored-graph path | a skill run from a graph in the store: read (N-2.3), load (N-3.2), the step functions from the toolbox, run (N-2.4.1) |
+| graph of a skill | the stored workflow graph whose ID is `<pipeline name>@<pipeline version>` of the skill, as the converted graphs are named today (`verify.single@1`) |
+| the six skills | research, plan_question, verify_claim, verify_computable, extract_claims, extract_claims_rules: the skills with an equivalence suite (`SUITE_OF`, `eval-spec.md`) |
+| run record | the `kind: "run"` line of the run log that `RunLog.start` writes |
+
+## Groups of G-V4.GRAPHAPI.RUN
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 1 | LG | The loader: the stored form becomes one loaded graph, in IF-301 v5 (HR-001, HR-003, HR-005) | REQ-GTB-053, REQ-GTB-054, REQ-GTB-055, REQ-GTB-056, REQ-GTB-057, REQ-GTB-058 |
+| 2 | RV | The rule set reads the loaded graph, with the same answers (HR-001, HR-006) | REQ-GTB-059, REQ-GTB-060, REQ-GTB-043 (changed) |
+
+REQ-GTB-043 (group RV, changed by A-189) is replaced in place above, in the section of G-V4.GRAPHAPI.RULES.
+
+### REQ-GTB-053 – One loaded graph from the stored form
+- Level: low   Subject: Persistence
+- Group: LG
+- Text: When `load` of IF-301 is given a graph in stored form, the Graph tables shall return a networkx `MultiDiGraph` with one node per well-formed step and one edge per well-formed connection.
+- Rationale: refines HR-001 and HR-005; one loaded graph for the order, the rules and the run (OC-1); a `MultiDiGraph` keeps two connections between the same two steps, which no rule refuses (spike)
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: for each of the 15 converted skill graphs, the loaded graph has exactly the step IDs as nodes and the connection IDs as edge keys of the stored form; a graph with two connections `e1`, `e2` from `d1` to `t1` gives two edges (exact)
+- Verified by: TC-GTB-048
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GTB-054 – Steps keep their fields and their position
+- Level: low   Subject: Persistence
+- Group: LG
+- Text: The Graph tables shall give each node of a loaded graph the attribute `data`, equal to the step's `data`, and the attribute `position`, the step's position in the stored form.
+- Rationale: refines HR-003 (type, tool, stop limit, settings values reach the run unchanged; OC-3) and HR-002 (ties by position)
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: for every step of the 15 converted skill graphs, including the master steps of research and verify_computable and the settings steps, `G.nodes[id]["data"] == step["data"]` and `position` is its index (exact)
+- Verified by: TC-GTB-049
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GTB-055 – Connections keep their fields and their position
+- Level: low   Subject: Persistence
+- Group: LG
+- Text: The Graph tables shall give each edge of a loaded graph the key of the connection ID and the attributes `data`, equal to the connection's `data`, and `position`, the connection's position in the stored form.
+- Rationale: refines HR-003: role (`settings`, `order`) and name (`as`) reach the run unchanged; a step that reads several data steps gets each by its name (OC-3)
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: for every connection of the 15 converted skill graphs, the edge from `from` to `to` with the connection ID as key has `data` equal to the connection's `data` and `position` its index; a step of review_full reads its six named inputs from six edges (exact)
+- Verified by: TC-GTB-049
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GTB-056 – The graph's own fields
+- Level: low   Subject: Persistence
+- Group: LG
+- Text: The Graph tables shall keep in the attributes of the loaded graph every field of the stored form other than `nodes` and `edges`, and the kind `workflow` where the stored form names no kind.
+- Rationale: the kind selects the rule set (REQ-GTB-033, 038); the header fields (description, context graph) stay with the graph
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a stored form with `kind`, `id` and `description` gives `G.graph` with the same three; the same form without `kind` gives `G.graph["kind"] == "workflow"` (exact)
+- Verified by: TC-GTB-049
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GTB-057 – Malformed items are left out, never an error
+- Level: low   Subject: Persistence
+- Group: LG
+- Text: If a step or connection of the given graph is not well-formed, then the Graph tables shall leave it out of the loaded graph and raise no exception.
+- Rationale: the rule report must never raise (REQ-GTB-040) and names such items itself from the stored form (`step_identity`, `connection_endpoints`); the loaded graph holds only what can be ordered and run; a connection with `data` that is no object breaks no rule and the run check still counts it as an input, so it stays in the loaded graph (owner, D-481)
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: an input that is not a stored form at all (`nodes` = `"x"`, `None`) gives an empty loaded graph and no exception; the malformed inputs of golden example 31 of IF-301 (a step `5`, a step without `id`, a connection without `from`, `nodes` = `"x"`) and a second step with an ID already used each give a loaded graph without that item and no exception; a connection whose `data` is a list is well-formed (its ID and ends are fine, the rules accept it): it is kept, with empty `data` (exact)
+- Verified by: TC-GTB-050
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GTB-058 – Loading changes nothing
+- Level: low   Subject: Persistence
+- Group: LG
+- Text: The Graph tables shall build the loaded graph from copies, so that a change of the loaded graph leaves the stored form unchanged and a change of the stored form leaves the loaded graph unchanged.
+- Rationale: `load` is pure like the other operations of IF-301 (nothing stored, nothing shared); the runner writes values while the stored form is still read by others
+- Parent: HR-005
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: changing `G.nodes[id]["data"]` of a loaded graph leaves the stored form equal to a deep copy taken before; changing the stored form's step data leaves the loaded graph's equal to before (exact)
+- Verified by: TC-GTB-050
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GTB-059 – The graph rules read the loaded graph
+- Level: low   Subject: Persistence
+- Group: RV
+- Text: The Graph tables shall evaluate the rules about adjacency, one writer, session setting and stop limit, cycle and unsupplied inputs on the graph that `load` gives for the checked stored form.
+- Rationale: refines HR-001: the rule set's own view and its copied cycle finder go; the rules about step identity, kind of step, connection ends and duplicate connections stay on the stored form, where malformed items are seen (REQ-GTB-057)
+- Parent: HR-001
+- Priority: Must
+- Verification method: Inspection
+- Acceptance criterion: in `graph_rule_set.py` no function builds its own adjacency, writer or cycle view; the rules named in the text take a loaded graph from `load`; no copy of a cycle finder remains (inspection, with the defect check of TC-GTB-051)
+- Verified by: TC-GTB-051
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GTB-060 – The same rule answers as before
+- Level: low   Subject: Persistence
+- Group: RV
+- Text: The Graph tables shall give, through the loaded graph, the same `rule_report` and `run_check` answers as IF-301 v4 gave before this change, for every stored form whose connections have unique non-empty text IDs and lead from and to existing steps.
+- Rationale: refines HR-006 (OC-2 "every result is the same as before"); the answers of v4 are recorded as an oracle before the code changes; a stored form with another connection is refused on the stored form by rule 3 (REQ-GTB-043, changed) or rule 4, as in v4, and may name fewer further items, because `load` leaves that connection out (A-189, D-483); for example two `settings` connections into a step that does not exist were also `stop_limit` in v4 and are rule 3 only now (D-484); the oracle holds no connection without a unique text ID, and its connections to missing steps (golden 27 and 31) keep their v4 answers
+- Parent: HR-006
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the 15 converted skill graphs, the 500 random graphs of the spike (seed 7, with self loops) and the golden examples 24 to 31 of IF-301, every `rule_report` and `run_check` answer equals the answer recorded from IF-301 v4 at `goal/v4` (0 differences, exact)
+- Verified by: TC-GTB-052, TC-GTB-053
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; Implement T-02, 2026-11-25, changed: unique text connection IDs (A-189, D-483); Approved confirmed in Emacs on 2026-11-27; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
