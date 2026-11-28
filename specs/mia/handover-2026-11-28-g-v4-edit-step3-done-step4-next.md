@@ -59,13 +59,13 @@ The agent cannot edit protected folders (`tests/acceptance/`, `tests/helpers/`, 
 Facts to check from the machine, not from this file: the fixture IDs (`cp2.multi`: `var.in` → `step.write` → `var.out`, connections `e1`, `e2`; accounts in `tests/fixtures/graph_view/` are `anna` (owner) and `ben`, the golden examples use `owner` and `guest`); Playwright's version in `requirements-browser.txt`; the local `postgres:16` image.
 
 ## Next free numbers
-EDIT: D-675 (range D-660 to D-689), A-212 (A-211 used), TC IDs as in `test-spec.md` (next free after it: TC-GA-074, TC-API-081, TC-WFM-193, TC-IF-104-33 is golden 11's, for EDITPLUS). CONTEXT: D-649, A-227, TD-99. Prototype: CP26 is round 06's; findings from 25, ASM-20.
+EDIT: D-676 (range D-660 to D-689), A-212 (A-211 used), TC IDs as in `test-spec.md` (next free after it: TC-GA-074, TC-API-081, TC-WFM-193, TC-IF-104-33 is golden 11's, for EDITPLUS). CONTEXT: D-649, A-227, TD-99. Prototype: CP26 is round 06's; findings from 25, ASM-20.
 
 ## Start prompt (EDIT step 4)
 > Continue the Plan of G-V4.EDIT with step 4 (red tests) in `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-edit` (branch `goal/v4.edit`). Read `CLAUDE.md` and `specs/mia/handover-2026-11-28-g-v4-edit-step3-done-step4-next.md`, then `specs/mia/goals/G-V4.EDIT/test-spec.md`, `test-requirements.md`, `requirements.md` and `contracts/IF-104-graph-api.md` (v3, installed by the owner with `tools/apply_amendment_a210.sh`; if it still says v2, stop and ask). Load dev-workflow, plan-phase and local-coder. Check `ListAgents`. Write drafts and owner-run install scripts for the v3 mocks and suite (A-210b), the A-211 note and drafts, and EDIT's red tests, with minimal stubs so they fail for the right reason. No model runs. Do not push; hand the owner `git push -4`.
 
 ## Update: step 4 installed, step 5 drafted (2026-11-28)
-The owner installed A-210b, A-211 and the red tests (`69993b7a`, `8a3c63b7`, `dc68a738`, tag `plan-baseline-edit`). `goals/G-V4.EDIT/plan.md` is drafted (T-01 to T-07), waiting for the owner's plan gate and the Status lines.
+The owner installed A-210b, A-211 and the red tests (`69993b7a`, `8a3c63b7`, `dc68a738`, tag `plan-baseline-edit`). `goals/G-V4.EDIT/plan.md` is drafted (T-01 to T-07), task cut accepted (D-675), waiting for the owner's plan gate and the Status lines.
 
 ### Start prompt (EDIT Implement, after the plan gate)
 > Implement G-V4.EDIT task T-01 in `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-edit` (branch `goal/v4.edit`). Read `CLAUDE.md`, `specs/mia/goals/G-V4.EDIT/plan.md` (T-01), `requirements.md` (REQ-API-069 to 073), `test-spec.md` (TC-IF-104-28, 29, TC-API-071 to 074), `test-requirements.md` and `contracts/IF-104-graph-api.md` (v3). Load dev-workflow and implement-phase. Check `ListAgents`. Test first; the protected tests are fixed at `plan-baseline-edit`. No model runs. Commit once per task; do not push, hand the owner `git push -4`.

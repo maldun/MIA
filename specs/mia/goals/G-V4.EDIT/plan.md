@@ -94,7 +94,7 @@ Line of work `goal/v4.edit` (worktree `.claude/worktrees/goal-v4-edit`), merges 
 - Done when: the listed checks green; TR-EDIT-006's run for TC-GA-072 (a save on every change) logged; the whole suite on the venv `mia312` green (`python -m unittest discover -s tests`, `node --test "tests/js/*.test.mjs"` and the acceptance node checks)
 
 ## Open points before the gate
-- Numbers: EDIT continues with D-675 (range D-660 to D-689), A-212; TD numbers from TD-99 are shared with CONTEXT (none needed so far).
+- Numbers: EDIT continues with D-676 (range D-660 to D-689), A-212; the task cut accepted (D-675); TD numbers from TD-99 are shared with CONTEXT (none needed so far).
 - G-V4.EDITPLUS plans after EDIT's merge; it corrects golden 11 and 12 (D-673) and builds `copy-step` (route 14) on the v3 mocks EDIT installed.
 
 ## At the merge (Commit phase, not a task)
