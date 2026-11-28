@@ -649,7 +649,7 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Decision: D-488, 2026-11-28
 - Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
-- Closing sign-off: [ ]
+- Closing sign-off: [X]
 - Status: open
 
 ## TD-97 – A stored graph without its result step
@@ -666,7 +666,7 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Decision: D-488, 2026-11-28
 - Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
-- Closing sign-off: [ ]
+- Closing sign-off: [X]
 - Status: open
 
 ## TD-98 – `tests/plain_modules.py` may no longer be needed
@@ -698,5 +698,5 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Decision: D-493, 2026-11-28
 - Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [X]
-- Closing sign-off: [ ]
+- Closing sign-off: [X]
 - Status: open

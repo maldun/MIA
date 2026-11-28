@@ -1,6 +1,6 @@
 # Test requirements: G-V4.GRAPHSTORE.MIGRATION
 
-**Test spec:** `test-spec.md`   **Status:** Draft (2026-11-28, agent by delegation, D-560; for the group review)
+**Test spec:** `test-spec.md`   **Status:** Approved by the owner 2026-11-29 (each item signed); written by the agent by delegation (D-560)
 
 At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/test-requirements.md` (new section at the end), through an owner's script as for RUN. TR-CORE-001 and 002 (the failing backend) and TR-TRANSFER-004 (interruptions counted by writes) are adopted where named.
 
@@ -25,7 +25,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-002 – The review document comes from the extension
 - Applies to: TC-WFM-201, TC-WFM-200, TC-WFM-206, TC-WFM-215
@@ -36,7 +36,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: the real old row is the extension's document of 2026-10-28 (survey, D-562); a copied fixture could drift from what the owner's store holds; the fixed counts tie the check to the shape the requirements name.
 - Credibility aspect: validity domain
 - Verified by: known answer (the counts)
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-003 – The six graphs are RUN's graphs
 - Applies to: TC-WFM-209, TC-WFM-210, TC-RUN-060, TC-RUN-062, TC-RUN-064
@@ -47,7 +47,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: the import must give exactly the graphs on which RUN decided the six skills (D-490, D-495), so no eval run is needed here; a fixture changed to match the import would hide a difference.
 - Credibility aspect: reference accuracy
 - Verified by: inspection (git diff of the fixtures against `d3d449bb`)
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-004 – The fingerprint is computed by hand
 - Applies to: TC-WFM-206, TC-WFM-207
@@ -58,7 +58,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: a fingerprint computed by the same function it checks would confirm any canonical form; the written-out JSON lets a reader recompute it.
 - Credibility aspect: reference accuracy
 - Verified by: known answer
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-005 – Both backends, throw-away stores
 - Applies to: TC-WFM-200, TC-WFM-205, TC-SLY-042
@@ -69,7 +69,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: the move and the removal touch both backends (HR-001, HR-003); a skip on the host's Python 3.14 is expected, not on the venv (CLAUDE.md).
 - Credibility aspect: validity domain
 - Verified by: inspection (the Verify log names the PostgreSQL run)
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-006 – The failing backend
 - Applies to: TC-WFM-204, TC-WFM-207, TC-WFM-208, TC-WFM-213
@@ -81,7 +81,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: an interruption check that writes nothing would pass with code that never writes. No extension was needed: `FailingBackend` already counts removals and file writes since TRANSFER. Exception (D-571): the archive of TC-WFM-207 (c) lies outside the store, so its failing write is made by an archive path below a plain file.
 - Credibility aspect: fidelity of stand-ins
 - Verified by: known answer (the write counts)
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-007 – The fake model and counting tools
 - Applies to: TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064
@@ -93,7 +93,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: MIGRATION changes no model behaviour; the checks are about which graph runs and what the record says; "0 model calls" (REQ-RUN-064) needs a model that counts.
 - Credibility aspect: fidelity of stand-ins
 - Verified by: inspection (no check imports the Ollama client)
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-008 – The app's wiring is the app's
 - Applies to: TC-RUN-060
@@ -104,7 +104,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: `web_app.py` builds its Core at module level (line 635), so a check that wires its own Core would pass while the app still runs without a store.
 - Credibility aspect: fidelity of stand-ins
 - Verified by: inspection (the call in `web_app.py`)
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-009 – Each check can fail
 - Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216
@@ -115,7 +115,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: a check that cannot fail proves nothing; the list names one defect per check, each the likeliest way the requirement is missed.
 - Credibility aspect: discriminating power
 - Verified by: inspection (the implementation log)
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-010 – Protected checks stay unchanged
 - Applies to: TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-302-15, TC-WFM-212
@@ -126,7 +126,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: v4 and v16 only add; a changed old row would hide a changed answer for the library kinds.
 - Credibility aspect: reference accuracy
 - Verified by: inspection (git diff of the suites against `d3d449bb`)
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-011 – No check touches the owner's data
 - Applies to: TC-WFM-200, TC-WFM-205, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-214, TC-RUN-060
@@ -137,7 +137,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: the real move and the removal are the owner's (D-560); a check run in the main checkout must never change his data.
 - Credibility aspect: validity domain
 - Verified by: known answer (a guard asserted in each check)
-- Status: Draft
+- Status: Approved
 
 ### TR-MIGRATION-012 – The smoke check on a copy
 - Applies to: SMOKE-MIGRATION-001
@@ -148,4 +148,4 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: the trial must show on the real data that nothing real changes (FR-61) before the owner runs the real move.
 - Credibility aspect: validity domain
 - Verified by: known answer (the before and after fingerprints in its output)
-- Status: Draft
+- Status: Approved
