@@ -203,7 +203,7 @@
 - Acceptance criterion: on `cp2.multi` version 4: Edit shows the side panel with an empty rule report and no changes; after typing a connection name, Discard, opening `sample.code` and Edit, the connection inputs are empty (exact)
 - Verified by: TC-GA-052
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-057 – Add a step
 - Level: low   Subject: GraphApp
@@ -216,7 +216,7 @@
 - Acceptance criterion: adding a `transform` to `cp2.multi` twice gives two new steps with distinct IDs not used before, each with the start content of golden 9, both drawn; the store's version list is unchanged (exact)
 - Verified by: TC-GA-053
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, round 05 CP21)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, round 05 CP21); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-058 – Remove a step or a connection
 - Level: low   Subject: GraphApp
@@ -229,7 +229,7 @@
 - Acceptance criterion: removing step `step.write` of `cp2.multi` (connections `e1` and `e2` end at it) leaves the working copy without `step.write`, `e1` and `e2` and records three entries; removing one connection leaves both its steps (exact)
 - Verified by: TC-GA-053
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-059 – Draw a connection in the picture
 - Level: low   Subject: GraphApp
@@ -242,7 +242,7 @@
 - Acceptance criterion: in Firefox, dragging from `var.in` to `var.out` of `cp2.multi` in edit mode opens the connection form with from `var.in` and to `var.out`; confirming it adds one connection `var.in`→`var.out` to the working copy; cancelling adds nothing; outside edit mode the same drag moves the step and opens no form (exact)
 - Verified by: TC-GA-054
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-617)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-617); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-060 – Connect through the form
 - Level: low   Subject: GraphApp
@@ -255,7 +255,7 @@
 - Acceptance criterion: on `cp2.multi`, choosing from `var.in`, to `var.out` and role `order` adds one connection with those ends and `data.role` `order`; the from and to choices list exactly the working copy's step IDs (exact)
 - Verified by: TC-GA-054
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-061 – The rule report after every change
 - Level: low   Subject: GraphApp
@@ -268,7 +268,7 @@
 - Acceptance criterion: on the JS mock, adding a connection `var.out`→`step.write` that closes a cycle in `cp2.multi` sends one check and shows the rule `cycle` with its text and parts; undoing it sends one check and shows no rule (exact)
 - Verified by: TC-GA-055
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, round 05 CP24)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, round 05 CP24); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-062 – No Keep while a rule is broken
 - Level: low   Subject: GraphApp
@@ -281,7 +281,7 @@
 - Acceptance criterion: with the cycle of REQ-GA-061 Keep is disabled and shows those words; after Undo Keep is enabled; before the first change Keep is disabled because there is nothing to keep (exact)
 - Verified by: TC-GA-055
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-063 – Undo and redo
 - Level: low   Subject: GraphApp
@@ -294,7 +294,7 @@
 - Acceptance criterion: FR-91's outcome: three changes, Undo twice, Redo once: the working copy and the picture show the first and second change, the changes list holds two entries, no save request was sent; after a fourth change Redo is disabled (exact)
 - Verified by: TC-GA-056
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, `undo-stack.js`)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, `undo-stack.js`); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-043 (changed) – The page writes only on Keep and Restore
 - Level: low   Subject: GraphApp
@@ -307,7 +307,7 @@
 - Acceptance criterion: during a session of opening, dragging, history, Edit, ten changes, Undo, Redo and Discard the page sends only GET requests and `check` requests to IF-104; Keep sends one `PUT` save and Restore one `POST` restore (exact)
 - Verified by: TC-GA-039 (changed), TC-GA-057
 - Status: Draft (proposed change of the Verified text "The Graph app shall send no request that changes a graph, an arrangement or a version."; the Verified version stays in force until this is approved)
-- History: G-V4.VIEW, Verified 2026-11-25; G-V4.EDIT Plan step 1b, 2026-11-28, change proposed
+- History: G-V4.VIEW, Verified 2026-11-25; G-V4.EDIT Plan step 1b, 2026-11-28, change proposed; accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-064 – A placed step can be moved again
 - Level: low   Subject: GraphApp
@@ -320,7 +320,7 @@
 - Acceptance criterion: in Firefox on `sample.code`: drag `step.check` by 100 px, then drag it again by 100 px: it ends 200 px from its first place and stays there for 2 s; with a saved arrangement, a saved step dragged by 100 px moves 100 px (±2 px) (exact)
 - Verified by: TC-GA-058
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-618); VIEW's tests that expect `fixed` (`tests/js/graph-arrangement.test.mjs`, `graph-viewer-arrange.test.mjs`) change with it by amendment
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-618); VIEW's tests that expect `fixed` (`tests/js/graph-arrangement.test.mjs`, `graph-viewer-arrange.test.mjs`) change with it by amendment; accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-065 – Keep
 - Level: low   Subject: GraphApp
@@ -333,7 +333,7 @@
 - Acceptance criterion: on the JS mock, two changes on version 4 of `cp2.multi`, a reason typed for the second, Keep: one save with `expected_version: 4`, two entries, the second with the reason; the page then shows version 5 as current and leaves edit mode (exact)
 - Verified by: TC-GA-057
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, `change-log.js`)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, `change-log.js`); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-066 – A conflict loses nothing
 - Level: low   Subject: GraphApp
@@ -346,7 +346,7 @@
 - Acceptance criterion: on the JS mock answering 409 with `current: 5`: the side panel says the graph changed to version 5; the working copy, the entries and Undo are as before the keep (deep equal) (exact)
 - Verified by: TC-GA-059
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-067 – A refused keep or restore is said
 - Level: low   Subject: GraphApp
@@ -359,7 +359,7 @@
 - Acceptance criterion: on the JS mock, a keep answered 422 `rules_broken` with the rule `cycle` shows `cycle` and its text; a restore answered 422 `not_editable` shows the reason; the working copy is unchanged after each (exact)
 - Verified by: TC-GA-059
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-068 – Discard asks first
 - Level: low   Subject: GraphApp
@@ -372,7 +372,7 @@
 - Acceptance criterion: with two changes, Discard asks "Drop 2 changes?"; No keeps the session as it was; Yes shows the stored version 4 and leaves edit mode; with no change Discard leaves without asking (exact)
 - Verified by: TC-GA-060
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-620)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-620); accepted by group EC (D-626), Status for the owner to set
 
 ### REQ-GA-069 – Leaving an editing session asks first
 - Level: low   Subject: GraphApp
@@ -385,7 +385,7 @@
 - Acceptance criterion: with one change, choosing `sample.code` in the list asks "Drop 1 change?"; No keeps `cp2.multi` in edit mode; Yes opens `sample.code`; choosing version 2 in the history asks the same; a reload in Firefox raises the `beforeunload` warning; with no change none of them asks (exact)
 - Verified by: TC-GA-060
 - Status: Draft
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-621)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-621); accepted by group EC (D-626), Status for the owner to set
 
 ## Group RS – restore
 
