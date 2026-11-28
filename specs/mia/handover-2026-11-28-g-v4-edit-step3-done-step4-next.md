@@ -33,7 +33,10 @@ Ways of working: decisions as a questionnaire, recommended option first; full ab
 - [ ] Set the Status lines: the 46 requirements (look again at REQ-GA-073, its criterion changed by D-662), TR-EDIT-001 to 010, HR-001 to HR-009 and the approval box of the high-level spec; the CONTEXT plan gate (`goal/v4.context`, D-648); the EDITPLUS agreement boxes.
 - [ ] Push: `cd /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-edit && git push -4 -u origin goal/v4.edit` (and `goal/v4.context`, `prototype/g-v4` if not yet).
 
-## Step 4: what to write
+## Step 4 state (2026-11-28, same session)
+Drafts written and checked in a scratch copy (`dcdc572e`, corrections `83b4bd06`): page interface note approved (D-668), TR-EDIT-004 and 007 corrected (D-669, D-670), A-211 approved (D-670), spec corrections D-671 to D-674. Waiting for the owner to install, in this order, from the worktree: `bash tools/apply_amendment_a210b.sh --do` (v3 mocks and contract suites; commit "plan: A-210 v3 mocks and suites installed (owner)"), `bash tools/apply_amendment_a211.sh --do` (TC-GA-039; commit "plan: A-211 installed (owner)"), `bash tools/apply_edit_red_tests.sh --do` (commit "test: EDIT acceptance tests (red)", tag `plan-baseline-edit`). Then step 5 (`plan.md`).
+
+## Step 4: what to write (as planned; done above)
 The agent cannot edit protected folders (`tests/acceptance/`, `tests/helpers/`, `tests/smoke/`, `contracts/`; deny rules in `.claude/settings.json`). As VIEW did (`tools/apply_view_red_tests.sh`, drafts in `goals/G-V4.VIEW/red-tests/`), write **drafts** and an **owner-run install script** for each part:
 
 1. **The v3 mocks and contract suite (part of A-210):** drafts in `specs/mia/amendments/A-210/tests/`, installed by a second script `tools/apply_amendment_a210b.sh` (as A-170b, A-158b):
@@ -56,7 +59,7 @@ The agent cannot edit protected folders (`tests/acceptance/`, `tests/helpers/`, 
 Facts to check from the machine, not from this file: the fixture IDs (`cp2.multi`: `var.in` → `step.write` → `var.out`, connections `e1`, `e2`; accounts in `tests/fixtures/graph_view/` are `anna` (owner) and `ben`, the golden examples use `owner` and `guest`); Playwright's version in `requirements-browser.txt`; the local `postgres:16` image.
 
 ## Next free numbers
-EDIT: D-668 (range D-660 to D-689), A-211, TC IDs as in `test-spec.md` (next free after it: TC-GA-074, TC-API-081, TC-WFM-193, TC-IF-104-33 is golden 11's, for EDITPLUS). CONTEXT: D-649, A-227, TD-99. Prototype: CP26 is round 06's; findings from 25, ASM-20.
+EDIT: D-675 (range D-660 to D-689), A-212 (A-211 used), TC IDs as in `test-spec.md` (next free after it: TC-GA-074, TC-API-081, TC-WFM-193, TC-IF-104-33 is golden 11's, for EDITPLUS). CONTEXT: D-649, A-227, TD-99. Prototype: CP26 is round 06's; findings from 25, ASM-20.
 
 ## Start prompt (EDIT step 4)
 > Continue the Plan of G-V4.EDIT with step 4 (red tests) in `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-edit` (branch `goal/v4.edit`). Read `CLAUDE.md` and `specs/mia/handover-2026-11-28-g-v4-edit-step3-done-step4-next.md`, then `specs/mia/goals/G-V4.EDIT/test-spec.md`, `test-requirements.md`, `requirements.md` and `contracts/IF-104-graph-api.md` (v3, installed by the owner with `tools/apply_amendment_a210.sh`; if it still says v2, stop and ask). Load dev-workflow, plan-phase and local-coder. Check `ListAgents`. Write drafts and owner-run install scripts for the v3 mocks and suite (A-210b), the A-211 note and drafts, and EDIT's red tests, with minimal stubs so they fail for the right reason. No model runs. Do not push; hand the owner `git push -4`.
