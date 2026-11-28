@@ -8,7 +8,7 @@ Every check is exact: the expected value is a status and error code, a version n
 
 **Who writes which part of the v3 suite.** EDIT's step 4 writes the v3 mocks (Python and JS) with every route of v3, `copy-step` included, so G-V4.EDITPLUS's page checks can use them, and the suite cases of golden 9, 10, 13, 14, 15 (TC-IF-104-28 to 32). The cases of golden 11, 12 (copy) are written by G-V4.EDITPLUS's plan, golden 16 (context header) by G-V4.CONTEXT's, each against these mocks.
 
-**Protected checks of VIEW that change** (amendment A-211, written outside the implementing session, TR-EDIT-007): TC-GA-039 (REQ-GA-043 changed); the expectations of `fixed: true` in `tests/js/graph-arrangement.test.mjs` and `tests/js/graph-viewer-arrange.test.mjs` (REQ-GA-064, D-618).
+**Protected checks of VIEW that change** (amendment A-211, written outside the implementing session, TR-EDIT-007, D-670): TC-GA-039 (REQ-GA-043 changed). TC-GA-026 stays: REQ-GA-064 is met inside `drawing.js` (released after settling); the unit test `tests/js/graph-drawing-scheme.test.mjs` (not protected) changes test-first in the implementing task.
 
 ## Test cases
 | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |

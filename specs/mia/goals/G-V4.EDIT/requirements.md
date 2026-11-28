@@ -9,7 +9,7 @@
      SC, AC) into N-5.
      Requirements in force that stay as they are: REQ-API-032 to 034, 036, 041, 044, 048, 050 (backend of keep, conflict, restore and refusals,
      VIEW's; D-605); REQ-GA-027 and 037 (the mark "changed since trusted", whose data CODE makes real: NFR-19's page side needs nothing new);
-     REQ-GA-032 (a moved step stays; REQ-GA-064 adds that it can be moved again, D-618); REQ-GA-036 (the left column stays read-only in layout B).
+     REQ-GA-032 (a moved step stays; REQ-GA-064 adds that it can be moved again, D-618; met inside `drawing.js`, D-670); REQ-GA-036 (the left column stays read-only in layout B).
      Not here (D-608): the arrangement save, `copy-step` (route 14), the live store, TD-91 to TD-94 are G-V4.EDITPLUS's; the context profile
      and the header in the body are G-V4.CONTEXT's (REQ-API-067, 068, REQ-GA-046 to 055). -->
 

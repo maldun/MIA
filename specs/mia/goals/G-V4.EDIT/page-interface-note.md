@@ -1,6 +1,6 @@
 # Interface note: the editor in the graph app for the node and browser checks (proposal for Plan step 4, G-V4.EDIT)
 
-Status: **proposal** (agent, 2026-11-28), for the owner's approval before the red tests are written. Inside the node N-5 (page code and test hooks); no contract in `contracts/`. It fixes the names the red tests TC-GA-052 to 073 use; a change after approval is a plan amendment. Pattern: `../G-V4.VIEW/page-interface-note.md` (D-443), which stays in force; this note adds to it.
+Status: **approved** by the owner (2026-11-28, D-668; open question 2 decided by D-669). Inside the node N-5 (page code and test hooks); no contract in `contracts/`. It fixes the names the red tests TC-GA-052 to 073 use; a change after approval is a plan amendment. Pattern: `../G-V4.VIEW/page-interface-note.md` (D-443), which stays in force; this note adds to it.
 
 ## Why
 The scenarios say what the page shows; the checks need the module a node test calls, how the editor reaches the viewer (finding 19, D-616 F19: one viewer with an editor interface), which elements a check reads, and how a browser check reads the working copy. TR-EDIT-004: node checks read DOM text and what the page hands to the drawing; TR-EDIT-005: browser checks wait on page state.

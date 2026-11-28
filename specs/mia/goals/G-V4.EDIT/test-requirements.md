@@ -53,8 +53,8 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Requirement: REQ-GA-061
 - Group: EP
 - Kind: setup
-- Text: These checks shall run the real page modules of `graph_app/` under `node --test` on the fake DOM (`tests/js/fake-dom.mjs`) against the protected JS mock of IF-104 v3, only through its routes, and shall count only while the v3 JS contract suite passes on that mock; the mock's `check` and the refusals of save and restore give the answers of IF-301's real rule set for the same graph (the mock is seeded with the reports of the Python rule set, recorded by the contract suite); assertions are on text, attributes, elements and what the page hands to the drawing library, never on pixels, colours or focus (as TR-VIEW-004, 005).
-- Rationale: the mock is only as good as its contract suite (decomposition rule); a mock with its own rules would let the page pass on reports the backend never gives.
+- Text: These checks shall run the real page modules of `graph_app/` under `node --test` on the fake DOM (`tests/js/fake-dom.mjs`) against the protected JS mock of IF-104 v3, only through its routes, and shall count only while the v3 JS contract suite passes on that mock; the mock's `check` and the refusals of save and restore implement the rules `step_identity`, `connection_endpoints` and `cycle` (as the v2 mock), the page checks use no other rule, and the contract suite shows the mock's report equal to the real one for its golden graphs (D-669); assertions are on text, attributes, elements and what the page hands to the drawing library, never on pixels, colours or focus (as TR-VIEW-004, 005).
+- Rationale: the mock is only as good as its contract suite (decomposition rule); a JS mock cannot run the Python rule set, so the page checks stay inside the three rules the contract suite compares (D-669).
 - Credibility aspect: stand-in fidelity
 - Verified by: the IF-104 v3 contract suite on both sides
 - Status: Draft (accepted by group, D-667; Status for the owner to set)
@@ -86,7 +86,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Requirement: REQ-GA-064
 - Group: CR
 - Kind: setup
-- Text: The protected checks of IF-104 v1 and v2 and of VIEW shall stay byte-identical to `goal/v4` except TC-GA-039 in `tests/acceptance/test_graph_view_browser.py` and the expectations of `fixed: true` in `tests/js/graph-arrangement.test.mjs` and `tests/js/graph-viewer-arrange.test.mjs`, which change only by amendment A-211, written outside the implementing session; the v3 suite files count only when byte-identical to those of EDIT's red commit (`plan-baseline-edit`).
+- Text: The protected checks of IF-104 v1 and v2 and of VIEW shall stay byte-identical to `goal/v4` except TC-GA-039 in `tests/acceptance/test_graph_view_browser.py`, which changes only by amendment A-211 (D-670; TC-GA-026 stays, REQ-GA-064 is met inside `drawing.js`), written outside the implementing session; the v3 suite files count only when byte-identical to those of EDIT's red commit (`plan-baseline-edit`).
 - Rationale: REQ-GA-043 and REQ-GA-064 change VIEW's behaviour; nothing else of v1, v2 or VIEW may change, and the implementing session must not adjust a check to its code.
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-edit` at Verify

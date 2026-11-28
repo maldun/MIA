@@ -1,6 +1,6 @@
 # A-211: VIEW's protected checks that change with EDIT (G-V4.EDIT Plan step 4, 2026-11-28)
 
-Status: **proposed** (agent, 2026-11-28), for the owner's approval as a plan amendment. Written in the test session, not the implementing one (TR-EDIT-007).
+Status: **approved** by the owner (2026-11-28, D-670, questionnaire); the box below is the owner's to tick. Written in the test session, not the implementing one (TR-EDIT-007).
 
 - From: REQ-GA-043 changed (the page writes only on Keep and Restore; D-626), REQ-GA-064 (a placed step can be moved again; D-618, D-626).
 - What changes (protected, `tests/acceptance/`):
