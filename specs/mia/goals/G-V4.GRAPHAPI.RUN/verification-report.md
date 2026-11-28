@@ -19,7 +19,7 @@ What remains:
 - **REQ-RUN-048** (A-191) is still Draft. The owner approves it; its check TC-RUN-050 is green.
 - **V-1 to V-5** are low-severity questions for the owner (see "Owner's decisions"). None blocks the merge.
 
-- [X] Verified by the owner (verdict, and the answers to the questions in "Owner's decisions" below). Date:
+- [X] Verified by the owner (verdict, and the answers to the questions in "Owner's decisions" below). Date: 2026-11-28
 
 ## Automated checks (all run by me, 2026-11-28, Python 3.12 venv `mia312`; scratch output was in the session scratchpad, since cleared)
 | Check | Result |
