@@ -98,7 +98,7 @@ export function createEditor({ document, viewer, api, layout = 'A', onLayout = (
       actions.replaceChildren(editToggle, editReason, undoButton, redoButton, saveArrButton, restoreButton, switchLabel);
       sideKeep.replaceChildren(keepButton, discardButton);
       sidePanel.replaceChildren(el('h2', {}, 'Editing'), reportBox, el('h3', {}, 'Add a step'), addGroup, el('h3', {}, 'Connect'), connGroup, headerButton, formBox, changesBox, sideKeep);
-      if (!sidePanel.isConnected) root.append(sidePanel);
+      if (!sidePanel.isConnected) root.insertBefore(sidePanel, actionsRow);      // Tab order: picture, the panel, then the actions row (the grid places it right)
       leftEdit.remove();
     }
     showState();

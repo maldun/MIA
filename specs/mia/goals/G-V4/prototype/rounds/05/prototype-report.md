@@ -1,7 +1,7 @@
 # Prototype report: G-V4, round 05 (G-V4.EDIT, MVP)
 
 Status: Prototype (reviewable draft, no product guarantees until parts are `real`) · Location: `specs/mia/goals/G-V4/prototype/rounds/05/` · Code: worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/prototype-g-v4`, branch `prototype/g-v4`
-Scope: the outcomes of G-V4.EDIT not tried in round 02 (`run.md`) · Budget: 5 checkpoints of about an hour · State: closed at CP23 by the owner's decision D-606 (2026-11-28): CONTEXT is planned before EDIT. CP24 (the layouts) started and paused: `graph_app_edit/viewer.js` holds the viewer hooks; the two layouts (A in place: actions row and left column; B a side panel right of the picture) are described in finding 13. CP25, the owner's validation sheet, was not run: nothing of this round has been tried in a browser
+Scope: the outcomes of G-V4.EDIT not tried in round 02 (`run.md`) · Budget: 5 checkpoints of about an hour · State: closed at CP23 by D-606 (2026-11-28), **reopened for CP24 and CP25 by D-609** (2026-11-28, under this round's authorized `run.md`): CP24 done on the current `prototype/g-v4` code (round 06 included); CP25 is `validation.md`, for the owner
 
 ## Question
 Can one editor, which knows no kind of graph, build its forms, checks and choices from a description of the graph's kind that the backend gives (FR-92, D-403, D-404, D-471 (2)), refuse to change graphs of kinds it cannot edit (FR-72, FR-73, D-602), copy a step only within its kind (FR-94), and fit into VIEW's frame in a layout the owner chooses (FB-1)?
@@ -28,6 +28,15 @@ FR-68 to FR-74, FR-91, FR-92, FR-94, NFR-18 of `specs/mia/goals/G-V4.EDIT/top-le
   - The copy form offers only graphs of the source graph's kind, and says why a copy was refused.
   - `proto_checks/cp23_check.py`: 8 of 13 failed before the change, 13 pass after. `cp23.test.mjs` adds 2 checks. Round 02's `cp10` (independent copy, own history, names, rules, owner only, live store) is rerun: 20 pass.
   - The fixtures of CP22 moved to `proto_checks/cp22_check_fixtures.py`, so both checks share them.
+
+- **CP24: the editing panel in VIEW's frame, two layouts** (D-609; `graph_app_edit/`, page `/edit/?layout=A|B`).
+  - The page is VIEW's product page (`graph_app/`: frame, drawing, tokens, theme) with a copy of its `viewer.js` that has five hooks for the editor (`graph_app_edit/viewer.js`, marked `CP24`). The editor (`graph_app_edit/editor.js`) uses round 05/06's modules unchanged (`edit-model.js`, `edit-panel.js`, `undo-stack.js`, `change-log.js` of `graph_app_v2/`); the backend serves `graph_app_edit/`, then `graph_app/`, then `graph_app_v2/` under `/edit/` (`graph_proto_app.py`).
+  - **Layout A, in place:** the actions row holds Edit, add step, connect, Categories and relations (context only), Undo, Redo, Keep, Discard, Save arrangement and Restore (on an older version). In edit mode the left column holds the rule report on top, the form, and the changes to keep with their reasons; the step list stays below them.
+  - **Layout B, side panel:** in edit mode a third column right of the picture holds the rule report, add step, connect, the header button, the form, the changes, Keep and Discard; the actions row keeps Edit, Undo, Redo, Save arrangement and Restore; the left column stays read-only (a hint says where the form is).
+  - A prototype switch in the actions row (`#layout-switch`, also `?layout=`) moves the same controls between the places, so the working copy, the form and the undo history survive a switch.
+  - Both layouts edit a workflow graph and a context graph (round 06's categories as kinds of step, relations offered between categories, the source note, the header editor). Light and dark follow the main app's tokens.
+  - Checks: `proto_checks/cp24.test.mjs` (6, fake DOM of the product's JS tests, read only) and `proto_checks/cp24_browser.py` (19, headless Firefox: AC-1 in a context graph, a workflow graph in edit mode, restore, in A light and B dark, and the switch). Screenshots `cp24-A-light-context.png`, `cp24-A-light-workflow.png`, `cp24-B-dark-context.png`, `cp24-B-dark-workflow.png`, `cp24-B-light-switched.png`.
+  - Not placed: the copy of a step (G-V4.EDITPLUS since D-608; round 02's copy form stays on the old prototype page).
 
 ## Findings
 1. **The round 02 forms come out of the profile unchanged.** Same fields, labels, start contents and messages for the three workflow types. The only visible difference is the internal field name of the stop limits (`stop.max_repetitions` instead of `max_repetitions`), which `cp8.test.mjs` now uses.
@@ -56,6 +65,15 @@ FR-68 to FR-74, FR-91, FR-92, FR-94, NFR-18 of `specs/mia/goals/G-V4.EDIT/top-le
 
 13. **The profile language may not fit context graphs (the owner's question, D-606).** In the stored form a context node's type is one of its graph's *categories*, each with a JSON schema the node must match (`graph_tables._context_node_refusal`, REQ-GTB-024). The profile of CP21 describes *fixed* node types per kind with simple fields. A context profile would need types read from the graph's categories and a form built from a JSON schema. CP21's made-up kind proved generality only for kinds of the fixed shape. **For CONTEXT's Plan:** how a node type and its fields are described (a per-graph list from the categories, forms from JSON schema), then EDIT's profile language and IF-104 v3 `kinds` follow it. The layouts proposed for CP24, for EDIT's Plan when it resumes: **A in place**: the actions row holds Edit, add step, connect, Undo, Redo, Keep, Discard, Save arrangement; the left column becomes the form with the rule report on top and the changes to keep below. **B side panel**: in edit mode a third column right of the picture holds rule report, add step, connect, form, changes, Keep and Discard; the actions row keeps Edit, Undo, Redo, Save arrangement; the left column stays read-only.
 
+14. **The rule report scrolled out of view with a long form** in both layouts (first look at the screenshots, CP24). Fixed in the prototype: the rule report sticks at the top of its place, and in B Keep and Discard stick at the bottom. **For Plan:** the rule report and Keep stay in view while the form scrolls, in the chosen layout.
+15. **A: the actions row takes three lines while editing** (add step, connect with its relation and source note, then the buttons) at 1500 px width, and the picture loses that height. The left column holds a long form (a tool list) together with the step list. Seen in `cp24-A-light-*.png`.
+16. **B: the side panel takes a third of the width** (picture 684 px of 1500 in `cp24-B-dark-context.png`), and the left column is nearly empty while editing (the hint and the step list). The form has room, and the picture stays as high as when viewing.
+17. **A: the left column keeps its heading "Selection"** while it holds the editor. **For Plan:** the heading says what the column holds in edit mode.
+18. **Text typed for one graph stayed in the connect inputs for the next** (a context graph's source note became a workflow connection's `as`). Fixed in the prototype: Edit clears the inputs. **For Plan:** each Edit starts with empty inputs.
+19. **The viewer needs an interface for the editor.** The copy of VIEW's `viewer.js` differs in five places: the selection goes to the editor while editing, the editor hears when a graph or version was opened, a working copy is drawn where the steps are, the places are read for the arrangement save, and the graph is opened again after a keep. **For Plan (EDIT):** these hooks become part of VIEW's product `viewer.js` (a change of VIEW's page in EDIT's task; VIEW's checks must stay green), not a second viewer.
+20. **Tab order in B:** the side panel first came after the history and the status bar, because it was added last. Fixed: it sits after the picture in the page, the grid places it on the right. **For Plan:** the Tab order follows the reading order of the chosen layout.
+21. **The prototype backend has no `store` route of IF-104 v2;** the CP24 page reads the store state from `/api/v2/status`. Not for Plan (the product backend has the route).
+
 ## Assumptions and choices the prototype made
 | ID | Choice | Alternative | Why |
 |---|---|---|---|
@@ -63,6 +81,8 @@ FR-68 to FR-74, FR-91, FR-92, FR-94, NFR-18 of `specs/mia/goals/G-V4.EDIT/top-le
 | ASM-10 | field names are paths into the node's data (`stop.max_seconds`) | a nested field type | keeps the form flat and the stored shape unchanged |
 | ASM-11 | a kind of the registry without a profile is not editable | edit it with text fields only | an editor without a description could write content its rules never saw |
 | ASM-12 | the kind guard comes before the conflict and shape checks of a keep | after them | the kind decides whether anything can be kept at all, so its reason is the one worth telling |
+| ASM-18 | CP24: Restore sits in the actions row in both layouts, shown only on an older version of an editable kind | in the history row beside the version | the actions row is where the owner looks for what changes the graph |
+| ASM-19 | CP24: the step list stays visible in edit mode in both layouts | hidden while editing | it is the keyboard path to a step's form (REQ-GA-041) |
 
 ## Prototype tests (run once here; the carry-over decision decides what happens)
 | Check | Command | Result |
@@ -74,3 +94,6 @@ FR-68 to FR-74, FR-91, FR-92, FR-94, NFR-18 of `specs/mia/goals/G-V4.EDIT/top-le
 | product tests touching the read path | `tests/test_graph_model_*.py` (4 files), `tests/acceptance/test_view_backend.py` | OK |
 | round 02 and 04 regression after the merge | `cp8_check.py`, `cp9_check.py`, `cp10_check.py`, `cp11_check.py`, `cp19_check.py` | 24, 19, 20, 21, 14 pass |
 | all prototype JS checks | `node --test "proto_checks/*.test.mjs"` | 66 pass (after CP23) |
+| CP24 the two layouts on the fake DOM | `node --test proto_checks/cp24.test.mjs` | 6 pass, 2026-11-28 |
+| CP24 browser walk, A light and B dark, the switch | `/home/maldun/prog/Python/venvs/mia312/bin/python proto_checks/cp24_browser.py` | 19 pass, 2026-11-28, Fedora host, headless Firefox |
+| regression after CP24 | `node --test "proto_checks/*.test.mjs"`; `cp21`, `cp22`, `cp23`, `cp27`, `cp28`, `cp29` checks; `cp28_browser.py`; `node --test "tests/js/graph-*.test.mjs"` | 86 pass; 15, 12, 13, 25, 20, 19 pass; 14 pass; 55 pass (2026-11-28) |
