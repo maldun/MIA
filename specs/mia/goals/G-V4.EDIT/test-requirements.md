@@ -82,15 +82,16 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Status: Approved
 
 ### TR-EDIT-007 – Protected material
-- Applies to: TC-GA-039 (changed), TC-GA-058, TC-IF-104-28 to TC-IF-104-32
+- Applies to: TC-GA-039 (changed), TC-GA-058, TC-GA-067 (changed), TC-GA-069 (changed), TC-IF-104-28 to TC-IF-104-32
 - Requirement: REQ-GA-064
 - Group: CR
 - Kind: setup
-- Text: The protected checks of IF-104 v1 and v2 and of VIEW shall stay byte-identical to `goal/v4` except TC-GA-039 in `tests/acceptance/test_graph_view_browser.py`, which changes only by amendment A-211 (D-670; TC-GA-026 stays, REQ-GA-064 is met inside `drawing.js`), written outside the implementing session; the v3 suite files count only when byte-identical to those of EDIT's red commit (`plan-baseline-edit`).
+- Text: The protected checks of IF-104 v1 and v2 and of VIEW shall stay byte-identical to `goal/v4` except TC-GA-039 in `tests/acceptance/test_graph_view_browser.py`, which changes only by amendment A-211 (D-670; TC-GA-026 stays, REQ-GA-064 is met inside `drawing.js`), written outside the implementing session; the v3 suite files count only when byte-identical to those of EDIT's red commit (`plan-baseline-edit`), except `tests/acceptance/test_graph_edit_browser.py`, whose TC-GA-067 (Tab part) and TC-GA-069 change only by amendment A-212 (D-679: a Tab that leaves the focus on the same element, not cancelled by the page, counts as reaching the address bar and puts the focus on the body; this is the checks' only step that is not a key press, TR-VIEW-012), written outside the implementing session.
 - Rationale: REQ-GA-043 and REQ-GA-064 change VIEW's behaviour; nothing else of v1, v2 or VIEW may change, and the implementing session must not adjust a check to its code.
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-edit` at Verify
-- Status: Approved
+- Status: Draft
+- History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again
 
 ### TR-EDIT-008 – The injected text
 - Applies to: TC-GA-071

@@ -10,6 +10,8 @@ Every check is exact: the expected value is a status and error code, a version n
 
 **Protected checks of VIEW that change** (amendment A-211, written outside the implementing session, TR-EDIT-007, D-670): TC-GA-039 (REQ-GA-043 changed). TC-GA-026 stays: REQ-GA-064 is met inside `drawing.js` (released after settling); the unit test `tests/js/graph-drawing-scheme.test.mjs` (not protected) changes test-first in the implementing task.
 
+**The page's end in headless Firefox** (proposed amendment A-212, D-679, for the owner's approval): headed Firefox goes by Tab from the page's last control to its toolbar (the address bar) and from there to the page's start; headless Firefox keeps the focus on the last control. In TC-GA-067's Tab part and TC-GA-069 a Tab that leaves the focus on the same element (not the body), and that the page did not cancel, counts as reaching the address bar; the check then puts the focus on the body, so the next Tab starts at the top of the page. A page that moves the focus itself (a trap) or cancels the Tab gets no such step. History: 2026-11-29, added for A-212 (D-679, T-06's stop condition).
+
 ## Test cases
 | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
 |---|---|---|---|---|---|---|
@@ -284,6 +286,7 @@ SMOKE-EDIT-001 (above).
 - When: the side panel is scrolled to its end, and the owner presses Tab from the address bar
 - Then: the rule report and Keep are both still visible in the side panel
 - And: the focus goes Edit, Undo, Redo, the step list, the picture, the side panel, and only then history and status bar
+- Note: "the address bar" is reached as headed Firefox does after the page's last control; in headless Firefox the check emulates that step (A-212, D-679, see above). History: 2026-11-29, note added by A-212 (proposed).
 
 ### TC-GA-068 – The editor in light and dark
 - Verifies: REQ-GA-084
@@ -294,7 +297,7 @@ SMOKE-EDIT-001 (above).
 
 ### TC-GA-069 – Editing by keyboard
 - Verifies: REQ-GA-085
-- Given: the real page in Firefox, key presses only
+- Given: the real page in Firefox, key presses only (a Tab past the page's last control goes on at the page's start, as in headed Firefox; emulated in headless Firefox, A-212, D-679; History: 2026-11-29, added by A-212, proposed)
 - When: the owner opens `cp2.multi`, chooses Edit, adds a data step, sets its value, connects it to `step.write` through the form, undoes and redoes the connection, keeps
 - Then: version 5 holds the new step and the connection
 
