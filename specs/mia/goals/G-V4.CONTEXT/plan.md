@@ -103,4 +103,4 @@ To be filled at each install: which checks are red for the right reason (asserti
 - Notes for other subgoals: EDIT builds `change_header` and restore with the rule report (A-226); BUILDER decides the pinned context graph and stale testbenches (its goal record, Open points); a later VIEW slice takes FR-97.
 
 ## Plan gate
-- [ ] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (backend red tests staged in `specs/mia/amendments/A-225/tests/`, page red tests after EDIT's core). Date:
+- [X] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (backend red tests staged in `specs/mia/amendments/A-225/tests/`, page red tests after EDIT's core). Date: 2026-11-28
