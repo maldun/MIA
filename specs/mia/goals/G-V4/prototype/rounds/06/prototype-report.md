@@ -96,11 +96,11 @@ FR-75 of `specs/mia/goals/G-V4.CONTEXT/top-level-spec.md` (fingerprint `aee3c554
 ## Carry-over (decided by the owner before Plan step 1b)
 | Item | Proposed | Decision |
 |---|---|---|
-| Header extras and their record checks (`header_problem`, `ContextGraphModel`) | adapt: into `graph_model` and `graph_tables` by the IF-301 amendment | [ ] |
-| `fields_to_schema` and the field language with `closed` | carry: one description for both kinds (D-633) | [ ] |
-| The seven rules (`report`) | carry into `graph_rule_set` as the context entry of the registry | [ ] |
-| `profileFor`, `relationsBetween`, `setHeader`, `copyDefinitions` (page) | adapt: into EDIT's core and the context profile (D-631) | [ ] |
-| The kinds answer with `types_from`, `node_fields`, `list: "relations"` | carry: draft of IF-104 v3 `kinds` | [ ] |
-| Restore answering the rule report (finding 5) | carry into IF-104 v3 | [ ] |
-| Header editor as JSON text (ASM-17) | discard or adapt, after finding 11 | [ ] |
-| `cp28_browser.py` walk | adapt as the browser check of AC-1 | [ ] |
+| Header extras and their record checks (`header_problem`, `ContextGraphModel`) | adapt: into `graph_model` and `graph_tables` by the IF-301 amendment | as proposed (D-640) [ ] |
+| `fields_to_schema` and the field language with `closed` | carry: one description for both kinds (D-633) | as proposed (D-640) [ ] |
+| The seven rules (`report`) | carry into `graph_rule_set` as the context entry of the registry | as proposed (D-640) [ ] |
+| `profileFor`, `relationsBetween`, `setHeader`, `copyDefinitions` (page) | adapt: into EDIT's core and the context profile (D-631) | as proposed (D-640) [ ] |
+| The kinds answer with `types_from`, `node_fields`, `list: "relations"` | carry: draft of IF-104 v3 `kinds` | as proposed (D-640) [ ] |
+| Restore answering the rule report (finding 5) | carry into IF-104 v3 | as proposed (D-640) [ ] |
+| Header editor as JSON text (ASM-17) | adapt: kept as CONTEXT's category editor (F11, D-639) | as proposed (D-640) [ ] |
+| `cp28_browser.py` walk | adapt as the browser check of AC-1 | as proposed (D-640) [ ] |
