@@ -44,6 +44,9 @@ Inside the scope of G-V4 (`../G-V4/goal.md`). Items are the existing top-level i
 | N-5 Graph app (page, vendored vis-network) | stand-in | the viewer is used as it is; no change here |
 | documents | stand-in | the owner's sample documents and the marked samples |
 
+## Open points
+- **Pinned context graph and stale testbenches (FR-41, last part; FR-44).** FR-41 says a tested or trusted skill pins the version of its context graph, a draft follows the latest, and a new version of a context graph marks the testbenches of the skills that name it as stale. No requirement covers this yet. Today a skill names its context graph by ID only (REQ-WFM-040), a workflow graph names a testbench ID that nothing reads (REQ-WFM-044, REQ-GTB-017), and the six eval suites are linked to their skills in code (`SUITE_OF`). From G-V4.CONTEXT on, the owner can keep new versions of a context graph, so this matters as soon as a skill reads its context graph (FR-104, in this goal). To decide in BUILDER's Plan: the pin and the stale mark here, or with FR-44 (testbench and budgets, goal D, out of G-V4). Noted by the owner's request in G-V4.CONTEXT's Plan, 2026-11-28.
+
 ## Agreement
 | Subgoal | Agreed by | Date |
 |---|---|---|
