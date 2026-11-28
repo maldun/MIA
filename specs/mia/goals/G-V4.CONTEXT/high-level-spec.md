@@ -47,7 +47,7 @@ Hard bounds: **none** (owner, D-646 (3)). The prototype's checks of a context gr
 - Text: The Workflow management shall keep the categories, the relations and the budget of a context graph in the graph's header, versioned with the graph, and shall give them back with every version it reads.
 - Rationale: D-632; the product's save path dropped them (prototype finding 3).
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
 
 ### HR-002 – One description of a type of step
 - Kind: rule
@@ -55,7 +55,7 @@ Hard bounds: **none** (owner, D-646 (3)). The prototype's checks of a context gr
 - Text: The Graph tables shall derive the schema of every type of step, a category of a context graph and a workflow type alike, from its field list, and shall check every step on keep against the schema of its type.
 - Rationale: D-633: the editor's forms and the backend's checks come from the same list and cannot disagree.
 - Depends on: DEP-1, DEP-3
-- Status: Draft
+- Status: Approved
 
 ### HR-003 – The rules of the context kind in the one registry
 - Kind: rule
@@ -63,7 +63,7 @@ Hard bounds: **none** (owner, D-646 (3)). The prototype's checks of a context gr
 - Text: The registry of kinds shall hold the eight rules of the context kind in the order of IF-301 v6, and every check, keep and restore of a context graph shall report every broken rule with its parts.
 - Rationale: FR-75 "written in one place together with the workflow rules"; D-634, D-639 F6, D-641.
 - Depends on: DEP-1, DEP-5
-- Status: Draft
+- Status: Approved
 
 ### HR-004 – Problems shown while editing
 - Kind: rule
@@ -71,7 +71,7 @@ Hard bounds: **none** (owner, D-646 (3)). The prototype's checks of a context gr
 - Text: While the owner edits a context graph, the page shall show the rule report of the working copy and shall not let the owner keep a working copy that breaks a rule.
 - Rationale: FR-75 "the problem is shown while editing"; the prototype showed it through the check route (CP28).
 - Depends on: DEP-6
-- Status: Draft
+- Status: Approved
 
 ### HR-005 – Categories and relations re-used by copy
 - Kind: rule
@@ -79,7 +79,7 @@ Hard bounds: **none** (owner, D-646 (3)). The prototype's checks of a context gr
 - Text: The owner shall be able to copy categories and relations from another context graph into the working copy, and a copied name that clashes with one the graph has shall be named and not copied.
 - Rationale: D-632: re-use is by copy; the prototype's `copyDefinitions` (CP29).
 - Depends on: DEP-6
-- Status: Draft
+- Status: Approved
 
 ### HR-006 – Content of a context graph is text
 - Kind: constraint
@@ -87,7 +87,7 @@ Hard bounds: **none** (owner, D-646 (3)). The prototype's checks of a context gr
 - Text: The page shall show every field, category name, relation name and source note of a context graph as text, and shall never run or interpret it as markup.
 - Rationale: TLS 3.5: the content may come from documents and web text and is untrusted data; BUILDER later fills context graphs from such text.
 - Depends on: DEP-2
-- Status: Draft
+- Status: Approved
 
 ### HR-007 – Measure: AC-1 end to end (OC-1)
 - Kind: measure
@@ -98,7 +98,7 @@ Hard bounds: **none** (owner, D-646 (3)). The prototype's checks of a context gr
 - Rationale: OC-1; validated in the prototype (D-645).
 - Reference: Fedora host, Python 3.12, Firefox of DEP-4.
 - Detail in: the test requirements of this subgoal.
-- Status: Draft
+- Status: Approved
 
 ### HR-008 – Measure: the field lists and the stored schemas agree
 - Kind: measure
