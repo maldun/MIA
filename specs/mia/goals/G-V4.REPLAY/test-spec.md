@@ -1,6 +1,6 @@
 # Test specification: G-V4.REPLAY
 
-**Requirements:** `requirements.md` (REQ-GA-091 to REQ-GA-134, approved by the owner, D-707, D-708)   **High-level spec:** HR-001 to HR-012 (no hard bound; measures HR-010 to HR-012), approved `c717dae4`   **Contract:** IF-104 v2 routes 4, 5, 7 with v3's entries (A-210, A-213), unchanged (D-691)   **Status:** Draft (2026-11-29, Plan step 3, written by the agent for the owner's review one check at a time)
+**Requirements:** `requirements.md` (REQ-GA-091 to REQ-GA-134, approved by the owner, D-707, D-708)   **High-level spec:** HR-001 to HR-012 (no hard bound; measures HR-010 to HR-012), approved `c717dae4`   **Contract:** IF-104 v2 routes 4, 5, 7 with v3's entries (A-210, A-213), unchanged (D-691)   **Status:** Approved (2026-11-29, Plan step 3, written by the agent for the owner's review one check at a time)
 
 Where they go at the merge: every TC-GA row and its scenario into `specs/mia/nodes/N-5-graph-app/test-spec.md` (a section "Test cases of G-V4.REPLAY"), SMOKE-REPLAY-001 into the root smoke tests beside SMOKE-VIEW-002; the test requirements TR-REPLAY-001 to 014 into `specs/mia/test-requirements.md` by an owner's script, as for VIEW and EDIT.
 
