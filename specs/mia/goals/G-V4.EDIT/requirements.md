@@ -516,15 +516,15 @@
 ### REQ-GA-078 – A kind the editor cannot change
 - Level: low   Subject: GraphApp
 - Group: FP
-- Text: When the owner opens a graph whose kind is not editable or not in the kinds answer, the Graph app shall show it read-only with its kind and reason, without Edit or Restore.
+- Text: When the owner opens a graph whose kind is not editable or not in the kinds answer, the Graph app shall show it read-only with its kind and reason, with Edit disabled and no Restore.
 - Rationale: refines OC-9, FR-72, FR-73; D-602; the backend refuses too (REQ-API-074, 075)
 - Parent: FR-72, FR-73
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock, `ctx.one` shows "context" and the reason of REQ-API-072, Edit disabled, and no Restore in its history; `odd.plan` shows "plan" and the `unknown_reason` (exact)
 - Verified by: TC-GA-065
-- Status: Approved
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
+- Status: Draft
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; Commit of G-V4.EDIT, 2026-11-29, text changed by D-686 (Verify V-7): "without Edit or Restore" becomes "with Edit disabled and no Restore", as its criterion, TC-GA-065 and the page say; Status back to Draft for the owner's approval.
 
 ## Group LY – layout B, look and keyboard
 

@@ -55,7 +55,7 @@ Checks: TC-IF-104-28 to 32 and TC-API-071 to 080 into N-2.1's test spec, TC-WFM-
 A-210 (IF-104 v3, joint amendment at the parent, with A-226), A-211 (VIEW's TC-GA-039), A-212 (headless Tab), A-213 (REQ-GA-090, REQ-GA-017 changed, IF-104 v3 interpretation, TD-120). Joint amendments marked applied in `specs/mia/goals/G-V4/goal.md` (A-210, A-211, A-213; A-213 changes IF-104 v3, which CONTEXT's T-04 builds on).
 
 ## Decisions
-D-600 to D-629, D-660 to D-685 (EDIT's ranges). Verify: D-680 (V-1, V-2 deferred as TD-120), D-681 (V-3, A-213), D-682 (V-4, V-5, V-9), D-683 (V-6), D-684 (A-213 open points, TD-120's number and place), D-685 (re-verify Q-8 to Q-10). No new decision in this Commit; next free D-686.
+D-600 to D-629, D-660 to D-685 (EDIT's ranges). Verify: D-680 (V-1, V-2 deferred as TD-120), D-681 (V-3, A-213), D-682 (V-4, V-5, V-9), D-683 (V-6), D-684 (A-213 open points, TD-120's number and place), D-685 (re-verify Q-8 to Q-10). Commit: D-686 (V-7, REQ-GA-078's wording), D-687 (check IDs written out in the staged `Applies to:` lines), D-688 (witnesses of G-V4's accepted cases). Next free D-689 (the last of EDIT's range).
 
 ## Frozen requirements unchanged
 `goal_check.py --spec-dir specs/mia --parent-ref goal/v4`: no frozen requirement changed against `goal/v4` (no GL5 line beyond G-V2's known IF-203 and IF-301 lines). ERROR lines 191 (173 at the merge commit `9207abb6`): 20 new GL2 lines at G-V4 for the moved EDIT items with HR parents (REQ-API-069 to 078, REQ-GA-056 to 090, REQ-WFM-172 not listed by ID in G-V4's scope), the same kind that RUN's and RULES' moved items show; REQ-GA-043's GL2 line is gone, and so is GL6 for EDIT's Verify.
@@ -66,7 +66,7 @@ None. EDIT changes no prompt, skill, pipeline, model call, tool or model pin; no
 ## Verification result and deviations
 - Verified with accepted deviations (both boxes ticked). V-3 closed by A-213 and T-08; V-5 (status bar) closed; V-9 written into IF-104 v3 (A-213); V-4 and the rest of V-5 accepted (D-682); V-6 tidied or left to the owner (D-683).
 - V-10 and V-11 written down in this Commit (D-685): REQ-GA-090's text (Draft) and two lines of `page-interface-note.md` (`showEditState` in section 2, `[data-rules-unchecked]` in the `rules` part of section 3, History line), for the owner's approval.
-- V-7 (Info, open): REQ-GA-078's text says "without Edit or Restore", its criterion and TC-GA-065 say "Edit disabled", and the page shows Edit disabled with the reason. The report proposed "Phase 2 wording at the merge"; no decision names it, so the text is unchanged here (question 1 below).
+- V-7 decided by D-686: REQ-GA-078's text now says "with Edit disabled and no Restore", as its criterion, TC-GA-065 and the page; Status Draft for the owner's approval (N-5 and the goal file).
 - V-8 closed by the move (the 22 trace errors and the model block).
 
 ## Known limitations (open deferrals)
@@ -82,21 +82,21 @@ None. EDIT changes no prompt, skill, pipeline, model call, tool or model pin; no
 | PostgreSQL, IF-102 contract | `test_storage_postgres.py` 45 OK; `contract_postgres.sh` 12 OK |
 | JavaScript | `tests/js`, `tests/acceptance`, `tests/acceptance/contract`: 375 tests, 346 pass, 0 fail, 29 skipped (the real side of the IF-104 JS suites, run by the Python suites) |
 | Model | `gen_node_requirements_model.py`: 792 node requirements; `check_sysml_model.py` OK; `check_sysml.sh` 4 files, 0 errors, 0 warnings |
-| Traceability | at the merge commit: 608 ERROR lines, 22 about EDIT (V-8). Now in `specs/mia`: 628 (EDIT's checks wait for their test requirements). Scratch copy after `apply_merge_g_v4_edit.sh --do`: **597**, 11 about EDIT (question 2) |
+| Traceability | at the merge commit: 608 ERROR lines, 22 about EDIT (V-8). Now in `specs/mia`: 628 (EDIT's checks wait for their test requirements). Scratch copy after `apply_merge_g_v4_edit.sh --do` (with D-687's written-out IDs): **587**, 1 about EDIT (HR-008's test marker in the protected `tests/acceptance/test_edit_backend.py`; HR-008 lives in the goal's high-level spec; it was there before the merge too) |
 | Eval subset | not run: no prompt, skill, pipeline or model pin changed |
 
 ## What the owner does by hand
 In this worktree (`/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-edit`, branch `goal/v4.edit`):
-1. `bash tools/apply_merge_g_v4_edit.sh` to see the diff (`--report` gives the readable form), then `bash tools/apply_merge_g_v4_edit.sh --do`. It prints 11 trace errors about EDIT (see question 2).
+1. `bash tools/apply_merge_g_v4_edit.sh` to see the diff (`--report` gives the readable form), then `bash tools/apply_merge_g_v4_edit.sh --do`. It prints 1 trace error about EDIT (HR-008's test marker, see Checks).
 2. `git add specs/mia/test-requirements.md && git commit -m "plan: EDIT test requirements installed"`
-3. Approvals for the D-685 changes (Draft, yours to set): REQ-GA-090 in `specs/mia/nodes/N-5-graph-app/requirements.md` (Status Draft, its History line names D-685); the History line of `specs/mia/goals/G-V4.EDIT/page-interface-note.md` (the 2026-11-29 Commit entry).
+3. Approvals (Draft, yours to set): REQ-GA-090 (D-685) and REQ-GA-078 (D-686) in `specs/mia/nodes/N-5-graph-app/requirements.md` (Status Draft, their History lines name the decisions; REQ-GA-078 also in the goal's `requirements.md`); the History line of `specs/mia/goals/G-V4.EDIT/page-interface-note.md` (the 2026-11-29 Commit entry).
 4. Stale approval records (D-683, D-685 Q-10; `requirement-sign` does not find these lines yet), each to edit by hand:
    - `specs/mia/amendments/A-213-note.md:3` and `specs/mia/amendments/A-212-note.md:3`: "Status: **drafted** …", although both boxes are ticked
    - `specs/mia/goals/G-V4.EDIT/page-interface-note.md`, History: "amendment A-213 (drafted, …)"
    - History lines that do not name the approval: REQ-GA-017 (changed) (now in `specs/mia/nodes/N-5-graph-app/requirements.md`, and `specs/mia/goals/G-V4.EDIT/requirements.md`), REQ-GA-067 (N-5 and the goal file), TR-EDIT-001, 004 and 007 ("back to Draft for the owner to approve again", in the goal's protected `test-requirements.md` and in the staged draft `specs/mia/amendments/merge-g-v4-edit/specs/mia/test-requirements.md`; edit the draft before step 1 so the installed file is right)
    - the header Status lines of `specs/mia/goals/G-V4.EDIT/plan.md`, `requirements.md`, `test-spec.md`, `test-requirements.md` ("Draft …")
    - the plan gate's date: `specs/mia/goals/G-V4.EDIT/plan.md:116` ("Date:" is empty)
-   - (line numbers: REQ-GA-017 at `specs/mia/nodes/N-5-graph-app/requirements.md:221`, REQ-GA-090 at `:724`, REQ-GA-067 at `:789`; the interface note's History at `page-interface-note.md:84` and `:85`)
+   - (line numbers: REQ-GA-017 at `specs/mia/nodes/N-5-graph-app/requirements.md:221`, REQ-GA-090 at `:724`, REQ-GA-078 at `:934`, REQ-GA-067 at `:789`; the interface note's History at `page-interface-note.md:84` and `:85`)
 5. Verified status of the 46 moved items and the two changed ones, when you set it (as for VIEW and TRANSFER).
 
 In the parent's worktree (`/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4`, branch `goal/v4`):
@@ -110,7 +110,7 @@ In the parent's worktree (`/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v
 - EDITPLUS: the arrangement save (REQ-GA-043 changes again), `copy-step` (route 14; golden 11, 12 are its plan's), the live store, TD-91 to TD-94.
 - REPLAY's Implement and EDITPLUS's Plan may start (`specs/mia/handover-2026-11-29-g-v4-lines-edit-context-replay-code.md`).
 
-## Open questions
-1. V-7: change REQ-GA-078's text to "Edit disabled with the reason, no Restore" (its criterion and the page), or keep the text?
-2. trace_check does not expand ranges in `Applies to:` ("TC-API-071 to TC-API-080"), so after the install 10 checks still show "no test requirement applies" (TC-API-072, 074, 076, 077, 079, TC-IF-104-29, 30, TC-GA-056, 062, 068), although TR-EDIT-001 to 003 name them by range. Write the ranges out in the staged draft (same checks, a protected text change you install), or leave it for a trace_check fix? The 11th error is HR-008's test marker in `tests/acceptance/test_edit_backend.py` (HR-008 lives in the goal's high-level spec, not in a requirements.md); it was there before the merge too.
-3. The witnesses of G-V4's accepted cases AC-019 to AC-022, AC-024, AC-025 and AC-036 (`specs/mia/goals/G-V4/accepted-cases.md`) are still "–". Proposal: AC-019 TC-GA-053, TC-GA-054; AC-020 TC-GA-055, TC-GA-057; AC-021 TC-GA-059, TC-GA-073; AC-022 TC-GA-061, TC-IF-104-24 (REQ-API-041; its Detail covers "nothing restored"); AC-024 TC-GA-056; AC-025 TC-GA-062, TC-GA-063; AC-036 TC-GA-070, TC-API-079. Fill them so?
+## Decided at Commit (owner, 2026-11-29, questionnaire, as recommended)
+1. D-686 (V-7): REQ-GA-078 reworded to "with Edit disabled and no Restore"; Draft for your approval.
+2. D-687: the check IDs of TR-EDIT-001 to 010 written out in the staged draft (no ranges, same checks), so `trace_check.py` finds them; the History lines of TR-EDIT-001, 004 and 007 are left for your hand edit.
+3. D-688: the witnesses of AC-019 to AC-022, AC-024, AC-025 and AC-036 filled in `specs/mia/goals/G-V4/accepted-cases.md`.

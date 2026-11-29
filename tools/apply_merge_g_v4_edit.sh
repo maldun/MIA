@@ -15,7 +15,7 @@ copy specs/mia/amendments/merge-g-v4-edit/specs/mia/test-requirements.md specs/m
 finish
 
 echo
-echo "== traceability: errors that name an EDIT check or test requirement (after --do: 11, see merge-request.md: 10 from the ranges in"
-echo "   'Applies to', which trace_check does not expand, and HR-008's test marker)"
+echo "== traceability: errors that name an EDIT check or test requirement (after --do: 1, HR-008's test marker in the protected"
+echo "   tests/acceptance/test_edit_backend.py; HR-008 lives in the goal's high-level spec, not in a requirements.md)"
 python3 ~/.claude/skills/dev-workflow/scripts/trace_check.py --spec-dir specs/mia --tests-dir tests 2>&1 | grep "| ERROR |" \
     | grep -cE "TC-IF-104-(2[89]|3[0-2])|TC-API-0(7[1-9]|80)|TC-WFM-192|TC-GA-0(39|5[2-9]|6[0-9]|7[0-5])|SMOKE-EDIT-001|TR-EDIT-|HR-008" || true

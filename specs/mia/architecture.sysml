@@ -6292,7 +6292,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-078'> AKindTheEditorCannotChange_Ga078 {
         subject s : GraphApp;
-        doc /* When the owner opens a graph whose kind is not editable or not in the kinds answer, the Graph app shall show it read-only with its kind and reason, without Edit or Restore. */
+        doc /* When the owner opens a graph whose kind is not editable or not in the kinds answer, the Graph app shall show it read-only with its kind and reason, with Edit disabled and no Restore. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-079'> TheSidePanel_Ga079 {

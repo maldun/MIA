@@ -1249,7 +1249,7 @@ Test requirements of the checks TC-GTB-048 to 053, TC-IF-301-35 to 39, TC-WFM-18
 Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-192, TC-GA-039 (changed), TC-GA-052 to 075 and SMOKE-EDIT-001, unchanged from `specs/mia/goals/G-V4.EDIT/test-requirements.md` (with A-211 to A-213 installed); their groups EX, DA, EP and CR are rows of the `## Groups` table above, shared with CORE, RULES, VIEW, TRANSFER and RUN.
 
 ### TR-EDIT-001 – Exact values
-- Applies to: TC-IF-104-28 to TC-IF-104-32, TC-API-071 to TC-API-080, TC-WFM-192, TC-GA-052, TC-GA-053, TC-GA-055 to TC-GA-057, TC-GA-059, TC-GA-061 to TC-GA-065, TC-GA-074, TC-GA-075, SMOKE-EDIT-001
+- Applies to: TC-IF-104-28, TC-IF-104-29, TC-IF-104-30, TC-IF-104-31, TC-IF-104-32, TC-API-071, TC-API-072, TC-API-073, TC-API-074, TC-API-075, TC-API-076, TC-API-077, TC-API-078, TC-API-079, TC-API-080, TC-WFM-192, TC-GA-052, TC-GA-053, TC-GA-055, TC-GA-056, TC-GA-057, TC-GA-059, TC-GA-061, TC-GA-062, TC-GA-063, TC-GA-064, TC-GA-065, TC-GA-074, TC-GA-075, SMOKE-EDIT-001
 - Requirement: REQ-API-070
 - Group: EX
 - Kind: unit
@@ -1262,7 +1262,7 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
 
 ### TR-EDIT-002 – The golden store and VIEW's fixture graphs
-- Applies to: TC-IF-104-28 to TC-IF-104-32, TC-API-071 to TC-API-080, TC-WFM-192, TC-GA-052 to TC-GA-063, TC-GA-065 to TC-GA-073
+- Applies to: TC-IF-104-28, TC-IF-104-29, TC-IF-104-30, TC-IF-104-31, TC-IF-104-32, TC-API-071, TC-API-072, TC-API-073, TC-API-074, TC-API-075, TC-API-076, TC-API-077, TC-API-078, TC-API-079, TC-API-080, TC-WFM-192, TC-GA-052, TC-GA-053, TC-GA-054, TC-GA-055, TC-GA-056, TC-GA-057, TC-GA-058, TC-GA-059, TC-GA-060, TC-GA-061, TC-GA-062, TC-GA-063, TC-GA-065, TC-GA-066, TC-GA-067, TC-GA-068, TC-GA-069, TC-GA-070, TC-GA-071, TC-GA-072, TC-GA-073
 - Requirement: REQ-WFM-172
 - Group: DA
 - Kind: setup
@@ -1274,7 +1274,7 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
 
 ### TR-EDIT-003 – The throw-away stores
-- Applies to: TC-IF-104-28 to TC-IF-104-32, TC-API-071 to TC-API-080, TC-WFM-192, TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066 to TC-GA-073, TC-GA-039 (changed)
+- Applies to: TC-IF-104-28, TC-IF-104-29, TC-IF-104-30, TC-IF-104-31, TC-IF-104-32, TC-API-071, TC-API-072, TC-API-073, TC-API-074, TC-API-075, TC-API-076, TC-API-077, TC-API-078, TC-API-079, TC-API-080, TC-WFM-192, TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066, TC-GA-067, TC-GA-068, TC-GA-069, TC-GA-070, TC-GA-071, TC-GA-072, TC-GA-073, TC-GA-039 (changed)
 - Requirement: REQ-WFM-172
 - Group: EP
 - Kind: setup
@@ -1286,7 +1286,7 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
 
 ### TR-EDIT-004 – The page on the IF-104 v3 mock
-- Applies to: TC-GA-052, TC-GA-053, TC-GA-055 to TC-GA-057, TC-GA-059, TC-GA-061 to TC-GA-065, TC-GA-074, TC-GA-075
+- Applies to: TC-GA-052, TC-GA-053, TC-GA-055, TC-GA-056, TC-GA-057, TC-GA-059, TC-GA-061, TC-GA-062, TC-GA-063, TC-GA-064, TC-GA-065, TC-GA-074, TC-GA-075
 - Requirement: REQ-GA-061
 - Group: EP
 - Kind: setup
@@ -1298,7 +1298,7 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
 
 ### TR-EDIT-005 – The real page in Firefox
-- Applies to: TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066 to TC-GA-073, TC-GA-039 (changed)
+- Applies to: TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066, TC-GA-067, TC-GA-068, TC-GA-069, TC-GA-070, TC-GA-071, TC-GA-072, TC-GA-073, TC-GA-039 (changed)
 - Requirement: REQ-GA-088
 - Group: EP
 - Kind: setup
@@ -1322,7 +1322,7 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
 
 ### TR-EDIT-007 – Protected material
-- Applies to: TC-GA-039 (changed), TC-GA-058, TC-GA-067 (changed), TC-GA-069 (changed), TC-IF-104-28 to TC-IF-104-31, TC-IF-104-32 (changed), TC-GA-074, TC-GA-075
+- Applies to: TC-GA-039 (changed), TC-GA-058, TC-GA-067 (changed), TC-GA-069 (changed), TC-IF-104-28, TC-IF-104-29, TC-IF-104-30, TC-IF-104-31, TC-IF-104-32 (changed), TC-GA-074, TC-GA-075
 - Requirement: REQ-GA-064
 - Group: CR
 - Kind: setup
