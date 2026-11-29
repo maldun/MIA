@@ -98,7 +98,7 @@ Also out, not listed as rows: G-V4.EDIT's REQ-API-077, REQ-API-078 (the `change_
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | `top-level-spec.md` approved 2026-11-20 (D-389 to D-391) |
-| Plan | in progress | started 2026-11-29 on `goal/v4.replay` (EDIT's plan approved, D-472); step 0 answered (D-690 to D-695; the gate box is the owner's); step 1a drafted 2026-11-29 (`high-level-spec.md`), for the owner's gate; step 4 (red tests) waits for EDIT's merge into `goal/v4` (D-693) |
+| Plan | in progress | started 2026-11-29 on `goal/v4.replay` (EDIT's plan approved, D-472); step 0 answered (D-690 to D-695; the gate box is the owner's); step 1a drafted 2026-11-29 (`high-level-spec.md`), approved by the owner (`c717dae4`); step 1b drafted 2026-11-29 (`requirements.md`, REQ-GA-091 to REQ-GA-134 in nine groups, Draft, for the owner's batched review); step 4 (red tests) waits for EDIT's merge into `goal/v4` (D-693) |
 | Implement | open | after G-V4.EDIT is merged into `goal/v4`, beside G-V4.EDITPLUS; whichever merges second first merges `goal/v4` into its branch (D-693) |
 | Verify | open | |
 | Commit | open | |
