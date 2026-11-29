@@ -34,7 +34,7 @@
 | 6 | LM | Limits and the instruction-like-text flag (HR-005, HR-009) | REQ-CGB-022, REQ-CGB-023, REQ-CGB-024, REQ-CGB-025, REQ-CGB-026, REQ-CGB-027 | discuss – what the owner sees |
 | 7 | QM | Quality: the equivalence with option 1, the measured pairs (NFR-23, NFR-24, HR-010, HR-012) | REQ-CGB-028, REQ-CGB-029, REQ-CGB-030, REQ-CGB-031, REQ-CGB-032 | discuss – it decides whether the marks carry over |
 | 8 | RD | Reading: the read stage, its order, budget and record (FR-104, HR-007, HR-008) | REQ-CGB-033, REQ-CGB-034, REQ-CGB-035, REQ-CGB-036, REQ-CGB-037, REQ-CGB-038 | accept – internal, decided in D-529, D-530 |
-| 9 | CL | The command for files and folders (D-534) | REQ-CGB-039, REQ-CGB-040, REQ-CGB-041, REQ-CGB-042, REQ-CGB-043 | discuss – new after D-534 |
+| 9 | CL | The command for files and folders (D-534) | REQ-CGB-039, REQ-CGB-040, REQ-CGB-041, REQ-CGB-042, REQ-CGB-043 | approved (D-536) |
 | 10 | ED | The editor: proposed items, confirm selected, build from file, source and original (D-534) | REQ-GA-200, REQ-GA-201, REQ-GA-202, REQ-GA-203, REQ-GA-204, REQ-GA-205, REQ-GA-206 | discuss – the GUI |
 | 11 | IF | The build route and the record of a run (IF-106, IF-107) | IF-106, IF-107, REQ-API-090, REQ-API-091, REQ-API-092, REQ-API-093, REQ-API-094, REQ-API-095 | discuss – changed after D-534; one open point (categories) |
 
@@ -544,13 +544,14 @@
 - Group: RD
 - Text: The read stage of the Context-graph builder shall give no item marked proposed.
 - Rationale: FR-101, TB-context, D-534: proposals are items marked proposed (HR-003)
-- Changed: 2026-11-29, D-534 (no proposed item instead of no run record); back to review
+- Changed: 2026-11-29, D-534 (no proposed item instead of no run record); approved by the owner 2026-11-29 (D-536)
 - Parent: HR-003
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with a graph holding 2 confirmed items and 10 items marked proposed, the read stage gives exactly the 2
 - Verified by: TC-CGB-030
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner in the group review (D-536)
 
 ## Group CL – the command (N-6)
 
@@ -564,7 +565,8 @@
 - Verification method: Test
 - Acceptance criterion: a folder with `a.md`, `b/c.pdf`, `d.png` gives the order `a.md`, `b/c.pdf`; `d.png` is listed as skipped (unknown format)
 - Verified by: TC-CGB-039
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner in the group review (D-536)
 
 ### REQ-CGB-040 – One build per file through the route
 - Level: low   Subject: ContextGraphBuilder   Node: N-6
@@ -576,7 +578,8 @@
 - Verification method: Test
 - Acceptance criterion: against the IF-106 mock, two files give two posts in order with `model: light`; `--model full` gives `full`
 - Verified by: TC-CGB-040
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner in the group review (D-536)
 
 ### REQ-CGB-041 – What the command prints
 - Level: low   Subject: ContextGraphBuilder   Node: N-6
@@ -588,7 +591,8 @@
 - Verification method: Test
 - Acceptance criterion: for the mock's flagged run the first printed lines are the warning and its two passages, followed by `saved 37, refused 3 (name_not_in_document 2, quote_not_in_document 1), limit: none`
 - Verified by: TC-CGB-041
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner in the group review (D-536)
 
 ### REQ-CGB-042 – A failed file does not stop the others
 - Level: low   Subject: ContextGraphBuilder   Node: N-6
@@ -600,7 +604,8 @@
 - Verification method: Test
 - Acceptance criterion: with the mock refusing the second of three files, three posts are made, the reason is printed, the exit code is 1; with no refusal it is 0
 - Verified by: TC-CGB-042
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner in the group review (D-536)
 
 ### REQ-CGB-043 – The owner's session
 - Level: low   Subject: ContextGraphBuilder   Node: N-6
@@ -612,7 +617,8 @@
 - Verification method: Test
 - Acceptance criterion: with both variables set no question is asked; without them the command asks; a wrong password ends with exit code 2 before any post
 - Verified by: TC-CGB-043
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner in the group review (D-536)
 
 ## Group ED – the editor (N-5)
 
@@ -766,7 +772,7 @@
 - Level: low   Subject: WebApplication   Node: N-2.1
 - Group: IF
 - Text: When the proposals of a build need a category or relation type the graph's header lacks, the API of the Web application shall add it to the header of the same new version.
-- Rationale: CONTEXT's rules accept only categories and relation types of the header (D-634); D-429 (3): the builder proposes categories, the owner edits them (open point, D-536)
+- Rationale: CONTEXT's rules accept only categories and relation types of the header (D-634); D-429 (3): the builder proposes categories, the owner edits them (decided D-536: the build adds what is missing)
 - Parent: IF-106
 - Priority: Must
 - Verification method: Test

@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.BUILDER – Tool to build context graphs
 
-**Status:** Approved by the owner, 2026-11-29 (box ticked; groups 1 to 3, D-526). **Changed 2026-11-29 (D-527):** HR-007 and HR-008 rewritten for a context graph per model step, DEP-10 and a key decision added; HR-007 and HR-008 approved again (D-528). **Changed again 2026-11-29 (D-529):** the link is a data node `descriptor.context` wired into a read stage `code.read_context`; no IF-301 change (DEP-10 dropped); HR-007, HR-008 approved again (D-530). **D-534:** the builder is a file tool, proposals are items marked proposed in the graph, confirmed in the editor; HR-003, HR-004, HR-008, HR-013 back to review. **D-530:** no runner change: the limits by a time gate in the workflow, the context text by a slot in the template of the model node that wants it; HR-005 back to review
+**Status:** Approved by the owner, 2026-11-29 (box ticked; groups 1 to 3, D-526). **Changed 2026-11-29 (D-527):** HR-007 and HR-008 rewritten for a context graph per model step, DEP-10 and a key decision added; HR-007 and HR-008 approved again (D-528). **Changed again 2026-11-29 (D-529):** the link is a data node `descriptor.context` wired into a read stage `code.read_context`; no IF-301 change (DEP-10 dropped); HR-007, HR-008 approved again (D-530). **D-534:** the builder is a file tool, proposals are items marked proposed in the graph, confirmed in the editor; HR-003, HR-004, HR-008, HR-013 approved again (D-536). **D-530:** no runner change: the limits by a time gate in the workflow, the context text by a slot in the template of the model node that wants it; HR-005 back to review
 **Top-level spec:** `top-level-spec.md` (FR-98 to FR-105, FR-110, FR-111, NFR-23 to NFR-25; refines FR-41, FR-42)   **Owner:** Stefan Reiterer   **Date:** 2026-11-29
 **Basis:** spike C option 1 (`explore-skill-rework/spikes.md`; scripts `spikes/lightrag/option1.py`, `option_df.py`, `checks.py` on `spike/builder-samples` at `3bebc69f`), the n6 sample (113 right, 0 invented of 120), samples A and B (drawn, marks pending), the prior-art survey (`prior-art.md`), RUN's stored-graph run (merged), CONTEXT's approved IF-301 v6 (on `goal/v4.context`, not merged), the decisions D-520 to D-525. No prototype round (TLS: prototype not needed; spike C answered feasibility).
 
@@ -71,8 +71,8 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: A build shall save its accepted proposals in one new version of the chosen context graph, each item marked proposed with its source: document name and hash, passage, run, and the original proposal.
 - Rationale: D-525 (3); steps read only the context graph, so no proposal can reach a step (TB-context); FR-105's side-by-side view needs the original.
 - Depends on: DEP-6
-- Changed: 2026-11-29, D-534 (proposals in the graph, marked); back to review
-- Status: Draft
+- Changed: 2026-11-29, D-534 (proposals in the graph, marked); approved by the owner 2026-11-29 (D-536)
+- Status: Approved
 
 ### HR-004 – The build route is IF-106
 - Kind: technology
@@ -80,8 +80,8 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: The command and the editor shall start a build through one route, a new interface IF-106 (one document, the chosen context graph and model in; the run's result out), with a mock and a contract suite before code.
 - Rationale: D-525 (5); IF-104 stays frozen.
 - Depends on: DEP-1
-- Changed: 2026-11-29, D-534 (one build route); back to review
-- Status: Draft
+- Changed: 2026-11-29, D-534 (one build route); approved by the owner 2026-11-29 (D-536)
+- Status: Approved
 
 ### HR-005 – The limits are settings
 - Kind: rule
@@ -116,8 +116,8 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: The read stage shall give the model step after it the confirmed items, never one marked proposed, ordered by word overlap with the step's question, as many as fit its descriptor's budget, at most the header's, and record graph and version.
 - Rationale: D-525 (4), D-527, D-529; D-429 (4) keeps one budget per context graph in its header as the cap; the record answers OC-3 without a change of IF-401.
 - Depends on: DEP-6
-- Changed: 2026-11-29, D-534 (never a proposed item); back to review
-- Status: Draft
+- Changed: 2026-11-29, D-534 (never a proposed item); approved by the owner 2026-11-29 (D-536)
+- Status: Approved
 
 ### HR-009 – Instruction-like text is flagged first
 - Kind: rule
@@ -163,8 +163,8 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Rationale: the deterministic part of the outcomes; the model part is HR-012.
 - Reference: the owner's host, Firefox through Playwright as in VIEW.
 - Detail in: the test requirements of this subgoal.
-- Changed: 2026-11-29, D-534 (the command and the editor instead of a page); back to review
-- Status: Draft
+- Changed: 2026-11-29, D-534 (the command and the editor instead of a page); approved by the owner 2026-11-29 (D-536)
+- Status: Approved
 
 ### HR-014 – Measure: a step reads the confirmed part (OC-3)
 - Kind: measure
@@ -190,7 +190,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 
 ## 4. Split proposal
 ### Nodes (decomposition)
-**N-6** is a node of `decomposition.yaml` (A-290, D-531). After D-534 its page is gone: the GUI part moves into the editor (N-5) and the command stays in N-6, so N-6 is proposed as **one leaf** (workflow, node types, read stage, command: about 8 tasks; interfaces IF-107 provided, IF-102 and IF-106 consumed), by amendment A-291. Interfaces: **IF-106** build route (N-2 provides; N-6's command and N-5's editor consume), **IF-107** record of a builder run (N-6 provides, N-2 consumes), IF-102 (storage), the run of a stored graph (RUN). Each with a mock and a contract suite before code.
+**N-6** is a node of `decomposition.yaml` (A-290, D-531). After D-534 its page is gone: the GUI part moves into the editor (N-5) and the command stays in N-6, N-6 keeps its two children (D-536): **N-6.1 workflow and node types** and **N-6.2 command** (renamed from page by amendment A-291); N-5 becomes a consumer of IF-106 for 'Build from file'. Interfaces: **IF-106** build route (N-2 provides; N-6's command and N-5's editor consume), **IF-107** record of a builder run (N-6 provides, N-2 consumes), IF-102 (storage), the run of a stored graph (RUN). Each with a mock and a contract suite before code.
 
 ### Goals and subgoals
 | Proposed goal / subgoal | Outcome it delivers | Top-level items | Why this cut | How it is checked |
