@@ -19,7 +19,8 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: with `version_tiny="tiny:3b"`, `llm_options_tiny={"num_ctx": 4096, "num_gpu": 0}` and `cpu_threads=4`, the profile `tiny` is (`tiny:3b`, {`num_ctx`: 4096, `num_gpu`: 0, `num_thread`: 4}) and the profile `light` is unchanged (exact)
 - Verified by: TC-RUN-052
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-051 – Switch to the tiny model
 - Level: low-2   Subject: TaskRuntime
@@ -32,7 +33,8 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: from the full profile, `/tiny!` gives the answer `Switched to tiny model (tiny:3b).`, the current model is `tiny:3b`, and exactly one unload (`generate(model="big:26b", keep_alive=0)`) was sent (exact)
 - Verified by: TC-RUN-053
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-052 – Back from the tiny model
 - Level: low-2   Subject: TaskRuntime
@@ -45,7 +47,8 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: from tiny, `/light!` makes `small:12b` current and sends one unload of `tiny:3b`; from tiny, `/full!` makes `big:26b` current and sends one unload of `tiny:3b` (exact)
 - Verified by: TC-RUN-053
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-053 – No tiny model configured
 - Level: low-2   Subject: TaskRuntime
@@ -58,7 +61,8 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: answer `No tiny model configured!`, the current model unchanged, no unload sent (exact)
 - Verified by: TC-RUN-054
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-054 – `/tiny!` listed and confirmed
 - Level: low-2   Subject: ConversationCore
@@ -71,7 +75,8 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: the command list holds exactly one `/tiny!` entry, `confirm` true, a description of at least one word (exact)
 - Verified by: TC-RUN-055
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-055 – The header names the tiny model
 - Level: low-2   Subject: ConversationCore
@@ -84,7 +89,8 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: after `/tiny!`, `chat_status` has `model` = `version_tiny` and `profile` = `tiny` (exact)
 - Verified by: TC-RUN-056
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-056 – Pulled at start
 - Level: low-2   Subject: TaskRuntime
@@ -97,7 +103,8 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: with a fake server holding only `big:26b`, start pulls `small:12b` and `tiny:3b`; without `version_tiny` it pulls only `small:12b` (exact)
 - Verified by: TC-RUN-057
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-057 – The run record names the tiny model
 - Level: low-2   Subject: TaskRuntime
@@ -110,7 +117,8 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: the model names asked for digests are `version`, `version_light` and `version_tiny`, in this order, each once (exact)
 - Verified by: TC-RUN-057
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-058 – Chat-following tasks use the tiny model
 - Level: low-2   Subject: TaskRuntime
@@ -123,7 +131,8 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: after `/tiny!`, a chat turn is sent with model `tiny:3b` and the `tiny` options (exact); the expression and time-update call sites read the current model (inspection in Verify)
 - Verified by: TC-RUN-058
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-059 – memory_write follows tiny mode
 - Level: low-2   Subject: TaskRuntime
@@ -136,7 +145,8 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: in tiny mode the model call of memory_write names `tiny:3b` and its options carry `num_gpu` 0 of `llm_options_tiny`; in light and in full mode it names `small:12b` as before (exact) (D-811 (1))
 - Verified by: TC-RUN-059
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### REQ-RUN-060 – Skills keep their pinned models
 - Level: low-2   Subject: TaskRuntime
@@ -149,4 +159,5 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Acceptance criterion: in tiny mode the first model call of the skill summarize (profile light) names `small:12b` (exact)
 - Verified by: TC-RUN-060
 - Binding: fixed
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
