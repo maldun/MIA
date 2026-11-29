@@ -10,7 +10,7 @@
 
 **Proposal: the fix round of V-1 to V-4, V-6, V-7b, V-8 and V-9 is verified.** Every A-244 rule is built as D-579 says, every new case fails on f7b792a3 and passes now, and the protected material changed only in the owner's install commit. No finding blocks. The goal's verdict waits for the second round of D-580 (R-1 through A-245, R-2, V-7a), the re-verify of that round, and the owner's Status lines of A-244 and A-245.
 
-- [ ] Re-verify of the A-244 fix round accepted by the owner. Date:
+- [X] Re-verify of the A-244 fix round accepted by the owner. Date: 2026-11-30
 
 | Check | Result |
 |---|---|
