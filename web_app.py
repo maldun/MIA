@@ -41,6 +41,7 @@ from .constants import CFG_FILE, LOG_FNAME, TIME_FORMAT, MESSAGE_SIZE
 from .constants import ADDRESS_KEY, PROTOCOL_KEY, WEB_PORT_KEY, SOUND_PORT_KEY, URL_KEY, U8
 from .constants import AUDIO_ROUTE, UPLOAD_ROUTE, AUDIO_MIME_TYPE, SPEECH_REQ, SOUND_REQ, TIME_REQ
 from . import constants as CONST
+from .version import label as version_label
 from .speech_stream import SpeechStreamer, speak_text
 from .shutdown import request_shutdown
 from .presets_api import init_presets_api
@@ -815,7 +816,7 @@ def index():
     logger.info('Rendering index.html template')
     print("Rendering index.html template")
     # start server
-    renderer = render_template('index.html' ,socket_url=get_url(json=True,**cfg),name=md.convert("*MIA*",remove_paragraph=True))
+    renderer = render_template('index.html' ,socket_url=get_url(json=True,**cfg),name=md.convert("*MIA*",remove_paragraph=True),version=version_label())
     return renderer
 
 @socketio.on(CONST.CHARACTER_READY_EVENT)
