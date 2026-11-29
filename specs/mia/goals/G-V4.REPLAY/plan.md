@@ -1,6 +1,6 @@
 # Plan: G-V4.REPLAY (the record of changes in the graph app: shown, played back, compared)
 
-**Goal:** `specs/mia/goals/G-V4.REPLAY/goal.md`   **Requirements:** `requirements.md` of this folder (REQ-GA-091 to REQ-GA-134, nine groups; approved by the owner, D-707, D-708)   **Checks:** `test-spec.md` (TC-GA-076 to TC-GA-111, TC-GA-033 unchanged, SMOKE-REPLAY-001, VAL-REPLAY-01; approved, D-715, D-716), `test-requirements.md` (TR-REPLAY-001 to 014; TR-REPLAY-013 changed by A-250 after D-718)   **Page names:** `page-interface-note.md` (approved, D-718 Q-1)   **Amendment:** A-250, the red tests (`specs/mia/amendments/A-250-note.md`), installed at `251598a5`, tag `plan-baseline-replay`   **Status:** Draft (2026-11-29, written by the agent, for the owner's plan gate)
+**Goal:** `specs/mia/goals/G-V4.REPLAY/goal.md`   **Requirements:** `requirements.md` of this folder (REQ-GA-091 to REQ-GA-134, nine groups; approved by the owner, D-707, D-708)   **Checks:** `test-spec.md` (TC-GA-076 to TC-GA-111, TC-GA-033 unchanged, SMOKE-REPLAY-001, VAL-REPLAY-01; approved, D-715, D-716), `test-requirements.md` (TR-REPLAY-001 to 014; TR-REPLAY-013 changed by A-250 after D-718)   **Page names:** `page-interface-note.md` (approved, D-718 Q-1)   **Amendment:** A-250, the red tests (`specs/mia/amendments/A-250-note.md`), installed at `251598a5`, tag `plan-baseline-replay`   **Status:** Approved (2026-11-29, written by the agent, for the owner's plan gate)
 
 Line of work `goal/v4.replay` (worktree `.claude/worktrees/goal-v4-replay`), merges into `goal/v4`; supervised. Seven tasks, all in one part (N-5 Graph app, the parts `changeList`, `playback`, `comparison` of the model, D-717). No interface change (D-691), no new dependency, no backend change: the page computes playback and comparison from routes 4, 5 and 7 as they are, and one contract check holds it to `apply_change` and `derive` of `graph_api_v2.py`.
 
@@ -118,4 +118,4 @@ Re-run by the agent on 2026-11-29 on this branch (node 22.22.0, venv `mia312`, F
 - A-250's approval box in `specs/mia/amendments/A-250-note.md` is still empty (the install commit names it); the owner ticks it.
 
 ## Plan gate
-- [ ] Plan package approved by maldun (owner): goal, high-level spec, requirements (REQ-GA-091 to 134), checks and test code (A-250, installed at `251598a5`, tag `plan-baseline-replay`), page interface, and this task plan (T-01 to T-07, Node runner of `plant_defects.py` in T-01). Date:
+- [x] Plan package approved by maldun (owner): goal, high-level spec, requirements (REQ-GA-091 to 134), checks and test code (A-250, installed at `251598a5`, tag `plan-baseline-replay`), page interface, and this task plan (T-01 to T-07, Node runner of `plant_defects.py` in T-01). Date: (Mal'Dun Finsterschreck, 2026-11-29)

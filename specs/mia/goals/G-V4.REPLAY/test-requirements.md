@@ -158,7 +158,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: a check that stays green without the behaviour it guards proves nothing; these are the defects the owner would not notice until a record explains a version wrongly.
 - Credibility aspect: power and false-alarm rate
 - Verified by: the `plant_defects.py` run, every defect `CAUGHT`, recorded in the implementation log of the task that builds the behaviour
-- Status: Draft
+- Status: Approved
 - History: Approved with the test requirements (2026-11-29); changed by amendment A-250 after D-718 (owner, 2026-11-29): the defect "the boundary check always saying identical" paired with TC-GA-091 and TC-GA-105 instead of TC-GA-107 (that check plays only correct records and cannot catch it), TC-GA-107 left out of Applies to, and the defects file written per task with a Node runner for the `.mjs` checks (Q-5); back to Draft for the owner
 
 ### TR-REPLAY-014 – Protected material and EDIT's merge
