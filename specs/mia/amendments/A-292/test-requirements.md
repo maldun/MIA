@@ -108,7 +108,8 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Requirement: REQ-CGB-014
 - Group: CR
 - Kind: setup
-- Text: Before the plan gate every check shall be shown red against a stub; for TC-CGB-013 to 016, TC-CGB-030, TC-CGB-002 and TC-CGB-044 a planted defect (the name check against the chunk instead of the document, the read stage without the mark filter, the merge before the checks, a saved item without the mark) shall make it fail (`tools/plant_defects.py`).
+- Text: Before the plan gate every check shall be shown red against a stub; when the task that builds the checks ends, planted defects (the name check against the chunk instead of the document, the read stage without the mark filter, the merge before the checks, a saved item without the mark) shall make TC-CGB-013 to 016, TC-CGB-030, TC-CGB-052 and TC-CGB-044 fail (`tools/plant_defects.py`).
+- Changed: 2026-11-29, D-876 (planted defects in the task that builds the checks), decided by the owner
 - Rationale: a check that cannot fail proves nothing; the planted defects are the mistakes spike C found or the design guards against.
 - Credibility aspect: sensitivity
 - Verified by: the red run and the plant report
