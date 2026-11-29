@@ -84,6 +84,6 @@ git push -4
 ```
 
 ## Sign-off
-- [ ] Q-1 to Q-6: the answers recorded as D-657 to D-659 checked by the owner
-- [ ] Page interface approved (adds to EDIT's page-interface-note.md)
-- [ ] A-230 approved and installed by the owner
+- [X] Q-1 to Q-6: the answers recorded as D-657 to D-659 checked by the owner
+- [X] Page interface approved (adds to EDIT's page-interface-note.md)
+- [X] A-230 approved and installed by the owner

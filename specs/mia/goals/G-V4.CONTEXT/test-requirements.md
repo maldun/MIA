@@ -15,7 +15,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 | 4 | CR | Ability to fail, protected material and the injected text | TR-CONTEXT-007, TR-CONTEXT-008, TR-CONTEXT-009 |
 
 ### TR-CONTEXT-001 – Exact values
-- Applies to: TC-IF-301-41 to TC-IF-301-46, TC-GTB-055 to TC-GTB-069, TC-WFM-174, TC-WFM-189 to TC-WFM-191, TC-API-069, TC-API-070, TC-GA-042 to TC-GA-049
+- Applies to: TC-IF-301-41 to TC-IF-301-46, TC-GTB-055 to TC-GTB-069, TC-WFM-174, TC-WFM-189 to TC-WFM-191, TC-API-069, TC-API-070, TC-GA-042 to TC-GA-049; since A-230 also TC-IF-104-30 (golden 16) and TC-IF-104-35 (golden 17)
 - Requirement: REQ-GTB-061
 - Group: EX
 - Kind: unit
@@ -24,7 +24,8 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Approved
+- Status: Draft (A-230 adds TC-IF-104-30 and TC-IF-104-35 to `Applies to`; the approved text of 2026-11-28 stays in force for the other checks until the owner approves)
+- History: G-V4.CONTEXT Plan, 2026-11-28, new (approved); Plan step 4 part 2, 2026-11-29, `Applies to` widened by A-230 (D-655, D-656), Draft for the owner's re-approval
 
 ### TR-CONTEXT-002 – The two context graphs of round 06
 - Applies to: TC-GTB-055, TC-GTB-056, TC-WFM-189 to TC-WFM-191, TC-API-069, TC-API-070, TC-GA-042 to TC-GA-051
@@ -93,17 +94,18 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Status: Approved
 
 ### TR-CONTEXT-008 – Protected material
-- Applies to: TC-GTB-063, TC-WFM-174, TC-IF-301-41 to TC-IF-301-46; since A-227 also the checks that save or read the older context fixtures: TC-WFM-164 to TC-WFM-170, TC-WFM-173, TC-WFM-175, TC-WFM-177, TC-GTB-036, TC-WFM-184, the TRANSFER checks TC-SLY-009 to TC-SLY-040 and TC-API-060 to TC-API-067 (the sample store with `context.cp13`), the VIEW checks that seed `ctx.small`
+- Applies to: TC-GTB-063, TC-WFM-174, TC-IF-301-41 to TC-IF-301-46; since A-230 also EDIT's checks it changes: TC-IF-104-28, TC-IF-104-30, TC-IF-104-35, TC-API-073, TC-API-075, TC-GA-065, TC-GA-075, SMOKE-EDIT-001 and VIEW's TC-GA-025; since A-227 also the checks that save or read the older context fixtures: TC-WFM-164 to TC-WFM-170, TC-WFM-173, TC-WFM-175, TC-WFM-177, TC-GTB-036, TC-WFM-184, the TRANSFER checks TC-SLY-009 to TC-SLY-040 and TC-API-060 to TC-API-067 (the sample store with `context.cp13`), the VIEW checks that seed `ctx.small`
 - Requirement: REQ-GTB-035
 - Group: CR
 - Kind: setup
+- Text (A-230, proposed): as the text of A-227 below, and also the files A-230 names: `tests/helpers/edit_fixtures.py` (`ctx.one` with a header and source notes), `tests/helpers/graph_edit_page.mjs` (the same for the JS seed), both v3 mocks `tests/helpers/mocks/if_104_v3_graph_api.py` and `.mjs` (the context entry, the context rules, route 8's `refused`), both v3 suites `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `.test.mjs` (golden 9's context entry, golden 16 for golden 13, golden 17), `tests/acceptance/test_edit_backend.py` (TC-API-073 without the context entry, TC-API-075 on `demo.one`), `tests/acceptance/graph_edit_page.test.mjs` (TC-GA-065 and TC-GA-075 on `demo.one`), `tests/smoke/smoke_edit.py` (`context` editable), VIEW's `tests/acceptance/graph_view_page.test.mjs` (TC-GA-025 without `ctx.small`, A-230 Q-2), `contracts/IF-104-graph-api.md` and TD-120 in `specs/mia/deferred.md`. A-230 changes in EDIT's checks only what follows from context graphs being editable and from TD-120's target (D-655, D-656), and no other expected value.
 - Text: The protected checks of v1 to v5 shall be unchanged except the files A-225's test amendment names (`tests/acceptance/test_rules_rule_set.py`, `tests/acceptance/contract/test_if_301_v4_rule_set.py`, `tests/helpers/mocks/if_301_graph_tables_v4.py`, `tests/helpers/rules_graphs.py`, the free `tests/test_graph_rule_set.py`, and TC-WFM-174's fixture) and the older context fixtures A-227 names (`tests/fixtures/graphs/context.cp13.json` with its generator `tools/make_core_fixtures.py`, the graph `ctx.small` of `tests/fixtures/graph_view/graphs.json`, and the context graphs written in `tests/acceptance/test_core_context_and_history.py`, `tests/acceptance/test_core_both_stores.py` and `tests/acceptance/test_rules_save.py`). A-227 adds to those context graphs only a header (categories, relations, budget), relations and source notes, and changes no expected value; all of them change only by these amendments, written outside the implementing session.
 - Text in force until A-227 is approved (approved 2026-11-28): The protected checks of v1 to v5 shall be unchanged except the five files A-225's test amendment names (`tests/acceptance/test_rules_rule_set.py`, `tests/acceptance/contract/test_if_301_v4_rule_set.py`, `tests/helpers/mocks/if_301_graph_tables_v4.py`, `tests/helpers/rules_graphs.py`, and the free `tests/test_graph_rule_set.py`) and TC-WFM-174's fixture; those change only by that amendment, written outside the implementing session.
 - Rationale: the context rule list changes from three to eight (REQ-GTB-035), so the context graphs the older checks save must keep the eight rules; giving them a header and source notes keeps what each check is about, while a check that tested only its own rule would otherwise also meet the new ones (D-649: 68 failures on a scratch copy without A-227). Nothing else of v1 to v5 may change (checked 2026-11-28: 422 and 1141 tests pass with the tightened tool).
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders and of the two fixture files against `plan-baseline-context` at Verify
-- Status: Approved (A-227 proposed; the approved text of 2026-11-28 stays in force until the owner approves)
-- History: G-V4.CONTEXT Plan, 2026-11-28, new (approved); Plan step 4, 2026-11-29, changed by A-227 (D-649: the older context fixtures, the widened file list), Draft for the owner's re-approval
+- Status: Approved (A-227 proposed; the approved text of 2026-11-28 stays in force until the owner approves); A-230 proposed, Draft
+- History: G-V4.CONTEXT Plan, 2026-11-28, new (approved); Plan step 4, 2026-11-29, changed by A-227 (D-649: the older context fixtures, the widened file list), Draft for the owner's re-approval; Plan step 4 part 2, 2026-11-29, widened by A-230 (D-655, D-656: EDIT's files that follow from editable context graphs and TD-120), Draft for the owner's approval
 
 ### TR-CONTEXT-009 – The injected text
 - Applies to: TC-GA-050

@@ -40,7 +40,7 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 | TC-GA-022 | REQ-GA-024 | component (node) | 1 | sample.code opened | 7 drawn steps and 6 connections, each connection with an arrow at its end | exact |
 | TC-GA-023 | REQ-GA-025 | component (node) | 1 | sample.broken opened | e2 drawn dashed to an added step marked missing step `var.gone`; the problem named in the left column; var.in, step.a, e1 drawn as usual | exact |
 | TC-GA-024 | REQ-GA-026, REQ-GA-027 | component (node) | 1 | sample.code opened | shapes ellipse, box, hexagon with the words data, processing, loop-controlling; marks `untrusted` and `code` on the hostile step only | exact |
-| TC-GA-025 | REQ-GA-028 | component (node) | 1 | a context graph and a graph of kind `swarm` opened | every step a box labelled by its type, no mark; the kind named in the status bar; no control that changes anything | exact |
+| TC-GA-025 | REQ-GA-028 | component (node) | 1 | a graph of kind `swarm` opened (a context graph is drawn by REQ-GA-052 since A-230) | every step a box labelled by its type, no mark; the kind named in the status bar; no control that changes anything | exact |
 | TC-GA-026 | REQ-GA-030 | component (node) | 1 | cp2.multi with the arrangement `var.in` at 10, -3 | var.in placed at 10, -3 and fixed there at opening | exact |
 | TC-GA-027 | REQ-GA-033 | component (node) | 1 | sample.code, then the layered reset | every connection goes from a lower to a higher layer | exact |
 | TC-GA-028 | REQ-GA-034, REQ-GA-035 | component (node) | 1 | settings changed to straight and arrangement off; a fresh page with the same storage; a page whose storage throws | the drawing options change at once without a new load of the graph, moved places kept; the fresh page starts straight and off; the blocked page starts rounded and on | exact |
@@ -138,10 +138,11 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 
 ### TC-GA-025 – A graph of another kind
 - Verifies: REQ-GA-028
-- Given: in the JS mock a context graph (steps of types `concept`, `source` and `data`, the last a workflow type, A-175) and a graph of kind `swarm` with an untrusted step
-- When: each is opened
+- Given: in the JS mock a graph of kind `swarm` with an untrusted step
+- When: it is opened
 - Then: every step is a box labelled with its type in words, and no step carries a mark
-- And: the status bar names the kind (`context`, `swarm`) and the page offers no control that changes the graph
+- And: the status bar names the kind (`swarm`) and the page offers no control that changes the graph
+- History: 2026-11-29, changed by amendment A-230 (G-V4.CONTEXT, Q-2 of its note): a context graph is drawn with the look of its categories (REQ-GA-052, TC-GA-048), so `ctx.small` left this check
 
 ### TC-GA-026 – A saved arrangement is used
 - Verifies: REQ-GA-030
@@ -285,7 +286,7 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 | TC-GA-062 | REQ-GA-072, REQ-GA-073, REQ-GA-076 | page | 1 | as TC-GA-052 with a `master` step (`stop.max_repetitions` 3), a `data` step `{"type": "data", "value": 1, "note": "x"}`, connection `e1` | the `master` form: `toolbox_id` a choice, the two stop limits number fields with the stored values and golden 9's labels; the `data` step: `value` in the form, `{"type": "data", "note": "x"}` as other-fields text, `note` changed to `"y"` there changes only `note`, `type` changed to `"transform"` there gives the processing step's form; `e1`: `role` choice and `as` text, empty; `role` = `order` changes only `data.role` | exact |
 | TC-GA-063 | REQ-GA-074, REQ-GA-075 | page | 1 | as TC-GA-062; the mock's toolbox of TC-API-074 | `stop.max_seconds` = `-1` names the field ("above 0"); both limits cleared names the group's message; other-fields text `{"note":` names "not JSON"; working copy unchanged after each; `transform`'s choice offers `a.one`, `z.last`, `master`'s `control.loop`, `control.wait`, each with trust and lifecycle | exact |
 | TC-GA-064 | REQ-GA-077 | page | 1 | the JS mock with the made-up profile `demo` of TR-EDIT-009 and a `demo` graph | add a step, fill its form, a missing required text refused with its message, connect with a relation; the side panel holds none of the words of TR-EDIT-009's list | exact |
-| TC-GA-065 | REQ-GA-078 | page | 1 | the JS mock with `ctx.one` (context not editable) and `odd.plan` (kind `plan`, not in the answer) | `ctx.one`: "context" and REQ-API-072's reason shown, Edit disabled, no Restore in the history; `odd.plan`: "plan" and the `unknown_reason`, Edit disabled, no Restore | exact |
+| TC-GA-065 | REQ-GA-078 | page | 1 | the JS mock with `demo.one` (kind `demo` in the registry without a profile; A-230) and `odd.plan` (kind `plan`, not in the answer) | `demo.one`: "demo" and REQ-API-071's reason shown, Edit disabled, no Restore in the history; `odd.plan`: "plan" and the `unknown_reason`, Edit disabled, no Restore | exact |
 | TC-GA-066 | REQ-GA-079, REQ-GA-080 | browser | 2 | the real page in Firefox at 1500 × 900 px, `cp2.multi` | edit mode: the side panel's left edge right of the picture's right edge; its seven parts in the order of REQ-GA-079; the left column has the step list, the hint and no input; choosing a step in the list shows its form in the side panel; outside edit mode no side panel and the picture as wide as in VIEW | exact |
 | TC-GA-067 | REQ-GA-082, REQ-GA-083 | browser | 2 | as TC-GA-066, a `transform` form open | side panel scrolled to its end: the rule report and Keep inside its visible box; Tab from the address bar: Edit, Undo, Redo, the step list, the picture, the first control of the side panel, before the history and the status bar | exact |
 | TC-GA-068 | REQ-GA-084 | browser | 2 | as TC-GA-066, once with `mia.theme` dark, once light; a confirmation open | background and text colour of the side panel, a form field, the rule report and the confirmation equal the token values of that theme (TR-EDIT-005); the editor's style sheets hold no colour literal | exact |
@@ -295,7 +296,7 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 | TC-GA-072 | REQ-GA-088, HR-008 | browser | 2 | the real page in Firefox on a throw-away files store with `cp2.multi`; the owner | the walk of HR-008 ends with version 5 holding exactly the kept changes and version 6 equal in content to version 2; no write request before Keep; each rule-breaking working copy of the walk gets the same rules from check and from keep | 0 differences |
 | TC-GA-073 | REQ-GA-089 | browser | 2 | two Firefox pages as the owner on the store of TC-GA-072, both editing `cp2.multi` version 4 | the first keeps (version 5); the second's Keep says the graph changed to version 5, its working copy deep-equal to before; no version 6 | exact |
 | TC-GA-074 | REQ-GA-090 | page | 1 | the page on the JS mock, `sample.broken` (its connection `e2` ends at the missing step `var.gone`) and `cp2.multi`, the owner; the check route held once until released | while the start check has not answered no `[data-rules-ok]`; then one check sent, `[data-rule=connection_endpoints]` with the mock report's text and parts, no `[data-rules-ok]`, Keep disabled with "Fix the rules above to keep", no entry; `cp2.multi`: Edit sends one check and shows `[data-rules-ok]`; only reads and checks sent | exact |
-| TC-GA-075 | REQ-GA-017 (changed) | page | 1 | the page on the JS mock, `cp2.multi` (four versions) and `ctx.one`, the owner; a second page as `ben` | the status bar's text holds exactly one of `editing`, `editable`, `read-only`: `editable` on version 4; `editing` after Edit and after a change; `editable` after Discard (Yes); `editable` on version 5 after Keep; `read-only` on version 2, on `ctx.one` and for `ben` on `cp2.multi` | exact |
+| TC-GA-075 | REQ-GA-017 (changed) | page | 1 | the page on the JS mock, `cp2.multi` (four versions) and `demo.one` (a kind without a profile; A-230), the owner; a second page as `ben` | the status bar's text holds exactly one of `editing`, `editable`, `read-only`: `editable` on version 4; `editing` after Edit and after a change; `editable` after Discard (Yes); `editable` on version 5 after Keep; `read-only` on version 2, on `demo.one` and for `ben` on `cp2.multi` | exact |
 
 ## Edge inputs of G-V4.EDIT
 | Input | Expected | Checked by |
@@ -329,11 +330,11 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 
 ### TC-GA-075 – The status bar says what the owner can do
 - Verifies: REQ-GA-017 (changed)
-- Given: the page on the JS mock with `cp2.multi` (four versions) and `ctx.one` (a kind the editor cannot change), as the owner; a second page as `ben`
-- When: the owner opens `cp2.multi`, chooses Edit, makes a change, discards (Yes), edits again, makes a change and keeps, shows version 2, opens `ctx.one`; `ben` opens `cp2.multi`
+- Given: the page on the JS mock with `cp2.multi` (four versions) and `demo.one` (a kind the editor cannot change: in the registry without a profile; A-230), as the owner; a second page as `ben`
+- When: the owner opens `cp2.multi`, chooses Edit, makes a change, discards (Yes), edits again, makes a change and keeps, shows version 2, opens `demo.one`; `ben` opens `cp2.multi`
 - Then: the status bar's text holds exactly one of the words `editing`, `editable`, `read-only`: `editable` on version 4 before Edit, `editing` after Edit and after the change, `editable` on version 4 after Discard and on version 5 after Keep
-- And: `read-only` on version 2, on `ctx.one` and on `ben`'s page
-- History: 2026-11-29, new by amendment A-213 (D-682, Verify V-5)
+- And: `read-only` on version 2, on `demo.one` and on `ben`'s page
+- History: 2026-11-29, new by amendment A-213 (D-682, Verify V-5); changed by amendment A-230 (G-V4.CONTEXT, D-655): `demo.one` in place of `ctx.one`, which is editable after CONTEXT's merge
 
 ### TC-GA-053 – Add and remove
 - Verifies: REQ-GA-057, REQ-GA-058
@@ -421,7 +422,7 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 
 ### TC-GA-065 – Kinds the editor cannot change are shown read-only
 - Verifies: REQ-GA-078
-- Given: the context graph `ctx.one` and `odd.plan` of the unknown kind `plan`
+- Given: `demo.one` of the kind `demo`, which the registry knows without a description (A-230: context graphs are editable after CONTEXT's merge), and `odd.plan` of the unknown kind `plan`
 - When: the owner opens each and its history
 - Then: each shows its kind and why it cannot be edited
 - And: Edit is disabled and no Restore is offered
