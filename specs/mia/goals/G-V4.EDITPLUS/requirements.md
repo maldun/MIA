@@ -84,7 +84,7 @@
 - Verification method: Test
 - Acceptance criterion: the mock answering `{"version": 1, "saved": 3}`: the band reads "Arrangement saved: 3 places." (exact)
 - Verified by: TC-GA-142
-- Status: Draft (proposed change; in force until it is approved: "When route 11 answers a save of the arrangement, the Graph app shall say in one line of the status band that the arrangement is saved, with the number of places kept.")
+- Status: Approved (proposed change; in force until it is approved: "When route 11 answers a save of the arrangement, the Graph app shall say in one line of the status band that the arrangement is saved, with the number of places kept.")
 - History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); 2026-11-29 text narrowed to the button by D-905 (Q-3 of Plan step 4: the arrangement save that follows a Keep says nothing, the Keep's band line stays, TC-GA-158), for the owner
 
 ### REQ-GA-143 – Keep saves the places once

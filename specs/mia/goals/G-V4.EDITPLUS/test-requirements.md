@@ -37,7 +37,7 @@ At the merge TR-EDITPLUS-001 to 013 go unchanged into the protected `specs/mia/t
 - Rationale: the owner knows these graphs from VIEW and EDIT; `demo.one` without a profile is the graph of a kind the editor cannot change that stays so after CONTEXT's A-230 (D-785), where `ctx.one` would not.
 - Credibility aspect: validity domain
 - Verified by: inspection (the checks' setup against this text)
-- Status: Draft (changed by D-904, A-270; for the owner to approve again)
+- Status: Approved (changed by D-904, A-270; for the owner to approve again)
 - History: was Approved (2026-11-29, D-812/D-902); 2026-11-29 changed by D-904 (Plan step 4 evidence: TC-GA-164 could not fail on the mock's answer), staged in A-270
 
 ### TR-EDITPLUS-003 – The answers the mock cannot give

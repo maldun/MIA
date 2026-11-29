@@ -64,13 +64,13 @@ Not run here. The page checks TC-GA-141, 143, 144, 147, 153, 155, 156, 159, 160,
 8. **The order with CONTEXT.** CONTEXT's A-230 (installed on `goal/v4.context`) changes the same lines of `graph_edit_page.test.mjs` (TC-GA-065, 075), both v3 mocks, both v3 suites and the contract; whichever merges second into `goal/v4` resolves (D-785). TC-GA-075 here uses A-230's helper text word for word.
 
 ## Agreement (for G-V4's Joint amendments table)
-| Consumer | What it agrees to | Box |
-|---|---|---|
-| G-V4.VIEW | golden 11, 12 text; the key `copy` is additive; route 14's order | [ ] |
-| G-V4.EDIT | the mocks' order; the suites' `plan.b`; TC-GA-057, 072, 075 changed | [ ] |
-| G-V4.CONTEXT | the suites' fixture `plan.b`; TC-IF-104-35 beside 33 and 34; TC-GA-075 with A-230's `demo.one` | [ ] |
-| G-V4.REPLAY | the suites' fixture `plan.b` (its golden store builds on it, D-710) | [ ] |
-| G-V4.GRAPHSTORE.TRANSFER | REQ-API-066 changed; TC-API-066 changed | [ ] |
+| Consumer                 | What it agrees to                                                                          | Box                        |
+|--------------------------|--------------------------------------------------------------------------------------------|----------------------------|
+| G-V4.VIEW                | golden 11, 12 text; the key `copy` is additive; route 14's order                             | [x] Mal'Dun Finsterschreck |
+| G-V4.EDIT                | the mocks' order; the suites' `plan.b`; TC-GA-057, 072, 075 changed                          | [x] Mal'Dun Finsterschreck |
+| G-V4.CONTEXT             | the suites' fixture `plan.b`; TC-IF-104-35 beside 33 and 34; TC-GA-075 with A-230's `demo.one` | [x] Mal'Dun Finsterschreck |
+| G-V4.REPLAY              | the suites' fixture `plan.b` (its golden store builds on it, D-710)                          | [x] Mal'Dun Finsterschreck |
+| G-V4.GRAPHSTORE.TRANSFER | REQ-API-066 changed; TC-API-066 changed                                                    | [x] Mal'Dun Finsterschreck  |
 
 The row of G-V4's `goal.md` (Joint amendments) is prepared: A-270, proposed, boxes empty.
 
@@ -91,4 +91,4 @@ git tag plan-baseline-editplus
 ```
 
 ## Approval
-- [ ] A-270 approved by the owner (name, date); TR-EDITPLUS-002 to 004 and REQ-GA-142 approved again
+- [X] A-270 approved by the owner (maldun, 2026-11-29); TR-EDITPLUS-002 to 004 and REQ-GA-142 approved again
