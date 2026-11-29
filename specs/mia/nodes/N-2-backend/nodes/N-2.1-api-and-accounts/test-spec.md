@@ -282,3 +282,136 @@ Unchanged from `specs/mia/goals/G-V4.GRAPHSTORE.TRANSFER/test-spec.md` (TC-SLY-0
 - Given: `copy` set (the sample store), no `autosync`, `store` database with an address on a port where nothing listens
 - When: `GET /api/v2/store` is asked
 - Then: `shown` copy, `reachable` true, `live_reachable` false, `lag` `{"graphs": 0, "since": null}`
+
+## Test cases of G-V4.EDIT (moved at the merge 2026-11-29)
+Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); their test requirements TR-EDIT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_edit.sh`. All checks are exact; no statistical check, no benchmark (no hard bound, D-614 (5)). VAL-EDIT-01 stays in the goal record.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-IF-104-28 | REQ-API-069, REQ-API-070, REQ-API-072 | contract | 1 | golden 9, real backend (files) and both mocks | as golden 9 | exact |
+| TC-IF-104-29 | REQ-API-073 | contract | 1 | golden 10, real backend and both mocks | as golden 10 | exact |
+| TC-IF-104-30 | REQ-API-075 | contract | 1 | golden 13, real backend and both mocks | as golden 13 | exact |
+| TC-IF-104-31 | REQ-API-074, REQ-WFM-172 | contract | 1 | golden 14, real backend (files and PostgreSQL) and both mocks | as golden 14 | exact |
+| TC-IF-104-32 | REQ-API-076, REQ-API-077 | contract | 1 | golden 15 (extended by A-213), real backend and both mocks | as golden 15: also `budget` and `relations` sent give `field: "relations"`; on version 5 a `change_header` with a `before` that is not the stored text, or of `categories`, is 422 `changes_do_not_match` with no version; with the stored text version 6 of kind `editor` | exact |
+| TC-API-071 | REQ-API-069 | component | 1 | the v3 backend on a throw-away files store; sessions of `owner`, `guest`, none | `owner` and `guest` get the same answer: keys exactly `workflow`, `context`; `rules`, `runs` equal to IF-301 `kinds()`; `unknown_reason` not empty; no session 401 `unauthenticated` | exact |
+| TC-API-072 | REQ-API-070 | component | 1 | as TC-API-071; IF-301's `rule_report` on a one-step graph per start content | the workflow profile as golden 9 (TR-EDIT-001's table); each start content gives no item of `step_kind` or `stop_limit` | exact |
+| TC-API-073 | REQ-API-071, REQ-API-072 | component | 1 | as TC-API-071, once with the registry of IF-301, once with a registry that adds a kind `demo` | `context`: `editable: false`, the reason of REQ-API-072, `node_types: []`, `connection_fields: []`, no `types_from`, no `node_fields`; `demo`: `editable: false`, the reason of REQ-API-071, empty lists | exact |
+| TC-API-074 | REQ-API-073 | component | 1 | the v3 backend on a store whose toolbox has five entries: `a.one`, `b.two` (retired), `control.loop`, `control.wait`, `z.last` | IDs `a.one`, `control.loop`, `control.wait`, `z.last` in this order; `controller` true for the two `control.` IDs only; each with trust and lifecycle as stored; no session 401 | exact |
+| TC-API-075 | REQ-API-074, REQ-API-075 | component | 1 | the golden store with `ctx.one` and `odd.plan`; `owner`; for each graph a save with a malformed body, a save with a wrong `expected_version`, a restore of version 1 | `odd.plan`: 422 `unknown_kind`, `kind: "plan"`, three times; `ctx.one`: 422 `not_editable`, `kind: "context"`, the reason, three times; reading, check and arrangement save of both answer 200; the version lists are unchanged | exact |
+| TC-API-076 | REQ-API-076 | component | 1 | `cp2.multi`; `owner`; check and save each with `categories`, then with `relations`, then with `budget` | 400 `bad_request` with the field named each time; no version written | exact |
+| TC-API-077 | REQ-API-077 | component | 1 | `cp2.multi` version 4; `owner`; a save with only a new description; a save with a changed step and a new description; no `changes` sent | first: one entry `change_header`, `target: "description"`, `before`/`after` the texts; second: `change_step` `n` 1, `change_header` `n` 2 | exact |
+| TC-API-078 | REQ-API-078 | component | 1 | `cp2.multi` version 4; `owner`; a save with a new description and `changes` without `change_header`; the same with it | first 422 `changes_do_not_match`, no version; second version 5, `logged: true`, `entries: 1` | exact |
+| TC-API-079 | HR-009 (REQ-API-032 to 034 in force) | component | 1 | the v3 backend; `guest`; routes 8, 9, 10, 11 on `cp2.multi` with valid bodies | each 403 `not_owner`; no version and no arrangement written | exact |
+| TC-API-080 | HR-008 | component | 1 | the v3 backend; `owner`; one workflow graph per rule of IF-301's workflow list, each breaking only that rule (RULES' rule graphs, TR-EDIT-002); each graph stored, then checked, saved, and restored from a version that breaks the rule | route 8's `rules`, route 9's `rules_broken` and route 10's `rules_broken` are equal per graph; no version written by the refused calls | 0 differences |
+
+## Edge inputs of G-V4.EDIT
+| Input | Expected | Checked by |
+|---|---|---|
+| a registry of IF-301 with no kind at all | `kinds: {}` and the `unknown_reason`; no exception | TC-API-073 |
+| the toolbox store not reachable | route 13 503 `store_unreachable`; route 12 still answers (rules only from IF-301) | TC-API-074 |
+| a save of `odd.plan` from a session that is not the owner | 403 `not_owner` (owner before kind, A-210 order) | TC-API-075 |
+
+## Scenarios (G-V4.EDIT)
+
+### TC-API-071 – The kinds answer for every session
+- Verifies: REQ-API-069
+- Given: the v3 backend on a fresh files store; the owner, a second account, and no session
+- When: each asks for the kinds
+- Then: the owner and the second account get the same answer: the kinds `workflow` and `context`, each with the rules and the "runs" flag of the rule registry, and a sentence for an unknown kind
+- And: without a session the answer is "not logged in"
+
+### TC-API-072 – The profile of the workflow kind
+- Verifies: REQ-API-070
+- Given: the kinds answer of TC-API-071
+- When: the `workflow` entry is read, and each type's start content is checked by the rule set as a one-step graph
+- Then: it is editable with the three closed types and their fields as TR-EDIT-001's table lists them; the tool field of a processing step offers processing tools, of a loop-controlling step controllers; a loop-controlling step needs one of its two stop limits
+- And: no start content breaks the rules of a step on its own
+
+### TC-API-073 – Kinds the editor cannot change are described as such
+- Verifies: REQ-API-071, REQ-API-072
+- Given: the v3 backend, once with today's rule registry and once with a registry that has a third kind `demo` without a description
+- When: the kinds are asked
+- Then: `context` is not editable, with the sentence "Editing context graphs comes with G-V4.CONTEXT." and no types
+- And: `demo` is not editable, with the sentence "The editor has no description of this kind of graph." and no types
+
+### TC-API-074 – The toolbox answer
+- Verifies: REQ-API-073
+- Given: a store whose toolbox holds five entries, one of them retired, two of them loop controllers
+- When: the toolbox is asked
+- Then: the four entries that are not retired come back sorted by ID, each with its trust and lifecycle, the two controllers marked as such
+- And: without a session the answer is "not logged in"
+
+### TC-API-075 – Kinds the editor cannot change cannot be kept or restored
+- Verifies: REQ-API-074, REQ-API-075
+- Given: the golden store with the context graph `ctx.one` and `odd.plan` of the unknown kind `plan`; the owner
+- When: the owner sends for each a save with a broken body, a save with a wrong expected version, and a restore of version 1
+- Then: every call on `odd.plan` is refused "unknown kind: plan", every call on `ctx.one` "not editable: context" with its reason, whatever else is wrong with the request
+- And: reading, checking and saving the arrangement of both still work, and no version is written
+
+### TC-API-076 – Header fields of a workflow graph are refused
+- Verifies: REQ-API-076
+- Given: the workflow graph `cp2.multi`; the owner
+- When: the owner sends a check and a save carrying categories, then relations, then a budget
+- Then: each is refused as a bad request naming the field
+- And: no version is written
+
+### TC-API-077 – A changed description gets its entry
+- Verifies: REQ-API-077
+- Given: `cp2.multi` at version 4; the owner
+- When: the owner saves it with only a new description, and later with a changed step and a new description, without sending entries
+- Then: the first new version is explained by one header entry for the description, with the old and the new text
+- And: in the second the step entry comes first and the header entry second
+
+### TC-API-078 – The editor's entries must explain the description
+- Verifies: REQ-API-078
+- Given: `cp2.multi` at version 4; the owner
+- When: the owner saves a new description with an entry list that lacks the header entry, then with the header entry
+- Then: the first is refused because the entries do not match, and no version is written
+- And: the second is kept as version 5 with its record written
+
+### TC-API-079 – Another account changes nothing through the v3 backend
+- Verifies: HR-009
+- Given: the v3 backend; the second account
+- When: it calls check, save, restore and arrangement save on `cp2.multi` with valid bodies
+- Then: each is refused "not the owner"
+- And: no version and no arrangement is written
+
+### TC-API-080 – Check, keep and restore name the same rules
+- Verifies: HR-008
+- Given: one workflow graph per rule of the workflow kind, each breaking only that rule
+- When: each is checked, saved, and restored from a stored version that breaks the rule
+- Then: the three answers name the same rules in the same order for every graph
+- And: none of the refused calls writes a version
+
+### TC-IF-104-28 – Contract suite IF-104 v3: the kinds answer
+- Verifies: REQ-API-069, REQ-API-070, REQ-API-072
+- Given: the golden store of IF-104 v3 (v2's store plus `ctx.one`, `plan.b` and `odd.plan`); the real backend and the Python and JS mocks of v3
+- When: golden 9 runs on each side
+- Then: every side gives exactly the answer the golden example states
+
+### TC-IF-104-29 – Contract suite IF-104 v3: the toolbox answer
+- Verifies: REQ-API-073
+- Given: the golden store of IF-104 v3 (v2's store plus `ctx.one`, `plan.b` and `odd.plan`); the real backend and the Python and JS mocks of v3
+- When: golden 10 runs on each side
+- Then: every side gives exactly the answer the golden example states
+
+### TC-IF-104-30 – Contract suite IF-104 v3: kinds the editor cannot change are refused
+- Verifies: REQ-API-075
+- Given: the golden store of IF-104 v3 (v2's store plus `ctx.one`, `plan.b` and `odd.plan`); the real backend and the Python and JS mocks of v3
+- When: golden 13 runs on each side
+- Then: every side gives exactly the answer the golden example states
+
+### TC-IF-104-31 – Contract suite IF-104 v3: a stored graph of an unknown kind
+- Verifies: REQ-API-074, REQ-WFM-172
+- Given: the golden store of IF-104 v3 (v2's store plus `ctx.one`, `plan.b` and `odd.plan`); the real backend and the Python and JS mocks of v3
+- When: golden 14 runs on each side
+- Then: every side gives exactly the answer the golden example states
+- And: golden 14 runs on the files and the PostgreSQL backend
+
+### TC-IF-104-32 – Contract suite IF-104 v3: header fields and the header entries
+- Verifies: REQ-API-076, REQ-API-077
+- Given: the golden store of IF-104 v3 (v2's store plus `ctx.one`, `plan.b` and `odd.plan`); the real backend and the Python and JS mocks of v3
+- When: golden 15 runs on each side
+- Then: every side gives exactly the answer the golden example states
+- And: golden 15 includes IF-104 v3's interpretation (A-213): `budget` and `relations` sent for `cp2.multi` name `relations`; on version 5 an editor's `change_header` of `description` with version 4's text as `before`, or one of `categories`, is refused `changes_do_not_match` with no version written, and with the stored text as `before` it is version 6 of kind `editor`
+- History: 2026-11-29, golden 15's part extended by amendment A-213 (D-682, Verify V-9)

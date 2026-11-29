@@ -6,8 +6,9 @@ export function storeEntry(answer) {
   return answer.shown === 'copy' ? `${line}; showing the copy` : line;
 }
 
-/** the status bar line of a shown graph: ID, kind, version (and the newest when an older one is shown), who stored it and when, read-only */
-export function graphStatus({ graph, version, current, author, time }) {
+/** the status bar line of a shown graph: ID, kind, version (and the newest when an older one is shown), who stored it and when, and its edit
+ *  state `editing`, `editable` or `read-only` (REQ-GA-017 changed, A-213); VIEW's page without an editor offers no Edit, so read-only */
+export function graphStatus({ graph, version, current, author, time }, editState = 'read-only') {
   const which = version === current ? `version ${version}` : `version ${version} of ${current}`;
-  return `${graph.id} · ${graph.kind ?? 'workflow'} · ${which} · stored by ${author} · ${time} · read-only`;
+  return `${graph.id} · ${graph.kind ?? 'workflow'} · ${which} · stored by ${author} · ${time} · ${editState}`;
 }

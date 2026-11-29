@@ -1,8 +1,75 @@
-# IF-104 – Workflow and graph API (REST with the backend's session), v2
+# IF-104 – Workflow and graph API (REST with the backend's session), v3
 
-Owner (provider): N-2 Backend (child N-2.1, workflow logic in N-2.3)   Consumers: N-5 Graph app   Decided by: N-0 (frozen at G-V4, D-368)   Mock complexity: 2 (fake REST server on the storage mock; for the JavaScript consumer a fake `fetch` on the routes)   Suites: v1 `tests/acceptance/contract/test_if_104_graph_api.py` and `test_if_104_graph_api.test.mjs` (unchanged); v2 `tests/acceptance/contract/test_if_104_v2_graph_api.py` (the routes on the real backend, files and PostgreSQL) and `test_if_104_v2_graph_api.test.mjs` (the same cases on the JS mock)   Mocks: v1 `tests/helpers/mocks/if_104_graph_api.py`, `.mjs` (unchanged); v2 `tests/helpers/mocks/if_104_v2_graph_api.py`, `.mjs`
+Owner (provider): N-2 Backend (child N-2.1, workflow logic in N-2.3)   Consumers: N-5 Graph app   Decided by: N-0 (frozen at G-V4, D-368)   Mock complexity: 2 (fake REST server on the storage mock; for the JavaScript consumer a fake `fetch` on the routes)   Suites: v3 `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `test_if_104_v3_graph_api.test.mjs` (the v3 additions, golden 9 to 16; the v2 suites stay and keep passing); v1 `tests/acceptance/contract/test_if_104_graph_api.py` and `test_if_104_graph_api.test.mjs` (unchanged); v2 `tests/acceptance/contract/test_if_104_v2_graph_api.py` (the routes on the real backend, files and PostgreSQL) and `test_if_104_v2_graph_api.test.mjs` (the same cases on the JS mock)   Mocks: v3 `tests/helpers/mocks/if_104_v3_graph_api.py`, `.mjs` (the v2 mocks with the v3 routes, fields and refusals; v2 mocks unchanged); v1 `tests/helpers/mocks/if_104_graph_api.py`, `.mjs` (unchanged); v2 `tests/helpers/mocks/if_104_v2_graph_api.py`, `.mjs`
 
-Added by amendment 7 (D-47): the graph app has no database access and no login of its own. **v2** (A-171, G-V4.VIEW, D-425 A, D-430) adds the routes of the **stored form** (CORE: one header per graph, steps and connections as their own records, local IDs) under `/api/v2`, written from the prototype's routes (round 02, reuse map R5). **v1 stays as it is** beside v2 (D-430 (3)): its routes, mocks and suite are unchanged and are retired by the subgoal that replaces their last user. Everything below the heading "v1" is the text of v1, unchanged.
+Added by amendment 7 (D-47): the graph app has no database access and no login of its own. **v2** (A-171, G-V4.VIEW, D-425 A, D-430) adds the routes of the **stored form** (CORE: one header per graph, steps and connections as their own records, local IDs) under `/api/v2`, written from the prototype's routes (round 02, reuse map R5). **v1 stays as it is** beside v2 (D-430 (3)): its routes, mocks and suite are unchanged and are retired by the subgoal that replaces their last user. Everything below the heading "v1" is the text of v1, unchanged. **v3** (A-210, G-V4.EDIT with CONTEXT's part A-226, D-605, D-631, D-643, D-646 (1)) adds the editor's routes `kinds`, `toolbox` and `copy-step`, the header of a context graph in the graph body, the entry `change_header`, and the refusals of a kind the editor cannot change; the section "v3" says what changes, everything of v2 not named there stays as it is.
+
+# v3 (editor routes, header of a context graph; changes against v2)
+
+## v3 Routes (added)
+| # | Operation | Route | Who | Request body | Answer (200) |
+|---|---|---|---|---|---|
+| 12 | `kinds` | `GET /api/v2/kinds` | session | | `{"kinds": {<kind>: entry}, "unknown_reason": text}`: one entry per kind of IF-301 `kinds()` (fields below); `unknown_reason` is the sentence the page shows for a stored kind that is not in the answer |
+| 13 | `toolbox` | `GET /api/v2/toolbox` | session | | a list sorted by ID of `{"id", "trust", "lifecycle", "controller"}`: every toolbox entry that is not retired (IF-203 `offer`, `look_up`); `controller` true for an entry of the loop controllers (ID starting with `control.`) |
+| 14 | `copy_step` | `POST /api/v2/graphs/<id>/copy-step` | owner | `{"step", "target", "name"?, "version"?}` | `{"graph", "step", "version", "changed"}`: step `step` of graph `<id>` (of `version`, default the current one) is added to graph `target` as an independent copy with the same `data` (a deep copy) under `name` (default the step's ID), with no connections, as a new version of `target` authored by the account; the record of changes of `target` gets one `add_step` entry of kind `editor`. `graph` is `target`, `step` the new step's ID |
+
+## v3 Fields of `kinds` (route 12)
+| Field | Meaning |
+|---|---|
+| `rules` | IF-301 `kinds()[kind]["rules"]` |
+| `runs` | IF-301 `kinds()[kind]["runs"]` |
+| `editable` | whether the editor may change a graph of this kind; with `reason`, a sentence for the owner, when false. A kind of IF-301 without a profile is `editable: false` with the reason "The editor has no description of this kind of graph." |
+| `node_types` | the fixed types of step as field lists: `[{"type", "name", "fields", "start", "need_one_of"?, "closed"}]`; workflow: `data`, `transform`, `master` (`closed: true`); context: `[]` |
+| `types_from` | context only: `"header"`, the types of step are the `categories` of the graph's own header (IF-301 v6) |
+| `node_fields` | context only: the fields every step carries beside its category's fields: `[{"name": "source", "input": "text", "required": true, ...}]` |
+| `connection_fields` | the fields of a connection; a `choice` may take its options from `list`: `"toolbox"` (route 13, entries matching every key of `filter`) or `"relations"` (the header's relations whose `from` and `to` allow the categories of the two ends) |
+
+A field is IF-301 v6's field language (`name` a path into `data`, `input` one of `text`, `json`, `number`, `choice`; `required`, `object`, `above`, `whole`, `options`, `keep_unknown`) plus the form keys `label`, `message` (own words for a refusal), `list`, `filter`, and `start` on a type (the content of a new step). The form keys do not change the schema IF-301 v6 derives from a field list. `need_one_of` is `[{"fields": [names], "message"}]`: at least one of the named fields has a value.
+
+**Until G-V4.CONTEXT is merged** the `context` entry is fixed: `editable: false`, `reason` "Editing context graphs comes with G-V4.CONTEXT.", `node_types: []`, `connection_fields: []`, no `types_from` and `node_fields` (D-602); CONTEXT replaces it by the entry above without a new version of the interface, as v2 did with the fields of the live store.
+
+## v3 Graph body (routes 4, 8, 9)
+- A **graph** of kind `context` also carries its header fields `categories`, `relations` and `budget` (IF-301 v6) at the top: route 4 returns them when the stored header has them.
+- The body of routes 8 and 9 is `{"graph": {"description"?, "nodes", "edges", "categories"?, "relations"?, "budget"?}}`. For a stored graph of kind `context` a header field is taken when sent and kept when not sent; route 8 reports the rule `header` first (IF-301 v6). For a graph of any other kind a sent header field is refused (`400 bad_request` with `field`); when several are sent, `field` names the first in the order `categories`, `relations`, `budget`, whatever their order in the body (interpretation, A-213, D-682).
+
+## v3 Entries (routes 7, 9)
+A new `op` **`change_header`**: `target` the field name (`categories`, `relations`, `budget`, `description`), `before` and `after` its value (`null` when absent); one entry per changed field, after the step and connection entries. It applies to every kind (a changed `description` of a workflow graph gets one too). Derived entries (no `changes` sent) include it; an editor's list whose play-back does not give the sent header and description is `changes_do_not_match`. IF-302 `graph_changes` is unchanged (it checks only that `entries` is a list). Why: a header or description change made a version with no entry, which REPLAY cannot play back (round 06 finding 7, NFR-20).
+
+**Interpretation (A-213, D-682): playing back an editor's `change_header` entry.** An entry of an editor's list (route 9 with `changes`) plays back only when its `target` is `description` or a header field of the stored graph's kind, and its `before` equals that field's value in the graph the entries before it give (`null` when the field is absent; equal as JSON values). Otherwise the list is `422 changes_do_not_match` and no version is written. This is the rule v2 already applies to a step's `before` on the real side; the v3 mocks apply it to `change_header` too. Why: an entry whose `before` is not what was stored would let REPLAY play back a history that never happened (Verify V-9 of G-V4.EDIT).
+
+## v3 Kinds the editor cannot change (routes 9, 10, 14)
+Before any other check of the body (after session, `Origin` and owner), the kind of the stored graph (route 14: of both graphs) is looked up in the same answer as route 12: a kind that is not in it is refused `422 unknown_kind` with `kind`; a kind whose entry is `editable: false` is refused `422 not_editable` with `kind` and `reason`. Route 14 refuses two different kinds first, `422 kinds_differ` with `from_kind` and `to_kind`. Routes 4 to 7 and 11 stay open for such a graph: it can be looked at, and its arrangement saved (the arrangement is not a version, FR-74). Route 8 stays open too (it stores nothing).
+
+## v3 Errors (added rows)
+| Condition | Signal | Routes |
+|---|---|---|
+| a header field sent for a graph whose kind has no header fields | 400 `bad_request` with `field` | 8, 9 |
+| the stored graph's kind is not in the `kinds` answer | 422 `unknown_kind` with `kind` | 9, 10, 14 |
+| the stored graph's kind is not editable | 422 `not_editable` with `kind`, `reason` | 9, 10, 14 |
+| the two graphs of a copy have different kinds | 422 `kinds_differ` with `from_kind`, `to_kind` | 14 |
+| `step` or `target` not a text, or `name` empty or with a slash | 422 `invalid` with `detail` (`step and target`, `name`) | 14 |
+| `target` is the graph itself | 422 `same_graph` | 14 |
+| `name` already a step of `target` | 409 `name_taken` with `name` | 14 |
+| unknown step | 404 `not_found` with `"detail": "step"` | 14 |
+| the target graph with the copy breaks a rule of its kind, or a record check refuses it | 422 `rules_broken` with `rules`, or 422 `refused` with `rule`, `detail` (as route 9) | 14 |
+| the store cannot be reached | 503 `store_unreachable` | 12 (rules only from IF-301, so 12 answers without the store; listed for 13, 14) |
+
+v2's row "a rule of the graph's kind is broken: 422 `rules_broken` … routes 9, 10" already holds for a restore; VIEW's backend answers so (`graph_api_v2.py` `_keep`). A-226 §4 named `refused` as v2's answer, which was the prototype's (round 06 finding 5), not v2's: no change here.
+
+## v3 Golden examples (added)
+On the store of v2's examples plus `ctx.one`, a context graph with two categories, one relation and two versions, and `plan.b`, a second workflow graph:
+9. Kinds: `guest` gets `kinds` with `workflow` (`editable: true`, three node types `data`, `transform`, `master`, each `closed: true`; the `transform` type's `toolbox_id` field a `choice` with `list: "toolbox"` and `filter: {"controller": false}`) and `context`; before CONTEXT's merge `context` is `editable: false` with its reason.
+10. Toolbox: `guest` gets the toolbox entries sorted by ID; the loop controllers have `controller: true`; no retired entry is listed.
+11. Copy: `owner` copies step `a` of `cp2.multi` into `plan.b`: `plan.b` gets a new version with step `a` (same `data`, no connections), `changed: true`; `changes` of `plan.b` lists it as `editor` with one `add_step` entry; a later change of `a` in `cp2.multi` leaves `plan.b` unchanged.
+12. Copy refusals: copying `a` into `plan.b` again gives 409 `name_taken`; into `cp2.multi` itself 422 `same_graph`; into `ctx.one` 422 `kinds_differ` with `from_kind: "workflow"`, `to_kind: "context"`; none writes a version.
+13. Not editable (before CONTEXT's merge): `owner` saving or restoring `ctx.one` gets 422 `not_editable` with `kind: "context"` and the reason; reading it and saving its arrangement work.
+14. Unknown kind: a graph of kind `plan` written into the store's files by a newer program is listed with `kind: "plan"` and read without an error; saving or restoring it gives 422 `unknown_kind` with `kind: "plan"`.
+15. Header entry: `owner` saves `cp2.multi` with only a new `description`: a new version, `changes` lists one `change_header` entry with `target: "description"` and the old and new text; sending `categories` for `cp2.multi` gives 400 `bad_request` with `field: "categories"`, and sending `budget` and `relations` (in this order) gives `field: "relations"`. On version 5, an editor's list with a `change_header` of `description` whose `before` is not the stored text, or with a `change_header` of `categories` (not a header field of a workflow graph), is 422 `changes_do_not_match` with no version written; the same list with the stored text as `before` and without the `categories` entry is version 6 of kind `editor` (A-213).
+16. Context header (after CONTEXT's merge): `owner` saves `ctx.one` with one category added and nothing else: a new version whose `read_graph` shows the category, `changes` lists one `change_header` entry with `target: "categories"`; a save without `categories` keeps them.
+
+## Not in v3
+The run (`run`, G-V4.GRAPHAPI.RUN), the sync of the copy (`sync`, G-V4.GRAPHSTORE.TRANSFER), a copy of categories between graphs (done in the page's working copy and kept by route 9, D-639 F11), shape, words and colour per category in the picture (a page-side table, D-639 F9).
+
 
 # v2 (stored form)
 
@@ -64,7 +131,7 @@ On the seeded sample store (the prototype's `make_sample_store.py --broken --cod
 8. Store: `store` gives `{"store": "files", "reachable": true, "shown": "live", "live_reachable": true, "lag": {"graphs": 0, "since": null}}` on the file store and `"store": "database"` on PostgreSQL; with the database stopped every route but `me` and `store` answers 503 `store_unreachable`.
 
 ## Not in v2
-Routes of the prototype that later subgoals add as a new version when they need them: the tool list of the editor (`toolbox`, G-V4.EDIT, FR-92), copying a step into another graph (`copy-step`, G-V4.EDIT, FR-94), the run (`run`, G-V4.GRAPHAPI.RUN), the sync of the copy (`sync`, G-V4.GRAPHSTORE.TRANSFER, FR-93; the fields of route 2 are already in v2, D-460).
+Routes of the prototype that later subgoals add as a new version when they need them: the tool list of the editor (`toolbox`, G-V4.EDIT, FR-92; added in v3), copying a step into another graph (`copy-step`, G-V4.EDIT, FR-94; added in v3), the run (`run`, G-V4.GRAPHAPI.RUN), the sync of the copy (`sync`, G-V4.GRAPHSTORE.TRANSFER, FR-93; the fields of route 2 are already in v2, D-460).
 
 # v1 (document form, unchanged)
 
@@ -121,3 +188,5 @@ An error answers its status with `{"error": code}`, plus `"rule"` for 422 and `"
 | v0 | 2026-10-25 | first draft | 7 |
 | v1 | 2026-10-31 | the wire of the routes (bodies, cookie, error body), a JavaScript mock of the routes for the Graph app and the same contract cases on them (N-5 Q-3, D-122); the operations are unchanged | A-36 |
 | v2 | 2026-11-22 | the routes of the stored form under `/api/v2` (read, versions, arrangement, changes, check, save, restore, me, store), the fields `problems` and `steps` (with `changed_since_trusted` and `code`), owner-only changes, the record of changes; Python and JS mocks and suites of their own; v1 unchanged | A-171 |
+| v3 | 2026-11-28 | routes `kinds`, `toolbox`, `copy-step`; the header of a context graph in the graph body; the entry `change_header`; the refusals `unknown_kind`, `not_editable`, `kinds_differ`, `bad_request` for header fields; the context entry fixed until G-V4.CONTEXT; v3 mocks and suites; v1 and v2 unchanged | A-210 (with A-226), agreed D-612 |
+| v3 (interpretation) | 2026-11-29 | the play-back of an editor's `change_header` entry (target a header field of the stored kind, `before` the stored value) and the first header field named in `bad_request`, as the real side does; both v3 mocks follow it; golden 15 and TC-IF-104-32 extended; routes, bodies and answers unchanged | A-213 (D-682) |
