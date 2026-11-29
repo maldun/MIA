@@ -46,6 +46,12 @@ Line of work `goal/v4.tiny` (worktree `.claude/worktrees/goal-v4-tiny`, from `go
 - Eval budget: 2 runs × 21 cases × 3 repeats, about 15 s per call on MP-light: about 30 minutes in all
 - Demonstrator after this task: the owner reads how llama3.2 writes memory beside gemma4:12b
 
+### T-04 – The preflight and the managed start know the tiny model (added by D-813)
+- Implements: REQ-RUN-056 (managed path, D-813 (3)); F-1 of `implementation-log.md` (D-813 (2))
+- Green when: `tests/test_preflight.py` (MP-tiny expected, checked as strictly as the other pins), `tests/test_install_lama.py`
+- Files: `install_lama.py` (`start_ollama` pulls `version_tiny`), `tests/test_preflight.py`, `tests/test_install_lama.py` (new)
+- Not: `deploy/preflight_agent.py` (stays strict: llama3.2 is pulled on every host)
+
 ## After the tasks
 - Verify in a fresh session (`verify-phase`, `agent-app-verify`): the matrix of TC-RUN-052 to 060, the inspection of REQ-RUN-058 (expression and time update read the current model), the protected files unchanged since `plan-baseline-tiny`.
 - Commit: merge into `goal/v4`, requirements and checks moved into N-2.4.1's files (as RUN and RULES did).

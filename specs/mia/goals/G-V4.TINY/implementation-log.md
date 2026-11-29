@@ -9,6 +9,7 @@ Start (2026-11-29): tag `plan-baseline-tiny` present (0936b4cd); `tests/acceptan
 | T-01 The tiny profile, the command and the start | done | see `git log` ("feat: T-01 the tiny profile, the command and the start") | TC-RUN-052, 053, 054, 056, 057, 058; `tests/test_tiny_profile_edges.py` (4 unit tests) | F-1 (preflight), F-2 (managed start) for the owner |
 | T-02 Listed with confirmation, memory_write follows tiny mode | done (TC-RUN-060 waits for A-281) | see `git log` ("feat: T-02 listed with confirmation, memory_write follows tiny mode") | TC-RUN-055, 059; TC-RUN-060 green only with A-281 (scratch run); `tests/test_tiny_memory_mode.py` (4 unit tests); `test_chat_backend.py`, `test_runner_model_server.py`, JS tests | A-281 proposed (F-4); deviation: none from the touch list |
 | T-03 The informative memory run on MP-tiny | done | see `git log` ("feat: T-03 the informative memory run on MP-tiny") | `tests/test_memory_dev_run.py` (4 unit tests); INFO-MEM-TINY table below | informative only, no decision (D-810 (5)) |
+| T-04 The preflight and the managed start know the tiny model (D-813) | done | see `git log` ("feat: T-04 the preflight and the managed start know the tiny model") | `tests/test_preflight.py` 8 OK, `tests/test_install_lama.py` (2 unit tests), `test_config.py` OK | closes F-1, F-2 |
 
 ## T-01: The tiny profile, the command and the start
 
@@ -64,23 +65,32 @@ Conditions (TR-TINY-005): dev lines only (the tool skips other lines before pars
 
 What the owner may want to read (raw predictions were in the job's scratch folder, not kept): on MP-tiny memory_write invents facts (MEM-S01: "owns a boat"), takes a third person's preference as the user's (MEM-S29), stores trivia from a sensitive message (MEM-S30: "owns a router", "likes to reset a router") and does not replace old records. All of these are existing dev cases that fail, so no new draft case; no prompt change (out of scope, and no criterion on MP-tiny). The owner's decision D-810 (2) (memory_write follows tiny mode) stands as decided; whether to keep `structured_memory` on in tiny mode is the owner's call in Validate.
 
+## T-04: The preflight and the managed start know the tiny model (D-813)
+
+**What was done**
+- `install_lama.start_ollama` pulls `version_tiny` after `version` and `version_light` (None skipped), D-813 (3).
+- `tests/test_preflight.py`: the fake servers hold every pin (`PINNED`, with llama3.2:latest at the MP-tiny digest); `Pins` expects MP-full, MP-light, MP-tiny and compares `version_tiny` of the compose config with the pin (`llama3.2` read as `llama3.2:latest`, as Ollama does); the PASS count is 4 (server and three digests). `deploy/preflight_agent.py` unchanged: it stays strict (D-813 (2)).
+- Unit tests `tests/test_install_lama.py` (new; the script parses its command line on import, so the test gives it one): red on the tiny pull before the change.
+
+**Tests green (my runs, feedback only):** `test_preflight.py` 8 OK (5 red before, F-1), `test_install_lama.py` 2 OK, `test_config.py` 14 OK.
+
 ## Findings
 
-### F-1 – The preflight fails since MP-tiny is in `eval-spec.md` (pre-existing at `plan-baseline-tiny`; for the owner)
+### F-1 – The preflight fails since MP-tiny is in `eval-spec.md` (pre-existing at `plan-baseline-tiny`; decided D-813 (2), fixed in T-04)
 - Seen: `tests/test_preflight.py` 5 failures, the same on a clean checkout of dfe44005 (before any T-01 change). `deploy/preflight_agent.py` reads every pin of the `eval-spec.md` table, so P2 `MP-tiny llama3.2:latest not present on the server` FAILs on every server without llama3.2 (the fake servers of the test, and a host that never pulled it); `Pins` asserts exactly `["MP-full", "MP-light"]`.
 - Effect: `deploy/preflight.sh` fails on the owner's host until llama3.2 is pulled; the unit suite is red in `test_preflight.py`.
 - Outside the task's files (`deploy/preflight_agent.py`, `tests/test_preflight.py` are in no task of `plan.md`): not changed (CLAUDE.md stop rule). Proposal: the preflight checks MP-tiny only where the configuration sets `version_tiny` (or reports it as WARN, not FAIL, since no criterion is decided on MP-tiny, D-810 (3)); `test_preflight.py` adds MP-tiny to the expected pins and to the fake servers. A small extra task (T-04) or a line in Verify; the owner decides.
 - Test: `tests/test_preflight.py` (existing, red) covers it.
 
-### F-2 – The managed Ollama start does not pull the tiny model (for the owner)
+### F-2 – The managed Ollama start does not pull the tiny model (decided D-813 (3), fixed in T-04)
 - `install_lama.start_ollama` (the `ollama_managed: true` path) pulls `version` and `version_light` only; REQ-RUN-056 is met on the `prepare` path (`ollama_managed: false`, the owner's compose stack) that TC-RUN-057 checks.
 - Outside the task's files: not changed. Proposal: add `version_tiny` to the list in `start_ollama` (one line, test with a recording `subprocess.Popen`). The owner decides whether REQ-RUN-056 covers the managed path.
 
-### F-3 – The tag `plan-baseline-tiny` is on the first install of A-280, not on the approved one (for the owner)
+### F-3 – The tag `plan-baseline-tiny` is on the first install of A-280, not on the approved one (decided D-813 (4): the owner moves it)
 - `plan-baseline-tiny` = 0936b4cd (the A-280 install before D-811); the red-test commit with the approved test is dfe44005. Between them `tests/acceptance/test_tiny_profile.py` changed (+4 -1, the `num_gpu` check of D-811 (1)), so a protected-file diff against the tag in Verify shows a change that is in fact approved.
 - Proposal (owner): `git tag -f plan-baseline-tiny dfe44005`, then `git push -4 -f origin plan-baseline-tiny` (the tag is on origin).
 
-### F-4 – TC-RUN-060 is red for every implementation: the test omits the input `sentences` (A-281 proposed, for the owner)
+### F-4 – TC-RUN-060 is red for every implementation: the test omits the input `sentences` (A-281 approved, D-813 (1); installed by the owner)
 - Seen: `core.run("summarize", {"text": ...})` ends with `unknown reference $input.sentences` before any model call, so `self.model_client.chats` stays empty.
 - Recomputed without the product (P11): `library/pipelines/summarize/1.json` wires `"sentences": "$input.sentences"`; every other caller passes it (`tests/test_library.py:486` `{"text": ..., "sentences": 2}`). The skill and pipeline are outside the goal ("Not: skills, library").
 - Proposal A-281 (kind: none, scenario and requirement unchanged): one line, `{"text": ..., "sentences": 2}`. Staged in `specs/mia/amendments/A-281/`, installed by `bash tools/apply_amendment_a281.sh --do` (dry run: 1 file differs, +1 -1). With it the whole file passes on T-02's code (scratch run, 11/11). Until the owner decides, REQ-RUN-060 is covered by the unit test `test_a_skill_in_tiny_mode_keeps_its_profile`.
