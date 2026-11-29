@@ -92,7 +92,7 @@ class ContextV6Contract(unittest.TestCase):
     @mark.req("IF-301", "REQ-GTB-063", "REQ-GTB-065")
     @each_provider(IF, make=tables)
     def test_golden_38_the_field_language(self, provider):
-        """TC-IF-301-42: the schema of `claim` (text required, confidence above 0) is open; with closed true it refuses an extra field.
+        """TC-IF-301-42: the schema of `claim` (text required, confidence above 0) is open; with closed true it refuses an extra field; a field list that contradicts itself raises (A-228).
 
         Example: {"type": "claim", "text": "x", "note": "y"} fits the open schema and not the closed one.
         """
@@ -106,6 +106,18 @@ class ContextV6Contract(unittest.TestCase):
                                                     {"type": "claim", "text": "x", "confidence": -1})], [True, False, False])
         # And: the closed schema refuses the extra field
         self.assertFalse(fits(closed, {"type": "claim", "text": "x", "note": "y"}))
+        # And: each field list that contradicts itself raises ValueError (A-228, D-652)
+        contradictions = [
+            ("a path through another field", [{"name": "a", "input": "text"}, {"name": "a.b", "input": "text"}]),
+            ("a name given twice", [{"name": "a", "input": "text"}, {"name": "a", "input": "number"}]),
+            ("the name type", [{"name": "type", "input": "text"}]),
+            ("options that are not a list", [{"name": "a", "input": "choice", "options": "ab"}]),
+            ("above that is not a number", [{"name": "a", "input": "number", "above": "0"}]),
+        ]
+        for label, contradicting in contradictions:
+            with self.subTest(case=label):
+                with self.assertRaises(ValueError):
+                    provider.fields_to_schema("claim", contradicting)
 
     @mark.req("IF-301", "REQ-GTB-035", "REQ-GTB-069", "REQ-GTB-070", "REQ-GTB-071", "REQ-GTB-072")
     @each_provider(IF, make=rules)

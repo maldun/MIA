@@ -18,6 +18,8 @@ Interpretations this mock fixes where the contract text is short (points for the
 - C7: a connection whose relation is not listed is named whatever its ends are (the ASM-14 exception is about the ends, as in the prototype);
   the ends are checked only when both are existing steps of categories that have a schema (category_schemas);
 - C4 to C7 meet a step or connection that is not an object as one with empty data, named by str() of it (as rule 1 and rule 3 do).
+Since A-228 (D-652) the contract says it: a field list that contradicts itself (a path through another field, a name given twice or `type`,
+`options` not a list, `above` not a finite number, `need_one_of` not a list) is not in the field language.
 """
 import copy
 import math
@@ -60,7 +62,13 @@ def _leaf(field):
 def _object_at(schema, parts):
     for part in parts:
         schema = schema.setdefault("properties", {}).setdefault(part, {"type": "object", "properties": {}})
+        if "properties" not in schema:
+            raise ValueError("the path goes through the field %r (A-228)" % (part,))
     return schema
+
+
+def _finite(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 def _require(schema, parts):
@@ -73,8 +81,8 @@ def _require(schema, parts):
 
 
 def fields_to_schema(type_id, fields, need_one_of=None, closed=False):
-    if not isinstance(fields, list):
-        raise ValueError("a field list is a list")
+    if not isinstance(fields, list) or not isinstance(need_one_of, (list, type(None))):
+        raise ValueError("a field list and the need_one_of groups are lists")
     schema = {"type": "object", "properties": {"type": {"const": type_id}}, "required": ["type"]}
     for field in fields:
         if not isinstance(field, dict) or not isinstance(field.get("name"), str) or not field["name"] or field.get("input") not in INPUTS:
@@ -82,12 +90,17 @@ def fields_to_schema(type_id, fields, need_one_of=None, closed=False):
         parts = field["name"].split(".")
         if not all(parts):
             raise ValueError("an empty part in the path %r" % (field["name"],))
+        if "options" in field and not isinstance(field["options"], list) or "above" in field and not _finite(field["above"]):
+            raise ValueError("options must be a list and above a finite number (A-228): %r" % (field,))
         parent = _object_at(schema, parts[:-1])
-        parent.setdefault("properties", {})[parts[-1]] = _leaf(field)
+        if parts[-1] in parent.setdefault("properties", {}):
+            raise ValueError("the field %r is described twice, or is `type` (A-228)" % (field["name"],))
+        parent["properties"][parts[-1]] = _leaf(field)
         if field.get("required"):
             _require(schema, parts)
     for group in need_one_of or []:
-        if not isinstance(group, dict) or not isinstance(group.get("fields"), list) or not group["fields"]:
+        if not isinstance(group, dict) or not isinstance(group.get("fields"), list) or not group["fields"] \
+                or not all(isinstance(name, str) and name for name in group["fields"]):
             raise ValueError("not a need_one_of group: %r" % (group,))
         paths = [str(name).split(".") for name in group["fields"]]
         prefix = paths[0][:-1]
