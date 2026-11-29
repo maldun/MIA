@@ -23,10 +23,24 @@ except ImportError:
     import graph_context_proto
 try:   # PROTOTYPE round 05: after goal/v4 (RULES) is merged, the rules are the product's graph_rule_set; this module keeps the run guard only
     from . import graph_rule_set
-    from .graph_rule_set import _find_cycle as find_cycle, _stop_is_valid as stop_is_valid
+    from .graph_rule_set import _stop_is_valid as stop_is_valid
 except ImportError:
     import graph_rule_set
-    from graph_rule_set import _find_cycle as find_cycle, _stop_is_valid as stop_is_valid
+    from graph_rule_set import _stop_is_valid as stop_is_valid
+import networkx
+
+
+def find_cycle(ids, edges):
+    """PROTOTYPE refresh 2026-11-29: RUN (A-187) replaced graph_rule_set._find_cycle with networkx; the same contract here: one cycle as step IDs,
+    first ID repeated at the end, or None"""
+    graph = networkx.DiGraph()
+    graph.add_nodes_from(ids)
+    graph.add_edges_from((e["from"], e["to"]) for e in edges)
+    try:
+        found = networkx.find_cycle(graph)
+    except networkx.NetworkXNoCycle:
+        return None
+    return [u for u, _ in found] + [found[0][0]]
 
 STEP_KINDS = ("data", "transform", "master")
 KINDS = {

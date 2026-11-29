@@ -1002,88 +1002,88 @@ Owned by this node as provider (or, for an external provider, as the consumer th
 
 ### REQ-WFM-110 – Same outcomes: research
 - Level: low   Subject: TaskRuntime
-- Text: The Workflow management shall run the converted skill research so that it behaves as expected in at least 85 % of the dev cases of EV-research.
+- Text: The Workflow management shall run the skill research from its stored graph so that it behaves as expected in at least 85 % of the dev cases of EV-research.
 - Rationale: refines FR-45 and AC-34; v0.1.0 baseline 0.95 (run research__escalate__20261115-173301, 20 cases, 3 repeats, 57 of 60) minus the margin 0.10, a starting guess under D-187 (REQ-WFM-069); the secondary suite EV-research_compound is run and reported, not decided
 - Parent: FR-45
 - Group: CV
 - Priority: Must
 - Verification method: Evaluation
-- Acceptance criterion: AC-34: the share of right cases of the converted skill on the dev split of EV-research is at least 0.85 (3 repeats folded by majority, MP-light), decided by the rule, not by eye
+- Acceptance criterion: AC-34: the share of right cases of the skill run from its stored graph on the dev split of EV-research is at least 0.85 (3 repeats folded by majority, MP-light), decided by the rule, not by eye
 - Eval criterion: suite=EV-research; select=; metric=right; min=0.85; n=20; repeats=3; pin=MP-light; rule=threshold; alpha=0.05; false_alarm=0.0003; split=dev
 - Verified by: TC-WFM-110, EV-research
-- Status: Draft
+- Status: Approved
 - Relaxed: TD-88
 - Target: holdout suites for the five skills, decided once in a Verify (see TD-88)
-- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner); A-122 (2026-11-15): floor 0.82 to 0.85 on the recorded baseline (0.95), owner approved, back in review; Commit G-V2 (2026-11-20): Relaxed TD-88 (D-355)
+- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner); A-122 (2026-11-15): floor 0.82 to 0.85 on the recorded baseline (0.95), owner approved, back in review; Commit G-V2 (2026-11-20): Relaxed TD-88 (D-355); G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, changed: run from the stored graph (HR-007, D-473 (3)); criterion, eval line and relaxation unchanged; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28); text replaced here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge").
 
 ### REQ-WFM-111 – Same outcomes: plan_question
 - Level: low   Subject: TaskRuntime
-- Text: The Workflow management shall run the converted skill plan_question so that it behaves as expected in at least 54 % of the dev cases of EV-plans.
+- Text: The Workflow management shall run the skill plan_question from its stored graph so that it behaves as expected in at least 54 % of the dev cases of EV-plans.
 - Rationale: refines FR-45 and AC-34; v0.1.0 baseline 0.64 (research-planners.md, 36 plans, 3 repeats, plan.free@1) minus the margin 0.10, a starting guess under D-187 (REQ-WFM-069); the baseline is low on purpose: the skill runs plan.free@1 today, the checked planner is a later change
 - Parent: FR-45
 - Group: CV
 - Priority: Must
 - Verification method: Evaluation
-- Acceptance criterion: AC-34: the share of right cases of the converted skill on the dev split of EV-plans is at least 0.54 (3 repeats folded by majority, MP-light), decided by the rule, not by eye
+- Acceptance criterion: AC-34: the share of right cases of the skill run from its stored graph on the dev split of EV-plans is at least 0.54 (3 repeats folded by majority, MP-light), decided by the rule, not by eye
 - Eval criterion: suite=EV-plans; select=; metric=right; min=0.54; n=36; repeats=3; pin=MP-light; rule=threshold; alpha=0.05; false_alarm=0.0122; split=dev
 - Verified by: TC-WFM-111, EV-plans
-- Status: Draft
-- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner)
+- Status: Approved
+- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner); G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, changed: run from the stored graph (HR-007, D-473 (3)); criterion, eval line and relaxation unchanged; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28); text replaced here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge").
 
 ### REQ-WFM-112 – Same outcomes: verify_claim
 - Level: low   Subject: TaskRuntime
-- Text: The Workflow management shall run the converted skill verify_claim so that it behaves as expected in at least 83 % of the dev cases of EV-verdicts.
-- Rationale: refines FR-45 and AC-34; v0.1.0 baseline 0.93 (verdicts-single.md, 50 claims, 1 run, verify.single@1) minus the margin 0.10, a starting guess under D-187 (REQ-WFM-069); the baseline has one repeat; it is re-recorded at 3 repeats before any converted run; the suites EV-verdicts_injection and EV-verdicts_wikidata are run and reported, not decided
+- Text: The Workflow management shall run the skill verify_claim from its stored graph so that it behaves as expected in at least 83 % of the dev cases of EV-verdicts.
+- Rationale: refines FR-45 and AC-34; v0.1.0 baseline 0.93 (verdicts-single.md, 50 claims, 1 run, verify.single@1) minus the margin 0.10, a starting guess under D-187 (REQ-WFM-069); the baseline had one repeat and was re-recorded at 3 repeats (A-122); the suites EV-verdicts_injection and EV-verdicts_wikidata are run and reported, not decided
 - Parent: FR-45
 - Group: CV
 - Priority: Must
 - Verification method: Evaluation
-- Acceptance criterion: AC-34: the share of right cases of the converted skill on the dev split of EV-verdicts is at least 0.83 (3 repeats folded by majority, MP-light), decided by the rule, not by eye
+- Acceptance criterion: AC-34: the share of right cases of the skill run from its stored graph on the dev split of EV-verdicts is at least 0.83 (3 repeats folded by majority, MP-light), decided by the rule, not by eye
 - Eval criterion: suite=EV-verdicts; select=; metric=right; min=0.83; n=50; repeats=3; pin=MP-light; rule=threshold; alpha=0.05; false_alarm=0.0001; split=dev
 - Verified by: TC-WFM-112, EV-verdicts
-- Status: Draft
-- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner)
+- Status: Approved
+- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner); G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, changed: run from the stored graph (HR-007, D-473 (3)); criterion, eval line and relaxation unchanged; Approved confirmed in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28); text replaced here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge").
 
 ### REQ-WFM-113 – Same outcomes: verify_computable
 - Level: low   Subject: TaskRuntime
-- Text: The Workflow management shall run the converted skill verify_computable so that it behaves as expected in at least 87 % of the dev cases of EV-computable.
+- Text: The Workflow management shall run the skill verify_computable from its stored graph so that it behaves as expected in at least 87 % of the dev cases of EV-computable.
 - Rationale: refines FR-45 and AC-34; v0.1.0 baseline 0.974 (run computable__computable2__20261115-173501, 39 cases, 3 repeats, 114 of 117) minus the margin 0.10, a starting guess under D-187 (REQ-WFM-069)
 - Parent: FR-45
 - Group: CV
 - Priority: Must
 - Verification method: Evaluation
-- Acceptance criterion: AC-34: the share of right cases of the converted skill on the dev split of EV-computable is at least 0.87 (3 repeats folded by majority, MP-light), decided by the rule, not by eye
+- Acceptance criterion: AC-34: the share of right cases of the skill run from its stored graph on the dev split of EV-computable is at least 0.87 (3 repeats folded by majority, MP-light), decided by the rule, not by eye
 - Eval criterion: suite=EV-computable; select=; metric=right; min=0.87; n=39; repeats=3; pin=MP-light; rule=threshold; alpha=0.05; false_alarm=0.0000; split=dev
 - Verified by: TC-WFM-113, EV-computable
-- Status: Draft
-- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner); A-122 (2026-11-15): floor 0.82 to 0.87 on the recorded baseline (0.974), owner approved, back in review
+- Status: Approved
+- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner); A-122 (2026-11-15): floor 0.82 to 0.87 on the recorded baseline (0.974), owner approved, back in review; G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, changed: run from the stored graph (HR-007, D-473 (3)); criterion, eval line and relaxation unchanged; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28); text replaced here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge").
 
 ### REQ-WFM-114 – Same outcomes: extract_claims
 - Level: low   Subject: TaskRuntime
-- Text: The Workflow management shall run the converted skill extract_claims so that it behaves as expected in at least 59 % of the dev cases of EV-extraction.
-- Rationale: refines FR-45 and AC-34; v0.1.0 baseline 0.69 (extraction-llm-light.md, 51 texts, 1 run, extract.llm@1) minus the margin 0.10, a starting guess under D-187 (REQ-WFM-069); the baseline has one repeat; it is re-recorded at 3 repeats before any converted run
+- Text: The Workflow management shall run the skill extract_claims from its stored graph so that it behaves as expected in at least 59 % of the dev cases of EV-extraction.
+- Rationale: refines FR-45 and AC-34; v0.1.0 baseline 0.69 (extraction-llm-light.md, 51 texts, 1 run, extract.llm@1) minus the margin 0.10, a starting guess under D-187 (REQ-WFM-069); the baseline had one repeat and was re-recorded at 3 repeats (A-122)
 - Parent: FR-45
 - Group: CV
 - Priority: Must
 - Verification method: Evaluation
-- Acceptance criterion: AC-34: the share of right cases of the converted skill on the dev split of EV-extraction is at least 0.59 (3 repeats folded by majority, MP-light), decided by the rule, not by eye
+- Acceptance criterion: AC-34: the share of right cases of the skill run from its stored graph on the dev split of EV-extraction is at least 0.59 (3 repeats folded by majority, MP-light), decided by the rule, not by eye
 - Eval criterion: suite=EV-extraction; select=; metric=right; min=0.59; n=51; repeats=3; pin=MP-light; rule=threshold; alpha=0.05; false_alarm=0.0064; split=dev
 - Verified by: TC-WFM-114, EV-extraction
-- Status: Draft
-- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner)
+- Status: Approved
+- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner); G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, changed: run from the stored graph (HR-007, D-473 (3)); criterion, eval line and relaxation unchanged; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28); text replaced here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge").
 
 ### REQ-WFM-115 – Same outputs: extract_claims_rules
 - Level: low   Subject: TaskRuntime
-- Text: The Workflow management shall run the converted skill extract_claims_rules so that it gives the same output as the old runner on every dev case of EV-extraction.
-- Rationale: refines FR-45 and AC-34; the skill is rule-based, no model: the same input gives the same output, so equality is checked instead of a rate (Suggestion of the agent, the owner decides at review)
+- Text: The Workflow management shall run the skill extract_claims_rules from its stored graph so that it gives the same output as the old runner on every dev case of EV-extraction.
+- Rationale: refines FR-45 and AC-34; the skill is rule-based, no model: the same input gives the same output, so equality is checked instead of a rate (owner, D-477 (1), D-478)
 - Parent: FR-45
 - Group: CV
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: AC-34: the 51 outputs of the converted and the old run on the dev cases of EV-extraction are equal (exact, a diff is shown)
+- Acceptance criterion: AC-34: the 51 outputs from the stored graph and of the old runner on the dev cases of EV-extraction are equal (exact, a diff is shown)
 - Verified by: TC-WFM-115
-- Status: Draft
-- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner)
+- Status: Approved
+- History: G-V2 Plan step 3 (2026-11-07), new, split from REQ-WFM-059 (owner); G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, changed: run from the stored graph (HR-007, D-473 (3)); criterion, eval line and relaxation unchanged; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28); text replaced here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge").
 
 ## Iteration 2 (goal G-V3.PANEL, Skill run view: run records and status)
 
@@ -1589,3 +1589,53 @@ Terms (kind, rule report, run check): see the section "Terms of G-V4.GRAPHAPI.RU
 - Verified by: TC-WFM-182
 - Status: Verified
 - History: G-V4.GRAPHAPI.RULES Plan step 1b, 2026-11-22, new (basis: CORE verification report V-3, D-414); verified (G-V4.GRAPHAPI.RULES verification report, verdict ticked by the owner 2026-11-22) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RULES/requirements.md` at the merge (plan.md, "At the merge").
+
+## Iteration 4 (goal G-V4.GRAPHAPI.RUN, the stored graph as one graph for the order, the rules and the run; moved at the merge 2026-11-28)
+Requirements of the subgoal G-V4.GRAPHAPI.RUN (goal record `specs/mia/goals/G-V4.GRAPHAPI.RUN/`: plan, test requirements TR-RUN-001 to 012, verification report). Verified 2026-11-28 (both boxes ticked by the owner, the first Verify and the re-verify); Verify findings: V-1 closed (tag set), V-2 by A-192, V-3 fixed (`6895ad44`, D-492), V-4 deferred as TD-99, V-5 closed (REQ-RUN-048 Approved, TD-96 to TD-98 signed off), V-6 accepted as known (D-494). The texts are those of the goal file with the approved changes in force (A-188 to A-192, the plan gate); the Status lines stay Approved until the owner sets Verified. Terms (loaded graph, ready, stored-graph path, graph of a skill, the six skills, run record): see the section "Terms of G-V4.GRAPHAPI.RUN" in `specs/mia/nodes/N-3-database/nodes/N-3.2-workflows-and-context-graphs/requirements.md`.
+
+## Groups of G-V4.GRAPHAPI.RUN
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 3 | OR | The order of steps on the loaded graph, ties in the order steps became ready (FR-65, HR-002) | REQ-WFM-166, REQ-WFM-167, REQ-RUN-016 (changed) |
+| 6 | EQ | The six skills give the same results from their stored graph (NFR-17, HR-007) | REQ-WFM-168, REQ-WFM-110 (changed), REQ-WFM-111 (changed), REQ-WFM-112 (changed), REQ-WFM-113 (changed), REQ-WFM-114 (changed), REQ-WFM-115 (changed) |
+
+REQ-WFM-110 to 115 (group EQ, changed: the skill runs from its stored graph) are replaced in place above, in the section of G-V2; REQ-RUN-016 (group OR, changed) in place in N-2.4.1.
+
+### REQ-WFM-166 – Every step after the steps it reads from
+- Level: low   Subject: TaskRuntime
+- Group: OR
+- Text: When the order of a workflow graph is asked, the Workflow management shall list every step of its loaded graph once, each after every step it reads from.
+- Rationale: refines FR-65 "every step runs after the steps it reads from" and HR-001 (the order reads the loaded graph); today `order_of` builds its own view
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: for the 15 converted skill graphs and the acyclic ones of the 500 random graphs, the order holds every step once and every edge points from an earlier to a later step (exact)
+- Verified by: TC-WFM-185
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-WFM-167 – Ties in the order steps became ready
+- Level: low   Subject: TaskRuntime
+- Group: OR
+- Text: When the order of a workflow graph is asked, the Workflow management shall list first the steps that read from no step, in their position in the stored form, and then each further step as soon as the last step it reads from is listed, in the order in which the steps became ready.
+- Rationale: refines FR-65 "the same graph with the same inputs runs the same steps in the same order" and HR-002 (owner, D-475 (2): today's order stays); the rule is today's first-ready-first order (a queue), not "lowest position among the ready": that rule gives another order for 62 of the 159 acyclic random graphs and for research and verify_computable (found writing the red tests, D-480), so the walk over the loaded graph is a queue, not networkx `lexicographical_topological_sort`
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a graph with two independent steps listed `b`, `a` orders `b` before `a`; listed `a`, `b` it orders `a` before `b`; steps listed `x`, `y`, `z` where `x` reads from `z` order `y`, `z`, `x`; steps listed `x`, `y`, `z` where `x` reads from `y` order `y`, `z`, `x` (`x` became ready after `z` was already waiting); for the 15 converted skill graphs and the acyclic random graphs the order equals the order today's `order_of` gives, recorded before the change (0 differences, exact)
+- Verified by: TC-WFM-186
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; review 2026-11-24 (D-478): text rewritten, the pairwise rule could not be met by the sort and could contradict indirect reads; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-WFM-168 – The same model calls from the stored graph
+- Level: low   Subject: TaskRuntime
+- Group: EQ
+- Text: When one of the six skills runs from its stored graph on scripted replies, the Workflow management shall make the model calls of the old runner, in order, with equal prompts and options.
+- Rationale: refines HR-007 and REQ-WFM-058 for the stored-graph path; a cheap check without a model that catches a changed order or wiring before the suite runs
+- Parent: HR-007
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: per skill of the six, on the scripted replies of REQ-WFM-058, the list of model calls from the stored graph equals that of the old runner (exact, a diff is shown)
+- Verified by: TC-WFM-187
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
