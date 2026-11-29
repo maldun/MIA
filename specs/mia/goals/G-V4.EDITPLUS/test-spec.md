@@ -122,7 +122,7 @@ SMOKE-EDITPLUS-001 (FR-95's path "live store, then the copy" on a throw-away dat
 | VAL-EDITPLUS-02 | After the owner's gate that moves the live store to the database (D-460 (1)), a kept change reaches MIA's copy when the write answers, and with the database stopped the editor says why it is read-only | the owner, at that gate's Validate; descriptive | OC-3; ASM-EDITPLUS-2 |
 
 ## Notes for step 4 (drafts, not installed)
-- **A-270, the joint amendment** (D-673, D-794): drafted in `specs/mia/amendments/A-270-draft-note.md`; it carries the contract text of IF-104 v3 (golden 11 and 12, the key `copy`, the order of route 14's refusals), both v3 mocks, both v3 suites (TC-IF-104-33, 34; the fixture `plan.b`), the changed checks TC-GA-057, 072, 075 and TC-API-066, and the Trigger lines of TD-91 to TD-94 (D-783); the consumers named for their agreement.
+- **A-270, the joint amendment** (D-673, D-794): drafted in `specs/mia/amendments/A-270-note.md` (path corrected 2026-11-29 from `A-270-draft-note.md`, renamed in Plan step 4, D-907); it carries the contract text of IF-104 v3 (golden 11 and 12, the key `copy`, the order of route 14's refusals), both v3 mocks, both v3 suites (TC-IF-104-33, 34; the fixture `plan.b`), the changed checks TC-GA-057, 072, 075 and TC-API-066, and the Trigger lines of TD-91 to TD-94 (D-783); the consumers named for their agreement.
 - **Verified by** of the requirements is filled with the IDs above (History note "Verified by filled in step 3"; Status unchanged).
 
 ## Scenarios

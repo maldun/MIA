@@ -620,11 +620,17 @@ test('TC-GA-162 REQ-GA-158 REQ-GA-027: an untrusted step has a solid 2 px --dang
 
 test('TC-GA-164 REQ-GA-037: every processing step shows trust, lifecycle, reason, changed since trusted and code, also without trust data', async () => {
   // Example: hostile step -> untrusted, none, "it is not in the toolbox", no, yes; step.plain {type: transform, toolbox_id: tool.none} of
-  // sample.plain -> the same five fields, trust untrusted with its reason, lifecycle none.
-  // Given sample.code, and sample.plain: a copy of it with the transform step step.plain whose step data carries no trust field
+  // sample.plain, its route 4 `steps` entry {kind: transform} without trust fields (D-904) -> the same five fields, trust untrusted with a
+  // reason, lifecycle none.
+  // Given sample.code, and sample.plain: a copy of it with the transform step step.plain whose step data carries no trust field; route 4 of
+  // sample.plain answered with step.plain's `steps` entry reduced to its kind (EDITPLUS's answer helper, TR-EDITPLUS-002, 003)
   const sampleCode = structuredClone(fixtureVersions().find((v) => v.graph.id === 'sample.code').graph);
   const plain = { ...structuredClone(sampleCode), id: 'sample.plain', nodes: [...sampleCode.nodes, { id: 'step.plain', data: { type: 'transform', toolbox_id: 'tool.none' } }] };
-  const { root, viewer } = await opened(['sample.code'], 'sample.code', (mock) => mock.seed(plain, 'anna'));
+  let noTrust = null;
+  const { root, viewer } = await opened(['sample.code'], 'sample.code', (mock) => {
+    mock.seed(plain, 'anna');
+    noTrust = answers(mock).on('GET', '/api/v2/graphs/sample.plain', { change: (body) => ({ ...body, steps: { ...body.steps, 'step.plain': { kind: 'transform' } } }) }, { times: Infinity });
+  });
   const fields = () => ['trust', 'lifecycle', 'reason', 'changed_since_trusted', 'code'].map((f) => fieldValue(root.querySelector('[data-area=left-column]'), f));
   // When the owner selects the hostile step
   await viewer.selectStep(HOSTILE);
@@ -634,6 +640,7 @@ test('TC-GA-164 REQ-GA-037: every processing step shows trust, lifecycle, reason
   await viewer.open('sample.plain');
   await settle();
   await viewer.selectStep('step.plain');
+  assert.ok(noTrust.given >= 1, 'the changed answer of route 4 was not given');
   // Then the same five fields are shown: trust untrusted with its reason, a field it lacks as none
   const [trust, lifecycle, reason, changed, code] = fields();
   assert.ok([trust, lifecycle, reason, changed, code].every((v) => v !== null), `a field is missing: ${JSON.stringify(fields())}`);

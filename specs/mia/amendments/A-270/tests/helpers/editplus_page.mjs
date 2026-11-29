@@ -27,7 +27,8 @@ export function withDemoOne(mock) {
 
 /** EDITPLUS's answer helper on `mock` (installed once per mock). `on(method, path, reply, {times})` puts a rule in front of the mock's routes:
  *  reply `{status, body}` answers with that status and JSON body, `{noAnswer: true}` rejects the fetch as a server that does not answer,
- *  `{hold: ms}` gives the mock's own answer after `ms` of the (fake) clock. `times` is 1 by default, Infinity until `rule.stop()`.
+ *  `{hold: ms}` gives the mock's own answer after `ms` of the (fake) clock, `{change: fn}` the mock's own answer with its JSON body
+ *  replaced by `fn(body)` (D-904). `times` is 1 by default, Infinity until `rule.stop()`.
  *  A changed answer is recorded in `mock.requests` like every request; a held one is recorded by the mock when it is answered. */
 export function answers(mock) {
   if (mock.editplusAnswers) return mock.editplusAnswers;
@@ -43,6 +44,11 @@ export function answers(mock) {
     if (rule.reply.hold !== undefined) {
       await new Promise((resolve) => setTimeout(resolve, rule.reply.hold));
       return routes(input, init);
+    }
+    if (rule.reply.change) {
+      const answer = await routes(input, init);
+      const changed = rule.reply.change(await answer.json());
+      return new Response(JSON.stringify(changed), { status: answer.status, headers: { 'Content-Type': 'application/json' } });
     }
     let body;
     try { body = init.body === undefined ? undefined : JSON.parse(init.body); } catch { body = undefined; }

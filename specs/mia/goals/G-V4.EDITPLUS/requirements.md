@@ -77,15 +77,15 @@
 ### REQ-GA-142 – The save is said
 - Level: low   Subject: GraphApp
 - Group: AR
-- Text: When route 11 answers a save of the arrangement, the Graph app shall say in one line of the status band that the arrangement is saved, with the number of places kept.
+- Text: When route 11 answers a save the owner started with "Save arrangement", the Graph app shall say in one line of the status band that the arrangement is saved, with the number of places kept.
 - Rationale: refines HR-001; a drop alone saves nothing (D-788, REQ-GA-032), so the owner needs to see that the button took effect; the number is route 11's `saved`. A refusal or a failure of route 11 is said by REQ-GA-045 (changed) and REQ-GA-155
 - Parent: HR-001
 - Priority: Should
 - Verification method: Test
 - Acceptance criterion: the mock answering `{"version": 1, "saved": 3}`: the band reads "Arrangement saved: 3 places." (exact)
 - Verified by: TC-GA-142
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
+- Status: Draft (proposed change; in force until it is approved: "When route 11 answers a save of the arrangement, the Graph app shall say in one line of the status band that the arrangement is saved, with the number of places kept.")
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); 2026-11-29 text narrowed to the button by D-905 (Q-3 of Plan step 4: the arrangement save that follows a Keep says nothing, the Keep's band line stays, TC-GA-158), for the owner
 
 ### REQ-GA-143 – Keep saves the places once
 - Level: low   Subject: GraphApp

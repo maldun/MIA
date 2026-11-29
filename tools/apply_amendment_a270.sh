@@ -10,7 +10,9 @@
 #            tests/acceptance/contract/test_if_104_v3_graph_api.py and .test.mjs, tests/acceptance/graph_edit_page.test.mjs,
 #            tests/acceptance/test_graph_edit_browser.py, tests/acceptance/test_transfer_backend.py, specs/mia/deferred.md,
 #            specs/mia/test-requirements.md (staged flat as specs/mia/amendments/A-270/specs-mia-test-requirements.md: the deny rule also
-#            blocks the mirrored path; only TR-EDIT-007's and TR-TRANSFER-007's History lines)
+#            blocks the mirrored path; only TR-EDIT-007's and TR-TRANSFER-007's History lines),
+#            specs/mia/goals/G-V4.EDITPLUS/test-requirements.md (staged flat as specs/mia/amendments/A-270/G-V4.EDITPLUS-test-requirements.md:
+#            TR-EDITPLUS-002, 003 (D-904) and 004 (D-905) changed, back to Draft)
 # INSTALL IT ON THE LINE OF WORK goal/v4.editplus.
 #   bash tools/apply_amendment_a270.sh             look: show what would be created or changed (changes nothing); --readable, --full as A-213
 #   bash tools/apply_amendment_a270.sh --report    run the staged checks on a scratch copy of HEAD with the drafts installed (changes nothing here)
@@ -57,6 +59,7 @@ if [ "${1:-}" = "--report" ]; then
     git archive HEAD | tar -x -C "$scratch"
     for f in $FILES; do mkdir -p "$scratch/$(dirname "$f")"; cp "$A/$f" "$scratch/$f"; done
     cp "$A/specs-mia-test-requirements.md" "$scratch/specs/mia/test-requirements.md"
+    cp "$A/G-V4.EDITPLUS-test-requirements.md" "$scratch/specs/mia/goals/G-V4.EDITPLUS/test-requirements.md"
     echo "scratch copy of HEAD with the drafts installed: $scratch (removed at the end)"
     (cd "$scratch" && run_checks)
     exit 0
@@ -68,6 +71,7 @@ for arg in "$@"; do [ "$arg" = "--readable" ] && args+=(--report) || args+=("$ar
 amendment_args "${args[@]+"${args[@]}"}"
 for f in $FILES; do copy "$A/$f" "$f"; done
 copy "$A/specs-mia-test-requirements.md" specs/mia/test-requirements.md
+copy "$A/G-V4.EDITPLUS-test-requirements.md" specs/mia/goals/G-V4.EDITPLUS/test-requirements.md
 finish
 
 echo

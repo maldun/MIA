@@ -22,3 +22,4 @@ EDITPLUS adds to EDIT's page, not beside it: the "Save arrangement" button, the 
 
 ## History
 - 2026-11-29: drafted with the red tests of A-270 (Plan step 4), for the owner.
+- 2026-11-29: hook names and "no new module" approved by the owner (D-907, open questions 1 and 2); the Status line is the owner's to set.

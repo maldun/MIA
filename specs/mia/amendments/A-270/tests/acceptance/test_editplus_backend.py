@@ -199,8 +199,8 @@ class CopyStep(unittest.TestCase):
 
     @mark.req("REQ-API-100")
     def test_TC_API_100_the_rules_as_on_route_9(self):
-        """TC-API-100: a step the workflow rules refuse, copied into plan.b, is answered as route 9 answers plan.b with that step; plan.b keeps its versions.
-        Example: step.bad {type: transform, toolbox_id: 5} of bad.step -> route 14's status and body == route 9's (422 rules_broken, same rules)."""
+        """TC-API-100: a step the record check refuses, copied into plan.b, is answered as route 9 answers plan.b with that step; plan.b keeps its versions.
+        Example: step.bad {type: transform, toolbox_id: 5} of bad.step -> route 14's status and body == route 9's (422 refused, rule schema_break, D-905)."""
         # Given the golden store plus bad.step, written around the Storage layer
         backend, api = self.golden()
         owner = api.login("owner")
@@ -208,9 +208,10 @@ class CopyStep(unittest.TestCase):
         bad = next(n for n in es.BAD_STEP["nodes"] if n["id"] == "step.bad")
         with_bad = graph_body(plan)
         with_bad["nodes"].append(copy.deepcopy(bad))
-        # (route 9 refuses plan.b with step.bad: the setup the check stands on, TR-EDITPLUS-004; a failure here is red, never a skip)
+        # (route 9 refuses plan.b with step.bad by the record check, 422 refused with rule schema_break: the setup the check stands on,
+        # TR-EDITPLUS-004 as changed by D-905; a failure here is red, never a skip)
         status9, answer9 = call(owner, "PUT", "/api/v2/graphs/plan.b", {"graph": with_bad})
-        self.assertEqual((status9, (answer9 or {}).get("error")), (422, "rules_broken"), answer9)
+        self.assertEqual((status9, (answer9 or {}).get("error"), (answer9 or {}).get("rule")), (422, "refused", "schema_break"), answer9)
         before = counts(backend)
         # When the owner copies step.bad into plan.b
         status14, answer14 = copy_step(owner, "bad.step", "step.bad", "plan.b")
