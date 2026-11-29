@@ -2,8 +2,8 @@
 
 Status: **drafted, for the owner's approval.** Staged in `specs/mia/amendments/A-229/`, installed by `bash tools/apply_amendment_a229.sh --do`.
 
-- [ ] A-229 approved by the owner (maldun). Date:
-- [ ] Agreed for G-V4.GRAPHAPI.RUN (merged; REQ-RUN-047 is its requirement, the owner speaks for it). Date:
+- [X] A-229 approved by the owner (maldun). Date:
+- [X] Agreed for G-V4.GRAPHAPI.RUN (merged; REQ-RUN-047 is its requirement, the owner speaks for it). Date: 2026-11-29
 
 From: D-653 (T-02 finding: the planned reuse of `graph_tables` in `graph_rule_set.py` breaks TC-RUN-049). Builds on A-190 (D-485) and IF-301 v6 (A-225).
 
@@ -16,6 +16,7 @@ REQ-RUN-047 (A-190, D-485) lets `graph_run.py` and `graph_rule_set.py` import on
 | `tests/acceptance/test_run_graph_order.py` | TC-RUN-049: `ALONE` admits `jsonschema`, `referencing`, `graph_tables`, `graph_rules`; the check reads the four modules (was two); docstring and Then line |
 | `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` | REQ-RUN-047: text, rationale, acceptance criterion, history (Status line untouched: set by the owner) |
 | `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-spec.md` | TC-RUN-049: the table row and the scenario |
+| `specs/mia/nodes/…/N-2.4.1-pipeline-runner/requirements.md`, `test-spec.md` | the same text, applied after the install (2026-11-29): RUN's merge had moved REQ-RUN-047 and TC-RUN-049 into the node files, which the model generator reads first; the draft named only the goal copies |
 
 ## Assertion changes
 TC-RUN-049 checks two more modules against a wider list; the sound twin (`graph_model` is reported, TR-RUN-007) is unchanged. Covered requirement: REQ-RUN-047 (changed).

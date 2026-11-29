@@ -4370,7 +4370,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-RUN-047'> TheGraphRunStandsOnItsOwn_Run047 {
         subject s : TaskRuntime;
-        doc /* The modules of the graph run (`graph_run.py`) and of the graph rule set (`graph_rule_set.py`) shall import only the Python standard library, networkx and each other. */
+        doc /* The modules of the graph run (`graph_run.py`), of the graph rule set (`graph_rule_set.py`) and of the graph tables (`graph_tables.py`, `graph_rules.py`) shall import only the Python standard library, networkx, jsonschema, referencing and each other. */
         @Trace { :>> verifiedBy = (HowVerified::inspection); }
     }
     requirement def <'REQ-RUN-042'> ASkillWithAStoredGraphRunsFromIt_Run042 {

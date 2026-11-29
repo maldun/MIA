@@ -430,15 +430,15 @@ REQ-RUN-016 (group OR, changed) is replaced in place above; REQ-RUN-030 to 035 (
 ### REQ-RUN-047 – The graph run stands on its own
 - Level: low-2   Subject: TaskRuntime
 - Group: RN
-- Text: The modules of the graph run (`graph_run.py`) and of the graph rule set (`graph_rule_set.py`) shall import only the Python standard library, networkx and each other.
-- Rationale: the owner wants the graph runner re-usable outside MIA as a module boundary only (D-485): the two files can be copied out later; no package and no command line of their own. The order of steps (`order_of`) moves into the rule set for it; `graph_model.order_of` stays the same function for its callers
+- Text: The modules of the graph run (`graph_run.py`), of the graph rule set (`graph_rule_set.py`) and of the graph tables (`graph_tables.py`, `graph_rules.py`) shall import only the Python standard library, networkx, jsonschema, referencing and each other.
+- Rationale: the owner wants the graph runner re-usable outside MIA as a module boundary only (D-485): the files can be copied out later; no package and no command line of their own. The order of steps (`order_of`) moves into the rule set for it; `graph_model.order_of` stays the same function for its callers. Changed by A-229 (D-653): the context rules of IF-301 v6 check a step against its category with `check_record` and read the header with the functions of the record guard (`header_parts`, `budget_ok`, `category_schemas`), so the guard and the rule report cannot disagree (D-633); the boundary grows by the graph tables and their two existing libraries
 - Parent: HR-001
 - Priority: Must
 - Verification method: Inspection
-- Acceptance criterion: the import statements of `graph_run.py` and `graph_rule_set.py`, read with Python's `ast`, name only modules of `sys.stdlib_module_names`, `networkx`, `graph_rule_set` and `graph_run` (exact)
+- Acceptance criterion: the import statements of `graph_run.py`, `graph_rule_set.py`, `graph_tables.py` and `graph_rules.py`, read with Python's `ast`, name only modules of `sys.stdlib_module_names`, `networkx`, `jsonschema`, `referencing` and these four (exact)
 - Verified by: TC-RUN-049
 - Status: Approved
-- History: G-V4.GRAPHAPI.RUN T-03, 2026-11-27, new by amendment A-190 (D-485, owner's word in the questionnaire); Approved confirmed in Emacs on 2026-11-27; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- History: G-V4.GRAPHAPI.RUN T-03, 2026-11-27, new by amendment A-190 (D-485, owner's word in the questionnaire); Approved confirmed in Emacs on 2026-11-27; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; G-V4.CONTEXT T-02, 2026-11-29, text and criterion changed by A-229 (D-653)
 
 REQ-RUN-030 to REQ-RUN-035 (Stage gets inputs, outputs and settings; per-output writes; plain callables unchanged; broken wiring refused before any node ran; start values; order edge) are taken in **unchanged** from G-V2 (Draft there, built and checked by TC-RUN-030 to 035) for approval with this group: they state what the run does with the loaded graph's roles and names (HR-003, OC-3). Their texts stay in `specs/mia/nodes/N-2-backend/nodes/N-2.4-workflow-execution/nodes/N-2.4.1-pipeline-runner/requirements.md`; only their status changes, at the merge, to Approved.
 

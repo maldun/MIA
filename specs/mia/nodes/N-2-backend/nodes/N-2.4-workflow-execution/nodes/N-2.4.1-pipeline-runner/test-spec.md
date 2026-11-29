@@ -177,7 +177,7 @@ Unchanged from `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-spec.md` (with A-188 to A
 | TC-RUN-047 | REQ-RUN-045 | component | 1 | the store of TC-RUN-044 with a version 2 that has a cycle; a marker per step | the run ends `refused` naming `cycle`, `verify.single@1` and version 2; every marker was called 0 times; version 1 alone runs and calls the markers | exact counts |
 | TC-RUN-048 | REQ-RUN-046 | component | 2 | the six skills, each saved into a throw-away store; the scripted replies of REQ-WFM-058; the oracle of TR-RUN-002 | each run from the stored graph gives the answer the oracle recorded for the old runner (A-190) | 0 differences |
 | TC-RUN-050 | REQ-RUN-048 | component | 1 | verify_claim and research, each saved into a throw-away store together with its variant's graph (`verify.jury@1`, `research.baseline@1`); the scripted replies of REQ-WFM-058 | the variant run asks the store 0 times (`graph_versions` and `read_graph`), its record has no `graph`, its model calls and answer equal the same variant's without a store (A-191, A-192) | 0 differences |
-| TC-RUN-049 | REQ-RUN-047 | inspection | 0 | the import statements of `graph_run.py` and `graph_rule_set.py`, read with `ast` | only modules of the standard library, `networkx`, `graph_rule_set` and `graph_run` (A-190) | exact |
+| TC-RUN-049 | REQ-RUN-047 | inspection | 0 | the import statements of `graph_run.py`, `graph_rule_set.py`, `graph_tables.py` and `graph_rules.py`, read with `ast` | only modules of the standard library, `networkx`, `jsonschema`, `referencing` and these four (A-190, A-229) | exact |
 
 TC-RUN-016 (AC-31) stays as it is and verifies REQ-RUN-016 together with TC-RUN-041. TC-RUN-030 to 035 verify REQ-RUN-030 to 035 unchanged and are part of the regression of TC-RUN-043.
 
@@ -253,11 +253,11 @@ TC-RUN-016 (AC-31) stays as it is and verifies REQ-RUN-016 together with TC-RUN-
 - Then: each run read its stored graph once and gives the recorded answer
 - And: research, whose stored graph has 22 data steps that no step reads, answers with the value of its result step `var.answer#2`
 
-### TC-RUN-049 – The graph run stands on its own (inspection, A-190)
+### TC-RUN-049 – The graph run stands on its own (inspection, A-190, A-229)
 - Verifies: REQ-RUN-047
-- Given: the source of `graph_run.py` and `graph_rule_set.py`
+- Given: the source of `graph_run.py`, `graph_rule_set.py`, `graph_tables.py` and `graph_rules.py`
 - When: every import statement in them is read with Python's `ast` (also inside functions and `try` blocks)
-- Then: each imported module is in `sys.stdlib_module_names`, is `networkx`, or is `graph_rule_set` or `graph_run` (a relative import `from . import x` counts as `x`)
+- Then: each imported module is in `sys.stdlib_module_names`, is `networkx`, `jsonschema` or `referencing`, or is one of the four (a relative import `from . import x` counts as `x`)
 - And: a module that imports `graph_model` is reported (the sound twin of the check, TR-RUN-007)
 
 ### TC-RUN-050 – A variant run does not use the stored graph (A-191, A-192)
