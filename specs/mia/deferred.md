@@ -647,5 +647,5 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: the Plan of G-V4.CONTEXT's T-04 (the API's context entries), or 2026-12-31, whichever first
 - Target check: specified only
 - Decision: D-680, 2026-11-29
-- Sign-off: [ ]
+- Sign-off: [X]
 - Status: open
