@@ -316,9 +316,11 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the form of a step and of a connection of `ctx.lookup` has the field "source note"; clearing it shows the field's message and the rule `source_note` naming the item (exact)
+- Acceptance criterion (proposed, A-230 Q-1): the form of a step and of a connection of `ctx.lookup` has the required field "source note"; clearing it shows the field's message and leaves the working copy as it was; a new step and a new connection without a note are named by the rule `source_note` (exact)
 - Verified by: TC-GA-043
 - Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28); Approved in batch in Emacs on 2026-11-28
+- Proposed change: A-230, Q-1 of `specs/mia/amendments/A-230-note.md` (the criterion marked "proposed" above); the approved criterion stays in force until the owner decides, then the requirement goes to Draft for re-approval
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28); Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: criterion proposed anew by A-230 (EDIT's form does not apply an empty required value, REQ-GA-074, so clearing cannot make the rule name the item)
 
 ### REQ-GA-048 – Only relations the two ends allow
 - Level: low   Subject: GraphApp
@@ -396,9 +398,11 @@
 - Priority: Should
 - Verification method: Test
 - Acceptance criterion: opening `ctx.lookup` shows each category of its steps with its shape and colour in the legend and no "data step" or "processing step"; opening a workflow graph shows the workflow legend (exact)
+- Acceptance criterion (proposed, A-230 Q-3): opening `ctx.lookup` shows each category of its steps with its shape and colour in the legend and no "data step" or "processing step"; opening a workflow graph shows no category legend (exact)
 - Verified by: TC-GA-049
 - Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28
+- Proposed change: A-230, Q-3 of `specs/mia/amendments/A-230-note.md` (the criterion marked "proposed" above); the approved criterion stays in force until the owner decides, then the requirement goes to Draft for re-approval
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: criterion proposed anew by A-230 (the product page has no workflow legend, unlike the prototype's)
 
 ## Group SC – content is text
 

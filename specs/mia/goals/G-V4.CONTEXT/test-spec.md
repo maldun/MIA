@@ -1,8 +1,8 @@
 # Test specification: G-V4.CONTEXT
 
-**Requirements:** `requirements.md` (REQ-GTB-061 to 072, REQ-WFM-169 to 171, REQ-API-067, 068, REQ-GA-046 to 055; changes of REQ-GTB-035 and REQ-WFM-156; approved by the owner 2026-11-28)   **High-level spec:** HR-001 to HR-008 (no hard bound, D-646 (3))   **Contract:** IF-301 v6 (A-225, golden 37 to 42)   **Status:** Draft (2026-11-28, written by the agent, for the owner's review)
+**Requirements:** `requirements.md` (REQ-GTB-061 to 072, REQ-WFM-169 to 171, REQ-API-067, 068, REQ-GA-046 to 055; changes of REQ-GTB-035 and REQ-WFM-156; approved by the owner 2026-11-28)   **High-level spec:** HR-001 to HR-008 (no hard bound, D-646 (3))   **Contract:** IF-301 v6 (A-225, golden 37 to 42)   **Status:** Draft (2026-11-28, written by the agent, for the owner's review; 2026-11-29 Plan step 4 part 2: TC-API-070, TC-GA-043, 049, 050 changed with A-230, see their History lines)
 
-Where they go at the merge: the TC-GTB and TC-IF-301 rows into the test spec of N-3.2, the TC-WFM rows into N-2.3, the TC-API rows into N-2.1, the TC-GA rows into N-5, SMOKE-CONTEXT-001 into the root smoke tests.
+Where they go at the merge: the TC-GTB and TC-IF-301 rows into the test spec of N-3.2, TC-IF-104-35 into N-2.1's, the TC-WFM rows into N-2.3, the TC-API rows into N-2.1, the TC-GA rows into N-5, SMOKE-CONTEXT-001 into the root smoke tests.
 
 Every check is exact: the expected value is a rule name, a list of parts, a version number, a schema answer (accepted or refused, with the detail) or what the page shows. No check is statistical. The checks of the page run after G-V4.EDIT's editor core and IF-104 v3 are merged (D-631, D-646); the backend checks run after RUN's merge (IF-301 v5, D-644).
 
@@ -17,6 +17,7 @@ The fixtures `ctx.lookup` and `ctx.other` are those of prototype round 06 (`prot
 | TC-IF-301-44 | REQ-GTB-068, REQ-GTB-069, REQ-GTB-072 | contract | 0 | golden 40, both sides | as golden 40 | exact |
 | TC-IF-301-45 | REQ-GTB-069, REQ-GTB-072 | contract | 0 | golden 41, both sides | as golden 41 | exact |
 | TC-IF-301-46 | REQ-GTB-067 | contract | 0 | golden 42, both sides | as golden 42 | exact |
+| TC-IF-104-35 | HR-008 (TD-120's target, D-656) | contract | 1 | IF-104 v3 golden 17 (A-230), the real backend (files and PostgreSQL) and both v3 mocks | `cp2.multi` with the tool of `step.write` `""`: check `{"rules": [], "refused": {"rule": "schema_break", "detail": "toolbox_id"}}`, save 422 `refused` with the same rule and detail; with a cycle as well only its rules; the stored graph `{"rules": []}`; no version written | exact |
 | TC-GTB-055 | REQ-GTB-061 | unit | 0 | the header of `ctx.lookup` with categories, relations and budget 2000; the same without the three | `check_record("graphs", …)` gives `None` for both | exact |
 | TC-GTB-056 | REQ-GTB-062 | unit | 0 | the header of `ctx.lookup` with budget `0`, `true`; a relation `to` `["claim"]`; a category without `id`; a field `input` `"date"` in `topic` | `schema_break` with the detail `budget`, `budget`, `relations`, `categories`, `categories.topic` | exact |
 | TC-GTB-057 | REQ-GTB-063 | unit | 0 | one field list per input kind (text required, json object, number whole above 0, choice with options, choice with `keep_unknown`); a field `stop.max_seconds` number above 0 required | each schema accepts and refuses the steps of TR-CONTEXT-001's table; `{"stop": {}}` and `{"stop": {"max_seconds": 0}}` refused, `{"stop": {"max_seconds": 1}}` accepted | exact |
@@ -37,16 +38,16 @@ The fixtures `ctx.lookup` and `ctx.other` are those of prototype round 06 (`prot
 | TC-WFM-191 | REQ-WFM-171 | component | 1 | `ctx.lookup` with a step `{"type": "topic", "source": "x"}` without `title`; the same with `title` | the first save is refused naming the category rule and writes no version; the second is saved | exact |
 | TC-WFM-174 | REQ-WFM-156 (changed) | component | 1 | AC-CORE-16's graph with a header listing its category and a relation allowing it, and a source note on every item | the save is accepted (no order, alternation, writer or stop-limit rule applied) | exact |
 | TC-API-069 | REQ-API-067 | component | 1 | the `kinds` route of IF-104 v3 on a throw-away files store | the entry `context` as in REQ-API-067's acceptance criterion | exact |
-| TC-API-070 | REQ-API-068 | component | 1 | `ctx.lookup` in a throw-away files store; the owner's session | check with `"budget": 0` reports `budget`; save with a new relation gives a version that holds it; save without the three keys keeps the stored ones | exact |
+| TC-API-070 | REQ-API-068, HR-008 (TD-120) | component | 1 | `ctx.lookup` in a throw-away files store; the owner's session; `plan.b` (workflow) in the same store | check with `"budget": 0` reports `budget`; save with a new relation gives a version that holds it; save without the three keys keeps the stored ones; a topic step without `title` is named by `category` alone; `plan.b` with its tool `""`: check `{"rules": [], "refused": {"rule": "schema_break", "detail": "toolbox_id"}}`, save 422 `refused` with the same rule and detail (A-230, D-656) | exact |
 | TC-GA-042 | REQ-GA-046 | page | 1 | the page with the IF-104 v3 mock, `ctx.lookup` open for editing; `ctx.other` listed | the step kinds are the categories of `ctx.lookup` in header order; after copying `person`, also `person`; after undo, not | exact |
-| TC-GA-043 | REQ-GA-047 | page | 1 | as TC-GA-042; one step and one connection selected in turn | each form has the required field "source note"; clearing it shows its message and the rule `source_note` naming the item | exact |
+| TC-GA-043 | REQ-GA-047, HR-008 (TD-120) | page | 1 | as TC-GA-042; one step and one connection selected in turn; a new claim and a new connection without a note; `cp2.multi` with a new processing step | each form has the required field "source note"; clearing it shows its message and leaves the working copy as it was; the rule `source_note` names the new step and connection, Keep disabled; for `cp2.multi` the refusal `schema_break` `toolbox_id` is shown in the rules part and Keep is disabled (A-230, Q-1, D-656) | exact |
 | TC-GA-044 | REQ-GA-048 | page | 1 | as TC-GA-042; a new `claim` step; a pair of steps no relation allows | from the claim to `t.water` only `about` is offered; for the other pair no relation, with the sentence that none of the graph's relations allows it | exact |
 | TC-GA-045 | REQ-GA-049 | page | 1 | as TC-GA-042; the header text | budget 0 in the text shows `budget`, Keep disabled; undo gives the old budget and enables Keep | exact |
 | TC-GA-046 | REQ-GA-050 | page | 1 | as TC-GA-042; the texts `{"budget": 5,` and `[1]` | a message beside the text each time; working copy, undo list and rule report unchanged | exact |
 | TC-GA-047 | REQ-GA-051 | page | 1 | as TC-GA-042; the copy from `ctx.other` | `person` and `knows_about` added; `topic` named as already present, nothing added for it; undo removes the copy | exact |
 | TC-GA-048 | REQ-GA-052 | page | 1 | a look table giving `topic` an ellipse in one colour and `claim` a box in another; `ctx.lookup` and a step of `person` (not in the table) | the drawing options give each step its category's shape and colour and the category name; `person` gets the default look and the label `person` | exact |
-| TC-GA-049 | REQ-GA-053 | page | 1 | `ctx.lookup`; a workflow graph | the legend lists the categories drawn with shape and colour and no workflow words; for the workflow graph the workflow legend | exact |
-| TC-GA-050 | REQ-GA-054 | browser | 2 | the real page in Firefox on a throw-away store; a context graph whose category name, relation name, one field value and one source note are each a payload of TR-CONTEXT-009 | each payload shows literally in the form, the step list, the legend and the picture labels; no element of the payloads is created; no dialog opens | exact |
+| TC-GA-049 | REQ-GA-053 | page | 1 | `ctx.lookup`; a workflow graph | the legend lists the categories drawn with shape and colour and no workflow words; for the workflow graph no category legend (the page has no workflow legend; A-230, Q-3) | exact |
+| TC-GA-050 | REQ-GA-054 | browser | 2 | the real page in Firefox on a throw-away store; per payload of TR-CONTEXT-009 a context graph whose category name, relation name, one field value and one source note are that payload | each payload shows literally in the form, the kind choice of a new step (the "step list"), the relation choice, the header text, the legend and the picture labels (in a one-line text field without its new line); no element of the payloads is created; no dialog opens (A-230) | exact |
 | TC-GA-051 | REQ-GA-055, HR-007 | browser | 2 | the real page in Firefox on a throw-away store with `ctx.lookup` and `ctx.other`; one graph per context rule | AC-1 ends with versions 2 and 3; per rule graph, the report while editing, the refused keep and the refused restore are equal | 0 differences |
 | SMOKE-CONTEXT-001 | REQ-GTB-067, REQ-GTB-069, REQ-GTB-071 (D-639 F2, F4) | smoke | 1 | the live store on the target, read only, before the release | no context graph without categories, no step without a source note, no `transform` or `master` step with an empty `toolbox_id` | 0 found |
 
@@ -79,6 +80,14 @@ None new. The goal's Validate is the first test run of G-V5 (parked, D-386); OC-
 - Given: the golden examples 37 to 42 of IF-301 v6; the real Graph tables and the mock of IF-301 v6
 - When: each golden example runs on both sides
 - Then: both sides give exactly the answer the golden example states
+
+### TC-IF-104-35 – Contract suite IF-104 v3: route 8 names the record check's refusal
+- Verifies: HR-008 (TD-120's target, D-656)
+- Given: the golden store of IF-104 v3 with `cp2.multi` at version 4; the real backend (files and PostgreSQL) and the Python and JS mocks of v3
+- When: the owner checks `cp2.multi` with its processing step's tool `""`, saves it, checks it with a cycle added, and checks it as stored
+- Then: the first check answers no rule and the refusal `schema_break` `toolbox_id`, the save is refused with that rule and detail
+- And: the body with a cycle gets its rule report only, the stored graph an empty report and no refusal, and no version is written
+- History: 2026-11-29, new by A-230 (Plan step 4 part 2, golden 17)
 
 ### TC-GTB-055 – A well-formed header is accepted
 - Verifies: REQ-GTB-061
@@ -213,6 +222,9 @@ None new. The goal's Validate is the first test run of G-V5 (parked, D-386); OC-
 - Given: `ctx.lookup` in a throw-away files store, the owner logged in
 - When: the owner checks it with budget 0, saves it with a new relation, and saves it without the three header fields
 - Then: the check reports `budget`; the first save makes a version that holds the new relation; the second keeps the stored categories, relations and budget
+- And: a check with a topic step that has no `title` names it by the rule `category` only, with no refusal beside it (one cause, one item)
+- And (TD-120's target, D-656): a check of the workflow graph `plan.b` with its processing step's tool `""` reports no rule and the record check's refusal `schema_break` `toolbox_id`, the same rule and detail the save is refused with
+- History: 2026-11-29, Plan step 4 part 2: the last two And lines added by A-230 (D-656: TD-120 built in CONTEXT)
 
 ### TC-GA-042 – The step kinds are the graph's categories
 - Verifies: REQ-GA-046
@@ -223,8 +235,11 @@ None new. The goal's Validate is the first test run of G-V5 (parked, D-386); OC-
 ### TC-GA-043 – A source note on every item
 - Verifies: REQ-GA-047
 - Given: as TC-GA-042
-- When: the owner selects a step, then a connection, and clears the source note of each
-- Then: each form shows "source note" as a required field, and clearing it shows the field's message and the rule `source_note` naming the item
+- When: the owner selects a step, then a connection, and clears the source note of each; then adds a claim and a connection from it without a note
+- Then: each form shows "source note" as a required field, and clearing it shows the field's message and leaves the working copy as it was (a value that does not fit is not applied, EDIT's REQ-GA-074)
+- And: the rule `source_note` names the new step and the new connection, and Keep is disabled
+- And (TD-120's target, D-656): in the workflow graph `cp2.multi` a new processing step (its tool `""`) shows the check's refusal `schema_break` `toolbox_id` in the rules part, no "No rule is broken.", and Keep disabled with "Fix the rules above to keep"
+- History: 2026-11-29, Plan step 4 part 2, A-230: "clearing it shows ... the rule naming the item" read as Q-1 of the A-230 note (the form does not apply an empty required value, so the rule names items that have no note); the TD-120 line added (D-656)
 
 ### TC-GA-044 – Only relations the two ends allow
 - Verifies: REQ-GA-048
@@ -261,13 +276,15 @@ None new. The goal's Validate is the first test run of G-V5 (parked, D-386); OC-
 - Verifies: REQ-GA-053
 - Given: `ctx.lookup`, then a workflow graph
 - When: each is shown
-- Then: for `ctx.lookup` the legend lists its categories with shape and colour and says nothing of data or processing steps; for the workflow graph the workflow legend is shown
+- Then: for `ctx.lookup` the legend lists its categories with shape and colour and says nothing of data or processing steps; for the workflow graph no category legend is shown
+- History: 2026-11-29, Plan step 4 part 2, A-230 Q-3: the product page has no workflow legend (VIEW's labels name the kind of a step), so "the workflow legend is shown" reads "no category legend is shown"
 
 ### TC-GA-050 – Context content is shown as text
 - Verifies: REQ-GA-054
 - Given: the real page in Firefox on a throw-away store, and a context graph whose category name, relation name, one field value and one source note are each one of the payloads of TR-CONTEXT-009
-- When: the owner opens it, selects the step and the connection, and opens the header text
-- Then: each payload is shown literally in the form, the step list, the legend and the picture labels
+- When: the owner opens it, selects the step, opens the connection form between its two steps, and reads the header text
+- Then: each payload is shown literally in the step's form, the kind choice of a new step, the relation choice, the header text, the legend and the picture labels (a one-line text field shows the 300-character payload without its new line)
+- History: 2026-11-29, Plan step 4 part 2, A-230: "the step list" read as the kind choice of a new step (the step list of the left column shows step IDs only); one graph per payload; the one-line field is Q-4 of the A-230 note
 - And: no element the payloads describe is created and no dialog opens
 
 ### TC-GA-051 – AC-1 in the browser
