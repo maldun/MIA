@@ -1,15 +1,18 @@
-"""Mock of IF-203 v4, stored graphs in snapshots (G-V4.GRAPHSTORE.MIGRATION, A-240; protected once installed). Complexity 2: the in-memory library of
+"""Mock of IF-203 v4, stored graphs in snapshots (G-V4.GRAPHSTORE.MIGRATION, A-240, A-244; protected once installed). Complexity 2: the in-memory library of
 the v2 mock (if_203_snapshots.py, unchanged) with stored graphs beside it. Run against tests/acceptance/contract/test_if_203_v4_graph_snapshots.py.
 
 - snapshot(name, account) also writes one item {"kind": "graphs", "id", "version"} per stored graph, with its newest version.
 - restore_snapshot(name, account) saves the content of a graph item's version as a new version with a `restore` record of changes; a graph whose
   newest content equals it gets no version and no pointer is written for graphs. An item of kind `workflows` or `context_graphs` whose record is
-  gone restores the stored version whose `migrate` record (IF-302 v16) names that kind, ID and version; none is `not_found` with the item. A
+  gone restores the stored version whose `migrate` record (IF-302 v16) names that kind, ID and the greatest source version up to its own
+  (a version the move did not keep had the content of the version before it, A-244); an item whose kind and ID no `migrate` record names (a
+  derived document) is skipped and listed in the answer as `skipped`; one whose records all name later versions is `not_found`. A
   version that breaks a rule is `invalid` with the rule and {"graph", "version"}; every item changed so far is changed back, graphs by a new
   version with their content from before the call.
 - The test side of the stored graphs (what the real side does through GraphModel and the backend): save_graph(graph, author), plant_version(graph)
   (a version below the save path, no rule checked), read_graph(id, version=None), graph_versions(id), change(id, version), put_snapshot(doc),
-  moved(kind, id, version, graph) (the state after the move and the removal of one old record).
+  moved(kind, id, version, graph) (the state after the move and the removal of one old record), retired(kind, id) (an old record removed
+  without a move).
 The rules of the mock: `cycle` for a workflow graph; for a context graph `category` for a step whose type is not a category of its header (checked first,
 as IF-301 v6 orders its rules), then `source_note` for a step or connection without a text `source`."""
 import copy
@@ -93,6 +96,9 @@ class GraphSnapshotLibraryMock(SnapshotLibraryMock):
             "graph": graph["id"], "version": number, "from_version": number - 1, "kind": "migrate",
             "entries": [{"n": 1, "op": "migrate", "source_table": kind, "source_id": record_id, "source_version": version,
                          "source_author": "library", "source_time": "2026-10-28T09:00:00"}]}
+        self.retired(kind, record_id)
+
+    def retired(self, kind, record_id):
         self._rows.pop((kind, record_id), None)
         self._pointer.pop((kind, record_id), None)
 
@@ -103,11 +109,16 @@ class GraphSnapshotLibraryMock(SnapshotLibraryMock):
         return made
 
     def _migrated(self, item):
-        for record in self._changes.values():
-            entry = record["entries"][0] if record["kind"] == "migrate" else {}
-            if (entry.get("source_table"), entry.get("source_id"), entry.get("source_version")) == (item["kind"], item["id"], item["version"]):
-                return record["graph"], record["version"]
-        raise ServiceError("not_found", detail=dict(item))
+        """(graph, stored version) for an old item whose record is gone, or None when no `migrate` record names its kind and ID (skipped)"""
+        named = [r for r in self._changes.values()
+                 if r["kind"] == "migrate" and (r["entries"][0]["source_table"], r["entries"][0]["source_id"]) == (item["kind"], item["id"])]
+        if not named:
+            return None
+        earlier = [r for r in named if r["entries"][0]["source_version"] <= item["version"]]
+        if not earlier:
+            raise ServiceError("not_found", detail=dict(item))
+        best = max(earlier, key=lambda r: r["entries"][0]["source_version"])
+        return best["graph"], best["version"]
 
     def _restore_graph(self, graph_id, version, name, before):
         if graph_id not in self._graphs or not 1 <= version <= len(self._graphs[graph_id]):
@@ -136,13 +147,18 @@ class GraphSnapshotLibraryMock(SnapshotLibraryMock):
         self._write_snapshot(kept, account)
         before = ({k: v for k, v in self._pointer.items()}, {k: dict(v) for k, v in self._meta.items()})
         graphs_before = {}
+        skipped = []
         self._restoring = 1
         try:
             for item in stored["items"]:
                 if item["kind"] == "graphs":
                     self._restore_graph(item["id"], item["version"], name, graphs_before)
                 elif item["kind"] in OLD_KINDS and (item["kind"], item["id"]) not in self._rows:
-                    self._restore_graph(*self._migrated(item), name, graphs_before)
+                    target = self._migrated(item)
+                    if target is None:
+                        skipped.append(dict(item))
+                        continue
+                    self._restore_graph(*target, name, graphs_before)
                 else:
                     self.set_current_version(item["kind"], item["id"], item["version"], account)
                     if item["kind"] == "transforms":
@@ -157,4 +173,4 @@ class GraphSnapshotLibraryMock(SnapshotLibraryMock):
             raise
         finally:
             self._restoring = 0
-        return {"kept_as": kept}
+        return dict({"kept_as": kept}, **({"skipped": skipped} if skipped else {}))

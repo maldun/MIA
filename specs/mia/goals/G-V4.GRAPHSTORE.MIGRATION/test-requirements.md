@@ -1,6 +1,6 @@
 # Test requirements: G-V4.GRAPHSTORE.MIGRATION
 
-**Test spec:** `test-spec.md`   **Status:** Approved by the owner 2026-11-29 (each item signed); written by the agent by delegation (D-560). Staged copy of amendments A-242 and A-243 (D-574, D-575): TR-MIGRATION-001, 005, 009, 011 changed by A-243; TR-MIGRATION-003 by A-242
+**Test spec:** `test-spec.md`   **Status:** Approved by the owner 2026-11-29 (each item signed); written by the agent by delegation (D-560). Staged copy of amendments A-242 and A-243 (D-574, D-575): TR-MIGRATION-001, 005, 009, 011 changed by A-243; TR-MIGRATION-003 by A-242; TR-MIGRATION-001, 009, 010 (Applies to) by A-244 (D-578)
 
 At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/test-requirements.md` (new section at the end), through an owner's script as for RUN. TR-CORE-001 and 002 (the failing backend) and TR-TRANSFER-004 (interruptions counted by writes) are adopted where named.
 
@@ -16,7 +16,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 | 5 | SM | The smoke check on the owner's copy | TR-MIGRATION-012 |
 
 ### TR-MIGRATION-001 – Exact values
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-302-15, TC-WFM-218, TC-WFM-219
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-218, TC-WFM-219, TC-WFM-220
 - Requirement: REQ-WFM-200
 - Group: EX
 - Kind: unit
@@ -25,7 +25,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Approved
+- Status: Draft (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-002 – The review document comes from the extension
 - Applies to: TC-WFM-201, TC-WFM-200, TC-WFM-206, TC-WFM-215
@@ -107,7 +107,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Status: Approved
 
 ### TR-MIGRATION-009 – Each check can fail
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216, TC-WFM-218, TC-WFM-219
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216, TC-WFM-218, TC-WFM-219, TC-RTB-040, TC-IF-203-22, TC-IF-302-15, TC-WFM-220
 - Requirement: HR-002
 - Group: CR
 - Kind: setup
@@ -115,10 +115,10 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: a check that cannot fail proves nothing; the list names one defect per check, each the likeliest way the requirement is missed.
 - Credibility aspect: discriminating power
 - Verified by: inspection (the implementation log)
-- Status: Approved
+- Status: Draft (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-010 – Protected checks stay unchanged
-- Applies to: TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-302-15, TC-WFM-212
+- Applies to: TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-212
 - Requirement: REQ-WFM-222
 - Group: CR
 - Kind: setup
@@ -126,7 +126,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: v4 and v16 only add; a changed old row would hide a changed answer for the library kinds.
 - Credibility aspect: reference accuracy
 - Verified by: inspection (git diff of the suites against `d3d449bb`)
-- Status: Approved
+- Status: Draft (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-011 – No check touches the owner's data
 - Applies to: TC-WFM-200, TC-WFM-205, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-214, TC-RUN-060, TC-WFM-218, TC-WFM-219

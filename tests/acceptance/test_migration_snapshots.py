@@ -1,6 +1,8 @@
 """
 Acceptance tests of stored graphs in snapshots and of the review seed (groups SN and DW of G-V4.GRAPHSTORE.MIGRATION): TC-WFM-212 to TC-WFM-215
-(REQ-WFM-222 to 226; OC-2), on the real WorkflowLibrary (IF-203 v4) over a new files store (TR-MIGRATION-011).
+(REQ-WFM-222 to 226; OC-2), on the real WorkflowLibrary (IF-203 v4) over a new files store (TR-MIGRATION-011). Amendment A-244 (D-578, Verify
+finding V-6): an old item whose table and ID no `migrate` entry names (a derived document) is skipped with a note in the answer, and a version the
+move did not keep restores the stored version of the version before it (TC-WFM-214 (b)).
 
 A version that breaks a rule of today is written below the save path, through the backend itself (TR-MIGRATION-006); a snapshot record with a
 chosen item order is written with Storage.put, as the library writes one. The old `review` is the extension's document (TR-MIGRATION-002).
@@ -122,9 +124,9 @@ class GraphItems(SnapshotCase):
     @mark.req("REQ-WFM-225")
     def test_snapshots_from_before_and_after_the_move_both_restore(self):
         """TC-WFM-214 (OC-2): a snapshot taken before the move ({workflows, review, 1}) and one after it both restore after the old rows are removed;
-        an old item no migrate entry names is not_found and changes nothing.
+        an old item whose table and ID no migrate entry names is skipped with a note and changes nothing (A-244).
 
-        Example: restore `before` -> review version 3 = stored version 1; restore `after` -> version 4 = version 2; {workflows, gone, 1} -> not_found.
+        Example: restore `before` -> review version 3 = stored version 1; restore `after` -> version 4 = version 2; {workflows, gone, 1} -> skipped.
         """
         # Given: old review in the library; snapshot `before`; the real move; stored review version 2; snapshot `after`; the old rows removed
         self.lib.save("workflows", "review", ms.review_document(), "library")
@@ -144,13 +146,42 @@ class GraphItems(SnapshotCase):
         # Then: `before` gave version 3 equal to stored version 1, `after` version 4 equal to version 2
         self.assertEqual((after_before, self.versions("review")), ([1, 2, 3], [1, 2, 3, 4]))
         self.assertEqual((self.content("review", 3), self.content("review", 4)), (self.content("review", 1), self.content("review", 2)))
-        # And: an item {workflows, gone, 1} that no migrate entry names is not_found, naming the item, and changes no graph
+        # And: an item {workflows, gone, 1} whose table and ID no migrate entry names is skipped, named in the answer, and changes no graph
         self.put_snapshot("with-gone", [{"kind": "workflows", "id": "gone", "version": 1}])
         unchanged = entries(self.backend, GRAPH_TABLES)
-        with self.assertRaises(WorkflowLibraryError) as missing:
-            self.lib.restore_snapshot("with-gone", OWNER)
-        self.assertEqual((missing.exception.code, missing.exception.detail), ("not_found", {"kind": "workflows", "id": "gone", "version": 1}))
+        answer = self.lib.restore_snapshot("with-gone", OWNER)
+        self.assertEqual(answer, {"kept_as": "before restore of with-gone", "skipped": [{"kind": "workflows", "id": "gone", "version": 1}]})
         self.assertEqual(entries(self.backend, GRAPH_TABLES), unchanged)
+
+    @mark.req("REQ-WFM-225")
+    def test_a_version_not_kept_and_a_derived_document_in_a_snapshot_still_restore(self):
+        """TC-WFM-214 (b) (A-244, V-6): a snapshot names old review version 2, which had the content of version 1 and was not kept by the move, and
+        the derived document verify_claim; after the move, an edit and the removal, the restore gives review the content of stored version 1 and
+        skips verify_claim with a note.
+
+        Example: review versions [1, 2, 3], content of 3 == content of 1; answer {"kept_as": "before restore of mid", "skipped": [{workflows, verify_claim, 1}]}.
+        """
+        # Given: old review in two equal versions and the derived document of verify_claim; the snapshot `mid` naming both
+        for time in ms.STAMPS[:2]:
+            ms.write_old(self.backend, "workflows", "review", ms.review_document(), "library", time)
+        ms.write_old(self.backend, "workflows", "verify_claim", ms.derived_document("verify_claim", "verify.single@1"), "sync", ms.STAMPS[1])
+        items = [{"kind": "workflows", "id": "review", "version": 2}, {"kind": "workflows", "id": "verify_claim", "version": 1}]
+        self.put_snapshot("mid", items)
+        # And: the real move (review version 2 not kept), an edit of the stored review, the removal of the old rows
+        report = graph_migration.real_move(self.storage)
+        self.assertEqual(self.versions("review"), [1])
+        first = self.model.read_graph("review")
+        self.assertEqual(ms.stored(self.backend, dict(first, description=first["description"] + "\nedited by the owner")), 2)
+        report_path, _ = graph_migration.write_report(report, temporary(self, "reports-"))
+        graph_migration.remove_old_rows(self.storage, report_path, temporary(self, "archive-"))
+        self.assertEqual(self.backend.ids("workflows"), [])
+        # When: the owner restores `mid`
+        answer = self.lib.restore_snapshot("mid", OWNER)
+        # Then: review gets version 3 with the content of stored version 1, the version old version 1 became
+        self.assertEqual(self.versions("review"), [1, 2, 3])
+        self.assertEqual(self.content("review", 3), self.content("review", 1))
+        # And: verify_claim is skipped and named in the answer
+        self.assertEqual(answer, {"kept_as": "before restore of mid", "skipped": [items[1]]})
 
 
 class ReviewSeed(unittest.TestCase):

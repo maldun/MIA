@@ -1,13 +1,14 @@
-"""IF-203 v4, stored graphs in snapshots (G-V4.GRAPHSTORE.MIGRATION, A-240): golden 13 to 16 against the mock (stage 1) and the real Workflow
+"""IF-203 v4, stored graphs in snapshots (G-V4.GRAPHSTORE.MIGRATION, A-240; golden 17 by A-244): golden 13 to 17 against the mock (stage 1) and the real Workflow
 management (stage 2, red until MIGRATION's snapshot task builds it). Protected after the Plan gate. The v2 and v3 rows
 (test_if_203_v2_snapshots.py) stay as they are: v4 adds, it changes nothing for the library kinds (TR-MIGRATION-010).
-The v2 suite already uses the numbers TC-IF-203-10 to 17, so the rows here are TC-IF-203-18 to 21 (D-571), marked "(v4)".
+The v2 suite already uses the numbers TC-IF-203-10 to 17, so the rows here are TC-IF-203-18 to 22 (D-571), marked "(v4)".
 Golden 16 needs the context graph header of IF-301 v6 (G-V4.CONTEXT); it is skipped, on both sides, until the rule set has the context rule
 `source_note` (found by the feature, not by a version text).
 
 Each provider gives the library operations of IF-203 and a test side for the stored graphs: save_graph, plant_version (a version below the save
 path), read_graph, graph_versions, change (the record of changes), put_snapshot (a snapshot record with a chosen item order) and moved (the state
-after the move and the removal of one old record: the stored version, its `migrate` record of IF-302 v16, the old record gone). On the real side
+after the move and the removal of one old record: the stored version, its `migrate` record of IF-302 v16, the old record gone) and retired (an
+old record removed without a move, as the removal does with a derived document; A-244). On the real side
 that is CORE's GraphModel and the backend, in a new files store.
 Run with: python tests/acceptance/contract/test_if_203_v4_graph_snapshots.py"""
 import os
@@ -124,6 +125,9 @@ class RealGraphLibrary:
                          "source_author": "library", "source_time": "2026-10-28T09:00:00"}]}, author="migration")
         self.backend.remove(kind, record_id)
 
+    def retired(self, kind, record_id):
+        self.backend.remove(kind, record_id)
+
 
 def make(kind):
     return GraphSnapshotLibraryMock(owner=OWNER) if kind == "mock" else RealGraphLibrary()
@@ -225,6 +229,33 @@ class GraphSnapshotsContract(unittest.TestCase):
         answer = outcome(lambda: lib.restore_snapshot("s", OWNER))
         # Then review gets version 3 with the content of version 1, the one the migrate record names
         self.assertEqual(answer, {"kept_as": "before restore of s"})
+        self.assertEqual(lib.graph_versions("review"), [1, 2, 3])
+        self.assertEqual(content(lib.read_graph("review", 3)), content(lib.read_graph("review", 1)))
+
+    @mark.req("IF-203", "REQ-WFM-225")
+    @each_provider(IF, make)
+    def test_old_items_the_move_did_not_keep_restore_or_are_skipped(self, lib):
+        """TC-IF-203-22 (v4, A-244) golden 17: a snapshot names review version 2, whose content equals version 1, and the derived document
+        verify_claim; after the move (only review version 1 has a migrate record), the removal of both old records and an edit of review, the
+        restore gives review a version with the content of the stored version of review version 1 and names verify_claim as skipped.
+        Example: review versions [1, 2, 3]; content of 3 == content of 1; {"kept_as": "before restore of s", "skipped": [{workflows, verify_claim, 1}]}."""
+        # Given review in two equal versions, the derived document verify_claim, and the snapshot s of them
+        doc = {"nodes": [{"id": "q", "kind": "data"}, {"id": "p", "kind": "process"}, {"id": "r", "kind": "data"}],
+               "edges": [{"from": "q", "to": "p"}, {"from": "p", "to": "r"}]}
+        lib.save("workflows", "review", doc, OWNER)
+        lib.save("workflows", "review", doc, OWNER)
+        lib.save("workflows", "verify_claim", dict(doc, skill="verify_claim", pipeline="verify.single@1"), OWNER)
+        lib.snapshot("s", OWNER)
+        named = [{"kind": "workflows", "id": "review", "version": 2}, {"kind": "workflows", "id": "verify_claim", "version": 1}]
+        self.assertTrue(all(item in lib.read_snapshot("s")["items"] for item in named))
+        # And the state after the move (version 2 not kept), the removal of both old records, then an edit of the stored review
+        lib.moved("workflows", "review", 1, graph("review", "moved"))
+        lib.retired("workflows", "verify_claim")
+        lib.save_graph(graph("review", "edited"), OWNER)
+        # When the owner restores s
+        answer = outcome(lambda: lib.restore_snapshot("s", OWNER))
+        # Then review gets version 3 with the content of version 1, and verify_claim is skipped with a note
+        self.assertEqual(answer, {"kept_as": "before restore of s", "skipped": [named[1]]})
         self.assertEqual(lib.graph_versions("review"), [1, 2, 3])
         self.assertEqual(content(lib.read_graph("review", 3)), content(lib.read_graph("review", 1)))
 
