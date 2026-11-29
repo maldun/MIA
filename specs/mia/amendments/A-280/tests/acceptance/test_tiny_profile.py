@@ -248,7 +248,7 @@ class TinyCommandTests(unittest.TestCase):
     def test_memory_write_follows_tiny_mode(self):
         """TC-RUN-059: memory_write runs on tiny in tiny mode and on the light model in light and full mode.
 
-        Example: tiny -> chat(model="tiny:3b"); light -> chat(model="small:12b"); full -> chat(model="small:12b")
+        Example: tiny -> chat(model="tiny:3b", options={..., "num_gpu": 0}); light -> chat(model="small:12b"); full -> chat(model="small:12b")
         """
         for command, model in (("/tiny!", "tiny:3b"), (self.const.LIGHT_COMMAND, "small:12b"), (self.const.FULL_COMMAND, "small:12b")):
             # Given: MIA switched by the command
@@ -262,6 +262,9 @@ class TinyCommandTests(unittest.TestCase):
             # Then: the model call names the model of the mode
             self.assertTrue(self.model_client.chats, command)
             self.assertEqual(self.model_client.chats[0]["model"], model, command)
+            # And: in tiny mode the options of the tiny profile come along, so num_gpu 0 keeps it off the GPU (D-811 (1))
+            if model == "tiny:3b":
+                self.assertEqual((self.model_client.chats[0].get("options") or {}).get("num_gpu"), 0)
 
     @mark.req("REQ-RUN-060")
     def test_other_skills_keep_their_pinned_model_in_tiny_mode(self):

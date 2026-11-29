@@ -27,7 +27,7 @@ Line of work `goal/v4.tiny` (worktree `.claude/worktrees/goal-v4-tiny`, from `go
 ### T-01 – The tiny profile, the command and the start
 - Implements: REQ-RUN-050, REQ-RUN-051, REQ-RUN-052, REQ-RUN-053, REQ-RUN-055, REQ-RUN-056, REQ-RUN-057
 - Green when: TC-RUN-052, 053, 054, 056, 057 (and TC-RUN-058, which follows from the switch)
-- Files: `communicator.py`, `constants.py`, `web_app.py` (switch, run environment), `ollama_remote.py`, `deploy/setup_cfg.compose.json`, `README.md` (the two keys and `/tiny!`, needed by `tests/test_config.py`), `setup_cfg.json` example if `tests/test_config.py` asks for it; unit tests of the agent for the edge inputs of `test-spec.md`
+- Files: `communicator.py`, `constants.py`, `web_app.py` (switch, run environment), `ollama_remote.py`, `deploy/setup_cfg.compose.json`, `README.md` (the two keys and `/tiny!`, needed by `tests/test_config.py`; under `llm_options_tiny` one line that `{"num_gpu": 0}` keeps the tiny model off the GPU, D-811 (3)), `setup_cfg.json` example if `tests/test_config.py` asks for it; unit tests of the agent for the edge inputs of `test-spec.md`
 - Not: skills, library, eval material, protected tests
 - Demonstrator after this task: `/tiny!` typed blind switches to llama3.2 and back; the header names it
 

@@ -133,7 +133,7 @@ Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-00
 - Parent: FB-10
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: in tiny mode the model call of memory_write names `tiny:3b`; in light and in full mode it names `small:12b` as before (exact)
+- Acceptance criterion: in tiny mode the model call of memory_write names `tiny:3b` and its options carry `num_gpu` 0 of `llm_options_tiny`; in light and in full mode it names `small:12b` as before (exact) (D-811 (1))
 - Verified by: TC-RUN-059
 - Binding: fixed
 - Status: Draft

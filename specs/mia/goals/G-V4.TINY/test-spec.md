@@ -14,7 +14,7 @@ Draft by the agent, 2026-11-29. Test file: `tests/acceptance/test_tiny_profile.p
 | TC-RUN-058 | REQ-RUN-058 | component | 1 | test, fake client; inspection of the expression and time-update call sites in Verify |
 | TC-RUN-059 | REQ-RUN-059 | component | 1 | test, fake model client |
 | TC-RUN-060 | REQ-RUN-060 | component | 1 | test, fake model client |
-| SMOKE-RUN-002 | REQ-RUN-051, REQ-RUN-058, REQ-RUN-059 | smoke | 2 | Deploy, owner's host, real Ollama |
+| SMOKE-RUN-002 | REQ-RUN-050, REQ-RUN-051, REQ-RUN-058, REQ-RUN-059 | smoke | 2 | Deploy, owner's host, real Ollama |
 | INFO-MEM-TINY | – (no criterion, D-810 (3), (5)) | informative eval | 3 | `tools/memory_dev_run.py`, 21 dev cases, MP-light and MP-tiny |
 
 ## Edge inputs
@@ -72,6 +72,7 @@ Draft by the agent, 2026-11-29. Test file: `tests/acceptance/test_tiny_profile.p
 - Given: MIA switched by `/tiny!`, then `/light!`, then `/full!`
 - When: the memory of the message "I live in Graz." is written each time
 - Then: the model call names tiny:3b in tiny mode and small:12b in light and in full mode
+- And: in tiny mode its options carry num_gpu 0 (D-811 (1): memory_write must not load the tiny model onto the GPU when the owner keeps it on the CPU)
 
 ### TC-RUN-060 – Skills keep their pinned model
 - Verifies: REQ-RUN-060
@@ -85,6 +86,7 @@ Draft by the agent, 2026-11-29. Test file: `tests/acceptance/test_tiny_profile.p
 - When: the owner sends `/tiny!`, confirms, and writes "I live in Graz."
 - Then: `ollama ps` shows llama3.2 and no gemma4 model, the header shows llama3.2, the answer comes, and the Memory tab gets at most the record "lives in Graz"
 - And: after `/light!`, `ollama ps` shows gemma4:12b-it-qat and no llama3.2
+- And (CPU step, D-811 (2)): with `"num_gpu": 0` in `llm_options_tiny` of `deploy/setup_cfg.local.json` and MIA restarted, `/tiny!` and one message with `structured_memory` on leave `ollama ps` showing llama3.2 at `100% CPU` and no gemma4 model; the local setting is removed afterwards
 
 ### INFO-MEM-TINY – memory_write on MP-tiny beside MP-light (informative)
 - Verifies: – (feedback for the owner, D-810 (5); no pass or fail)

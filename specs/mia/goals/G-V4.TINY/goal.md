@@ -27,7 +27,7 @@ Proposed 2026-11-29 from FB-10 (owner's decision of the same day); set up by the
 | Item | What | Source |
 |---|---|---|
 | MP-tiny | `llama3.2:latest`, 3.2B, Q4_K_M, digest `sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72` (read 2026-11-29 from `/api/tags`, Ollama 0.40.5) | `eval-spec.md` model pins |
-| Where it runs | as `llm_options_tiny` says; GPU by default; the owner's gaming setting is `"num_gpu": 0` in `deploy/setup_cfg.local.json` (not tested by this goal) | FB-10 decision (3) |
+| Where it runs | as `llm_options_tiny` says; GPU by default; the owner's gaming setting is `"num_gpu": 0` in `deploy/setup_cfg.local.json`; checked on the real server by the CPU step of SMOKE-RUN-002 (D-811 (2)) | FB-10 decision (3) |
 
 No eval criterion is decided on MP-tiny (D-810 (3)). Quality of the chat on MP-tiny: **not measured in tiny mode**, accepted by the owner (D-810 (3)). memory_write on MP-tiny: an informative run on the 21 dev cases of `specs/mia/eval-drafts/memory_sample.jsonl`, beside MP-light, no pass or fail (D-810 (5)). The criteria measured on MP-light that tiny mode leaves (REQ-RUN-007 first text within 10 s; the chat-persona part of REQ-CHA-054 stays on MP-light because the digest of a skill run keeps its pinned model) are not decided in tiny mode.
 
