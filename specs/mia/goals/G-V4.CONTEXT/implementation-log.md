@@ -48,3 +48,8 @@ For `budget` and `source_note` there is no "one cause, one item" exception in th
 
 ## Open questions for Phase 4 (T-03)
 - **Q-2.** TC-WFM-191 was green after T-02 already: the rule `category` refuses the step before the model's record check runs, so the model's own check with the graph's categories is not reachable through `save_graph`. Its unit test calls `_first_refusal` directly. Is that enough evidence for REQ-WFM-171's "check each step against the categories of that graph's header", or is the rule report the check the requirement means?
+
+## Merge of `goal/v4` after EDIT (2026-11-29, `4d48f26c`)
+- Conflicts: `graph_model.py` `read_graph` (EDIT's `_member_tables`, `_pinned`, `member(tables, pin)` and kind line kept; T-03's `_header` in the return), two doc blocks of `architecture.sysml` (both sides kept; model block regenerated, 792 node requirements; `check_sysml.sh` 0 errors, `check_sysml_model.py` OK). `deferred.md`, `review-log.md` merged cleanly; no protected file conflicted.
+- Checks after the merge (feedback): `tests/test_graph*.py` 19 modules OK; `test_context_*`, `test_core_*`, `test_rules_*` 10 modules OK; IF-301 v1, v2, v4, v5, v6 OK; IF-104 v1 10, v2 33 OK; node suite 346 pass, 0 fail, 29 skipped; unit suite 2708 OK (4 skipped, 2 expected failures).
+- Red as planned (D-655) until Plan step 4 part 2: 11 cases of the IF-104 v3 contract suite and TC-API-075; one cause, EDIT's fixture `ctx.one` without a context header and source notes, refused by the eight rules (golden 13 "before CONTEXT's merge" vs golden 16).
