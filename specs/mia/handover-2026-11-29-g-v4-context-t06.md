@@ -4,8 +4,11 @@ For the session after T-05. Branch `goal/v4.context`, worktree `/home/maldun/pro
 
 ## Preconditions (stop if one fails)
 1. A-230 installed (`b4067cf0`); TC-GA-048, 049 (page, on the IF-104 v3 mock) and TC-GA-050 (Firefox) red for the right reason (`[data-legend]` missing, the look table `graph_app/context-look.js` a stub with `LOOK = null`).
-2. T-05 done: a context graph is edited in the page with its own categories, source notes (multi-line) and relations.
+2. T-05 done (`f945b82e`): a context graph is edited in the page with its own categories, source notes (multi-line) and relations.
 3. REQ-GA-053, 054 and VIEW's REQ-GA-028 approved in their changed form (`4c6ebf93`).
+
+## First step of T-06 (D-856, the owner's answer to T-05's Q-4)
+Copying a relation from another graph **brings the categories it needs along** (named in the copy message), so the copy creates nothing broken: a failing unit test first (in `tests/js/graph-context-edit.test.mjs`), then the change in `copyDefinitions` (`graph_app/edit-model.js`); TC-GA-047 stays green; one planted defect (the categories left behind) caught by the new unit test; logged. T-05's other readings (Q-3, Q-5) and its visible words (Q-6) are accepted (D-857).
 
 ## T-06 (plan.md, as changed by A-230 and D-657 to D-659)
 - **Implements** REQ-GA-052 to REQ-GA-054 (`specs/mia/goals/G-V4.CONTEXT/requirements.md`) and, through REQ-GA-028's narrowing, VIEW's neutral boxes only for kinds other than workflow and context:
@@ -21,7 +24,7 @@ For the session after T-05. Branch `goal/v4.context`, worktree `/home/maldun/pro
 - **REPLAY works in parallel** (`goal/v4.replay`, its T-02 started 2026-11-29) and changes `drawing.js` (marks of the changed part, the `change` field), `viewer.js`, `app.js`. T-06 changes `drawing.js` and `step-marks.js` too: keep the context and legend branches small and separate, name every change to a shared module in the log; whichever goal merges into `goal/v4` second resolves.
 - Firefox headless through Playwright, as the existing browser checks (A-212's Tab emulation is EDIT's only).
 - The living MVP (https://localhost:8687) shows `goal/v4` with VIEW's current look: useful before choosing shapes and colours, read only.
-- **Numbers:** CONTEXT's decision block is used up (D-630 to D-659). Take none; questions go to the owner, who gives a new block (proposed D-855 to D-869, free on 2026-11-29).
+- **Numbers:** CONTEXT's new decision block is D-855 to D-869 (D-855); next free D-858.
 - After T-06: T-07 (AC-1 end to end, the smoke check, TC-GA-051), then Verify (`handover-2026-11-29-g-v4-context-verify.md`).
 
 ## Start prompt
@@ -30,5 +33,5 @@ Implement G-V4.CONTEXT T-06 in /home/maldun/prog/Python/MIA/.claude/worktrees/go
 Read CLAUDE.md, specs/mia/handover-2026-11-29-g-v4-context-t06.md, specs/mia/goals/G-V4.CONTEXT/plan.md (T-06),
 specs/mia/amendments/A-230-note.md, D-657 to D-659 in specs/mia/review-log.md and implementation-log.md;
 load dev-workflow and implement-phase. Check first that T-05 is done and TC-GA-048 to 050 are red; stop if not.
-Take no decision number. Do not push.
+Next free decision D-858. Do not push.
 ```

@@ -19,7 +19,7 @@ For the session after T-06; the last task of CONTEXT. Branch `goal/v4.context`, 
 ## Notes
 - **Other sessions:** REPLAY implements in `goal/v4.replay` (page modules `viewer.js`, `drawing.js`, `app.js` shared with CONTEXT); TINY may run `tools/regress.sh` in its worktree. Run CONTEXT's regression set when no other `regress.sh` runs (`ps -ef | grep regress.sh`), or re-run a PostgreSQL clash alone once. No model step; Ollama not needed.
 - Firefox headless through Playwright, as the existing browser checks.
-- **Numbers:** CONTEXT's decision block is used up (D-630 to D-659): take none; questions go to the owner, who gives a new block (proposed D-855 to D-869, free on 2026-11-29).
+- **Numbers:** CONTEXT's decision block is D-855 to D-869 (D-855); next free as left by T-06.
 - **After T-07:** Verify by a fresh session (`handover-2026-11-29-g-v4-context-verify.md`), then Commit: requirements into the node files, TD-120 closed (its record set to done in the protected `deferred.md`), the owner merges into `goal/v4`, and the post-merge hook refreshes the living MVP with CONTEXT in it (one full-model call at its start: tell running sessions before the merge).
 
 ## Start prompt
@@ -28,5 +28,5 @@ Implement G-V4.CONTEXT T-07 in /home/maldun/prog/Python/MIA/.claude/worktrees/go
 Read CLAUDE.md, specs/mia/handover-2026-11-29-g-v4-context-t07.md, specs/mia/goals/G-V4.CONTEXT/plan.md (T-07),
 test-requirements.md (TR-CONTEXT-006, 010), specs/mia/amendments/A-230-note.md and implementation-log.md;
 load dev-workflow and implement-phase. Check first that T-04 to T-06 are done; stop if not. Never run the smoke
-check on the live volume. Take no decision number. Do not push.
+check on the live volume. Do not push.
 ```
