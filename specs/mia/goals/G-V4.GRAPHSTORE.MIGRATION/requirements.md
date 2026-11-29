@@ -135,7 +135,7 @@
 - Verification method: Test
 - Acceptance criterion: a store with `review` and a document `bad` with a step of kind `loop` saves nothing (no header, no step record, no `graph_changes` record) and its report names `bad` with `node_identity`; a store with `a1` by the owner and `z9` with an empty author saves nothing and names `z9` with `schema` and `source_author` (exact)
 - Verified by: TC-WFM-203
-- Status: Draft (changed by A-244; Approved before)
+- Status: Approved (changed by A-244; Approved before)
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-2), 2026-11-29, Draft until the owner approves
 
 ### REQ-WFM-207 – A move run again adds nothing, an interrupted one finishes
@@ -148,7 +148,7 @@
 - Verification method: Test
 - Acceptance criterion: running the move twice gives the same stored versions and records as running it once, also for old versions A, A, B (stored 1 = A, 2 = B, no third version); a move stopped after `review` version 1 (failing backend) and run again ends with versions 1 to 3 and one `migrate` entry each (exact)
 - Verified by: TC-WFM-204
-- Status: Draft (changed by A-244; Approved before)
+- Status: Approved (changed by A-244; Approved before)
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-1), 2026-11-29, Draft until the owner approves
 
 ## Group TR – trial, real move and report
@@ -202,7 +202,7 @@
 - Verification method: Test
 - Acceptance criterion: `review` reports none; an old graph with two equal consecutive versions reports `version 2: not kept, same content as version 1`; a fault that drops one note reports `description: note of <step> missing`; an old step `a` with `label` and `inputs`, a connection with `label` and a document field `kind` report `step a: inputs not moved`, `step a: label not moved`, `connection e2: label not moved`, `graph: kind not moved` in this order (exact)
 - Verified by: TC-WFM-206
-- Status: Draft (changed by A-244; Approved before)
+- Status: Approved (changed by A-244; Approved before)
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-4), 2026-11-29, Draft until the owner approves
 
 ### REQ-WFM-212 – The report carries the fingerprint of the rows it compared
@@ -403,7 +403,7 @@
 - Verification method: Test
 - Acceptance criterion: a store whose `graph_versions` raises `StorageError("unavailable")` gives a finished run of verify_claim on scripted replies with `graph_unused` `{"reason": "store_error", "detail": "unavailable"}` (the error's code); one that raises `ConnectionError` gives the same with `detail` `unavailable`; the TD-99 pin of RUN's unit test changes with it (exact)
 - Verified by: TC-RUN-063
-- Status: Draft (changed by A-244; Approved before)
+- Status: Approved (changed by A-244; Approved before)
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-3), 2026-11-29, Draft until the owner approves
 
 ### REQ-RUN-064 – A stored graph without its answer step is refused (TD-97)
@@ -470,7 +470,7 @@
 - Verification method: Test
 - Acceptance criterion: snapshot before the move (`{workflows, review, 1}`), move, a new stored version 2, removal of the old rows, restore: `review` gets version 3 equal in content to stored version 1; a snapshot naming old `review` version 2 (not kept, same content as version 1) and the derived document `verify_claim`: `review` gets the content of stored version 1 and the answer is `{kept_as, skipped: [{workflows, verify_claim, 1}]}`; an item `{workflows, gone, 1}` is skipped the same way and no graph changes (exact)
 - Verified by: TC-WFM-214, TC-IF-203-20, TC-IF-203-22
-- Status: Draft (changed by A-244; Approved before)
+- Status: Approved (changed by A-244; Approved before)
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-6), 2026-11-29, Draft until the owner approves
 
 ## Group DW – the document form gets no new rows
@@ -511,7 +511,7 @@
 - Verification method: Test
 - Acceptance criterion: a review run whose seed raises `ConnectionError` or `ValueError` calls the review with its question and logs one warning naming the error (exact)
 - Verified by: TC-WFM-220
-- Status: Draft
+- Status: Approved
 - History: G-V4.GRAPHSTORE.MIGRATION fix round, amendment A-244 (D-578, Verify finding V-9), 2026-11-29, new
 
 ## Group IF – the `migrate` entry
@@ -526,7 +526,7 @@
 - Verification method: Test
 - Acceptance criterion: `validate("graph_changes", ...)` gives `None` for the record of `review` version 1 with `from_version` 0 and one entry (golden 6 of IF-302 v16); without `source_version` it gives `{rule: schema, detail: source_version}`; without `n` it gives `{rule: schema, detail: n}`; `from_version` 0 with `version` 2 gives detail `from_version`; two entries give detail `entries` (exact)
 - Verified by: TC-RTB-040, TC-IF-302-15
-- Status: Draft (changed by A-244; Approved before)
+- Status: Approved (changed by A-244; Approved before)
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-7b), 2026-11-29, Draft until the owner approves
 
 ## Group TS – the library and the stored graphs in two stores

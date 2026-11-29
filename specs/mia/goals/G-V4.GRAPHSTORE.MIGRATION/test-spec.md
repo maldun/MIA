@@ -304,4 +304,4 @@ The approval of the whole test spec (checks, edge inputs, smoke row, scenarios) 
 
 - [X] Approved by maldun (owner). Date: 2026-11-28
 - [x] Approved by maldun (owner): the rows, edge input and scenarios of TC-WFM-218 and TC-WFM-219 (amendment A-243, D-575). Date: (Mal'Dun Finsterschreck, 2026-11-29)
-- [ ] Approved by maldun (owner): the rows, edge inputs and scenarios changed or added by amendment A-244 (TC-WFM-203 (c), 204, 206 (d), 214, TC-RUN-063, TC-RTB-040, TC-IF-203-22, TC-IF-302-15, TC-WFM-220; D-578, D-579). Date:
+- [X] Approved by maldun (owner): the rows, edge inputs and scenarios changed or added by amendment A-244 (TC-WFM-203 (c), 204, 206 (d), 214, TC-RUN-063, TC-RTB-040, TC-IF-203-22, TC-IF-302-15, TC-WFM-220; D-578, D-579). Date: 2026-11-29

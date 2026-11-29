@@ -25,7 +25,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Draft (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
+- Status: Approved (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-002 – The review document comes from the extension
 - Applies to: TC-WFM-201, TC-WFM-200, TC-WFM-206, TC-WFM-215
@@ -115,7 +115,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: a check that cannot fail proves nothing; the list names one defect per check, each the likeliest way the requirement is missed.
 - Credibility aspect: discriminating power
 - Verified by: inspection (the implementation log)
-- Status: Draft (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
+- Status: Approved (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-010 – Protected checks stay unchanged
 - Applies to: TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-212
@@ -126,7 +126,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: v4 and v16 only add; a changed old row would hide a changed answer for the library kinds.
 - Credibility aspect: reference accuracy
 - Verified by: inspection (git diff of the suites against `d3d449bb`)
-- Status: Draft (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
+- Status: Approved (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-011 – No check touches the owner's data
 - Applies to: TC-WFM-200, TC-WFM-205, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-214, TC-RUN-060, TC-WFM-218, TC-WFM-219
