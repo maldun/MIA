@@ -1,6 +1,6 @@
 # Requirements: G-V4.EDITPLUS (low level, new and changed items)
 
-**Top-level spec:** `../G-V4.EDIT/top-level-spec.md` (FR-74, FR-94, FR-95; approved 2026-11-20, D-389) and the Targets of TD-91 to TD-94 (`../../deferred.md`)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-018, each Approved by the owner in Emacs on 2026-11-29, `8c9151e0`)   **Status:** Draft (Plan step 1b, 2026-11-29, written by the agent for the owner's batched review); the Status lines are the owner's to set
+**Top-level spec:** `../G-V4.EDIT/top-level-spec.md` (FR-74, FR-94, FR-95; approved 2026-11-20, D-389) and the Targets of TD-91 to TD-94 (`../../deferred.md`)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-018, each Approved by the owner in Emacs on 2026-11-29, `8c9151e0`; the owner's box ticked, `36fe2359`)   **Status:** Draft (Plan step 1b, 2026-11-29, written by the agent for the owner's batched review; the step-1b questionnaire answered, D-794 to D-801); the Status lines are the owner's to set
 
 <!-- The requirements this subgoal adds, and the proposed changes of seven requirements in force of other goals (VIEW's REQ-GA-021, 027, 037,
      045; EDIT's changes of REQ-GA-017 and 043; TRANSFER's REQ-API-066).
@@ -42,9 +42,9 @@
 | 1 | AR | The arrangement saved: the owner's "Save arrangement" button, all drawn places, said in the band; one save after each successful Keep; no save offered on an earlier version or during a playback or comparison (HR-001, HR-002, OC-1; D-788, D-789, D-696) | discuss – a control and a message the owner uses; when places are lost (an unsaved move) | REQ-GA-140, REQ-GA-141, REQ-GA-142, REQ-GA-143, REQ-GA-144, REQ-GA-145 |
 | 2 | CP | The copy form: offered to the owner outside an editing session on a selected step of the shown stored version, the targets of the same editable kind, the step's ID as the name, one request, the result and each refusal named, everything as text (HR-004, HR-006, HR-010, HR-014, OC-2; D-790) | discuss – a new form the owner works with | REQ-GA-146, REQ-GA-147, REQ-GA-148, REQ-GA-149, REQ-GA-150, REQ-GA-151, REQ-GA-152 |
 | 3 | BE | Route 14 `copy-step` in the backend: a deep copy as a new version of the target, one `add_step` entry, the kind guard first, the refusals of IF-104 v3, the rules and the record check as route 9, golden 11 and 12 corrected (HR-003 to HR-005, OC-2) | accept – the route as the interface already states it, agreed by every consumer (D-612); golden 11, 12 fixed by joint amendment (D-673) | REQ-API-096, REQ-API-097, REQ-API-098, REQ-API-099, REQ-API-100, REQ-API-101 |
-| 4 | LS | Writes to the live store: every write route to the live store (TRANSFER's requirement changed), the move of the written graph into the copy before the answer (D-787), a move that does not run said in the answer, writes refused while the live store does not answer, the living MVP's own store (HR-007, HR-008, OC-3; D-781) | discuss – changes a Verified requirement of TRANSFER; Q-1 (how the answer says the move did not run) | REQ-API-066 (changed), REQ-API-102, REQ-API-103, REQ-API-104, REQ-OPR-013 |
-| 5 | RO | Read-only in the page and what the page writes: no change offered while the live store does not answer, the reason in the band, a refused write keeps the working copy, Keep back once the store answers, a copy that lags said, the edit state, the page's writes (HR-009, HR-002, OC-3; D-791; two of EDIT's changed items changed again) | discuss – what the owner sees when MIA cannot store; Q-2 (how the page notices the store is back) | REQ-GA-153, REQ-GA-154, REQ-GA-155, REQ-GA-156, REQ-GA-157, REQ-GA-017 (changed), REQ-GA-043 (changed) |
-| 6 | VF | The four viewer fixes to the Targets of TD-91 to TD-94: one band line for any other failure, only the graph chosen last drawn, untrusted and missing steps told apart by their border, trust fields of every processing step (HR-010 to HR-013, OC-4; D-600 (2), D-793) | discuss – the look of an untrusted and a missing step is the owner's close look in Firefox (Q-3); the rest accept | REQ-GA-045 (changed), REQ-GA-021 (changed), REQ-GA-027 (changed), REQ-GA-037 (changed), REQ-GA-158 |
+| 4 | LS | Writes to the live store: every write route to the live store (TRANSFER's requirement changed), the move of the written graph into the copy before the answer (D-787), a move that does not run said in the answer, writes refused while the live store does not answer, the living MVP's own store (HR-007, HR-008, OC-3; D-781) | discuss – changes a Verified requirement of TRANSFER; the answer key `copy` (D-794) | REQ-API-066 (changed), REQ-API-102, REQ-API-103, REQ-API-104, REQ-OPR-013 |
+| 5 | RO | Read-only in the page and what the page writes: no change offered while the live store does not answer, the reason in the band, a refused write keeps the working copy, a "Try again" button that asks the store once (D-795), a copy that lags said, the edit state, the page's writes (HR-009, HR-002, OC-3; D-791; two of EDIT's changed items changed again) | discuss – what the owner sees when MIA cannot store; the "Try again" button (D-795, not the recommended option) | REQ-GA-153, REQ-GA-154, REQ-GA-155, REQ-GA-156, REQ-GA-157, REQ-GA-159, REQ-GA-017 (changed), REQ-GA-043 (changed) |
+| 6 | VF | The four viewer fixes to the Targets of TD-91 to TD-94: one band line for any other failure, only the graph chosen last drawn, untrusted and missing steps told apart by their border, trust fields of every processing step (HR-010 to HR-013, OC-4; D-600 (2), D-793) | discuss – the look of an untrusted and a missing step as D-796, seen by the owner in the real page at the viewer-fixes task (D-797); the rest accept | REQ-GA-045 (changed), REQ-GA-021 (changed), REQ-GA-027 (changed), REQ-GA-037 (changed), REQ-GA-158 |
 
 ## Group AR – the arrangement saved
 
@@ -184,14 +184,14 @@
 - Level: low   Subject: GraphApp
 - Group: CP
 - Text: When route 14 answers a copy, the Graph app shall name in one status-band line the step, the target graph, the copy's name and the target's new version.
-- Rationale: refines HR-006 and FR-94; the source graph stays shown, the owner stays where the copy was started (Q-5: open the target instead is the alternative); words as round 03 `copyMessage`
+- Rationale: refines HR-006 and FR-94; the source graph stays shown, the owner stays where the copy was started (D-799; not chosen: open the target graph); words as round 03 `copyMessage`
 - Parent: HR-006
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the mock answering `{"graph": "plan.b", "step": "step.write", "version": 3, "changed": true}`: the band reads "Copied "step.write" into plan.b as "step.write": plan.b is now version 3."; the picture still shows `cp2.multi` version 4 (exact)
 - Verified by: – (step 3)
 - Status: Draft
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, R8 `copyMessage`)
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, R8 `copyMessage`); the owner's answer D-799 (stay on the source graph), as drafted
 
 ### REQ-GA-151 – A refused copy is named in words
 - Level: low   Subject: GraphApp
@@ -290,14 +290,14 @@
 - Level: low   Subject: WebApplication
 - Group: BE
 - Text: The API and accounts shall pass IF-104 v3's golden examples 11 and 12 as corrected by a joint amendment to copy the step `step.write` of `cp2.multi`.
-- Rationale: refines HR-005 (D-673): they copy "step `a` of `cp2.multi`", which has only `var.in`, `step.write`, `var.out`; `step.write` as the high-level spec proposes (Q-6); the cases are TC-IF-104-33 (golden 11) and TC-IF-104-34 (golden 12); every consumer (VIEW, EDIT, CONTEXT, REPLAY) agrees at G-V4 (D-612's way), REPLAY's golden store does not use golden 11 (D-710); written with the cases in step 3 and installed by the owner in step 4
+- Rationale: refines HR-005 (D-673): they copy "step `a` of `cp2.multi`", which has only `var.in`, `step.write`, `var.out`; `step.write` as the high-level spec proposes, decided D-800; the cases are TC-IF-104-33 (golden 11) and TC-IF-104-34 (golden 12); every consumer (VIEW, EDIT, CONTEXT, REPLAY) agrees at G-V4 (D-612's way), REPLAY's golden store does not use golden 11 (D-710); written with the cases in step 3 and installed by the owner in step 4
 - Parent: HR-005
 - Priority: Must
 - Verification method: Inspection
 - Acceptance criterion: `contracts/IF-104-graph-api.md` golden 11 and 12, both v3 mocks and both v3 suites name `step.write` where they named `a`; the v3 suites pass on both mocks and on the files and PostgreSQL backends (exact)
 - Verified by: – (step 3)
 - Status: Draft
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-005, D-673)
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-005, D-673); the owner's answer D-800 (`step.write`), as drafted
 
 ## Group LS – writes to the live store
 
@@ -331,14 +331,14 @@
 - Level: low   Subject: WebApplication
 - Group: LS
 - Text: If the move of a written graph into the copy does not run, then the API and accounts shall keep the write in the live store and answer it with `copy: "behind"`.
-- Rationale: refines HR-008 ("say in the answer when the move did not run"); the move cannot run while a sync holds the copy's lock or the copy has versions of its own (`conflict`); the next sync carries the write (OC-3). Proposed (Q-1, recommended): an added key `copy` in the answers of routes 9, 10, 11 and 14 while a copy is set, `"moved"` or `"behind"`, absent without a copy, by a joint amendment of IF-104 v3 that rides with golden 11 and 12 (REQ-API-101; round 03's answer carried `synced` and `sync_problem` the same way). One log line names the graph and why
+- Rationale: refines HR-008 ("say in the answer when the move did not run"); the move cannot run while a sync holds the copy's lock or the copy has versions of its own (`conflict`); the next sync carries the write (OC-3). Decided D-794: an added key `copy` in the answers of routes 9, 10, 11 and 14 while a copy is set, `"moved"` or `"behind"`, absent without a copy, by a joint amendment of IF-104 v3 that rides with golden 11 and 12 (REQ-API-101; round 03's answer carried `synced` and `sync_problem` the same way). One log line names the graph and why
 - Parent: HR-008
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with the copy's lock held by a stand-in sync: a save of `cp2.multi` answers 200 with its new version and `copy: "behind"`, the live store holds the version, the copy does not; route 2 counts the graph in `lag.graphs`; after the next sync the copy holds it; without the lock the same save answers `copy: "moved"`; without a copy set the answer has no `copy` key (exact)
 - Verified by: – (step 3)
 - Status: Draft
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787; the answer key is Q-1 of step 1b)
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the owner's answer D-794 (the key `copy` by a joint amendment of IF-104 v3 with golden 11 and 12), as drafted
 
 ### REQ-API-104 – No write while the live store does not answer
 - Level: low   Subject: WebApplication
@@ -364,7 +364,7 @@
 - Acceptance criterion: in the living MVP after a refresh: route 2 answers `shown: "live"`; one Keep of `cp2.multi` and one Save arrangement through the page; the checksum of the release's data folder (as `deploy/deploy-current.sh` computes it, D-754) is the same before and after, and the living MVP's volume holds the new version (exact)
 - Verified by: – (step 3)
 - Status: Draft
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-007, HR-017, D-781, D-754)
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-007, HR-017, D-781, D-754); kept by the owner's answer D-801 (1)
 
 ## Group RO – read-only in the page, and what the page writes
 
@@ -389,7 +389,7 @@
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: in the state of REQ-GA-153's mock the band holds exactly that sentence once; with `live_reachable: true` it is gone (exact)
+- Acceptance criterion: in the state of REQ-GA-153's mock the band holds exactly that sentence once, followed by a "Try again" button (REQ-GA-156, D-795); with `live_reachable: true` both are gone (exact)
 - Verified by: – (step 3)
 - Status: Draft
 - History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009)
@@ -407,31 +407,44 @@
 - Status: Draft
 - History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791)
 
-### REQ-GA-156 – Keep offered again once the store answers
+### REQ-GA-156 – "Try again" asks the store once
 - Level: low   Subject: GraphApp
 - Group: RO
-- Text: While the page is read-only because the live store does not answer, the Graph app shall ask route 2 every 10 s and offer Keep again once it answers `live_reachable: true`.
-- Rationale: refines HR-009 (D-791: "Keep is offered again once the store answers"); how the page notices it is Q-2 (recommended: route 2 every 10 s, a read that stores nothing; no question to the store while it is not read-only); the Keep offered is for the working copy REQ-GA-155 kept
+- Text: When the owner presses "Try again" in the read-only notice, the Graph app shall ask route 2 once and leave the read-only state if it answers `live_reachable: true`.
+- Rationale: refines HR-009 (D-791: "Keep is offered again once the store answers"); the owner chose a button over polling route 2 (D-795): the page asks the store only when the owner asks, nothing runs in the background. Leaving the read-only state offers again what REQ-GA-153 withholds, and Keep for the working copy REQ-GA-155 kept. A still unreachable store is REQ-GA-159
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: on the JS mock with a fake clock, in the state after REQ-GA-155: route 2 is asked at 10 s and 20 s; when it answers `live_reachable: true` at 20 s, Keep is offered, the edit state says `editing`, the band line of REQ-GA-154 is gone, and a Keep sends the working copy of before (exact)
+- Acceptance criterion: on the JS mock with a fake clock, in the state after REQ-GA-155: no route 2 request is sent during 60 s without a press; one press sends exactly one route 2 request; when it answers `live_reachable: true`, Keep is offered, the edit state says `editing`, the notice is gone, and a Keep sends the working copy of before (exact)
 - Verified by: – (step 3)
 - Status: Draft
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791; the interval is Q-2 of step 1b)
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791); rewritten after the owner's answer D-795 (a "Try again" button, not route 2 every 10 s)
+
+### REQ-GA-159 – The store still does not answer
+- Level: low   Subject: GraphApp
+- Group: RO
+- Text: If route 2 still answers `live_reachable: false` after "Try again", then the Graph app shall add to the read-only notice that the live store still does not answer, with the time of the try.
+- Rationale: refines HR-009 (D-795): the owner sees that the press took effect; the page stays read-only; the words: "Tried again at hh:mm:ss: the live store still does not answer."; the working copy stays (REQ-GA-155), the button stays for another try; a route 2 that fails itself is said by REQ-GA-045 (changed)
+- Parent: HR-009
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in the state after REQ-GA-155, route 2 answering `live_reachable: false` to a press at 12:00:05: the notice reads the sentence of REQ-GA-154 and "Tried again at 12:00:05: the live store still does not answer.", the "Try again" button is still offered, no Keep is offered, and the working copy deep-equals the one before (exact)
+- Verified by: – (step 3)
+- Status: Draft
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new by the owner's answer D-795
 
 ### REQ-GA-157 – A copy that lags is said
 - Level: low   Subject: GraphApp
 - Group: RO
 - Text: When a write route answers `copy: "behind"`, the Graph app shall say in one status-band line that the change is kept in the live store and reaches MIA's copy later.
-- Rationale: refines HR-008 (page side) and OC-3; "later" is the next sync (the words: "Kept in the live store as version n; MIA's copy gets it at the next sync."); the page reads the copy, so until the next sync it shows the copy's version; the answer key follows Q-1 (REQ-API-103)
+- Rationale: refines HR-008 (page side) and OC-3; "later" is the next sync (the words: "Kept in the live store as version n; MIA's copy gets it at the next sync."); the page reads the copy, so until the next sync it shows the copy's version; the answer key of D-794 (REQ-API-103)
 - Parent: HR-008
 - Priority: Should
 - Verification method: Test
 - Acceptance criterion: the mock answering a Keep with `{"version": 5, "changed": true, "logged": true, "entries": 2, "copy": "behind"}`: the band reads "Kept in the live store as version 5; MIA's copy gets it at the next sync." (exact)
 - Verified by: – (step 3)
 - Status: Draft
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787)
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the answer key by D-794
 
 ### REQ-GA-017 (changed) – Graph status
 - Level: low   Subject: GraphApp
@@ -450,14 +463,14 @@
 - Level: low   Subject: GraphApp
 - Group: RO
 - Text: The Graph app shall send a request that changes a graph, a version or an arrangement only when the owner chooses Keep, Restore, "Save arrangement" or Copy, or right after a successful Keep.
-- Rationale: refines HR-001, HR-002 and HR-006; EDIT's text forbids any request that changes an arrangement and names only Keep and Restore, which the button (REQ-GA-141), the save after Keep (REQ-GA-143) and the copy (REQ-GA-149) contradict; EDIT's rationale foresaw this change ("the arrangement save is G-V4.EDITPLUS's, which changes this requirement again"); not named in the step-1b brief, proposed here (Q-4)
+- Rationale: refines HR-001, HR-002 and HR-006; EDIT's text forbids any request that changes an arrangement and names only Keep and Restore, which the button (REQ-GA-141), the save after Keep (REQ-GA-143) and the copy (REQ-GA-149) contradict; EDIT's rationale foresaw this change ("the arrangement save is G-V4.EDITPLUS's, which changes this requirement again"); the change decided D-798
 - Parent: HR-004 (EDIT), REQ-GA-005, HR-001, HR-002, HR-006
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: during a session of opening, dragging, history, Edit, ten changes, Undo, Redo and Discard the page sends only GET requests and `check` requests to IF-104; Keep sends one `PUT` save followed by one `PUT` arrangement; Restore one `POST` restore; "Save arrangement" one `PUT` arrangement; Copy one `POST` copy-step (exact)
 - Verified by: TC-GA-039 (changed), TC-GA-057 (changed in step 3)
 - Status: Draft (proposed change; in force until it is approved: "The Graph app shall send a request that changes a graph or a version only when the owner chooses Keep or Restore, and no request that changes an arrangement."; Verified)
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Plan step 1b, 2026-11-28, changed (D-626), Verified with G-V4.EDIT; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed (D-788, D-789, D-790: the arrangement save, the save after Keep and the copy), for the owner's approval
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Plan step 1b, 2026-11-28, changed (D-626), Verified with G-V4.EDIT; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed (D-788, D-789, D-790: the arrangement save, the save after Keep and the copy), the change decided D-798, wording for the owner's approval
 
 ## Group VF – the four viewer fixes
 
@@ -517,14 +530,14 @@
 - Level: low   Subject: GraphApp
 - Group: VF
 - Text: The Graph app shall draw an untrusted step with a solid border in the token `--danger` and a missing step with a dashed border in the token `--text-muted`.
-- Rationale: refines HR-012, TD-92's Target (D-502 (3)): today both are dashed in `--danger` (`drawing.js`); the two then differ in border style and colour without reading their words, in light and dark (tokens only, REQ-GA-015, 016). The look is proposed here from the page's tokens and shown to the owner in Firefox on `sample.broken` and `sample.code` before it is fixed (D-793; Q-3)
+- Rationale: refines HR-012, TD-92's Target (D-502 (3)): today both are dashed in `--danger` (`drawing.js`); the two then differ in border style and colour without reading their words, in light and dark (tokens only, REQ-GA-015, 016). The look is proposed here from the page's tokens and decided D-796; the owner sees it in the real page in Firefox on `sample.broken` and `sample.code` at the viewer-fixes task and may change it then by amendment (D-793, D-797)
 - Parent: HR-012
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the drawing options of the hostile step of `sample.code` have `borderDashes: false` and the border colour of `--danger`, width 2; those of the missing step `var.gone` of `sample.broken` have dashes and the colour of `--text-muted`; the hexagon renderer strokes an untrusted loop-controlling step solid in `--danger` (exact)
 - Verified by: – (step 3; TD-92's target check, the owner's close look of HR-018)
 - Status: Draft
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-012, TD-92's Target, D-793)
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-012, TD-92's Target, D-793); the owner's answers D-796 (the look as drafted) and D-797 (seen in the real page at the viewer-fixes task, a change then by amendment; no throw-away page)
 
 ## Assumptions
 | ID | Assumption | Checked in |
