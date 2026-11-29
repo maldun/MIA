@@ -9,7 +9,7 @@ Started 2026-11-29 from `plan-baseline-migration` (plan gate ticked 2026-11-28).
 | T-01 The move and its report | done | 9eaed472 | TC-WFM-200 (files, PostgreSQL), 201 to 204, 206; TC-RTB-040; TC-IF-302-15 (real side); new unit tests `test_record_tables_migrate.py` (3), `test_graph_migration.py` (5) | defects of TR-MIGRATION-009 below |
 | T-02 Trial, removal and the commands | done | f0ac320b | TC-WFM-205 (files, PostgreSQL), 207, 208, 217; TC-SLY-042 kept green (files, PostgreSQL); SMOKE-MIGRATION-001 green on a copy of a test store (review in three versions, ctx, a derived chat document; run through a symlink `MIA` to the worktree); new unit tests `test_migrate_documents.py` (3) | runbook section "Move of the old graph documents" |
 | T-03 The import | done | 483754ef | TC-WFM-209 to 211 (after A-242, D-574); `test_eval_cli_stored.py`, `test_eval_cli.py`, `test_eval_cli_converted.py`; new unit tests `test_migrate_import.py` (4); demonstrator `python -m MIA.migrate import verify_claim --data <store>`: `saved verify.single@1 version 1`, again `unchanged` | `tools/eval.py store_skill_graph` saves through `import_skill` (a user-interface skill now has no `--stored` run: it is refused as in the app) |
-| T-04 Skills run from their stored graph in the app | waiting for T-03 | – | – | depends on T-03 |
+| T-04 Skills run from their stored graph in the app | done | (this commit) | TC-RUN-060 to 064; RUN's `test_stored_graph_run.py`, `test_core_stored_graph.py` (TD-99 pin replaced by REQ-RUN-063, `run_explain show` names `graph not used: none_stored`); new unit tests `test_run_log_fields.py` (3) | settles TD-96, TD-97, TD-99; `web_app.py`'s live-store block moved before its Core (no change in it) |
 | T-05 Snapshots of stored graphs | done | f7163166 | TC-WFM-212 to 214; TC-IF-203-18 to 20 (mock and real side); TC-IF-203-21 skipped on both sides until IF-301 v6; v2 snapshot suite, `test_snapshot_store.py`, `test_library_snapshots.py`, IF-104 v1 and v2 suites, `test_view_backend.py` green; new unit tests `test_snapshot_graphs.py` (4) | |
 | T-06 The document form gets no new rows | done | 1736ea32 | TC-WFM-215, 216; `test_review_entry.py`, `test_review_wiring.py`, `test_run_workflow.py` changed with the behaviour | `tools/eval.py` needed no change: it writes no document row (its `store_skill_graph` saves the stored form) |
 
@@ -37,6 +37,10 @@ Each defect patched in for one run of its check (script outside the repository, 
 | T-03 | an import that always adds a version | TC-WFM-209, 210 | fails (2 failures) |
 | T-03 | a changed import saved without the yes | TC-WFM-210 | fails |
 | T-03 | chat imported | TC-WFM-211 | fails |
+| T-04 | a Core without store in the app | TC-RUN-060 | fails |
+| T-04 | no `graph_unused` | TC-RUN-061, 062 (a, b), 063 | fails (4 failures) |
+| T-04 | a store error raised | TC-RUN-063 | fails |
+| T-04 | a run without its answer step started | TC-RUN-064 | fails |
 | A-243 | a moved graph saved into the library store instead of the graph store | TC-WFM-218 | fails |
 | A-243 | a trial that copies only the library store | TC-WFM-218 | fails |
 | A-243 | a removal that also removes from the graph store | TC-WFM-218 | fails |
@@ -80,6 +84,10 @@ Each defect patched in for one run of its check (script outside the repository, 
 | `migrate import` reads the skills and the library beside `migrate.py` (no option for other folders) | `migrate._skill_core` | none |
 | `web_app` gives the library a separate graph store only with `"store": "database"`; on files the library keeps its one Storage (two Storage objects on one folder would split the change listeners) | `web_app._workflow_library` | none; `test_web_app_live_store.py` checks both |
 | `migrate.py` with both `--data` and `--database-url`: `move-documents`, `retire` and `import` take the library from the folder and the graphs from the database; `files-to-db`, `db-to-files`, `lag`, `sync` keep their meaning | `migrate._open_stores` | interface "Two stores" (D-577: unit test `test_migrate_documents.py`) |
+| `graph_unused` is written only when the Core has a graph store (the app always has one; a Core without a store, as in older tests and tools, writes no field) | `core.Core._lookup` | REQ-RUN-061 speaks of the app (REQ-RUN-060); Verify: confirm |
+| The answer step is the `result` step of the skill's converted pipeline; the refusal text is `the stored graph <id> version <n> lacks the answer step <step>`; when the pipeline no longer converts the check is left out and the run falls back (`not_convertible`) | `core.Core._missing_answer`, `skill_converter.answer_step` | interface names step, graph and version only |
+| The old runner's record gets `graph_unused` through `RunLog.next_run_fields` (the next run started in the thread, once; a nested sub-run gets none), because `pipeline.py` must not change | `run_log.RunLog` | none |
+| `run_explain show` prints `graph not used: <reason>` with ` (<graph> version <n>)` or ` (<code>)` | `run_explain.cmd_show` | none |
 | Report file names use UTC time with microseconds (`20261129T101500123456Z-trial.json`) so two reports of one second do not overwrite each other | `graph_migration.write_report` | interface: `<time>-<kind>.json` |
 
 ## Decisions
@@ -92,5 +100,11 @@ Each defect patched in for one run of its check (script outside the repository, 
 
 ## Open questions for Phase 4
 - The difference texts of the table above.
-- F-1 and its decision.
-- F-2 (database installations).
+- F-1 and its decision (A-242, D-574): the fixtures were regenerated with the skill's budget (`45260553`); check that only `stop.max_seconds` of research.escalate@1 and verify.computable@2 changed.
+- F-2 and its decision (A-243, D-575, D-577): the combined `migrate.py` option is covered by unit tests only (`test_migrate_documents.py`, `LibraryOnFilesGraphsInTheDatabase`).
+- F-3 (D-576): the review is seeded at the first `/review` run, not at the start.
+- Status lines: the owner approved A-242 and A-243 in the session of 2026-11-29; REQ-WFM-229 to 233, TR-MIGRATION-001, 003, 005, 009, 011 and the TC-WFM-218/219 box are still to be set by the owner (Verify: check they are set before the verdict).
+- `graph_unused` only with a graph store (table above); the answer-step refusal text; `run_explain show` line.
+- TD-96, TD-97, TD-99 are settled by T-04 (REQ-RUN-062 to 064); `specs/mia/deferred.md` (protected) still lists them as moved to MIGRATION: closed at Commit.
+- `web_app.py`: the block from `_db_dir` to `_live_store` moved before the Core unchanged (diff shows a move); TRANSFER's TC-API-062, 064 (no graph written at start) green in the regression set.
+- The planted-defect scripts are outside the repository (`/tmp/claude-1000/mig-defects/t03.py`, `a243.py`, `t04.py`), not kept; the table above lists each result.
