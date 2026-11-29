@@ -161,3 +161,22 @@ test('D-856, REQ-GA-051: copying a relation brings the categories it needs along
   assert.deepEqual(copyDefinitions(g, other(), ['Person'], ['knows']).brought, []);
   assert.deepEqual(copyDefinitions(g, other(), [], ['about', 'ghost']).brought, []);
 });
+
+test('D-858, REQ-GA-051: a copied relation does not bring a category whose name the header has under another ID; the clash is named', () => {
+  // Example: header has people named "Person"; knows (person -> topic) copied -> person not added, clashes [{id person, name Person, as people}].
+  // Given a working copy with a category named "Person" under the ID people, and another graph whose relation knows needs person ("Person")
+  const g = graph();
+  const working = { ...g, categories: [...g.categories, { id: 'people', name: 'Person', fields: [] }] };
+  // When only the relation knows is copied
+  const copied = copyDefinitions(working, other(), [], ['knows']);
+  // Then no category is added and nothing is brought
+  assert.deepEqual(copied.graph.categories, working.categories);
+  assert.deepEqual(copied.brought, []);
+  // And the clash is named with the category's ID, its name and the ID the header has it under
+  assert.deepEqual(copied.clashes, [{ id: 'person', name: 'Person', as: 'people' }]);
+  // And the relation itself is still copied (it waits for the owner), as the only changed field
+  assert.deepEqual(copied.graph.relations, [...g.relations, other().relations[0]]);
+  assert.deepEqual(copied.entries.map((e) => e.target), ['relations']);
+  // And without a clash the answer names none
+  assert.deepEqual(copyDefinitions(g, other(), [], ['knows']).clashes, []);
+});

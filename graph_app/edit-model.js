@@ -95,9 +95,9 @@ export function setHeader(working, text) {
   return changed.entries.length ? changed : null;
 }
 
-/** {graph, entries, present, missing}: the categories (asked by ID or name) and relations (by name) of `source` added at the end of the
- *  working copy's header, except one whose ID or name the header already has, named in `present` (REQ-GA-051); one `source` does not have
- *  is named in `missing` */
+/** {graph, entries, present, missing, brought, clashes}: the categories (asked by ID or name) and relations (by name) of `source` added at
+ *  the end of the working copy's header, except one whose ID or name the header already has, named in `present` (REQ-GA-051); one `source`
+ *  does not have is named in `missing`; `brought` and `clashes` see bringAlong */
 export function copyDefinitions(working, source, categoryIds, relationNames) {
   const header = headerOf(working);
   const categories = [...list(working.categories)];
@@ -105,6 +105,7 @@ export function copyDefinitions(working, source, categoryIds, relationNames) {
   const present = [];
   const missing = [];
   const brought = [];
+  const clashes = [];
   for (const asked of categoryIds) {
     const found = list(source.categories).find((c) => isEntry(c) && (c.id === asked || c.name === asked));
     if (!found) missing.push(asked);
@@ -117,21 +118,26 @@ export function copyDefinitions(working, source, categoryIds, relationNames) {
     else if (relations.some((r) => isEntry(r) && r.name === asked)) present.push(asked);
     else {
       relations.push(found);
-      bringAlong(found, source, categories, brought);
+      bringAlong(found, source, categories, brought, clashes);
     }
   }
   if (categories.length !== list(working.categories).length) header.categories = categories;
   if (relations.length !== list(working.relations).length) header.relations = relations;
-  return { ...withHeader(working, header), present, missing, brought };
+  return { ...withHeader(working, header), present, missing, brought, clashes };
 }
 
 /** D-856: a copied relation brings the categories of its ends that the header lacks (by ID, as the relation names them), so the copy
- *  breaks nothing; an end the other graph does not define either is left to the rules */
-function bringAlong(relation, source, categories, brought) {
+ *  breaks nothing; an end the other graph does not define either is left to the rules. D-858: one whose name the header already has under
+ *  another ID is not added (two categories of one name) but named in `clashes` as {id, name, as}; the relation then waits for the owner */
+function bringAlong(relation, source, categories, brought, clashes) {
   for (const id of [...list(relation.from), ...list(relation.to)]) {
     if (categories.some((c) => isEntry(c) && c.id === id)) continue;
     const found = list(source.categories).find((c) => isEntry(c) && c.id === id);
-    if (found) {
+    if (!found) continue;
+    const same = found.name && categories.find((c) => isEntry(c) && c.name === found.name);
+    if (same) {
+      if (!clashes.some((c) => c.id === id)) clashes.push({ id, name: found.name, as: same.id });
+    } else {
       categories.push(found);
       brought.push(id);
     }

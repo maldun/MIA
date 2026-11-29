@@ -440,7 +440,8 @@ export function createEditor({ document, viewer, api }) {
       const copied = copyDefinitions(present().working, source, categoryIds, relationNames);
       panel.header.message.textContent = [copied.present.length ? `Already in this graph: ${copied.present.join(', ')}.` : '',
         copied.missing.length ? `Not in ${fromGraphId}: ${copied.missing.join(', ')}.` : '',
-        copied.brought.length ? `Brought along for the relations: ${copied.brought.join(', ')}.` : ''].filter(Boolean).join(' ');
+        copied.brought.length ? `Brought along for the relations: ${copied.brought.join(', ')}.` : '',
+        ...copied.clashes.map((c) => `Not brought along: ${c.id}, this graph has the name ${c.name} as ${c.as}.`)].filter(Boolean).join(' ');
       if (copied.entries.length) await apply(copied);
     },
     /** REQ-GA-063 */
