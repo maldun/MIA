@@ -1,32 +1,34 @@
-# Handover: G-V4.CONTEXT T-06, the look per category, content as text (2026-11-29)
+# Handover: G-V4.CONTEXT T-06, the look per category, both legends, content as text (2026-11-29)
 
-For the session after T-05. Branch `goal/v4.context`, worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-context`. Supervised; one task per session. Written ahead, while A-230 (Plan step 4 part 2) is still being drafted: check the preconditions against the repository.
+For the session after T-05. Branch `goal/v4.context`, worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-context`. Supervised; one task per session. Updated after A-230's install (`b4067cf0`), the owner's answers D-657 to D-659 and T-04 (`a9d81087`); T-05 was started in the background on 2026-11-29: check its state in `implementation-log.md`.
 
 ## Preconditions (stop if one fails)
-1. A-230 installed by the owner; TC-GA-048, 049 (page, on the IF-104 v3 mock) and TC-GA-050 (Firefox) exist and are red for the right reason; A-230's note names the look table's form and the hooks the checks read.
-2. T-05 done (`implementation-log.md`): a context graph is edited in the page with its own categories, source notes and relations.
+1. A-230 installed (`b4067cf0`); TC-GA-048, 049 (page, on the IF-104 v3 mock) and TC-GA-050 (Firefox) red for the right reason (`[data-legend]` missing, the look table `graph_app/context-look.js` a stub with `LOOK = null`).
+2. T-05 done: a context graph is edited in the page with its own categories, source notes (multi-line) and relations.
+3. REQ-GA-053, 054 and VIEW's REQ-GA-028 approved in their changed form (`4c6ebf93`).
 
-## T-06 (plan.md)
-- **Implements** REQ-GA-052 to REQ-GA-054 (`specs/mia/goals/G-V4.CONTEXT/requirements.md`, lines ~377 to ~418):
-  - 052 each step of a context graph drawn with the shape and colour of a **page-side look table** for its category, and with the category's name; a category not in the table gets the table's default (D-639: the category look from a page table, not from the header);
-  - 053 while a context graph is shown, a legend of the categories drawn (shape, colour), no workflow words; a workflow graph keeps the workflow legend;
-  - 054 every field, category name, relation name and source note of a context graph goes into the page and the picture as text, never as markup.
-- **Tests to turn green:** TC-GA-048, 049 (page), TC-GA-050 (Firefox, the payloads of TR-CONTEXT-009: `<img src=x onerror=alert(1)>`, `<script>alert(1)</script>`, `"><b>x</b>`, `&lt;i&gt;`, a 300-character label with a new line; the check counts `img`, `script` and `b` elements). VIEW's checks (its look and legend for workflow graphs) and EDIT's page checks stay green.
-- **Touches:** a page-side look table (shape, colour per category, a default), e.g. a new module beside `graph_app/step-marks.js`; VIEW's `graph_app/drawing.js` and `step-marks.js` read it **for the kind `context` only**; the legend; the text paths of the context profile (forms, labels, tooltips, the left column) checked for `textContent`/`createTextNode`, no `innerHTML` from data; vis-network labels as plain text (its HTML label mode off). New unit tests under `tests/js/`.
-- **Must not touch:** protected material; the workflow look and legend (VIEW's checks stay green); T-05's editing behaviour; the backend.
-- **Done when:** the three checks green; **TC-GA-050's check fails once on a page that sets `innerHTML` from one field** (TR-CONTEXT-009: plant that defect in a scratch copy or restore it with checksums, log the run in `implementation-log.md`); VIEW's and EDIT's page and browser checks green; JS unit tests green.
+## T-06 (plan.md, as changed by A-230 and D-657 to D-659)
+- **Implements** REQ-GA-052 to REQ-GA-054 (`specs/mia/goals/G-V4.CONTEXT/requirements.md`) and, through REQ-GA-028's narrowing, VIEW's neutral boxes only for kinds other than workflow and context:
+  - **052** each step of a context graph drawn with the shape and colour of the **page-side look table** for its category, with the category's name; a category not in the table gets the table's default (D-639). A-230 fixed the table's place: `graph_app/context-look.js` (`LOOK`).
+  - **053, changed by D-658 (the owner chose a workflow legend):** a context graph shows a legend of the categories it draws (shape, colour), no workflow words; **a workflow graph shows a legend of the step types it uses** (in the order data, transform, master; word and shape as VIEW's `kindOf` in `graph_app/step-marks.js`, e.g. `data` "data" ellipse, `transform` "processing" box), naming no category; a graph of another kind (e.g. `swarm.one`) shows no legend. Hook `[data-legend]`.
+  - **054, changed by D-659:** every field, category name, relation name and source note goes into the page and the picture as text, never as markup; text fields and source notes are multi-line (T-05 built the textareas; T-06 keeps the picture's labels plain text).
+- **Tests to turn green:** TC-GA-048 (look per category, default), TC-GA-049 (both legends, compared with `kindOf`; no legend for `swarm.one`), TC-GA-050 (Firefox: the payloads of TR-CONTEXT-009 `<img src=x onerror=alert(1)>`, `<script>alert(1)</script>`, `"><b>x</b>`, `&lt;i&gt;` and a 300-character label **with its newline shown as typed in the textareas**; the check counts `img`, `script` and `b` elements in the page and the picture's labels). VIEW's TC-GA-025 now runs on `swarm.one` only (A-230) and stays green; VIEW's and EDIT's page and browser checks stay green (A-230's evidence: with a stand-in legend, VIEW 15 + 8, EDIT 13 + 11 stayed green).
+- **Touches:** `graph_app/context-look.js` (the table and its default); `graph_app/drawing.js` and `step-marks.js` read it **for the kind `context` only**; the legend module (both kinds) and its place in the page; text paths of the context profile checked for `textContent`/`createTextNode`; vis-network labels plain text (HTML label mode off). New unit tests under `tests/js/`.
+- **Must not touch:** protected material; the workflow look itself (only a legend is added for it); T-05's editing behaviour; the backend.
+- **Done when:** the three checks green; **TC-GA-050 fails once on a page that sets `innerHTML` from one field** (TR-CONTEXT-009; planted in a scratch copy or restored by checksum; logged); one planted defect for the legend (e.g. the workflow legend left out: TC-GA-049 fails); VIEW's and EDIT's page and browser checks, the JS unit tests green; unit suite alone at the end.
 
 ## Notes
-- Firefox checks run headless through Playwright as `tests/acceptance/test_graph_edit_browser.py` does (A-212's Tab emulation applies to EDIT's checks only).
-- The living MVP shows `goal/v4`, not this branch; looking at VIEW's current look there (https://localhost:8687) helps before choosing shapes and colours, read only.
-- REPLAY works in the same N-5 page (history row); `drawing.js` is shared: keep the context branch small and separate.
-- After T-06: T-07 (AC-1 end to end, the smoke check, TC-GA-051).
-- Numbers: next decision as left by T-05 (CONTEXT stays below D-660).
+- **REPLAY works in parallel** (`goal/v4.replay`, its T-02 started 2026-11-29) and changes `drawing.js` (marks of the changed part, the `change` field), `viewer.js`, `app.js`. T-06 changes `drawing.js` and `step-marks.js` too: keep the context and legend branches small and separate, name every change to a shared module in the log; whichever goal merges into `goal/v4` second resolves.
+- Firefox headless through Playwright, as the existing browser checks (A-212's Tab emulation is EDIT's only).
+- The living MVP (https://localhost:8687) shows `goal/v4` with VIEW's current look: useful before choosing shapes and colours, read only.
+- **Numbers:** CONTEXT's decision block is used up (D-630 to D-659). Take none; questions go to the owner, who gives a new block (proposed D-855 to D-869, free on 2026-11-29).
+- After T-06: T-07 (AC-1 end to end, the smoke check, TC-GA-051), then Verify (`handover-2026-11-29-g-v4-context-verify.md`).
 
 ## Start prompt
 ```
 Implement G-V4.CONTEXT T-06 in /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-context.
 Read CLAUDE.md, specs/mia/handover-2026-11-29-g-v4-context-t06.md, specs/mia/goals/G-V4.CONTEXT/plan.md (T-06),
-specs/mia/amendments/A-230-note.md and implementation-log.md; load dev-workflow and implement-phase.
-Check first that A-230 is installed, T-05 is done and TC-GA-048 to 050 are red; stop if not. Do not push.
+specs/mia/amendments/A-230-note.md, D-657 to D-659 in specs/mia/review-log.md and implementation-log.md;
+load dev-workflow and implement-phase. Check first that T-05 is done and TC-GA-048 to 050 are red; stop if not.
+Take no decision number. Do not push.
 ```
