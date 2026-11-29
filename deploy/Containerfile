@@ -9,6 +9,9 @@ COPY requirements.txt requirements-db.txt MIA/
 # the database driver too, so that  store: database  opens the owner's PostgreSQL from the image (REQ-OPR-011)
 RUN pip install -r MIA/requirements.txt -r MIA/requirements-db.txt
 COPY . MIA/
+# the build label (T-LIVE-01): the tag of deploy/build.sh, dev+<commit> of deploy/deploy-current.sh; shown in the About box and by  python -m MIA --version
+ARG MIA_VERSION=""
+ENV MIA_VERSION=$MIA_VERSION
 # data (histories, presets, logs) is a volume; the Kokoro model and the character come as mounts (compose.yaml)
 RUN useradd --uid 1000 --create-home mia && mkdir -p MIA/data MIA/templates/audio && chown -R mia:mia /opt/mia
 USER mia

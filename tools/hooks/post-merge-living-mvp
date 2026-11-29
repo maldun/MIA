@@ -1,0 +1,43 @@
+#!/bin/bash
+# tools/hooks/post-merge-living-mvp   git post-merge hook: refreshes the living MVP (deploy/deploy-current.sh, G-V4 T-LIVE-01, D-750) after a local
+# merge of a goal/v4.* branch into goal/v4 (D-751 (3)); not after a pull, not on other branches. It runs in the background and logs to
+# ~/.local/state/mia-live/post-merge.log, so the merge returns at once and the fast stages are never blocked (M27).
+# After a successful refresh it commits the record specs/mia/deployment/current-state.md on goal/v4 (D-752): that one path only, only while
+# goal/v4 is still checked out and nothing else is staged (otherwise the record stays uncommitted and the log says why); never a push.
+# Installed by the owner (agent configuration is the owner's, M20); git runs it in the worktree that merged.
+RECORD=specs/mia/deployment/current-state.md
+
+commit_record() {      # commit_record LABEL: the record alone, with the guards of D-752
+  local label="$1" tries=0
+  if [ "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" != "goal/v4" ]; then echo "record not committed: goal/v4 is no longer checked out"; return 0; fi
+  if git diff --quiet -- "$RECORD" && git diff --cached --quiet -- "$RECORD"; then echo "record not committed: unchanged"; return 0; fi
+  while [ -e "$(git rev-parse --git-path index.lock)" ]; do      # another git command is at work: wait briefly
+    tries=$((tries + 1))
+    [ $tries -le 20 ] || { echo "record not committed: the index stayed locked"; return 0; }
+    sleep 0.5
+  done
+  if ! git diff --cached --quiet; then echo "record not committed: other changes are staged"; return 0; fi
+  git commit -q -m "docs: living MVP refreshed to $label" -m "Committed by tools/hooks/post-merge-living-mvp after deploy/deploy-current.sh (D-752)." -- "$RECORD" \
+    && echo "record committed: $(git log -1 --format=%h)"
+}
+
+if [ "${1:-}" = "--refresh" ]; then      # the background part: refresh, then the record
+  head="$2"
+  bash "$(git rev-parse --show-toplevel)/deploy/deploy-current.sh" "$head" || { echo "refresh failed: record not committed"; exit 0; }
+  commit_record "dev+$(git rev-parse --short=8 "$head")"
+  exit 0
+fi
+
+[ "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" = "goal/v4" ] || exit 0
+# the reflog line of the merge names what was merged: "merge goal/v4.edit: ..." for a local merge, "pull: ..." for a pull
+subject="$(git reflog -1 --format=%gs HEAD 2>/dev/null)"
+case "$subject" in
+  "merge goal/v4."*) ;;
+  *) exit 0 ;;
+esac
+log="${XDG_STATE_HOME:-$HOME/.local/state}/mia-live/post-merge.log"
+mkdir -p "$(dirname "$log")"
+echo "== $(date '+%Y-%m-%d %H:%M:%S') $subject" >> "$log"
+nohup setsid bash "$0" --refresh "$(git rev-parse HEAD)" >> "$log" 2>&1 < /dev/null &
+echo "living MVP: refresh started in the background (log: $log)"
+exit 0

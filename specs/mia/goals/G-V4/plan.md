@@ -1,6 +1,6 @@
 # Plan: G-V4 (the iteration goal's own tasks)
 
-**Goal:** `specs/mia/goals/G-V4/goal.md`   **Status:** Draft (2026-11-29, written by the agent, for the owner's approval)   **Decisions:** D-750
+**Goal:** `specs/mia/goals/G-V4/goal.md`   **Status:** Approved (2026-11-29, written by the agent, for the owner's approval)   **Decisions:** D-750
 
 G-V4's work is done in its subgoals; this plan holds only the tasks that belong to the line `goal/v4` itself. So far one: the living MVP (D-750).
 

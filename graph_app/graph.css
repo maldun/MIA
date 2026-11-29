@@ -58,3 +58,37 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .selection { flex: 1 1 0; min-height: 4rem; overflow: auto; }
 .left-column > h3 { flex: none; }
 .step-list { flex: 0 1 auto; min-height: 3rem; max-height: 10rem; overflow: auto; }
+
+/* The editor (G-V4.EDIT, REQ-GA-079 to 084), only with the tokens, so light and dark follow as the viewer does. Layout B (D-616): while a
+   session runs a third column right of the picture holds the side panel; the actions row stays under the picture. The rule report sticks
+   to the panel's top and Keep with Discard to its bottom while the form scrolls between them (F14, REQ-GA-082). */
+#app.editing { grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr) minmax(20rem, 26rem);
+  grid-template-areas: "list band side" "list picture side" "left picture side" "left actions side" "history history history" "status status status"; }
+.side-panel { grid-area: side; display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; overflow: auto; font-size: var(--text-sm); }
+.side-panel h2 { margin: 0; }
+.edit-part h3 { margin: 0 0 var(--space-1); font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); }
+.edit-part label { display: flex; flex-direction: column; gap: 2px; margin: 0 0 var(--space-1); }
+.edit-part.rules { position: sticky; top: calc(-1 * var(--space-3)); z-index: 1; background: var(--glass-solid); padding: var(--space-1) 0; border-bottom: 1px solid var(--border); }
+.rules, .changes { margin: 0; padding-left: var(--space-4); }
+.rules [data-rule] { color: var(--danger); overflow-wrap: anywhere; }
+.rules [data-rules-ok] { list-style: none; margin-left: calc(-1 * var(--space-4)); color: var(--text-muted); }
+.changes li { overflow-wrap: anywhere; margin-bottom: var(--space-1); }
+.edit-buttons { position: sticky; bottom: calc(-1 * var(--space-3)); z-index: 1; margin-top: auto; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start;
+  background: var(--glass-solid); padding: var(--space-2) 0; border-top: 1px solid var(--border); }
+.edit-buttons .keep { flex: 1 1 auto; }
+.form-field { margin-bottom: var(--space-1); }
+.form-error, [data-edit-message], .edit-message { margin: 0; color: var(--danger); overflow-wrap: anywhere; }
+[data-keep-note], .kind-note { margin: var(--space-1) 0 0; color: var(--text-muted); }
+.actions-row button, .side-panel button, .side-panel input, .side-panel select, .side-panel textarea, .confirm button {
+  font: inherit; font-size: var(--text-sm); color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2); }
+.side-panel input, .side-panel select, .side-panel textarea { box-sizing: border-box; width: 100%; }
+.side-panel textarea { min-height: 4rem; font-family: var(--font-mono); }
+.actions-row button[disabled], .actions-row button[aria-disabled="true"], .side-panel button[disabled] { color: var(--text-muted); }
+#edit-keep:not([disabled]) { border-color: var(--accent); }
+.actions-row button, .actions-row .kind-note, .actions-row .edit-message { margin-left: var(--space-2); }
+.actions-row .edit-message:empty { display: none; }
+.history-entry .restore { margin-left: var(--space-1); }
+.confirm { color: var(--text); background: var(--glass-solid); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow); padding: var(--space-4); }
+.confirm-question { margin: 0 0 var(--space-3); }
+.confirm-buttons { display: flex; gap: var(--space-2); justify-content: flex-end; }
