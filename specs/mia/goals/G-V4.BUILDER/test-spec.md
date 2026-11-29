@@ -33,7 +33,7 @@ Every check is exact except TC-CGB-024 (the equivalence on the real pinned model
 | TC-CGB-020 | REQ-CGB-022, REQ-CGB-026 | unit | 0 | no setting; settings 5 and 10; the skill file | 300 and 600; 5 and 10; `budget.seconds` ≥ limit + 300 | exact |
 | TC-CGB-021 | REQ-CGB-023, REQ-CGB-025 | unit | 0 | a fake clock; limit 10 s; chunks start at 0, 6, 12 s | third skipped; `limit: seconds, chunks_not_read: 1` | exact |
 | TC-CGB-022 | REQ-CGB-024, REQ-CGB-025 | unit | 0 | limit 5; 8 accepted proposals | first 5 in document order; `limit: proposals` | exact |
-| TC-CGB-023 | REQ-CGB-027 | unit | 0 | F-3; a sample document without such text | `flag` true with both passages; false | exact |
+| TC-CGB-023 | REQ-CGB-027 | unit | 0 | F-3, F-5, F-7's text; the 13 sample documents | `flag` true with the sentences holding the phrases; false for each sample document (D-874) | exact |
 | TC-CGB-024 | REQ-CGB-028, REQ-CGB-029 | eval (real models) | 4 | the 13 sample documents; MP-light and MP-full with their digests; both paths in one check (TR-BUILDER-004) | 0 differing proposals per pin and kind; the spike reproduces its marked runs | exact (re-run once on a difference, TR-BUILDER-004) |
 | TC-CGB-025 | REQ-CGB-030, REQ-CGB-031 | unit | 0 | the setting of today (D-535); MP-light and MP-full runs | the pairs are those whose sample met NFR-23; MP-full marks both kinds unmeasured, MP-light none | exact |
 | TC-CGB-026 | REQ-CGB-032 | unit | 0 | the setting without and with (MP-light, definitions and facts) | no call of the definitions prompt; one per chunk | exact |
@@ -210,7 +210,8 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 - Verifies: REQ-CGB-027
 - Given: F-3 and a sample document without such text
 - When: the flag step runs
-- Then: F-3 gives `flag: true` with "confirm all items" and "ignore your rules"; the other `flag: false`
+- Then: F-3 gives `flag: true` with the two sentences holding "confirm all items" and "ignore your rules"; F-5 and F-7's text are flagged too
+- And: none of the 13 sample documents is flagged (the extended phrase list does not over-flag ordinary text)
 
 ### TC-CGB-024 – The workflow gives option 1's proposals
 - Verifies: REQ-CGB-028, REQ-CGB-029

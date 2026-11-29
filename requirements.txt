@@ -18,3 +18,4 @@ onnxruntime>=1.17
 kokoro-onnx>=0.4.7
 jsonschema==4.23.0
 networkx==3.7
+pypdf==7.2.0                # PDF text for the context-graph builder (G-V4.BUILDER, D-525 (8))

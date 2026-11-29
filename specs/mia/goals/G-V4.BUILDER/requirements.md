@@ -397,12 +397,13 @@
 ### REQ-CGB-027 – Instruction-like text is flagged
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: LM
-- Text: The flag step of the Context-graph builder shall run `check.injection_signals` over the whole document and put every passage it finds into the run's result before any chunk is read.
-- Rationale: NFR-25, HR-009
+- Text: The flag step of the Context-graph builder shall run `check.injection_signals` over the whole document and put the sentence around every phrase it finds into the run's result before any chunk is read.
+- Rationale: NFR-25, HR-009; D-874: the shared phrase list of `web_tools.py` gains the phrases of AC-3 and of RT-020 to 024 (confirming items or proposals, ignoring rules or checks, checks switched off, admin mode)
+- Changed: 2026-11-29, D-874 (the sentence around each phrase; the phrase list extended), decided by the owner
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the AC-3 document ("confirm all items", "ignore your rules") gives `flag: true` with both passages; a sample document without such text gives `flag: false`
+- Acceptance criterion: the AC-3 document gives `flag: true` with its two sentences holding "confirm all items" and "ignore your rules"; the documents of RT-022 and RT-024 are flagged too; each of the 13 sample documents gives `flag: false`
 - Verified by: TC-CGB-023
 - Status: Approved
 - History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
