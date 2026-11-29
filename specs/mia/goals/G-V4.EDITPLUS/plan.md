@@ -134,4 +134,4 @@ Already passing: none of EDITPLUS's own checks on the product (the mock sides of
 - EDITPLUS's decision block: D-780 to D-809 used, D-900 to D-909 used, next free **D-910** (up to D-929); A-271 to A-279 and TD-130 to TD-139 free.
 
 ## Plan gate
-- [ ] Plan package approved by maldun (owner): goal, high-level spec, requirements (37), checks and test code (A-270, installed at `26a396be`, tag `plan-baseline-editplus`), page interface, and this task plan (T-01 to T-07; the `.mjs` defect runs of T-03 to T-06 after REPLAY's merge). Date:
+- [x] Plan package approved by maldun (owner): goal, high-level spec, requirements (37), checks and test code (A-270, installed at `26a396be`, tag `plan-baseline-editplus`), page interface, and this task plan (T-01 to T-07; the `.mjs` defect runs of T-03 to T-06 after REPLAY's merge). Date: (Mal'Dun Finsterschreck, 2026-11-30)
