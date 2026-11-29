@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.REPLAY – the record of changes in the graph app: shown, played back, compared
 
-**Status:** Draft (step 1a, 2026-11-29), for the owner's review; open points in section 6 (questionnaire Q-6 to Q-9 of the step-1a handover)
+**Status:** Draft (step 1a, 2026-11-29), for the owner's review; the open points Q-6 to Q-9 are decided (D-696 to D-699)
 **Top-level spec:** `top-level-spec.md` (FR-76 to FR-81, NFR-20)   **Owner:** Stefan Reiterer   **Date:** 2026-11-29
 **Basis:** goal and scope `goal.md` (D-690); the owner's answers D-691 (computed in the page, no interface change, one contract check), D-692 (any span, named jumps), D-693 (Implement after EDIT's merge), D-694 (no prototype round; round 02 CP11 and CP12 at `prototype/g-v4` `4e9b9777`, reuse map R4 and R6 keep+tests), D-695 (the `data-later` line stays); VIEW's history row and frame (D-425, D-430); IF-104 v2 routes 4, 5, 7 and v3's `change_header` entry with its interpretation (A-210, A-213, D-612, D-682).
 
@@ -61,8 +61,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 ### HR-003 – Every playback is checked against the kept versions
 - Kind: rule
 - Parent: FR-78, NFR-20
-- Text: At each version boundary of a playback and at its end, the page shall compare the played graph with that kept version, including its description and header fields, and shall say whether they are identical, naming the version that differs.
-- Rationale: D-691 ("the page checks the end of every playback against the kept version and says so if they differ"); checking every boundary, not only the end, is the agent's proposal (Q-7): it names where a span stops being explained. What follows a difference is Q-7.
+- Text: At each version boundary of a playback and at its end, the page shall compare the played graph with that kept version, including its description and header fields, and when they differ or an entry does not fit, shall name the version or entry and continue from the kept version as a named jump.
+- Rationale: D-691 ("the page checks the end of every playback against the kept version and says so if they differ"); every boundary is checked and the span goes on from the kept version, so the rest of it is still explained (D-697). An identical boundary or end is reported as identical.
 - Depends on: DEP-5
 - Status: Draft
 
@@ -109,8 +109,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 ### HR-009 – Layout: the replay part of the history row
 - Kind: design
 - Parent: FR-76, FR-78, FR-79
-- Text: The page shall place the change list, the playback controls (back one change, forward one change, the span's start and end versions) and the comparison's choice of two versions in the replay part of VIEW's history row, beside the line `data-later=REPLAY`.
-- Rationale: the owner's sketch (D-425: "a row with history, replay buttons"), VIEW's frame, D-694 (no new round), D-695 (the line stays). Where the list of entries is shown (Q-8) and where steps stand in the picture while it is played back or compared (Q-6) are open.
+- Text: The page shall place the list of entries with the current entry highlighted, the playback controls and the comparison's choice of two versions in the replay part of VIEW's history row, and shall keep each step's place in the picture through a playback and a comparison.
+- Rationale: the owner's sketch (D-425: "a row with history, replay buttons"), VIEW's frame, D-694 (no new round), D-695 (the line `data-later=REPLAY` stays beside the controls). D-698: the list sits with the controls, the left column keeps showing the selection. D-696: places come from the saved arrangement, otherwise from the layout at the start of the span; an added step is placed by the layout without moving the others; nothing is saved; the comparison draws both versions in one picture the same way.
 - Depends on: DEP-2
 - Status: Draft
 
@@ -118,9 +118,9 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Kind: measure
 - Parent: FR-78, NFR-20, FR-76
 - Text: For every graph a seeded generator builds through the editor's keep, the playback from its first to its last version shall end identical to the last version, with every version in between reached and identical at its boundary.
-- Method: a seeded generator makes graphs and sequences of kept versions through route 9 on the real backend (files store): editor lists with and without reasons, derived saves, description changes (`change_header`), restores, and a first version stored before the record; the page's playback module runs over routes 4, 5 and 7 from the first version to the last, plus the golden store of IF-104 v3. Proposed size (Q-9): 50 graphs (seeds 1 to 50), each with 2 to 10 kept versions of 1 to 8 changes.
+- Method: a seeded generator makes graphs and sequences of kept versions through route 9 on the real backend (files store): editor lists with and without reasons, derived saves, description changes (`change_header`), restores, and a first version stored before the record; the page's playback module runs over routes 4, 5 and 7 from the first version to the last, plus the golden store of IF-104 v3. Size (D-699): 20 graphs (seeds 1 to 20), each with 2 to 10 kept versions of 1 to 8 changes.
 - Metric: 0 graphs whose playback differs from a kept version at any boundary or at the end; 0 versions without either a chained record or a named jump (exact, deterministic; no statistical rule).
-- Rationale: G-V4's OC-8 measure ("replay of the edit log on the first version gives the stored last version for every edit sequence of a seeded generator"); exit criterion of `goal.md`. The size is a proposal (Q-9).
+- Rationale: G-V4's OC-8 measure ("replay of the edit log on the first version gives the stored last version for every edit sequence of a seeded generator"); exit criterion of `goal.md`. The size is the owner's (D-699).
 - Reference: Fedora host, Python 3.12, Node of DEP-4, the files store in a temporary folder, seeds as above.
 - Detail in: the test requirements of this subgoal (step 3).
 - Status: Draft
@@ -170,10 +170,10 @@ Keep REPLAY together.
 | Risk / question | Impact | Mitigation / owner |
 |---|---|---|
 | 1. The playback rule exists twice (Python and JavaScript) | the page could explain a version differently from the backend | HR-005 (one contract check, every golden version and every seeded sequence) and HR-003 (each boundary checked in the page) |
-| 2. Where steps stand in the picture while a span is played back or two versions are compared (Q-6) | a picture that rearranges itself at every step is hard to follow | owner's choice; the agent proposes: places kept through the playback, added steps placed by the layout without moving the others, nothing saved |
-| 3. What follows a difference at a version boundary, or an entry that does not fit (Q-7) | how far a broken record is still explained | owner's choice; the agent proposes: say it, then continue from the kept version as a named jump |
-| 4. Where a version's list of entries is shown (Q-8) | the history row may be too small for a long list | owner's choice; the agent proposes the replay part of the history row (HR-009) |
-| 5. The size of the seeded measure (Q-9) | run time against coverage of restores, jumps and header changes | owner's choice; the agent proposes 50 graphs of 2 to 10 versions |
+| 2. Where steps stand in the picture while a span is played back or two versions are compared (Q-6) | a picture that rearranges itself at every step is hard to follow | **decided (D-696):** places kept through the playback, added steps placed by the layout without moving the others, nothing saved (HR-009) |
+| 3. What follows a difference at a version boundary, or an entry that does not fit (Q-7) | how far a broken record is still explained | **decided (D-697):** named, then the span continues from the kept version as a named jump (HR-003) |
+| 4. Where a version's list of entries is shown (Q-8) | the history row may be too small for a long list | **decided (D-698):** in the replay part of the history row with the controls, the current entry highlighted (HR-009) |
+| 5. The size of the seeded measure (Q-9) | run time against coverage of restores, jumps and header changes | **decided (D-699):** 20 graphs (seeds 1 to 20) of 2 to 10 versions (HR-010) |
 | 6. EDIT not yet merged into `goal/v4` | the red tests need EDIT's page and the v3 JS mock | D-693: step 4 after EDIT's merge; steps 1b to 3 read EDIT's text from `goal/v4.edit` |
 | 7. Context graphs: header fields `categories`, `relations`, `budget` | their entries reach the page only after CONTEXT's merge | the playback and the comparison treat header fields generically (A-213: any field of the stored kind), so CONTEXT needs no change in REPLAY's modules; the golden `ctx.one` covers it once merged |
 
