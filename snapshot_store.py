@@ -6,7 +6,8 @@ pointer of every item to the stored version (`set_current_version`, A-121, D-241
 
 `library` offers IF-203 v2 as far as snapshots need it: list_ids(kind), read(kind, id, version=None), save(kind, id, doc, author), set_current_version(kind, id, version, author),
 get_trust(id), set_trust(id, trust, author), get_lifecycle(id), set_lifecycle(id, lifecycle, author, evidence=None), pins(); the snapshots themselves are records of the kind
-`snapshots`. `accounts.is_owner(account)` says whether an account is the owner (the account that creates accounts, REQ-WFM-066).
+`snapshots`. IF-203 v4 (A-240) adds the stored graphs: graph_ids(), newest_graph_version(id), restore_graph(id, version, author, reason), has_record(kind, id),
+migrated_version(table, id, version); a graph item is restored as a new version, and an item of an old kind whose record is gone through its `migrate` entry. `accounts.is_owner(account)` says whether an account is the owner (the account that creates accounts, REQ-WFM-066).
 """
 import logging
 import time
@@ -14,6 +15,8 @@ import time
 log = logging.getLogger("snapshot_store")
 
 KINDS = ("skills", "workflows", "context_graphs", "transforms")
+GRAPHS = "graphs"       # IF-203 v4 (A-240): one item per stored graph beside the four kinds, restored as a new version, never by a pointer
+OLD_KINDS = ("workflows", "context_graphs")     # their records may be gone after the move: then the stored version their `migrate` entry names
 FORMAT = 1          # raised when the meaning of the stored record changes (A-121: the record is open, a reader ignores what it does not know)
 
 
@@ -29,6 +32,14 @@ class Malformed(Exception):
     """a stored snapshot whose items cannot be restored (a missing field, a kind that does not exist); nothing was changed (F-04)"""
 
 
+class ItemNotFound(Exception):
+    """an item of an old kind whose record is gone and that no `migrate` entry names (IF-203 v4); nothing was changed"""
+
+    def __init__(self, item):
+        super().__init__(item)
+        self.item = item
+
+
 class Refused(Exception):
     """a request of an account that is not the owner (REQ-WFM-066)"""
 
@@ -40,6 +51,7 @@ class NotFound(Exception):
 class SnapshotStore:
     def __init__(self, library, accounts, clock=time.time):
         self.library, self.accounts, self.clock = library, accounts, clock
+        self.graphs = hasattr(library, "graph_ids")      # a library of IF-203 v4; one of v2 (such as the snapshot lab of the tests) has no stored graphs
 
     def _owner_only(self, account):
         if not self.accounts.is_owner(account):
@@ -54,7 +66,11 @@ class SnapshotStore:
                 if kind == "transforms":
                     item.update(trust=self.library.get_trust(record_id), lifecycle=self.library.get_lifecycle(record_id))
                 items.append(item)
+        items += [{"kind": GRAPHS, "id": graph_id, "version": self.library.newest_graph_version(graph_id)} for graph_id in self._graph_ids()]
         return items
+
+    def _graph_ids(self):
+        return self.library.graph_ids() if self.graphs else []
 
     @staticmethod
     def _check_items(name, stored):
@@ -63,7 +79,7 @@ class SnapshotStore:
         if not isinstance(items, list):
             raise Malformed(name)
         for item in items:
-            ok = isinstance(item, dict) and item.get("kind") in KINDS and isinstance(item.get("id"), str) and type(item.get("version")) is int
+            ok = isinstance(item, dict) and item.get("kind") in KINDS + (GRAPHS,) and isinstance(item.get("id"), str) and type(item.get("version")) is int
             if ok and item["kind"] == "transforms":
                 ok = "trust" in item and "lifecycle" in item
             if not ok:
@@ -102,6 +118,7 @@ class SnapshotStore:
         self._owner_only(account)
         stored = self.read_snapshot(name)
         self._check_items(name, stored)
+        items = [self._resolved(item) for item in stored["items"]]
         kept = "before restore of %s" % name
         taken, count = set(self.library.list_ids("snapshots")), 1
         while kept in taken:
@@ -110,9 +127,14 @@ class SnapshotStore:
         self._write(kept, account)
         undo = []          # what each item was before, in the order changed: the way back
         try:
-            for item in stored["items"]:
+            for item in items:
                 kind, record_id = item["kind"], item["id"]
-                undo.append(self._state_of(kind, record_id))
+                state = self._state_of(kind, record_id)
+                if kind == GRAPHS:      # a refused graph is not changed, so it has no way back
+                    self.library.restore_graph(record_id, item["version"], account, "restore of %s" % name)
+                    undo.append(state)
+                    continue
+                undo.append(state)
                 self.library.set_current_version(kind, record_id, item["version"], account)
                 if kind == "transforms":
                     self.library.set_trust(record_id, item["trust"], account)
@@ -120,19 +142,33 @@ class SnapshotStore:
         except Exception:
             for before in reversed(undo):
                 try:
-                    self._put_back(before, account)
+                    self._put_back(before, account, name)
                 except Exception:          # the caller must see the error that started the restore, not one of the way back
                     log.exception("snapshot restore: could not change %s/%s back", before["kind"], before["id"])
             raise
         return {"kept_as": kept}
 
+    def _resolved(self, item):
+        """the item itself, or for an old-kind item whose record is gone the stored graph version its `migrate` entry names (REQ-WFM-225)"""
+        if not self.graphs or item["kind"] not in OLD_KINDS or self.library.has_record(item["kind"], item["id"]):
+            return item
+        version = self.library.migrated_version(item["kind"], item["id"], item["version"])
+        if version is None:
+            raise ItemNotFound(dict(item))
+        return {"kind": GRAPHS, "id": item["id"], "version": version}
+
     def _state_of(self, kind, record_id):
+        if kind == GRAPHS:
+            return {"kind": kind, "id": record_id, "version": self.library.newest_graph_version(record_id)}
         state = {"kind": kind, "id": record_id, "version": self.library.read(kind, record_id)["version"]}
         if kind == "transforms":
             state.update(trust=self.library.get_trust(record_id), lifecycle=self.library.get_lifecycle(record_id))
         return state
 
-    def _put_back(self, state, account):
+    def _put_back(self, state, account, name):
+        if state["kind"] == GRAPHS:      # a graph goes back by saving its content from before the call as a new version (REQ-WFM-224)
+            self.library.restore_graph(state["id"], state["version"], account, "put back after the failed restore of %s" % name)
+            return
         self.library.set_current_version(state["kind"], state["id"], state["version"], account)
         if state["kind"] == "transforms":
             self.library.set_trust(state["id"], state["trust"], account)
