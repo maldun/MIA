@@ -709,3 +709,18 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Decision: D-680, 2026-11-29
 - Sign-off: [X]
 - Status: open
+
+## TD-150 – The builder's prompt does not mark the document text as data (spotlighting)
+- Kind: defer
+- Requirement: NFR-25 of G-V4.BUILDER (instructions inside a document are data) and HR-009 of its high-level spec
+- Interim criterion: the builder flags instruction-like text with `check.injection_signals` before the owner reads the proposals (HR-009); the owner's confirmation is the defense (TB-context, D-523); the prompt is option 1's, unchanged, so the owner's marks carry over (D-521 (2))
+- Target: the document text in the builder's prompt is wrapped in delimiters the document cannot close (`code.untrusted_wrap`, spotlighting), as a new version of the builder's model steps, measured with a sample of its own of at least 120 per kind against NFR-23
+- Reason: wrapping changes the prompt and so the proposals; the marks of spike C, the n6 sample and samples A and B would no longer carry over (D-525 (2))
+- Effort: about a day for the prompt version plus the owner's marking of a new sample (about two hours per 120 cards)
+- Risk of the gap: instruction-like text in a document may steer what the model proposes; nothing is confirmed without the owner, and the flag names the passages first
+- Owner: Stefan Reiterer
+- Trigger: the first builder run in real use whose flag the owner finds missed or wrong, or the start of the next prompt version of the builder, whichever first
+- Target check: specified only
+- Decision: D-525 (2), 2026-11-29
+- Sign-off: [ ]
+- Status: open

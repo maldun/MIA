@@ -14,7 +14,7 @@ decomposition:
       subject: MiaSystem
       folder: specs/mia
       status: Draft
-      children: [N-1, N-2, N-3, N-4, N-5]
+      children: [N-1, N-2, N-3, N-4, N-5, N-6]
 
     - id: N-1
       name: Web Frontend
@@ -39,6 +39,8 @@ decomposition:
       boundary:
         - {interface: IF-101, role: provides, child: N-2.1}
         - {interface: IF-104, role: provides, child: N-2.1}
+        - {interface: IF-106, role: provides, child: N-2.1}   # A-290: the builder routes (G-V4.BUILDER, D-531)
+        - {interface: IF-107, role: consumes, child: N-2.1}   # A-290: the record of a builder run
         - {interface: IF-105, role: provides, child: N-2.4}
         - {interface: IF-102, role: consumes, child: N-2.1}
         - {interface: IF-102, role: consumes, child: N-2.2}
@@ -79,6 +81,21 @@ decomposition:
       tasks: 6
       early_stop: "an independent tool with one concern (owner, D-2)"
 
+    # A-290 (G-V4.BUILDER, owner 2026-11-29, D-531): the context-graph builder. No container of its own (D-520): its workflow and
+    # node types run on the runner in the backend container, its page is in the web app. Cut in two: as one leaf about 10 tasks and 4 interfaces.
+    - id: N-6
+      name: Context-graph builder
+      level: high
+      subject: ContextGraphBuilder
+      folder: specs/mia/nodes/N-6-context-graph-builder
+      status: Draft
+      test_stage: 2
+      children: [N-6.1, N-6.2]
+      boundary:
+        - {interface: IF-107, role: provides, child: N-6.1}
+        - {interface: IF-102, role: consumes, child: N-6.1}
+        - {interface: IF-106, role: consumes, child: N-6.2}
+
     - id: N-1.1
       name: Chat and login views
       level: low
@@ -118,7 +135,7 @@ decomposition:
       children: []
       tasks: 5
       test_stage: 2
-      leaf_exception: "the gateway: two interfaces face outward (IF-101, IF-104) and three inward (IF-201, IF-203, IF-102); the inward ones are single-call clients, the node stays one routing layer"
+      leaf_exception: "the gateway: three interfaces face outward (IF-101, IF-104, IF-106) and four inward (IF-201, IF-203, IF-102, IF-107); the inward ones are single-call clients, the node stays one routing layer (IF-106, IF-107 added by A-290)"
 
     - id: N-2.2
       name: Chat agent
@@ -248,6 +265,26 @@ decomposition:
       tasks: 2
       test_stage: 2
 
+    - id: N-6.1
+      name: Builder workflow and node types
+      level: low
+      subject: ContextGraphBuilder
+      folder: specs/mia/nodes/N-6-context-graph-builder/nodes/N-6.1-workflow-and-node-types
+      status: Planned
+      children: []
+      tasks: 7
+      test_stage: 1                     # scripted model replies; the equivalence of HR-012 runs on the pinned models (stage 3)
+
+    - id: N-6.2
+      name: Builder page
+      level: low
+      subject: ContextGraphBuilder
+      folder: specs/mia/nodes/N-6-context-graph-builder/nodes/N-6.2-page
+      status: Planned
+      children: []
+      tasks: 4
+      test_stage: 2                     # node --test and a browser walk against the IF-106 mock
+
   interfaces:
     - id: IF-101
       name: Chat, expression and REST API (browser to server)
@@ -267,7 +304,7 @@ decomposition:
     - id: IF-102
       name: Storage interface (state of all apps)
       provider: N-3
-      consumers: [N-2]              # the graph app goes through the backend API IF-104 (owner, D-47)
+      consumers: [N-2, N-6]         # the graph app goes through the backend API IF-104 (owner, D-47); N-6.1's read stage reads context graphs (A-290)
       decided_by: N-0
       version: v1
       mock:
@@ -516,6 +553,36 @@ decomposition:
       spec: contracts/IF-405-scholarly-sources.md
       suite: tests/acceptance/contract/test_if_405_scholarly_sources.py
 
+    - id: IF-106
+      name: Context-graph builder routes (REST with the backend's session)
+      provider: N-2
+      consumers: [N-6]
+      decided_by: N-0
+      version: v0
+      mock:
+        complexity: 3               # a stateful fake REST server: a run on a document, its proposals, confirm / change / reject, manual entry
+        kind: fake
+        location: tests/helpers/mocks/if_106_builder_routes.py
+        does: ["start a builder run on a text, Markdown or PDF document and give its id", "the proposals, refusals, duplicates, limit and flag of a run", "confirm, change or reject one or a selection; manual entry with a source note", "refuse an entry without a source note and an unknown format"]
+        does_not: ["a real model", "the real save path of context graphs", "concurrent owners"]
+      spec: contracts/IF-106-builder-routes.md
+      suite: tests/acceptance/contract/test_if_106_builder_routes.py
+
+    - id: IF-107
+      name: Record of a builder run (the proposals as the run's result)
+      provider: N-6
+      consumers: [N-2]
+      decided_by: N-0
+      version: v0
+      mock:
+        complexity: 1               # fixed result files
+        kind: stub
+        location: tests/helpers/mocks/if_107_builder_result.py
+        does: ["fixed results: proposals with passages, refused ones with the reason, duplicates as one, the limit reached, the injection flag, the model and the workflow version"]
+        does_not: ["running anything"]
+      spec: contracts/IF-107-builder-result.md
+      suite: tests/acceptance/contract/test_if_107_builder_result.py
+
   integration:
     - node: N-0
       skeleton: tests/integration/N-0/step_00   # the thinnest end-to-end scenario is the example workflow lookup on the mocks (D-50)
@@ -525,6 +592,7 @@ decomposition:
         - {child: N-4, test: tests/integration/N-0/step_03, reason: "the harness is needed to decide the model-dependent criteria of N-2, so it is built before the Backend against the IF-105 mock; the real Backend replaces the mock at step_04"}
         - {child: N-2, test: tests/integration/N-0/step_04}
         - {child: N-5, test: tests/integration/N-0/step_05, reason: "an add-on tool (owner, 2026-10-25): MIA is complete and usable without it, so it is integrated last"}
+        - {child: N-6, test: tests/integration/N-0/step_06, reason: "an add-on like N-5 (A-290, D-531): reached from the graph viewer, MIA is usable without it; it needs a real N-2 (the runner) and N-3 (context graphs)"}
     - node: N-2
       skeleton: tests/integration/N-2/step_00
       order:
@@ -556,3 +624,8 @@ decomposition:
         - {child: N-2.4.3, test: tests/integration/N-2.4/step_01}
         - {child: N-2.4.2, test: tests/integration/N-2.4/step_02}
         - {child: N-2.4.1, test: tests/integration/N-2.4/step_03}
+    - node: N-6
+      skeleton: tests/integration/N-6/step_00   # A-290: a builder run on a fixed document with scripted replies, its result shown on the page through the mocks
+      order:
+        - {child: N-6.1, test: tests/integration/N-6/step_01}
+        - {child: N-6.2, test: tests/integration/N-6/step_02}
