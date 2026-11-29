@@ -14,7 +14,7 @@ Replaces `handover-2026-11-29-g-v4-builder-plan.md` (kept as history). Read `CLA
 2. A file tool: `tools/build_context.py <files or folder>` and 'Build from file' in the editor call one route (IF-106); a build saves the proposals as items marked `proposed` in a new version of the chosen context graph; the owner confirms in the editor; steps never read a proposed item (D-534).
 3. Context per model step as a stage detail: a data node `descriptor.context` wired into the read stage `code.read_context`, whose text feeds a `{{context}}` slot of the model node (D-529, D-530). No runner change; limits by a time gate in the workflow.
 4. Instruction-like text is flagged with `check.injection_signals`, whose shared phrase list gains the builder's phrases (D-874); spotlighting is deferred (TD-150).
-5. Quality: NFR-23 by the owner's marks (n6 sample and sample A met; sample B, MP-full, not marked), carried over by the equivalence EV-builder_equiv (REQ-CGB-028, 029).
+5. Quality: NFR-23 by the owner's marks, carried over by the equivalence EV-builder_equiv (REQ-CGB-028, 029): the n6 sample (items and relations, MP-light) carries over; sample A (definitions and facts) is not reproduced (D-882); sample B (MP-full) is not marked.
 
 ## State of the checks
 | Tests | Amendment | State |
@@ -29,12 +29,12 @@ Replaces `handover-2026-11-29-g-v4-builder-plan.md` (kept as history). Read `CLA
 Stubs on the line: `context_builder.py` (raises NotImplementedError), `tools/build_context.py` (exit 3), `graph_api_v2.create_app(..., build=None)`. The interface the tests fix: `tests/acceptance/builder_common.py`.
 
 ## First thing to do
-1. **T-01, the reproduction check**, was started 2026-11-29 in the Plan session (MIA_BUILDER_EQUIV=1, select `req:REQ-CGB-029,pin:MP-light`). Its log is in `eval/runs/builder_equiv__<UTC>.jsonl` (not committed). Read it: 26 of 26 equal means the marks carry over and T-01 is done; a case that differs is re-run once in a fresh process (`MIA_BUILDER_EQUIV_SELECT=<case id>`); a difference that stays: stop and report (a new sample is the owner's decision). If no log is there, the run was not finished: ask the owner before running it again.
+1. **T-01 is done (D-882, 2026-11-30):** items and relations reproduce 13 of 13 (the n6 sample's marks carry over); definitions and facts 2 of 13, the difference stays in a re-run, so sample A does not carry over: (MP-light, definitions and facts) is unmeasured and the definitions step does not run until a new sample is marked. **A-296** (the measured pairs of today in the tests) must be installed by the owner before T-03; set `context_builder.MEASURED` to MP-light with items and relations only. Preflight: after every re-creation of the Ollama container, re-run the items part of REQ-CGB-029 (`plan.md`).
 2. Then **T-02** (`plan.md`), test first against the installed red tests; the planted defects of TR-BUILDER-009 at its end.
 3. T-05, T-06 and T-08 need CONTEXT merged into `goal/v4` and `goal/v4` merged into this line: **ask the owner before that merge** (D-521 (4) rule), then write A-294 (editor checks against CONTEXT's IF-104 mock, hooks of `page-interface-note.md`; TC-CGB-050) for the owner's install.
 
 ## Numbers
-Decisions D-882 to D-889 (block D-870 to D-889, D-881; D-890 to D-898 belong to no line of BUILDER). Amendments: A-294 is reserved for part 3 of the red tests; A-296 to A-299 free (block A-290 to A-299). Deferrals TD-151 to TD-159. Red-team RT-025 to RT-029 (RT-020 to 024 used). REQ-GA-209 to 219, TC-GA-209 to 219; REQ-API-096 to 099, TC-API-096 to 099; REQ-CGB-047 and up (new prefix); VAL-016 and up. THR-013 is CODE's; THR-017 and up need a check of every branch first.
+Decisions D-883 to D-889 (block D-870 to D-889, D-881). Amendments: A-294 is reserved for part 3 of the red tests; A-296 staged (D-882); A-297 to A-299 free (block A-290 to A-299). Deferrals TD-151 to TD-159. Red-team RT-025 to RT-029 (RT-020 to 024 used). REQ-GA-209 to 219, TC-GA-209 to 219; REQ-API-096 to 099, TC-API-096 to 099; REQ-CGB-047 and up (new prefix); VAL-016 and up. THR-013 is CODE's; THR-017 and up need a check of every branch first.
 
 ## Rules this session learned
 - Protected files change only by an amendment the owner installs (`tools/apply_amendment_aNNN.sh --do`, the command on one line). Generate install scripts without `__pycache__` files (A-292 needed a fix).
@@ -48,6 +48,6 @@ Decisions D-882 to D-889 (block D-870 to D-889, D-881; D-890 to D-898 belong to 
 Start Phase 3 (Implement) of G-V4.BUILDER. Read CLAUDE.md and
 /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-builder/specs/mia/handover-2026-11-29-g-v4-builder-implement.md,
 then specs/mia/goals/G-V4.BUILDER/plan.md. Work only in .claude/worktrees/goal-v4-builder. Load dev-workflow, implement-phase,
-agent-app and agent-app-implement. First read the log of T-01 (eval/runs/builder_equiv__*.jsonl) and report it, then do T-02,
-test first. Ask before merging goal/v4. No model runs without telling the running sessions first. Next free decision D-882. Do not push.
+agent-app and agent-app-implement. T-01 is done (D-882); check that A-296 is installed, then do T-02,
+test first. Ask before merging goal/v4. No model runs without telling the running sessions first. Next free decision D-883. Do not push.
 ```
