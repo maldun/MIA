@@ -281,5 +281,7 @@ All restored. The copy's `editor.js` and `store-note.js` matched their checksums
 - **Q-9 (V-11):** Add `showEditState(word)` to `page-interface-note.md` section 2 and `[data-rules-unchecked]` to section 3: now, on this branch with A-213's approval, or at the merge?
 - **Q-10 (V-12):** Should the stale lines be tidied now or at Commit (A-213 note line 3 "drafted", the interface note's History, REQ-GA-017's History)? They are approval records, so they are yours to set.
 
+Decided by the owner 2026-11-29 (D-685, `specs/mia/review-log.md`): Q-8 the words are accepted and written into REQ-GA-090 at the merge; Q-9 the interface note gets `showEditState` and `[data-rules-unchecked]` at the merge; Q-10 the stale lines are tidied at Commit by the owner.
+
 ### Updated proposal
 **Verified with accepted deviations** (V-1 and V-2 through TD-120; V-4, V-5 and V-9 as D-682 decided; V-7, V-8 and V-12 informational; V-10 and V-11 as the owner answers Q-8 and Q-9). A-213 is approved (`6cab4776`), and TD-120 is signed off (`e98798a5`). Nothing in T-08 needs to go back to Implement. The report's sign-off boxes stay the owner's.
