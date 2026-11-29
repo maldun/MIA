@@ -25,7 +25,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Draft (changed by A-243, D-575; Approved before; the owner re-approves)
+- Status: Approved
 
 ### TR-MIGRATION-002 – The review document comes from the extension
 - Applies to: TC-WFM-201, TC-WFM-200, TC-WFM-206, TC-WFM-215
@@ -47,7 +47,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: the import must give exactly the graphs on which RUN decided the six skills (D-490, D-495), so no eval run is needed here; a fixture changed to match the import would hide a difference. Before A-242 the fixtures were converted with a fixed 300 s and differed from RUN's runs for research and verify_computable in `stop.max_seconds` (F-1).
 - Credibility aspect: reference accuracy
 - Verified by: inspection (git diff of the fixtures against `45260553`)
-- Status: Draft (changed by A-242, D-574; Approved before; the owner re-approves)
+- Status: Approved
 
 ### TR-MIGRATION-004 – The fingerprint is computed by hand
 - Applies to: TC-WFM-206, TC-WFM-207
@@ -69,7 +69,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: the move and the removal touch both backends (HR-001, HR-003); a skip on the host's Python 3.14 is expected, not on the venv (CLAUDE.md).
 - Credibility aspect: validity domain
 - Verified by: inspection (the Verify log names the PostgreSQL run)
-- Status: Draft (changed by A-243, D-575; Approved before; the owner re-approves)
+- Status: Approved
 
 ### TR-MIGRATION-006 – The failing backend
 - Applies to: TC-WFM-204, TC-WFM-207, TC-WFM-208, TC-WFM-213
@@ -115,7 +115,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: a check that cannot fail proves nothing; the list names one defect per check, each the likeliest way the requirement is missed.
 - Credibility aspect: discriminating power
 - Verified by: inspection (the implementation log)
-- Status: Draft (changed by A-243, D-575; Approved before; the owner re-approves)
+- Status: Approved
 
 ### TR-MIGRATION-010 – Protected checks stay unchanged
 - Applies to: TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-302-15, TC-WFM-212
@@ -137,7 +137,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: the real move and the removal are the owner's (D-560); a check run in the main checkout must never change his data.
 - Credibility aspect: validity domain
 - Verified by: known answer (a guard asserted in each check)
-- Status: Draft (changed by A-243, D-575; Approved before; the owner re-approves)
+- Status: Approved
 
 ### TR-MIGRATION-012 – The smoke check on a copy
 - Applies to: SMOKE-MIGRATION-001

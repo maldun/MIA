@@ -289,4 +289,4 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 The approval of the whole test spec (checks, edge inputs, smoke row, scenarios) is the owner's: tick the box (in Emacs `C-c C-c` on the line); the agent then sets the status to Approved and never before.
 
 - [X] Approved by maldun (owner). Date: 2026-11-28
-- [ ] Approved by maldun (owner): the rows, edge input and scenarios of TC-WFM-218 and TC-WFM-219 (amendment A-243, D-575). Date:
+- [x] Approved by maldun (owner): the rows, edge input and scenarios of TC-WFM-218 and TC-WFM-219 (amendment A-243, D-575). Date: (Mal'Dun Finsterschreck, 2026-11-29)

@@ -528,8 +528,8 @@
 - Verification method: Test
 - Acceptance criterion: old `review` and `ctx` and a derived document of `verify_claim` in a files library store, `verify.single@1` in a PostgreSQL graph store: after the real move the graph store holds `ctx`, `review`, `verify.single@1` and the records `ctx/1`, `review/1`; the library store holds no record of the graph tables and its old rows are unchanged; the report's fingerprint is the one of the library store's old rows; the derived row names `verify.single@1` (exact)
 - Verified by: TC-WFM-218
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-230 – The trial copies both stores into one throw-away store
 - Level: low   Subject: TaskRuntime
@@ -541,8 +541,8 @@
 - Verification method: Test
 - Acceptance criterion: the stores of TC-WFM-218: the list of entries of each store is the same before and after the trial; the report kind is `trial` with the library store's fingerprint; the throw-away store holds the graphs `ctx`, `review`, `verify.single@1` (exact)
 - Verified by: TC-WFM-218
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-231 – The removal works on the library store only
 - Level: low   Subject: TaskRuntime
@@ -554,8 +554,8 @@
 - Verification method: Test
 - Acceptance criterion: after the real move of TC-WFM-218, the removal with its report removes `context_graphs/ctx`, `workflows/review` and `workflows/verify_claim` from the library store; the entries of the graph store are the same before and after (exact)
 - Verified by: TC-WFM-218
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-232 – Snapshots name and restore the stored graphs of the graph store
 - Level: low   Subject: TaskRuntime
@@ -567,8 +567,8 @@
 - Verification method: Test
 - Acceptance criterion: a library on a files store and `g1` in two versions in a PostgreSQL graph store: the snapshot names `{graphs, g1, 2}`; after a version 3 and the restore, `g1` has version 4 in the graph store with the content of version 2 and a record `g1/4` of kind `restore`; the library store holds no record of the graph tables (exact)
 - Verified by: TC-WFM-219
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-WFM-233 – The review seed goes into the graph store
 - Level: low   Subject: TaskRuntime
@@ -580,5 +580,5 @@
 - Verification method: Test
 - Acceptance criterion: an empty files library store and an empty PostgreSQL graph store: the seed answers true, the graph store holds `review` version 1 and the library store no graph record; a library store with the old `review`: the seed answers false and the graph store stays empty (exact)
 - Verified by: TC-WFM-219
-- Status: Draft
-- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29
