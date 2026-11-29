@@ -368,6 +368,9 @@ def handle_special_commands(message):
         case CONST.FULL_COMMAND:
             switch_model(comm.FULL_PROFILE)
             return True
+        case CONST.TINY_COMMAND:
+            switch_model(comm.TINY_PROFILE)
+            return True
         case CONST.SHUTDOWN_COMMAND:
             quit_msg="Have a break MIA"
             logger.info(quit_msg)
@@ -581,6 +584,8 @@ def run_chat_command(command):
         return switch_model(comm.LIGHT_PROFILE)
     if command == CONST.FULL_COMMAND:
         return switch_model(comm.FULL_PROFILE)
+    if command == CONST.TINY_COMMAND:
+        return switch_model(comm.TINY_PROFILE)
     handle_special_commands(command)
     return {CONST.DREAM_COMMAND: "MIA has sorted her memories.",
             CONST.UPDATE_COMMAND: "The time was sent to MIA.",
@@ -624,7 +629,7 @@ _environment_cache = {"at": 0.0, "value": None}
 def _run_environment():
     """written into the run_start event of every run (13d): code version, hash of the configuration (secrets removed), the models with their digests; looked up at most once a minute"""
     if _environment_cache["value"] is None or time.monotonic() - _environment_cache["at"] > 60:
-        names = [n for n in (cfg.get("version"), cfg.get("version_light")) if n]
+        names = [n for n in (cfg.get("version"), cfg.get("version_light"), cfg.get("version_tiny")) if n]
         _environment_cache.update(at=time.monotonic(), value=events_module.environment(cfg, root=FPATH, models=events_module.model_digests(comm.client, names)))
     return _environment_cache["value"]
 
