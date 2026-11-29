@@ -11,7 +11,7 @@ Split from G-V4.EDIT on 2026-11-28 by the owner (maldun), D-608, so that EDIT's 
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4.editplus
 - Depends on: G-V4.EDIT merged into `goal/v4` (`25bf33b6`, 2026-11-29: the editor core with A-213's one check at Edit and the edit state, D-685's "Not checked yet."; IF-104 v3 with `copy-step` written by A-210); G-V4.VIEW (the arrangement route, IF-302 `arrangements`); G-V4.GRAPHSTORE.TRANSFER, merged (the live store and its copy, `move_graph`; the arrangement travels with move and sync); G-V4.CONTEXT (not merged yet: its A-230 makes context graphs editable and changes EDIT's checks, D-655; its T-04 adds the record check to route 8, the check route, which EDITPLUS's copy of a step and live-store writes use, D-656, TD-120); G-V4 T-LIVE-01 (the living MVP, the current-state deployment, D-750 to D-755)
-- Status: Proposed
+- Status: Agreed
 - History: proposed 2026-11-28 by the split of D-608; items and outcome criteria moved from G-V4.EDIT unchanged in text (EDIT's OC-3, OC-7, OC-8, OC-10); Plan step 0 drafted 2026-11-29 by the agent on `goal/v4.editplus`, for the owner's gate: OC-3 names the instance whose live store is written (the living MVP, D-750 (2), D-754) and the arrangement, Depends on brought up to date (EDIT merged, TRANSFER merged, CONTEXT, the living MVP), Open points and Notes for Plan from the handover of 2026-11-29, split check unchanged (keep together); the owner's answers D-780 to D-786 (step-0 gate, 2026-11-29) recorded
 
 ## Outcome criteria
@@ -71,7 +71,7 @@ The editor core (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19, REQ-GA-002 to REQ
 ## Split check
 | Suggestion | Decision (split / keep together) | Reason | Date |
 |---|---|---|---|
-| EDITPLUS as one goal (7 items, 4 outcome criteria) | keep together (owner, D-786; rechecked at Plan step 0, 2026-11-29) | small: 3 top-level items and 4 viewer requirements, about 6 tasks, one reviewer; one page and one save path, so a cut would add a branch and a merge without an outcome of its own; the four viewer defects as one early task | |
+| EDITPLUS as one goal (7 items, 4 outcome criteria) | keep together (owner, D-786; rechecked at Plan step 0, 2026-11-29) | small: 3 top-level items and 4 viewer requirements, about 6 tasks, one reviewer; one page and one save path, so a cut would add a branch and a merge without an outcome of its own; the four viewer defects as one early task |2026-11-29 |
 
 ## Phases
 | Phase | State | Record or reason |
