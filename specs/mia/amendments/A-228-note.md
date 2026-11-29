@@ -2,8 +2,8 @@
 
 Status: **drafted, for the owner's approval.** Staged in `specs/mia/amendments/A-228/`, installed by `bash tools/apply_amendment_a228.sh --do`.
 
-- [ ] A-228 approved by the owner (maldun). Date:
-- [ ] Agreed for G-V4.EDIT (the field lists of the `kinds` answer use the field language; the editor's own lists are well formed). Date:
+- [X] A-228 approved by the owner (maldun). Date: 2026-11-30
+- [X] Agreed for G-V4.EDIT (the field lists of the `kinds` answer use the field language; the editor's own lists are well formed). Date: 2026-11-30
 
 From: D-652 (T-01 open question Q-1, `goals/G-V4.CONTEXT/implementation-log.md`). Builds on IF-301 v6 (A-225).
 

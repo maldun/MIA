@@ -16,7 +16,7 @@ One finding is a gap in the checks (Medium, Plan's to decide):
 
 The rest (V-2 to V-7) is low or informational: records that lag behind the owner's decisions, the model text, and the readings the implementer left for Verify.
 
-- [ ] Verified by the owner. Date:
+- [X] Verified by the owner. Date: 2026-11-30
 
 ## Automated checks (all run by me on 2026-11-29 and 30; venv `mia312` Python 3.12, node 22.22.0, Playwright 1.64.1 with headless Firefox; no model runs)
 | Check | Result |
@@ -231,8 +231,8 @@ Date 2026-11-30. Commit re-verified: `6348fd38` (goal/v4.context; diff since the
 **Updated proposal: verified with accepted deviations**, if the owner accepts V-2, V-5, V-6 (decided in D-861, D-862, D-863) and V-9, and V-8's records are fixed (or accepted) before the merge. V-1 is closed and no longer a deviation candidate. No implementation defect against an approved requirement. Decision numbers: next free D-864; none recorded by me.
 
 **Sign-off (owner):**
-- [ ] Re-verify accepted, V-1 closed
-- [ ] V-9 accepted as a deviation (or sent to Plan)
-- [ ] V-8's records fixed or accepted
+- [X] Re-verify accepted, V-1 closed
+- [X] V-9 accepted as a deviation (or sent to Plan)
+- [X] V-8's records fixed or accepted
 
 Reviewer: Claude (Opus 5.5), fresh context, 2026-11-30.

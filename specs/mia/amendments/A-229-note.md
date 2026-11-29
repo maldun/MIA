@@ -2,7 +2,7 @@
 
 Status: **drafted, for the owner's approval.** Staged in `specs/mia/amendments/A-229/`, installed by `bash tools/apply_amendment_a229.sh --do`.
 
-- [X] A-229 approved by the owner (maldun). Date:
+- [X] A-229 approved by the owner (maldun). Date: 2026-11-30
 - [X] Agreed for G-V4.GRAPHAPI.RUN (merged; REQ-RUN-047 is its requirement, the owner speaks for it). Date: 2026-11-29
 
 From: D-653 (T-02 finding: the planned reuse of `graph_tables` in `graph_rule_set.py` breaks TC-RUN-049). Builds on A-190 (D-485) and IF-301 v6 (A-225).

@@ -249,8 +249,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 39 with relation `knows` names `e1`; `about` from `topic` to `topic` where `about` allows only `from` `claim` names `e1`; `about` from `topic` to `topic` where `about` allows `from` `topic` and only `to` `claim` names `e1`; golden 40 and 41 do not name it (exact)
 - Verified by: TC-IF-301-43, TC-IF-301-44, TC-IF-301-45, TC-GTB-068, TC-GTB-069
-- Status: Approved (proposed change; in force until it is approved: golden 39 with relation `knows` names `e1`; `about` from `topic` to `topic` where `about` allows only `from` `claim` names `e1`; golden 40 and 41 do not name it (exact))
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27, finding 8); Approved in batch in Emacs on 2026-11-28; G-V4.CONTEXT Verify V-1, 2026-11-30, acceptance criterion extended by a case for the `to` end (amendment A-231, D-860; text unchanged), Draft for the owner's approval; the approved criterion stays in force until then
+- Status: Approved
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27, finding 8); Approved in batch in Emacs on 2026-11-28; G-V4.CONTEXT Verify V-1, 2026-11-30, acceptance criterion extended by a case for the `to` end (amendment A-231, D-860; text unchanged), Draft for the owner's approval; the approved criterion stays in force until then; approved by the owner on 2026-11-30 (D-860, A-231 note signed, 6348fd38).
 
 ### REQ-WFM-156 – No workflow rules for a context graph (changed)
 - Level: low   Subject: TaskRuntime

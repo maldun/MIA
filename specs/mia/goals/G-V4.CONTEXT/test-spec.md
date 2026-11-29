@@ -177,7 +177,7 @@ None new. The goal's Validate is the first test run of G-V5 (parked, D-386); OC-
 - Given: golden 39 with the relation `knows`; a relation `about` that allows only claims as its start, used from a topic to a topic; a relation `about` that allows topics as its start and only claims as its end, used from a topic to a topic; golden 40 and 41
 - When: each is checked
 - Then: the first three name `e1` under `relation`; golden 40 and 41 have no `relation` item
-- History: 2026-11-30, Verify V-1, amendment A-231 (D-860): the third graph added (only the `to` end is not allowed), so the check fails when the rule stops judging a relation's `to` end; Draft for the owner's approval with A-231
+- History: 2026-11-30, Verify V-1, amendment A-231 (D-860): the third graph added (only the `to` end is not allowed), so the check fails when the rule stops judging a relation's `to` end; Draft for the owner's approval with A-231. Approved by the owner on 2026-11-30 (A-231,D-860)
 
 ### TC-GTB-069 – Malformed context input never raises
 - Verifies: REQ-GTB-068 to 072
