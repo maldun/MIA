@@ -21,8 +21,105 @@ export function profileOf(kindsAnswer, kind) {
   return profile.editable ? { editable: true, reason: null, profile } : { editable: false, reason: profile.reason ?? null, profile: null };
 }
 
-/** the working copy of a read graph: its description, steps and connections, as a copy (REQ-GA-056) */
-export const workingCopy = (graph) => ({ description: graph.description ?? null, nodes: copy(graph.nodes), edges: copy(graph.edges) });
+/** the header fields a profile with `types_from: "header"` edits in the working copy (REQ-GA-049, REQ-API-068) */
+const HEADER = ['categories', 'relations', 'budget'];
+const fromHeader = (profile) => profile?.types_from === 'header';
+
+/** the working copy of a read graph: its description, steps and connections, as a copy (REQ-GA-056); for a profile whose types come from the
+ *  header also the header fields the graph has (REQ-GA-049) */
+export function workingCopy(graph, profile) {
+  const working = { description: graph.description ?? null, nodes: copy(graph.nodes), edges: copy(graph.edges) };
+  if (fromHeader(profile)) for (const k of HEADER) if (k in graph) working[k] = copy(graph[k]);
+  return working;
+}
+
+const list = (x) => (Array.isArray(x) ? x : []);
+const isEntry = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+/** a text field of a graph whose types come from the header is multi-line (D-659) */
+const lines = (fields) => list(fields).map((f) => (f?.input === 'text' ? { ...f, multiline: true } : f));
+
+/** the profile for the working copy: for `types_from: "header"` the step types are the header's categories in header order, each with its
+ *  category's fields, then the profile's `node_fields` (REQ-GA-046, 047); any other profile is returned as it is */
+export function profileFor(profile, working) {
+  if (!fromHeader(profile)) return profile;
+  const node_types = list(working?.categories).filter((c) => isEntry(c) && typeof c.id === 'string').map((c) => ({
+    type: c.id, name: c.name || c.id, start: { type: c.id }, fields: lines([...list(c.fields), ...list(profile.node_fields)]),
+    ...(c.need_one_of ? { need_one_of: c.need_one_of } : {}) }));
+  return { ...profile, node_types, connection_fields: lines(profile.connection_fields) };
+}
+
+/** the names of the relations whose `from` lists the first step's category and whose `to` the second's (REQ-GA-048) */
+export function relationsBetween(working, from, to) {
+  const category = (id) => working.nodes.find((n) => n.id === id)?.data?.type;
+  const [a, b] = [category(from), category(to)];
+  if (a === undefined || b === undefined) return [];
+  return list(working.relations).filter((r) => isEntry(r) && list(r.from).includes(a) && list(r.to).includes(b)).map((r) => r.name);
+}
+
+/** the connection fields for the ends `from`, `to`: a choice of the list "relations" offers the relations those ends allow (REQ-GA-048) */
+export function connectionFields(profile, working, from, to) {
+  return list(profile.connection_fields).map((field) => {
+    if (field.list !== 'relations') return field;
+    const { list: _, ...choice } = field;
+    return { ...choice, options: ['', ...relationsBetween(working, from, to)] };
+  });
+}
+
+const headerOf = (working) => Object.fromEntries(HEADER.filter((k) => k in working).map((k) => [k, working[k]]));
+
+/** the header fields the working copy has, as JSON text (REQ-GA-049) */
+export const headerText = (working) => JSON.stringify(headerOf(working), null, 2);
+
+/** {graph, entries}: the working copy with the header fields of `header` (a field left out is removed), one `change_header` per changed field */
+function withHeader(working, header) {
+  const next = copy(working);
+  const entries = [];
+  for (const k of HEADER) {
+    if (same(working[k] ?? null, header[k] ?? null)) continue;
+    entries.push(entry('change_header', k, copy(working[k] ?? null), copy(header[k] ?? null)));
+    if (k in header) next[k] = copy(header[k]);
+    else delete next[k];
+  }
+  return { graph: next, entries };
+}
+
+/** {graph, entries} for typed header text, null when it changes nothing, or {error} when it is not a JSON object of the header fields
+ *  (REQ-GA-049, 050); what the fields hold is judged by the rule `header`, not here */
+export function setHeader(working, text) {
+  let value;
+  try { value = JSON.parse(text); } catch { return { error: 'This is not JSON.' }; }
+  if (!isEntry(value)) return { error: `The header must be a JSON object of ${HEADER.join(', ')}.` };
+  const other = Object.keys(value).filter((k) => !HEADER.includes(k));
+  if (other.length) return { error: `Only ${HEADER.join(', ')} can be set here, not ${other.join(', ')}.` };
+  const changed = withHeader(working, value);
+  return changed.entries.length ? changed : null;
+}
+
+/** {graph, entries, present, missing}: the categories (asked by ID or name) and relations (by name) of `source` added at the end of the
+ *  working copy's header, except one whose ID or name the header already has, named in `present` (REQ-GA-051); one `source` does not have
+ *  is named in `missing` */
+export function copyDefinitions(working, source, categoryIds, relationNames) {
+  const header = headerOf(working);
+  const categories = [...list(working.categories)];
+  const relations = [...list(working.relations)];
+  const present = [];
+  const missing = [];
+  for (const asked of categoryIds) {
+    const found = list(source.categories).find((c) => isEntry(c) && (c.id === asked || c.name === asked));
+    if (!found) missing.push(asked);
+    else if (categories.some((c) => isEntry(c) && (c.id === found.id || (found.name && c.name === found.name)))) present.push(asked);
+    else categories.push(found);
+  }
+  for (const asked of relationNames) {
+    const found = list(source.relations).find((r) => isEntry(r) && r.name === asked);
+    if (!found) missing.push(asked);
+    else if (relations.some((r) => isEntry(r) && r.name === asked)) present.push(asked);
+    else relations.push(found);
+  }
+  if (categories.length !== list(working.categories).length) header.categories = categories;
+  if (relations.length !== list(working.relations).length) header.relations = relations;
+  return { ...withHeader(working, header), present, missing };
+}
 
 /** the first `<prefix><n>` (n from 1) that no step or connection uses */
 function freeId(graph, prefix) {

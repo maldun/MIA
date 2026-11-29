@@ -394,8 +394,15 @@ package MIA_Architecture {
             doc /* Target (G-V4.CONTEXT, on G-V4.EDIT's editor core, D-631): the context profile in the editor (step types from the
                    header, a source note on every item, only the relations the two ends allow), the header edited as JSON text and copied
                    from another context graph in the working copy, shape, colour and name per category from a page-side table with its
-                   legend, every piece of context content put in as text (REQ-GA-046 to 055). Content: ContextGraphContent. */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+                   legend, every piece of context content put in as text (REQ-GA-046 to 055). Content: ContextGraphContent.
+                   Built so far (T-05): in edit-model.js the profile for the working copy (profileFor: types from the header's categories
+                   with their fields, then the source note; text fields multi-line, D-659), relationsBetween and connectionFields (the
+                   relation choice of the two ends), the header fields in the working copy, setHeader and copyDefinitions with their
+                   change_header entries; in edit-panel.js the header part (JSON text, copy from another graph of the kind) and the
+                   textarea of a multi-line field; in editor.js their wiring (type choice and relation choice recomputed, the connect
+                   note, the header text following undo, copyDefinitions of the controller) and route 8's `refused` in the rule report
+                   with Keep withheld (D-656, TD-120). T-06: the look per category and the legend. */
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_app/edit-model.js", "graph_app/edit-panel.js", "graph_app/editor.js"); }
         }
         part editorCore {
             doc /* Target (G-V4.EDIT): the editor core in layout B (D-616): a working copy with undo and redo, nothing written before Keep;
