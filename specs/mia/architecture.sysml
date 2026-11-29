@@ -437,8 +437,10 @@ package MIA_Architecture {
                    the version's account, time and start version, the kind of record in words when it is not `editor`; every entry in the order
                    of its n with its operation in words, its target, the fields that differ as "field: before -> after", and its reason or
                    "no reason given"; everything as text, never markup (REQ-GA-091 to 096). A pure module (record in, lines out) plus its
-                   place in viewer.js; rewritten test-first from round 02's change-log.js (reuse map R6, D-691). Reads routes 5 and 7 only. */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+                   place in viewer.js; rewritten test-first from round 02's change-log.js (reuse map R6, D-691). Reads routes 5 and 7 only.
+                   Built so far (T-01): the words of a record in change-list.js; the replay part with the list in replay.js, placed in the
+                   history row through the viewer's areas() and onHistory (viewer.js); route 7 in api.js; created in app.js. */
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_app/change-list.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/app.js"); }
         }
         part playback {
             doc /* Target (G-V4.REPLAY, HR-001 to HR-003, HR-009): the states of a span From -> To computed in the page from routes 4, 5 and 7

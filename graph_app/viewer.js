@@ -81,7 +81,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   let storeFailed = false; // a later route answered 503: the entry says so until a route answers again (V-10)
   let working = null;      // the editor's working copy, drawn in place of the shown version (G-V4.EDIT)
   // what an editor listens to or decides; with no editor nothing is called and the page stays VIEW's
-  const editor = { opened: [], selection: [], connect: [], decorate: [], guard: null };
+  const editor = { opened: [], selection: [], connect: [], decorate: [], history: [], guard: null };
   const tell = (listeners, ...args) => listeners.forEach((fn) => fn(...args));
   const graphShown = () => working ?? shown?.graph;
 
@@ -220,6 +220,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     offer(historyOpen, openId !== null);
     offer(previousButton, Boolean(versions) && neighbour(versions, number, 'previous') !== null);
     offer(nextButton, Boolean(versions) && neighbour(versions, number, 'next') !== null);
+    tell(editor.history, versions ? shown : null);
   }
 
   function showSettings() {
@@ -359,8 +360,11 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     showEditState(word) {
       if (shown) status.textContent = graphStatus(shown, word);
     },
-    /** the elements an editor adds to */
-    areas() { return { actionsRow: areaOf('actions-row'), leftColumn: areaOf('left-column'), picture: areaOf('picture') }; },
+    /** the elements an editor or the replay part adds to */
+    areas() { return { actionsRow: areaOf('actions-row'), leftColumn: areaOf('left-column'), picture: areaOf('picture'), historyRow: areaOf('history-row') }; },
+    /** fn(answer) each time the history list is drawn, with the read answer of the version shown, or null while no history is open (G-V4.REPLAY,
+     *  the record follows the version shown, D-700) */
+    onHistory(fn) { editor.history.push(fn); },
   };
 
   async function mayLeave() {

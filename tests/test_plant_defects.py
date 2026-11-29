@@ -24,6 +24,15 @@ if __name__ == "__main__":
     unittest.main()
 """
 
+NODE_MODULE = "export const answer = () => 1;\n"
+NODE_CHECK = """import test from 'node:test';
+import assert from 'node:assert/strict';
+import { answer } from '../m.mjs';
+
+test('TC-X-002 the answer', () => { assert.equal(answer(), 1); });
+test('TC-X-003 always fine', () => { assert.ok(true); });
+"""
+
 
 class PlantDefects(unittest.TestCase):
 
@@ -77,6 +86,47 @@ class PlantDefects(unittest.TestCase):
         self.assertIn("old text found 0 times", done.stdout + done.stderr)
         with open(os.path.join(self.root, "m.py")) as f:
             self.assertEqual(f.read(), MODULE)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class PlantDefectsNode(unittest.TestCase):
+    """a check ending in .mjs runs as `node --test <check>` from the root; its failing tests are read from node's `not ok <n> - <name>` lines
+    (G-V4.REPLAY T-01, D-718 Q-5)"""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="plant-node-")
+        self.addCleanup(shutil.rmtree, self.root, True)
+        with open(os.path.join(self.root, "m.mjs"), "w") as f:
+            f.write(NODE_MODULE)
+        os.makedirs(os.path.join(self.root, "tests"))
+        with open(os.path.join(self.root, "tests", "check_m.test.mjs"), "w") as f:
+            f.write(NODE_CHECK)
+
+    def plant(self, new, old="() => 1;"):
+        path = os.path.join(self.root, "defects.json")
+        with open(path, "w") as f:
+            json.dump([{"name": "node defect", "file": "m.mjs", "old": old, "new": new, "checks": ["tests/check_m.test.mjs"]}], f)
+        return subprocess.run([sys.executable, TOOL, path, "--root", self.root], capture_output=True, text=True, timeout=120)
+
+    def test_a_node_check_names_only_its_failing_test_and_the_file_is_restored(self):
+        """Example: () => 1 -> () => 2 fails `TC-X-002 the answer`, not `TC-X-003 always fine`; m.mjs is as before; exit 0."""
+        done = self.plant("() => 2;")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("| node defect | TC-X-002 the answer |", done.stdout)
+        with open(os.path.join(self.root, "m.mjs")) as f:
+            self.assertEqual(f.read(), NODE_MODULE)
+
+    def test_a_node_defect_no_test_catches_is_not_caught(self):
+        """Example: () => 1 -> () => 1 /* same */ -> "NOT CAUGHT", exit 1 (node's `ok` lines are not failures)."""
+        done = self.plant("() => 1 /* same */;")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("| node defect | NOT CAUGHT |", done.stdout)
+
+    def test_a_node_check_that_cannot_load_is_named_as_failing(self):
+        """Example: the module made unparsable -> node reports the check file as `not ok`; it is named, not NOT CAUGHT; exit 0."""
+        done = self.plant("() => {;")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn("NOT CAUGHT", done.stdout)
 
 
 if __name__ == "__main__":

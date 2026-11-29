@@ -6,7 +6,8 @@ which checks failed. A defect no check catches is named NOT CAUGHT (exit 1).
 
 DEFECTS.json is a list of {"name", "file", "old", "new", "checks": [test files]}: `old` must occur exactly once in `file` (relative to the root),
 else nothing is planted and the tool stops (exit 2). Each check runs as `PY <check>` from the root; the failing tests are read from its
-"FAIL: <name>" and "ERROR: <name>" lines (unittest), or the check is named when it fails without such a line.
+"FAIL: <name>" and "ERROR: <name>" lines (unittest), or the check is named when it fails without such a line. A check ending in `.mjs` runs
+as `node --test <check>` and its failing tests are read from node's "not ok <n> - <name>" lines (G-V4.REPLAY T-01, D-718 Q-5).
 
 The file is restored byte for byte after every defect, also when a check hangs or the tool is stopped, and its bytecode is removed before and
 after each run: a restore of the same size within the same second left stale bytecode once, so a defect ran on in the next checks (TRANSFER
@@ -21,6 +22,7 @@ import subprocess
 import sys
 
 FAILED = re.compile(r"^(?:FAIL|ERROR): (\S+)", re.M)
+NODE_FAILED = re.compile(r"^\s*not ok \d+ - (.+?)\s*$", re.M)
 
 
 def drop_bytecode(path):
@@ -34,12 +36,14 @@ def run_checks(root, checks, python, timeout):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     failed = []
     for check in checks:
+        node = check.endswith(".mjs")
+        command = ["node", "--test", check] if node else [python, check]
         try:
-            done = subprocess.run([python, check], cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
+            done = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             failed.append("%s (timeout)" % check)
             continue
-        names = FAILED.findall(done.stdout + done.stderr)
+        names = (NODE_FAILED if node else FAILED).findall(done.stdout + done.stderr)
         if names:
             failed += names
         elif done.returncode != 0:
