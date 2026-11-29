@@ -63,7 +63,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: When the owner presses "Save arrangement", the page shall save the places of all the graph's drawn steps through route 11 as the graph's one arrangement, without a new version and without an entry in the record of changes.
 - Rationale: FR-74 and AC-3 ("moves steps, closes the page, opens it later and finds them where they were left"); the owner chose the button of round 05 over a save after each drop (D-788, D-618): a drop alone saves nothing, and leaving the graph with moved but unsaved steps loses those places. All drawn steps are saved so the picture reopens as it was left, also the steps the solver placed. A non-editable kind's arrangement is saved too (D-611 (3)). Only the owner gets the button (route 11 is the owner's); another account's drag stays on its page (REQ-GA-032). Keep saves the places once more (HR-002). Two owner sessions: the last save counts (FR-74).
 - Depends on: DEP-2, DEP-5, DEP-7
-- Status: Draft
+- Status: Approved
+- History: Approved confirmed in Emacs on 2026-11-29
 
 ### HR-002 – Keep saves the places once; when nothing is saved
 - Kind: rule
@@ -71,7 +72,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: When a Keep succeeds, the page shall save the places of all drawn steps once through route 11; while an earlier version is shown, a playback or comparison runs, or the live store cannot be reached, it shall offer no arrangement save.
 - Rationale: an earlier version may lack steps of the current one; REPLAY saves nothing during a playback (D-696); a write while the live store is unreachable would be refused (HR-009). Route 11 ignores the places of steps not kept yet, so the steps added in an editing session get theirs right after a successful Keep, together with all other drawn places (D-789); apart from that one save the arrangement is saved only by the button (D-788). Two "shall"s in one item here; step 1b splits them into atomic requirements.
 - Depends on: DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved confirmed in Emacs on 2026-11-29
 
 ### Copy of a step (FR-94)
 
@@ -81,7 +83,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: When the owner copies a step into another graph of the same, editable kind, the backend shall add a deep copy of its data without connections as a new version of the target, with one `add_step` entry of kind `editor` in the target's record, and change nothing else.
 - Rationale: IF-104 v3 route 14 (A-210); "its own history from that moment" (FR-94): a later change of either step leaves the other as it was; the source graph gets no version. The record check and the rules of the target's kind apply as on route 9 (`rules_broken`, `refused`).
 - Depends on: DEP-1, DEP-5, DEP-6, DEP-7
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-004 – A refused copy writes nothing and says why
 - Kind: rule
@@ -89,7 +92,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: If a copy names graphs of two kinds, a kind the editor cannot change, the same graph, a name already used, an unknown step or a broken rule, then the backend shall write no version and answer the refusal of IF-104 v3, naming both kinds where they differ.
 - Rationale: FR-94's outcome ("refused naming both kinds and nothing is written"); the kind guard of both graphs comes first (IF-104 v3 "Kinds the editor cannot change"). The page names the refusal in words (HR-006, HR-010).
 - Depends on: DEP-1, DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-005 – Golden 11 and 12 copy an existing step
 - Kind: constraint
@@ -97,7 +101,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: The golden examples 11 and 12 of IF-104 v3 shall copy a step that `cp2.multi` has, changed by a joint amendment with their mocks and contract suites.
 - Rationale: D-673: they copy "step `a` of `cp2.multi`", which has only `var.in`, `step.write`, `var.out`; the cases are TC-IF-104-33 and 34. The step chosen and the wording are written with the cases in step 3 (proposal: `step.write`); every consumer (VIEW, EDIT, CONTEXT, REPLAY) agrees at G-V4 (D-612's way); REPLAY's golden store does not use golden 11 (D-710).
 - Depends on: DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-006 – The copy form offers only what can be copied
 - Kind: rule
@@ -105,7 +110,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: When the owner opens the copy form for a selected step of the shown stored version outside an editing session, the page shall offer as targets only the other graphs of the same kind whose kind is editable, with the step's ID as the proposed name.
 - Rationale: round 03 and 05 (CP23, `copy-panel.js`, R8); the backend still refuses on its own (HR-004), the page is not a trust boundary (D-611). The form is offered only to the owner, only outside an editing session, on a selected step of the shown stored version (D-790).
 - Depends on: DEP-4, DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved confirmed in Emacs on 2026-11-29
 
 ### Live store (FR-95)
 
@@ -115,7 +121,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: While a copy is set, the backend shall write every keep, restore, arrangement and copy of a step to the live store and write none of them to the copy directly.
 - Rationale: FR-95; TRANSFER's REQ-API-066 for save, restore and arrangement (D-544); route 14 joins them. The living MVP has no copy set: its store is its own copy of the data folder, so its writes stay there (D-781, D-754).
 - Depends on: DEP-1, DEP-8, DEP-9
-- Status: Draft
+- Status: Approved
+- History: Approved confirmed in Emacs on 2026-11-29
 
 ### HR-008 – The kept change reaches the copy
 - Kind: rule
@@ -123,7 +130,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: When a write to the live store succeeds while a copy is set, the backend shall move that graph with its records and arrangement into the copy before it answers, and say in the answer when the move did not run.
 - Rationale: D-471 (3) ("write to the live store, then `move_graph` into the copy"). Without it the page reads the copy (REQ-API-060) and shows the old version after Keep, the next Keep is a conflict against the live version, and a saved arrangement is lost on reopening until the next sync, which breaks OC-1 and OC-3. Decided D-787. **This changes a Verified requirement of a merged sibling, TRANSFER's REQ-API-066** ("the copy unchanged"): step 1b drafts the change in the in-force pattern with a History line for the owner's approval, and the owner may record TRANSFER's agreement as a row of G-V4's Joint amendments table. When the move cannot run (the copy's lock held by a sync, a conflict), the write stands and the next sync carries it (OC-3).
 - Depends on: DEP-1, DEP-8
-- Status: Draft
+- Status: Approved
+- History: Approved confirmed in Emacs on 2026-11-29
 
 ### HR-009 – Read-only when the live store cannot be reached
 - Kind: rule
@@ -131,7 +139,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: While `store.live_reachable` is false, the page shall show the graph, offer no editing, copy or arrangement save, and say in the status band that changing is not possible now because the live store does not answer.
 - Rationale: FR-95's outcome ("can be looked at, the editor says that changing is not possible now and why, and nothing is kept"); D-471 (3). The edit state is `read-only` (REQ-GA-017, a change of a Verified requirement with a History line at step 1b, goal.md Open points). FB-2 of the prototype (live store unreachable, step not tried) is a scenario of it. When a write answers 503 `store_unreachable`, the page keeps the working copy, goes read-only with the same reason, and offers Keep again once the store answers (D-791).
 - Depends on: DEP-4, DEP-5, DEP-8
-- Status: Draft
+- Status: Approved
+- History: Approved confirmed in Emacs on 2026-11-29
 
 ### Viewer fixes (TD-91 to TD-94)
 
@@ -141,7 +150,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: If a route answers with an error other than "not logged in" or "store does not answer", or does not answer at all, then the page shall name the failure and its reason in one line of the status band and keep what it shows.
 - Rationale: REQ-GA-045 as written (TD-91's Target, D-502 (2)); the page's error path also carries EDITPLUS's writes (copy, arrangement).
 - Depends on: DEP-4, DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-011 – Only the graph chosen last is drawn
 - Kind: rule
@@ -149,7 +159,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: When the owner chooses several graphs one after the other, the page shall draw only the graph chosen last, whatever order the answers arrive in.
 - Rationale: REQ-GA-021 without its known gap (TD-94's Target, D-502 (3)); saves on the same path make a stale answer matter more.
 - Depends on: DEP-4
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-012 – Untrusted and missing steps differ at a glance
 - Kind: design
@@ -157,7 +168,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: The page shall draw an untrusted step and a missing step so that they differ in border or shape without reading their words.
 - Rationale: REQ-GA-027 without its known gap (TD-92's Target, D-502 (3)); today both are dashed. The look is chosen in step 1b from the page's tokens and shown to the owner in Firefox before it is fixed (`sample.broken`, `sample.code`; D-793).
 - Depends on: DEP-2, DEP-4
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-013 – Trust fields of every processing step
 - Kind: rule
@@ -165,7 +177,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: When the owner selects a processing or loop-controlling step, the page shall show its trust, lifecycle, reason, changed since trusted and code in the left column, also when the step carries no trust of its own.
 - Rationale: REQ-GA-037 without its known gap (TD-93's Target, D-502 (3)): a transform step without a toolbox entry is marked untrusted, and the column must say why.
 - Depends on: DEP-4
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### Constraints
 
@@ -175,7 +188,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Text: The page shall show every graph ID, step name, reason and refusal in the copy form, the read-only notice and the status band as text, and shall never run or interpret it as markup.
 - Rationale: TLS 3.5 of EDIT; a step's ID and a refusal's `detail` may come from an imported graph (EDIT's HR-007, VIEW's FR-54).
 - Depends on: DEP-4
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### Measures
 
@@ -188,7 +202,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Rationale: FR-74's outcome; AC-3.
 - Reference: Fedora host, Python 3.12, Firefox of DEP-3, a throw-away files store.
 - Detail in: the test requirements of this subgoal (step 3).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-016 – Measure: an independent copy, and refusals that write nothing
 - Kind: measure
@@ -199,7 +214,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Rationale: FR-94's outcome and its refusal clause.
 - Reference: as HR-015, plus podman and postgres:16 (local image, never pulled).
 - Detail in: the test requirements of this subgoal (step 3).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-017 – Measure: live store first, read-only when it is gone
 - Kind: measure
@@ -210,7 +226,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Rationale: FR-95's outcome; OC-3 including the living MVP (D-781).
 - Reference: as HR-016; the living MVP of DEP-9.
 - Detail in: the test requirements of this subgoal (step 3).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-018 – Measure: the four viewer fixes
 - Kind: measure
@@ -221,7 +238,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, EDIT, D-614 (5), and REPLAY)
 - Rationale: TD-91 to TD-94, their Targets as the measures (D-600 (2)); the records close at EDITPLUS's merge (D-783).
 - Reference: Fedora host, Node of DEP-4, Firefox of DEP-3.
 - Detail in: the test requirements of this subgoal (step 3).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ## 4. Split proposal
 ### Nodes (decomposition)
