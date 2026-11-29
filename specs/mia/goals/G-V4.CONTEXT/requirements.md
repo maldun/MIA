@@ -1,6 +1,6 @@
 # Requirements: G-V4.CONTEXT (low level, new and changed items)
 
-**Top-level spec:** `specs/mia/goals/G-V4.CONTEXT/top-level-spec.md` (FR-75; REQ-GA-006)   **High-level spec:** `specs/mia/goals/G-V4.CONTEXT/high-level-spec.md` (HR-001 to HR-008, reviewed by group 2026-11-28, D-647; approval ticked by the owner)   **Status:** Draft (2026-11-28, written by the agent on the owner's word "start step 1b"; for the owner's review group by group)
+**Top-level spec:** `specs/mia/goals/G-V4.CONTEXT/top-level-spec.md` (FR-75; REQ-GA-006)   **High-level spec:** `specs/mia/goals/G-V4.CONTEXT/high-level-spec.md` (HR-001 to HR-008, reviewed by group 2026-11-28, D-647; approval ticked by the owner)   **Status:** Approved (2026-11-28, written by the agent on the owner's word "start step 1b"; for the owner's review group by group)
 
 <!-- The requirements this subgoal adds, and the proposed wording changes of requirements in force.
      Basis: prototype round 06 (validated, D-645; carry-over D-640), round 05's editor profile (CP21), the decisions D-429, D-631 to D-634,
@@ -317,7 +317,7 @@
 - Verification method: Test
 - Acceptance criterion: the form of a step and of a connection of `ctx.lookup` has the required multi-line field "source note"; clearing an existing note shows the field's message and keeps the old value in the working copy; a new step and a new connection without a note are named by the rule `source_note` (exact)
 - Verified by: TC-GA-043
-- Status: Draft (proposed change; in force until it is approved: the form of a step and of a connection of `ctx.lookup` has the field "source note"; clearing it shows the field's message and the rule `source_note` naming the item (exact))
+- Status: Approved
 - History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28); Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: criterion changed by A-230 (D-657, Q-1: EDIT's form does not apply an empty required value, REQ-GA-074; D-659, Q-4: multi-line), Draft for the owner's re-approval
 
 ### REQ-GA-048 – Only relations the two ends allow
@@ -397,7 +397,7 @@
 - Verification method: Test
 - Acceptance criterion: opening `ctx.lookup` shows in the legend each category of its steps (header order) with its name, shape and colour, and no "data step", "processing" or "loop-controlling"; opening `cp2.multi` shows each workflow step type its steps use, in the order data, transform, master, with the word and shape of VIEW's workflow look (`graph_app/step-marks.js` `kindOf`: data "data" ellipse, transform "processing" box, master "loop-controlling" hexagon) and no category; a graph of another kind shows no legend (exact)
 - Verified by: TC-GA-049
-- Status: Draft (proposed change; in force until it is approved: Text: While a context graph is shown, the Graph app shall show a legend of the categories it draws, not the legend of workflow steps. Acceptance criterion: opening `ctx.lookup` shows each category of its steps with its shape and colour in the legend and no "data step" or "processing step"; opening a workflow graph shows the workflow legend (exact))
+- Status: Approved
 - History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: text and criterion changed by A-230 (D-658, Q-3, not the recommended option: a workflow legend is added; the product page had none, unlike the prototype), Draft for the owner's re-approval
 
 ## Group SC – content is text
@@ -412,7 +412,7 @@
 - Verification method: Test
 - Acceptance criterion: a context graph whose category name, relation name, a field value and a source note are each `<img src=x onerror=alert(1)>` shows that text literally in the form, the step list, the legend and the picture labels, and no element `img` is created; the text fields of the form are multi-line, so a value with a new line is shown as typed (exact)
 - Verified by: TC-GA-050
-- Status: Draft (proposed change; in force until it is approved: a context graph whose category name, relation name, a field value and a source note are each `<img src=x onerror=alert(1)>` shows that text literally in the form, the step list, the legend and the picture labels, and no element `img` is created (exact))
+- Status: Approved
 - History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: criterion changed by A-230 (D-659, Q-4, not the recommended option: the text fields of a context graph's form are multi-line), Draft for the owner's re-approval
 
 ## Group AC – end to end

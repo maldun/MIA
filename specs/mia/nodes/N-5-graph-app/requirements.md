@@ -394,8 +394,8 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Verification method: Test
 - Acceptance criterion: a graph of kind `swarm` is drawn with boxes labelled by type, no marks, and its kind named in the status bar (exact)
 - Verified by: TC-GA-025
-- Status: Draft (proposed change; in force until it is approved: Text: When a graph is not a workflow graph, the Graph app shall draw its steps in one neutral shape with their type in words, without trust marks, read-only. Acceptance criterion: a context graph and a graph of kind `swarm` are drawn with boxes labelled by type, no marks, and their kind named in the status bar (exact) Status then: Verified)
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); G-V4.CONTEXT Plan step 4 part 2, 2026-11-29: narrowed to kinds other than workflow and context by A-230 (D-657, Q-2: a context graph is drawn with the look of its categories, REQ-GA-052; TC-GA-025 on `swarm.one` only), Draft for the owner's re-approval.
+- Status: Approved
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); G-V4.CONTEXT Plan step 4 part 2, 2026-11-29: narrowed to kinds other than workflow and context by A-230 (D-657, Q-2: a context graph is drawn with the look of its categories, REQ-GA-052; TC-GA-025 on `swarm.one` only), Draft for the owner's re-approval.; Approved confirmed in Emacs on 2026-11-29
 
 ### REQ-GA-029 – Stored text stays text
 - Level: low   Subject: GraphApp
