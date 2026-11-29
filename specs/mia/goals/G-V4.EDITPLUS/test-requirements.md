@@ -37,8 +37,8 @@ At the merge TR-EDITPLUS-001 to 013 go unchanged into the protected `specs/mia/t
 - Rationale: the owner knows these graphs from VIEW and EDIT; `demo.one` without a profile is the graph of a kind the editor cannot change that stays so after CONTEXT's A-230 (D-785), where `ctx.one` would not.
 - Credibility aspect: validity domain
 - Verified by: inspection (the checks' setup against this text)
-- Status: Approved (changed by D-904, A-270; for the owner to approve again)
-- History: was Approved (2026-11-29, D-812/D-902); 2026-11-29 changed by D-904 (Plan step 4 evidence: TC-GA-164 could not fail on the mock's answer), staged in A-270
+- Status: Approved
+- History: was Approved (2026-11-29, D-812/D-902); 2026-11-29 changed by D-904 (Plan step 4 evidence: TC-GA-164 could not fail on the mock's answer), staged in A-270; approved by the owner on 2026-11-29 (D-904, D-905; A-270 note signed).
 
 ### TR-EDITPLUS-003 – The answers the mock cannot give
 - Applies to: TC-GA-142, TC-GA-145, TC-GA-150, TC-GA-151, TC-GA-153, TC-GA-154, TC-GA-155, TC-GA-156, TC-GA-157, TC-GA-158, TC-GA-160, TC-GA-161, TC-GA-075 (changed)
@@ -49,8 +49,8 @@ At the merge TR-EDITPLUS-001 to 013 go unchanged into the protected `specs/mia/t
 - Rationale: the v3 mock fixes `shown: live` and `live_reachable = reachable` (IF-104 v2 "Live and copy" before TRANSFER) and answers every route the same way at once; keeping the changes outside the protected mocks needs no amendment of them, and a wrapper that never fires makes a check pass for the wrong reason (TR-VIEW-006, TR-REPLAY-008).
 - Credibility aspect: stand-in fidelity
 - Verified by: the call counter assertion in each check
-- Status: Draft (changed by D-904, A-270; for the owner to approve again)
-- History: was Approved (2026-11-29, D-812/D-902); 2026-11-29 changed by D-904 (Plan step 4 evidence: TC-GA-164 could not fail on the mock's answer), staged in A-270
+- Status: Approved
+- History: was Approved (2026-11-29, D-812/D-902); 2026-11-29 changed by D-904 (Plan step 4 evidence: TC-GA-164 could not fail on the mock's answer), staged in A-270; approved by the owner on 2026-11-29 (D-904, D-905; A-270 note signed).
 
 ### TR-EDITPLUS-004 – The golden store of the contract and backend checks
 - Applies to: TC-IF-104-33, TC-IF-104-34, TC-API-096, TC-API-097, TC-API-098, TC-API-099, TC-API-100, TC-GA-166
@@ -61,8 +61,8 @@ At the merge TR-EDITPLUS-001 to 013 go unchanged into the protected `specs/mia/t
 - Rationale: the golden examples are fixed on this store; two graphs of one kind are needed to reach `not_editable` and `unknown_kind` on route 14, because two kinds are refused first (REQ-API-098; interpretation decided D-807); a step the rules refuse can only exist in a stored graph written around the Storage layer, as a graph of an older program would be.
 - Credibility aspect: validity domain
 - Verified by: inspection (the setup against this text; the PostgreSQL variant shown as run or skipped with its reason)
-- Status: Draft (changed by D-905, A-270; for the owner to approve again)
-- History: was Approved (2026-11-29, D-812/D-902); 2026-11-29 changed by D-905 (Plan step 4 evidence: route 9 answers the record check's 422 refused, not rules_broken), staged in A-270
+- Status: Approved
+- History: was Approved (2026-11-29, D-812/D-902); 2026-11-29 changed by D-905 (Plan step 4 evidence: route 9 answers the record check's 422 refused, not rules_broken), staged in A-270; approved by the owner on 2026-11-29 (D-904, D-905; A-270 note signed).
 
 ### TR-EDITPLUS-005 – The live store and its copy
 - Applies to: TC-API-101, TC-API-102, TC-API-103, TC-API-066 (changed), TC-GA-167
