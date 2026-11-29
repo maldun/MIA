@@ -43,11 +43,11 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Requirement: REQ-WFM-216
 - Group: DA
 - Kind: setup
-- Text: The import checks shall compare with the fixture graphs in `tests/fixtures/graphs` that RUN's checks and equivalence runs used, unchanged against `goal/v4` at `d3d449bb`, and fail when a fixture differs from that commit.
-- Rationale: the import must give exactly the graphs on which RUN decided the six skills (D-490, D-495), so no eval run is needed here; a fixture changed to match the import would hide a difference.
+- Text: The import checks shall compare with the fixture graphs in `tests/fixtures/graphs` as converted with each skill's own budget, as RUN's equivalence runs converted them (`tools/eval.py store_skill_graph`, D-495), unchanged against commit `45260553` (A-242, D-574), and fail when a fixture differs from that commit.
+- Rationale: the import must give exactly the graphs on which RUN decided the six skills (D-490, D-495), so no eval run is needed here; a fixture changed to match the import would hide a difference. Before A-242 the fixtures were converted with a fixed 300 s and differed from RUN's runs for research and verify_computable in `stop.max_seconds` (F-1).
 - Credibility aspect: reference accuracy
-- Verified by: inspection (git diff of the fixtures against `d3d449bb`)
-- Status: Approved
+- Verified by: inspection (git diff of the fixtures against `45260553`)
+- Status: Draft (changed by A-242, D-574; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-004 – The fingerprint is computed by hand
 - Applies to: TC-WFM-206, TC-WFM-207

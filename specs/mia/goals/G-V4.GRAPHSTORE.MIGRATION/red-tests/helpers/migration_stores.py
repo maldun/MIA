@@ -192,11 +192,11 @@ def assert_throw_away(test, *places):
                     "MIA_DATABASE_URL names a database that is not the throw-away one (TR-MIGRATION-011)")
 
 
-FIXTURE_COMMIT = "d3d449bb"
+FIXTURE_COMMIT = "45260553"                # the fixtures converted with the skill's budget (A-242, D-574)
 
 
 def fixture_at_commit(graph_id):
-    """a graph of tests/fixtures/graphs, after the check of TR-MIGRATION-003: the file is tracked and unchanged against goal/v4 at d3d449bb"""
+    """a graph of tests/fixtures/graphs, after the check of TR-MIGRATION-003: the file is tracked and unchanged against FIXTURE_COMMIT"""
     relative = os.path.join("tests", "fixtures", "graphs", graph_id + ".json")
     tracked = subprocess.run(["git", "ls-files", "--error-unmatch", relative], cwd=REPO, capture_output=True, text=True)
     same = subprocess.run(["git", "diff", "--quiet", FIXTURE_COMMIT, "--", relative], cwd=REPO, capture_output=True, text=True)

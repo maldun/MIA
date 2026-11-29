@@ -2,8 +2,8 @@
 Acceptance tests of the import of a skill's pipeline as its stored graph (group IM of G-V4.GRAPHSTORE.MIGRATION): TC-WFM-209 to TC-WFM-211
 (REQ-WFM-216 to 221).
 
-The import must give exactly the graphs RUN's checks and equivalence runs used: the fixtures in tests/fixtures/graphs, unchanged against goal/v4
-at d3d449bb (TR-MIGRATION-003, checked by git before each comparison). The Core is the one of RUN's checks on the scripted replies; no model is
+The import must give exactly the graphs RUN's checks and equivalence runs used: the fixtures in tests/fixtures/graphs, unchanged against commit
+45260553 (TR-MIGRATION-003, checked by git before each comparison). The Core is the one of RUN's checks on the scripted replies; no model is
 called (TR-MIGRATION-007). Every store is a new files store in a temporary folder (TR-MIGRATION-011). Red until graph_import.py is built.
 
 Run with: python tests/acceptance/test_migration_import.py
@@ -85,7 +85,7 @@ class FirstImport(ImportCase):
         """
         for skill, graph_id in sorted(SIX.items()):
             with self.subTest(skill=skill):
-                # Given: the skill's fixture as RUN used it (unchanged against d3d449bb)
+                # Given: the skill's fixture as RUN used it (unchanged against 45260553)
                 fixture = ms.fixture_at_commit(graph_id)
                 # When: the skill is imported the first time
                 answer = graph_import.import_skill(self.core, skill, self.store)

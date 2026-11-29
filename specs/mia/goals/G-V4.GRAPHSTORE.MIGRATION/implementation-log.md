@@ -43,12 +43,15 @@ Each defect patched in for one run of its check (script outside the repository, 
 | F-3: seeding the review graph at app start (the `register` hook) broke TRANSFER's protected TC-API-062 and 064: a start must write no graph into the live store, or the copy shows a lag. Decided by the owner (D-576): the review is seeded when the first `/review` run starts; `entry.make`'s `run` calls `ensure_review_graph` before `run_review`, and the `register` hook is gone | T-06 | TC-API-062, 064 (protected, green again); TC-WFM-215, 216 |
 
 ## Plan amendments
-None.
+| Amendment | What | Decision | State |
+|---|---|---|---|
+| A-242 | F-1: the graph fixtures converted with the skill's own budget (`tools/make_core_fixtures.py`, commit `45260553`); the fixture guard of TR-MIGRATION-003 (`FIXTURE_COMMIT`, two docstrings) moves from `d3d449bb` to that commit | D-574 | drafted; on a scratch clone the import checks are green with the T-03 draft; install with `tools/apply_amendment_a242.sh` |
+| A-243 | F-2: library store and graph store: REQ-WFM-229 to 233, TC-WFM-218, 219, interface "Two stores" (`66c1b6e1`); new `test_migration_two_stores.py`; TR-MIGRATION-001, 005, 009, 011 changed (Draft until re-approved) | D-575, D-577 | drafted; red by `TypeError` on scratch; installed with A-242 by the same script |
 
 ## Stop conditions hit
 | Date | Task | Condition | Escalated to | Outcome |
 |---|---|---|---|---|
-| 2026-11-29 | T-03 | a protected test seems wrong (F-1) | owner | open; T-03 and T-04 wait, T-05 and T-06 (depend on T-01 only) go on |
+| 2026-11-29 | T-03 | a protected test seems wrong (F-1) | owner | decided (D-574): amendment A-242; T-03 and T-04 wait for its install |
 
 ## Unspecified behavior (decisions no requirement covers)
 | Decision | Where in code | Proposed requirement or amendment |
