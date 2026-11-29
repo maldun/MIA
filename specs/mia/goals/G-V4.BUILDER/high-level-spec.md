@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.BUILDER – Tool to build context graphs
 
-**Status:** Draft (agent, 2026-11-29); groups 1 to 3 approved by the owner (D-526); the approval box of the whole document is open
+**Status:** Approved by the owner, 2026-11-29 (box ticked; groups 1 to 3, D-526)
 **Top-level spec:** `top-level-spec.md` (FR-98 to FR-105, FR-110, FR-111, NFR-23 to NFR-25; refines FR-41, FR-42)   **Owner:** Stefan Reiterer   **Date:** 2026-11-29
 **Basis:** spike C option 1 (`explore-skill-rework/spikes.md`; scripts `spikes/lightrag/option1.py`, `option_df.py`, `checks.py` on `spike/builder-samples` at `3bebc69f`), the n6 sample (113 right, 0 invented of 120), samples A and B (drawn, marks pending), the prior-art survey (`prior-art.md`), RUN's stored-graph run (merged), CONTEXT's approved IF-301 v6 (on `goal/v4.context`, not merged), the decisions D-520 to D-525. No prototype round (TLS: prototype not needed; spike C answered feasibility).
 
@@ -206,4 +206,4 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 ## Approval
 Reviewed by group with the owner (review log: `../../review-log.md`). The approval of the whole document is the owner's: tick the box; the agent then sets the status to Approved and never before.
 
-- [ ] Approved by maldun (owner). Date:
+- [X] Approved by maldun (owner). Date: 2026-11-29
