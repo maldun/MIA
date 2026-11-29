@@ -13,6 +13,36 @@ Started 2026-11-29 from `plan-baseline-migration` (plan gate ticked 2026-11-28).
 | T-05 Snapshots of stored graphs | done | f7163166 | TC-WFM-212 to 214; TC-IF-203-18 to 20 (mock and real side); TC-IF-203-21 skipped on both sides until IF-301 v6; v2 snapshot suite, `test_snapshot_store.py`, `test_library_snapshots.py`, IF-104 v1 and v2 suites, `test_view_backend.py` green; new unit tests `test_snapshot_graphs.py` (4) | |
 | T-06 The document form gets no new rows | done | 1736ea32 | TC-WFM-215, 216; `test_review_entry.py`, `test_review_wiring.py`, `test_run_workflow.py` changed with the behaviour | `tools/eval.py` needed no change: it writes no document row (its `store_skill_graph` saves the stored form) |
 
+
+## Fix round of the Verify findings (A-244, D-578, D-579, 2026-11-29)
+Amendment A-244 drafted in `0f97bc1c`, installed by the owner in `a6846ed9`. One commit per finding group, the regression set (`tools/regress.sh --base <commit before>`) after each: unit suite green every time (2702, 2702, 2704, 2706 tests); acceptance scripts not OK only `test_decide_guard.py` and `test_judge_calibration.py` (`behaviour.FUNCTIONS` missing; red on every base as well, not touched by this goal), and on the base exports of `git archive` five more scripts (`test_graph_loader`, `test_migration_import`, `test_rules_rule_set`, `test_run_graph_order`, `test_stored_graph_run`) that are green on the branch every time (presumably files the export leaves out; not looked into).
+
+| Group | Finding | Commit | Tests green (reported) | Change |
+|---|---|---|---|---|
+| move | V-1, V-2, V-4 | b4a89111 | TC-WFM-203 (c), 204 (equal versions), 206 (d) and the rest of `test_migration_move.py`; `test_graph_migration.py`, `test_migration_two_stores.py` | `graph_migration.py`: not kept against the converted old version before it on every run; `_migrate_record` checked with `record_tables.validate` in the plan; `_not_moved` (`<what> <id>: <field> not moved`) before the comparison's differences |
+| run | V-3 | e4b48926 | TC-RUN-063 (both cases), `test_core_stored_graph.py` | `core.py`: `_stored_graph` turns any error of the graph store that is no `StorageError` into `StorageError("unavailable")`, logged as a warning with its type; the library lookup stays outside |
+| snapshots | V-6 | 18d02bc9 | TC-WFM-214 (both), TC-IF-203-18 to 22 (real and mock; 21 skipped), the v2 snapshot suite, `test_snapshot_graphs.py` (changed: the unmapped item is skipped now; new: named only for later versions -> not_found, a version between two named ones), `test_snapshot_store.py`, `test_library_snapshots.py` | `workflow_library.migrated_versions` replaces `migrated_version`; `snapshot_store._resolved` maps to the greatest named old version up to the item's, returns None (skipped) when no entry names table and ID; the answer gets `skipped` only when non-empty |
+| small | V-7b, V-8, V-9 | 50d03186 | TC-RTB-040, TC-IF-302-15 (real and mock), TC-WFM-220 (`test_review_entry.py`), `test_migrate_documents.py` (new case) | `record_tables._migrate_entries` requires `n`; `migrate._readable_report` before `retire`; `extensions/review/entry.py` guards the seed (`review` logger) |
+| runbook | V-5 | 0f97bc1c | – | `deploy/RUNBOOK.md`: real move and `retire` on the files store before `files-to-db` |
+
+Planted defects of the fix round: `fix-round/defects.json` (ten defects, kept in the repository this time, V-10), run with `python tools/plant_defects.py specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/fix-round/defects.json`; each was caught by its new case only:
+
+| Finding | Defect | Caught by |
+|---|---|---|
+| V-1 | not kept decided against the newest stored version (the old code) | TC-WFM-204 (equal versions) |
+| V-2 | `migrate` record not checked before the first write | TC-WFM-203 (c) |
+| V-4 | fields not moved not reported | TC-WFM-206 (d) |
+| V-3 | a driver error escapes the lookup | TC-RUN-063 (driver error) |
+| V-6 | an unnamed item refused again | TC-WFM-214 (a, b), TC-IF-203-22 (real) |
+| V-6 | a not-kept version not mapped to the one before it | TC-WFM-214 (b), TC-IF-203-22 (real) |
+| V-6 | `skipped` left out of the answer | TC-WFM-214 (a, b), TC-IF-203-22 (real) |
+| V-7b | `n` not checked | TC-RTB-040 (no n), TC-IF-302-15 (real) |
+| V-8 | an unreadable report reaches `remove_old_rows` | `test_retire_with_a_report_it_cannot_read_says_so_in_one_line` |
+| V-9 | a failed seed stops the review | TC-WFM-220 |
+
+LLS change log of the fix round: none beyond A-244 (every changed behaviour has its requirement or interface text there).
+Not fixed, as decided (D-578): V-5 (known limit, runbook order), V-7a (fingerprint sort order: the interface text was not changed in A-244 either; open for the re-verify), V-7c (note for SWITCH), V-10 (closed by keeping the defect file).
+
 ## Planted defects (TR-MIGRATION-009)
 Each defect patched in for one run of its check (script outside the repository, monkeypatching `graph_migration`); the check must fail.
 
@@ -100,6 +130,8 @@ Each defect patched in for one run of its check (script outside the repository, 
 - T-01: the move calls `GraphModel._scoped` and `_first_refusal` (the save path's own first refusal) for every version before the first write (plan note of T-01); `graph_model.py` is unchanged.
 
 ## Open questions for Phase 4
+- **Re-verify of the fix round (A-244):** only the commits b4a89111, e4b48926, 18d02bc9, 50d03186 (and the drafts 0f97bc1c, installed a6846ed9). Check D-579 (the exact rules, including the IF-203 v4 change and REQ-WFM-234 instead of a sentence in REQ-WFM-226), the planted defects of `fix-round/defects.json`, and V-7a, which neither A-244 nor the fix round touched (interface text vs. JSON-text sort order of the fingerprint).
+- Status lines of A-244 to be set by the owner: REQ-WFM-206, 207, 211, 225, 234, REQ-RUN-063, REQ-RTB-040; TR-MIGRATION-001, 009, 010; the A-244 box in `test-spec.md`.
 - The difference texts of the table above.
 - F-1 and its decision (A-242, D-574): the fixtures were regenerated with the skill's budget (`45260553`); check that only `stop.max_seconds` of research.escalate@1 and verify.computable@2 changed.
 - F-2 and its decision (A-243, D-575, D-577): the combined `migrate.py` option is covered by unit tests only (`test_migrate_documents.py`, `LibraryOnFilesGraphsInTheDatabase`).
