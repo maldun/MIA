@@ -163,9 +163,11 @@ package MIA_Architecture {
     // ---------------------------------------------------------------- the system
 
     part def ContextGraphBuilder {
-        doc /* Target (iteration 2, FR-41, FR-42; its own standalone node N-6, decided 2026-11-04): builds up context graphs from runs and
-               reviews, documents the owner adds, web research results and manual editing. Items derived by a model start as
-               proposals with source and quote; steps read only confirmed items (TB-context). */
+        doc /* Target (iteration 2, FR-41, FR-42; node N-6, D-520, A-290): builds up context graphs from documents the owner adds and
+               manual entry (runs, reviews and web results later, D-381). N-6 has no container of its own: its workflow `context.build`
+               and node types (N-6.1) run on the pipeline runner in the backend container, its page (N-6.2) is in the web app.
+               Items derived by a model start as proposals with source and quote, kept in the builder run's record; steps read only
+               confirmed items, through a read stage `code.read_context` (TB-context, D-529). */
         part contextStore {
             doc /* The context graphs as typed directed graphs (categories and edge types as JSON schemas); several workflows may share one. */
             @Implementation { :>> status = ImplementationStatus::proposed; }
