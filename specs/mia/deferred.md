@@ -722,5 +722,5 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: the first builder run in real use whose flag the owner finds missed or wrong, or the start of the next prompt version of the builder, whichever first
 - Target check: specified only
 - Decision: D-525 (2), 2026-11-29
-- Sign-off: [ ]
+- Sign-off: [X]
 - Status: open
