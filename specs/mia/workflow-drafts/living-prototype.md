@@ -1,6 +1,6 @@
 # Draft: "Living prototype" for the dev-workflow skill (for the owner's review, 2026-11-29)
 
-Status: draft, not installed. Where it goes: (1) a new section at the end of `~/.claude/skills/dev-workflow/references/prototyping.md`, before "Recursion"; (2) one sentence added to row M46 of `~/.claude/skills/workflow-blueprint/references/blueprint.md`; (3) one line in the prototype status template, if one exists. Source: MIA's practice since D-397 (prototype `prototype/g-v4`, rounds 01 to 05, seven merges of `goal/v4`) and the refresh of 2026-11-29 (merge `593a3cf7`).
+Status: superseded on 2026-11-29. The owner asked to install it as written; the newer skill in `~/.claude/skills` (2026-11-22) already describes the living prototype, and this draft was written from the older copy in `~/.claude-work/skills`. By the owner's choice only the missing refresh procedure was installed: section "8b. Refresh from the goal's line" in `~/.claude/skills/dev-workflow/references/prototyping.md` and the refresh table in `~/.claude/skills/explore-phase/assets/prototype-status.md`. The text below is kept as history. Where it goes: (1) a new section at the end of `~/.claude/skills/dev-workflow/references/prototyping.md`, before "Recursion"; (2) one sentence added to row M46 of `~/.claude/skills/workflow-blueprint/references/blueprint.md`; (3) one line in the prototype status template, if one exists. Source: MIA's practice since D-397 (prototype `prototype/g-v4`, rounds 01 to 05, seven merges of `goal/v4`) and the refresh of 2026-11-29 (merge `593a3cf7`).
 
 ---
 
