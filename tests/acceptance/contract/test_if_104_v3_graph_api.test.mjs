@@ -1,7 +1,8 @@
 // IF-104 v3, the editor's routes of the graph API, on their HTTP routes (amendment A-210): EDIT's cases of test_if_104_v3_graph_api.py (golden
 // 9, 10, 13, 14, 15; TC-IF-104-28 to 32), spoken over fetch as the page speaks, against the JavaScript mock of v3. The real provider is checked
-// over HTTP by the Python suite on the file store and on PostgreSQL, so the [real] cases here skip with that reason. Golden 11 and 12 (copy-step)
-// are written by G-V4.EDITPLUS's plan, golden 16 (context header) by G-V4.CONTEXT's; they are not in this file. Protected after the plan gate.
+// over HTTP by the Python suite on the file store and on PostgreSQL, so the [real] cases here skip with that reason. Golden 11 and 12 (copy-step
+// of `step.write`, TC-IF-104-33, 34) were added by amendment A-270 (G-V4.EDITPLUS, D-673, D-800, D-803); golden 16 (context header) is written by
+// G-V4.CONTEXT's plan and is not in this file. Protected after the plan gate.
 // Accounts: anna is the owner (the golden text's `owner`), ben a second account (`guest`).
 // Run with: node --test "tests/acceptance/contract/test_if_104_v3_graph_api.test.mjs"
 import test from 'node:test';
@@ -80,6 +81,13 @@ function ctxOne(text) {
   };
 }
 
+/** plan.b, a second workflow graph with the one data step var.b and no connection, as EDIT_VERSIONS of tests/helpers/graph_edit_page.mjs
+ *  (A-270, D-803: the step copied by golden 11 must not be a step of plan.b already) */
+const PLAN_B = {
+  id: 'plan.b', context_graph_id: 'ctx', testbench_id: 'tb', description: 'a second workflow graph',
+  nodes: [{ id: 'var.b', data: { type: 'data', value: 'b' } }], edges: [],
+};
+
 /** odd.plan of kind `plan` in `version` (1: step n1; 2: steps n1, n2), as the Python suite's put_unknown leaves it in the real store */
 function oddPlan(version) {
   const nodes = [{ id: 'n1', data: { type: 'step', text: 'one' } }, ...(version > 1 ? [{ id: 'n2', data: { type: 'step', text: 'two' } }] : [])];
@@ -100,14 +108,14 @@ async function call(api, method, path, sent, extra = {}) {
 const login = (api, user) => call(api, 'POST', '/api/login', { user, password: `pw-${user}` });
 const G = (id, rest = '') => `/api/v2/graphs/${enc(id)}${rest}`;
 
-/** the golden store of IF-104 v3 (TR-EDIT-002): v2's graphs, cp2.multi with four versions, ctx.one with two, plan.b, odd.plan (kind plan, two versions by `newer`) */
+/** the golden store of IF-104 v3 (TR-EDIT-002): v2's graphs, cp2.multi with four versions, ctx.one with two, plan.b (one step var.b, A-270), odd.plan (kind plan, two versions by `newer`) */
 function goldenStore(api) {
   api.seed(SAMPLE_CODE, 'anna');
   api.seed(SAMPLE_BROKEN, 'anna');
   for (const [n, author] of [[1, 'anna'], [2, 'ben'], [3, 'anna'], [4, 'ben']]) api.seed(small('cp2.multi', `t${n}`), author);
   api.seed(ctxOne('water boils at 100 C'), 'anna');
   api.seed(ctxOne('water boils at 100 C at sea level'), 'anna');
-  api.seed({ ...small('plan.b', 'tool.a'), description: 'a second workflow' }, 'anna');
+  api.seed(structuredClone(PLAN_B), 'anna');
   for (const version of [1, 2]) api.seed(oddPlan(version), 'newer');
 }
 
@@ -227,4 +235,72 @@ each('TC-IF-104-32 golden 15: a description-only save is one change_header entry
   const sixth = (await call(api, 'GET', G('cp2.multi', '/changes'))).body.at(-1);
   assert.deepEqual([sixth.version, sixth.kind, sixth.from_version], [6, 'editor', 5]);
   assert.deepEqual(sixth.entries, [{ n: 1, ...entry }]);
+});
+
+/** the versions of `ids`, as numbers of versions */
+async function counts(api, ids) {
+  const out = {};
+  for (const id of ids) out[id] = (await call(api, 'GET', G(id, '/versions'))).body.length;
+  return out;
+}
+
+// mark.req("IF-104", "REQ-API-096", "REQ-API-097", "REQ-API-101")
+each('TC-IF-104-33 golden 11 (A-270): a copied step is an independent new version of the target, without a copy key', async (api) => {
+  // Example: copy -> {graph: plan.b, step: step.write, version: 2, changed: true}; plan.b v2: var.b, step.write (tool t4), no connection;
+  // changes of plan.b: version 2, editor, from 1, [add_step step.write]; cp2.multi saved with tool.a as version 5 -> plan.b's step still t4.
+  // Given the golden store (plan.b at version 1 with the one step var.b, cp2.multi at 4 whose step.write names t4), anna; no copy set
+  goldenStore(api);
+  await login(api, 'anna');
+  const written = (await call(api, 'GET', G('cp2.multi'))).body.graph.nodes.find((n) => n.id === 'step.write').data;
+  assert.deepEqual(written, { type: 'transform', toolbox_id: 't4' });          // the value compared below, so the check can fail
+  // When anna copies step.write of cp2.multi into plan.b
+  const answer = await call(api, 'POST', G('cp2.multi', '/copy-step'), { step: 'step.write', target: 'plan.b' });
+  // Then the answer is exactly the new version of plan.b, with no copy key
+  assert.equal(answer.status, 200, JSON.stringify(answer.body));
+  assert.deepEqual(answer.body, { graph: 'plan.b', step: 'step.write', version: 2, changed: true });
+  // And plan.b version 2 holds var.b and step.write with cp2.multi's data, and no connection
+  const shown = (await call(api, 'GET', G('plan.b'))).body;
+  assert.deepEqual([shown.version, shown.current], [2, 2]);
+  assert.deepEqual(shown.graph.nodes.map((n) => [n.id, n.data]), [['var.b', { type: 'data', value: 'b' }], ['step.write', written]]);
+  assert.deepEqual(shown.graph.edges, []);
+  // And its record is an editor's record from version 1 with one add_step entry
+  const last = (await call(api, 'GET', G('plan.b', '/changes'))).body.at(-1);
+  assert.deepEqual([last.version, last.kind, last.from_version], [2, 'editor', 1]);
+  assert.deepEqual(last.entries.map((e) => [e.op, e.target, e.before, e.after]), [['add_step', 'step.write', null, written]]);
+  // And cp2.multi kept its versions 1 to 4
+  assert.deepEqual((await call(api, 'GET', G('cp2.multi', '/versions'))).body.map((v) => v.version).sort(), [1, 2, 3, 4]);
+  // When anna later saves cp2.multi with step.write's tool changed to tool.a
+  const saved = await call(api, 'PUT', G('cp2.multi'), { graph: body(small('cp2.multi', 'tool.a')), expected_version: 4 });
+  assert.equal(saved.body.version, 5, JSON.stringify(saved.body));
+  // Then plan.b's step.write still names t4
+  const after = (await call(api, 'GET', G('plan.b'))).body;
+  assert.equal(after.version, 2);
+  assert.deepEqual(after.graph.nodes.find((n) => n.id === 'step.write').data, written);
+});
+
+// mark.req("IF-104", "REQ-API-098", "REQ-API-099", "REQ-API-101")
+each('TC-IF-104-34 golden 12 (A-270): name_taken, same_graph and kinds_differ (also with an empty name) write nothing', async (api) => {
+  // Example: name_taken {name: step.write}; same_graph; kinds_differ {from_kind: workflow, to_kind: context} without a name and with "";
+  // versions afterwards plan.b 2, cp2.multi 4, ctx.one 2.
+  // Given the store after golden 11
+  goldenStore(api);
+  await login(api, 'anna');
+  await call(api, 'POST', G('cp2.multi', '/copy-step'), { step: 'step.write', target: 'plan.b' });
+  const before = await counts(api, ['plan.b', 'cp2.multi', 'ctx.one']);
+  assert.deepEqual(before, { 'plan.b': 2, 'cp2.multi': 4, 'ctx.one': 2 });
+  // When anna copies step.write into plan.b again, into cp2.multi itself, and into ctx.one without a name and with ""
+  const copy = (target, extra = {}) => call(api, 'POST', G('cp2.multi', '/copy-step'), { step: 'step.write', target, ...extra });
+  const taken = await copy('plan.b');
+  const same = await copy('cp2.multi');
+  const kinds = await copy('ctx.one');
+  const kindsEmpty = await copy('ctx.one', { name: '' });
+  // Then each is refused with its status, signal and fields
+  assert.deepEqual([taken.status, taken.body], [409, { error: 'name_taken', name: 'step.write' }]);
+  assert.deepEqual([same.status, same.body.error], [422, 'same_graph']);
+  const both = { error: 'kinds_differ', from_kind: 'workflow', to_kind: 'context' };
+  assert.deepEqual([kinds.status, kinds.body], [422, both]);
+  // And two kinds are refused before the name is looked at (REQ-API-098, the order of A-270)
+  assert.deepEqual([kindsEmpty.status, kindsEmpty.body], [422, both]);
+  // And no version was written
+  assert.deepEqual(await counts(api, Object.keys(before)), before);
 });

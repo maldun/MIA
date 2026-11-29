@@ -1,7 +1,8 @@
 """
 Browser checks of the graph editor (G-V4.EDIT, level browser, stage 2): TC-GA-054, 058, 060, 066 to 073 of specs/mia/goals/G-V4.EDIT/test-spec.md,
 under TR-EDIT-003 (throw-away stores), TR-EDIT-005 (the real page in Firefox) and TR-EDIT-008 (the injected text), with TR-VIEW-010 to 013 for
-places, requests, keys and colours. Firefox of Playwright for Python 1.64.1 (requirements-browser.txt), headless, 1500 x 900, scale 1, en-US, a new
+places, requests, keys and colours. TC-GA-072's assertion on Keep's requests changed by amendment A-270 (G-V4.EDITPLUS: the arrangement save
+after Keep). Firefox of Playwright for Python 1.64.1 (requirements-browser.txt), headless, 1500 x 900, scale 1, en-US, a new
 context per check; VIEW's server helper unchanged (tests/helpers/graph_view_server.py: the real provider and graph_app/ on one origin, a seeded
 throw-away store, anna the owner, ben the second account). The checks read only the hooks of specs/mia/goals/G-V4.EDIT/page-interface-note.md,
 VIEW's hooks (specs/mia/goals/G-V4.VIEW/page-interface-note.md), visible text and what the API answers. They wait on page state; the only fixed wait
@@ -840,9 +841,15 @@ class EditBrowserCheck(unittest.TestCase):
         self.assertEqual([(e["from"], e["to"]) for e in at_keep["edges"] if e["id"] not in ("e1", "e2")], [("var.in", a)])
         status, changes = self.call(page, "GET", "/api/v2/graphs/cp2.multi/changes")
         self.assertEqual([e["op"] for e in changes[-1]["entries"]], ["add_step", "change_step", "add_connection"])
-        # And before Keep the page sent only reads and checks; Keep sent one save
+        # And before Keep the page sent only reads and checks; Keep sent one save and then one arrangement save (A-270, REQ-GA-043 changed)
         self.assertEqual(self.not_written(self.requests[:before_keep]), [])
-        self.assertEqual([m for m, u in self.not_written(self.requests[before_keep:])], ["PUT"])
+        for _ in range(STEP // 50):          # the arrangement save follows the save's answer: wait on the request record, at most STEP ms
+            if len(self.not_written(self.requests[before_keep:])) >= 2:
+                break
+            page.wait_for_timeout(50)
+        kept = self.not_written(self.requests[before_keep:])
+        self.assertEqual([m for m, u in kept], ["PUT", "PUT"])
+        self.assertEqual(kept[1][1].split("?")[0], self.server.url + "/api/v2/graphs/cp2.multi/arrangement")
         # When the owner restores version 2 from the history
         if not page.locator('[data-version="2"]').is_visible():
             page.click("#history-open")

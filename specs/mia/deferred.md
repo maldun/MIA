@@ -569,8 +569,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about two hours (the band line, three mock cases)
 - Risk of the gap: the owner clicks a graph and nothing happens, with no hint why. Mitigation: read-only viewer, nothing is lost; the browser console shows the failed request
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.EDIT, or 2026-12-31, whichever first
-- Target check: specified only
+- Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
+- Target check: TC-GA-160 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (2), 2026-11-25
 - Sign-off: [X]
 - Status: open
@@ -584,8 +584,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about an hour
 - Risk of the gap: the owner mistakes an untrusted step for a broken connection or the other way round. Mitigation: the word mark and the left column
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.EDIT, or the owner's close look in Deploy if it shows the mix-up, or 2026-12-31, whichever first
-- Target check: specified only
+- Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
+- Target check: TC-GA-162, TC-GA-163 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (3), 2026-11-25
 - Sign-off: [X]
 - Status: open
@@ -599,8 +599,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about an hour
 - Risk of the gap: the picture says untrusted and the column says nothing about why. Mitigation: the mark is shown
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.EDIT, or 2026-12-31, whichever first
-- Target check: specified only
+- Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
+- Target check: TC-GA-164 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (3), 2026-11-25
 - Sign-off: [X]
 - Status: open
@@ -614,8 +614,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about two hours (a request counter or abort per opening)
 - Risk of the gap: the list shows one graph chosen and the picture another. Mitigation: the status bar names the drawn graph
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.EDIT, or 2026-12-31, whichever first
-- Target check: specified only
+- Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
+- Target check: TC-GA-161 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (3), 2026-11-25
 - Sign-off: [X]
 - Status: open

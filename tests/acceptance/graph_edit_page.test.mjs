@@ -2,7 +2,9 @@
 // specs/mia/goals/G-V4.EDIT/test-spec.md, under TR-EDIT-001, 002, 004, 009 (TC-GA-074 and 075 added by amendment A-213, D-681, D-682). The real page modules (graph_app/viewer.js, editor.js, api.js;
 // page-interface-note.md, D-668) run on the fake DOM over the IF-104 v3 JS mock, only through its routes; the checks read DOM text, attributes,
 // the editor controller's state() and what the page hands to the drawing, never pixels (TR-EDIT-004). Only the rules step_identity,
-// connection_endpoints and cycle are used (D-669).
+// connection_endpoints and cycle are used (D-669). Changed by A-270 (G-V4.EDITPLUS, joint amendment of G-V4): TC-GA-057 expects the arrangement
+// save that follows a successful Keep (REQ-GA-043 changed, REQ-GA-143); TC-GA-075 shows a kind the editor cannot change on `demo.one` (as A-230)
+// and adds the live store that does not answer (REQ-GA-017 changed), through EDITPLUS's answer helper (TR-EDITPLUS-003).
 // Run with: node --test tests/acceptance/graph_edit_page.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,6 +13,7 @@ import { CONTEXT_LATER, UNKNOWN_REASON } from '../helpers/mocks/if_104_v3_graph_
 import { fixtureVersions, mockGet, textOf, offered } from '../helpers/graph_view_page.mjs';
 import { seededV3Mock, editorPageWith, answerConfirm, setField, settle, TOOLBOX_074 } from '../helpers/graph_edit_page.mjs';
 import { DEMO_GRAPH, FORBIDDEN_WORDS, withDemoKind } from '../helpers/edit_demo_kind.mjs';
+import { answers, LIVE_AWAY } from '../helpers/editplus_page.mjs';
 
 const MULTI = '/api/v2/graphs/cp2.multi';
 const STORED_STEPS = ['var.in', 'step.write', 'var.out'];
@@ -39,6 +42,13 @@ async function opened(ids, open, setup = () => {}) {
   await page.viewer.start();
   await page.viewer.open(open);
   return page;
+}
+
+/** `demo.one` (two versions) of the kind `demo`, which the mock's registry knows without a profile: not editable with REQ-API-071's reason (A-230) */
+function withProfilelessDemo(mock) {
+  mock.registry.demo = { rules: [], runs: false };
+  mock.seed(structuredClone(DEMO_GRAPH), 'anna');
+  mock.seed({ ...structuredClone(DEMO_GRAPH), description: 'a graph of a kind the page has never seen, second version' }, 'anna');
 }
 
 /** answers the next request `method path` with `status` and `body` in front of the mock's routes (recorded like every request) */
@@ -203,9 +213,10 @@ test('TC-GA-056 REQ-GA-063 REQ-GA-081: Undo and Redo go one change at a time and
   assert.equal(offered(root, '#edit-undo'), false);
 });
 
-test('TC-GA-057 REQ-GA-065 REQ-GA-043: Keep sends one save with the opened version and the entries; the page writes only on Keep and Restore', async () => {
+test('TC-GA-057 REQ-GA-065 REQ-GA-043: Keep sends one save with the opened version and the entries, then the arrangement; the page writes only on Keep and Restore', async () => {
   // Example: add data step A, remove e2 with reason "not needed", Keep -> one PUT {expected_version: 4, changes: [add_step A,
-  // remove_connection e2 "not needed"]}, version 5 shown, edit mode left; Restore 2 -> one POST restore {version: 2}; nothing else written.
+  // remove_connection e2 "not needed"]}, then one PUT .../arrangement, version 5 shown, edit mode left; Restore 2 -> one POST restore
+  // {version: 2}; nothing else written (A-270).
   // Given cp2.multi at version 4 in edit mode
   const { root, mock, editor } = await opened(['cp2.multi'], 'cp2.multi');
   await editor.edit();
@@ -224,14 +235,18 @@ test('TC-GA-057 REQ-GA-065 REQ-GA-043: Keep sends one save with the opened versi
   assert.ok(textOf(root, '[data-area=status-bar]').includes('version 5'));
   assert.equal(editor.state().editing, false);
   assert.equal(root.querySelector('[data-area=side-panel]'), null);
+  // And right after the save exactly one arrangement save of cp2.multi was sent (REQ-GA-043 changed, REQ-GA-143; A-270)
+  const arranged = mock.requests.filter((r) => r.method === 'PUT' && r.path === `${MULTI}/arrangement`);
+  assert.equal(arranged.length, 1);
+  assert.deepEqual(writes(mock), [...saves, ...arranged]);
   // When the owner restores version 2
   await editor.restore(2);
   // Then one restore of version 2 was sent
   const restores = mock.requests.filter((r) => r.method === 'POST' && r.path === `${MULTI}/restore`);
   assert.equal(restores.length, 1);
   assert.equal(restores[0].body.version, 2);
-  // And over the whole check only reads, checks, that save and that restore were sent
-  assert.deepEqual(writes(mock), [...saves, ...restores]);
+  // And over the whole check only reads, checks, that save, that arrangement save and that restore were sent
+  assert.deepEqual(writes(mock), [...saves, ...arranged, ...restores]);
 });
 
 test('TC-GA-059 REQ-GA-066 REQ-GA-067: a conflict or a refused keep or restore is said and loses nothing', async () => {
@@ -548,9 +563,10 @@ const statesIn = (root) => EDIT_STATES.filter((word) => textOf(root, '[data-area
 
 test('TC-GA-075 REQ-GA-017: the status bar says editing during a session, editable where Edit is offered, read-only elsewhere', async () => {
   // Example: anna on cp2.multi v4 -> "... · version 4 · ... · editable"; Edit -> "editing"; a change -> "editing"; Discard (Yes) -> "editable";
-  // Edit, a change, Keep -> version 5, "editable"; version 2 shown -> "read-only"; ctx.one (not editable) -> "read-only"; ben on cp2.multi -> "read-only".
-  // Given cp2.multi at version 4 and ctx.one open from the mock, as the owner
-  const { root, viewer, editor } = await opened(['cp2.multi', 'ctx.one'], 'cp2.multi');
+  // Edit, a change, Keep -> version 5, "editable"; version 2 shown -> "read-only"; demo.one (not editable) -> "read-only"; ben on cp2.multi -> "read-only";
+  // route 2 answering live_reachable false -> "read-only" on cp2.multi v4 (A-270).
+  // Given cp2.multi at version 4 and demo.one (a kind without a profile, A-230, A-270) open from the mock, as the owner
+  const { root, viewer, editor } = await opened(['cp2.multi'], 'cp2.multi', withProfilelessDemo);
   // Then before Edit the status bar names version 4 and says editable, not read-only
   assert.ok(textOf(root, '[data-area=status-bar]').includes('version 4'));
   assert.deepEqual(statesIn(root), ['editable']);
@@ -585,8 +601,8 @@ test('TC-GA-075 REQ-GA-017: the status bar says editing during a session, editab
   // Then the status bar says read-only (Edit is offered only on the current version)
   assert.ok(textOf(root, '[data-area=status-bar]').includes('version 2'));
   assert.deepEqual(statesIn(root), ['read-only']);
-  // When the owner opens ctx.one, whose kind is not editable
-  await viewer.open('ctx.one');
+  // When the owner opens demo.one, whose kind is not editable
+  await viewer.open('demo.one');
   await settle();
   // Then the status bar says read-only
   assert.deepEqual(statesIn(root), ['read-only']);
@@ -597,4 +613,15 @@ test('TC-GA-075 REQ-GA-017: the status bar says editing during a session, editab
   await settle();
   // Then its status bar says read-only
   assert.deepEqual(statesIn(other.root), ['read-only']);
+  // When the owner opens cp2.multi at version 4 while route 2 answers that the live store does not answer (EDITPLUS's answer helper, A-270)
+  const awayMock = await seededV3Mock(['cp2.multi']);
+  const away = answers(awayMock).on('GET', '/api/v2/store', { status: 200, body: LIVE_AWAY }, { times: Infinity });
+  const third = await editorPageWith({ mock: awayMock });
+  await third.viewer.start();
+  await third.viewer.open('cp2.multi');
+  await settle();
+  // Then its status bar says read-only
+  assert.ok(away.given >= 1, 'the changed answer of route 2 was not given');
+  assert.ok(textOf(third.root, '[data-area=status-bar]').includes('version 4'));
+  assert.deepEqual(statesIn(third.root), ['read-only']);
 });

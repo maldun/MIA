@@ -5,7 +5,8 @@ Extends `if_104_v2_graph_api.GraphApiV2Mock` with what v3 adds (`contracts/IF-10
 - the header fields `categories`, `relations`, `budget` of a context graph in the graph body of check and save, refused for any other kind;
 - the entry `change_header` (derived, and accepted in an editor's list), one per changed header field or description; an editor's entry plays
   back only for a header target of the stored kind and from its stored `before` (interpretation, A-213, D-682);
-- the guard of a kind the editor cannot change on save, restore and copy (`unknown_kind`, `not_editable`), before any other check of the body.
+- the guard of a kind the editor cannot change on save, restore and copy (`unknown_kind`, `not_editable`), before any other check of the body;
+  on copy the two kinds (`kinds_differ`) and the target's guard come before the name and `same_graph` (A-270, D-804).
 
 Fidelity (beyond the v2 mock's, which hold here too: three rules, no record checks, a counter for the time):
 - the registry of kinds is a fixed copy of IF-301 v4 `kinds()` (REGISTRY); a test may add a kind to `self.registry` (TC-API-073);
@@ -194,20 +195,22 @@ class GraphApiV3Mock(GraphApiV2Mock):
         return super().restore(session, graph_id, version, reason)
 
     def copy_step(self, session, graph_id, step, target, name=None, version=None):
-        """POST /api/v2/graphs/<id>/copy-step, the refusals in one fixed order (D-611 (6))"""
+        """POST /api/v2/graphs/<id>/copy-step, the refusals in one fixed order (D-611 (6)): the texts step and target, the two graphs, the
+        kinds (differing, unknown, not editable) before any other check of the body, then the name, the same graph, the step, the name taken,
+        the rules (IF-104 v3 "Kinds the editor cannot change", REQ-API-098; the order of A-270, D-804)"""
         user = self._user(session, owner=True)
         if not isinstance(step, str) or not isinstance(target, str):
             raise ApiError(422, "invalid", detail={"detail": "step and target"})
-        if name is not None and (not isinstance(name, str) or not name or "/" in name):
-            raise ApiError(422, "invalid", detail={"detail": "name"})
         source = self._entry(graph_id, version)["graph"]
         goal = self._entry(target)
-        if target == graph_id:
-            raise ApiError(422, "same_graph")
         from_kind, to_kind = source.get("kind", "workflow"), goal["graph"].get("kind", "workflow")
         if from_kind != to_kind:
             raise ApiError(422, "kinds_differ", detail={"from_kind": from_kind, "to_kind": to_kind})
         self._guard(target)
+        if name is not None and (not isinstance(name, str) or not name or "/" in name):
+            raise ApiError(422, "invalid", detail={"detail": "name"})
+        if target == graph_id:
+            raise ApiError(422, "same_graph")
         node = next((n for n in source["nodes"] if n["id"] == step), None)
         if node is None:
             raise ApiError(404, "not_found", detail={"detail": "step"})
