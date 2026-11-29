@@ -1,6 +1,6 @@
 # Interface note: the replay part in the graph app for the page, contract and browser checks (proposal for Plan step 4, G-V4.REPLAY)
 
-Status: **proposal**, for the owner's approval with A-250 (the red tests use these names). Inside the node N-5 (page code and test hooks); no contract in `contracts/` (D-691: no interface change). Pattern: `../G-V4.VIEW/page-interface-note.md` (D-443) and `../G-V4.EDIT/page-interface-note.md` (D-668), which stay in force; this note adds to them. A change after approval is a plan amendment.
+Status: **approved** by the owner (2026-11-29, D-718, Q-1, as named). The red tests of A-250 use these names. Inside the node N-5 (page code and test hooks); no contract in `contracts/` (D-691: no interface change). Pattern: `../G-V4.VIEW/page-interface-note.md` (D-443) and `../G-V4.EDIT/page-interface-note.md` (D-668), which stay in force; this note adds to them. A change after approval is a plan amendment.
 
 ## Why
 The scenarios of `test-spec.md` say what the replay part shows; the checks need the modules a node test and the contract runner load, the controller REPLAY's part returns, which elements a check reads, what the page hands to the drawing, and a read-only browser hook. TR-REPLAY-007: page checks read DOM text, attributes, the controller's `state()` and what the page hands to the drawing; TR-REPLAY-009: the contract check runs the same module files under Node; TR-REPLAY-010: browser checks wait on page state.
@@ -51,3 +51,4 @@ None in the product: every page check fails at its first call with "graph_app/re
 
 ## History
 - 2026-11-29: proposal written with the red tests of A-250 (Plan step 4).
+- 2026-11-29: approved by the owner as named (D-718, Q-1); the reason of `[data-replay-error]` as proposed (open question 2).

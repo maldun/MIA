@@ -1,11 +1,11 @@
 # A-250: REPLAY's red tests (G-V4.REPLAY, Plan step 4, 2026-11-29)
 
-Status: **proposed**, for the owner's approval; the box below is the owner's to tick. Written in a test session outside the implementing session (TR-REPLAY-014). A-250 is REPLAY's first amendment number (block A-250 to A-259); it was kept for an IF-104 v4 that D-691 made unnecessary.
+Status: **proposed**, for the owner's approval (its open points decided by D-718); the box below is the owner's to tick. Written in a test session outside the implementing session (TR-REPLAY-014). A-250 is REPLAY's first amendment number (block A-250 to A-259); it was kept for an IF-104 v4 that D-691 made unnecessary.
 
 - From: Plan step 4 of G-V4.REPLAY, after EDIT's merge into `goal/v4` and that merge into `goal/v4.replay` (`87d2e6db`; D-693). Sources: `test-spec.md` (TC-GA-076 to 111, SMOKE-REPLAY-001; approved D-715, D-716), `test-requirements.md` (TR-REPLAY-001 to 014, approved), D-709 to D-714 (named parts, golden store with golden 4, 6, 15, viewport 1280 × 800, smoke on the live store at Deploy, generator minimums, REPLAY's own fault wrapper).
-- What: 13 **new** protected files (no installed file changes); the IF-104 v3 mocks and suites, VIEW's and EDIT's checks (TC-GA-033 included) stay byte-identical (D-695, D-714).
+- What: 13 **new** protected files, and one changed protected spec after D-718: `specs/mia/goals/G-V4.REPLAY/test-requirements.md` (TR-REPLAY-013, staged as `specs/mia/amendments/A-250/G-V4.REPLAY-test-requirements.md`, since the deny rule also covers a copy at the mirrored path); the IF-104 v3 mocks and suites, VIEW's and EDIT's checks (TC-GA-033 included) stay byte-identical (D-695, D-714).
 - Why staged: the protected folders are denied to agents; the owner installs with `tools/apply_amendment_a250.sh --do`.
-- Also written (unprotected, in place): `specs/mia/goals/G-V4.REPLAY/page-interface-note.md` (the module, controller, hook and drawing names the checks use; a **proposal** for the owner, see the questions).
+- Also written (unprotected, in place): `specs/mia/goals/G-V4.REPLAY/page-interface-note.md` (the module, controller, hook and drawing names the checks use; approved as named by D-718, Q-1).
 
 ## The checks and their files
 | File (installed path) | Checks | Level, stage |
@@ -53,26 +53,26 @@ Planted defects in the stand-ins (TR-REPLAY-013's list, as far as stand-ins allo
 ## One expected value recalculated by hand (TC-GA-093)
 Sequence D: version 3 of `cp2.multi` is `var.in` (`{"type": "data", "value": "x"}`) → `step.write` (`{"type": "transform", "toolbox_id": "t3"}`) → `var.out`, connections `e1`, `e2`, description `a small workflow`. Version 6 is version 4's content with `var.note` (`{"type": "data", "value": "n"}`) added, `e2` removed, the tool `t5`, description `a compared workflow`; `var.tmp` of version 5 is not in it. `derive` lists removed connections whose ends stay first (`e2`, ends `step.write` → `var.out`), then removed steps (none), added steps (`var.note`), changed steps (`step.write`: `toolbox_id` `t3` → `t5`; `t4` of version 4 does not show, since the comparison is net), added and changed connections (none), last the header (`description`). So four lines: `removed connection e2: step.write → var.out`, `added step var.note` (type `data`), `changed step step.write: toolbox_id: "t3" → "t5"`, `changed the description: "a small workflow" → "a compared workflow"` — the values of TC-GA-093. `derive` of the backend on the two contents gives the same four entries (run once). The states of sequence A after entries 1, 2, 3 (TC-GA-080) were also computed by hand and equal `apply_change`'s (TR-REPLAY-002).
 
-## Deviations and open points (for the owner)
+## Deviations and open points (decided by the owner, D-718, 2026-11-29, all as recommended)
 1. **The page interface** (`page-interface-note.md`): module names `playback.js` (`applyEntry`, `playSpan`), `comparison.js` (`difference`), `replay.js` (`createReplay`, `state()`), `api.js` `changes()`, the hooks of its section 3, the drawing's `change` field, and `window.graphReplayTest`. The checks fix these names; nothing in the approved specs named them.
 2. **F1 and F2 at contract level** act on sequence B kept on a third throw-away store, not on the golden store (TR-REPLAY-003 names "version 6 of sequence B"; the golden store has no sequence B and TR-REPLAY-004 fixes its content).
-3. **TR-REPLAY-013** pairs the defect "the boundary check always saying identical" with TC-GA-091 and TC-GA-107; TC-GA-107 plays only correct records and cannot catch it (TC-GA-091 and TC-GA-105's F2 part do).
+3. **TR-REPLAY-013** paired the defect "the boundary check always saying identical" with TC-GA-091 and TC-GA-107; TC-GA-107 plays only correct records and cannot catch it (TC-GA-091 and TC-GA-105's F2 part do). D-718: paired with TC-GA-091 and TC-GA-105, TC-GA-107 out of its Applies to, the defects file per task (Q-5); TR-REPLAY-013 back to Draft with a History line, in the staged spec.
 4. **TC-GA-107's "every version explained"** also counts a `mismatch` or `differs` jump as a problem (a correct record must play without one); TR-REPLAY-005's "byte-identical records" of seed 1 are compared without `time` (the clock's, not the generator's). The reason counts of D-713 are counted over the entries of `editor` records.
-5. **plant_defects.py** runs every check with Python; the page checks are Node files, and the defects' `old` texts can only be written once the code exists. The defect list of TR-REPLAY-013 is therefore recorded here and in `plan.md`'s tasks, not as a JSON file; the task that builds the behaviour writes the JSON (with a small Node runner for `.mjs` checks).
+5. **plant_defects.py** runs every check with Python; the page checks are Node files, and the defects' `old` texts can only be written once the code exists. The defect list of TR-REPLAY-013 is therefore recorded here and in `plan.md`'s tasks, not as a JSON file; the task that builds the behaviour writes the JSON, and a small Node runner lets `tools/plant_defects.py` run the `.mjs` checks (D-718, Q-5: a tool change within T-01 or T-06, to be named in step 5's `plan.md`).
 6. TC-GA-109 selects the connection `e1` by a click at its middle with the connections drawn straight (the view setting), since EDIT's page offers no other way to select a connection.
 
 ## How to install
 ```
-bash tools/apply_amendment_a250.sh            # look: 13 files MISSING, --do creates them (--readable, --full)
+bash tools/apply_amendment_a250.sh            # look: 13 files MISSING, 1 DIFFERS; --do writes them (--readable, --full)
 bash tools/apply_amendment_a250.sh --report   # the staged checks on a scratch copy of HEAD (changes nothing here)
 bash tools/apply_amendment_a250.sh --do       # install, then run the checks
 git add tests/helpers/replay_sequences.json tests/helpers/replay_sequences.py tests/helpers/replay_page.mjs tests/helpers/replay_faults.mjs \
         tests/helpers/replay_faults.py tests/helpers/replay_contract.py tests/helpers/replay_contract_runner.mjs tests/helpers/replay_generator.py \
         tests/acceptance/graph_replay_page.test.mjs tests/acceptance/test_replay_contract.py tests/acceptance/test_replay_move.py \
-        tests/acceptance/test_graph_replay_browser.py tests/smoke/smoke_replay.py
-git commit -m "plan: A-250 installed (red tests of REPLAY)"
+        tests/acceptance/test_graph_replay_browser.py tests/smoke/smoke_replay.py specs/mia/goals/G-V4.REPLAY/test-requirements.md
+git commit -m "plan: A-250 installed (red tests of REPLAY, TR-REPLAY-013 by D-718)"
 git tag plan-baseline-replay
 ```
-`--do` writes exactly these 13 paths: `tests/helpers/replay_sequences.json`, `tests/helpers/replay_sequences.py`, `tests/helpers/replay_page.mjs`, `tests/helpers/replay_faults.mjs`, `tests/helpers/replay_faults.py`, `tests/helpers/replay_contract.py`, `tests/helpers/replay_contract_runner.mjs`, `tests/helpers/replay_generator.py`, `tests/acceptance/graph_replay_page.test.mjs`, `tests/acceptance/test_replay_contract.py`, `tests/acceptance/test_replay_move.py`, `tests/acceptance/test_graph_replay_browser.py`, `tests/smoke/smoke_replay.py`. `--report` writes only into a new temporary folder, removed at its end.
+`--do` writes exactly these 14 paths: `tests/helpers/replay_sequences.json`, `tests/helpers/replay_sequences.py`, `tests/helpers/replay_page.mjs`, `tests/helpers/replay_faults.mjs`, `tests/helpers/replay_faults.py`, `tests/helpers/replay_contract.py`, `tests/helpers/replay_contract_runner.mjs`, `tests/helpers/replay_generator.py`, `tests/acceptance/graph_replay_page.test.mjs`, `tests/acceptance/test_replay_contract.py`, `tests/acceptance/test_replay_move.py`, `tests/acceptance/test_graph_replay_browser.py`, `tests/smoke/smoke_replay.py`, and the changed `specs/mia/goals/G-V4.REPLAY/test-requirements.md`. `--report` writes only into a new temporary folder, removed at its end.
 
 - Approval: [ ] the owner

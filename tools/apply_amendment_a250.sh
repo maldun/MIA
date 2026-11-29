@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # Amendment A-250 (G-V4.REPLAY Plan step 4, D-709 to D-717; specs/mia/amendments/A-250-note.md): REPLAY's red tests, written outside the
-# implementing session. Installs 13 new protected files from specs/mia/amendments/A-250/ (no installed file changes; the IF-104 v3 mocks, VIEW's and
+# implementing session. Installs 13 new protected files and one changed spec from specs/mia/amendments/A-250/ (no installed file changes; the IF-104 v3 mocks, VIEW's and
 # EDIT's checks and TC-GA-033 stay byte-identical, D-695, D-714):
 #   tests/helpers/   replay_sequences.json replay_sequences.py replay_page.mjs replay_faults.mjs replay_faults.py replay_contract.py
 #                    replay_contract_runner.mjs replay_generator.py
 #   tests/acceptance/ graph_replay_page.test.mjs test_replay_contract.py test_replay_move.py test_graph_replay_browser.py
 #   tests/smoke/     smoke_replay.py
+# and changes one protected spec (D-718, Q-3 and Q-5): specs/mia/goals/G-V4.REPLAY/test-requirements.md (TR-REPLAY-013, back to Draft), staged as
+# specs/mia/amendments/A-250/G-V4.REPLAY-test-requirements.md
 # INSTALL IT ON THE LINE OF WORK goal/v4.replay.
 #   bash tools/apply_amendment_a250.sh             look: show what would be created (changes nothing); --readable for the readable form, --full uncut
 #   bash tools/apply_amendment_a250.sh --report    run the staged checks on a scratch copy of HEAD with the drafts installed (changes nothing here)
 #   bash tools/apply_amendment_a250.sh --do        install, then run the new checks; commit afterwards as
-#                                                  "plan: A-250 installed (red tests of REPLAY)" and tag plan-baseline-replay (TR-REPLAY-014)
+#                                                  "plan: A-250 installed (red tests of REPLAY, TR-REPLAY-013 by D-718)" and tag plan-baseline-replay (TR-REPLAY-014)
 set -eu
 cd "$(dirname "$0")/.."
 A=specs/mia/amendments/A-250
@@ -44,6 +46,7 @@ if [ "${1:-}" = "--report" ]; then
     trap 'rm -rf "$scratch"' EXIT
     git archive HEAD | tar -x -C "$scratch"
     for f in $FILES; do mkdir -p "$scratch/$(dirname "$f")"; cp "$A/$f" "$scratch/$f"; done
+    cp "$A/G-V4.REPLAY-test-requirements.md" "$scratch/specs/mia/goals/G-V4.REPLAY/test-requirements.md"
     echo "scratch copy of HEAD with the drafts installed: $scratch (removed at the end)"
     (cd "$scratch" && run_checks)
     exit 0
@@ -54,6 +57,7 @@ for arg in "$@"; do [ "$arg" = "--readable" ] && args+=(--report) || args+=("$ar
 . tools/amendment_lib.sh
 amendment_args "${args[@]+"${args[@]}"}"
 for f in $FILES; do copy "$A/$f" "$f"; done
+copy "$A/G-V4.REPLAY-test-requirements.md" specs/mia/goals/G-V4.REPLAY/test-requirements.md
 finish
 
 echo
