@@ -32,7 +32,7 @@ Form as CONTEXT's and EDIT's plans (`specs/mia/goals/G-V4.CONTEXT/plan.md`, `git
 `python ~/.claude/skills/dev-workflow/scripts/goal_check.py --spec-dir specs/mia` and `trace_check.py` (new findings only); update `goal.md`'s Phases/Plan row (step 5 drafted, gate open).
 
 ## Numbers
-REPLAY's decision block ends at **D-719** (D-718, D-719 may be taken by step 4): **ask the owner for a new block** before the next decision (free on every branch on 2026-11-29: D-810 to D-839, check again). Amendments A-251 to A-259; REQ-GA and TC-GA up to 139 (D-706).
+REPLAY's decision block ends at **D-719** (D-718, D-719 may be taken by step 4): **ask the owner for a new block** before the next decision (D-780 to D-809 is proposed for EDITPLUS and D-810 onward is already in use on some branch; D-840 to D-869 was free on every branch on 2026-11-29, check again). Amendments A-251 to A-259; REQ-GA and TC-GA up to 139 (D-706).
 
 ## Start prompt
 ```
