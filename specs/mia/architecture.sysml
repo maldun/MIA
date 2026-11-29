@@ -6096,7 +6096,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-028'> AGraphOfAnotherKind_Ga028 {
         subject s : GraphApp;
-        doc /* When a graph is not a workflow graph, the Graph app shall draw its steps in one neutral shape with their type in words, without trust marks, read-only. */
+        doc /* When a graph is neither a workflow graph nor a context graph, the Graph app shall draw its steps in one neutral shape with their type in words, without trust marks, read-only. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-029'> StoredTextStaysText_Ga029 {
@@ -6444,11 +6444,6 @@ package MIA_NodeRequirements {
         doc /* While the owner edits a context graph, the Graph app shall offer as the kinds of a new step exactly the categories of the working copy's header. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
-    requirement def <'REQ-GA-047'> ASourceNoteOnEveryItem_Ga047 {
-        subject s : GraphApp;
-        doc /* While the owner edits a step or connection of a context graph, the Graph app shall show its source note as a required field. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
     requirement def <'REQ-GA-048'> OnlyRelationsTheTwoEndsAllow_Ga048 {
         subject s : GraphApp;
         doc /* When the owner connects two steps of a context graph, the Graph app shall offer only the relations whose `from` lists the first step's category and whose `to` lists the second's. */
@@ -6472,16 +6467,6 @@ package MIA_NodeRequirements {
     requirement def <'REQ-GA-052'> ShapeColourAndWordsPerCategory_Ga052 {
         subject s : GraphApp;
         doc /* The Graph app shall draw each step of a context graph with the shape and colour that its page-side table gives for the step's category, and with the category's name. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-053'> TheLegendOfAContextGraph_Ga053 {
-        subject s : GraphApp;
-        doc /* While a context graph is shown, the Graph app shall show a legend of the categories it draws, not the legend of workflow steps. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-054'> ContextContentIsShownAsText_Ga054 {
-        subject s : GraphApp;
-        doc /* The Graph app shall put every field, category name, relation name and source note of a context graph into the page and the picture as text, never as markup. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-055'> AC1InTheBrowser_Ga055 {
@@ -7273,14 +7258,11 @@ package MIA_NodeRequirements {
     requirement r_req_api_067 : TheEditorProfileOfTheContextKind_Api067;
     requirement r_req_api_068 : TheHeaderInTheGraphBody_Api068;
     requirement r_req_ga_046 : TheStepTypesAreTheGraphSCategories_Ga046;
-    requirement r_req_ga_047 : ASourceNoteOnEveryItem_Ga047;
     requirement r_req_ga_048 : OnlyRelationsTheTwoEndsAllow_Ga048;
     requirement r_req_ga_049 : TheHeaderEditedAsJSONText_Ga049;
     requirement r_req_ga_050 : HeaderTextThatIsNotJSON_Ga050;
     requirement r_req_ga_051 : CopyCategoriesAndRelationsFromAnotherGraph_Ga051;
     requirement r_req_ga_052 : ShapeColourAndWordsPerCategory_Ga052;
-    requirement r_req_ga_053 : TheLegendOfAContextGraph_Ga053;
-    requirement r_req_ga_054 : ContextContentIsShownAsText_Ga054;
     requirement r_req_ga_055 : AC1InTheBrowser_Ga055;
 
     satisfy r_req_clv_001 by mia.frontEnd;
@@ -8066,14 +8048,11 @@ package MIA_NodeRequirements {
     satisfy r_req_api_067 by mia.webApp;
     satisfy r_req_api_068 by mia.webApp;
     satisfy r_req_ga_046 by mia.graphApp;
-    satisfy r_req_ga_047 by mia.graphApp;
     satisfy r_req_ga_048 by mia.graphApp;
     satisfy r_req_ga_049 by mia.graphApp;
     satisfy r_req_ga_050 by mia.graphApp;
     satisfy r_req_ga_051 by mia.graphApp;
     satisfy r_req_ga_052 by mia.graphApp;
-    satisfy r_req_ga_053 by mia.graphApp;
-    satisfy r_req_ga_054 by mia.graphApp;
     satisfy r_req_ga_055 by mia.graphApp;
     allocate r_req_clv_001 to mia.frontEnd;
     allocate r_req_clv_002 to mia.frontEnd;
@@ -8858,14 +8837,11 @@ package MIA_NodeRequirements {
     allocate r_req_api_067 to mia.webApp;
     allocate r_req_api_068 to mia.webApp;
     allocate r_req_ga_046 to mia.graphApp;
-    allocate r_req_ga_047 to mia.graphApp;
     allocate r_req_ga_048 to mia.graphApp;
     allocate r_req_ga_049 to mia.graphApp;
     allocate r_req_ga_050 to mia.graphApp;
     allocate r_req_ga_051 to mia.graphApp;
     allocate r_req_ga_052 to mia.graphApp;
-    allocate r_req_ga_053 to mia.graphApp;
-    allocate r_req_ga_054 to mia.graphApp;
     allocate r_req_ga_055 to mia.graphApp;
 
     dependency from r_req_clv_001 to r_req_fe_001;

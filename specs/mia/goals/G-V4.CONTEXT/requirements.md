@@ -315,12 +315,10 @@
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the form of a step and of a connection of `ctx.lookup` has the field "source note"; clearing it shows the field's message and the rule `source_note` naming the item (exact)
-- Acceptance criterion (proposed, A-230 Q-1): the form of a step and of a connection of `ctx.lookup` has the required field "source note"; clearing it shows the field's message and leaves the working copy as it was; a new step and a new connection without a note are named by the rule `source_note` (exact)
+- Acceptance criterion: the form of a step and of a connection of `ctx.lookup` has the required multi-line field "source note"; clearing an existing note shows the field's message and keeps the old value in the working copy; a new step and a new connection without a note are named by the rule `source_note` (exact)
 - Verified by: TC-GA-043
-- Status: Approved
-- Proposed change: A-230, Q-1 of `specs/mia/amendments/A-230-note.md` (the criterion marked "proposed" above); the approved criterion stays in force until the owner decides, then the requirement goes to Draft for re-approval
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28); Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: criterion proposed anew by A-230 (EDIT's form does not apply an empty required value, REQ-GA-074, so clearing cannot make the rule name the item)
+- Status: Draft (proposed change; in force until it is approved: the form of a step and of a connection of `ctx.lookup` has the field "source note"; clearing it shows the field's message and the rule `source_note` naming the item (exact))
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28); Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: criterion changed by A-230 (D-657, Q-1: EDIT's form does not apply an empty required value, REQ-GA-074; D-659, Q-4: multi-line), Draft for the owner's re-approval
 
 ### REQ-GA-048 – Only relations the two ends allow
 - Level: low   Subject: GraphApp
@@ -392,17 +390,15 @@
 ### REQ-GA-053 – The legend of a context graph
 - Level: low   Subject: GraphApp
 - Group: LK
-- Text: While a context graph is shown, the Graph app shall show a legend of the categories it draws, not the legend of workflow steps.
+- Text: While a graph is shown, the Graph app shall show a legend of what it draws: for a context graph its categories, for a workflow graph its step types.
 - Rationale: D-639 F9; the prototype said "ellipse: data step" for a context graph (finding 9)
 - Parent: HR-004
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: opening `ctx.lookup` shows each category of its steps with its shape and colour in the legend and no "data step" or "processing step"; opening a workflow graph shows the workflow legend (exact)
-- Acceptance criterion (proposed, A-230 Q-3): opening `ctx.lookup` shows each category of its steps with its shape and colour in the legend and no "data step" or "processing step"; opening a workflow graph shows no category legend (exact)
+- Acceptance criterion: opening `ctx.lookup` shows in the legend each category of its steps (header order) with its name, shape and colour, and no "data step", "processing" or "loop-controlling"; opening `cp2.multi` shows each workflow step type its steps use, in the order data, transform, master, with the word and shape of VIEW's workflow look (`graph_app/step-marks.js` `kindOf`: data "data" ellipse, transform "processing" box, master "loop-controlling" hexagon) and no category; a graph of another kind shows no legend (exact)
 - Verified by: TC-GA-049
-- Status: Approved
-- Proposed change: A-230, Q-3 of `specs/mia/amendments/A-230-note.md` (the criterion marked "proposed" above); the approved criterion stays in force until the owner decides, then the requirement goes to Draft for re-approval
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: criterion proposed anew by A-230 (the product page has no workflow legend, unlike the prototype's)
+- Status: Draft (proposed change; in force until it is approved: Text: While a context graph is shown, the Graph app shall show a legend of the categories it draws, not the legend of workflow steps. Acceptance criterion: opening `ctx.lookup` shows each category of its steps with its shape and colour in the legend and no "data step" or "processing step"; opening a workflow graph shows the workflow legend (exact))
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: text and criterion changed by A-230 (D-658, Q-3, not the recommended option: a workflow legend is added; the product page had none, unlike the prototype), Draft for the owner's re-approval
 
 ## Group SC – content is text
 
@@ -414,10 +410,10 @@
 - Parent: HR-006
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a context graph whose category name, relation name, a field value and a source note are each `<img src=x onerror=alert(1)>` shows that text literally in the form, the step list, the legend and the picture labels, and no element `img` is created (exact)
+- Acceptance criterion: a context graph whose category name, relation name, a field value and a source note are each `<img src=x onerror=alert(1)>` shows that text literally in the form, the step list, the legend and the picture labels, and no element `img` is created; the text fields of the form are multi-line, so a value with a new line is shown as typed (exact)
 - Verified by: TC-GA-050
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-28
+- Status: Draft (proposed change; in force until it is approved: a context graph whose category name, relation name, a field value and a source note are each `<img src=x onerror=alert(1)>` shows that text literally in the form, the step list, the legend and the picture labels, and no element `img` is created (exact))
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: criterion changed by A-230 (D-659, Q-4, not the recommended option: the text fields of a context graph's form are multi-line), Draft for the owner's re-approval
 
 ## Group AC – end to end
 
