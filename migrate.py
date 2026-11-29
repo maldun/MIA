@@ -9,7 +9,7 @@ Migration between the file storage and the database, and the library export and 
   python -m MIA.migrate sync           --data DIR | --database-url URL  --copy DIR
   python -m MIA.migrate move-documents --trial | --real  --data DIR | --database-url URL  [--reports DIR]
   python -m MIA.migrate retire         --report PATH  --data DIR | --database-url URL  [--archive DIR]
-  python -m MIA.migrate import SKILL... [--yes]  --data DIR | --database-url URL                          (not built yet)
+  python -m MIA.migrate import SKILL... [--yes]  --data DIR | --database-url URL
 
 Each direction is one command and both use the same code (graph_store_transfer.move_store), so a round trip gives back the files. A second run
 copies nothing; a target with a different history is a conflict, a record that put would refuse and a graph whose header names a missing step,
@@ -24,6 +24,10 @@ copy of the live store in a new temporary files store, `--real` on the live stor
 a real-move report of the current rows, after an archive into --archive (default the folder of the report); exit 1 with the reason when refused
 (REQ-WFM-213 to 215).
 
+import saves each named skill's converted pipeline as its stored graph `<pipeline name>@<pipeline version>` (REQ-WFM-216 to 221): a first
+import saves version 1, an unchanged one adds nothing, a changed one lists its differences and saves only with --yes; the nine user-interface
+skills are refused until G-V4.GRAPHAPI.SWITCH. One line per skill; exit 1 when any skill was refused or differs without --yes.
+
 lag and sync keep a copy folder in step with the live store (the data folder, or the database when an address is given; REQ-SLY-039): lag prints
 one line per graph that is not current, sync brings the copy to the live store, names what it set aside and is refused while another sync holds
 the copy's lock (REQ-SLY-024 to 028). They may run while MIA runs.
@@ -31,6 +35,7 @@ the copy's lock (REQ-SLY-024 to 028). They may run while MIA runs.
 import argparse
 import os
 import sys
+import tempfile
 
 try:
     from . import graph_migration
@@ -99,9 +104,6 @@ def main(argv=None, open_db=_open_postgres):
 def _run(argv, open_db):
     parser = _parser()
     args = parser.parse_args(argv)
-    if args.command == "import":
-        print("not built yet (G-V4.GRAPHSTORE.MIGRATION)")
-        return 1
     if args.command in MIGRATION:
         return _migration_command(parser, args, open_db)
     if args.command in ("lag", "sync"):
@@ -183,6 +185,8 @@ def _migration_command(parser, args, open_db):
         parser.error("move-documents needs exactly one of --trial and --real")
     if args.command == "retire" and not args.report:
         parser.error("retire needs --report")
+    if args.command == "import" and not args.skills:
+        parser.error("import needs at least one skill")
     reports = args.reports or (os.path.join(args.data, "reports", "migration") if args.data else None)
     if args.command == "move-documents" and not reports:
         parser.error("move-documents on a database needs --reports")
@@ -194,6 +198,8 @@ def _migration_command(parser, args, open_db):
     try:
         if args.command == "retire":
             return _retire(live, args)
+        if args.command == "import":
+            return _import(live, args)
         if args.trial:
             report, copy = graph_migration.trial(live)
             print("trial store: %s" % copy)
@@ -209,6 +215,51 @@ def _migration_command(parser, args, open_db):
     json_path, txt_path = graph_migration.write_report(report, reports)
     print("report: %s and %s" % (json_path, txt_path))
     return 0 if report["moved"] else 1
+
+
+def _import(live, args):
+    """import of each named skill as its stored graph (REQ-WFM-216 to 221): one line per skill, the differences below a changed one;
+    exit 1 when any skill was refused or differs without --yes"""
+    try:
+        from . import graph_import
+        from .graph_model import GraphModel
+    except ImportError:
+        import graph_import
+        from graph_model import GraphModel
+    import shutil
+    work = tempfile.mkdtemp(prefix="mia-import-")
+    try:
+        store, core = GraphModel(Storage(live), "import"), _skill_core(work)
+        answers = [(skill, graph_import.import_skill(core, skill, store, agree=args.yes)) for skill in args.skills]
+    finally:
+        shutil.rmtree(work, True)
+    failed = False
+    for skill, answer in answers:
+        status = answer["status"]
+        if status in ("saved", "unchanged"):
+            print("%s: %s %s version %d" % (skill, status, answer["graph"], answer["version"]))
+            continue
+        failed = True
+        if status == "refused":
+            print("%s: refused, %s" % (skill, answer["reason"]))
+            continue
+        print("%s: differs from %s version %d, nothing saved (--yes saves it)" % (skill, answer["graph"], answer["version"]))
+        for change in answer["differences"]:
+            print(("  %s %s %s: %s" % (change["what"], change["id"], change["change"], ", ".join(change["fields"]))).rstrip(": "))
+    return 1 if failed else 0
+
+
+def _skill_core(work):
+    """a Core without a model on this MIA's skills and library, only to read and convert the pipelines; its run log and library index go to the
+    temporary folder `work`, so the import writes nothing into the checkout"""
+    try:
+        from .core import Core
+        from .library import Library
+    except ImportError:
+        from core import Core
+        from library import Library
+    here = os.path.dirname(os.path.abspath(__file__))
+    return Core(os.path.join(here, "skills"), Library(os.path.join(here, "library"), None, os.path.join(work, "library.sqlite")), work)
 
 
 def _retire(live, args):

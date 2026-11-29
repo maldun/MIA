@@ -8,7 +8,7 @@ Started 2026-11-29 from `plan-baseline-migration` (plan gate ticked 2026-11-28).
 |---|---|---|---|---|
 | T-01 The move and its report | done | 9eaed472 | TC-WFM-200 (files, PostgreSQL), 201 to 204, 206; TC-RTB-040; TC-IF-302-15 (real side); new unit tests `test_record_tables_migrate.py` (3), `test_graph_migration.py` (5) | defects of TR-MIGRATION-009 below |
 | T-02 Trial, removal and the commands | done | f0ac320b | TC-WFM-205 (files, PostgreSQL), 207, 208, 217; TC-SLY-042 kept green (files, PostgreSQL); SMOKE-MIGRATION-001 green on a copy of a test store (review in three versions, ctx, a derived chat document; run through a symlink `MIA` to the worktree); new unit tests `test_migrate_documents.py` (3) | runbook section "Move of the old graph documents" |
-| T-03 The import | stopped (F-1) | – | TC-WFM-210, 211 green with the draft; TC-WFM-209 red for research and verify_computable | waits for the owner's decision on F-1; the draft `graph_import.py` is in the working tree, not committed |
+| T-03 The import | done | (this commit) | TC-WFM-209 to 211 (after A-242, D-574); `test_eval_cli_stored.py`, `test_eval_cli.py`, `test_eval_cli_converted.py`; new unit tests `test_migrate_import.py` (4); demonstrator `python -m MIA.migrate import verify_claim --data <store>`: `saved verify.single@1 version 1`, again `unchanged` | `tools/eval.py store_skill_graph` saves through `import_skill` (a user-interface skill now has no `--stored` run: it is refused as in the app) |
 | T-04 Skills run from their stored graph in the app | waiting for T-03 | – | – | depends on T-03 |
 | T-05 Snapshots of stored graphs | done | f7163166 | TC-WFM-212 to 214; TC-IF-203-18 to 20 (mock and real side); TC-IF-203-21 skipped on both sides until IF-301 v6; v2 snapshot suite, `test_snapshot_store.py`, `test_library_snapshots.py`, IF-104 v1 and v2 suites, `test_view_backend.py` green; new unit tests `test_snapshot_graphs.py` (4) | |
 | T-06 The document form gets no new rows | done | 1736ea32 | TC-WFM-215, 216; `test_review_entry.py`, `test_review_wiring.py`, `test_run_workflow.py` changed with the behaviour | `tools/eval.py` needed no change: it writes no document row (its `store_skill_graph` saves the stored form) |
@@ -34,6 +34,9 @@ Each defect patched in for one run of its check (script outside the repository, 
 | T-05 | an old item not mapped | TC-WFM-214 | fails |
 | T-06 | review seeded over an old row | TC-WFM-215 | fails |
 | T-06 | a `workflows` write left in `sync_skills` | TC-WFM-216 | fails |
+| T-03 | an import that always adds a version | TC-WFM-209, 210 | fails (2 failures) |
+| T-03 | a changed import saved without the yes | TC-WFM-210 | fails |
+| T-03 | chat imported | TC-WFM-211 | fails |
 
 ## Findings
 | Finding | Task | Covered by test |
@@ -68,6 +71,8 @@ Each defect patched in for one run of its check (script outside the repository, 
 | A graph put back after a failed restore gets a `restore` record whose reason is `put back after the failed restore of <name>` | `snapshot_store._put_back` | IF-203 v4 says "saving its content from before the call as a new version"; the record's reason is not fixed |
 | `WorkflowLibrary.storage` (read-only) gives the review extension the Storage to seed its graph into, because the services of the app name only the library | `workflow_library.py`, `extensions/review/entry.py` | none |
 | `sync_skills` keeps its name and signature and returns `{"stored", "not_imported", "graphs", "problems"}`; `tools/sync_workflows.py` prints that list and lost `--do` | `run_workflow.sync_skills`, `tools/sync_workflows.py` | plan option "a report of the skills and their stored graphs" |
+| `migrate import` prints one line per skill (`<skill>: saved|unchanged <graph> version <n>`, `<skill>: refused, <reason>`, `<skill>: differs from <graph> version <n>, nothing saved (--yes saves it)` with one line per difference below); exit 1 when any skill was refused or differs without `--yes`, the other skills still run | `migrate._import` | interface names only the command; Verify: accept the texts |
+| `migrate import` reads the skills and the library beside `migrate.py` (no option for other folders) | `migrate._skill_core` | none |
 | Report file names use UTC time with microseconds (`20261129T101500123456Z-trial.json`) so two reports of one second do not overwrite each other | `graph_migration.write_report` | interface: `<time>-<kind>.json` |
 
 ## Decisions
