@@ -36,9 +36,6 @@ copy "$A/tests/helpers/builder_oracle/docs/wikinews.txt" tests/helpers/builder_o
 copy "$A/tests/helpers/builder_oracle/__init__.py" tests/helpers/builder_oracle/__init__.py
 copy "$A/tests/helpers/builder_oracle/option1.py" tests/helpers/builder_oracle/option1.py
 copy "$A/tests/helpers/builder_oracle/option_df.py" tests/helpers/builder_oracle/option_df.py
-copy "$A/tests/helpers/builder_oracle/__pycache__/checks.cpython-312.pyc" tests/helpers/builder_oracle/__pycache__/checks.cpython-312.pyc
-copy "$A/tests/helpers/builder_oracle/__pycache__/option1.cpython-312.pyc" tests/helpers/builder_oracle/__pycache__/option1.cpython-312.pyc
-copy "$A/tests/helpers/builder_oracle/__pycache__/option_df.cpython-312.pyc" tests/helpers/builder_oracle/__pycache__/option_df.cpython-312.pyc
 copy "$A/tests/acceptance/builder_common.py" tests/acceptance/builder_common.py
 copy "$A/tests/acceptance/test_builder_steps.py" tests/acceptance/test_builder_steps.py
 copy "$A/tests/acceptance/test_builder_checks.py" tests/acceptance/test_builder_checks.py
