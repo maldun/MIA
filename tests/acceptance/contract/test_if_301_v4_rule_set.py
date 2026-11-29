@@ -20,11 +20,11 @@ sys.path.insert(0, os.path.join(REPO, "tests", "helpers", "mocks"))
 
 from contract import contract, each_provider  # noqa: E402
 from markers import mark                      # noqa: E402
-from rules_graphs import TEXT, connection, converted_skill, data, graph, step, transform   # noqa: E402
+from rules_graphs import TEXT, connection, converted_skill, data, graph, sound_context, step, transform   # noqa: E402
 
 IF = "IF-301"
 WORKFLOW = ["step_identity", "step_kind", "connection_endpoints", "duplicate_connection", "adjacency", "single_writer", "stop_limit", "cycle"]
-CONTEXT = ["step_identity", "connection_endpoints", "duplicate_connection"]
+CONTEXT = ["header", "step_identity", "connection_endpoints", "duplicate_connection", "category", "budget", "source_note", "relation"]   # A-225
 
 
 def subject(kind):
@@ -54,7 +54,7 @@ class RuleSetV4Contract(unittest.TestCase):
     def test_golden_24_the_registry(self, rules):
         """TC-IF-301-27: kinds() equals the registry of the contract; a changed answer does not change the next one.
 
-        Example: kinds() == {"workflow": {"rules": [eight names], "runs": True}, "context": {"rules": [three names], "runs": False}}.
+        Example: kinds() == {"workflow": {"rules": [eight names], "runs": True}, "context": {"rules": [eight names of A-225], "runs": False}}.
         """
         # Given: the provider; When: kinds() is read, changed and read again
         expected = {"workflow": {"rules": WORKFLOW, "runs": True}, "context": {"rules": CONTEXT, "runs": False}}
@@ -109,9 +109,10 @@ class RuleSetV4Contract(unittest.TestCase):
 
         Example: [duplicate_connection ["e2"]] and [].
         """
-        # Given: a context graph with e1, e2 both from c1 to c2, and one with c1 -> c2 -> c1 between steps of one category
-        doubled = graph([step("c1", "entity"), step("c2", "entity")], [connection("e1", "c1", "c2"), connection("e2", "c1", "c2")], kind="context")
-        cycle = graph([step("c1", "entity"), step("c2", "entity")], [connection("e1", "c1", "c2"), connection("e2", "c2", "c1")], kind="context")
+        # Given: a context graph with e1, e2 both from c1 to c2, and one with c1 -> c2 -> c1 between steps of one category; since A-225 both
+        # list the category and a relation allowing it, with a source note on every item, so no other rule of the context kind breaks
+        doubled = sound_context(graph([step("c1", "entity"), step("c2", "entity")], [connection("e1", "c1", "c2"), connection("e2", "c1", "c2")], kind="context"))
+        cycle = sound_context(graph([step("c1", "entity"), step("c2", "entity")], [connection("e1", "c1", "c2"), connection("e2", "c2", "c1")], kind="context"))
         # When: each is checked; Then: the first names e2, the second nothing
         self.assertEqual(rules.rule_report(doubled), [item("duplicate_connection", ["e2"])])
         self.assertEqual(rules.rule_report(cycle), [])

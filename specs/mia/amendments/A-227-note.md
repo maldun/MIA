@@ -2,7 +2,7 @@
 
 Status: **drafted, for the owner's approval.** Staged with A-225's test amendment in `specs/mia/amendments/A-225/`, installed by the same script (`tools/apply_amendment_a225.sh --do`, extended for A-227).
 
-- [ ] A-227 approved by the owner (maldun), together with TR-CONTEXT-008's new text. Date:
+- [X] A-227 approved by the owner (maldun), together with TR-CONTEXT-008's new text. Date: 2026-11-28
 
 From: D-649 (open item 1 of `handover-2026-11-28-g-v4-context-red-tests-staged.md`). Builds on IF-301 v6 (A-225).
 
