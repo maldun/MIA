@@ -1,6 +1,6 @@
-"""deploy/deploy-current.sh, the living MVP of G-V4 T-LIVE-01 (D-750, D-751), on throw-away things: its own git repository (an export of this
-checkout, three commits), store volume, port, image name, compose project, state folder and record; the model server is the IF-103 stand-in of
-tests/helpers in a container on the project's network. Nothing of the owner's (the live store, mia-live, localhost/mia:dev) is touched.
+"""deploy/deploy-current.sh, the living MVP of G-V4 T-LIVE-01 (D-750 to D-755), on throw-away things: its own git repository (an export of
+this checkout, three commits), data volume (a store with an account, and the other files of a data folder), ports, image name, compose project,
+state folder and record; the model server is the IF-103 stand-in of tests/helpers in a container on the project's network. Nothing of the owner's (the live store, mia-live, localhost/mia:dev) is touched.
 Builds three images (minutes; the pip layer comes from the cache). Skips where podman, podman-compose or the pinned base images are missing.
 Run with: python tests/test_deploy_current.py
 """
@@ -15,6 +15,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import ssl
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,7 +24,9 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 
+import accounts                                  # noqa: E402
 import transfer_stores as ts                      # noqa: E402
+from storage import Storage                       # noqa: E402
 from storage_files import FileBackend             # noqa: E402
 
 STAND_IN = os.path.join(HERE, "helpers", "mocks", "if_103_model_server_http.py")
@@ -32,6 +36,10 @@ IMAGE = "localhost/mia-livetest-" + RUN
 SOURCE = PROJECT + "-source"
 NETWORK = PROJECT + "_default"
 MODEL = PROJECT + "-model"
+PASSWORD = secrets.token_hex(8)
+# the files of a data folder beside the store (D-754): owned by the container's user as in the release's volume, one of them readable by it only
+OTHER_FILES = {"memories.json": '[{"role": "user", "content": "hello"}]', "chat_log.jsonl": '{"t": "hi"}\n', "calibration.txt": "address me master", "presets/p.json": "{}",
+               "editor_token.txt": "secret-token"}
 
 
 def sh(*args, check=True, **kw):
@@ -104,6 +112,7 @@ class DeployCurrent(unittest.TestCase):
         git(cls.repo, "commit", "-qam", "C broken")
         cls.commit_c = git(cls.repo, "rev-parse", "--short=8", "HEAD")
         cls.port = free_port()
+        cls.https_port = free_port()
         cls.record = os.path.join(cls.tmp, "current-state.md")
         cls.state = os.path.join(cls.tmp, "state")
         empty = os.path.join(cls.tmp, "empty")
@@ -111,15 +120,25 @@ class DeployCurrent(unittest.TestCase):
         env_file = os.path.join(cls.tmp, "env")
         with open(env_file, "w", encoding="utf-8") as fp:
             fp.write("SEARXNG_SECRET=%s\nOLLAMA_URL=http://%s:11434\nPOSTGRES_PASSWORD=never-used\n" % (secrets.token_hex(16), MODEL))
-        cls.env = {**os.environ, "MIA_LIVE_PROJECT": PROJECT, "MIA_LIVE_PORT": str(cls.port), "MIA_LIVE_IMAGE": IMAGE,
+        local_cfg = os.path.join(cls.tmp, "setup_cfg.local.json")
+        with open(local_cfg, "w", encoding="utf-8") as fp:
+            json.dump({"accounts_enabled": True}, fp)
+        cls.env = {**os.environ, "MIA_LIVE_PROJECT": PROJECT, "MIA_LIVE_PORT": str(cls.port), "MIA_LIVE_HTTPS_PORT": str(cls.https_port),
+                   "MIA_LIVE_LOCAL_CFG": local_cfg, "MIA_LIVE_IMAGE": IMAGE,
                    "MIA_LIVE_SOURCE_VOLUME": SOURCE, "MIA_LIVE_ENV": env_file, "MIA_LIVE_STATE": cls.state, "MIA_LIVE_RECORD": cls.record,
                    "MIA_LIVE_WAIT": "240", "MIA_CHARACTER_DIR": empty, "MIA_KOKORO_DIR": empty, "MIA_BACKGROUND_DIR": empty}
-        # the live store stand-in: a small store with graphs, owned by the container's user as in the release's volume
+        # the live data folder stand-in: a small store with graphs and an account, and the other files of a data folder, all owned by the
+        # container's user as in the release's volume (editor_token.txt readable by it only)
         store = os.path.join(cls.tmp, "store")
-        ts.small_store(FileBackend(os.path.join(store, "db")))
+        backend = ts.small_store(FileBackend(os.path.join(store, "db")))
+        accounts.create(Storage(backend), "owner", PASSWORD, "test")
+        for name, text in OTHER_FILES.items():
+            os.makedirs(os.path.dirname(os.path.join(store, name)), exist_ok=True)
+            with open(os.path.join(store, name), "w", encoding="utf-8") as fp:
+                fp.write(text)
         sh("podman", "volume", "create", SOURCE)
         sh("podman", "run", "--rm", "--pull=never", "--network", "none", "-v", "%s:/d" % SOURCE, "-v", "%s:/s:ro,z" % store, base_image(),
-           "sh", "-c", "cp -a /s/. /d/ && chown -R 1000:1000 /d")
+           "sh", "-c", "cp -a /s/. /d/ && chown -R 1000:1000 /d && chmod 600 /d/editor_token.txt")
         cls.source_sums = cls.checksums()
         # the model server stand-in on the project's network, under the name OLLAMA_URL gives
         model_dir = os.path.join(cls.tmp, "model")
@@ -131,21 +150,39 @@ class DeployCurrent(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        left = sh("podman", "ps", "-aq", "--filter", "label=com.docker.compose.project=" + PROJECT, check=False).stdout.split()
-        sh("podman", "rm", "-f", MODEL, *left, check=False)
+        for project in (PROJECT, PROJECT + "-other"):          # -other: a port test that ran further than it should
+            left = sh("podman", "ps", "-aq", "--filter", "label=com.docker.compose.project=" + project, check=False).stdout.split()
+            sh("podman", "rm", "-f", *left, check=False)
+            volumes = sh("podman", "volume", "ls", "-q", "--filter", "label=mia-live.project=" + project, check=False).stdout.split()
+            sh("podman", "volume", "rm", "-f", *volumes, check=False)
+            sh("podman", "network", "rm", "-f", project + "_default", check=False)
+            sh("podman", "volume", "rm", "-f", project + "_caddy-data", check=False)
+        sh("podman", "rm", "-f", MODEL, check=False)
         sh("podman", "network", "rm", "-f", NETWORK, check=False)
-        volumes = sh("podman", "volume", "ls", "-q", "--filter", "label=mia-live.project=" + PROJECT, check=False).stdout.split()
-        sh("podman", "volume", "rm", "-f", SOURCE, *volumes, check=False)
+        sh("podman", "volume", "rm", "-f", SOURCE, check=False)
         images = sh("podman", "images", "--format", "{{.Repository}}:{{.Tag}}", IMAGE, check=False).stdout.split()
         if images:
             sh("podman", "rmi", "-f", *images, check=False)
         shutil.rmtree(cls.tmp, True)
 
     @classmethod
+    def listing(cls, volume, where="."):
+        """sha256, owner and mode of every file below `where` in the volume, sorted"""
+        return sh("podman", "run", "--rm", "--pull=never", "--network", "none", "-v", "%s:/d:ro" % volume, base_image(),
+                  "sh", "-c", "cd /d/%s && find . -type f -exec stat -c '%%u %%a %%n' {} + | sort && find . -type f -exec sha256sum {} + | sort" % where
+                  ).stdout
+
+    @classmethod
     def checksums(cls):
-        listing = sh("podman", "run", "--rm", "--pull=never", "--network", "none", "-v", "%s:/d:ro" % SOURCE, base_image(),
-                     "sh", "-c", "cd /d && find . -type f -exec sha256sum {} + | sort").stdout
+        """the whole source folder, store and other files (D-754)"""
+        listing = cls.listing(SOURCE)
         return hashlib.sha256(listing.encode()).hexdigest(), len(listing.splitlines())
+
+    def other_files(self, volume):
+        """the files of the data folder outside the store, as (sha256, path) lines"""
+        lines = sh("podman", "run", "--rm", "--pull=never", "--network", "none", "-v", "%s:/d:ro" % volume, base_image(),
+                   "sh", "-c", "cd /d && find . -path ./db -prune -o -type f -exec sha256sum {} + | sort").stdout.splitlines()
+        return [line for line in lines if line.split()[1].lstrip("./") in OTHER_FILES]
 
     def deploy(self, commit):
         return subprocess.run(["bash", os.path.join(self.repo, "deploy", "deploy-current.sh"), commit], env=self.env, capture_output=True,
@@ -153,6 +190,28 @@ class DeployCurrent(unittest.TestCase):
 
     def page(self):
         return urllib.request.urlopen("http://127.0.0.1:%d/" % self.port, timeout=10).read().decode()
+
+    def https(self, path, data=None):
+        """a request to the living MVP's https front (its own CA: not verified here), as the browser of this machine sends it"""
+        context = ssl.create_default_context()
+        context.check_hostname, context.verify_mode = False, ssl.CERT_NONE
+        url = "https://localhost:%d%s" % (self.https_port, path)
+        request = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "Origin": "https://localhost:%d" % self.https_port})
+        try:
+            with urllib.request.urlopen(request, timeout=10, context=context) as answer:
+                return answer.status, answer.read().decode()
+        except urllib.error.HTTPError as err:
+            return err.code, err.read().decode()
+
+    def login_over(self, scheme):
+        body = json.dumps({"user": "owner", "password": PASSWORD}).encode()
+        if scheme == "https":
+            return self.https("/api/login", body)[0]
+        request = urllib.request.Request("http://127.0.0.1:%d/api/login" % self.port, data=body, headers={"Content-Type": "application/json"})
+        try:
+            return urllib.request.urlopen(request, timeout=10).status
+        except urllib.error.HTTPError as err:
+            return err.code
 
     def mia_containers(self):
         return sh("podman", "ps", "-q", "--filter", "label=com.docker.compose.project=" + PROJECT,
@@ -165,10 +224,10 @@ class DeployCurrent(unittest.TestCase):
         return state, listing
 
     def test_refreshes(self):
-        """One command deploys a commit as the living MVP on a copy of the store; a second run replaces the first; a broken commit leaves the
-        previous one running; the source store is never written (T-LIVE-01).
+        """One command deploys a commit as the living MVP on a copy of the whole data folder, with an https front where the login works; a
+        second run replaces the first; a broken commit leaves the previous one running; the source folder is never written (T-LIVE-01, D-753, D-754).
 
-        Example: deploy A -> page shows dev+A; deploy B -> page shows dev+B, one mia container; deploy C (syntax error) -> exit 1, dev+B still runs.
+        Example: deploy A -> http and https show dev+A, login 200 over https only; deploy B -> dev+B, one mia container; deploy C (syntax error) -> exit 1, dev+B runs.
         """
         # Given / When: commit A
         done = self.deploy(self.commit_a)
@@ -178,7 +237,16 @@ class DeployCurrent(unittest.TestCase):
         state_a, copied = self.copy_of_store()
         self.assertIn("./mia-store.json", copied)
         self.assertTrue(any(name.startswith("./graphs/") for name in copied), copied)
+        self.assertIn("./accounts/owner.json", copied)
+        self.assertEqual(len(self.other_files(state_a["PREV_VOLUME"])), len(OTHER_FILES))
+        self.assertEqual(self.other_files(state_a["PREV_VOLUME"]), self.other_files(SOURCE))
         self.assertEqual(self.checksums(), self.source_sums)
+        # and: the https front answers with the label, the login works there as in the release and is refused over plain http
+        status, html = self.https("/")
+        self.assertEqual(status, 200)
+        self.assertIn('id="app-version">dev+%s<' % self.commit_a, html)
+        self.assertEqual(self.login_over("https"), 200)
+        self.assertNotEqual(self.login_over("http"), 200)
         self.assertIn("dev+%s" % self.commit_a, read(self.record))
 
         # When: commit B
@@ -199,6 +267,24 @@ class DeployCurrent(unittest.TestCase):
         self.assertIn('id="app-version">dev+%s<' % self.commit_b, self.page())
         self.assertIn("failed", read(self.record))
         self.assertEqual(self.checksums(), self.source_sums)
+
+    def test_https_port_of_another_program(self):
+        """A https port held by another program stops the refresh before anything is built (D-753).
+
+        Example: a socket listens on the https port -> exit 2, "in use by another program".
+        """
+        # Given: another program on the https port
+        with socket.socket() as other:
+            other.bind(("127.0.0.1", 0))
+            other.listen()
+            env = {**self.env, "MIA_LIVE_HTTPS_PORT": str(other.getsockname()[1]), "MIA_LIVE_PORT": str(free_port()),
+                   "MIA_LIVE_PROJECT": PROJECT + "-other"}
+            # When: a refresh with that https port
+            done = subprocess.run(["bash", os.path.join(self.repo, "deploy", "deploy-current.sh"), self.commit_a], env=env,
+                                  capture_output=True, text=True, timeout=120)
+        # Then: it does not run
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("in use by another program", done.stdout)
 
     def test_port_of_another_program(self):
         """A port held by another program stops the refresh before anything is built (D-751 (1)).

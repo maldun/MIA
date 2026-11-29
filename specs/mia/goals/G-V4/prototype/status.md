@@ -2,7 +2,7 @@
 
 Single source for what the demonstrator can show (`dev-workflow/references/prototyping.md`). Updated with every checkpoint and at merges.
 
-Demonstrator deployed at: the living MVP, http://127.0.0.1:8686 (compose project `mia-live`, `deploy/deploy-current.sh`, T-LIVE-01, D-750, D-751); what runs there and when it was refreshed: `specs/mia/deployment/current-state.md` · Last updated: 2026-11-29 (T-LIVE-01, from `git log --merges goal/v4` and the Phases tables of the subgoals)
+Demonstrator deployed at: the living MVP, http://127.0.0.1:8686 and https://localhost:8687 (compose project `mia-live`, `deploy/deploy-current.sh`, T-LIVE-01, D-750 to D-755); what runs there and when it was refreshed: `specs/mia/deployment/current-state.md` · Last updated: 2026-11-29 (T-LIVE-01, from `git log --merges goal/v4` and the Phases tables of the subgoals)
 
 What is on `goal/v4` today (2026-11-29, head `c8b4075d`):
 
@@ -18,7 +18,7 @@ What is on `goal/v4` today (2026-11-29, head `c8b4075d`):
 
 | Part / feature | Requirement IDs | State (mock / working / real / not yet / retired) | Made real by task | Commit | Date | Notes |
 |---|---|---|---|---|---|---|
-| viewer page: list, drawing, left panel, settings menu, physics, rounded edges | FR-48, FR-49, FR-51, FR-52, FR-53 | real | G-V4.VIEW | `34fb0534` | 2026-11-25 | the round 01 prototype is superseded; in the living MVP the graph page is not reachable (no https front and no graph container in `mia-live`, see current-state.md) |
+| viewer page: list, drawing, left panel, settings menu, physics, rounded edges | FR-48, FR-49, FR-51, FR-52, FR-53 | real | G-V4.VIEW | `34fb0534` | 2026-11-25 | the round 01 prototype is superseded; in the living MVP the graph page is at https://localhost:8687/graph/ (D-753) |
 | graph routes for the stored form (round 01) | FR-48 | retired | G-V4.VIEW | `34fb0534` | 2026-11-25 | replaced by IF-104 v2 |
 | scoped record IDs | FR-60 | real | G-V4.GRAPHSTORE.CORE | `eb5ffb75` | 2026-11-22 | |
 | atomic save, versions, authors | FR-57, NFR-16 | real | G-V4.GRAPHSTORE.CORE | `eb5ffb75` | 2026-11-22 | |
