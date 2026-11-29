@@ -65,6 +65,8 @@ Conditions (TR-TINY-005): dev lines only (the tool skips other lines before pars
 
 What the owner may want to read (raw predictions were in the job's scratch folder, not kept): on MP-tiny memory_write invents facts (MEM-S01: "owns a boat"), takes a third person's preference as the user's (MEM-S29), stores trivia from a sensitive message (MEM-S30: "owns a router", "likes to reset a router") and does not replace old records. All of these are existing dev cases that fail, so no new draft case; no prompt change (out of scope, and no criterion on MP-tiny). The owner's decision D-810 (2) (memory_write follows tiny mode) stands as decided; whether to keep `structured_memory` on in tiny mode is the owner's call in Validate.
 
+Kept for a later goal as FB-11 (`specs/mia/feedback/FB-11.md`, the raw predictions and tables in `specs/mia/feedback/FB-11-runs/`), at the owner's request.
+
 ## T-04: The preflight and the managed start know the tiny model (D-813)
 
 **What was done**
