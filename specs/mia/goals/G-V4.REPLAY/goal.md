@@ -14,15 +14,15 @@ Proposed 2026-11-20 by the owner (maldun), D-360. Plan step 0 drafted by the age
 - Depends on: G-V4.VIEW (merged into `goal/v4` at `34fb0534`: the record of changes `graph_changes`, route 7 `changes`, the history list, the empty replay part of the page); G-V4.EDIT (in Implement on `goal/v4.edit`: the editor's entries with their reasons, REQ-GA-065; `change_header`, REQ-API-077, 078; IF-104 v3, A-210); G-V4.GRAPHSTORE.TRANSFER (merged at `f6ccde75`: the records move with their graph, REQ-SLY-030)
 - Status: Agreed
 - Numbers: decisions D-690 to D-719, amendments A-250 to A-259; no TD number taken
-- History: agreed 2026-11-20 (D-391); Plan waited for EDIT's plan (D-472), which the owner approved on `goal/v4.edit`; Plan step 0 drafted 2026-11-29 (statement narrowed to what is left after VIEW and EDIT; OC-2 narrowed, OC-3 to OC-5 added; scope rows per item; parts, dependencies, split check), for the owner's gate
+- History: agreed 2026-11-20 (D-391); Plan waited for EDIT's plan (D-472), which the owner approved on `goal/v4.edit`; Plan step 0 drafted 2026-11-29 (statement narrowed to what is left after VIEW and EDIT; OC-2 narrowed, OC-3 to OC-5 added; scope rows per item; parts, dependencies, split check), for the owner's gate; step 0 answered by the owner (D-690, approved as drafted; the gate box is the owner's); OC-1 and OC-4 reworded 2026-11-29 after D-692 (any span from an earlier to a later version, the records in between chained, each version boundary marked, a version kept before the record or a restore inside the span shown as a named jump; wording after the owner's answer D-692, for the owner's review); Parts and Phases rows after D-691 and D-693
 
 ## Outcome criteria
 | ID | Expected outcome | Derived from |
 |---|---|---|
-| OC-1 | Given a kept version of a graph made by changes in the web app, when the owner plays its recorded changes back on the version they started from, then the owner steps forward and back one change at a time, the picture follows, the changed step or connection is marked, and the last step is identical to the kept version | OC-8 of G-V4 (FR-16); FR-78. Span of a playback: see Q-2 of the handover |
+| OC-1 | Given an earlier and a later kept version of a graph, the later made by changes in the web app, when the owner plays back the recorded changes of any span from the earlier version to the later one, then the owner steps forward and back one change at a time through the records of the versions in between, chained, each version boundary is marked, the picture follows, the changed step or connection is marked, a version kept before the record existed or a restore inside the span is shown as a named jump, and the last step is identical to the later kept version | OC-8 of G-V4 (FR-16); FR-78. Span: D-692 (a single version's record is the shortest span) |
 | OC-2 | Given a kept version of a graph changed in the web app, when the owner looks at its changes, then every single change is shown with who made it, when, what it changed with the value before and after, the version it started from, and its reason, or that it has none | OC-9 of G-V4 (FR-16); FR-76, FR-77. Narrowed 2026-11-29: the comparison is now a row of its own below |
 | OC-3 | Given two versions of a graph, when the owner compares them, then the steps, connections and descriptive fields added, removed and changed are listed with their old and new content, and the picture marks each of the three differently | OC-9 of G-V4; FR-79 |
-| OC-4 | Given any kept version of a graph, when the owner asks how it came about, then the changes that made it are shown from the earliest recorded version to it without a gap; a version kept before the record existed is named as such, and the comparison still shows what differs | OC-9 of G-V4; NFR-20 |
+| OC-4 | Given any kept version of a graph, when the owner asks how it came about, then the changes that made it are shown from the earliest kept version to it without a gap, the records of the versions in between chained and each version boundary marked; a version kept before the record existed, or a restore, is shown as a named jump, and the comparison still shows what differs | OC-9 of G-V4; NFR-20; span and jumps: D-692 |
 | OC-5 | Given a graph with recorded changes, when anyone tries to alter or delete a change, then the web app offers no way to do it and the record is unchanged; and when the graph has been moved between the live store and a set of files, then playback at the destination gives the same result | OC-6, OC-8 of G-V4; FR-80, FR-81 |
 
 ## What is left for REPLAY (2026-11-29)
@@ -30,7 +30,7 @@ Proposed 2026-11-20 by the owner (maldun), D-360. Plan step 0 drafted by the age
 - **Built by TRANSFER**: the records move with their graph in every move, one-graph move and sync (REQ-SLY-030).
 - **Built by EDIT** (in Implement): the editor sends its entries with a reason per change on Keep (REQ-GA-065); a changed description or header field gets a `change_header` entry, derived or required (REQ-API-077, 078; IF-104 v3, agreed by REPLAY in D-612); a restore gets one `restore` entry with its reason (v2).
 - **Left for REPLAY** (the page side, D-472): show each change of a version (OC-2), play back (OC-1), compare two versions (OC-3), explain every version without a gap (OC-4), and the end-to-end checks of FR-80 and FR-81 seen from the page (OC-5). Moves of steps stay out (D-371).
-- **Open for this Plan** (questionnaire in the handover): where playback and comparison are computed (Q-1: in the page, as prototype round 02 did, or behind new backend routes); the span of one playback (Q-2); the start of Implement beside EDITPLUS (Q-3); a prototype round (Q-4); the `data-later=REPLAY` line (Q-5, for step 1b).
+- **Decided for this Plan** (2026-11-29): playback and comparison computed in the page, no interface change, one contract check against the backend (D-691); any span, jumps named (D-692); Implement after EDIT's merge, beside EDITPLUS (D-693); no prototype round (D-694); the `data-later=REPLAY` line stays (D-695).
 
 ## Explore result (2026-11-20, D-363)
 `../G-V4.VIEW/research.md`. Decisions: one edit-log entry per operation (add, remove or change a node or edge, change a field; moves are not among them, D-371) with account, time, start version, old and new value and an optional reason; undone changes are not logged; a save closes a group that makes one graph version; replay applies the entries to the start version. Node positions are a side record, not part of the graph version and (D-371) not in the edit log either. Retention: everything is kept (D-371).
@@ -69,14 +69,14 @@ Also out, not listed as rows: G-V4.EDIT's REQ-API-077, REQ-API-078 (the `change_
 | Part | Real or stand-in | Notes |
 |---|---|---|
 | N-5 Graph app (page, vendored vis-network) | real | the list of changes of a version, playback and comparison in the replay part of the history row (VIEW's layout, D-425) |
-| N-2.1 API and accounts | stand-in | the IF-104 v3 JS mock for the page checks; the real backend in the end-to-end checks; real and changed only if Q-1 chooses backend routes (then an IF-104 v4 joint amendment, A-250) |
+| N-2.1 API and accounts | stand-in | the IF-104 v3 JS mock for the page checks; the real backend (unchanged, D-691) in the end-to-end checks and in the contract check of the page's playback and difference against `apply_change` and `derive` |
 | N-3.3 Memories, history, feedback (record tables) | real | used unchanged: `graph_changes` (VIEW) |
 | N-3.1 Storage layer (files and PostgreSQL backends, copy) | real | used unchanged: the move of FR-81's check (TRANSFER) |
 
 ## Dependencies and bounds
 | Item | Real or stand-in | Note |
 |---|---|---|
-| IF-104 v2 route 7 `changes`, route 4 `read_graph` with `?version=`, route 5 `versions` | real; JS mock for the page checks | unchanged; no new route if Q-1 = page side |
+| IF-104 v2 route 7 `changes`, route 4 `read_graph` with `?version=`, route 5 `versions` | real; JS mock for the page checks | unchanged; no new route (D-691) |
 | IF-104 v3 (A-210, `change_header`) | real; v3 JS mock (EDIT, `tests/helpers/mocks/if_104_v3_graph_api.mjs`) | applied on `goal/v4.edit`; reaches `goal/v4` with EDIT's merge |
 | G-V4.EDIT merged into `goal/v4` | real | REPLAY's red tests can be planned on EDIT's branch text; Implement needs the merge (same page files, D-472) |
 | vis-network 10.1.2 (vendored), Playwright for Python with Firefox (`requirements-browser.txt`) | real | as in VIEW and EDIT; no new dependency planned |
@@ -98,8 +98,8 @@ Also out, not listed as rows: G-V4.EDIT's REQ-API-077, REQ-API-078 (the `change_
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | `top-level-spec.md` approved 2026-11-20 (D-389 to D-391) |
-| Plan | in progress | started 2026-11-29 on `goal/v4.replay` (EDIT's plan approved, D-472); step 0 drafted 2026-11-29 (`specs/mia/handover-2026-11-29-g-v4-replay-plan-step0.md`), for the owner's gate on goal and scope; step 1a waits for Q-1 and Q-2 |
-| Implement | open | after G-V4.EDIT is merged into `goal/v4` (Q-3) |
+| Plan | in progress | started 2026-11-29 on `goal/v4.replay` (EDIT's plan approved, D-472); step 0 answered (D-690 to D-695; the gate box is the owner's); step 1a drafted 2026-11-29 (`high-level-spec.md`), for the owner's gate; step 4 (red tests) waits for EDIT's merge into `goal/v4` (D-693) |
+| Implement | open | after G-V4.EDIT is merged into `goal/v4`, beside G-V4.EDITPLUS; whichever merges second first merges `goal/v4` into its branch (D-693) |
 | Verify | open | |
 | Commit | open | |
 | Deploy | open | |
