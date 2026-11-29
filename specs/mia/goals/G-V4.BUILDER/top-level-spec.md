@@ -7,7 +7,7 @@
 - [X] Amendment approved by the owner. Date: 2026-11-24
 
 **Amendment of 2026-11-29 (D-523), proposed after a prior-art survey (`prior-art.md`):** FR-111 (duplicates), two risk rows (instruction-like text, LangExtract as a considered alternative), references. Needs the owner's approval:
-- [ ] Amendment approved by the owner. Date:
+- [X] Amendment approved by the owner. Date: 2026-11-29
 
 ## 1. Context and goal
 A context graph is the knowledge a skill reads when it runs. Today the owner would have to write it by hand. The owner wants a tool that builds it up from material the owner adds, proposes items with the passage they come from, and lets only items the owner has confirmed reach a skill. The earlier spike showed that a general off-the-shelf builder invents too many items (7.7 % against a bar of 5 %), so this builder is MIA's own and is held to the owner's bar.
