@@ -14,6 +14,8 @@
      Not here (D-608): the arrangement save, `copy-step` (route 14), the live store, TD-91 to TD-94 are G-V4.EDITPLUS's; the context profile
      and the header in the body are G-V4.CONTEXT's (REQ-API-067, 068, REQ-GA-046 to 055). -->
 
+**Moved at the merge (2026-11-29, plan.md "At the merge"):** the requirements are now in the node files: REQ-API-069 to 078 in `specs/mia/nodes/N-2-backend/nodes/N-2.1-api-and-accounts/requirements.md` (with the terms of this file), REQ-WFM-172 in `specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/requirements.md`, REQ-GA-056 to 090 in `specs/mia/nodes/N-5-graph-app/requirements.md` (REQ-GA-043 and REQ-GA-017 changed in place; REQ-GA-073 with `Relaxed: TD-120`; REQ-GA-090 changed by D-685, Draft for the owner), each in the section "Iteration 4 (goal G-V4.EDIT ...)". HR-008 carries `Relaxed: TD-120` in `high-level-spec.md`. The node files are the source from now on (they win over this file for the same ID); this file stays as the record of the goal.
+
 ## Terms
 | Term | Meaning |
 |---|---|

@@ -14,6 +14,8 @@ Every check is exact: the expected value is a status and error code, a version n
 
 **Amendment A-213** (drafted 2026-11-29, D-680 to D-682; protected changes drafted in `specs/mia/amendments/A-213/`, written outside the implementing session): TC-GA-074 (REQ-GA-090, one check when Edit starts) and TC-GA-075 (REQ-GA-017 changed, the edit state in the status bar) are new page checks in `tests/acceptance/graph_edit_page.test.mjs`; TC-IF-104-32 (golden 15) is extended by IF-104 v3's interpretation of an editor's `change_header` entry and of the first header field named, and both v3 mocks follow it. VIEW's TC-GA-021 stays: VIEW's page without the editor offers no Edit, so it still says `read-only`. The unit test `tests/js/store-note.test.mjs` (not protected) changes test-first in T-08 if `graphStatus` changes. History: 2026-11-29, added for A-213.
 
+**Moved at the merge (2026-11-29):** the test cases, edge inputs and scenarios are now in the node test specs: `specs/mia/nodes/N-2-backend/nodes/N-2.1-api-and-accounts/test-spec.md` (TC-IF-104-28 to 32, TC-API-071 to 080), `specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/test-spec.md` (TC-WFM-192), `specs/mia/nodes/N-5-graph-app/test-spec.md` (TC-GA-052 to 075 and the smoke row SMOKE-EDIT-001, as VIEW's SMOKE-VIEW-002; TC-GA-039 (changed) in place), each in the section "Test cases of G-V4.EDIT". The test requirements TR-EDIT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_edit.sh`. This file stays as the record of the goal.
+
 ## Test cases
 | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
 |---|---|---|---|---|---|---|

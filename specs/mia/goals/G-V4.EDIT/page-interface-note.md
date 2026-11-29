@@ -43,6 +43,7 @@ All methods that act return a promise that settles when the page has drawn the r
 | `decorateHistory(fn)` | `fn(item, version, current)` for every history entry after it is drawn (Restore beside it, REQ-GA-070) |
 | `areas()` | `{actionsRow, leftColumn, picture}`: the elements the editor adds to |
 | `onConnect(fn)` | `fn({from, to})` when a connecting drag of the drawing ends on another step (section 4, passed through; added by D-676) |
+| `showEditState(word)` | writes the edit state `editing`, `editable` or `read-only` at the end of the status bar until another version is drawn (REQ-GA-017 changed, A-213; added by D-685) |
 
 VIEW's checks stay green: none of these changes what the viewer shows without an editor.
 
@@ -50,7 +51,7 @@ VIEW's checks stay green: none of these changes what the viewer shows without an
 - Actions row: `#edit-start` (Edit; `disabled` with the reason in `[data-kind-note]` beside it when the kind cannot be edited, REQ-GA-078), `#edit-undo`, `#edit-redo` (REQ-GA-081), `#restore-shown` ("Restore this version", REQ-GA-071). The `[data-later=EDIT]` line stays (VIEW's protected TC-GA-033 requires it; D-677), beside Edit.
 - History: in each entry that is not current, `button[data-restore="<n>"]` (REQ-GA-070).
 - Side panel: `[data-area=side-panel]` (aside, visible label "Editing") right of the picture, present only while editing; its parts in this order, each `[data-part=<name>]`: `rules`, `add-step`, `connect`, `form`, `changes`, `keep`, `discard` (REQ-GA-079).
-  - `rules`: one `[data-rule="<rule>"]` per broken rule, its text holding the rule's text and its parts; `[data-rules-ok]` when none.
+  - `rules`: one `[data-rule="<rule>"]` per broken rule, its text holding the rule's text and its parts; `[data-rules-ok]` when none; `[data-rules-unchecked]` ("Not checked yet.") while the start check runs or after it failed (REQ-GA-090, added by D-685).
   - `add-step`: `select[data-add-type]` (one option per profile type, value the type, text its name) and `#add-step`.
   - `connect`: `select[data-connect=from]`, `select[data-connect=to]` (one option per working-copy step), one `[data-connect-field="<name>"]` per connection field, `#connect-add`, `#connect-cancel`.
   - `form`: heading naming the selection; one `[data-form-field="<name>"]` per field of its type (input for `text` and `number`, select for `choice`, textarea for `json`), inside a `label` whose text is the field's label; `textarea[data-other-fields]`; `[data-form-error="<name>"]`, `[data-form-error=need_one_of]`, `[data-form-error=other]` when a value is refused. A field is applied on its `change` event. A tool choice's option text is `<id> (<trust>, <lifecycle>)`.
@@ -81,3 +82,4 @@ VIEW's checks stay green: none of these changes what the viewer shows without an
 
 ## History
 - 2026-11-29: amendment A-213 (drafted, D-681, D-682) adds the start check to `edit()` and the edit-state word of the status bar; for the owner's review with A-213.
+- 2026-11-29 (Commit of G-V4.EDIT, D-685, Verify V-10 and V-11): `showEditState(word)` added to section 2 and the hook `[data-rules-unchecked]` to the `rules` part of section 3, as built in T-08; for the owner's approval with the merge request.
