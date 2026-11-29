@@ -31,3 +31,10 @@ Demonstrator deployed at: not yet (worktree `../MIA-prototype-g-v4`, branch `pro
 | one rule set chosen by the kind of the graph (registry of kinds, run flag), used by the save path, the check route, keeping and the run; refusal for a context graph and an unknown kind; the five older rules mapped | FR-63, FR-64 | working | – | see git log | 2026-11-22 | round 04 CP17 to CP19: `graph_rules_proto.KINDS`, `check`, `refusal`; `graph_model.save_graph` asks `check` (`SaveResult.rules`); `full_graph` keeps the kind; `proto_checks/cp17_check.py`, `cp18_check.py`, `cp19_check.py`; decisions Q-1 to Q-7 open in `rounds/04/validation.md` |
 
 States: `mock` = looks right or stands in, behavior faked; `working` = functional prototype code built by the agent, not verified; `real` = made or adopted by a normal task (tests first, verified); `not yet` = nothing to show; `retired` = removed or archived at the MVP.
+
+## Refreshes from goal/v4
+Finished features flow in one way only: `goal/v4` is merged into `prototype/g-v4`, never back; unmerged lines only by the owner's decision.
+
+| Date | Merge | goal/v4 at | Goals now in the prototype | Prototype adapted | Prototype checks after the merge |
+|---|---|---|---|---|---|
+| 2026-11-29 | 593a3cf7 | c26918c4 | CORE, TRANSFER, RULES, VIEW, RUN (first and second merge) | `graph_rules_proto.find_cycle` on networkx (RUN's A-187 removed `graph_rule_set._find_cycle`) | proto JS 86 pass; product graph JS 55 pass; every `proto_checks/*_check.py` green except `cp17_check.py`: retired, obsolete since RULES T-02 removed `graph_model.context_problems` (broken before this refresh) |
