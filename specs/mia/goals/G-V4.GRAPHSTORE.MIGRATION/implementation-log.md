@@ -11,7 +11,7 @@ Started 2026-11-29 from `plan-baseline-migration` (plan gate ticked 2026-11-28).
 | T-03 The import | stopped (F-1) | – | TC-WFM-210, 211 green with the draft; TC-WFM-209 red for research and verify_computable | waits for the owner's decision on F-1; the draft `graph_import.py` is in the working tree, not committed |
 | T-04 Skills run from their stored graph in the app | waiting for T-03 | – | – | depends on T-03 |
 | T-05 Snapshots of stored graphs | done | f7163166 | TC-WFM-212 to 214; TC-IF-203-18 to 20 (mock and real side); TC-IF-203-21 skipped on both sides until IF-301 v6; v2 snapshot suite, `test_snapshot_store.py`, `test_library_snapshots.py`, IF-104 v1 and v2 suites, `test_view_backend.py` green; new unit tests `test_snapshot_graphs.py` (4) | |
-| T-06 The document form gets no new rows | done | (this commit) | TC-WFM-215, 216; `test_review_entry.py`, `test_review_wiring.py`, `test_run_workflow.py` changed with the behaviour | `tools/eval.py` needed no change: it writes no document row (its `store_skill_graph` saves the stored form) |
+| T-06 The document form gets no new rows | done | 1736ea32 | TC-WFM-215, 216; `test_review_entry.py`, `test_review_wiring.py`, `test_run_workflow.py` changed with the behaviour | `tools/eval.py` needed no change: it writes no document row (its `store_skill_graph` saves the stored form) |
 
 ## Planted defects (TR-MIGRATION-009)
 Each defect patched in for one run of its check (script outside the repository, monkeypatching `graph_migration`); the check must fail.
