@@ -1,6 +1,6 @@
 # Test requirements: G-V4.REPLAY
 
-**Test spec:** `test-spec.md`   **Status:** Draft (2026-11-29, Plan step 3, written by the agent for the owner's review by group)
+**Test spec:** `test-spec.md`   **Status:** Approved (2026-11-29, Plan step 3, written by the agent for the owner's review by group)
 
 At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/test-requirements.md` (new section at the end, groups as rows of its `## Groups` table), through an owner's script as for VIEW and EDIT.
 
@@ -26,7 +26,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Credibility aspect: reference accuracy
 - Verified by: known answer (the expected states of TR-REPLAY-002 computed by hand and once by `apply_change`)
 - Sign-off: skimmed as a group
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-002 – The sequences on the mock
 - Applies to: TC-GA-076, TC-GA-077, TC-GA-078, TC-GA-079, TC-GA-080, TC-GA-081, TC-GA-082, TC-GA-083, TC-GA-084, TC-GA-085, TC-GA-086, TC-GA-087, TC-GA-088, TC-GA-089, TC-GA-090, TC-GA-091, TC-GA-092, TC-GA-093, TC-GA-094, TC-GA-096, TC-GA-099, TC-GA-102, TC-GA-103
@@ -37,7 +37,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: one small graph the owner knows from VIEW, extended by the shortest sequences that reach every case of the requirements (each kind of record, a header change, a removed step drawn for one step, a net difference that hides a step added and removed); built through the mock's routes, so the records are those the backend's rules would write.
 - Credibility aspect: validity domain
 - Verified by: inspection (the check's setup against this text; the hand-computed states equal `apply_change`'s, recorded in the implementation log)
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-003 – The faults
 - Applies to: TC-GA-076, TC-GA-090, TC-GA-091, TC-GA-092, TC-GA-105
@@ -48,7 +48,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: route 7 is write-once and the backend refuses a record that does not play back (REQ-API-038, A-213), so a faulty record can only reach the page through a stand-in; each fault is the smallest that triggers one rule (a stale `before`, a boundary that differs, a failing route, an order other than `n`).
 - Credibility aspect: stand-in fidelity
 - Verified by: TR-REPLAY-008's call counter in each check
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-004 – The golden store of the contract check
 - Applies to: TC-GA-105, TC-GA-106
@@ -59,7 +59,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: the golden store alone holds mostly versions kept before the record; these four writes are the golden examples that make a record of every other kind on the real backend, so the check sees `derived`, `restore`, `editor` and `change_header` entries before the seeded graphs add volume (Q-18).
 - Credibility aspect: validity domain
 - Verified by: inspection (the check prints the number of records per kind; each of the four kinds at least once)
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-005 – The seeded generator
 - Applies to: TC-GA-105, TC-GA-106, TC-GA-107, TC-GA-108
@@ -70,7 +70,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: HR-010's method and size are the owner's (D-699: 20 graphs, seeds 1 to 20, 2 to 10 versions of 1 to 8 changes, with restores, description changes, derived saves and a first version from before the record); the counted minimum makes sure the seeds reach every kind the measure is about (Q-21), and the double run shows the measure is deterministic, so one run decides.
 - Credibility aspect: repetitions and seeds
 - Verified by: the counts and the double run, printed by the check
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-006 – The browser stores and inputs
 - Applies to: TC-GA-079, TC-GA-095, TC-GA-097, TC-GA-098, TC-GA-100, TC-GA-101, TC-GA-109, TC-GA-110, TC-GA-111
@@ -81,7 +81,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: the browser checks see the real backend's rules and records; the same sequences as on the mock keep their expected values comparable; the hostile text is the one REQ-GA-096 names.
 - Credibility aspect: validity domain
 - Verified by: inspection (the setup against this text)
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-007 – The page on the IF-104 v3 mock
 - Applies to: TC-GA-076, TC-GA-077, TC-GA-078, TC-GA-080, TC-GA-081, TC-GA-082, TC-GA-083, TC-GA-084, TC-GA-085, TC-GA-086, TC-GA-087, TC-GA-088, TC-GA-089, TC-GA-090, TC-GA-091, TC-GA-092, TC-GA-093, TC-GA-094, TC-GA-096, TC-GA-099, TC-GA-102, TC-GA-103, TC-GA-104
@@ -92,7 +92,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: the page checks prove the page's rule over answers the contract fixes; the mock's missing `before` check would let a page that skips the fit check pass only if the mock refused for it, so the fit check is always driven by the page.
 - Credibility aspect: stand-in fidelity
 - Verified by: the IF-104 v3 contract suite in the same run; inspection of the checks against the mock's fidelity list
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-008 – The fault wrapper fires
 - Applies to: TC-GA-076, TC-GA-090, TC-GA-091, TC-GA-092, TC-GA-105
@@ -103,7 +103,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: as TR-VIEW-006: a wrapper that never fires makes a mismatch check pass for the wrong reason; keeping the faults outside the protected v3 mocks needs no amendment of them (Q-22).
 - Credibility aspect: stand-in fidelity
 - Verified by: the call counter assertion in each check
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-009 – The two sides of the contract check
 - Applies to: TC-GA-105, TC-GA-106, TC-GA-107, TC-GA-108
@@ -114,7 +114,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: D-691 puts the playback rule in Python and in JavaScript; this check only means something when both sides are the product's own code and are compared the way the backend compares (REQ-API-033), and when it compared more than nothing.
 - Credibility aspect: reference accuracy
 - Verified by: inspection (imports and module paths); the planted defects of TR-REPLAY-013
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-010 – The real page in Firefox
 - Applies to: TC-GA-079, TC-GA-095, TC-GA-097, TC-GA-098, TC-GA-100, TC-GA-101, TC-GA-109, TC-GA-110, TC-GA-111
@@ -125,7 +125,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: REQ-GA-118 names 1280 × 800, the size of VIEW's frame check TC-GA-033, which REPLAY's controls must not break; outside edit mode EDIT's side panel is not shown, so EDIT's 1500 px width is not needed (Q-19).
 - Credibility aspect: measurement conditions
 - Verified by: inspection (the check opens `/` of the backend under test; browser name and version printed once per run)
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-011 – The move to PostgreSQL
 - Applies to: TC-GA-108
@@ -136,7 +136,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: FR-81 is about the record after a real move; the throw-away database keeps the owner's live store out of the check (CLAUDE.md), and a hidden skip would read as success (TR-VIEW-001).
 - Credibility aspect: measurement conditions
 - Verified by: inspection of the test report (run or skipped with reason)
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-012 – The smoke check reads only
 - Applies to: SMOKE-REPLAY-001
@@ -147,7 +147,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: a smoke check must not change the owner's data; the number is a measure for ASM-REPLAY-3, not a bound (HLS section 3; Q-20).
 - Credibility aspect: measurement conditions
 - Verified by: inspection (the script sends GET only; its run recorded in the deployment record)
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-013 – Each check can fail
 - Applies to: TC-GA-079, TC-GA-082, TC-GA-089, TC-GA-090, TC-GA-091, TC-GA-093, TC-GA-102, TC-GA-103, TC-GA-104, TC-GA-105, TC-GA-106, TC-GA-107, TC-GA-111
@@ -158,7 +158,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: a check that stays green without the behaviour it guards proves nothing; these are the defects the owner would not notice until a record explains a version wrongly.
 - Credibility aspect: power and false-alarm rate
 - Verified by: the `plant_defects.py` run, every defect `CAUGHT`, recorded in the implementation log of the task that builds the behaviour
-- Status: Draft
+- Status: Approved
 
 ### TR-REPLAY-014 – Protected material and EDIT's merge
 - Applies to: TC-GA-076, TC-GA-077, TC-GA-078, TC-GA-079, TC-GA-080, TC-GA-081, TC-GA-082, TC-GA-083, TC-GA-084, TC-GA-085, TC-GA-086, TC-GA-087, TC-GA-088, TC-GA-089, TC-GA-090, TC-GA-091, TC-GA-092, TC-GA-093, TC-GA-094, TC-GA-095, TC-GA-096, TC-GA-097, TC-GA-098, TC-GA-099, TC-GA-100, TC-GA-101, TC-GA-102, TC-GA-103, TC-GA-104, TC-GA-105, TC-GA-106, TC-GA-107, TC-GA-108, TC-GA-109, TC-GA-110, TC-GA-111, TC-GA-033 (unchanged), SMOKE-REPLAY-001
@@ -169,4 +169,4 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Rationale: REPLAY changes no interface and no check of another goal (D-691, D-695); the implementing session must not adjust a check to its code; before EDIT's merge the page checks would run against a page without the editor and a mock without `change_header`.
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-replay` at Verify
-- Status: Draft
+- Status: Approved
