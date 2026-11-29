@@ -28,7 +28,7 @@ Ways of working: decisions as a questionnaire, recommended option first, then th
 4. **Step 4** red tests, staged under `specs/mia/amendments/<A-number>/` with an apply script for the owner (protected folders are denied to agents); **step 5** `plan.md` with tasks (the four viewer defects as one early task, as the split check proposes), deployment section (M51: the living MVP on 8686 is the current-state deployment).
 
 ## Numbers (ask the owner to confirm the block at step 0; free on every branch on 2026-11-29)
-Proposed for EDITPLUS: decisions **D-780 to D-809**, amendments **A-270 to A-279**, deferrals **TD-130 to TD-139**. Taken elsewhere: G-V4 D-750 to 779; REPLAY D-690 to 719, A-250 to 259; CODE D-720 to 749, A-260 to 269; EDIT D-660 to 689, A-210 to 213, TD-120 to 129; MIGRATION D-561 to 599, A-240 and up, TD-100 and up; CONTEXT D-649 to 659, A-225 to 230.
+Proposed for EDITPLUS: decisions **D-780 to D-809**, amendments **A-270 to A-279**, deferrals **TD-130 to TD-139**. Page requirement and check IDs: **REQ-GA-140 and up, TC-GA-140 and up** (REPLAY holds REQ-GA-091 to 139 and TC-GA-076 to 139, D-706 on `goal/v4.replay`, 2026-11-29). Taken elsewhere: G-V4 D-750 to 779; REPLAY D-690 to 719, A-250 to 259; CODE D-720 to 749, A-260 to 269; EDIT D-660 to 689, A-210 to 213, TD-120 to 129; MIGRATION D-561 to 599, A-240 and up, TD-100 and up; CONTEXT D-649 to 659, A-225 to 230.
 
 ## Start prompt
 ```
