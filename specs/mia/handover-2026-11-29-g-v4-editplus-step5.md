@@ -36,7 +36,7 @@ Form as REPLAY's (`git show goal/v4.replay:specs/mia/goals/G-V4.REPLAY/plan.md`)
 `goal_check.py --spec-dir specs/mia` and `trace_check.py` (new findings only); `goal.md`'s Phases/Plan row (step 5 drafted, gate open).
 
 ## Numbers
-EDITPLUS: D-780 to D-809 and, by the owner's decision of 2026-11-29, **D-900 to D-929** (EDITPLUS's D-810 to D-812 collided with TINY's and are renumbered D-900 to D-902 by step 4, D-903 records it; next free D-904 unless step 4 took more). Never D-810 and up (TINY), D-840 to D-869 (REPLAY, CONTEXT), D-870 to D-879 (BUILDER). A-270 to A-279; TD-130 to TD-139.
+EDITPLUS: D-780 to D-809 and, by the owner's decision of 2026-11-29, **D-900 to D-929** (EDITPLUS's D-810 to D-812 collided with TINY's and are renumbered D-900 to D-902 by step 4, D-903 records it; next free D-904 unless step 4 took more). Never D-810 and up (TINY), D-840 to D-869 (REPLAY, CONTEXT), D-870 to D-889 (BUILDER, its D-881). A-270 to A-279; TD-130 to TD-139.
 
 ## Start prompt
 ```
