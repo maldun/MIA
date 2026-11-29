@@ -31,7 +31,7 @@ The fixtures `ctx.lookup` and `ctx.other` are those of prototype round 06 (`prot
 | TC-GTB-065 | REQ-GTB-069 | unit | 0 | golden 39, 40, 41; a `topic` step without the required `title` | `category ["c1"]`; none for `t1` in golden 40; `category ["p1"]`; `category` naming the step without `title` | exact |
 | TC-GTB-066 | REQ-GTB-070 | unit | 0 | golden 39's graph with budget `-1`, `0`, `true`, `"5"`, NaN, `2000`, `0.5`, none | `budget ["budget"]` for the first five; no `budget` item for the last three | exact |
 | TC-GTB-067 | REQ-GTB-071 | unit | 0 | golden 39 (`c1` with `""`), a connection with `"source": "  "`, one without `source` | `source_note` naming `c1`, then the two connections | exact |
-| TC-GTB-068 | REQ-GTB-072 | unit | 0 | golden 39 with relation `knows`; `about` allowing only `from` `claim` used from `topic` to `topic`; golden 40 and 41 | `relation ["e1"]` twice; no `relation` item in golden 40 and 41 | exact |
+| TC-GTB-068 | REQ-GTB-072 | unit | 0 | golden 39 with relation `knows`; `about` allowing only `from` `claim` used from `topic` to `topic`; `about` allowing `from` `topic` and only `to` `claim` used from `topic` to `topic` (A-231); golden 40 and 41 | `relation ["e1"]` three times; no `relation` item in golden 40 and 41 | exact |
 | TC-GTB-069 | REQ-GTB-068 to 072 | unit | 0 | the malformed context inputs of "Edge inputs" | every input gives a list of rule items; no exception | exact |
 | TC-WFM-189 | REQ-WFM-169 | component | 1 | `ctx.lookup` saved in a throw-away files store (version 1); saved again with budget 1000; saved a third time unchanged | version 2 with budget 1000 in its header; version 1 keeps 2000; the third save makes no version | exact |
 | TC-WFM-190 | REQ-WFM-170 | component | 1 | the store of TC-WFM-189; a context graph saved without the three header fields | reading version 1 gives budget 2000, version 2 gives 1000, both with `categories` and `relations` at the top; the second graph reads without the three keys | exact |
@@ -174,9 +174,10 @@ None new. The goal's Validate is the first test run of G-V5 (parked, D-386); OC-
 
 ### TC-GTB-068 – The relation rule
 - Verifies: REQ-GTB-072
-- Given: golden 39 with the relation `knows`; a relation `about` that allows only claims as its start, used from a topic to a topic; golden 40 and 41
+- Given: golden 39 with the relation `knows`; a relation `about` that allows only claims as its start, used from a topic to a topic; a relation `about` that allows topics as its start and only claims as its end, used from a topic to a topic; golden 40 and 41
 - When: each is checked
-- Then: the first two name `e1` under `relation`; golden 40 and 41 have no `relation` item
+- Then: the first three name `e1` under `relation`; golden 40 and 41 have no `relation` item
+- History: 2026-11-30, Verify V-1, amendment A-231 (D-860): the third graph added (only the `to` end is not allowed), so the check fails when the rule stops judging a relation's `to` end; Draft for the owner's approval with A-231
 
 ### TC-GTB-069 – Malformed context input never raises
 - Verifies: REQ-GTB-068 to 072
