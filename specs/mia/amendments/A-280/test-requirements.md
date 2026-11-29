@@ -10,7 +10,7 @@ Draft by the agent, 2026-11-29 (staged in A-280). Protected like the tests after
 - Rationale: the checks decide which model is named, not what it answers; invented names make a wrong lookup fail instead of hitting a real model
 - Credibility aspect: stand-in fidelity (the fake takes the same keyword arguments as `ollama.Client` (model, keep_alive, options, stream))
 - Verified by: inspection in Verify
-- Status: Draft
+- Status: Approved
 
 ### TR-TINY-002 – Isolated checkout
 - Applies to: TC-RUN-053 to TC-RUN-060
@@ -20,7 +20,7 @@ Draft by the agent, 2026-11-29 (staged in A-280). Protected like the tests after
 - Rationale: web_app writes next to its own file; one check's switch must not leak into the next
 - Credibility aspect: measurement conditions (independence of checks)
 - Verified by: `tests/test_checkout_untouched.py`; inspection
-- Status: Draft
+- Status: Approved
 
 ### TR-TINY-003 – Exact values
 - Applies to: TC-RUN-052 to TC-RUN-060
@@ -30,7 +30,7 @@ Draft by the agent, 2026-11-29 (staged in A-280). Protected like the tests after
 - Rationale: the notes are what users read; the names decide where a model runs
 - Credibility aspect: reference accuracy (known answers)
 - Verified by: review of the scenarios (signed off as a group)
-- Status: Draft
+- Status: Approved
 
 ### TR-TINY-004 – Smoke on the owner's host
 - Applies to: SMOKE-RUN-002
@@ -40,7 +40,7 @@ Draft by the agent, 2026-11-29 (staged in A-280). Protected like the tests after
 - Rationale: only the real server shows that the model before is unloaded and the tiny one loaded
 - Credibility aspect: measurement conditions (reference environment)
 - Verified by: the smoke record in Deploy
-- Status: Draft
+- Status: Approved
 
 ### TR-TINY-005 – Informative memory run
 - Applies to: INFO-MEM-TINY
@@ -50,4 +50,4 @@ Draft by the agent, 2026-11-29 (staged in A-280). Protected like the tests after
 - Rationale: D-810 (5); the holdout of T-04 is used and must stay unread (`specs/mia/handover-t04-after-verify.md`); the result decides nothing
 - Credibility aspect: repetitions and seeds (holdout separation; no decision from noise)
 - Verified by: the run log (pins, digests, repeats) in the implementation log
-- Status: Draft
+- Status: Approved
