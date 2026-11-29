@@ -3,8 +3,8 @@
 <!-- Written by the agent after CP24 (D-609), filled by the owner during and after the session. The owner, not the agent, judges. One row per outcome
      tried, one row for the layout choice, one per open decision found. Nothing here is pre-filled for the owner. -->
 
-Validated by:
-Date: · Prototype state: branch `prototype/g-v4` · Where it ran:
+Validated by: Mal'Dun Finsterschreck
+Date: 2026-11-28
 
 How to start the page (a throw-away store with the converted workflow graphs, two context graphs and one graph of a kind the program does not know):
 
@@ -46,7 +46,7 @@ The switch "Prototype layout" in the actions row changes the layout at any time,
 ## Layout choice (FR-68, FB-1)
 | Layout                                                                                                                                               | Chosen |
 |------------------------------------------------------------------------------------------------------------------------------------------------------|--------|
-| A in place: actions row with all editing controls; the left column becomes rule report, form and changes                                             | [ ]    |
+| A in place: actions row with all editing controls; the left column becomes rule report, form and changes                                             | [x] Mal'Dun Finsterschreck |
 | B side panel: a third column right of the picture with rule report, add step, connect, form, changes, Keep, Discard; the left column stays read-only | [X]    |
 
 Remarks on the chosen layout (what to change before it becomes a requirement):
