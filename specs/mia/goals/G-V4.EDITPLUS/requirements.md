@@ -95,10 +95,10 @@
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: on the JS mock, Edit on `cp2.multi` version 4, a step `step.new` added and placed at (300, 80), Keep: after route 9 answers version 5, exactly one route 11 request follows, whose `positions` holds `step.new` at (300, 80) (±1 px) and the three other steps; a Keep the mock refuses (409 `version_conflict`) sends no route 11 request (exact)
+- Acceptance criterion: on the JS mock, Edit on `cp2.multi` version 4, a step `step.new` added and placed at (300, 80), Keep: after route 9 answers version 5, exactly one route 11 request follows, whose `positions` holds `step.new` at (300, 80) (±1 px) and the three other steps; a Keep the mock refuses (409 `conflict`) sends no route 11 request (exact)
 - Verified by: TC-GA-143, TC-GA-165
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002, D-789; HR-002's two "shall"s split into REQ-GA-143 to 145 and 153); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002, D-789; HR-002's two "shall"s split into REQ-GA-143 to 145 and 153); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); criterion's refusal word corrected from `version_conflict` to IF-104's `conflict` (D-806), the approval stands
 
 ### REQ-GA-144 – No save on an earlier version
 - Level: low   Subject: GraphApp
