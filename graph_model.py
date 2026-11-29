@@ -97,6 +97,15 @@ class GraphModel:
                 raise
             return SaveResult(False, None, [], refusal.rule, refusal.detail)
 
+    def record_refusal(self, graph):
+        """{"rule", "detail"} of the first record the Storage layer would refuse when the graph is saved, or None; nothing is written. A graph of a
+        kind without member tables gets None: its rules are all there is to check (TD-120's target, D-656: route 8 names it; REQ-WFM-171)."""
+        kind = _kind(graph)
+        if kind is None or not self.real:
+            return None
+        refused = self._first_refusal(graph, kind, *self._scoped(graph))
+        return {"rule": refused.rule, "detail": refused.detail} if refused else None
+
     def _scoped(self, graph):
         """The record form of the steps and connections: every ID, and the ends of a connection, as `<graph id>/<local id>` (REQ-WFM-144, REQ-GTB-029)."""
         scoped = lambda local: graph_tables.scoped(graph["id"], local)      # noqa: E731
