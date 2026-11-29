@@ -50,3 +50,8 @@ Line of work `goal/v4.tiny` (worktree `.claude/worktrees/goal-v4-tiny`, from `go
 - Verify in a fresh session (`verify-phase`, `agent-app-verify`): the matrix of TC-RUN-052 to 060, the inspection of REQ-RUN-058 (expression and time update read the current model), the protected files unchanged since `plan-baseline-tiny`.
 - Commit: merge into `goal/v4`, requirements and checks moved into N-2.4.1's files (as RUN and RULES did).
 - Deploy: SMOKE-RUN-002 on the owner's host. Validate: with G-V4.
+
+## Plan gate
+| Item | Signed by | Date |
+|---|---|---|
+| Plan of G-V4.TINY (tasks T-01 to T-03, deployment, interface) | [ ] Stefan Reiterer (owner) | |
