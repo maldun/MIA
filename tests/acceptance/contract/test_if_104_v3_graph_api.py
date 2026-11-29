@@ -393,8 +393,10 @@ class GraphApiV3Contract(unittest.TestCase):
     @mark.req("IF-104", "REQ-API-076", "REQ-API-077")
     @each_store
     def test_description_change_is_one_header_entry_and_header_fields_are_refused_for_a_workflow(self, api):
-        """TC-IF-104-32 golden 15: a save that changes only the description is a new version with one change_header entry; a header field sent for a workflow graph is refused naming the field.
-        Example: cp2.multi at 4 with description "steps of the first round" gives version 5, entry change_header description; categories gives 400 bad_request."""
+        """TC-IF-104-32 golden 15: a save that changes only the description is a new version with one change_header entry; a header field sent for a workflow graph is refused naming the field
+        (the first in contract order); an editor's change_header plays back only for a header field of the kind and from its stored value (interpretation, A-213, D-682).
+        Example: cp2.multi at 4 with description "steps of the first round" gives version 5, entry change_header description; categories gives 400 bad_request;
+        budget and relations give field relations; before "a small workflow" on version 5 or a change_header of categories give 422 changes_do_not_match; the right before gives version 6."""
         # Given the golden store, cp2.multi at version 4 with the description "a small workflow", and anna
         golden_store(api)
         anna = api.login("anna", "pw-anna")
@@ -414,6 +416,32 @@ class GraphApiV3Contract(unittest.TestCase):
         # And the categories are refused naming the field, with no version 6
         self.assertEqual((refused.status, refused.code, refused.detail), (400, "bad_request", {"field": "categories"}))
         self.assertEqual(len(api.versions(anna, "cp2.multi")), 5)
+        # When anna sends budget and relations (in this order) for the workflow graph (A-213)
+        both = dict(described)
+        both["budget"], both["relations"] = {"tokens": 10}, []
+        refused = error_of(lambda: api.save(anna, "cp2.multi", both), "budget and relations sent for a workflow graph")
+        # Then the first of them in contract order is named (categories, relations, budget), not the first in the body
+        self.assertEqual((refused.status, refused.code, refused.detail), (400, "bad_request", {"field": "relations"}))
+        # When anna keeps a new description on version 5 with an editor's list whose change_header names the old text of version 4 as before
+        third = dict(described, description="the third description")
+        entry = {"op": "change_header", "target": "description", "before": "steps of the first round", "after": "the third description", "reason": None}
+        stale = error_of(lambda: api.save(anna, "cp2.multi", third, expected_version=5, changes=[dict(entry, before="a small workflow")]),
+                         "change_header with a before that is not the stored text")
+        # And with the right before plus a change_header of categories, which a workflow graph does not have
+        foreign = error_of(lambda: api.save(anna, "cp2.multi", third, expected_version=5,
+                                            changes=[entry, {"op": "change_header", "target": "categories", "before": None, "after": None, "reason": None}]),
+                           "change_header of a header field the kind does not have")
+        # Then both lists are refused as not matching, and no version is written
+        self.assertEqual((stale.status, stale.code), (422, "changes_do_not_match"))
+        self.assertEqual((foreign.status, foreign.code), (422, "changes_do_not_match"))
+        self.assertEqual(len(api.versions(anna, "cp2.multi")), 5)
+        # When anna keeps it with the stored text as before and nothing else
+        kept = api.save(anna, "cp2.multi", third, expected_version=5, changes=[entry])
+        # Then version 6 is written, its record of kind editor holding that one entry
+        self.assertEqual(kept, {"version": 6, "changed": True, "logged": True, "entries": 1})
+        last = api.changes(anna, "cp2.multi")[-1]
+        self.assertEqual((last["version"], last["kind"], last["from_version"]), (6, "editor", 5))
+        self.assertEqual(last["entries"], [dict(entry, n=1)])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 // Mock of IF-104 v3, the editor's routes of the graph API (protected, amendment A-210; the v2 mock stays unchanged beside it). The JavaScript
 // twin of if_104_v3_graph_api.py: GraphApiV2Mock plus route 12 `kinds`, route 13 `toolbox`, route 14 `copy-step`, the header fields of a
-// context graph in the body of check and save (refused for any other kind), `change_header` entries, and the guard of a kind the editor
+// context graph in the body of check and save (refused for any other kind), `change_header` entries (an editor's only for a header target of
+// the stored kind and from its stored `before`, A-213), and the guard of a kind the editor
 // cannot change on save, restore and copy before any other check of the body. Fidelity as the Python twin: three rules, a fixed registry and
 // toolbox, a counter for the time. Test setup (not routes): as v2; `registry`, `profiles` and `toolboxEntries` may be changed by a test.
 import { GraphApiV2Mock, canonical as canonicalV2, derive as deriveV2, ruleReport } from './if_104_v2_graph_api.mjs';
@@ -51,6 +52,10 @@ export function headerOf(graph) {
   return out;
 }
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** equal as JSON values, whatever the order of an object's keys (the Python twin compares with ==) */
+const sortedKeys = (v) => (Array.isArray(v) ? v.map(sortedKeys)
+  : v !== null && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v);
+const sameValue = (a, b) => JSON.stringify(sortedKeys(a ?? null)) === JSON.stringify(sortedKeys(b ?? null));
 export function canonical(graph) {
   const { description, ...rest } = headerOf(graph);
   return canonicalV2(graph) + JSON.stringify(Object.keys(rest).sort().map((k) => [k, rest[k]]));
@@ -65,10 +70,13 @@ export function derive(before, after) {
   return out;
 }
 const link = (e) => ({ from: e.from, to: e.to, data: clone(e.data ?? {}) });
-/** play back one entry (v2's ops and change_header) */
+/** play back one entry (v2's ops and change_header); a change_header only for a header target of the graph's kind and only from its stored
+ * value (IF-104 v3 interpretation, A-213, D-682): otherwise it throws, which the save answers changes_do_not_match */
 export function replay(graph, c) {
   const g = clone(graph);
   if (c.op === 'change_header') {
+    const stored = headerOf(graph);
+    if (!Object.hasOwn(stored, c.target) || !sameValue(c.before, stored[c.target])) throw new Error(`change_header ${c.target} does not fit`);
     if (c.after === null || c.after === undefined) delete g[c.target]; else g[c.target] = clone(c.after);
     return g;
   }

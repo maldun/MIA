@@ -190,7 +190,7 @@ each('TC-IF-104-31 golden 14: a graph of an unknown kind is listed and read; sav
 });
 
 // mark.req("IF-104", "REQ-API-076", "REQ-API-077")
-each('TC-IF-104-32 golden 15: a description-only save is one change_header entry; categories for a workflow graph are bad_request', async (api) => {
+each('TC-IF-104-32 golden 15: a description-only save is one change_header entry; categories for a workflow graph are bad_request; change_header plays back from the stored value (A-213)', async (api) => {
   // Given the golden store, cp2.multi at version 4, and anna
   goldenStore(api);
   await login(api, 'anna');
@@ -206,4 +206,25 @@ each('TC-IF-104-32 golden 15: a description-only save is one change_header entry
   // And the categories are refused naming the field, with no version 6
   assert.deepEqual([refused.status, refused.body], [400, { error: 'bad_request', field: 'categories' }]);
   assert.equal((await call(api, 'GET', G('cp2.multi', '/versions'))).body.length, 5);
+  // When anna sends budget and relations (in this order) for the workflow graph (A-213, D-682)
+  const both = await call(api, 'PUT', G('cp2.multi'), { graph: { ...described, budget: { tokens: 10 }, relations: [] } });
+  // Then the first of them in contract order is named (categories, relations, budget), not the first in the body
+  assert.deepEqual([both.status, both.body], [400, { error: 'bad_request', field: 'relations' }]);
+  // When anna keeps a new description on version 5 with a change_header whose before is version 4's text, then with one of categories
+  const third = { ...described, description: 'the third description' };
+  const entry = { op: 'change_header', target: 'description', before: 'steps of the first round', after: 'the third description', reason: null };
+  const stale = await call(api, 'PUT', G('cp2.multi'), { graph: third, expected_version: 5, changes: [{ ...entry, before: 'a small workflow' }] });
+  const foreign = await call(api, 'PUT', G('cp2.multi'), { graph: third, expected_version: 5,
+    changes: [entry, { op: 'change_header', target: 'categories', before: null, after: null, reason: null }] });
+  // Then both lists are refused as not matching, and no version is written
+  assert.deepEqual([stale.status, stale.body.error], [422, 'changes_do_not_match']);
+  assert.deepEqual([foreign.status, foreign.body.error], [422, 'changes_do_not_match']);
+  assert.equal((await call(api, 'GET', G('cp2.multi', '/versions'))).body.length, 5);
+  // When anna keeps it with the stored text as before and nothing else
+  const kept = await call(api, 'PUT', G('cp2.multi'), { graph: third, expected_version: 5, changes: [entry] });
+  // Then version 6 is written, its record of kind editor holding that one entry
+  assert.deepEqual([kept.status, kept.body], [200, { version: 6, changed: true, logged: true, entries: 1 }]);
+  const sixth = (await call(api, 'GET', G('cp2.multi', '/changes'))).body.at(-1);
+  assert.deepEqual([sixth.version, sixth.kind, sixth.from_version], [6, 'editor', 5]);
+  assert.deepEqual(sixth.entries, [{ n: 1, ...entry }]);
 });

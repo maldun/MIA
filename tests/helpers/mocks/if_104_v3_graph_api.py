@@ -3,7 +3,8 @@
 Extends `if_104_v2_graph_api.GraphApiV2Mock` with what v3 adds (`contracts/IF-104-graph-api.md`, section "v3"):
 - route 12 `kinds` (any session) from the registry of kinds and the editor's profiles; route 13 `toolbox` (any session); route 14 `copy_step`;
 - the header fields `categories`, `relations`, `budget` of a context graph in the graph body of check and save, refused for any other kind;
-- the entry `change_header` (derived, and accepted in an editor's list), one per changed header field or description;
+- the entry `change_header` (derived, and accepted in an editor's list), one per changed header field or description; an editor's entry plays
+  back only for a header target of the stored kind and from its stored `before` (interpretation, A-213, D-682);
 - the guard of a kind the editor cannot change on save, restore and copy (`unknown_kind`, `not_editable`), before any other check of the body.
 
 Fidelity (beyond the v2 mock's, which hold here too: three rules, no record checks, a counter for the time):
@@ -85,9 +86,13 @@ def derive(before, after):
 
 
 def replay(graph, change):
-    """v2's play-back of one entry, plus `change_header`"""
+    """v2's play-back of one entry, plus `change_header`: only a header target of the graph's kind, and only from its stored value
+    (IF-104 v3 interpretation, A-213, D-682; ValueError otherwise, which the save answers `changes_do_not_match`)"""
     if change.get("op") != "change_header":
         return apply_change(graph, change)
+    stored = header_of(graph)
+    if change.get("target") not in stored or change.get("before") != stored[change["target"]]:
+        raise ValueError("change_header %r does not fit" % (change.get("target"),))
     out = _clone(graph)
     if change["after"] is None:
         out.pop(change["target"], None)

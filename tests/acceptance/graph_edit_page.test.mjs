@@ -1,5 +1,5 @@
-// Node checks of the graph editor page (G-V4.EDIT, stage 1): TC-GA-052, 053, 055, 056, 057, 059, 061 to 065 of
-// specs/mia/goals/G-V4.EDIT/test-spec.md, under TR-EDIT-001, 002, 004, 009. The real page modules (graph_app/viewer.js, editor.js, api.js;
+// Node checks of the graph editor page (G-V4.EDIT, stage 1): TC-GA-052, 053, 055, 056, 057, 059, 061 to 065, 074, 075 of
+// specs/mia/goals/G-V4.EDIT/test-spec.md, under TR-EDIT-001, 002, 004, 009 (TC-GA-074 and 075 added by amendment A-213, D-681, D-682). The real page modules (graph_app/viewer.js, editor.js, api.js;
 // page-interface-note.md, D-668) run on the fake DOM over the IF-104 v3 JS mock, only through its routes; the checks read DOM text, attributes,
 // the editor controller's state() and what the page hands to the drawing, never pixels (TR-EDIT-004). Only the rules step_identity,
 // connection_endpoints and cycle are used (D-669).
@@ -480,4 +480,121 @@ test('TC-GA-065 REQ-GA-078: a graph whose kind is not editable or unknown is sho
     await viewer.showVersion(1);
     assert.equal(shown(root, '#restore-shown'), false, `${id}: Restore this version`);
   }
+});
+
+/** holds the answer of the next check request (route 8) until `release()` is called; the request is recorded when it is answered */
+function holdNextCheck(mock) {
+  const routes = mock.fetch;
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  mock.fetch = async (input, init = {}) => {
+    const url = new URL(String(input), mock.origin);
+    if ((init.method ?? 'GET').toUpperCase() !== 'POST' || !url.pathname.endsWith('/check')) return routes(input, init);
+    mock.fetch = routes;
+    await gate;
+    return routes(input, init);
+  };
+  return () => release();
+}
+
+test('TC-GA-074 REQ-GA-090: Edit checks the stored graph once, so the side panel shows its real rule report from the start', async () => {
+  // Example: sample.broken (connection e2 ends at the missing step var.gone): Edit -> one check; while it has not answered no "No rule is broken.";
+  // then [data-rule=connection_endpoints] with its text and parts, no [data-rules-ok], Keep disabled with "Fix the rules above to keep";
+  // cp2.multi (breaks no rule): Edit -> one check, [data-rules-ok].
+  // Given sample.broken at version 1 open, as the owner; the mock's check answers the rules step_identity, connection_endpoints and cycle
+  const { root, mock, viewer, editor } = await opened(['sample.broken', 'cp2.multi'], 'sample.broken');
+  const stored = fixtureVersions().filter((v) => v.graph.id === 'sample.broken').at(-1).graph;
+  const report = ruleReport(stored);
+  // (the stored version breaks exactly connection_endpoints, as the mock's rule set reports it, so the check below can fail)
+  assert.deepEqual(report.map((r) => r.rule), ['connection_endpoints']);
+  // When the owner chooses Edit, while the check route holds its answer
+  const before = checks(mock);
+  const release = holdNextCheck(mock);
+  const editing = editor.edit();
+  await settle();
+  // Then the side panel does not say "No rule is broken." before a check has answered
+  assert.ok(!root.querySelector('[data-rules-ok]'), '"No rule is broken." shown before any check answered');
+  // When the check answers
+  release();
+  await editing;
+  // Then exactly one check was sent at the start of the session, with nothing changed
+  assert.equal(checks(mock), before + 1);
+  assert.equal(editor.state().editing, true);
+  assert.deepEqual(editor.state().entries, []);
+  // And the side panel names connection_endpoints with its text and parts, and not "No rule is broken."
+  assert.equal(root.querySelectorAll('[data-rule]').length, 1);
+  const shownRule = textOf(root, '[data-rule="connection_endpoints"]');
+  for (const part of [report[0].text, ...report[0].parts]) assert.ok(shownRule.includes(part), `${part} in ${shownRule}`);
+  assert.ok(!root.querySelector('[data-rules-ok]'), '"No rule is broken." shown beside a broken rule');
+  // And Keep is disabled with the words "Fix the rules above to keep"
+  assert.equal(offered(root, '#edit-keep'), false);
+  assert.equal(textOf(root, '[data-keep-note]').trim(), 'Fix the rules above to keep');
+  // When the owner discards (nothing changed, so nothing asks), opens cp2.multi and chooses Edit
+  await editor.discard();
+  await viewer.open('cp2.multi');
+  const beforeMulti = checks(mock);
+  await editor.edit();
+  // Then one check was sent and the side panel says that no rule is broken
+  assert.equal(checks(mock), beforeMulti + 1);
+  assert.equal(root.querySelectorAll('[data-rule]').length, 0);
+  assert.ok(root.querySelector('[data-rules-ok]'), 'no [data-rules-ok] for a graph that breaks no rule');
+  // And only reads and checks were sent
+  assert.deepEqual(writes(mock), []);
+});
+
+/** the edit-state words of REQ-GA-017 (changed) that the status bar's text holds; exactly one is expected */
+const EDIT_STATES = ['editing', 'editable', 'read-only'];
+const statesIn = (root) => EDIT_STATES.filter((word) => textOf(root, '[data-area=status-bar]').includes(word));
+
+test('TC-GA-075 REQ-GA-017: the status bar says editing during a session, editable where Edit is offered, read-only elsewhere', async () => {
+  // Example: anna on cp2.multi v4 -> "... · version 4 · ... · editable"; Edit -> "editing"; a change -> "editing"; Discard (Yes) -> "editable";
+  // Edit, a change, Keep -> version 5, "editable"; version 2 shown -> "read-only"; ctx.one (not editable) -> "read-only"; ben on cp2.multi -> "read-only".
+  // Given cp2.multi at version 4 and ctx.one open from the mock, as the owner
+  const { root, viewer, editor } = await opened(['cp2.multi', 'ctx.one'], 'cp2.multi');
+  // Then before Edit the status bar names version 4 and says editable, not read-only
+  assert.ok(textOf(root, '[data-area=status-bar]').includes('version 4'));
+  assert.deepEqual(statesIn(root), ['editable']);
+  // When the owner chooses Edit
+  await editor.edit();
+  // Then the status bar says editing
+  assert.deepEqual(statesIn(root), ['editing']);
+  // When the owner makes a change
+  await editor.addStep('data');
+  // Then it still says editing
+  assert.deepEqual(statesIn(root), ['editing']);
+  // When the owner discards and answers Yes
+  const left = editor.discard();
+  await settle();
+  await answerConfirm(root, true);
+  await left;
+  // Then version 4 is shown again and the status bar says editable
+  assert.equal(editor.state().editing, false);
+  assert.ok(textOf(root, '[data-area=status-bar]').includes('version 4'));
+  assert.deepEqual(statesIn(root), ['editable']);
+  // When the owner edits again, makes a change and keeps
+  await editor.edit();
+  await editor.addStep('data');
+  await editor.keep();
+  // Then version 5 is shown outside edit mode and the status bar says editable
+  assert.equal(editor.state().editing, false);
+  assert.ok(textOf(root, '[data-area=status-bar]').includes('version 5'));
+  assert.deepEqual(statesIn(root), ['editable']);
+  // When the owner shows the older version 2
+  await viewer.openHistory();
+  await viewer.showVersion(2);
+  // Then the status bar says read-only (Edit is offered only on the current version)
+  assert.ok(textOf(root, '[data-area=status-bar]').includes('version 2'));
+  assert.deepEqual(statesIn(root), ['read-only']);
+  // When the owner opens ctx.one, whose kind is not editable
+  await viewer.open('ctx.one');
+  await settle();
+  // Then the status bar says read-only
+  assert.deepEqual(statesIn(root), ['read-only']);
+  // When the second account ben opens cp2.multi
+  const other = await editorPageWith({ mock: await seededV3Mock(['cp2.multi'], { login: 'ben' }) });
+  await other.viewer.start();
+  await other.viewer.open('cp2.multi');
+  await settle();
+  // Then its status bar says read-only
+  assert.deepEqual(statesIn(other.root), ['read-only']);
 });

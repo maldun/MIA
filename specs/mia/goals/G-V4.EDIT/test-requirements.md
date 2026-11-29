@@ -15,7 +15,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 | 4 | CR | Ability to fail, protected material, the injected text | TR-EDIT-006, TR-EDIT-007, TR-EDIT-008 |
 
 ### TR-EDIT-001 – Exact values
-- Applies to: TC-IF-104-28 to TC-IF-104-32, TC-API-071 to TC-API-080, TC-WFM-192, TC-GA-052, TC-GA-053, TC-GA-055 to TC-GA-057, TC-GA-059, TC-GA-061 to TC-GA-065, SMOKE-EDIT-001
+- Applies to: TC-IF-104-28 to TC-IF-104-32, TC-API-071 to TC-API-080, TC-WFM-192, TC-GA-052, TC-GA-053, TC-GA-055 to TC-GA-057, TC-GA-059, TC-GA-061 to TC-GA-065, TC-GA-074, TC-GA-075, SMOKE-EDIT-001
 - Requirement: REQ-API-070
 - Group: EX
 - Kind: unit
@@ -24,7 +24,8 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Approved
+- Status: Draft
+- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again
 
 ### TR-EDIT-002 – The golden store and VIEW's fixture graphs
 - Applies to: TC-IF-104-28 to TC-IF-104-32, TC-API-071 to TC-API-080, TC-WFM-192, TC-GA-052 to TC-GA-063, TC-GA-065 to TC-GA-073
@@ -49,7 +50,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Status: Approved
 
 ### TR-EDIT-004 – The page on the IF-104 v3 mock
-- Applies to: TC-GA-052, TC-GA-053, TC-GA-055 to TC-GA-057, TC-GA-059, TC-GA-061 to TC-GA-065
+- Applies to: TC-GA-052, TC-GA-053, TC-GA-055 to TC-GA-057, TC-GA-059, TC-GA-061 to TC-GA-065, TC-GA-074, TC-GA-075
 - Requirement: REQ-GA-061
 - Group: EP
 - Kind: setup
@@ -57,7 +58,8 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: the mock is only as good as its contract suite (decomposition rule); a JS mock cannot run the Python rule set, so the page checks stay inside the three rules the contract suite compares (D-669).
 - Credibility aspect: stand-in fidelity
 - Verified by: the IF-104 v3 contract suite on both sides
-- Status: Approved
+- Status: Draft
+- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again
 
 ### TR-EDIT-005 – The real page in Firefox
 - Applies to: TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066 to TC-GA-073, TC-GA-039 (changed)
@@ -82,16 +84,16 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Status: Approved
 
 ### TR-EDIT-007 – Protected material
-- Applies to: TC-GA-039 (changed), TC-GA-058, TC-GA-067 (changed), TC-GA-069 (changed), TC-IF-104-28 to TC-IF-104-32
+- Applies to: TC-GA-039 (changed), TC-GA-058, TC-GA-067 (changed), TC-GA-069 (changed), TC-IF-104-28 to TC-IF-104-31, TC-IF-104-32 (changed), TC-GA-074, TC-GA-075
 - Requirement: REQ-GA-064
 - Group: CR
 - Kind: setup
-- Text: The protected checks of IF-104 v1 and v2 and of VIEW shall stay byte-identical to `goal/v4` except TC-GA-039 in `tests/acceptance/test_graph_view_browser.py`, which changes only by amendment A-211 (D-670; TC-GA-026 stays, REQ-GA-064 is met inside `drawing.js`), written outside the implementing session; the v3 suite files count only when byte-identical to those of EDIT's red commit (`plan-baseline-edit`), except `tests/acceptance/test_graph_edit_browser.py`, whose TC-GA-067 (Tab part) and TC-GA-069 change only by amendment A-212 (D-679: a Tab that leaves the focus on the same element, not cancelled by the page, counts as reaching the address bar and puts the focus on the body; this is the checks' only step that is not a key press, TR-VIEW-012), written outside the implementing session.
+- Text: The protected checks of IF-104 v1 and v2 and of VIEW shall stay byte-identical to `goal/v4` except TC-GA-039 in `tests/acceptance/test_graph_view_browser.py`, which changes only by amendment A-211 (D-670; TC-GA-026 stays, REQ-GA-064 is met inside `drawing.js`), written outside the implementing session; the v3 suite files count only when byte-identical to those of EDIT's red commit (`plan-baseline-edit`), except `tests/acceptance/test_graph_edit_browser.py`, whose TC-GA-067 (Tab part) and TC-GA-069 change only by amendment A-212 (D-679: a Tab that leaves the focus on the same element, not cancelled by the page, counts as reaching the address bar and puts the focus on the body; this is the checks' only step that is not a key press, TR-VIEW-012), written outside the implementing session; and except, by amendment A-213 (D-681, D-682), written outside the implementing session: `tests/acceptance/graph_edit_page.test.mjs` (TC-GA-074 and TC-GA-075 added, nothing else of the file changed), the v3 suites `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `test_if_104_v3_graph_api.test.mjs` (only TC-IF-104-32 extended by the cases of IF-104 v3's interpretation of `change_header` and of the first header field named) and the v3 mocks `tests/helpers/mocks/if_104_v3_graph_api.py` and `if_104_v3_graph_api.mjs` (only the play-back of an editor's `change_header` entry).
 - Rationale: REQ-GA-043 and REQ-GA-064 change VIEW's behaviour; nothing else of v1, v2 or VIEW may change, and the implementing session must not adjust a check to its code.
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-edit` at Verify
-- Status: Approved
-- History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again
+- Status: Draft
+- History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again; 2026-11-29 TC-GA-074, TC-GA-075 and TC-IF-104-32 with the two v3 suite files and the two v3 mocks added to the exceptions by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again
 
 ### TR-EDIT-008 – The injected text
 - Applies to: TC-GA-071
