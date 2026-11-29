@@ -92,3 +92,12 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .confirm { color: var(--text); background: var(--glass-solid); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow); padding: var(--space-4); }
 .confirm-question { margin: 0 0 var(--space-3); }
 .confirm-buttons { display: flex; gap: var(--space-2); justify-content: flex-end; }
+/* the legend of the picture (G-V4.CONTEXT, REQ-GA-053): over the picture's lower left corner, a swatch in the shape of each kind of step */
+.legend { position: absolute; left: var(--space-3); bottom: var(--space-2); max-width: 45%; max-height: 40%; overflow: auto; margin: 0; padding: var(--space-1) var(--space-2);
+  list-style: none; font-size: var(--text-sm); color: var(--text); background: var(--glass-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.legend[hidden] { display: none; }
+.legend li { display: flex; align-items: center; gap: var(--space-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.legend-swatch { flex: none; width: 14px; height: 10px; border: 2px solid var(--text-muted); border-radius: 2px; }
+.legend [data-shape=ellipse] .legend-swatch, .legend [data-shape=circle] .legend-swatch { border-radius: 50%; }
+.legend [data-shape=database] .legend-swatch { border-radius: 40% / 30%; }
+.legend [data-shape=hexagon] .legend-swatch { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: var(--text-muted); }

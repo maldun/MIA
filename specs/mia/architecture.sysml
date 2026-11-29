@@ -401,8 +401,12 @@ package MIA_Architecture {
                    change_header entries; in edit-panel.js the header part (JSON text, copy from another graph of the kind) and the
                    textarea of a multi-line field; in editor.js their wiring (type choice and relation choice recomputed, the connect
                    note, the header text following undo, copyDefinitions of the controller) and route 8's `refused` in the rule report
-                   with Keep withheld (D-656, TD-120). T-06: the look per category and the legend. */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_app/edit-model.js", "graph_app/edit-panel.js", "graph_app/editor.js"); }
+                   with Keep withheld (D-656, TD-120); copyDefinitions brings the categories a copied relation needs along (D-856).
+                   T-06: the page-side look table (context-look.js LOOK, a default), the look of a context step (step-marks.js lookOf, read
+                   for the kind context only) in the picture (adapter.js: shape, colour, label "<ID>\n<category name>") and its colour
+                   in the drawing (drawing.js, the border); the legend (legend.js: the categories of a context graph, the step types of a
+                   workflow graph after D-658, none for another kind) over the picture (viewer.js, graph.css); names put in as text only. */
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_app/edit-model.js", "graph_app/edit-panel.js", "graph_app/editor.js", "graph_app/context-look.js", "graph_app/legend.js", "graph_app/adapter.js", "graph_app/step-marks.js", "graph_app/drawing.js", "graph_app/viewer.js"); }
         }
         part editorCore {
             doc /* Target (G-V4.EDIT): the editor core in layout B (D-616): a working copy with undo and redo, nothing written before Keep;

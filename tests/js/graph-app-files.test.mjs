@@ -28,9 +28,9 @@ test('REQ-GA-010: no own source of the Graph app names an address outside the ho
   }
   // Then
   // the G-V4.VIEW page (page-interface-note.md) with G-V4.EDIT's editor (edit-model.js, undo-stack.js, T-04; edit-panel.js, T-05); tokens.css is the copy of the main app's tokens (REQ-GA-014); drawing.js until T-09 a stub;
-  // context-look.js, G-V4.CONTEXT's look per category (A-230; a stub until its T-06)
+  // context-look.js, G-V4.CONTEXT's look per category (A-230, T-06); legend.js, the legend of the picture (G-V4.CONTEXT T-06)
   assert.deepEqual(sources.map((s) => s.name).sort(),
-    ['adapter.js', 'api.js', 'app.js', 'arrangement.js', 'context-look.js', 'drawing.js', 'edit-model.js', 'edit-panel.js', 'editor.js', 'graph-view.js', 'graph.css', 'history.js', 'index.html', 'list-filter.js', 'panel.js', 'problems.js', 'settings.js', 'step-marks.js', 'store-note.js', 'theme.js', 'tokens.css', 'undo-stack.js', 'viewer.js']);
+    ['adapter.js', 'api.js', 'app.js', 'arrangement.js', 'context-look.js', 'drawing.js', 'edit-model.js', 'edit-panel.js', 'editor.js', 'graph-view.js', 'graph.css', 'history.js', 'index.html', 'legend.js', 'list-filter.js', 'panel.js', 'problems.js', 'settings.js', 'step-marks.js', 'store-note.js', 'theme.js', 'tokens.css', 'undo-stack.js', 'viewer.js']);
   assert.deepEqual(found, []);
 });
 

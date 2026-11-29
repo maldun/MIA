@@ -143,3 +143,21 @@ test('REQ-GA-051: a category whose name the header has under another ID is prese
   assert.deepEqual(copied.present, ['claim2']);
   assert.deepEqual(copied.missing, ['ghost']);
 });
+
+test('D-856, REQ-GA-051: copying a relation brings the categories it needs along, named in the answer; the copy creates nothing broken', () => {
+  // Example: knows (person -> topic) copied alone into a header with topic -> knows and person added; brought ['person']; topic not again.
+  // Given a working copy without the category person and another graph whose relation knows needs it
+  const g = graph();
+  // When only the relation knows is copied
+  const copied = copyDefinitions(g, other(), [], ['knows']);
+  // Then person comes along at the end of the categories, as the other graph defines it, and is named
+  assert.deepEqual(copied.graph.categories, [...g.categories, other().categories[1]]);
+  assert.deepEqual(copied.graph.relations, [...g.relations, other().relations[0]]);
+  assert.deepEqual(copied.brought, ['person']);
+  // And every end of every relation is a category of the header
+  const ids = new Set(copied.graph.categories.map((c) => c.id));
+  assert.ok(copied.graph.relations.every((r) => [...r.from, ...r.to].every((id) => ids.has(id))));
+  // And a category asked for by name is not brought twice, and nothing is brought when the relation is not copied
+  assert.deepEqual(copyDefinitions(g, other(), ['Person'], ['knows']).brought, []);
+  assert.deepEqual(copyDefinitions(g, other(), [], ['about', 'ghost']).brought, []);
+});

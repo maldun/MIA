@@ -104,6 +104,7 @@ export function copyDefinitions(working, source, categoryIds, relationNames) {
   const relations = [...list(working.relations)];
   const present = [];
   const missing = [];
+  const brought = [];
   for (const asked of categoryIds) {
     const found = list(source.categories).find((c) => isEntry(c) && (c.id === asked || c.name === asked));
     if (!found) missing.push(asked);
@@ -114,11 +115,27 @@ export function copyDefinitions(working, source, categoryIds, relationNames) {
     const found = list(source.relations).find((r) => isEntry(r) && r.name === asked);
     if (!found) missing.push(asked);
     else if (relations.some((r) => isEntry(r) && r.name === asked)) present.push(asked);
-    else relations.push(found);
+    else {
+      relations.push(found);
+      bringAlong(found, source, categories, brought);
+    }
   }
   if (categories.length !== list(working.categories).length) header.categories = categories;
   if (relations.length !== list(working.relations).length) header.relations = relations;
-  return { ...withHeader(working, header), present, missing };
+  return { ...withHeader(working, header), present, missing, brought };
+}
+
+/** D-856: a copied relation brings the categories of its ends that the header lacks (by ID, as the relation names them), so the copy
+ *  breaks nothing; an end the other graph does not define either is left to the rules */
+function bringAlong(relation, source, categories, brought) {
+  for (const id of [...list(relation.from), ...list(relation.to)]) {
+    if (categories.some((c) => isEntry(c) && c.id === id)) continue;
+    const found = list(source.categories).find((c) => isEntry(c) && c.id === id);
+    if (found) {
+      categories.push(found);
+      brought.push(id);
+    }
+  }
 }
 
 /** the first `<prefix><n>` (n from 1) that no step or connection uses */
