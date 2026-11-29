@@ -10,16 +10,16 @@ Split from G-V4.EDIT on 2026-11-28 by the owner (maldun), D-608, so that EDIT's 
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4.editplus
-- Depends on: G-V4.EDIT merged into `goal/v4` (the editor core, IF-104 v3 with `copy-step` written by A-210); G-V4.VIEW (the arrangement route, IF-302 `arrangements`); G-V4.GRAPHSTORE.TRANSFER (the live store and its copy)
+- Depends on: G-V4.EDIT merged into `goal/v4` (`25bf33b6`, 2026-11-29: the editor core with A-213's one check at Edit and the edit state, D-685's "Not checked yet."; IF-104 v3 with `copy-step` written by A-210); G-V4.VIEW (the arrangement route, IF-302 `arrangements`); G-V4.GRAPHSTORE.TRANSFER, merged (the live store and its copy, `move_graph`; the arrangement travels with move and sync); G-V4.CONTEXT (not merged yet: its A-230 makes context graphs editable and changes EDIT's checks, D-655; its T-04 adds the record check to route 8, the check route, which EDITPLUS's copy of a step and live-store writes use, D-656, TD-120); G-V4 T-LIVE-01 (the living MVP, the current-state deployment, D-750 to D-755)
 - Status: Proposed
-- History: proposed 2026-11-28 by the split of D-608; items and outcome criteria moved from G-V4.EDIT unchanged in text (EDIT's OC-3, OC-7, OC-8, OC-10)
+- History: proposed 2026-11-28 by the split of D-608; items and outcome criteria moved from G-V4.EDIT unchanged in text (EDIT's OC-3, OC-7, OC-8, OC-10); Plan step 0 drafted 2026-11-29 by the agent on `goal/v4.editplus`, for the owner's gate: OC-3 names the instance whose live store is written (the living MVP, D-750 (2), D-754) and the arrangement, Depends on brought up to date (EDIT merged, TRANSFER merged, CONTEXT, the living MVP), Open points and Notes for Plan from the handover of 2026-11-29, split check unchanged (keep together)
 
 ## Outcome criteria
 | ID | Expected outcome | Derived from |
 |---|---|---|
 | OC-1 | Given a graph in which the owner has placed steps, when the owner opens it again, then the steps are where they were last left, the same for everyone who opens the graph, without this being a new version of the graph | OC-8 of G-V4 (FR-22; D-366); EDIT's outcome 3 before the split |
 | OC-2 | Given a step in one graph, when the owner copies it into another graph, then the other graph has an independent copy with its own history | OC-8 of G-V4 (FR-22); EDIT's outcome 7 before the split |
-| OC-3 | Given MIA running on a copy of the graphs, when the owner keeps a change, then it is stored in the live store and reaches the copy at the next sync; when the live store cannot be reached, then the editor is read-only and says so | OC-6, OC-8 of G-V4 (FR-22, NFR-8); EDIT's outcome 8 before the split |
+| OC-3 | Given MIA running on a copy of the graphs, when the owner keeps a change or an arrangement, then it is stored in the live store of the MIA the owner works in and reaches that MIA's copy at the next sync; when the live store cannot be reached, then the editor is read-only and says so. A trial MIA that runs on its own copy of the owner's data treats that copy as its live store, so nothing kept there reaches the owner's data | OC-6, OC-8 of G-V4 (FR-22, NFR-8); EDIT's outcome 8 before the split; D-471 (3); the living MVP D-750 (2), D-754 |
 | OC-4 | Given the viewer that EDIT builds on, when opening a graph fails for any reason, or two graphs are chosen quickly, or a step is untrusted or missing, then the failure is named in one line and the picture stays, only the graph chosen last is drawn, an untrusted step and a missing step differ at a glance, and every processing step shows its trust in the left column | OC-8 of G-V4 (FR-22; TD-91 to TD-94, D-600 (2)); EDIT's outcome 10 before the split |
 
 ## Source
@@ -63,18 +63,21 @@ The editor core (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19, REQ-GA-002 to REQ
 | model server | not used | no model step |
 
 ## Open points
-- The trigger of TD-91 to TD-94 in `specs/mia/deferred.md` (protected) names "the Plan of G-V4.EDIT"; it was met there (D-600 (2)). The records close at EDITPLUS's merge; their text is changed only by an approved amendment, if at all.
+- The trigger of TD-91 to TD-94 in `specs/mia/deferred.md` (protected) reads "the Plan of G-V4.EDIT, or 2026-12-31, whichever first" (TD-92 also the owner's close look in Deploy); the first part was met at EDIT's Plan (D-600 (2)) and the records moved here with the split (D-608). They close at EDITPLUS's merge. The date 2026-12-31 still stands: if EDITPLUS is not merged by then, `trace_check.py` reports a passed trigger. Proposed: the owner changes the four Trigger lines with EDITPLUS's first amendment (step 4) to "met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge"; asked at step 0.
+- The living MVP and FR-95 (asked at step 0): MIA runs on files without a copy today, in the release and in the living MVP (D-460 (1), D-553 (1)); the path "live store, then the copy" is reached only in tests and on a throw-away database (as TRANSFER's SMOKE-TRANSFER-001 on `mia_smoke`) until the owner's gate that moves the live store to the database. In the living MVP the editor writes to its own copy of the data folder (D-750 (2), D-754), which is its live store.
+- G-V4.CONTEXT and EDITPLUS (asked at step 0): whichever merges second into `goal/v4` first merges `goal/v4` into its branch and resolves (as D-693 for REPLAY). EDITPLUS's checks do not rely on `ctx.one` being non-editable (A-230 makes it editable; use `demo.one`, a kind without a profile, where a non-editable graph is needed) and name route 8's record check as CONTEXT's.
+- REQ-GA-017 (Verified, N-5): its criterion lists where the edit state says `read-only`; EDITPLUS adds the unreachable live store as a further case (step 1b, a change of a Verified requirement with a History line, for the owner).
 
 ## Split check
 | Suggestion | Decision (split / keep together) | Reason | Date |
 |---|---|---|---|
-| EDITPLUS as one goal (7 items, 4 outcome criteria) | proposed by the agent: keep together | small; the four viewer defects as one early task | |
+| EDITPLUS as one goal (7 items, 4 outcome criteria) | proposed by the agent: keep together (rechecked at Plan step 0, 2026-11-29) | small: 3 top-level items and 4 viewer requirements, about 6 tasks, one reviewer; one page and one save path, so a cut would add a branch and a merge without an outcome of its own; the four viewer defects as one early task | |
 
 ## Phases
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | empty | EDIT's top-level spec covers these items (approved 2026-11-20); split from EDIT (D-608) |
-| Plan | open | starts after G-V4.EDIT is merged into `goal/v4` |
+| Plan | in progress | started 2026-11-29 on `goal/v4.editplus` from `goal/v4` at `66b5e24a` (EDIT merged `25bf33b6`); step 0 drafted, at the owner's gate |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |
@@ -82,4 +85,7 @@ The editor core (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19, REQ-GA-002 to REQ
 | Validate | open | the first test run, G-V5 (parked, D-386) |
 
 ## Notes for Plan
-- IF-104 v3 golden 11 and 12 (installed with A-210) copy "step `a` of `cp2.multi`", which has no step `a` (its steps are `var.in`, `step.write`, `var.out`). EDITPLUS's plan corrects both to an existing step by joint amendment when it writes their contract cases (D-673, found in EDIT's step 4).
+- IF-104 v3 golden 11 and 12 (installed with A-210) copy "step `a` of `cp2.multi`", which has no step `a` (its steps are `var.in`, `step.write`, `var.out`). EDITPLUS's plan corrects both to an existing step by joint amendment when it writes their contract cases (D-673, found in EDIT's step 4): `contracts/IF-104-graph-api.md`, both v3 mocks and suites; consumers VIEW, EDIT, CONTEXT, REPLAY agree. Their cases are TC-IF-104-33 (golden 11) and TC-IF-104-34 (golden 12), kept free for EDITPLUS (CONTEXT took TC-IF-104-35). REPLAY's golden store does not use golden 11 (D-710).
+- Numbers: page requirements and checks start at REQ-GA-140 and TC-GA-140 (REPLAY holds REQ-GA-091 to 139 and TC-GA-076 to 139, D-706). The decision, amendment and deferral blocks are asked at step 0; none is used before the owner confirms.
+- Reuse (`../G-V4/prototype/reuse-map.md`, not signed): the arrangement module of R6 (keep+tests), the copy form of R8 `copy-panel.js` (adapt), the copy-step route of R5 (adapt), FB-2 (live store unreachable, step not tried) as a scenario of FR-95; the arrangement gap of R2 was closed by TRANSFER (`storage_copy.py`, `graph_store_transfer.py` carry `arrangements`). No prototype round is proposed: prototype rounds 02, 03 and 05 (CP21 to CP23) covered arrangement, copy and the editor.
+- The current-state deployment is the living MVP (http://127.0.0.1:8686, https://localhost:8687), refreshed by the post-merge hook after each local merge of a `goal/v4.*` branch (D-750 to D-755); EDITPLUS's work reaches it at its merge into `goal/v4`.
