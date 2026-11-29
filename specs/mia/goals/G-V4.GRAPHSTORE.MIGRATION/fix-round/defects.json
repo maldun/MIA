@@ -1,11 +1,6 @@
 [
- {"name": "A-244 V-1 not kept decided against the newest stored version", "file": "graph_migration.py",
-  "old": "if n > 1 and _content(graphs[n - 2]) == _content(graph):", "new": "if n > 1 and _content(model.read_graph(graph_id)) == _content(graph):",
-  "checks": ["tests/acceptance/test_migration_move.py"]},
- {"name": "A-244 V-2 migrate record not checked before the first write", "file": "graph_migration.py",
-  "old": "refused = record_tables.validate(\"graph_changes\", _migrate_record(record_id, n, table, n, entry))", "new": "refused = None",
-  "checks": ["tests/acceptance/test_migration_move.py"]},
- {"name": "A-244 V-4 fields not moved not reported", "file": "graph_migration.py",
-  "old": "found = _not_moved(item[\"entries\"][n - 1][\"doc\"], graph) + _differences(", "new": "found = _differences(",
-  "checks": ["tests/acceptance/test_migration_move.py"]}
+ {"name": "A-244 V-1 not kept decided against the newest stored version", "file": "graph_migration.py", "old": "if n > 1 and _content(graphs[n - 2]) == _content(graph):", "new": "if n > 1 and _content(model.read_graph(graph_id)) == _content(graph):", "checks": ["tests/acceptance/test_migration_move.py"]},
+ {"name": "A-244 V-2 migrate record not checked before the first write", "file": "graph_migration.py", "old": "refused = record_tables.validate(\"graph_changes\", _migrate_record(record_id, n, table, n, entry))", "new": "refused = None", "checks": ["tests/acceptance/test_migration_move.py"]},
+ {"name": "A-244 V-4 fields not moved not reported", "file": "graph_migration.py", "old": "found = _not_moved(item[\"entries\"][n - 1][\"doc\"], graph) + _differences(", "new": "found = _differences(", "checks": ["tests/acceptance/test_migration_move.py"]},
+ {"name": "A-244 V-3 a driver error of the store escapes the lookup", "file": "core.py", "old": "except Exception as error:      # a driver error", "new": "except ZeroDivisionError as error:      # a driver error", "checks": ["tests/acceptance/test_migration_run.py"]}
 ]

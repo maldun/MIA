@@ -3,6 +3,7 @@ The core of MIA's tasks (ui/REQUIREMENTS_CORE.md): skills (skills/*.md), the lib
 `Core.run("research", {"text": ...})` loads the skill, takes its pipeline from the library (the highest tested or trusted version, or the one the skill pins as "id@version"),
 expands it into the graph of the runner, checks that the skill may use what the pipeline needs (web access, code), runs it and logs the run with the library entries it used.
 """
+import logging
 import time
 
 try:
@@ -27,6 +28,8 @@ except ImportError:  # used as plain script / in tests
     from run_log import RunLog
     from skill_store import SkillStore
     from storage import StorageError
+
+log = logging.getLogger("core")
 
 
 class Core:
@@ -135,13 +138,16 @@ class Core:
         graph_id = skill_converter.pipeline_ref(self.library.resolve(skill["pipeline"], "pipeline"))
         try:
             versions = self.graph_store.graph_versions(graph_id)
+            if not versions:
+                return None
+            return graph_id, versions[-1]["version"], self.graph_store.read_graph(graph_id)
         except StorageError as error:
             if error.code != "not_found":
                 raise
             return None
-        if not versions:
-            return None
-        return graph_id, versions[-1]["version"], self.graph_store.read_graph(graph_id)
+        except Exception as error:      # a driver error (lost connection) is a store that is down too (REQ-RUN-063, A-244)
+            log.warning("graph store lookup of %s failed: %s: %s", graph_id, type(error).__name__, error)
+            raise StorageError("unavailable") from error
 
     def _missing_answer(self, task, graph_id, version, stored_graph):
         """REQ-RUN-064 (TD-97): the error when the stored graph lacks the step that holds the skill's answer, else None; a pipeline that no
