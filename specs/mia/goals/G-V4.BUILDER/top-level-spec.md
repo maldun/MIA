@@ -9,6 +9,9 @@
 **Amendment of 2026-11-29 (D-523), proposed after a prior-art survey (`prior-art.md`):** FR-111 (duplicates), two risk rows (instruction-like text, LangExtract as a considered alternative), references. Needs the owner's approval:
 - [X] Amendment approved by the owner. Date: 2026-11-29
 
+**Amendment of 2026-11-29 (D-527):** FR-104's outcome: a context graph is named by the workflow as a default and by a model step for itself (another graph, or none), with a budget per step. Needs the owner's approval:
+- [ ] Amendment approved by the owner. Date:
+
 ## 1. Context and goal
 A context graph is the knowledge a skill reads when it runs. Today the owner would have to write it by hand. The owner wants a tool that builds it up from material the owner adds, proposes items with the passage they come from, and lets only items the owner has confirmed reach a skill. The earlier spike showed that a general off-the-shelf builder invents too many items (7.7 % against a bar of 5 %), so this builder is MIA's own and is held to the owner's bar.
 
@@ -33,7 +36,7 @@ Building from runs, reviews and web results (a later slice, D-381); categories a
 - FR-103: The system shall keep the limits of the builder as settings and stop at them.
   - Outcome: Given a limit on items and on seconds per document, when a document would exceed either, then the builder stops at the limit, keeps what it has proposed so far and tells the owner which limit it reached; the limits can be changed without changing the program.
 - FR-104: The system shall let a step read the confirmed part of its context graph within its token budget, the items that match the step's question first.
-  - Outcome: Given a skill that names a context graph and a budget for a step, when the step runs, then it receives only confirmed items, no more than fit its budget, the items that match the step's question most closely first and items without a match last, and the run records which graph and which version it read.
+  - Outcome: Given a skill whose workflow names a context graph, or a step that names its own context graph instead (or none), and a budget for the step, when the step runs, then it receives only confirmed items, no more than fit its budget, the items that match the step's question most closely first and items without a match last, and the run records which graph and which version it read.
 - FR-105: The system shall let the owner see where each item of a context graph comes from, who confirmed it and what the owner changed.
   - Outcome: Given a confirmed item, when the owner opens it, then the document and passage it was proposed from, or the owner's manual entry with its note, are shown with who confirmed it and when; if the owner changed a proposal before confirming it, the original proposal and the owner's change are shown side by side.
 - FR-110: The system shall build the proposals with a workflow of its own that the owner can view, check and change like any other workflow, and shall record each run of the builder like any other run. *(Approved 2026-11-24, D-520.)*

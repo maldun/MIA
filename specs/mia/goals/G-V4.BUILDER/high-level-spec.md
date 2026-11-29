@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.BUILDER – Tool to build context graphs
 
-**Status:** Approved by the owner, 2026-11-29 (box ticked; groups 1 to 3, D-526)
+**Status:** Approved by the owner, 2026-11-29 (box ticked; groups 1 to 3, D-526). **Changed 2026-11-29 (D-527):** HR-007 and HR-008 rewritten for a context graph per model step, DEP-10 and a key decision added; these items are back to review
 **Top-level spec:** `top-level-spec.md` (FR-98 to FR-105, FR-110, FR-111, NFR-23 to NFR-25; refines FR-41, FR-42)   **Owner:** Stefan Reiterer   **Date:** 2026-11-29
 **Basis:** spike C option 1 (`explore-skill-rework/spikes.md`; scripts `spikes/lightrag/option1.py`, `option_df.py`, `checks.py` on `spike/builder-samples` at `3bebc69f`), the n6 sample (113 right, 0 invented of 120), samples A and B (drawn, marks pending), the prior-art survey (`prior-art.md`), RUN's stored-graph run (merged), CONTEXT's approved IF-301 v6 (on `goal/v4.context`, not merged), the decisions D-520 to D-525. No prototype round (TLS: prototype not needed; spike C answered feasibility).
 
@@ -13,7 +13,7 @@ The builder is MIA's own: a **stored workflow** (kind `workflow`) that the pipel
 | N-6 Context-graph builder: page | add a document, start a builder run (light model by default, full by choice), see proposals with their passages and refusals, confirm, change or reject singly or as a selection, add an item by hand with a source note, see where an item comes from | plain JavaScript modules, no build step, in the graph app's folder like the other graph pages (REQ-GA-009); reached from the graph viewer | new | D-381 |
 | N-2.1 API and accounts | the builder routes of **IF-106** (new): start a run on a document, the proposals of a run, confirm / change / reject, manual entry; confirmed items saved through the existing save path of context graphs | the server's existing route style; a mock and a contract suite of IF-106 before code | existing, new routes | D-525 |
 | N-2.4.1 Pipeline runner | runs `context.build` from its stored graph (RUN's path); keeps the proposals in the run record; stops at the builder's limits | RUN's `GraphRunner` on the loaded graph; the `map` construct with `max` | existing | D-473, D-520 |
-| N-2.3 Workflow management | the pin: `context_graph_version` beside `context_graph_id` in the workflow header; a step reads the confirmed part of its context graph within the budget, best word overlap first | `graph_model.py`, the reading as a code part of the runner's step input | existing, changed | D-522, D-525 |
+| N-2.3 Workflow management | the link and the pin: the workflow header names a default context graph (`context_graph_id`, `context_graph_version`), a model step may name its own or none, with its own budget; a step reads the confirmed part of its graph within its budget, best word overlap first | `graph_model.py`; the model step's fields through **IF-301 v7** (proposed, a joint amendment at G-V4); the reading as a code part of the runner's step input | existing, changed | D-522, D-525, D-527 |
 | N-3.2 Workflows and context graphs | the context graph with its header (categories, relations, budget), the rules of the context kind, the source note on every item | IF-301 v6 (CONTEXT, A-225) | existing (CONTEXT) | D-632 to D-639 |
 | N-5 Graph app | shows `context.build` like any workflow (FR-110) and links to the builder page | the viewer as it is, one link | existing, one link | D-381 |
 
@@ -26,6 +26,7 @@ The builder is MIA's own: a **stored workflow** (kind `workflow`) that the pipel
 | "Best match" for FR-104 is word overlap computed in code | embeddings through the model server | deterministic and exactly testable; no new model, pin or VRAM | D-525 (4) |
 | The builder routes are a new interface IF-106 | IF-104 v4 | IF-104 is frozen and shared by EDIT, VIEW, CONTEXT, REPLAY; a joint amendment for routes only the builder uses does not pay | D-525 (5) |
 | The pin is `context_graph_version` in the workflow header | the skill file | versioned with the workflow, shown in the viewer, set when the workflow becomes tested or trusted | D-525 (7) |
+| A context graph is linked per model step: the workflow header names a default, a model step may name its own graph and version or none, with a budget per step capped by the graph's header budget; code steps read nothing | one graph per workflow (D-525); per step only; one graph with steps opting in | different steps need different knowledge; the room left in 8192 tokens differs per step; a step that needs nothing reads nothing; existing workflow headers stay valid | D-527 |
 | Documents: plain text, Markdown and PDF; PDF text extracted by pypdf before the workflow | text only | the owner's choice (D-525 (8)); the checks run on the extracted text, so FR-99 stays exact | D-525 (8) |
 
 ## 2. Dependencies
@@ -39,6 +40,7 @@ The builder is MIA's own: a **stored workflow** (kind `workflow`) that the pipel
 | DEP-6 | interface | IF-301 v6 (CONTEXT, A-225) | CONTEXT's approved draft on `goal/v4.context` | the header (categories, relations, budget), the source note, the rules of the context kind | BUILDER's Implement waits for CONTEXT's merge | HR-003, HR-007, HR-008 | follows CONTEXT | the IF-301 v1 to v6 suites |
 | DEP-7 | interface | the run of a stored graph (RUN: HR-004, IF-301 v5 `load`) | `goal/v4` (merged `1392e5ff`) | the builder is a stored workflow | – | HR-001 | follows `goal/v4` | RUN's suites |
 | DEP-8 | data | the spike scripts `option1.py`, `option_df.py`, `checks.py` and their runs (`option1-run`, `option1-run-n6`, `nfr23-run`) | `spike/builder-samples` at `3bebc69f` | the oracle of the equivalence (HR-012) | – | HR-002, HR-012 | frozen at that commit | HR-012 |
+| DEP-10 | interface | IF-301 v7 (proposed, BUILDER): the fields `context_graph_id`, `context_graph_version` and `context_budget` on a model step | a joint amendment at G-V4 (A-290 to A-299 block), agreed by IF-301's consumers | the per-step link (HR-007) | without it only the workflow's default graph works | HR-007, HR-008 | follows G-V4 | the IF-301 v1 to v6 suites unchanged plus v7 goldens |
 | DEP-9 | data | the owner's marks: spike C option 1 (72), the n6 sample (120), samples A (120) and B (128) | as in the repository | the evidence of NFR-23 | – | HR-012 | the owner's only | – |
 
 No other new dependency.
@@ -95,21 +97,23 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Depends on: DEP-5
 - Status: Approved
 
-### HR-007 – The pin
+### HR-007 – The link and the pin
 - Kind: rule
 - Parent: FR-41, FR-104
-- Text: A workflow header shall name a context graph by `context_graph_id` and, once the workflow is tested or trusted, by `context_graph_version`; a step of a workflow without a version reads the latest version of the confirmed graph.
-- Rationale: D-522 (1), D-525 (7); the run record names the graph and the version read (OC-3).
-- Depends on: DEP-6
-- Status: Approved
+- Text: A model step shall read the context graph it names itself, or else its workflow's default graph, or none when it names none; a named version is read once the workflow is tested or trusted, otherwise the latest confirmed version.
+- Rationale: D-522 (1), D-525 (7), D-527; the run record names, per step, the graph and the version read (OC-3).
+- Changed: 2026-11-29, D-527 (per model step); back to review
+- Depends on: DEP-6, DEP-10
+- Status: Draft
 
 ### HR-008 – Reading within the budget, best word overlap first
 - Kind: rule
 - Parent: FR-104
-- Text: A step that names a context graph shall receive its confirmed items ordered by word overlap with the step's question, items without overlap last, as many as fit the budget of the graph's header.
-- Rationale: D-525 (4), D-429 (4) (one budget per context graph, in its header).
-- Depends on: DEP-6
-- Status: Approved
+- Text: A model step that reads a context graph shall receive its confirmed items ordered by word overlap with the step's question, items without overlap last, as many as fit the step's budget, at most the budget of the graph's header.
+- Rationale: D-525 (4), D-527; D-429 (4) keeps one budget per context graph in its header, now the cap of every step's budget.
+- Changed: 2026-11-29, D-527 (budget per step); back to review
+- Depends on: DEP-6, DEP-10
+- Status: Draft
 
 ### HR-009 – Instruction-like text is flagged first
 - Kind: rule
