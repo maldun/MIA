@@ -28,4 +28,4 @@ G-V4's work is done in its subgoals; this plan holds only the tasks that belong 
 - **Done when:** the checks green; one real refresh on the owner's host from the head of `goal/v4`, recorded in `current-state.md`; `status.md` current.
 
 ## Plan gate
-- [ ] Plan approved by the owner. Date:
+- [X] Plan approved by the owner. Date: 2026-11-29
