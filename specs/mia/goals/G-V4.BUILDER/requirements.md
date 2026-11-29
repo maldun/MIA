@@ -418,7 +418,8 @@
 - Parent: HR-012
 - Priority: Must
 - Verification method: Evaluation
-- Eval criterion: suite EV-builder-equiv (13 documents, dev only, no labels); metric differing accepted or refused proposals; threshold 0; repeats 1 per pin; pins MP-light (both kinds), MP-full (items and relations); rule exact
+- Eval criterion: suite=EV-builder_equiv; select=req:REQ-CGB-028,pin:MP-light; metric=equal; min=1.0; n=26; repeats=1; pin=MP-light; rule=threshold; false_alarm=0.0; split=dev
+- Eval note: exact equality at temperature 0, a differing case re-run once in a fresh process (TR-BUILDER-004); the 13 MP-full cases count when sample B is marked (D-878)
 - Acceptance criterion: 0 differences for each pin and kind
 - Verified by: TC-CGB-024
 - Status: Approved
@@ -432,7 +433,8 @@
 - Parent: HR-012
 - Priority: Must
 - Verification method: Evaluation
-- Eval criterion: suite EV-builder-equiv; metric proposals differing from `option1-run-n6`, `nfr23-run/a-light-df`, `nfr23-run/b-full-items`; threshold 0; repeats 1; rule exact; on failure a new sample of at least 120 per kind is marked
+- Eval criterion: suite=EV-builder_equiv; select=req:REQ-CGB-029,pin:MP-light; metric=equal; min=1.0; n=26; repeats=1; pin=MP-light; rule=threshold; false_alarm=0.0; split=dev
+- Eval note: the marked runs `option1-run`, `option1-run-n6` (n6 sample) and `nfr23-a-light-df` (sample A); `nfr23-b-full-items` counts when sample B is marked; on a difference that stays, a new sample of at least 120 per kind is marked (D-878)
 - Acceptance criterion: 0 differences per run
 - Verified by: TC-CGB-024
 - Status: Approved

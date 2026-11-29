@@ -1,0 +1,8 @@
+{
+ "name": "builder_equiv",
+ "description": "The equivalence of G-V4.BUILDER (D-521 (2), REQ-CGB-028, 029): per sample document, kind and pin the builder's checked proposals before the merge equal those of spike C's scripts (option1.py, option_df.py at 3bebc69f) run in the same check, and the scripts reproduce the runs the owner's marks were drawn from. The reference is computed in the run (the oracle), so a case carries no truth label set by anyone; `expect` is `equal`.",
+ "target": {
+  "kind": "builder_equivalence",
+  "oracle": "tests/helpers/builder_oracle at 3bebc69f"
+ }
+}
