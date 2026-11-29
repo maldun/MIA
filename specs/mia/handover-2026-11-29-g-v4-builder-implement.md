@@ -30,11 +30,12 @@ Stubs on the line: `context_builder.py` (raises NotImplementedError), `tools/bui
 
 ## First thing to do
 1. **T-01 is done (D-882, 2026-11-30):** items and relations reproduce 13 of 13 (the n6 sample's marks carry over); definitions and facts 2 of 13, the difference stays in a re-run, so sample A does not carry over: (MP-light, definitions and facts) is unmeasured and the definitions step does not run until a new sample is marked. **A-296** (the measured pairs of today in the tests) must be installed by the owner before T-03; set `context_builder.MEASURED` to MP-light with items and relations only. Preflight: after every re-creation of the Ollama container, re-run the items part of REQ-CGB-029 (`plan.md`).
+1a. **Open decision for the owner first (D-884):** the definitions step is not reliably deterministic (the A2 run differs from T-01's two identical runs in 2 of 13 documents), so exact equivalence cannot carry marks for definitions and facts. Ask the owner, as a questionnaire, which way: (a) measure the flip rate first (the definitions step three more times on the 13 documents in fresh processes, about 60 min, sessions told), (b) mark A2 anyway (`spike/builder-samples`: draw with `python3 -I spikes/lightrag/make_marking_nfr23.py A2 spikes/lightrag/nfr23-run/a2-light-df specs/mia/explore-skill-rework/forms/nfr23-a2-marking.html`, seed 20261130 fixed in section 7 of the sample plan) and change the rule for this kind to samples of the builder's own runs (requirements, eval-spec and tests by amendment), (c) take definitions and facts out of this goal (FR-98, D-382: a TLS amendment). Items and relations are not affected; T-02 can start in parallel, since its checks for definitions are the spike's and stay as they are.
 2. Then **T-02** (`plan.md`), test first against the installed red tests; the planted defects of TR-BUILDER-009 at its end.
 3. T-05, T-06 and T-08 need CONTEXT merged into `goal/v4` and `goal/v4` merged into this line: **ask the owner before that merge** (D-521 (4) rule), then write A-294 (editor checks against CONTEXT's IF-104 mock, hooks of `page-interface-note.md`; TC-CGB-050) for the owner's install.
 
 ## Numbers
-Decisions D-883 to D-889 (block D-870 to D-889, D-881). Amendments: A-294 is reserved for part 3 of the red tests; A-296 staged (D-882); A-297 to A-299 free (block A-290 to A-299). Deferrals TD-151 to TD-159. Red-team RT-025 to RT-029 (RT-020 to 024 used). REQ-GA-209 to 219, TC-GA-209 to 219; REQ-API-096 to 099, TC-API-096 to 099; REQ-CGB-047 and up (new prefix); VAL-016 and up. THR-013 is CODE's; THR-017 and up need a check of every branch first.
+Decisions D-885 to D-889 (block D-870 to D-889, D-881). Amendments: A-294 is reserved for part 3 of the red tests; A-296 staged (D-882); A-297 to A-299 free (block A-290 to A-299). Deferrals TD-151 to TD-159. Red-team RT-025 to RT-029 (RT-020 to 024 used). REQ-GA-209 to 219, TC-GA-209 to 219; REQ-API-096 to 099, TC-API-096 to 099; REQ-CGB-047 and up (new prefix); VAL-016 and up. THR-013 is CODE's; THR-017 and up need a check of every branch first.
 
 ## Rules this session learned
 - Protected files change only by an amendment the owner installs (`tools/apply_amendment_aNNN.sh --do`, the command on one line). Generate install scripts without `__pycache__` files (A-292 needed a fix).
@@ -48,6 +49,6 @@ Decisions D-883 to D-889 (block D-870 to D-889, D-881). Amendments: A-294 is res
 Start Phase 3 (Implement) of G-V4.BUILDER. Read CLAUDE.md and
 /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-builder/specs/mia/handover-2026-11-29-g-v4-builder-implement.md,
 then specs/mia/goals/G-V4.BUILDER/plan.md. Work only in .claude/worktrees/goal-v4-builder. Load dev-workflow, implement-phase,
-agent-app and agent-app-implement. T-01 is done (D-882); check that A-296 is installed, then do T-02,
-test first. Ask before merging goal/v4. No model runs without telling the running sessions first. Next free decision D-883. Do not push.
+agent-app and agent-app-implement. T-01 is done (D-882), A-296 is installed. First put the open decision of D-884 to the owner as a
+questionnaire, then do T-02, test first. Ask before merging goal/v4. No model runs without telling the running sessions first. Next free decision D-885. Do not push.
 ```
