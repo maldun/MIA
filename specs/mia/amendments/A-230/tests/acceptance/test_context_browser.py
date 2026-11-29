@@ -271,9 +271,10 @@ class ContextBrowserCheck(unittest.TestCase):
                 header = json.loads(self.need(page, "textarea[data-header-text]").input_value())
                 # Then each shows the payload literally
                 self.assertIn(payload, kinds)
-                # (a text field is an input of one line, which holds no new line: the 300-character payload shows there without it, A-230 note Q-4)
-                one_line = payload.replace("\n", "")
-                self.assertEqual((text, note), (one_line, one_line))
+                # (the text fields of a context graph's form are multi-line, D-659: the 300-character payload keeps its new line)
+                self.assertEqual((text, note), (payload, payload))
+                tags = [self.need(page, '[data-area=side-panel] [data-form-field="%s"]' % f).evaluate("e => e.tagName") for f in ("text", "source")]
+                self.assertEqual(tags, ["TEXTAREA", "TEXTAREA"])
                 self.assertIn(payload, relations)
                 self.assertEqual((header["categories"][0]["name"], header["relations"][0]["name"]), (payload, payload))
                 # And no element of a payload was created and no dialog opened

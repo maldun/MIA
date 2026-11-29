@@ -75,6 +75,9 @@ test('TC-GA-043 REQ-GA-047 HR-008: the source note is a required field of every 
   await settle();
   // Then its form has the claim's fields and then the source note, labelled as the profile says, holding the stored note
   assert.deepEqual(formFields(), ['text', 'confidence', 'source']);
+  // And every text field of a context graph's form is multi-line (a textarea, D-659), the number field an input
+  const tagOf = (name) => root.querySelector(`[data-part=form] [data-form-field="${name}"]`)?.tagName;
+  assert.deepEqual(['text', 'confidence', 'source'].map(tagOf), ['TEXTAREA', 'INPUT', 'TEXTAREA']);
   const note = root.querySelector('[data-part=form] [data-form-field="source"]');
   assert.equal(labelOf(note), 'source note (where this comes from)');
   assert.equal(note.value, 'owner, 2026-11-28');
@@ -88,6 +91,7 @@ test('TC-GA-043 REQ-GA-047 HR-008: the source note is a required field of every 
   await viewer.selectConnection('e1');
   await settle();
   assert.deepEqual(formFields(), ['relation', 'source']);
+  assert.deepEqual(['relation', 'source'].map(tagOf), ['SELECT', 'TEXTAREA']);
   await setField(root, 'source', '');
   // Then the same message is shown, and nothing changed
   assert.equal(textOf(root, '[data-form-error="source"]').trim(), 'Every item needs a source note.');
@@ -263,10 +267,11 @@ test('TC-GA-048 REQ-GA-052: each step of a context graph is drawn with its categ
   for (const n of drawing.last().data.nodes) assert.deepEqual([n.shape, n.color], [lookOf(typeOf[n.id]).shape, lookOf(typeOf[n.id]).color], n.id);
 });
 
-test('TC-GA-049 REQ-GA-053: a context graph shows a legend of the categories drawn, with shape and colour; a workflow graph shows none', async () => {
+test('TC-GA-049 REQ-GA-053: a context graph shows a legend of the categories drawn; a workflow graph a legend of its step types (D-658)', async () => {
   // Example: ctx.lookup -> [data-legend-item] claim, source, topic with LOOK's shape and colour, no "data step", "processing", "loop-controlling";
-  // cp2.multi -> no category legend.
+  // cp2.multi (steps data and transform) -> [data-legend-item] data "data" ellipse, transform "processing" box, no category; swarm.one -> no legend.
   const { LOOK } = await import('../../graph_app/context-look.js');
+  const { kindOf } = await import('../../graph_app/step-marks.js');
   const lookOf = (type) => LOOK.categories?.[type] ?? LOOK.default;
   // Given ctx.lookup shown
   const { root, viewer } = await contextPage();
@@ -277,9 +282,23 @@ test('TC-GA-049 REQ-GA-053: a context graph shows a legend of the categories dra
   // And it says nothing of workflow steps
   const words = textOf(root, '[data-legend]').toLowerCase();
   for (const word of ['data step', 'processing', 'loop-controlling']) assert.ok(!words.includes(word), `"${word}" in the legend`);
-  // When the owner opens the workflow graph cp2.multi
+  // When the owner opens the workflow graph cp2.multi (steps of the types data and transform)
   await viewer.open('cp2.multi');
   await settle();
-  // Then no category legend is shown
-  assert.equal(shown(root, '[data-legend]'), false);
+  // Then the legend lists the workflow step types its steps use, in the order data, transform, master, each with VIEW's shape and word of
+  // that type (graph_app/step-marks.js kindOf, REQ-GA-026: data ellipse "data", transform box "processing", master hexagon "loop-controlling")
+  assert.ok(shown(root, '[data-area=picture] [data-legend]'), 'no workflow legend in the picture area');
+  const workflowItems = root.querySelectorAll('[data-legend-item]').map((i) => [i.getAttribute('data-legend-item'), i.textContent.trim(), i.getAttribute('data-shape')]);
+  assert.deepEqual(workflowItems, [['data', 'data', 'ellipse'], ['transform', 'processing', 'box']]);
+  assert.deepEqual(workflowItems, ['data', 'transform'].map((t) => { const k = kindOf({ data: { type: t } }, true); return [t, k.kind, k.shape]; }));
+  // And no category is named in it
+  for (const c of ['claim', 'source', 'topic']) assert.ok(!textOf(root, '[data-legend]').includes(c), `"${c}" in the workflow legend`);
+  // When the owner opens swarm.one, a graph of another kind
+  const other = await contextPage('cp2.multi', (mock) => {
+    mock.seed({ id: 'swarm.one', kind: 'swarm', description: 'a graph of another kind', nodes: [{ id: 'a1', data: { type: 'agent' } }], edges: [] }, 'anna');
+  });
+  await other.viewer.open('swarm.one');
+  await settle();
+  // Then no legend is shown (REQ-GA-028: one neutral shape, nothing to explain)
+  assert.equal(shown(other.root, '[data-legend]'), false);
 });

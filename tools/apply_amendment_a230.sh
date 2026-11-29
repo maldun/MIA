@@ -4,6 +4,7 @@
 # of goal/v4 fixed (ctx.one with an IF-301 v6 header and source notes; golden 13 gives way to golden 16; golden 9 gives CONTEXT's context entry;
 # TC-API-073, 075, TC-GA-065, 075 and SMOKE-EDIT-001 follow editable context graphs; VIEW's TC-GA-025 leaves ctx.small to REQ-GA-052, Q-2); TD-120's target (route 8 names the record check's refusal:
 # golden 17 / TC-IF-104-35, parts of TC-API-070 and TC-GA-043) and the TD-120 record; TR-CONTEXT-001 and 008 widened.
+# Reworked after the owner's answers D-657 to D-659: TC-GA-049 checks a workflow legend too, TC-GA-043 and 050 multi-line text fields.
 # Drafts in specs/mia/amendments/A-230/. INSTALL IT ON THE LINE OF WORK goal/v4.context, with the note's boxes ticked.
 #   bash tools/apply_amendment_a230.sh            show the diff (changes nothing)
 #   bash tools/apply_amendment_a230.sh --report   install on a scratch copy of this checkout (tracked and new files, in a temporary folder),
