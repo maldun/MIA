@@ -230,7 +230,7 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Verified by: TC-GA-021, TC-GA-075
 - Status: Verified
 - Detail: The version reads `version n` for the current one and `version n of m` for an earlier one.
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour kept from the code written down (Verify V-14, accepted D-501) (item 9); G-V4.EDIT Verify, 2026-11-29, change proposed by amendment A-213 (D-682, V-5), for the owner's review; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29); text replaced here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge").
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour kept from the code written down (Verify V-14, accepted D-501) (item 9); G-V4.EDIT Verify, 2026-11-29, change proposed by amendment A-213 (D-682, V-5), for the owner's review; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29); text replaced here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"). REQ-GA-017 re-approved in 6cab4776.
 
 ### REQ-GA-018 – Which store is shown
 - Level: low   Subject: GraphApp
@@ -731,7 +731,7 @@ REQ-GA-043 (group EC, changed: the page writes only on Keep and Restore) and REQ
 - Verification method: Test
 - Acceptance criterion: on the JS mock, Edit on `sample.broken` sends one check and shows `connection_endpoints` with its text and parts and Keep disabled with "Fix the rules above to keep"; until that check answers the side panel does not say "No rule is broken."; Edit on `cp2.multi` sends one check and shows "No rule is broken."; while that check runs, and after it failed, the rule report says "Not checked yet." (hook `[data-rules-unchecked]`) (exact)
 - Verified by: TC-GA-074
-- Status: Draft
+- Status: Approved
 - History: G-V4.EDIT Verify, 2026-11-29, new by amendment A-213 (D-681, V-3), for the owner's review; Approved in batch in Emacs on 2026-11-29; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified; Commit of G-V4.EDIT, 2026-11-29, changed by D-685 (Q-8, Verify V-10): the words "Not checked yet." while the start check runs or after it failed written into text and criterion, Status back to Draft for the owner's approval.
 
 ### REQ-GA-063 – Undo and redo
@@ -797,7 +797,7 @@ REQ-GA-043 (group EC, changed: the page writes only on Keep and Restore) and REQ
 - Acceptance criterion: on the JS mock, a keep answered 422 `rules_broken` with the rule `cycle` shows `cycle` and its text; a restore answered 422 `not_editable` shows the reason; the working copy is unchanged after each (exact)
 - Verified by: TC-GA-059
 - Status: Approved
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; changed at T-04, 2026-11-28 (D-678): a restore is offered only outside an editing session, where there is no side panel, so its refusal is named in the actions row; back to Draft for the owner to approve; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; changed at T-04, 2026-11-28 (D-678): a restore is offered only outside an editing session, where there is no side panel, so its refusal is named in the actions row; back to Draft for the owner to approve; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.  REQ-GA-017 re-approved in 6cab4776, REQ-GA-067 in 8ffaf224.
 
 ### REQ-GA-068 – Discard asks first
 - Level: low   Subject: GraphApp
@@ -941,7 +941,7 @@ REQ-GA-043 (group EC, changed: the page writes only on Keep and Restore) and REQ
 - Verification method: Test
 - Acceptance criterion: on the JS mock, `ctx.one` shows "context" and the reason of REQ-API-072, Edit disabled, and no Restore in its history; `odd.plan` shows "plan" and the `unknown_reason` (exact)
 - Verified by: TC-GA-065
-- Status: Draft
+- Status: Approved
 - History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified; Commit of G-V4.EDIT, 2026-11-29, text changed by D-686 (Verify V-7): "without Edit or Restore" becomes "with Edit disabled and no Restore", as its criterion, TC-GA-065 and the page say; Status back to Draft for the owner's approval.
 
 ### REQ-GA-079 – The side panel

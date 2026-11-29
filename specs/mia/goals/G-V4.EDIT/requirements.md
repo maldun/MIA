@@ -1,6 +1,6 @@
 # Requirements: G-V4.EDIT (low level, new and changed items)
 
-**Top-level spec:** `specs/mia/goals/G-V4.EDIT/top-level-spec.md` (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19; REQ-GA-002 to REQ-GA-004)   **High-level spec:** `specs/mia/goals/G-V4.EDIT/high-level-spec.md` (HR-001 to HR-009, accepted by group, D-615)   **Status:** Draft (2026-11-28, written by the agent for Plan step 1b); all nine groups accepted by the owner (D-623 to D-629, D-660, D-661); the Status lines are the owner's to set
+**Top-level spec:** `specs/mia/goals/G-V4.EDIT/top-level-spec.md` (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19; REQ-GA-002 to REQ-GA-004)   **High-level spec:** `specs/mia/goals/G-V4.EDIT/high-level-spec.md` (HR-001 to HR-009, accepted by group, D-615)   **Status:** Approved (2026-11-28, written by the agent for Plan step 1b); all nine groups accepted by the owner (D-623 to D-629, D-660, D-661); the Status lines are the owner's to set
 
 <!-- The requirements this subgoal adds, and the proposed wording change of one requirement in force (REQ-GA-043); amendment A-213 (D-681, D-682)
      proposes REQ-GA-090 and a change of REQ-GA-017 (the status bar).
@@ -523,7 +523,7 @@
 - Verification method: Test
 - Acceptance criterion: on the JS mock, `ctx.one` shows "context" and the reason of REQ-API-072, Edit disabled, and no Restore in its history; `odd.plan` shows "plan" and the `unknown_reason` (exact)
 - Verified by: TC-GA-065
-- Status: Draft
+- Status: Approved
 - History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; Commit of G-V4.EDIT, 2026-11-29, text changed by D-686 (Verify V-7): "without Edit or Restore" becomes "with Edit disabled and no Restore", as its criterion, TC-GA-065 and the page say; Status back to Draft for the owner's approval.
 
 ## Group LY – layout B, look and keyboard

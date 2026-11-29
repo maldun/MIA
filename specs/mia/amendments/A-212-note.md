@@ -1,6 +1,6 @@
 # A-212: Tab past the last control in the headless browser (G-V4.EDIT, 2026-11-29)
 
-Status: **drafted** (2026-11-29), for the owner's approval; the box below is the owner's to tick. Written outside the implementing session (TR-EDIT-007).
+Status: Approved (2026-11-29), for the owner's approval; the box below is the owner's to tick. Written outside the implementing session (TR-EDIT-007).
 
 - From: D-679 (owner, 2026-11-29) and T-06's stop condition (`792d532b`, `specs/mia/goals/G-V4.EDIT/implementation-log.md`, section T-06): TC-GA-067's Tab part and TC-GA-069 walk the page with Tab and need to get from the side panel back to the page's start. Headed Firefox goes from the last control to its toolbar (the address bar) and with the next Tab to the page's start; Playwright 1.64.1's headless Firefox 157 keeps the focus on the last control (probe `x a b b b b`; on the graph page `#history-open`). With REQ-GA-079's and 083's order, the two checks can only pass on a page with a focus trap, which keeps keyboard users from the browser's toolbar.
 - What changes (protected, `tests/acceptance/test_graph_edit_browser.py`), only the Tab handling of TC-GA-067 and 069:

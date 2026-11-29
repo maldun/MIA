@@ -81,5 +81,5 @@ VIEW's checks stay green: none of these changes what the viewer shows without an
 2. TR-EDIT-004 says the JS mock's `check` and refusals give "the reports of the real rule set". The v2 JS mock implements three of the eight workflow rules (`step_identity`, `connection_endpoints`, `cycle`), and a JS mock cannot run the Python rule set. Proposal: the v3 JS mock keeps those three; the page checks use only them (the cycle of TC-GA-055); the contract suite shows that the mock's report equals the real one for its golden graphs. TR-EDIT-004's text changes accordingly (comes back for the owner).
 
 ## History
-- 2026-11-29: amendment A-213 (drafted, D-681, D-682) adds the start check to `edit()` and the edit-state word of the status bar; for the owner's review with A-213.
-- 2026-11-29 (Commit of G-V4.EDIT, D-685, Verify V-10 and V-11): `showEditState(word)` added to section 2 and the hook `[data-rules-unchecked]` to the `rules` part of section 3, as built in T-08; for the owner's approval with the merge request.
+- 2026-11-29: amendment A-213 (installed and approved (20974169, 6cab4776).) adds the start check to `edit()` and the edit-state word of the status bar; for the owner's review with A-213. Installed and approved  (20974169, 6cab4776).
+- 2026-11-29 (Commit of G-V4.EDIT, D-685, Verify V-10 and V-11): `showEditState(word)` added to section 2 and the hook `[data-rules-unchecked]` to the `rules` part of section 3, as built in T-08; Approved by owner. 

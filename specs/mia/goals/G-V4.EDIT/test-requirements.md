@@ -1,6 +1,6 @@
 # Test requirements: G-V4.EDIT
 
-**Test spec:** `test-spec.md`   **Status:** Draft (2026-11-28, written by the agent, for the owner's review by group)
+**Test spec:** `test-spec.md`   **Status:** Approved (2026-11-28, written by the agent, for the owner's review by group)
 
 At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-requirements.md` (new section at the end, groups as rows of its `## Groups` table), through an owner's script as for VIEW, RULES and CONTEXT.
 
@@ -25,7 +25,8 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Verified by: known answer
 - Sign-off: skimmed as a group
 - Status: Approved
-- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again
+- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again. approved again in
+    6cab4776 for A-213. TR-EDIT-007 also went through the earlier round, re-approved in 8f5c9bcd for A-212. 
 
 ### TR-EDIT-002 – The golden store and VIEW's fixture graphs
 - Applies to: TC-IF-104-28 to TC-IF-104-32, TC-API-071 to TC-API-080, TC-WFM-192, TC-GA-052 to TC-GA-063, TC-GA-065 to TC-GA-073

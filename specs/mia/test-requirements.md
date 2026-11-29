@@ -1259,7 +1259,8 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - Verified by: known answer
 - Sign-off: skimmed as a group
 - Status: Approved
-- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge") approved again in 6cab4776 for A-213. TR-EDIT-007 also went through the earlier round, re-approved in 8f5c9bcd for A-212.
+  
 
 ### TR-EDIT-002 – The golden store and VIEW's fixture graphs
 - Applies to: TC-IF-104-28, TC-IF-104-29, TC-IF-104-30, TC-IF-104-31, TC-IF-104-32, TC-API-071, TC-API-072, TC-API-073, TC-API-074, TC-API-075, TC-API-076, TC-API-077, TC-API-078, TC-API-079, TC-API-080, TC-WFM-192, TC-GA-052, TC-GA-053, TC-GA-054, TC-GA-055, TC-GA-056, TC-GA-057, TC-GA-058, TC-GA-059, TC-GA-060, TC-GA-061, TC-GA-062, TC-GA-063, TC-GA-065, TC-GA-066, TC-GA-067, TC-GA-068, TC-GA-069, TC-GA-070, TC-GA-071, TC-GA-072, TC-GA-073
@@ -1295,7 +1296,8 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - Credibility aspect: stand-in fidelity
 - Verified by: the IF-104 v3 contract suite on both sides
 - Status: Approved
-- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge") approved again in 6cab4776 for A-213. TR-EDIT-007 also went through the earlier round, re-approved in 8f5c9bcd for A-212.
+  
 
 ### TR-EDIT-005 – The real page in Firefox
 - Applies to: TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066, TC-GA-067, TC-GA-068, TC-GA-069, TC-GA-070, TC-GA-071, TC-GA-072, TC-GA-073, TC-GA-039 (changed)
@@ -1331,7 +1333,7 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-edit` at Verify
 - Status: Approved
-- History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again; 2026-11-29 TC-GA-074, TC-GA-075 and TC-IF-104-32 with the two v3 suite files and the two v3 mocks added to the exceptions by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+- History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again; 2026-11-29 TC-GA-074, TC-GA-075 and TC-IF-104-32 with the two v3 suite files and the two v3 mocks added to the exceptions by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge") approved again in 6cab4776 for A-213. TR-EDIT-007 also went through the earlier round, re-approved in 8f5c9bcd for A-212.
 
 ### TR-EDIT-008 – The injected text
 - Applies to: TC-GA-071
