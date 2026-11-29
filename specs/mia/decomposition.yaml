@@ -276,14 +276,15 @@ decomposition:
       test_stage: 1                     # scripted model replies; the equivalence of HR-012 runs on the pinned models (stage 3)
 
     - id: N-6.2
-      name: Builder page
+      name: Builder command
       level: low
       subject: ContextGraphBuilder
-      folder: specs/mia/nodes/N-6-context-graph-builder/nodes/N-6.2-page
+      folder: specs/mia/nodes/N-6-context-graph-builder/nodes/N-6.2-command
+      # A-291 (D-534, D-536): the page is gone; the command tools/build_context.py for files and folders, against the IF-106 mock
       status: Planned
       children: []
-      tasks: 4
-      test_stage: 2                     # node --test and a browser walk against the IF-106 mock
+      tasks: 2
+      test_stage: 1
 
   interfaces:
     - id: IF-101
@@ -554,17 +555,17 @@ decomposition:
       suite: tests/acceptance/contract/test_if_405_scholarly_sources.py
 
     - id: IF-106
-      name: Context-graph builder routes (REST with the backend's session)
+      name: Context-graph build route (REST with the backend's session)
       provider: N-2
-      consumers: [N-6]
+      consumers: [N-6, N-5]           # A-291: the command (N-6.2) and 'Build from file' in the editor (N-5)
       decided_by: N-0
       version: v0
       mock:
-        complexity: 3               # a stateful fake REST server: a run on a document, its proposals, confirm / change / reject, manual entry
+        complexity: 3               # a stateful fake: a run is running, then done; its proposals become a new version marked proposed (A-291)
         kind: fake
-        location: tests/helpers/mocks/if_106_builder_routes.py
-        does: ["start a builder run on a text, Markdown or PDF document and give its id", "the proposals, refusals, duplicates, limit and flag of a run", "confirm, change or reject one or a selection; manual entry with a source note", "refuse an entry without a source note and an unknown format"]
-        does_not: ["a real model", "the real save path of context graphs", "concurrent owners"]
+        location: tests/helpers/mocks/if_106_builder_routes.py   # and its JavaScript twin if_106_builder_routes.mjs for the editor
+        does: ["start a build on a .txt, .md or .pdf document and give its run id", "running, then done with the IF-107 record and the new version", "the proposals as items and connections marked proposed, with source notes", "missing categories and relation types added to the header", "refuse unknown_format, no_text, not_utf8, unknown_graph, bad_model; 401 and 403"]
+        does_not: ["a real model", "the real save path and the rules of IF-301", "concurrent owners", "a failed run"]
       spec: contracts/IF-106-builder-routes.md
       suite: tests/acceptance/contract/test_if_106_builder_routes.py
 
