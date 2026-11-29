@@ -58,4 +58,4 @@ git commit -m "plan: A-231 installed (TC-GTB-068 checks the relation's to end)"
 Then: REQ-GTB-072 and TC-GTB-068 to Approved, and a short re-verify of TC-GTB-068 with `a231-defects.json` (D-860).
 
 ## Sign-off
-- [ ] A-231 approved and installed by the owner (maldun). Date:
+- [X] A-231 approved and installed by the owner (maldun). Date: 2026-11-30
