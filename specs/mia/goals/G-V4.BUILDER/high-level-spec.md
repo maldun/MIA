@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.BUILDER – Tool to build context graphs
 
-**Status:** Draft (agent, 2026-11-29); waits for the owner's group review
+**Status:** Draft (agent, 2026-11-29); groups 1 to 3 approved by the owner (D-526); the approval box of the whole document is open
 **Top-level spec:** `top-level-spec.md` (FR-98 to FR-105, FR-110, FR-111, NFR-23 to NFR-25; refines FR-41, FR-42)   **Owner:** Stefan Reiterer   **Date:** 2026-11-29
 **Basis:** spike C option 1 (`explore-skill-rework/spikes.md`; scripts `spikes/lightrag/option1.py`, `option_df.py`, `checks.py` on `spike/builder-samples` at `3bebc69f`), the n6 sample (113 right, 0 invented of 120), samples A and B (drawn, marks pending), the prior-art survey (`prior-art.md`), RUN's stored-graph run (merged), CONTEXT's approved IF-301 v6 (on `goal/v4.context`, not merged), the decisions D-520 to D-525. No prototype round (TLS: prototype not needed; spike C answered feasibility).
 
@@ -52,7 +52,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: The Context-graph builder shall be a stored workflow `context.build` of the kind `workflow`, run by the Pipeline runner from its stored graph and recorded like every other run, with the workflow's version and the model.
 - Rationale: D-520; FR-110's outcome: viewed, checked and changed like any workflow; every run recorded.
 - Depends on: DEP-1, DEP-2, DEP-4, DEP-7
-- Status: Draft
+- Status: Approved
 
 ### HR-002 – Option 1's steps, unchanged
 - Kind: rule
@@ -60,7 +60,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: The node types of `context.build` shall chunk, prompt, parse and check exactly as `option1.py` and `option_df.py` of DEP-8 do: chunks at sentence borders of at most 3000 characters, one model call per chunk with the same prompt and schema, the same checks.
 - Rationale: D-521 (2), D-525 (1): only the same proposals carry the owner's marks over; HR-012 checks it.
 - Depends on: DEP-8
-- Status: Draft
+- Status: Approved
 
 ### HR-003 – Proposals stay in the run; confirmed items carry their source
 - Kind: rule
@@ -68,7 +68,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: The proposals of a builder run shall be kept only in that run's record; confirming one shall write it into the chosen context graph with its source: document name and hash, passage, run, and the original proposal when the owner changed it.
 - Rationale: D-525 (3); steps read only the context graph, so no proposal can reach a step (TB-context); FR-105's side-by-side view needs the original.
 - Depends on: DEP-6
-- Status: Draft
+- Status: Approved
 
 ### HR-004 – The builder routes are IF-106
 - Kind: technology
@@ -76,7 +76,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: The routes between the builder page and the backend shall be a new interface IF-106 (start a run on a document, the proposals of a run, confirm, change or reject one or a selection, manual entry), with a mock and a contract suite before code.
 - Rationale: D-525 (5); IF-104 stays frozen.
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
 
 ### HR-005 – The limits are settings
 - Kind: rule
@@ -85,15 +85,15 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Rationale: FR-103; the defaults are about four times the largest spike document (about 70 accepted proposals, about 110 s on MP-light, 170 s on MP-full).
 - Provisional: VAL-014 – whether 300 proposals and 600 s suit the owner's documents
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
 
 ### HR-006 – Document formats
 - Kind: rule
 - Parent: FR-98
 - Text: The builder shall accept plain text, Markdown and PDF documents, take a PDF's text with pypdf before the workflow runs, check every proposal against that text, and refuse any other format with a message.
-- Rationale: D-525 (8); the checks of FR-99 run on the text the builder read, so they stay exact.
+- Rationale: D-525 (8); the checks of FR-99 run on the text the builder read, so they stay exact. A PDF run counts as measured by the text samples (D-526): the model reads the same kind of text.
 - Depends on: DEP-5
-- Status: Draft
+- Status: Approved
 
 ### HR-007 – The pin
 - Kind: rule
@@ -101,7 +101,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: A workflow header shall name a context graph by `context_graph_id` and, once the workflow is tested or trusted, by `context_graph_version`; a step of a workflow without a version reads the latest version of the confirmed graph.
 - Rationale: D-522 (1), D-525 (7); the run record names the graph and the version read (OC-3).
 - Depends on: DEP-6
-- Status: Draft
+- Status: Approved
 
 ### HR-008 – Reading within the budget, best word overlap first
 - Kind: rule
@@ -109,7 +109,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: A step that names a context graph shall receive its confirmed items ordered by word overlap with the step's question, items without overlap last, as many as fit the budget of the graph's header.
 - Rationale: D-525 (4), D-429 (4) (one budget per context graph, in its header).
 - Depends on: DEP-6
-- Status: Draft
+- Status: Approved
 
 ### HR-009 – Instruction-like text is flagged first
 - Kind: rule
@@ -117,7 +117,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: The builder shall run `check.injection_signals` over the whole document before the proposals are shown and, where it finds something, shall show the owner a warning with the passages first.
 - Rationale: D-525 (2); the defense is the owner's confirmation (D-523); spotlighting is deferred (TD-150).
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
 
 ### HR-010 – Local models only; the full model is marked unmeasured
 - Kind: rule
@@ -125,7 +125,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: A builder run shall reach only the local model server, with MP-light by default and MP-full when the owner chooses it for the run; a run with a model whose sample has not met NFR-23 shall be marked unmeasured.
 - Rationale: NFR-24, D-384; sample B decides MP-full for items and relations, sample A MP-light for definitions and facts (D-382).
 - Depends on: DEP-2, DEP-3, DEP-4
-- Status: Draft
+- Status: Approved
 
 ### HR-011 – Duplicates are one item
 - Kind: rule
@@ -133,7 +133,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Text: The builder shall show proposals with the same name, ignoring case and extra spaces, as one proposal with all their passages, and mark a proposal that matches an item of the chosen context graph.
 - Rationale: FR-111 (D-523); merging is the owner's decision. A merge step after the checks does not change option 1's proposals, so HR-012 compares before it.
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
 
 ### HR-012 – Measure: the workflow gives option 1's proposals (OC-2)
 - Kind: measure
@@ -144,7 +144,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Rationale: D-521 (2): the marks carry over by equivalence, not by a new marking.
 - Reference: the owner's host, Ollama as pinned, DEP-2 and DEP-3 with their digests, temperature 0, thinking off.
 - Detail in: `eval-spec.md` and the test requirements of this subgoal.
-- Status: Draft
+- Status: Approved
 
 ### HR-013 – Measure: AC-1, AC-3 and AC-4 end to end (OC-1, OC-4, OC-5)
 - Kind: measure
@@ -155,7 +155,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Rationale: the deterministic part of the outcomes; the model part is HR-012.
 - Reference: the owner's host, Firefox through Playwright as in VIEW.
 - Detail in: the test requirements of this subgoal.
-- Status: Draft
+- Status: Approved
 
 ### HR-014 – Measure: a step reads the confirmed part (OC-3)
 - Kind: measure
@@ -166,7 +166,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Rationale: OC-3 with the pin (D-522).
 - Reference: Python 3.12, fake storage as in RUN.
 - Detail in: the test requirements of this subgoal.
-- Status: Draft
+- Status: Approved
 
 ### HR-015 – Measure: documents never leave the host (NFR-24)
 - Kind: measure
@@ -177,7 +177,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Rationale: NFR-24's outcome.
 - Reference: the owner's host, podman, the stack network.
 - Detail in: the test requirements of this subgoal.
-- Status: Draft
+- Status: Approved
 
 ## 4. Split proposal
 ### Nodes (decomposition)
@@ -198,7 +198,7 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 | Risk / question | Impact | Mitigation / owner |
 |---|---|---|
 | The spike script may not reproduce its marked run today (Ollama or digest changed since 2026-11-23) | the marks carry over for neither path | HR-012 compares both; if it fails, a new sample (owner's time) |
-| PDF text (ligatures, hyphenated line ends, columns) differs from what a reader sees | more refusals by FR-99; passages look broken | refusals are listed with the reason; PDF documents are not in the marked samples: a PDF sample later, if the owner wants it (decide at the review) |
+| PDF text (ligatures, hyphenated line ends, columns) differs from what a reader sees | more refusals by FR-99; passages look broken | refusals are listed with the reason; **decided (D-526):** a PDF run counts as measured by the text samples; extraction artefacts show up as refusals with their reason |
 | MP-full does not fit the card alone | slow runs (about 170 s per document) | the limit of HR-005 stops it; the owner chooses it per run |
 | `check.injection_signals` was written for web text | misses or over-flags | a second signal only (D-523); red-team cases in Plan step 4 |
 | CONTEXT is not merged | Implement waits | DEP-6 |
