@@ -131,7 +131,9 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 ## Joint amendments
 | Amendment | Interface | Author | Agreed by | State |
 |---|---|---|---|---|
-| A-210 (with A-226) | IF-104 v3 | G-V4.EDIT | G-V4.VIEW, G-V4.REPLAY, G-V4.CONTEXT, G-V4.EDITPLUS (D-612) | agreed 2026-11-28; applied by the parent (owner-run) before EDIT's red tests |
+| A-210 (with A-226) | IF-104 v3 | G-V4.EDIT | G-V4.VIEW, G-V4.REPLAY, G-V4.CONTEXT, G-V4.EDITPLUS (D-612) | agreed 2026-11-28; applied by the parent (owner-run) before EDIT's red tests; applied on `goal/v4.edit`, reaches `goal/v4` with EDIT's merge (Commit 2026-11-29) |
+| A-211 | VIEW's protected check TC-GA-039 (REQ-GA-043 changed) | G-V4.EDIT | the owner for VIEW (D-670) | approved 2026-11-28, installed `8a3c63b7`; applied on `goal/v4.edit`, reaches `goal/v4` with EDIT's merge (Commit 2026-11-29) |
+| A-213 | IF-104 v3 (`change_header` played back, the first header field named; golden 15 extended, both v3 mocks) | G-V4.EDIT | the owner (D-680 to D-682); CONTEXT's T-04 builds on it | approved 2026-11-29 (`6cab4776`), installed `20974169`; applied on `goal/v4.edit`, reaches `goal/v4` with EDIT's merge (Commit 2026-11-29) |
 
 ## Agreement
 | Subgoal                                     | Agreed by                   |       Date |
