@@ -278,7 +278,7 @@ class TinyCommandTests(unittest.TestCase):
         self.model_client.chats.clear()
         # When: a skill pinned to the light profile runs
         try:
-            self.wa.core.run("summarize", {"text": "MIA is a personal assistant. She runs on local models."})
+            self.wa.core.run("summarize", {"text": "MIA is a personal assistant. She runs on local models.", "sentences": 2})
         except Exception:
             pass             # the fake answer may not fit the skill's schema; only the first call matters
         # Then: its first model call names the light model, not the tiny one
