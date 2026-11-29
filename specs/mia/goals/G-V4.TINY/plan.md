@@ -52,6 +52,6 @@ Line of work `goal/v4.tiny` (worktree `.claude/worktrees/goal-v4-tiny`, from `go
 - Deploy: SMOKE-RUN-002 on the owner's host. Validate: with G-V4.
 
 ## Plan gate
-| Item | Signed by | Date |
-|---|---|---|
-| Plan of G-V4.TINY (tasks T-01 to T-03, deployment, interface) | [ ] Stefan Reiterer (owner) | |
+| Item                                                          | Signed by                   | Date |
+|---------------------------------------------------------------|-----------------------------|------|
+| Plan of G-V4.TINY (tasks T-01 to T-03, deployment, interface) | [X] Stefan Reiterer (owner) |2026-11-29      |
