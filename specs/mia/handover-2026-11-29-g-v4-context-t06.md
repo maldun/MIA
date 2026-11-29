@@ -8,7 +8,7 @@ For the session after T-05. Branch `goal/v4.context`, worktree `/home/maldun/pro
 
 ## T-06 (plan.md)
 - **Implements** REQ-GA-052 to REQ-GA-054 (`specs/mia/goals/G-V4.CONTEXT/requirements.md`, lines ~377 to ~418):
-  - 052 each step of a context graph drawn with the shape and colour of a **page-side look table** for its category, and with the category's name; a category not in the table gets the table's default (D-639 F8: the look comes from a page table, not from the header);
+  - 052 each step of a context graph drawn with the shape and colour of a **page-side look table** for its category, and with the category's name; a category not in the table gets the table's default (D-639: the category look from a page table, not from the header);
   - 053 while a context graph is shown, a legend of the categories drawn (shape, colour), no workflow words; a workflow graph keeps the workflow legend;
   - 054 every field, category name, relation name and source note of a context graph goes into the page and the picture as text, never as markup.
 - **Tests to turn green:** TC-GA-048, 049 (page), TC-GA-050 (Firefox, the payloads of TR-CONTEXT-009: `<img src=x onerror=alert(1)>`, `<script>alert(1)</script>`, `"><b>x</b>`, `&lt;i&gt;`, a 300-character label with a new line; the check counts `img`, `script` and `b` elements). VIEW's checks (its look and legend for workflow graphs) and EDIT's page checks stay green.
