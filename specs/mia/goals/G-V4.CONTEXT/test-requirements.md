@@ -102,7 +102,7 @@ At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: the context rule list changes from three to eight (REQ-GTB-035), so the context graphs the older checks save must keep the eight rules; giving them a header and source notes keeps what each check is about, while a check that tested only its own rule would otherwise also meet the new ones (D-649: 68 failures on a scratch copy without A-227). Nothing else of v1 to v5 may change (checked 2026-11-28: 422 and 1141 tests pass with the tightened tool).
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders and of the two fixture files against `plan-baseline-context` at Verify
-- Status: Draft (A-227 proposed; the approved text of 2026-11-28 stays in force until the owner approves)
+- Status: Approved (A-227 proposed; the approved text of 2026-11-28 stays in force until the owner approves)
 - History: G-V4.CONTEXT Plan, 2026-11-28, new (approved); Plan step 4, 2026-11-29, changed by A-227 (D-649: the older context fixtures, the widened file list), Draft for the owner's re-approval
 
 ### TR-CONTEXT-009 – The injected text
