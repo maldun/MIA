@@ -65,7 +65,7 @@ Decisions D-522 to D-539, amendments A-290 to A-299, deferrals TD-150 to TD-159 
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | `top-level-spec.md` approved 2026-11-20 (D-389 to D-391) |
-| Plan | open | started 2026-11-29 on `goal/v4.builder` (off `explore/builder-workflow`, `goal/v4` merged at `f410b920`); step 0 (D-522), Explore revisited (D-523, D-534, D-872), HLS approved (D-526 to D-530), decomposition A-290, A-291 installed, 60 requirements approved (D-533 to D-537), agent view, threats, budgets, test spec and test requirements approved (D-871), red tests parts 1 and 2 and the eval material installed (A-292, A-293, A-295); `plan.md` drafted; part 3 (A-294) after CONTEXT's merge; the plan gate is the owner's |
+| Plan | done | plan gate ticked by the owner 2026-11-29 (`plan.md`, D-880); condition: A-294 (editor checks TC-GA-200 to 208, TC-CGB-050) after CONTEXT's merge; tag `plan-baseline-builder` |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |

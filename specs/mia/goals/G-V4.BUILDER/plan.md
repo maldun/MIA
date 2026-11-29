@@ -1,6 +1,6 @@
 # Plan: G-V4.BUILDER – Tool to build context graphs
 
-**Goal:** `goal.md` (OC-1 to OC-5; D-522)   **Requirements:** `requirements.md` (REQ-CGB-001 to 046, REQ-GA-200 to 208, REQ-API-090 to 095, IF-106, IF-107; all approved, D-533 to D-537, changed by D-872, D-874)   **High-level spec:** HR-001 to HR-015 (approved)   **Tests:** `test-spec.md` (approved, D-871, D-876), `test-requirements.md` (TR-BUILDER-001 to 010, installed by A-292)   **Line of work:** `goal/v4.builder`   **Status:** Draft (2026-11-29, written by the agent, for the owner's plan gate)
+**Goal:** `goal.md` (OC-1 to OC-5; D-522)   **Requirements:** `requirements.md` (REQ-CGB-001 to 046, REQ-GA-200 to 208, REQ-API-090 to 095, IF-106, IF-107; all approved, D-533 to D-537, changed by D-872, D-874)   **High-level spec:** HR-001 to HR-015 (approved)   **Tests:** `test-spec.md` (approved, D-871, D-876), `test-requirements.md` (TR-BUILDER-001 to 010, installed by A-292)   **Line of work:** `goal/v4.builder`   **Status:** Approved by the owner, 2026-11-29 (plan gate ticked; condition: A-294, part 3 of the red tests, after CONTEXT's merge)
 
 ## Deployment and feedback (M51)
 - **Current state:** the living MVP of G-V4 (`specs/mia/deployment/current-state.md`: http://127.0.0.1:8686, deploy command `deploy/deploy-current.sh [<commit>]`, refreshed after each local merge into `goal/v4`). BUILDER's line is shown there after its merge; before it, `deploy/deploy-current.sh <commit of goal/v4.builder>` puts any commit of this line on the same port for a look (no release, no tag).
@@ -95,4 +95,4 @@ TC-CGB-049 (the command on a folder and the editor in Firefox), TC-CGB-051 (in t
 - REQ-CGB into the N-6 node files, REQ-GA-200 to 208 into N-5, REQ-API-090 to 095 into N-2.1, IF-106 and IF-107 into their owners' files (the decomposition check's IF-106 error then goes away); TR-BUILDER-001 to 010 into `specs/mia/test-requirements.md` by the owner's script.
 
 ## Plan gate
-- [ ] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (parts 1 and 2 installed; part 3, A-294, after CONTEXT's merge). Date:
+- [X] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (parts 1 and 2 installed; part 3, A-294, after CONTEXT's merge). Date: 2026-11-29
