@@ -66,7 +66,7 @@ Inside the scope of G-V4 (`../G-V4/goal.md`).
 | Explore | empty | FB-10 is the exploration: facts from the code and the host, decided by the owner 2026-11-29 |
 | Plan | done | plan signed by the owner 2026-11-29 (`plan.md` Plan gate); requirements, test spec, test requirements approved (D-812) |
 | Implement | done | T-01 to T-04 (T-04 added by D-813), `implementation-log.md`; A-281 approved (D-813 (1)), installed by the owner |
-| Verify | in review | `verification-report.md` (2026-11-29, independent AI reviewer): proposal verified, notes N-1 to N-5 low; awaits the owner's tick |
-| Commit | open | merge into `goal/v4` |
+| Verify | done | `verification-report.md` (2026-11-29, independent AI reviewer): verified, notes N-1 to N-5 decided in D-814; ticked by the owner 2026-11-29 (`91ad53b9`) |
+| Commit | in progress | `goal/v4` merged in (`333b7868`); requirements and checks moved into N-2.4.1 with A-282; TR-TINY staged for the owner (D-815); `merge-request.md` |
 | Deploy | open | delivered with G-V4; SMOKE-RUN-002 on the owner's host |
 | Validate | open | with G-V4 (the owner uses `/tiny!`) |

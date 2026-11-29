@@ -1,5 +1,7 @@
 # Test spec of G-V4.TINY
 
+**Moved at the merge 2026-11-29:** the node files of N-2.4.1 (`requirements.md`, `test-spec.md`) are the source from now on; this file is the goal's record (A-282 is applied only there).
+
 Draft by the agent, 2026-11-29. Test file: `tests/acceptance/test_tiny_profile.py` (staged as `specs/mia/amendments/A-280/`, installed by `tools/apply_amendment_a280.sh --do`). Test requirements: `test-requirements.md` of this folder. Moves into the test spec of N-2.4.1 at the merge.
 
 ## Test cases

@@ -1,5 +1,7 @@
 # Requirements of G-V4.TINY (node N-2.4.1 Pipeline runner)
 
+**Moved at the merge 2026-11-29:** the node files of N-2.4.1 (`requirements.md`, `test-spec.md`) are the source from now on; this file is the goal's record (A-282 is applied only there).
+
 Draft by the agent, 2026-11-29, from FB-10 and D-810. They sit beside REQ-RUN-002 and REQ-RUN-003 (`specs/mia/nodes/N-2-backend/nodes/N-2.4-workflow-execution/nodes/N-2.4.1-pipeline-runner/requirements.md`) and move there at the merge, as the earlier subgoals' did. All are `Binding: fixed`: each is observable by the owner (command, answer, header, which model runs) or by the run record.
 
 ## Groups of G-V4.TINY

@@ -4485,6 +4485,61 @@ package MIA_NodeRequirements {
         doc /* When a skill runs with a pipeline given by the caller, the Pipeline runner shall run that pipeline as before this change, without reading the store. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-RUN-050'> TheTinyModelFromItsOwnKeys_Run050 {
+        subject s : TaskRuntime;
+        doc /* Where `version_tiny` is configured, the Pipeline runner shall offer a model profile `tiny` with the model `version_tiny` and the options `llm_options_tiny`. `tiny` is a valid `default_profile`, like `light`: MIA then starts on the tiny model, and nothing is unloaded (A-282). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-051'> SwitchToTheTinyModel_Run051 {
+        subject s : TaskRuntime;
+        doc /* When a user sends `/tiny!` and confirms, the Pipeline runner shall switch the model of all users to the tiny model and unload the model used before. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-052'> BackFromTheTinyModel_Run052 {
+        subject s : TaskRuntime;
+        doc /* When the tiny model is active and a user sends `/light!` or `/full!` and confirms, the Pipeline runner shall switch to that model and unload the tiny model. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-053'> NoTinyModelConfigured_Run053 {
+        subject s : TaskRuntime;
+        doc /* If a user sends `/tiny!` and no `version_tiny` is configured, then the Pipeline runner shall keep the current model and answer that no tiny model is configured. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-054'> TinyListedAndConfirmed_Run054 {
+        subject s : ConversationCore;
+        doc /* The ConversationCore shall list `/tiny!` among its commands with a description and with confirmation required. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-055'> TheHeaderNamesTheTinyModel_Run055 {
+        subject s : ConversationCore;
+        doc /* While the tiny model is active, the ConversationCore shall name the tiny model and the profile `tiny` in the chat status. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-056'> PulledAtStart_Run056 {
+        subject s : TaskRuntime;
+        doc /* When MIA starts with `ollama_pull` on and `version_tiny` configured, the Pipeline runner shall pull the tiny model if the model server does not have it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-057'> TheRunRecordNamesTheTinyModel_Run057 {
+        subject s : TaskRuntime;
+        doc /* Where `version_tiny` is configured, the Pipeline runner shall list the tiny model with its digest in the environment of every run record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-058'> ChatFollowingTasksUseTheTinyModel_Run058 {
+        subject s : TaskRuntime;
+        doc /* While the tiny model is active, the Pipeline runner shall run the chat turns, the time update and the spoken expression lines without their own `expression_model` on the tiny model with its options. */
+        @Trace { :>> verifiedBy = (HowVerified::test, HowVerified::inspection); }
+    }
+    requirement def <'REQ-RUN-059'> MemoryWriteFollowsTinyMode_Run059 {
+        subject s : TaskRuntime;
+        doc /* While the tiny model is active, the Pipeline runner shall run the skill memory_write on the tiny model with its options. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-060'> SkillsKeepTheirPinnedModels_Run060 {
+        subject s : TaskRuntime;
+        doc /* While the tiny model is active, the Pipeline runner shall run every skill other than memory_write on the model of the profile the skill names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-TLS-001'> CodeChecksFirst_Tls001 {
         subject s : VerificationSuite;
         doc /* The Tools and sandbox shall offer the code checks number_check, quote_in_source and schema_check as tools for every workflow. */
@@ -6878,6 +6933,17 @@ package MIA_NodeRequirements {
     requirement r_req_run_045 : AStoredGraphThatCannotRunIsRefusedNamed_Run045;
     requirement r_req_run_046 : TheAnswerOfARunFromTheStoredGraph_Run046;
     requirement r_req_run_048 : AVariantRunDoesNotUseTheStoredGraph_Run048;
+    requirement r_req_run_050 : TheTinyModelFromItsOwnKeys_Run050;
+    requirement r_req_run_051 : SwitchToTheTinyModel_Run051;
+    requirement r_req_run_052 : BackFromTheTinyModel_Run052;
+    requirement r_req_run_053 : NoTinyModelConfigured_Run053;
+    requirement r_req_run_054 : TinyListedAndConfirmed_Run054;
+    requirement r_req_run_055 : TheHeaderNamesTheTinyModel_Run055;
+    requirement r_req_run_056 : PulledAtStart_Run056;
+    requirement r_req_run_057 : TheRunRecordNamesTheTinyModel_Run057;
+    requirement r_req_run_058 : ChatFollowingTasksUseTheTinyModel_Run058;
+    requirement r_req_run_059 : MemoryWriteFollowsTinyMode_Run059;
+    requirement r_req_run_060 : SkillsKeepTheirPinnedModels_Run060;
     requirement r_req_tls_001 : CodeChecksFirst_Tls001;
     requirement r_req_tls_002 : LookupWithSources_Tls002;
     requirement r_req_tls_003 : SourceRecordsAndCutOff_Tls003;
@@ -7671,6 +7737,17 @@ package MIA_NodeRequirements {
     satisfy r_req_run_045 by mia.taskRuntime;
     satisfy r_req_run_046 by mia.taskRuntime;
     satisfy r_req_run_048 by mia.taskRuntime;
+    satisfy r_req_run_050 by mia.taskRuntime;
+    satisfy r_req_run_051 by mia.taskRuntime;
+    satisfy r_req_run_052 by mia.taskRuntime;
+    satisfy r_req_run_053 by mia.taskRuntime;
+    satisfy r_req_run_054 by mia.conversation;
+    satisfy r_req_run_055 by mia.conversation;
+    satisfy r_req_run_056 by mia.taskRuntime;
+    satisfy r_req_run_057 by mia.taskRuntime;
+    satisfy r_req_run_058 by mia.taskRuntime;
+    satisfy r_req_run_059 by mia.taskRuntime;
+    satisfy r_req_run_060 by mia.taskRuntime;
     satisfy r_req_tls_001 by mia.verifier;
     satisfy r_req_tls_002 by mia.verifier;
     satisfy r_req_tls_003 by mia.verifier;
@@ -8463,6 +8540,17 @@ package MIA_NodeRequirements {
     allocate r_req_run_045 to mia.taskRuntime;
     allocate r_req_run_046 to mia.taskRuntime;
     allocate r_req_run_048 to mia.taskRuntime;
+    allocate r_req_run_050 to mia.taskRuntime;
+    allocate r_req_run_051 to mia.taskRuntime;
+    allocate r_req_run_052 to mia.taskRuntime;
+    allocate r_req_run_053 to mia.taskRuntime;
+    allocate r_req_run_054 to mia.conversation;
+    allocate r_req_run_055 to mia.conversation;
+    allocate r_req_run_056 to mia.taskRuntime;
+    allocate r_req_run_057 to mia.taskRuntime;
+    allocate r_req_run_058 to mia.taskRuntime;
+    allocate r_req_run_059 to mia.taskRuntime;
+    allocate r_req_run_060 to mia.taskRuntime;
     allocate r_req_tls_001 to mia.verifier;
     allocate r_req_tls_002 to mia.verifier;
     allocate r_req_tls_003 to mia.verifier;
@@ -9261,6 +9349,11 @@ package MIA_NodeRequirements {
     dependency from r_req_run_045 to fr65;
     dependency from r_req_run_046 to fr65;
     dependency from r_req_run_048 to fr65;
+    dependency from r_req_run_050 to r_req_wfx_003;
+    dependency from r_req_run_051 to r_req_run_002;
+    dependency from r_req_run_052 to r_req_run_002;
+    dependency from r_req_run_053 to r_req_run_002;
+    dependency from r_req_run_054 to r_req_run_002;
     dependency from r_req_tls_001 to r_req_wfx_005;
     dependency from r_req_tls_002 to r_req_wfx_006;
     dependency from r_req_tls_003 to r_req_wfx_007;
