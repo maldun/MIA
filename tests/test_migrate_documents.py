@@ -46,6 +46,20 @@ class Commands(unittest.TestCase):
             self.assertTrue(lines[0].startswith("refused: cannot read the report %s: " % path), lines[0])
         self.assertEqual(ms.old_rows(FileBackend(self.data)), before)
 
+    def test_retire_with_a_report_without_fingerprint_says_so_in_one_line(self):
+        """Example: retire --report <{"kind": "real", "moved": ["g"]}> -> exit 1, ["refused: cannot read the report <path>: no fingerprint"];
+        the old rows stay (R-2, D-580)."""
+        # Given a hand-edited real-move report that lacks its fingerprint
+        report = os.path.join(self.data, "no-fingerprint.json")
+        with open(report, "w", encoding="utf-8") as f:
+            f.write('{"kind": "real", "moved": ["g"]}')
+        before = ms.old_rows(FileBackend(self.data))
+        # When retire runs with it
+        code, lines = run("retire", "--report", report, "--data", self.data)
+        # Then exit 1 and exactly the one line, and every old row is still there
+        self.assertEqual((code, lines), (1, ["refused: cannot read the report %s: no fingerprint" % report]))
+        self.assertEqual(ms.old_rows(FileBackend(self.data)), before)
+
     @mark.req("REQ-WFM-209", "REQ-WFM-210")
     def test_the_trial_prints_the_report_and_leaves_the_source(self):
         """Example: move-documents --trial --data D -> exit 0, the row of review, the report files in D/reports/migration; workflows/review unchanged."""

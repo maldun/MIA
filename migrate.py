@@ -272,13 +272,16 @@ def _skill_core(work):
 
 
 def _readable_report(path):
-    """None when the report file reads as a JSON object, else why not (V-8: one line instead of a traceback)"""
+    """None when the report file reads as a JSON object with a fingerprint, else why not (V-8, R-2: one line instead of a traceback; the
+    removal reads `fingerprint` unchecked, every other field it checks itself)"""
     try:
         with open(path, encoding="utf-8") as f:
             report = json.load(f)
     except (OSError, ValueError) as err:
         return str(err)
-    return None if isinstance(report, dict) else "not a JSON object"
+    if not isinstance(report, dict):
+        return "not a JSON object"
+    return None if "fingerprint" in report else "no fingerprint"
 
 
 def _retire(live, args):

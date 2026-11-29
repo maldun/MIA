@@ -36,5 +36,5 @@ for t in test_migration_move test_migration_run test_migration_snapshots; do
     PYTHONDONTWRITEBYTECODE=1 "$PY" "tests/acceptance/$t.py" 2>&1 | grep -E "^(FAIL|ERROR):|^(OK|FAILED)" | sed 's/ (__main__.*//' || true
 done
 echo
-echo "== the planted defects of A-245 (expected: each caught by its new case, none NOT CAUGHT; every file restored)"
+echo "== the planted defects of A-245 (expected: the four R-1 defects each caught by its new case, the R-2 defect by its unit case; none NOT CAUGHT; every file restored)"
 "$PY" tools/plant_defects.py "$G/fix-round/defects-a245.json" --python "$PY" || true
