@@ -7,7 +7,7 @@
 ## Verdict
 **Proposal: verified.** All 11 requirements (REQ-RUN-050 to 060) have a green check. The protected material differs from the baseline only by A-281, which a named person approved. The REQ-RUN-058 inspection passes. The regression set has no new red against dfe44005. The exit criterion is met, except for the owner's signature below. The five notes (N-1 to N-5) are low. None blocks. The owner can accept them or send them to Plan.
 
-- [ ] Verified by the owner (verdict and acceptance of the unsupervised goal). Date:
+- [X] Verified by the owner (verdict and acceptance of the unsupervised goal). Date: 2026-11-29 (approved by the owner, executed by agent at their request)
 
 ## Automated checks (all run by me, Python 3.12 venv `mia312`, node)
 | Check | Result |
