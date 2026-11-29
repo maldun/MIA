@@ -16,7 +16,7 @@
 - [X] Amendment approved by the owner. Date: 2026-11-29
 
 **Amendment of 2026-11-29 (D-872):** FR-99's outcome names the comparison of the spike the owner's marks were measured with. Needs the owner's approval:
-- [ ] Amendment approved by the owner. Date:
+- [X] Amendment approved by the owner. Date: 2026-11-29
 
 ## 1. Context and goal
 A context graph is the knowledge a skill reads when it runs. Today the owner would have to write it by hand. The owner wants a tool that builds it up from material the owner adds, proposes items with the passage they come from, and lets only items the owner has confirmed reach a skill. The earlier spike showed that a general off-the-shelf builder invents too many items (7.7 % against a bar of 5 %), so this builder is MIA's own and is held to the owner's bar.
