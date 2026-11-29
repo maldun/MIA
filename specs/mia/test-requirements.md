@@ -28,6 +28,8 @@ Requirements on the checks of `test-spec.md` (M41): under which conditions a ver
 | 14 | DP | Dependencies on other goals and on installed material (VIEW) | TR-VIEW-014, TR-VIEW-015 |
 | 15 | SM | Smoke checks on the owner's host (VIEW) | TR-VIEW-016, TR-VIEW-017 |
 | 16 | EV | The equivalence runs on the stored-graph path (RUN) | TR-RUN-011 |
+| 17 | Setup (TINY) | The fake model server, the isolated checkout and the smoke conditions of the tiny model (G-V4.TINY) | TR-TINY-001, TR-TINY-002, TR-TINY-004 |
+| 18 | Exact values (TINY) | Model names, notes, options and unloads (G-V4.TINY) | TR-TINY-003 |
 
 ### TR-CONVERT-001 – Equivalence runs use the pinned model
 - Applies to: EV-research, EV-plans, EV-verdicts, EV-computable, EV-extraction, TC-WFM-110, TC-WFM-111, TC-WFM-112, TC-WFM-113, TC-WFM-114
@@ -1370,3 +1372,55 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - Verified by: inspection (the smoke script sends GET only, the page's other requests aborted and listed; its run is recorded in the deployment record)
 - Status: Approved
 - History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+
+## G-V4.TINY (Plan step 3, 2026-11-29, D-812; A-280; prefix TR-TINY-; moved at the merge 2026-11-29)
+
+Test requirements of the checks TC-RUN-052 to 060 and SMOKE-RUN-002, from `specs/mia/goals/G-V4.TINY/test-requirements.md` (staged in A-280); the checks moved into the test spec of N-2.4.1. Form only by D-815 (check IDs written out, `Requirement:` lines, groups `Setup (TINY)` and `Exact values (TINY)` as rows of the `## Groups` table); no Text, Kind or Rationale changed. TR-TINY-005 (the informative run INFO-MEM-TINY, no check ID, no requirement) stays in the goal record (D-815 (2)).
+
+### TR-TINY-001 – Fake model server
+- Applies to: TC-RUN-052, TC-RUN-053, TC-RUN-054, TC-RUN-055, TC-RUN-056, TC-RUN-057, TC-RUN-058, TC-RUN-059, TC-RUN-060
+- Requirement: REQ-RUN-050, REQ-RUN-051, REQ-RUN-052, REQ-RUN-053, REQ-RUN-054, REQ-RUN-055, REQ-RUN-056, REQ-RUN-057, REQ-RUN-058, REQ-RUN-059, REQ-RUN-060
+- Group: Setup (TINY)
+- Kind: setup
+- Text: The checks shall use a recording fake of the Ollama client (chat, generate, list, pull) and model names no real configuration uses (big:26b, small:12b, tiny:3b); no check shall reach a model server.
+- Rationale: the checks decide which model is named, not what it answers; invented names make a wrong lookup fail instead of hitting a real model
+- Credibility aspect: stand-in fidelity (the fake takes the same keyword arguments as `ollama.Client` (model, keep_alive, options, stream))
+- Verified by: inspection in Verify
+- Status: Approved
+- History: moved here at the merge 2026-11-29 (G-V4.TINY, commit phase); form only by D-815: check IDs written out, `Requirement:` added from the checks' Verifies, group renamed for the `## Groups` table; Text, Kind, Rationale unchanged
+
+### TR-TINY-002 – Isolated checkout
+- Applies to: TC-RUN-053, TC-RUN-054, TC-RUN-055, TC-RUN-056, TC-RUN-057, TC-RUN-058, TC-RUN-059, TC-RUN-060
+- Requirement: REQ-RUN-051, REQ-RUN-052, REQ-RUN-053, REQ-RUN-054, REQ-RUN-055, REQ-RUN-056, REQ-RUN-057, REQ-RUN-058, REQ-RUN-059, REQ-RUN-060
+- Group: Setup (TINY)
+- Kind: setup
+- Text: The checks that import web_app shall import it from a temporary copy of the checkout (`checkout_copy.use()`, D-169) and restore the shared communicator and model client after each check.
+- Rationale: web_app writes next to its own file; one check's switch must not leak into the next
+- Credibility aspect: measurement conditions (independence of checks)
+- Verified by: `tests/test_checkout_untouched.py`; inspection
+- Status: Approved
+- History: moved here at the merge 2026-11-29 (G-V4.TINY, commit phase); form only by D-815: check IDs written out, `Requirement:` added from the checks' Verifies, group renamed for the `## Groups` table; Text, Kind, Rationale unchanged
+
+### TR-TINY-003 – Exact values
+- Applies to: TC-RUN-052, TC-RUN-053, TC-RUN-054, TC-RUN-055, TC-RUN-056, TC-RUN-057, TC-RUN-058, TC-RUN-059, TC-RUN-060
+- Requirement: REQ-RUN-050, REQ-RUN-051, REQ-RUN-052, REQ-RUN-053, REQ-RUN-054, REQ-RUN-055, REQ-RUN-056, REQ-RUN-057, REQ-RUN-058, REQ-RUN-059, REQ-RUN-060
+- Group: Exact values (TINY)
+- Kind: unit
+- Text: The expected model names, notes, options and unload calls shall be compared exactly, as written in the scenarios.
+- Rationale: the notes are what users read; the names decide where a model runs
+- Credibility aspect: reference accuracy (known answers)
+- Verified by: review of the scenarios (signed off as a group)
+- Status: Approved
+- History: moved here at the merge 2026-11-29 (G-V4.TINY, commit phase); form only by D-815: check IDs written out, `Requirement:` added from the checks' Verifies, group renamed for the `## Groups` table; Text, Kind, Rationale unchanged
+
+### TR-TINY-004 – Smoke on the owner's host
+- Applies to: SMOKE-RUN-002
+- Requirement: REQ-RUN-050, REQ-RUN-051, REQ-RUN-058, REQ-RUN-059
+- Group: Setup (TINY)
+- Kind: setup
+- Text: The smoke check shall run on the owner's host (RX 7800 XT, Ollama 0.40.5 in podman) with MP-light and MP-tiny at their digests of `eval-spec.md`, after a `ListAgents` message to running sessions.
+- Rationale: only the real server shows that the model before is unloaded and the tiny one loaded
+- Credibility aspect: measurement conditions (reference environment)
+- Verified by: the smoke record in Deploy
+- Status: Approved
+- History: moved here at the merge 2026-11-29 (G-V4.TINY, commit phase); form only by D-815: check IDs written out, `Requirement:` added from the checks' Verifies, group renamed for the `## Groups` table; Text, Kind, Rationale unchanged
