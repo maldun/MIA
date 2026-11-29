@@ -1,6 +1,6 @@
 # Requirements: G-V4.GRAPHSTORE.MIGRATION (low level, new items)
 
-**Top-level spec:** `specs/mia/goals/G-V4.GRAPHSTORE/top-level-spec.md` (FR-61, FR-62; FR-47 of `specs/mia/requirements.md`)   **High-level spec:** `high-level-spec.md` of this folder (HR-001 to HR-010, reviewed by group by delegation, D-563)   **Status:** Approved by the owner in batch in Emacs, 2026-11-29 (written by the agent by delegation, D-560); REQ-WFM-206, 207, 211, 225, REQ-RUN-063, REQ-RTB-040 changed and REQ-WFM-234 new by amendment A-244 (D-578, D-579), Draft until the owner approves   **Plan baseline:** –
+**Top-level spec:** `specs/mia/goals/G-V4.GRAPHSTORE/top-level-spec.md` (FR-61, FR-62; FR-47 of `specs/mia/requirements.md`)   **High-level spec:** `high-level-spec.md` of this folder (HR-001 to HR-010, reviewed by group by delegation, D-563)   **Status:** Approved by the owner in batch in Emacs, 2026-11-29 (written by the agent by delegation, D-560); REQ-WFM-206, 207, 211, 225, REQ-RUN-063, REQ-RTB-040 changed and REQ-WFM-234 new by amendment A-244 (D-578, D-579), approved by the owner 2026-11-30; acceptance criteria of REQ-WFM-206, 207, 225, REQ-RUN-063 extended by amendment A-245 (D-580, D-581), Draft until the owner approves   **Plan baseline:** –
 
 <!-- Where they go at the merge: groups MV, TR, RM (the commands), IM, SN, DW into N-2.3 (REQ-WFM); the removal operation of the backends (RM) into N-3.1 (REQ-SLY);
      the `migrate` entry (IF) into N-3.3 (REQ-RTB, with REQ-RTB-011); the run in the app (SW) into N-2.4.1 (REQ-RUN).
@@ -133,10 +133,10 @@
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a store with `review` and a document `bad` with a step of kind `loop` saves nothing (no header, no step record, no `graph_changes` record) and its report names `bad` with `node_identity`; a store with `a1` by the owner and `z9` with an empty author saves nothing and names `z9` with `schema` and `source_author` (exact)
+- Acceptance criterion: a store with `review` and a document `bad` with a step of kind `loop` saves nothing (no header, no step record, no `graph_changes` record) and its report names `bad` with `node_identity`; a store with `a1` by the owner and `z9` with an empty author saves nothing and names `z9` with `schema` and `source_author`; the same when `z9` version 1 is by the owner and only its version 2 (other content) has an empty author: nothing saved, `z9` named with `schema` and `source_author` (A-245) (exact)
 - Verified by: TC-WFM-203
-- Status: Approved (changed by A-244; Approved before)
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-2), 2026-11-29, Draft until the owner approves
+- Status: Draft (acceptance criterion extended by A-245; Approved before)
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-2), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves
 
 ### REQ-WFM-207 – A move run again adds nothing, an interrupted one finishes
 - Level: low   Subject: TaskRuntime
@@ -146,10 +146,10 @@
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: running the move twice gives the same stored versions and records as running it once, also for old versions A, A, B (stored 1 = A, 2 = B, no third version); a move stopped after `review` version 1 (failing backend) and run again ends with versions 1 to 3 and one `migrate` entry each (exact)
+- Acceptance criterion: running the move twice gives the same stored versions and records as running it once, also for old versions A, A, B (stored 1 = A, 2 = B, no third version) and for old versions A, B, A (stored 1 = A, 2 = B, 3 = A: only the version before counts, A-245); a move stopped after `review` version 1 (failing backend) and run again ends with versions 1 to 3 and one `migrate` entry each (exact)
 - Verified by: TC-WFM-204
-- Status: Approved (changed by A-244; Approved before)
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-1), 2026-11-29, Draft until the owner approves
+- Status: Draft (acceptance criterion extended by A-245; Approved before)
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-1), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves
 
 ## Group TR – trial, real move and report
 
@@ -401,10 +401,10 @@
 - Parent: HR-006
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a store whose `graph_versions` raises `StorageError("unavailable")` gives a finished run of verify_claim on scripted replies with `graph_unused` `{"reason": "store_error", "detail": "unavailable"}` (the error's code); one that raises `ConnectionError` gives the same with `detail` `unavailable`; the TD-99 pin of RUN's unit test changes with it (exact)
+- Acceptance criterion: a store whose `graph_versions` raises `StorageError("unavailable")` gives a finished run of verify_claim on scripted replies with `graph_unused` `{"reason": "store_error", "detail": "unavailable"}` (the error's code); one that raises `ConnectionError` gives the same with `detail` `unavailable`; an error of the library's lookup of the skill's pipeline (not of the store) still raises and is not recorded as `store_error` (A-245); the TD-99 pin of RUN's unit test changes with it (exact)
 - Verified by: TC-RUN-063
-- Status: Approved (changed by A-244; Approved before)
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-3), 2026-11-29, Draft until the owner approves
+- Status: Draft (acceptance criterion extended by A-245; Approved before)
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-3), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves
 
 ### REQ-RUN-064 – A stored graph without its answer step is refused (TD-97)
 - Level: low-2   Subject: TaskRuntime
@@ -468,10 +468,10 @@
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: snapshot before the move (`{workflows, review, 1}`), move, a new stored version 2, removal of the old rows, restore: `review` gets version 3 equal in content to stored version 1; a snapshot naming old `review` version 2 (not kept, same content as version 1) and the derived document `verify_claim`: `review` gets the content of stored version 1 and the answer is `{kept_as, skipped: [{workflows, verify_claim, 1}]}`; an item `{workflows, gone, 1}` is skipped the same way and no graph changes (exact)
+- Acceptance criterion: snapshot before the move (`{workflows, review, 1}`), move, a new stored version 2, removal of the old rows, restore: `review` gets version 3 equal in content to stored version 1; a snapshot naming old `review` version 2 (not kept, same content as version 1) and the derived document `verify_claim`: `review` gets the content of stored version 1 and the answer is `{kept_as, skipped: [{workflows, verify_claim, 1}]}`; an item `{workflows, gone, 1}` is skipped the same way and no graph changes; old `g` in versions A, B, B (moved: old 1 and 2), a snapshot naming old version 3: `g` gets the content of the stored version made from old 2 (B), not of old 1 (A-245) (exact)
 - Verified by: TC-WFM-214, TC-IF-203-20, TC-IF-203-22
-- Status: Approved (changed by A-244; Approved before)
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-6), 2026-11-29, Draft until the owner approves
+- Status: Draft (acceptance criterion extended by A-245; Approved before)
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-6), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves
 
 ## Group DW – the document form gets no new rows
 

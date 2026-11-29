@@ -1,6 +1,8 @@
 """
 Acceptance tests of the run with the live store (group SW of G-V4.GRAPHSTORE.MIGRATION): TC-RUN-060 to TC-RUN-064 (REQ-RUN-060 to 064;
-TD-96, TD-97, TD-99); TC-RUN-063 (driver error) of amendment A-244 (D-578, Verify finding V-3).
+TD-96, TD-97, TD-99); TC-RUN-063 (driver error) of amendment A-244 (D-578, Verify finding V-3); TC-RUN-063 (library error) of amendment A-245
+(D-580, re-verify finding R-1: only errors of the store count as store_error, an error of the library's lookup still raises; green on the code it
+was drafted against, shown able to fail by its planted defect in fix-round/defects-a245.json, TR-MIGRATION-009).
 
 Runs use RUN's Core on the scripted replies of REQ-WFM-058 with a recording model and recording tools, so "0 model calls" is counted, never assumed
 (TR-MIGRATION-007). The stored verify_claim graph is the fixture verify.single@1, unchanged against 45260553, which TC-WFM-209 shows the import
@@ -241,6 +243,54 @@ class StoreErrors(unittest.TestCase):
         self.assertEqual((result.status, result.answer), ("done", without.answer))
         # And: the record names the store error as unavailable
         self.assertEqual(run_record(core, result).get("graph_unused"), {"reason": "store_error", "detail": "unavailable"})
+
+    @mark.req("REQ-RUN-063")
+    def test_an_error_of_the_library_lookup_is_not_taken_for_a_store_error(self):
+        """TC-RUN-063 (library error) (A-245, R-1): when the library's lookup of the skill's pipeline fails while the stored graph is looked up
+        (the store itself is sound), the run raises that error; it is not recorded as `store_error`, because only errors of the store are.
+
+        Example: core.run raises LibraryIndexBroken("library index broken"); no run record says graph_unused store_error.
+        """
+        # Given: a sound store holding verify_claim's graph, and a library that breaks after the run's own pipeline lookup (Core.graph)
+        from core import Core
+        store = store_with(self, ms.fixture_at_commit(GRAPH))
+        library = BreakingLibrary(LIBRARY)
+        rec = Recording()
+        core = Core(SKILLS, library, temporary(self, "run-log-"), model=RecordingModel(ScriptedModel(), rec), tools=scripted_tools(rec), graph_store=store)
+        own_graph = core.graph
+
+        def graph_then_break(skill):
+            found = own_graph(skill)
+            library.broken = True
+            return found
+        core.graph = graph_then_break
+        # When: verify_claim runs
+        with self.assertRaises(LibraryIndexBroken) as raised:
+            result = core.run("verify_claim", INPUTS.get("verify_claim"), started_by="command")
+            self.fail("the run ended %r instead of raising the library's error; graph_unused %r"
+                      % (result.status, run_record(core, result).get("graph_unused")))
+        # Then: the library's own error, raised by the stored-graph lookup after the run's pipeline lookup
+        self.assertEqual((str(raised.exception), library.broken, library.calls_after_break >= 1), ("library index broken", True, True))
+        # And: no model or tool call was made
+        self.assertEqual((rec.model_calls(), rec.tool_calls()), ([], []))
+
+
+class LibraryIndexBroken(Exception):
+    """an error of the library's lookup that is neither a LibraryError nor a StorageError (a broken index)"""
+
+
+class BreakingLibrary(Library):
+    """the shipped library whose `resolve` raises LibraryIndexBroken once `broken` is set"""
+
+    def __init__(self, folder):
+        self.broken, self.calls_after_break = False, 0          # set first: Library.__init__ resolves entries itself
+        super().__init__(folder)
+
+    def resolve(self, ref, entry_type="pipeline", allow_draft=False):
+        if self.broken:
+            self.calls_after_break += 1
+            raise LibraryIndexBroken("library index broken")
+        return super().resolve(ref, entry_type, allow_draft)
 
 
 class MissingAnswerStep(unittest.TestCase):

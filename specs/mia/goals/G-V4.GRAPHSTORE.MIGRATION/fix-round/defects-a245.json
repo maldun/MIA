@@ -1,0 +1,6 @@
+[
+ {"name": "A-245 R-1 (V-1) not kept decided against the first old version", "file": "graph_migration.py", "old": "if n > 1 and _content(graphs[n - 2]) == _content(graph):", "new": "if n > 1 and _content(graphs[0]) == _content(graph):", "checks": ["tests/acceptance/test_migration_move.py"]},
+ {"name": "A-245 R-1 (V-2) migrate records checked for version 1 only", "file": "graph_migration.py", "old": "    if not problems:\n        refused = record_tables.validate(", "new": "    if not problems and n == 1:\n        refused = record_tables.validate(", "checks": ["tests/acceptance/test_migration_move.py"]},
+ {"name": "A-245 R-1 (V-6) the smallest earlier moved version restored", "file": "snapshot_store.py", "old": "\"version\": moved[max(earlier)]}", "new": "\"version\": moved[min(earlier)]}", "checks": ["tests/acceptance/test_migration_snapshots.py"]},
+ {"name": "A-245 R-1 (V-3) the catch moved around the library lookup", "file": "core.py", "old": "        graph_id = skill_converter.pipeline_ref(self.library.resolve(skill[\"pipeline\"], \"pipeline\"))\n        try:\n", "new": "        graph_id = skill[\"pipeline\"]\n        try:\n            graph_id = skill_converter.pipeline_ref(self.library.resolve(skill[\"pipeline\"], \"pipeline\"))\n", "checks": ["tests/acceptance/test_migration_run.py"]}
+]
