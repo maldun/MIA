@@ -65,7 +65,7 @@ Inside the scope of G-V4 (`../G-V4/goal.md`).
 |---|---|---|
 | Explore | empty | FB-10 is the exploration: facts from the code and the host, decided by the owner 2026-11-29 |
 | Plan | done | plan signed by the owner 2026-11-29 (`plan.md` Plan gate); requirements, test spec, test requirements approved (D-812) |
-| Implement | open | |
+| Implement | done | T-01 to T-03, `implementation-log.md`; A-281 (TC-RUN-060 input) proposed, waits for the owner (Accepted by) |
 | Verify | open | |
 | Commit | open | merge into `goal/v4` |
 | Deploy | open | delivered with G-V4; SMOKE-RUN-002 on the owner's host |
