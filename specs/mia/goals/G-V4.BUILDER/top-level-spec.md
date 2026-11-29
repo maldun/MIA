@@ -12,6 +12,9 @@
 **Amendment of 2026-11-29 (D-527):** FR-104's outcome: a context graph is named by the workflow as a default and by a model step for itself (another graph, or none), with a budget per step. Needs the owner's approval:
 - [X] Amendment approved by the owner. Date: 2026-11-29
 
+**Amendment of 2026-11-29 (D-534):** the builder is a tool fed with files that generates proposals into the context graph for the owner to edit; constraint 3.3 and the risk row on where the owner uses the builder changed. Needs the owner's approval:
+- [ ] Amendment approved by the owner. Date:
+
 ## 1. Context and goal
 A context graph is the knowledge a skill reads when it runs. Today the owner would have to write it by hand. The owner wants a tool that builds it up from material the owner adds, proposes items with the passage they come from, and lets only items the owner has confirmed reach a skill. The earlier spike showed that a general off-the-shelf builder invents too many items (7.7 % against a bar of 5 %), so this builder is MIA's own and is held to the owner's bar.
 
@@ -56,7 +59,7 @@ Building from runs, reviews and web results (a later slice, D-381); categories a
 | Constraint | Source | Why it cannot be changed |
 |---|---|---|
 | Items made by a model start as proposals; only confirmed items are readable by steps | FR-42, TB-context (approved) | model output must not become knowledge unchecked |
-| The builder is its own part (N-6: its workflow, checks and page) and runs where every other workflow runs, without a container of its own | interview rows 18 and 21, D-520 (revisits row 18) | row 18 (2026-11-04) gave N-6 its own container while LightRAG was the planned engine; row 21 (2026-11-05) dropped LightRAG, and the owner decided on 2026-11-24 that the builder is a workflow (D-520). The approved NFR-9 names only N-2 to N-5 |
+| The builder is its own part (N-6: its workflow and checks, a command the owner applies to files or a folder; D-534) and runs where every other workflow runs, without a container of its own; the owner starts it also from the editor of a context graph and confirms there | interview rows 18 and 21, D-520 (revisits row 18) | row 18 (2026-11-04) gave N-6 its own container while LightRAG was the planned engine; row 21 (2026-11-05) dropped LightRAG, and the owner decided on 2026-11-24 that the builder is a workflow (D-520). The approved NFR-9 names only N-2 to N-5 |
 | Local models only; the pinned model stays | eval-spec model pins, NFR-5 | a change needs the owner |
 | The owner's bar: at least 68 % right, at most 5 % invented | owner, 2026-11-05 | the quality the owner will accept |
 
@@ -83,7 +86,7 @@ The owner adds documents and later points the builder at runs and web results; t
 |---|---|---|
 | Which sources are in this subgoal | size of the subgoal | **decided (D-381):** documents and manual entry first; runs, reviews and web results are a later slice |
 | Whether steps reading the context graph within a budget (FR-104) belong here or to the runner subgoals | scope | **decided (D-381):** here, as the last task of the subgoal |
-| Where the owner uses the builder | usability, containers | **decided (D-381):** a page of its own in the same web app, as part N-6 with its own container, reached from the graph viewer |
+| Where the owner uses the builder | usability, containers | **decided (D-381), revisited (D-520, D-534):** no page of its own and no container of its own: a command for files or a folder, and a field to build from a file in the editor of a context graph; the owner confirms the proposals in that editor |
 | Definitions and stated facts (owner, D-382) have no measured quality yet; spike C and the 120-item sample covered items and relations only | NFR-23 cannot be claimed for them | the owner marks a first sample before they are offered; if the bar is missed they are switched off; owner |
 | The full local model was not measured against the bar (spike C used the light model) | NFR-23 holds only for the model that was marked | a full-model run is shown as unmeasured until a sample exists (D-384); owner |
 | The quality bar rests on the owner marking at least 120 items per verdict | time of the owner | the owner schedules the marking; agents never label |

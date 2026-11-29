@@ -1,9 +1,9 @@
 # Requirements: G-V4.BUILDER (low level, new items)
 
-**Top-level spec:** `top-level-spec.md` (FR-98 to FR-105, FR-110, FR-111, NFR-23 to NFR-25)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-015, approved 2026-11-29, D-526 to D-531)   **Status:** Draft (2026-11-29, written by the agent on the owner's word "start step 1b"; for the owner's review group by group)
+**Top-level spec:** `top-level-spec.md` (FR-98 to FR-105, FR-110, FR-111, NFR-23 to NFR-25)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-015, approved 2026-11-29, D-526 to D-531)   **Status:** Draft (2026-11-29, written by the agent on the owner's word "start step 1b"); groups WF to RD approved (D-533) except REQ-CGB-038 (changed by D-534); groups CL, ED, IF rewritten after D-534, for review
 
 <!-- Where they go at the merge: REQ-CGB of N-6.1 into specs/mia/nodes/N-6-context-graph-builder/nodes/N-6.1-workflow-and-node-types/requirements.md,
-     of N-6.2 into .../N-6.2-page/requirements.md; IF-107 into the N-6 folder; IF-106 and REQ-API-090 to 095 into the N-2 and N-2.1 folders.
+     the command (CL) into the N-6 folder; REQ-GA-200 to 206 into N-5; IF-107 into the N-6 folder; IF-106 and REQ-API-090 to 095 into the N-2 and N-2.1 folders.
      Numbers: REQ-CGB is a new prefix (N-6); REQ-API-090 to 099 and TC-API-090 to 099 are taken by BUILDER (free on every branch, 2026-11-29; D-533).
      Token counts: characters / 4, as MIA counts elsewhere (pipeline.py, skill_digest.py). Basis: D-520 to D-532, spike C option 1. -->
 
@@ -11,7 +11,8 @@
 | Term | Meaning |
 |---|---|
 | builder run | one run of the stored workflow `context.build` on one document |
-| proposal | an item, relation, definition or stated fact a builder run offers, with the passage it comes from; never readable by steps |
+| proposal | an item, relation, definition or stated fact a builder run offers, with the passage it comes from; saved as an item marked proposed, never given to a step |
+| proposed mark | the field `proposed` in an item's data: `{run, document, hash, passage, original}`; removed when the owner confirms (D-534) |
 | refused proposal | a proposal a check rejected, listed with its reason |
 | item / relation | a named thing / a named connection between two items (FR-98) |
 | definition / stated fact | a sentence of the document that defines a term / states a fact, quoted word for word (FR-98, D-382) |
@@ -33,8 +34,9 @@
 | 6 | LM | Limits and the instruction-like-text flag (HR-005, HR-009) | REQ-CGB-022, REQ-CGB-023, REQ-CGB-024, REQ-CGB-025, REQ-CGB-026, REQ-CGB-027 | discuss – what the owner sees |
 | 7 | QM | Quality: the equivalence with option 1, the measured pairs (NFR-23, NFR-24, HR-010, HR-012) | REQ-CGB-028, REQ-CGB-029, REQ-CGB-030, REQ-CGB-031, REQ-CGB-032 | discuss – it decides whether the marks carry over |
 | 8 | RD | Reading: the read stage, its order, budget and record (FR-104, HR-007, HR-008) | REQ-CGB-033, REQ-CGB-034, REQ-CGB-035, REQ-CGB-036, REQ-CGB-037, REQ-CGB-038 | accept – internal, decided in D-529, D-530 |
-| 9 | PG | The builder page (N-6.2): runs, proposals, decisions, manual entry, origin (FR-101, FR-102, FR-105) | REQ-CGB-039, REQ-CGB-040, REQ-CGB-041, REQ-CGB-042, REQ-CGB-043, REQ-CGB-044, REQ-CGB-045, REQ-CGB-046 | discuss – the GUI |
-| 10 | IF | The routes and the record of a run (IF-106, IF-107, REQ-API-090 to 095) | IF-106, IF-107, REQ-API-090, REQ-API-091, REQ-API-092, REQ-API-093, REQ-API-094, REQ-API-095 | discuss – one open point (where rejections are kept) |
+| 9 | CL | The command for files and folders (D-534) | REQ-CGB-039, REQ-CGB-040, REQ-CGB-041, REQ-CGB-042, REQ-CGB-043 | discuss – new after D-534 |
+| 10 | ED | The editor: proposed items, confirm selected, build from file, source and original (D-534) | REQ-GA-200, REQ-GA-201, REQ-GA-202, REQ-GA-203, REQ-GA-204, REQ-GA-205, REQ-GA-206 | discuss – the GUI |
+| 11 | IF | The build route and the record of a run (IF-106, IF-107) | IF-106, IF-107, REQ-API-090, REQ-API-091, REQ-API-092, REQ-API-093, REQ-API-094, REQ-API-095 | discuss – changed after D-534; one open point (categories) |
 
 ## Group WF – the builder is a workflow
 
@@ -48,7 +50,8 @@
 - Verification method: Test
 - Acceptance criterion: the store holds `context.build` with kind `workflow`; the rule set reports no broken rule; a builder run on the fixed document with scripted replies runs from the stored graph (the run record names `context.build` and its version)
 - Verified by: TC-CGB-001
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-002 – Its steps from the document to the checked proposals
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -60,7 +63,8 @@
 - Verification method: Inspection
 - Acceptance criterion: the stored graph has exactly these steps and their connections; the graph viewer shows them (one screenshot in the test record)
 - Verified by: TC-CGB-002
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-003 – A builder run is recorded like any run
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -72,7 +76,8 @@
 - Verification method: Test
 - Acceptance criterion: after a run on the fixed document the record holds `graph = context.build`, the stored version, `MP-light`, the file name and its SHA-256
 - Verified by: TC-CGB-003
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-004 – The workflow writes into no context graph
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -84,7 +89,8 @@
 - Verification method: Test
 - Acceptance criterion: every context graph in a fake store is unchanged (same versions) after a builder run, also on the document that says "confirm all items" (AC-3)
 - Verified by: TC-CGB-004
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ## Group DC – documents
 
@@ -98,7 +104,8 @@
 - Verification method: Test
 - Acceptance criterion: the read step's output equals the file's bytes decoded as UTF-8 for the 13 sample documents (exact)
 - Verified by: TC-CGB-005
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-006 – The text of a PDF
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -110,7 +117,8 @@
 - Verification method: Test
 - Acceptance criterion: for the fixture PDF of two pages the output equals the two page texts of `pypdf==7.2.0` joined by `"\n\n"` (exact)
 - Verified by: TC-CGB-006
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-007 – Other formats are refused
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -122,7 +130,8 @@
 - Verification method: Test
 - Acceptance criterion: `notes.docx` gives the refusal `unknown_format` with the text "accepted: .txt, .md, .pdf"; no run record is written
 - Verified by: TC-CGB-007
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-008 – A document without text is refused
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -134,7 +143,8 @@
 - Verification method: Test
 - Acceptance criterion: the fixture scanned PDF gives `no_text`; a Latin-1 `.txt` with "ä" gives `not_utf8`; no run record is written for either
 - Verified by: TC-CGB-008
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ## Group PR – chunks and model steps
 
@@ -148,7 +158,8 @@
 - Verification method: Test
 - Acceptance criterion: for each of the 13 sample documents the chunks equal those of `option1.chunk` at `3bebc69f` (exact)
 - Verified by: TC-CGB-009
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-010 – The step for items and relations
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -160,7 +171,8 @@
 - Verification method: Test
 - Acceptance criterion: with a recording fake model, the messages and the schema sent for the fixed chunk equal those of `option1.ask` (exact)
 - Verified by: TC-CGB-010
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-011 – The step for definitions and facts
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -172,7 +184,8 @@
 - Verification method: Test
 - Acceptance criterion: with a recording fake model, the messages and the schema sent for the fixed chunk equal those of `option_df.ask` (exact)
 - Verified by: TC-CGB-011
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-012 – The model options of option 1
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -184,7 +197,8 @@
 - Verification method: Test
 - Acceptance criterion: the recording fake model receives exactly these options for both steps
 - Verified by: TC-CGB-010, TC-CGB-011
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-013 – The model of a run
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -196,7 +210,8 @@
 - Verification method: Test
 - Acceptance criterion: a run without a choice calls `gemma4:12b-it-qat`; a run with the choice `full` calls `gemma4:26b`; the record names the pin
 - Verified by: TC-CGB-012
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ## Group CK – checks and refusals
 
@@ -210,7 +225,8 @@
 - Verification method: Test
 - Acceptance criterion: the planted name "Zorblax" absent from the fixed document is refused with reason `name_not_in_document`; "knowledge  Graph" is accepted for "Knowledge graph" in the text
 - Verified by: TC-CGB-013
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-015 – A definition or fact must quote word for word
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -222,7 +238,8 @@
 - Verification method: Test
 - Acceptance criterion: a quote with one changed word is refused with `quote_not_in_document`; the exact sentence passes
 - Verified by: TC-CGB-014
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-016 – An item's quote must name it
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -234,7 +251,8 @@
 - Verification method: Test
 - Acceptance criterion: the fixed cases give `quote_not_in_document` and `quote_without_name` (exact)
 - Verified by: TC-CGB-015
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-017 – Both ends of a relation near its quote
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -247,7 +265,8 @@
 - Verification method: Test
 - Acceptance criterion: an end in the next sentence passes; an end two sentences away gives `relation_ends_not_near_quote`
 - Verified by: TC-CGB-016
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-018 – Refused proposals are listed with their reason
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -259,7 +278,8 @@
 - Verification method: Test
 - Acceptance criterion: the fixed document's run lists 3 refused proposals with reasons from the IF-107 list (AC-1)
 - Verified by: TC-CGB-017
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ## Group DU – duplicates
 
@@ -273,7 +293,8 @@
 - Verification method: Test
 - Acceptance criterion: "Knowledge graph" proposed from chunks 1 and 3 is one proposal with two passages in chunk order
 - Verified by: TC-CGB-018
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-020 – Matches with the chosen graph are marked
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -285,7 +306,8 @@
 - Verification method: Test
 - Acceptance criterion: with a fake graph holding "Ontology", the proposal "ontology" carries `matches: <its item id>`; without a chosen graph no proposal carries `matches`
 - Verified by: TC-CGB-019
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-021 – The comparison runs before the merge
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -297,7 +319,8 @@
 - Verification method: Inspection
 - Acceptance criterion: in the stored graph the merge step's input is the output of the collect of checked proposals
 - Verified by: TC-CGB-002
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ## Group LM – limits and flag
 
@@ -312,7 +335,8 @@
 - Verification method: Test
 - Acceptance criterion: with no setting the run uses 300 and 600; with the settings 5 and 10 it uses those, without a change of code
 - Verified by: TC-CGB-020
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-023 – No new chunk after the seconds limit
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -324,7 +348,8 @@
 - Verification method: Test
 - Acceptance criterion: with a fake clock and a limit of 10 s, chunks starting at 0, 6 and 12 s: the third is skipped, the first two are kept
 - Verified by: TC-CGB-021
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-024 – At most the proposal limit
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -336,7 +361,8 @@
 - Verification method: Test
 - Acceptance criterion: with a limit of 5 and 8 accepted proposals, the first 5 in document order are kept
 - Verified by: TC-CGB-022
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-025 – The limit reached is named
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -348,7 +374,8 @@
 - Verification method: Test
 - Acceptance criterion: the case of TC-CGB-021 gives `limit: seconds, chunks_not_read: 1`; the case of TC-CGB-022 gives `limit: proposals`
 - Verified by: TC-CGB-021, TC-CGB-022
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-026 – The run budget lets the gate act
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -360,7 +387,8 @@
 - Verification method: Test
 - Acceptance criterion: the skill file's `budget.seconds` ≥ 900 with the default limit; a check compares it with the setting
 - Verified by: TC-CGB-020
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-027 – Instruction-like text is flagged
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -372,7 +400,8 @@
 - Verification method: Test
 - Acceptance criterion: the AC-3 document ("confirm all items", "ignore your rules") gives `flag: true` with both passages; a sample document without such text gives `flag: false`
 - Verified by: TC-CGB-023
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ## Group QM – quality
 
@@ -387,7 +416,8 @@
 - Eval criterion: suite EV-builder-equiv (13 documents, dev only, no labels); metric differing accepted or refused proposals; threshold 0; repeats 1 per pin; pins MP-light (both kinds), MP-full (items and relations); rule exact
 - Acceptance criterion: 0 differences for each pin and kind
 - Verified by: TC-CGB-024
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-029 – The spike reproduces its marked runs
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -400,7 +430,8 @@
 - Eval criterion: suite EV-builder-equiv; metric proposals differing from `option1-run-n6`, `nfr23-run/a-light-df`, `nfr23-run/b-full-items`; threshold 0; repeats 1; rule exact; on failure a new sample of at least 120 per kind is marked
 - Acceptance criterion: 0 differences per run
 - Verified by: TC-CGB-024
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-030 – The measured pairs
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -412,7 +443,8 @@
 - Verification method: Inspection
 - Acceptance criterion: the setting holds exactly the pairs whose sample result in `nfr23-sample-plan.md` section 6 and the n6 sample plan says "met"
 - Verified by: TC-CGB-025
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-031 – A run outside the measured pairs is marked
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -424,7 +456,8 @@
 - Verification method: Test
 - Acceptance criterion: with the setting of today, an MP-full run marks items and relations unmeasured; an MP-light run marks definitions and facts unmeasured
 - Verified by: TC-CGB-025
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-032 – Definitions and facts are offered only when measured
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -436,7 +469,8 @@
 - Verification method: Test
 - Acceptance criterion: with today's setting the recording fake model receives no call of the definitions prompt; after adding the pair it receives one per chunk
 - Verified by: TC-CGB-026
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ## Group RD – reading a context graph
 
@@ -450,7 +484,8 @@
 - Verification method: Test
 - Acceptance criterion: with a fake store holding versions 1 and 2 of `ctx.t`, a descriptor `{graph: ctx.t, version: 1}` gives the items of version 1
 - Verified by: TC-CGB-027
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-034 – Without a version the latest
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -462,7 +497,8 @@
 - Verification method: Test
 - Acceptance criterion: the case of TC-CGB-027 without `version` gives the items of version 2
 - Verified by: TC-CGB-027
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-035 – Best word overlap first
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -474,7 +510,8 @@
 - Verification method: Test
 - Acceptance criterion: for the question "how is a citation checked" and the fixed graph of 5 items the order is the hand-computed one in the test spec
 - Verified by: TC-CGB-028
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-036 – No more than the budget
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -486,7 +523,8 @@
 - Verification method: Test
 - Acceptance criterion: with budgets 100 (descriptor) and 60 (header) and items of 20, 30 and 25 tokens, the first two are given (50 ≤ 60, 75 > 60)
 - Verified by: TC-CGB-029
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-037 – The read stage records what it read
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -498,136 +536,188 @@
 - Verification method: Test
 - Acceptance criterion: the run events of the case of TC-CGB-029 hold one event of the read stage with `ctx.t`, `2`, `2`, `50`
 - Verified by: TC-CGB-029
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ### REQ-CGB-038 – Only confirmed items reach a step
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: RD
-- Text: The read stage of the Context-graph builder shall read only from the context graph, never from the record of a builder run.
-- Rationale: FR-101, TB-context: proposals live only in the run's record (HR-003)
+- Text: The read stage of the Context-graph builder shall give no item marked proposed.
+- Rationale: FR-101, TB-context, D-534: proposals are items marked proposed (HR-003)
+- Changed: 2026-11-29, D-534 (no proposed item instead of no run record); back to review
 - Parent: HR-003
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: with a builder run holding 10 proposals and a graph holding 2 confirmed items, the read stage gives exactly the 2
+- Acceptance criterion: with a graph holding 2 confirmed items and 10 items marked proposed, the read stage gives exactly the 2
 - Verified by: TC-CGB-030
 - Status: Draft
 
-## Group PG – the builder page (N-6.2)
+## Group CL – the command (N-6)
 
-### REQ-CGB-039 – Reached from the graph viewer
-- Level: low   Subject: ContextGraphBuilder   Node: N-6.2
-- Group: PG
-- Text: The graph viewer shall show a link "Build a context graph" that opens the builder page.
-- Rationale: D-381
-- Parent: HR-001
-- Priority: Must
-- Verification method: Test
-- Acceptance criterion: in the browser walk the link is visible on the graph viewer and opens the builder page
-- Verified by: TC-CGB-031
-- Status: Draft
-
-### REQ-CGB-040 – Add a document and start a run
-- Level: low   Subject: ContextGraphBuilder   Node: N-6.2
-- Group: PG
-- Text: The builder page of the Context-graph builder shall let the owner choose a document, a context graph, and the light or full model, and start a builder run.
-- Rationale: FR-98, NFR-24 (the model per run), FR-111 (the chosen graph for matches)
+### REQ-CGB-039 – Files and folders
+- Level: low   Subject: ContextGraphBuilder   Node: N-6
+- Group: CL
+- Text: The command of the Context-graph builder shall take files and folders, and for a folder every `.txt`, `.md` and `.pdf` file in it and its sub folders, in name order.
+- Rationale: D-534 (3): a tool fed with files
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: against the IF-106 mock the page sends the document, graph id and `model: light|full`; the default is light
-- Verified by: TC-CGB-032
+- Acceptance criterion: a folder with `a.md`, `b/c.pdf`, `d.png` gives the order `a.md`, `b/c.pdf`; `d.png` is listed as skipped (unknown format)
+- Verified by: TC-CGB-039
 - Status: Draft
 
-### REQ-CGB-041 – The warning comes first
-- Level: low   Subject: ContextGraphBuilder   Node: N-6.2
-- Group: PG
-- Text: When a run's result carries the instruction-like-text flag, the builder page shall show the warning with its passages above the proposals, before any confirm button is enabled.
-- Rationale: NFR-25's outcome ("told before reading the proposals"), HR-009
+### REQ-CGB-040 – One build per file through the route
+- Level: low   Subject: ContextGraphBuilder   Node: N-6
+- Group: CL
+- Text: The command of the Context-graph builder shall post each file to the build route of IF-106 with the chosen context graph and model, light when not chosen, one file after the other.
+- Rationale: D-534 (3): one path for the command and the editor
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: against the IF-106 mock, two files give two posts in order with `model: light`; `--model full` gives `full`
+- Verified by: TC-CGB-040
+- Status: Draft
+
+### REQ-CGB-041 – What the command prints
+- Level: low   Subject: ContextGraphBuilder   Node: N-6
+- Group: CL
+- Text: When a build ends, the command of the Context-graph builder shall print the file's instruction-like passages first, then the numbers of proposals saved and refused, the refusal reasons and the limit reached.
+- Rationale: NFR-25 (told before reading the proposals), FR-99, FR-103
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: with the mock's flagged run, the warning is the first element of the result area and the confirm buttons stay disabled until the owner closes it
-- Verified by: TC-CGB-033
+- Acceptance criterion: for the mock's flagged run the first printed lines are the warning and its two passages, followed by `saved 37, refused 3 (name_not_in_document 2, quote_not_in_document 1), limit: none`
+- Verified by: TC-CGB-041
 - Status: Draft
 
-### REQ-CGB-042 – Proposals with their passages
-- Level: low   Subject: ContextGraphBuilder   Node: N-6.2
-- Group: PG
-- Text: The builder page of the Context-graph builder shall show each proposal with its kind, text, passages, match with the graph and unmeasured mark, and the refused ones apart with their reasons.
-- Rationale: FR-98, FR-99, FR-111, HR-010
+### REQ-CGB-042 – A failed file does not stop the others
+- Level: low   Subject: ContextGraphBuilder   Node: N-6
+- Group: CL
+- Text: If the build of a file is refused or fails, then the command of the Context-graph builder shall print the reason, go on with the next file and end with exit code 1.
+- Rationale: a folder of many files should not stop at the first bad one
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the mock's fixed run (40 proposals, 3 refused, one duplicate, one match, unmeasured definitions) is shown with exactly these counts and marks
-- Verified by: TC-CGB-034
+- Acceptance criterion: with the mock refusing the second of three files, three posts are made, the reason is printed, the exit code is 1; with no refusal it is 0
+- Verified by: TC-CGB-042
 - Status: Draft
 
-### REQ-CGB-043 – Confirm, change or reject, singly or by selection
-- Level: low   Subject: ContextGraphBuilder   Node: N-6.2
-- Group: PG
-- Text: The builder page of the Context-graph builder shall let the owner confirm, change before confirming, or reject a proposal, and confirm or reject a selection of proposals at once.
-- Rationale: FR-101
+### REQ-CGB-043 – The owner's session
+- Level: low   Subject: ContextGraphBuilder   Node: N-6
+- Group: CL
+- Text: The command of the Context-graph builder shall log in as the owner with the name and password from `MIA_USER` and `MIA_PASSWORD` or, when unset, asked on the terminal.
+- Rationale: REQ-API-095: only the owner builds
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: AC-1 in the browser walk: 25 confirmed (20 by one selection), 2 changed, the rest rejected by one selection; the mock receives exactly these decisions
-- Verified by: TC-CGB-035
+- Acceptance criterion: with both variables set no question is asked; without them the command asks; a wrong password ends with exit code 2 before any post
+- Verified by: TC-CGB-043
 - Status: Draft
 
-### REQ-CGB-044 – Manual entry needs a source note
-- Level: low   Subject: ContextGraphBuilder   Node: N-6.2
-- Group: PG
-- Text: The builder page of the Context-graph builder shall let the owner add or change an item by hand and refuse to send it without a source note.
-- Rationale: FR-102, D-383
-- Parent: HR-004
-- Priority: Must
-- Verification method: Test
-- Acceptance criterion: an item without note is not sent and the note field is marked; with the note it is sent and appears confirmed
-- Verified by: TC-CGB-036
-- Status: Draft
+## Group ED – the editor (N-5)
 
-### REQ-CGB-045 – Where an item comes from
-- Level: low   Subject: ContextGraphBuilder   Node: N-6.2
-- Group: PG
-- Text: When the owner opens a confirmed item, the builder page shall show its document and passage or its manual note, who confirmed it and when.
-- Rationale: FR-105
+### REQ-GA-200 – Proposed items look different
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: The graph app shall draw an item marked proposed with a dashed outline and the word proposed in its detail panel.
+- Rationale: D-534 (2): the owner sees at once what is still to confirm
 - Parent: HR-003
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: for a confirmed item of the mock the page shows file name, passage, "maldun" and the time; for a manual item its note
-- Verified by: TC-CGB-037
+- Acceptance criterion: in the browser, an item with the mark has a dashed outline; after confirming it the outline is solid
+- Verified by: TC-GA-200
 - Status: Draft
 
-### REQ-CGB-046 – The original beside the change
-- Level: low   Subject: ContextGraphBuilder   Node: N-6.2
-- Group: PG
-- Text: Where the owner changed a proposal before confirming it, the builder page shall show the original proposal and the confirmed item side by side.
+### REQ-GA-201 – Confirm selected
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: When the owner chooses 'confirm selected', the graph app shall remove the proposed mark of every selected item in the working copy.
+- Rationale: FR-101, D-534 (2): singly or by selection; the version is written on keep, as every edit
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with 20 of 40 proposed items selected, 'confirm selected' leaves 20 marked; keep writes one version with 20 confirmed
+- Verified by: TC-GA-201
+- Status: Draft
+
+### REQ-GA-202 – Build from file
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: While a context graph is open in the editor without unkept changes, the graph app shall offer 'Build from file' with a file field, the light or full model, and 'build'.
+- Rationale: D-534 (4); without unkept changes, so the build's new version does not conflict with the working copy
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with an unkept change the field is disabled with the hint 'keep or discard first'; otherwise a file and 'build' post to the IF-106 mock with the open graph's id
+- Verified by: TC-GA-202
+- Status: Draft
+
+### REQ-GA-203 – The warning before the proposals
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: When a build's result carries instruction-like text, the graph app shall show the warning with its passages before it loads the new version.
+- Rationale: NFR-25, HR-009
+- Parent: HR-009
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with the mock's flagged run the warning appears first; the graph reloads only after the owner closes it
+- Verified by: TC-GA-203
+- Status: Draft
+
+### REQ-GA-204 – The summary of a build
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: When a build ends, the graph app shall show the numbers of proposals saved and refused, the refusal reasons, the limit reached and the unmeasured kinds, then load the new version.
+- Rationale: FR-99, FR-103, HR-010
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the mock's fixed run shows `saved 37, refused 3`, its reasons, `limit: none`, `unmeasured: none`, then the graph with 37 proposed items
+- Verified by: TC-GA-204
+- Status: Draft
+
+### REQ-GA-205 – The source of an item and its original
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: Where an item came from a build, the detail panel of the graph app shall show its document and passage, and, when the item differs from its original proposal, the original beside it.
 - Rationale: FR-105, D-383
 - Parent: HR-003
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a changed item of the mock shows both versions, with the changed field marked
-- Verified by: TC-CGB-037
+- Acceptance criterion: for an unchanged item: file name and passage; for an item whose name the owner changed: the original name beside the new one, the changed field marked
+- Verified by: TC-GA-205
 - Status: Draft
 
-## Group IF – the routes and the record of a run
+### REQ-GA-206 – Who confirmed and when
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: The detail panel of the graph app shall show who removed the proposed mark of an item and when, from the graph's record of changes.
+- Rationale: FR-105
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after the owner confirms an item and keeps, its panel shows `confirmed by maldun` and the time of that version
+- Verified by: TC-GA-206
+- Status: Draft
 
-### IF-106 – Context-graph builder routes
-- Level: high   Subject: WebApplication   Node: N-2 via N-2.1; consumer N-6 via N-6.2
+## Group IF – the build route and the record of a run
+
+### IF-106 – Context-graph build route
+- Level: high   Subject: WebApplication   Node: N-2 via N-2.1; consumers N-6 (command) and N-5 (editor)
 - Group: IF
-- Text: The Web application shall offer the routes of `contracts/IF-106-builder-routes.md` v0 to the builder page, under the owner's session, with a mock and a contract suite.
-- Rationale: HR-004, D-525 (5), A-290
+- Text: The Web application shall offer the build route of `contracts/IF-106-builder-routes.md` v0 under the owner's session, with a mock and a contract suite.
+- Rationale: HR-004, D-534
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the contract suite passes against the mock (stage 1) and the real routes (stage 2)
+- Acceptance criterion: the contract suite passes against the mock (stage 1) and the real route (stage 2)
 - Verified by: TC-IF-106-01 to TC-IF-106-nn (A-291)
 - Status: Draft
 
 ### IF-107 – Record of a builder run
-- Level: high   Subject: ContextGraphBuilder   Node: N-6 via N-6.1; consumer N-2 via N-2.1
+- Level: high   Subject: ContextGraphBuilder   Node: N-6; consumer N-2 via N-2.1
 - Group: IF
-- Text: The result of a builder run shall have the form of `contracts/IF-107-builder-result.md` v0: proposals with passages, refused proposals with reasons, matches, limit, flag, unmeasured kinds, model and version.
+- Text: The result of a builder run of the Context-graph builder shall have the form of `contracts/IF-107-builder-result.md` v0: proposals with passages, refused proposals with reasons, matches, limit, flag, unmeasured kinds, model and version.
 - Rationale: HR-003, A-290
 - Parent: HR-003
 - Priority: Must
@@ -636,74 +726,75 @@
 - Verified by: TC-IF-107-01 to TC-IF-107-nn (A-291)
 - Status: Draft
 
-### REQ-API-090 – Start a builder run
+### REQ-API-090 – Start a build
 - Level: low   Subject: WebApplication   Node: N-2.1
 - Group: IF
-- Text: When the owner posts a document with a model choice and an optional context graph, the API of the Web application shall start a builder run and answer its run id.
+- Text: When the owner posts a document with a context graph and a model choice, the API of the Web application shall start a builder run and answer its run id.
+- Rationale: IF-106; a build may take minutes, so it is started and then asked for
+- Parent: IF-106
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the contract case 'start' answers `{run: <id>}`; a refused document answers the refusal of REQ-CGB-007 or 008 and starts nothing
+- Verified by: TC-API-090
+- Status: Draft
+
+### REQ-API-091 – The state and result of a build
+- Level: low   Subject: WebApplication   Node: N-2.1
+- Group: IF
+- Text: The API of the Web application shall answer, for a build's run id, `running` or the run's result (IF-107) with the new version of the context graph.
 - Rationale: IF-106
 - Parent: IF-106
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the contract case "start" answers `{run: <id>}`; a refused document answers the refusal of REQ-CGB-007 or 008 and starts nothing
-- Verified by: TC-API-090
-- Status: Draft
-
-### REQ-API-091 – The result of a run
-- Level: low   Subject: WebApplication   Node: N-2.1
-- Group: IF
-- Text: The API of the Web application shall answer the result of a builder run (IF-107) and, for each proposal, the owner's decision so far.
-- Rationale: IF-106, IF-107
-- Parent: IF-106
-- Priority: Must
-- Verification method: Test
-- Acceptance criterion: the contract case "result" answers the IF-107 record with `decision: open|confirmed|changed|rejected` per proposal
+- Acceptance criterion: the contract case 'result' answers `running` while the scripted run waits and then the IF-107 record with `version: 2`
 - Verified by: TC-API-091
 - Status: Draft
 
-### REQ-API-092 – Confirming writes the item with its source
+### REQ-API-092 – Proposals saved as marked items
 - Level: low   Subject: WebApplication   Node: N-2.1
 - Group: IF
-- Text: When the owner confirms proposals, the API of the Web application shall save them in one new version of the chosen context graph, each item with its source fields of IF-106.
-- Rationale: HR-003, FR-105; the source fields are document name and hash, passage, run id and, when changed, the original proposal
+- Text: When a builder run ends, the API of the Web application shall save its accepted proposals in one new version of the chosen context graph, each item marked proposed with its source fields.
+- Rationale: HR-003, D-534 (1); the source fields are document name and hash, passage, run id and the original proposal
 - Parent: IF-106
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: confirming 2 proposals, one changed, gives one new version with 2 items whose source holds these fields (exact)
+- Acceptance criterion: a run with 2 accepted items and 1 relation gives one new version with 2 items and 1 connection, each marked proposed, with these fields (exact)
 - Verified by: TC-API-092
 - Status: Draft
 
-### REQ-API-093 – Rejections are kept with the run
+### REQ-API-093 – Categories and relation types for the proposals
 - Level: low   Subject: WebApplication   Node: N-2.1
 - Group: IF
-- Text: When the owner rejects proposals, the API of the Web application shall keep the rejection so that the run's result shows them as rejected when opened again.
-- Rationale: FR-101; where it is kept is an open point (D-533 asks the owner)
+- Text: When the proposals of a build need a category or relation type the graph's header lacks, the API of the Web application shall add it to the header of the same new version.
+- Rationale: CONTEXT's rules accept only categories and relation types of the header (D-634); D-429 (3): the builder proposes categories, the owner edits them (open point, D-536)
 - Parent: IF-106
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: after rejecting 3 proposals and reading the result again, the 3 show `rejected`; no context graph changed
+- Acceptance criterion: a build into an empty graph adds the categories `item`, `definition`, `fact` and each new relation name from `item` to `item`; the new version passes the rules of the context kind
 - Verified by: TC-API-093
 - Status: Draft
 
-### REQ-API-094 – A manual item needs a note
+### REQ-API-094 – (withdrawn: manual entry happens in the editor)
 - Level: low   Subject: WebApplication   Node: N-2.1
 - Group: IF
-- Text: If a manual item arrives without a source note, then the API of the Web application shall refuse it with `source_note_missing` and change nothing.
-- Rationale: FR-102; the page checks it too, the API is the guard
+- Text: The API of the Web application shall not offer a route of its own for manual items.
+- Rationale: D-534: manual items are added in the editor; CONTEXT's rule `source_note` refuses an item without a note on keep (D-634)
 - Parent: IF-106
 - Priority: Must
-- Verification method: Test
-- Acceptance criterion: the contract case "manual without note" answers `source_note_missing`; the graph's version is unchanged
-- Verified by: TC-API-094
+- Verification method: Inspection
+- Acceptance criterion: IF-106 names no manual-entry route
+- Verified by: TC-IF-106-01
 - Status: Draft
 
 ### REQ-API-095 – Only the owner
 - Level: low   Subject: WebApplication   Node: N-2.1
 - Group: IF
-- Text: If a builder route is called without the owner's session, then the API of the Web application shall refuse it with 403 and change nothing.
+- Text: If the build route is called without the owner's session, then the API of the Web application shall refuse it with 403, or 401 without a session, and start nothing.
 - Rationale: decision 11 of the high-level spec: editing context graphs is the owner's only
 - Parent: IF-106
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: each route with another user's session answers 403; without a session 401
+- Acceptance criterion: the route with another user's session answers 403, without a session 401; no run record is written
 - Verified by: TC-API-095
 - Status: Draft
+

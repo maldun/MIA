@@ -38,11 +38,11 @@ Inside the scope of G-V4 (`../G-V4/goal.md`). Items are the existing top-level i
 ## Parts
 | Part | Real or stand-in | Notes |
 |---|---|---|
-| N-6 Context-graph builder (new; its workflow, checks and page; no container of its own, D-520) | real | the builder's workflow, its checks and its page in the web app |
+| N-6 Context-graph builder (new; its workflow, checks and command; no container of its own, D-520, D-534) | real | the builder's workflow, its checks, the build route's result and the command for files and folders |
 | local model server with the pinned models (Ollama) | real | the pinned light model; scripted replies for unit tests |
 | N-3.2 Workflows and context graphs (graph tables, rules) | real | context tables for the confirmed graph |
 | N-2.4.1 Pipeline runner (graph run, converter) | real | runs the builder's workflow (D-520); a step reads the confirmed part within its budget |
-| N-5 Graph app (page, vendored vis-network) | stand-in | the viewer is used as it is; no change here |
+| N-5 Graph app (page, vendored vis-network) | real | small changes in the editor (D-534): proposed items drawn differently, 'confirm selected', 'Build from file', the original proposal beside the item |
 | documents | stand-in | the owner's sample documents and the marked samples |
 
 ## Open points
