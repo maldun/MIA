@@ -77,7 +77,7 @@ The editor core (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19, REQ-GA-002 to REQ
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | empty | EDIT's top-level spec covers these items (approved 2026-11-20); split from EDIT (D-608) |
-| Plan | in progress | started 2026-11-29 on `goal/v4.editplus` from `goal/v4` at `66b5e24a` (EDIT merged `25bf33b6`); step 0 drafted, at the owner's gate |
+| Plan | in progress | started 2026-11-29 on `goal/v4.editplus` from `goal/v4` at `66b5e24a` (EDIT merged `25bf33b6`); step 0 agreed (D-780 to D-786), steps 1a and 1b approved (D-787 to D-802), step 2 the model (`5da2b934`), step 3 the test spec drafted (test requirements in the scratchpad for the owner to put in place), at the owner's review |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |

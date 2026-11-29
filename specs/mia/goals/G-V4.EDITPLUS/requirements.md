@@ -57,9 +57,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the IF-104 v3 JS mock as `owner`: the button is offered on `cp2.multi` version 4, on `cp2.multi` version 4 after Edit, and on `demo.one`; as `guest` on `cp2.multi` version 4 there is no such button (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-140
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788, D-611 (3)); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788, D-611 (3)); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-141 – All drawn places in one request
 - Level: low   Subject: GraphApp
@@ -70,9 +70,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock, `cp2.multi` version 4 with `var.in` dragged to (120, −40): pressing the button sends exactly one `PUT /api/v2/graphs/cp2.multi/arrangement` whose `positions` has the keys `var.in`, `step.write`, `var.out`, `var.in` at (120, −40) and the other two at their drawn places (±1 px); route 5 lists the same versions before and after (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-141, TC-GA-165
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, AC-3, round 02 R6 `arrangement.js`); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, AC-3, round 02 R6 `arrangement.js`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-142 – The save is said
 - Level: low   Subject: GraphApp
@@ -83,9 +83,9 @@
 - Priority: Should
 - Verification method: Test
 - Acceptance criterion: the mock answering `{"version": 1, "saved": 3}`: the band reads "Arrangement saved: 3 places." (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-142
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-143 – Keep saves the places once
 - Level: low   Subject: GraphApp
@@ -96,9 +96,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock, Edit on `cp2.multi` version 4, a step `step.new` added and placed at (300, 80), Keep: after route 9 answers version 5, exactly one route 11 request follows, whose `positions` holds `step.new` at (300, 80) (±1 px) and the three other steps; a Keep the mock refuses (409 `version_conflict`) sends no route 11 request (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-143, TC-GA-165
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002, D-789; HR-002's two "shall"s split into REQ-GA-143 to 145 and 153); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002, D-789; HR-002's two "shall"s split into REQ-GA-143 to 145 and 153); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-144 – No save on an earlier version
 - Level: low   Subject: GraphApp
@@ -109,9 +109,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: as `owner` on `cp2.multi` version 2 of 4 there is no such button; back on version 4 it is offered again (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-144
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-145 – No save during a playback or comparison
 - Level: low   Subject: GraphApp
@@ -122,9 +122,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with REPLAY's replay part present, as `owner` on `cp2.multi`: during a playback of versions 4 to 5 and during a comparison of versions 3 and 5 there is no such button; after leaving them it is offered again (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-145
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002, D-696, D-693); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002, D-696, D-693); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group CP – the copy form
 
@@ -137,9 +137,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock as `owner`, `step.write` of `cp2.multi` selected: the form is offered on version 4 and on version 2; after Edit it is not offered; as `guest` it is not offered (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-146
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, D-790, R8 `copy-panel.js`); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, D-790, R8 `copy-panel.js`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-147 – Only graphs a copy can go to
 - Level: low   Subject: GraphApp
@@ -150,9 +150,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the golden store of IF-104 v3 with `demo.one` added: for `step.write` of `cp2.multi` the targets are exactly the other workflow graphs (`plan.b` among them, `cp2.multi` not); `ctx.one` and `demo.one` are not listed; for a step of `demo.one` the form lists no target (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-147
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, `copyTargets` of R8); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, `copyTargets` of R8); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-148 – The step's ID as the proposed name
 - Level: low   Subject: GraphApp
@@ -163,9 +163,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the form for `step.write` shows `step.write` in the name field; the owner can replace it (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-148
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-149 – One copy request
 - Level: low   Subject: GraphApp
@@ -176,9 +176,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock, `step.write` of `cp2.multi` version 4, target `plan.b`, name `step.write`: exactly one `POST /api/v2/graphs/cp2.multi/copy-step` with body `{"step": "step.write", "target": "plan.b", "name": "step.write", "version": 4}`; with no target chosen the button is inactive and nothing is sent (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-149, TC-GA-166
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, IF-104 v3 route 14); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, IF-104 v3 route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-150 – A copy made is said
 - Level: low   Subject: GraphApp
@@ -189,9 +189,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the mock answering `{"graph": "plan.b", "step": "step.write", "version": 3, "changed": true}`: the band reads "Copied "step.write" into plan.b as "step.write": plan.b is now version 3."; the picture still shows `cp2.multi` version 4 (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-150, TC-GA-166
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, R8 `copyMessage`); the owner's answer D-799 (stay on the source graph), as drafted; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, R8 `copyMessage`); the owner's answer D-799 (stay on the source graph), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-151 – A refused copy is named in words
 - Level: low   Subject: GraphApp
@@ -202,9 +202,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the mock refusing with 409 `name_taken` (`name: "step.write"`), 422 `same_graph`, 422 `kinds_differ` (`from_kind: "workflow"`, `to_kind: "context"`) and 422 `not_editable` (with its reason): each time the form shows one sentence naming the refusal (the name; both kinds; the reason), the chosen target and the typed name stay, and no version is shown as written (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-151, TC-GA-166
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, HR-010, IF-104 v3 errors of route 14); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, HR-010, IF-104 v3 errors of route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-152 – Copy form, notices and band as text
 - Level: low   Subject: GraphApp
@@ -215,9 +215,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: copying the step `<img src=x onerror=alert(1)> step "quoted" & more` of `sample.code` into a graph that already has it: the form, the target list and the refusal show the ID exactly as stored; no `img` element is created and no dialog opens (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-152
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-014, VIEW golden 3); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-014, VIEW golden 3); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group BE – route 14 `copy-step` in the backend
 
@@ -230,9 +230,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: golden 11 of IF-104 v3 as corrected (REQ-API-101), on the files and the PostgreSQL backend: `plan.b` gets one new version with `step.write` whose `data` equals the source's (as `content` compares) and no connection at it; the answer is `{"graph": "plan.b", "step": "step.write", "version": <new>, "changed": true}`; `cp2.multi` keeps its versions; a later save of `cp2.multi` that changes `step.write` leaves `plan.b`'s step unchanged (exact)
-- Verified by: – (step 3)
+- Verified by: TC-IF-104-33, TC-API-096
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, A-210 route 14); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, A-210 route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-API-097 – One add_step entry in the target's record
 - Level: low   Subject: WebApplication
@@ -243,9 +243,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: after golden 11, route 7 of `plan.b` has for the new version `kind: "editor"`, `from_version` the version before, and `entries` of length 1 with `op: "add_step"`, `target: "step.write"`; the record of `cp2.multi` is unchanged (exact)
-- Verified by: – (step 3)
+- Verified by: TC-IF-104-33, TC-API-097
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, IF-302 `graph_changes`); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, IF-302 `graph_changes`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-API-098 – Two kinds refused first
 - Level: low   Subject: WebApplication
@@ -256,9 +256,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: golden 12 as corrected: copying `step.write` of `cp2.multi` into `ctx.one` gives 422 `kinds_differ` with `from_kind: "workflow"`, `to_kind: "context"`, also with an empty `name`; no store holds a new version (exact)
-- Verified by: – (step 3)
+- Verified by: TC-IF-104-34, TC-API-098
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, IF-104 v3 errors); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, IF-104 v3 errors); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-API-099 – The other refusals of a copy
 - Level: low   Subject: WebApplication
@@ -269,9 +269,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: golden 12 as corrected (`name_taken` on a second copy into `plan.b`, `same_graph` into `cp2.multi`) and one call per further row (`not_editable` into `demo.one`, `unknown_kind` into a `plan` graph, `invalid` with a name holding a slash, `not_found` for step `nope`, 403 as `guest`): each the row's status and `error`, and 0 versions written (exact)
-- Verified by: – (step 3)
+- Verified by: TC-IF-104-34, TC-API-099
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, IF-104 v3 errors of route 14); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, IF-104 v3 errors of route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-API-100 – The rules and the record check as on route 9
 - Level: low   Subject: WebApplication
@@ -282,9 +282,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: copying a step whose `data` breaks the workflow kind's rules in `plan.b` (a transform step whose type schema refuses its data) gives the answer route 9 gives for `plan.b` with that step added, and `plan.b` keeps its versions (exact)
-- Verified by: – (step 3)
+- Verified by: TC-API-100
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, HR-004, D-656, D-785); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, HR-004, D-656, D-785); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-API-101 – Golden 11 and 12 copy an existing step
 - Level: low   Subject: WebApplication
@@ -295,9 +295,9 @@
 - Priority: Must
 - Verification method: Inspection
 - Acceptance criterion: `contracts/IF-104-graph-api.md` golden 11 and 12, both v3 mocks and both v3 suites name `step.write` where they named `a`; the v3 suites pass on both mocks and on the files and PostgreSQL backends (exact)
-- Verified by: – (step 3)
+- Verified by: TC-IF-104-33, TC-IF-104-34
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-005, D-673); the owner's answer D-800 (`step.write`), as drafted; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-005, D-673); the owner's answer D-800 (`step.write`), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group LS – writes to the live store
 
@@ -310,9 +310,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: AC-006 with `copy` set and no AutoSync, the move of REQ-API-102 replaced by a stand-in that records its calls: a save of `cp2.multi` on version 6 answers version 7 and the live store holds 7 versions; a restore, an arrangement save and a copy into `plan.b` are each in the live store; the copy's graph group is unchanged entry by entry, and the stand-in was called once per write with the written graph (exact)
-- Verified by: TC-API-066 (changed in step 3)
+- Verified by: TC-API-066 (changed), TC-API-101
 - Status: Approved
-- History: G-V4.GRAPHSTORE.TRANSFER Implement, 2026-11-27, new by A-195 (D-544); Verified with TRANSFER (2026-11-27); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed by D-787 (the written graph moved into the copy before the answer; route 14 added), for the owner's approval and TRANSFER's agreement in G-V4's Joint amendments table; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.GRAPHSTORE.TRANSFER Implement, 2026-11-27, new by A-195 (D-544); Verified with TRANSFER (2026-11-27); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed by D-787 (the written graph moved into the copy before the answer; route 14 added), for the owner's approval and TRANSFER's agreement in G-V4's Joint amendments table; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-API-102 – The written graph moved into the copy
 - Level: low   Subject: WebApplication
@@ -323,9 +323,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with a files live store and a files copy, and with a postgres:16 live store and a files copy: after each of a save, a restore, an arrangement save and a copy into `plan.b`, the answer's version is the current version of that graph in the copy, its record of changes and arrangement equal the live store's, and every other graph of the copy is unchanged; route 2 answers `lag: {"graphs": 0, "since": null}` (exact)
-- Verified by: – (step 3)
+- Verified by: TC-API-101, TC-GA-167, SMOKE-EDITPLUS-001
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-API-103 – A move that does not run is said
 - Level: low   Subject: WebApplication
@@ -336,9 +336,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with the copy's lock held by a stand-in sync: a save of `cp2.multi` answers 200 with its new version and `copy: "behind"`, the live store holds the version, the copy does not; route 2 counts the graph in `lag.graphs`; after the next sync the copy holds it; without the lock the same save answers `copy: "moved"`; without a copy set the answer has no `copy` key (exact)
-- Verified by: – (step 3)
+- Verified by: TC-API-102
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the owner's answer D-794 (the key `copy` by a joint amendment of IF-104 v3 with golden 11 and 12), as drafted; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the owner's answer D-794 (the key `copy` by a joint amendment of IF-104 v3 with golden 11 and 12), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-API-104 – No write while the live store does not answer
 - Level: low   Subject: WebApplication
@@ -349,9 +349,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with a files copy and the live store's address unreachable (a closed port for postgres:16, a missing folder for files): routes 9, 10, 11 and 14 each answer 503 `store_unreachable`; the copy's graph group and arrangements are unchanged entry by entry; routes 3 and 4 still answer from the copy (exact)
-- Verified by: – (step 3)
+- Verified by: TC-API-103, TC-GA-167, SMOKE-EDITPLUS-001
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, HR-017, D-471 (3)); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, HR-017, D-471 (3)); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-OPR-013 – The living MVP writes only its own data
 - Level: low   Subject: OperationLayer
@@ -362,9 +362,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: in the living MVP after a refresh: route 2 answers `shown: "live"`; one Keep of `cp2.multi` and one Save arrangement through the page; the checksum of the release's data folder (as `deploy/deploy-current.sh` computes it, D-754) is the same before and after, and the living MVP's volume holds the new version (exact)
-- Verified by: – (step 3)
+- Verified by: SMOKE-EDITPLUS-002
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-007, HR-017, D-781, D-754); kept by the owner's answer D-801 (1); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-007, HR-017, D-781, D-754); kept by the owner's answer D-801 (1); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group RO – read-only in the page, and what the page writes
 
@@ -377,9 +377,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock as `owner`, route 2 answering `{"shown": "copy", "reachable": true, "live_reachable": false, ...}`: `cp2.multi` version 4 is drawn, and the page has no Edit, Restore, "Save arrangement" or copy form; with `live_reachable: true` all four are offered (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-153, TC-GA-167
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, HR-002, D-471 (3); FB-2 of the prototype as its scenario); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, HR-002, D-471 (3); FB-2 of the prototype as its scenario); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-154 – The reason in the status band
 - Level: low   Subject: GraphApp
@@ -390,9 +390,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: in the state of REQ-GA-153's mock the band holds exactly that sentence once, followed by a "Try again" button (REQ-GA-156, D-795); with `live_reachable: true` both are gone (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-154, TC-GA-167
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-155 – A write refused for the store keeps the working copy
 - Level: low   Subject: GraphApp
@@ -403,9 +403,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock, Edit on `cp2.multi` version 4, two changes, Keep answered 503 `store_unreachable`: the working copy deep-equals the one before the Keep, the drawn places are unchanged, the edit state says `read-only`, the band holds the sentence of REQ-GA-154, and no further write request is sent (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-155
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-156 – "Try again" asks the store once
 - Level: low   Subject: GraphApp
@@ -416,9 +416,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock with a fake clock, in the state after REQ-GA-155: no route 2 request is sent during 60 s without a press; one press sends exactly one route 2 request; when it answers `live_reachable: true`, Keep is offered, the edit state says `editing`, the notice is gone, and a Keep sends the working copy of before (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-156, TC-GA-167
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791); rewritten after the owner's answer D-795 (a "Try again" button, not route 2 every 10 s); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791); rewritten after the owner's answer D-795 (a "Try again" button, not route 2 every 10 s); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-159 – The store still does not answer
 - Level: low   Subject: GraphApp
@@ -429,9 +429,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: in the state after REQ-GA-155, route 2 answering `live_reachable: false` to a press at 12:00:05: the notice reads the sentence of REQ-GA-154 and "Tried again at 12:00:05: the live store still does not answer.", the "Try again" button is still offered, no Keep is offered, and the working copy deep-equals the one before (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-157
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new by the owner's answer D-795; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new by the owner's answer D-795; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-157 – A copy that lags is said
 - Level: low   Subject: GraphApp
@@ -442,9 +442,9 @@
 - Priority: Should
 - Verification method: Test
 - Acceptance criterion: the mock answering a Keep with `{"version": 5, "changed": true, "logged": true, "entries": 2, "copy": "behind"}`: the band reads "Kept in the live store as version 5; MIA's copy gets it at the next sync." (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-158
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the answer key by D-794; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the answer key by D-794; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-017 (changed) – Graph status
 - Level: low   Subject: GraphApp
@@ -455,9 +455,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: VIEW's page shows for `cp2.multi` version 4 `cp2.multi`, version 4, ben, its time and `read-only`; the editor's page as the owner shows `editable` on `cp2.multi` version 4, `editing` after Edit and after a change, `editable` after Discard and on version 5 after Keep, and `read-only` on version 2, on `demo.one`, for the second account and while route 2 answers `live_reachable: false`; each time exactly one of the three words (exact)
-- Verified by: TC-GA-021, TC-GA-075 (changed in step 3)
+- Verified by: TC-GA-021, TC-GA-075 (changed)
 - Status: Approved
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Verify, 2026-11-29, changed by A-213 (D-682, V-5), re-approved in 6cab4776, Verified with G-V4.EDIT; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed (HR-009, goal.md Open points: `read-only` while the live store does not answer; `ctx.one` replaced by `demo.one` because CONTEXT's A-230 makes context graphs editable, D-785), for the owner's approval; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Verify, 2026-11-29, changed by A-213 (D-682, V-5), re-approved in 6cab4776, Verified with G-V4.EDIT; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed (HR-009, goal.md Open points: `read-only` while the live store does not answer; `ctx.one` replaced by `demo.one` because CONTEXT's A-230 makes context graphs editable, D-785), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-043 (changed) – What the page writes
 - Level: low   Subject: GraphApp
@@ -468,9 +468,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: during a session of opening, dragging, history, Edit, ten changes, Undo, Redo and Discard the page sends only GET requests and `check` requests to IF-104; Keep sends one `PUT` save followed by one `PUT` arrangement; Restore one `POST` restore; "Save arrangement" one `PUT` arrangement; Copy one `POST` copy-step (exact)
-- Verified by: TC-GA-039 (changed), TC-GA-057 (changed in step 3)
+- Verified by: TC-GA-039 (changed), TC-GA-057 (changed), TC-GA-159
 - Status: Approved
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Plan step 1b, 2026-11-28, changed (D-626), Verified with G-V4.EDIT; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed (D-788, D-789, D-790: the arrangement save, the save after Keep and the copy), the change decided D-798, wording for the owner's approval; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Plan step 1b, 2026-11-28, changed (D-626), Verified with G-V4.EDIT; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed (D-788, D-789, D-790: the arrangement save, the save after Keep and the copy), the change decided D-798, wording for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group VF – the four viewer fixes
 
@@ -483,9 +483,9 @@
 - Priority: Should
 - Verification method: Test
 - Acceptance criterion: with the mock answering 404 for a listed graph, 500, and no answer, on opening `cp2.multi` and on "Save arrangement": the band names each time what failed ("The graph could not be loaded" or "The arrangement could not be saved") and the reason (`not_found`, `500`, "MIA does not answer"); the picture and the places shown before stay (exact)
-- Verified by: – (step 3; TD-91's target check)
+- Verified by: TC-GA-160 (TD-91's target check)
 - Status: Approved
-- History: D-502 (merge of G-V4.VIEW, 2026-11-25), new (Verify V-11); deferred to the Plan of G-V4.EDIT (TD-91), carried by G-V4.EDITPLUS (D-608); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-91's Target, widened to every route (HR-010, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29
+- History: D-502 (merge of G-V4.VIEW, 2026-11-25), new (Verify V-11); deferred to the Plan of G-V4.EDIT (TD-91), carried by G-V4.EDITPLUS (D-608); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-91's Target, widened to every route (HR-010, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-021 (changed) – Opening a graph
 - Level: low   Subject: GraphApp
@@ -496,9 +496,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: choosing `cp2.multi` draws version 4; choosing `cp2.multi` and then `plan.b` with the mock answering `plan.b` first and `cp2.multi` 200 ms later: `plan.b` is drawn and stays drawn, and the status bar names `plan.b` (exact)
-- Verified by: TC-GA-017 (witness of AC-009), and TD-94's target check (step 3)
+- Verified by: TC-GA-017 (witness of AC-009), TC-GA-161 (TD-94's target check)
 - Status: Approved
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-94; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-94's Target (HR-011, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-94; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-94's Target (HR-011, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-027 (changed) – A mark only where attention is needed
 - Level: low   Subject: GraphApp
@@ -509,9 +509,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: in sample.code the hostile step carries the marks untrusted and code; step.check and loop.review (trusted) carry none (exact)
-- Verified by: TC-GA-024 (witness of AC-011)
+- Verified by: TC-GA-024 (witness of AC-011), TC-GA-162
 - Status: Approved
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-92; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed: the Relaxed mark dropped, the gap closed by REQ-GA-158 (HR-012, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-92; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed: the Relaxed mark dropped, the gap closed by REQ-GA-158 (HR-012, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-037 (changed) – Trust and lifecycle in words
 - Level: low   Subject: GraphApp
@@ -522,9 +522,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: selecting the hostile step of sample.code shows untrusted, no lifecycle, "it is not in the toolbox", not changed, holds code; selecting a transform step whose step data carries no trust shows the same five fields, trust untrusted with its reason (exact)
-- Verified by: TC-GA-029, and TD-93's target check (step 3)
+- Verified by: TC-GA-029, TC-GA-164 (TD-93's target check)
 - Status: Approved
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-93; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-93's Target (HR-013, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-93; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-93's Target (HR-013, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-158 – Untrusted and missing steps differ by their border
 - Level: low   Subject: GraphApp
@@ -535,9 +535,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the drawing options of the hostile step of `sample.code` have `borderDashes: false` and the border colour of `--danger`, width 2; those of the missing step `var.gone` of `sample.broken` have dashes and the colour of `--text-muted`; the hexagon renderer strokes an untrusted loop-controlling step solid in `--danger` (exact)
-- Verified by: – (step 3; TD-92's target check, the owner's close look of HR-018)
+- Verified by: TC-GA-162, TC-GA-163 (TD-92's target checks; the owner's close look of D-797 at the viewer-fixes task)
 - Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-012, TD-92's Target, D-793); the owner's answers D-796 (the look as drafted) and D-797 (seen in the real page at the viewer-fixes task, a change then by amendment; no throw-away page); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-012, TD-92's Target, D-793); the owner's answers D-796 (the look as drafted) and D-797 (seen in the real page at the viewer-fixes task, a change then by amendment; no throw-away page); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Assumptions
 | ID | Assumption | Checked in |
