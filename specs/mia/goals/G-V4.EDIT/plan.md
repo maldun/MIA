@@ -1,6 +1,6 @@
 # Plan: G-V4.EDIT (the editor core in the graph app)
 
-**Goal:** `specs/mia/goals/G-V4.EDIT/goal.md`   **Requirements:** `requirements.md` of this folder (REQ-API-069 to 078, REQ-WFM-172, REQ-GA-056 to 089, REQ-GA-043 changed; all groups accepted, D-623 to D-629, D-660, D-661, corrections D-662, D-671)   **Checks:** `test-spec.md` (TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-192, TC-GA-052 to 073, TC-GA-039 changed, SMOKE-EDIT-001, VAL-EDIT-01), `test-requirements.md` (TR-EDIT-001 to 010)   **Page names:** `page-interface-note.md` (D-668)   **Contracts:** IF-104 v3 (A-210, installed `fc5fd66b`; mocks and suites `69993b7a`)   **Status:** Draft (2026-11-28, written by the agent, for the owner's plan gate)
+**Goal:** `specs/mia/goals/G-V4.EDIT/goal.md`   **Requirements:** `requirements.md` of this folder (REQ-API-069 to 078, REQ-WFM-172, REQ-GA-056 to 089, REQ-GA-043 changed; all groups accepted, D-623 to D-629, D-660, D-661, corrections D-662, D-671)   **Checks:** `test-spec.md` (TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-192, TC-GA-052 to 073, TC-GA-039 changed, SMOKE-EDIT-001, VAL-EDIT-01), `test-requirements.md` (TR-EDIT-001 to 010)   **Page names:** `page-interface-note.md` (D-668)   **Contracts:** IF-104 v3 (A-210, installed `fc5fd66b`; mocks and suites `69993b7a`)   **Status:** Approved (2026-11-28, written by the agent, for the owner's plan gate)
 
 Line of work `goal/v4.edit` (worktree `.claude/worktrees/goal-v4-edit`), merges into `goal/v4`; supervised. Seven tasks, backend first, then the page from the viewer's interface outwards (D-622). No new dependency, no new part beyond `editorCore` of N-5 (in the model since step 2).
 
@@ -113,4 +113,4 @@ Line of work `goal/v4.edit` (worktree `.claude/worktrees/goal-v4-edit`), merges 
 - Notes for other subgoals: CONTEXT fills the `context` profile and switches the field lists to IF-301 v6 (D-614 (2)); EDITPLUS builds the arrangement save (REQ-GA-043 changes again), `copy-step` and the live store.
 
 ## Plan gate
-- [X] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (red tests at `plan-baseline-edit`). Date:
+- [X] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (red tests at `plan-baseline-edit`). Date: 2026-11-29

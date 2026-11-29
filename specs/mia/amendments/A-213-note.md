@@ -1,6 +1,6 @@
 # A-213: One check at Edit, the status bar's edit state, IF-104 v3's `change_header`, TD-120 (G-V4.EDIT, 2026-11-29)
 
-Status: **drafted** (2026-11-29), for the owner's approval; the box below is the owner's to tick. Written outside the implementing session (TR-EDIT-007).
+Status: Approved (2026-11-29), for the owner's approval; the box below is the owner's to tick. Written outside the implementing session (TR-EDIT-007).
 
 - From: the owner's Verify decisions D-680, D-681, D-682 (2026-11-29, `specs/mia/review-log.md`) on the findings V-1, V-2, V-3, V-5 and V-9 of `specs/mia/goals/G-V4.EDIT/verification-report.md` (`0f1e202e`).
 - What changes:

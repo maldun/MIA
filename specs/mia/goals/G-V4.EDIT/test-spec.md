@@ -1,6 +1,6 @@
 # Test specification: G-V4.EDIT
 
-**Requirements:** `requirements.md` (REQ-API-069 to 078, REQ-WFM-172, REQ-GA-056 to 089, REQ-GA-043 changed; REQ-GA-090 and REQ-GA-017 changed proposed by amendment A-213; all groups accepted, D-623 to D-629, D-660, D-661)   **High-level spec:** HR-001 to HR-009 (no hard bound, D-614 (5))   **Contract:** IF-104 v3 (A-210 with A-226, agreed D-612; golden 9 to 16)   **Status:** Draft (2026-11-28, written by the agent, for the owner's review one check at a time)
+**Requirements:** `requirements.md` (REQ-API-069 to 078, REQ-WFM-172, REQ-GA-056 to 089, REQ-GA-043 changed; REQ-GA-090 and REQ-GA-017 changed proposed by amendment A-213; all groups accepted, D-623 to D-629, D-660, D-661)   **High-level spec:** HR-001 to HR-009 (no hard bound, D-614 (5))   **Contract:** IF-104 v3 (A-210 with A-226, agreed D-612; golden 9 to 16)   **Status:** Approved (2026-11-28, written by the agent, for the owner's review one check at a time)
 
 Where they go at the merge: the TC-IF-104 and TC-API rows into the test spec of N-2.1, TC-WFM-192 into N-2.3, the TC-GA rows into N-5, SMOKE-EDIT-001 into the root smoke tests.
 

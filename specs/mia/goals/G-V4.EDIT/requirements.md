@@ -377,7 +377,7 @@
 - Acceptance criterion: on the JS mock, a keep answered 422 `rules_broken` with the rule `cycle` shows `cycle` and its text; a restore answered 422 `not_editable` shows the reason; the working copy is unchanged after each (exact)
 - Verified by: TC-GA-059
 - Status: Approved
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; changed at T-04, 2026-11-28 (D-678): a restore is offered only outside an editing session, where there is no side panel, so its refusal is named in the actions row; back to Draft for the owner to approve
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; changed at T-04, 2026-11-28 (D-678): a restore is offered only outside an editing session, where there is no side panel, so its refusal is named in the actions row; back to Draft for the owner to approve; re-approved by the owner in 8ffaf224.
 
 ### REQ-GA-068 – Discard asks first
 - Level: low   Subject: GraphApp
@@ -524,7 +524,7 @@
 - Acceptance criterion: on the JS mock, `ctx.one` shows "context" and the reason of REQ-API-072, Edit disabled, and no Restore in its history; `odd.plan` shows "plan" and the `unknown_reason` (exact)
 - Verified by: TC-GA-065
 - Status: Approved
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; Commit of G-V4.EDIT, 2026-11-29, text changed by D-686 (Verify V-7): "without Edit or Restore" becomes "with Edit disabled and no Restore", as its criterion, TC-GA-065 and the page say; Status back to Draft for the owner's approval.
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; Commit of G-V4.EDIT, 2026-11-29, text changed by D-686 (Verify V-7): "without Edit or Restore" becomes "with Edit disabled and no Restore", as its criterion, TC-GA-065 and the page say; Status back to Draft for the owner's approval; approved by the owner on 2026-11-29 (e5409080).
 
 ## Group LY – layout B, look and keyboard
 
@@ -630,7 +630,7 @@
 - Acceptance criterion: VIEW's page shows for `cp2.multi` version 4 `cp2.multi`, version 4, ben, its time and `read-only`; the editor's page as the owner shows `editable` on `cp2.multi` version 4, `editing` after Edit and after a change, `editable` after Discard and on version 5 after Keep, and `read-only` on version 2, on `ctx.one` and for the second account; each time exactly one of the three words (exact)
 - Verified by: TC-GA-021, TC-GA-075
 - Status: Approved
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Verify, 2026-11-29, change proposed by amendment A-213 (D-682, V-5), for the owner's review
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Verify, 2026-11-29, change proposed by amendment A-213 (D-682, V-5), for the owner's review; approved by the owner in 6cab4776.
 
 ## Group SC – only the owner edits; content is text
 

@@ -25,8 +25,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Verified by: known answer
 - Sign-off: skimmed as a group
 - Status: Approved
-- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again. approved again in
-    6cab4776 for A-213. TR-EDIT-007 also went through the earlier round, re-approved in 8f5c9bcd for A-212. 
+- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; approved again by the owner in 6cab4776 (A-213).
 
 ### TR-EDIT-002 – The golden store and VIEW's fixture graphs
 - Applies to: TC-IF-104-28 to TC-IF-104-32, TC-API-071 to TC-API-080, TC-WFM-192, TC-GA-052 to TC-GA-063, TC-GA-065 to TC-GA-073
@@ -60,7 +59,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Credibility aspect: stand-in fidelity
 - Verified by: the IF-104 v3 contract suite on both sides
 - Status: Approved
-- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again
+- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; approved again by the owner in 6cab4776 (A-213).
 
 ### TR-EDIT-005 – The real page in Firefox
 - Applies to: TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066 to TC-GA-073, TC-GA-039 (changed)
@@ -94,7 +93,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-edit` at Verify
 - Status: Approved
-- History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again; 2026-11-29 TC-GA-074, TC-GA-075 and TC-IF-104-32 with the two v3 suite files and the two v3 mocks added to the exceptions by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again
+- History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again; 2026-11-29 TC-GA-074, TC-GA-075 and TC-IF-104-32 with the two v3 suite files and the two v3 mocks added to the exceptions by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; approved again by the owner in 6cab4776 (A-213); earlier re-approved in 8f5c9bcd (A-212).
 
 ### TR-EDIT-008 – The injected text
 - Applies to: TC-GA-071
