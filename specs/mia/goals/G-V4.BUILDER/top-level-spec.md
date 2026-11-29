@@ -15,6 +15,9 @@
 **Amendment of 2026-11-29 (D-534):** the builder is a tool fed with files that generates proposals into the context graph for the owner to edit; constraint 3.3 and the risk row on where the owner uses the builder changed. Needs the owner's approval:
 - [X] Amendment approved by the owner. Date: 2026-11-29
 
+**Amendment of 2026-11-29 (D-872):** FR-99's outcome names the comparison of the spike the owner's marks were measured with. Needs the owner's approval:
+- [ ] Amendment approved by the owner. Date:
+
 ## 1. Context and goal
 A context graph is the knowledge a skill reads when it runs. Today the owner would have to write it by hand. The owner wants a tool that builds it up from material the owner adds, proposes items with the passage they come from, and lets only items the owner has confirmed reach a skill. The earlier spike showed that a general off-the-shelf builder invents too many items (7.7 % against a bar of 5 %), so this builder is MIA's own and is held to the owner's bar.
 
@@ -29,7 +32,7 @@ Building from runs, reviews and web results (a later slice, D-381); categories a
 - FR-98: The system shall propose items, relations, definitions and stated facts from a document the owner adds, each with the passage it comes from.
   - Outcome: Given a document the owner adds, when the builder runs, then it shows proposed items (named things), relations between them, definitions and stated facts, each with the passage of the document it comes from, and nothing is added to any context graph yet.
 - FR-99: The system shall refuse a proposed item or relation whose name does not occur in its document, and a definition or fact whose quoted passage does not occur in it.
-  - Outcome: Given proposals built from a document, when each is checked, then every proposal whose name does not occur in that document, ignoring upper and lower case and extra spaces, and every definition or fact whose quoted passage does not occur in it word for word, is refused and listed as refused with the reason.
+  - Outcome: Given proposals built from a document, when each is checked, then every proposal whose name does not occur in that document, and every definition or fact whose quoted passage does not occur in it word for word, is refused; both comparisons ignore upper and lower case, punctuation, hyphens and extra spaces, a name also counts in its plural form, and a name given with a short form in brackets counts under either (D-872, the comparison the owner's marks were measured with) and listed as refused with the reason.
 - FR-100: The system shall give every proposed relation the passage that states it, with both ends in that passage or in the sentences directly before or after it. *(Provisional: the neighbour part is improved in validation.)*
   - Outcome: Given a proposed relation, when the owner looks at it, then the passage that states it is shown and both ends of the relation occur in that passage or in the sentences directly before or after it; a relation for which that does not hold is refused.
 - FR-101: The system shall let the owner confirm, change or reject each proposal, singly or in a selection, and let steps read only confirmed items.
