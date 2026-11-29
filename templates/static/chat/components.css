@@ -410,6 +410,7 @@ dialog {
 
 dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 dialog h2 { margin-top: 0; }
+dialog .version { color: var(--text-muted); font-size: var(--text-sm); }      /* the build label (T-LIVE-01): dev+<commit> or the release tag */
 dialog .actions { display: flex; justify-content: flex-end; margin-top: var(--space-4); }
 dialog .actions button {
   min-height: 44px;
