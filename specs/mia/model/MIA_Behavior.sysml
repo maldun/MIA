@@ -8,6 +8,9 @@
  *   LiteratureReviewRun partly  stages R0 to R8 of REQUIREMENTS_RESEARCH; the slice rule (ReviewRunStates) is
  *                               built as Budget.extend, the stages themselves are proposed
  *   Consolidation    proposed   "dreaming" as target design (today: summary of the history)
+ *   EditorWriteStates, SaveArrangementPress, KeepThenArrangement, CopyFromForm, LiveStoreWrite  proposed
+ *                               G-V4.EDITPLUS: the read-only switch with "Try again", the arrangement save around an editing
+ *                               session, the copy form and the backend's write path to the live store and the copy
  *
  * Actions describe the order of steps, not their implementation. Loops (the repair round of the lookup, the
  * rounds of an agent session) are stated in the docs of the steps, because the number of rounds is behaviour
@@ -52,6 +55,16 @@ package MIA_Behavior {
     item def SufficiencyReached;
     item def OwnerContinues;
     item def OwnerStops;
+    // G-V4.EDITPLUS: what route 1 and 2 report to the graph app, the owner's actions and the answers of the write routes
+    // (names kept apart from REPLAY's EditStarted, EditEnded, RouteFailed, so both sides merge without a clash)
+    item def AccountIsNotOwner;
+    item def LiveStoreAnswers;
+    item def LiveStoreSilent;
+    item def EditSessionStarted;
+    item def EditSessionEnded;
+    item def WriteAnsweredUnreachable;
+    item def TryAgainPressed;
+    item def StoreRouteFailed;
 
     // ---------------------------------------------------------------- chat exchange
 
@@ -257,6 +270,246 @@ package MIA_Behavior {
         then decay;
         then writeDigest;
         then done;
+    }
+
+    // ---------------------------------------------------------------- writes of the graph app (G-V4.EDITPLUS)
+
+    /* What the owner may change in the graph app (GraphApp.readOnlyNotice, arrangementSave, copyForm; HR-009, D-471 (3), D-791,
+       D-795). Read-only follows from route 1 `me.owner` and route 2 `store.live_reachable` only; nothing asks route 2 in the
+       background, only "Try again" does (REQ-GA-156). */
+    state def EditorWriteStates {
+        entry; then opening;
+
+        state opening {
+            doc /* Routes 1 and 2 read when the page opens. */
+        }
+        state notOwner {
+            doc /* Another account: no Edit, Restore, "Save arrangement" or copy form, the edit state `read-only`; it stays so
+                   (REQ-GA-086, 140, 146, 017). */
+        }
+        state changeable {
+            doc /* The owner and the live store answers: Edit and Restore as EDIT offers them, "Save arrangement" on the current
+                   version (REQ-GA-140, 144, 145), the copy form for a selected step of a stored version (REQ-GA-146). */
+        }
+        state editing {
+            doc /* An editing session runs: "Save arrangement" still offered, no copy form (REQ-GA-140, 146); Keep is
+                   KeepThenArrangement. */
+        }
+        state readOnly {
+            doc /* Route 2 answers `live_reachable: false`, or a write outside a session answered 503: the graph shown, no Edit,
+                   Restore, "Save arrangement" or copy form, the edit state `read-only`, the reason and "Try again" in the band
+                   (REQ-GA-153, 154, 017). */
+        }
+        state readOnlyKeepingWork {
+            doc /* A write during an editing session answered 503 `store_unreachable`: as readOnly, and the working copy and the
+                   drawn places kept, no further write sent (REQ-GA-155). */
+        }
+        state askingStore {
+            doc /* "Try again" pressed: exactly one route 2 request (REQ-GA-156). */
+        }
+        state askingStoreKeepingWork {
+            doc /* "Try again" pressed while the working copy is kept: exactly one route 2 request (REQ-GA-156). */
+        }
+
+        transition first opening accept AccountIsNotOwner then notOwner;
+        transition first opening accept LiveStoreAnswers then changeable;
+        transition first opening accept LiveStoreSilent then readOnly;
+        transition first changeable accept EditSessionStarted then editing;
+        transition first changeable accept WriteAnsweredUnreachable then readOnly;
+        transition first editing accept EditSessionEnded then changeable;
+        transition first editing accept WriteAnsweredUnreachable then readOnlyKeepingWork;
+        transition first readOnly accept TryAgainPressed then askingStore;
+        transition first askingStore accept LiveStoreAnswers then changeable;
+        transition first askingStore accept LiveStoreSilent then readOnly;          // the try and its time added to the notice (REQ-GA-159)
+        transition first askingStore accept StoreRouteFailed then readOnly;         // route 2 itself fails: one band line (REQ-GA-045)
+        transition first readOnlyKeepingWork accept TryAgainPressed then askingStoreKeepingWork;
+        transition first askingStoreKeepingWork accept LiveStoreAnswers then editing;   // Keep offered for the kept working copy
+        transition first askingStoreKeepingWork accept LiveStoreSilent then readOnlyKeepingWork;
+        transition first askingStoreKeepingWork accept StoreRouteFailed then readOnlyKeepingWork;
+    }
+
+    /* The owner presses "Save arrangement" (GraphApp.arrangementSave; HR-001, D-788). */
+    action def SaveArrangementPress {
+        attribute saved : Boolean;
+        attribute storeUnreachable : Boolean;
+
+        action sendPlaces {
+            doc /* One route 11 request with the places of all drawn steps (REQ-GA-141). */
+        }
+        action saySaved {
+            doc /* "Arrangement saved: n places." in one band line, n route 11's `saved` (REQ-GA-142); with a copy set and
+                   `copy: "behind"` the band says it as REQ-GA-157. */
+        }
+        action goReadOnly {
+            doc /* 503 `store_unreachable`: the places stay as drawn, the page read-only with its reason (REQ-GA-155). */
+        }
+        action nameFailure {
+            doc /* Any other failure, or no answer: "The arrangement could not be saved" and the reason, the places stay (REQ-GA-045). */
+        }
+
+        first start;
+        then sendPlaces;
+        then decide answer;
+            if saved then saySaved;
+            else notSaved;
+        decide notSaved;
+            if storeUnreachable then goReadOnly;
+            else nameFailure;
+        first saySaved then done;
+        first goReadOnly then done;
+        first nameFailure then done;
+    }
+
+    /* Keep with the one arrangement save after it (GraphApp.editorCore and arrangementSave; HR-002, D-789). */
+    action def KeepThenArrangement {
+        attribute kept : Boolean;
+        attribute storeUnreachable : Boolean;
+        attribute copyBehind : Boolean;
+        attribute arrangementSaved : Boolean;
+
+        action sendKeep {
+            doc /* Route 9 with expected_version and the entries (EDIT's Keep). */
+        }
+        action nameKeepRefusal {
+            doc /* 409 `version_conflict` or a 422 refusal as EDIT names it, the working copy intact; no route 11 request (REQ-GA-143). */
+        }
+        action goReadOnlyKeepingWork {
+            doc /* 503 `store_unreachable`: working copy and places kept, read-only with its reason (REQ-GA-155). */
+        }
+        action sayBehind {
+            doc /* `copy: "behind"`: "Kept in the live store as version n; MIA's copy gets it at the next sync." (REQ-GA-157). */
+        }
+        action sayKept {
+            doc /* EDIT's message for a kept version. */
+        }
+        action savePlacesOnce {
+            doc /* Exactly one route 11 request after route 9 answered, with the places of all drawn steps of the kept version
+                   (REQ-GA-143). */
+        }
+        action nameArrangementFailure {
+            doc /* Route 11 fails: one band line naming it and the reason (REQ-GA-045); the version stays kept. */
+        }
+
+        first start;
+        then sendKeep;
+        then decide keepAnswer;
+            if kept then copyState;
+            else notKept;
+        decide notKept;
+            if storeUnreachable then goReadOnlyKeepingWork;
+            else nameKeepRefusal;
+        first goReadOnlyKeepingWork then done;
+        first nameKeepRefusal then done;
+        decide copyState;
+            if copyBehind then sayBehind;
+            else sayKept;
+        first sayBehind then savePlacesOnce;
+        first sayKept then savePlacesOnce;
+        first savePlacesOnce then arrangementAnswer;
+        decide arrangementAnswer;
+            if arrangementSaved then done;
+            else nameArrangementFailure;
+        first nameArrangementFailure then done;
+    }
+
+    /* The owner confirms the copy form (GraphApp.copyForm; HR-004, HR-006, D-790, D-799). */
+    action def CopyFromForm {
+        attribute targetChosen : Boolean;
+        attribute copied : Boolean;
+        attribute refused : Boolean;
+        attribute storeUnreachable : Boolean;
+
+        action sendCopy {
+            doc /* One route 14 request with step, target, name and the shown version (REQ-GA-149). */
+        }
+        action sayCopied {
+            doc /* One band line naming the step, the target, the copy's name and the target's new version; the source graph stays
+                   shown (REQ-GA-150); `copy: "behind"` said as REQ-GA-157. */
+        }
+        action nameRefusal {
+            doc /* 409 or 422: the refusal in words in the form, the chosen target and the typed name kept (REQ-GA-151). */
+        }
+        action goReadOnly {
+            doc /* 503 `store_unreachable`: read-only with its reason (REQ-GA-155, 153). */
+        }
+        action nameFailure {
+            doc /* Any other failure, or no answer: one band line (REQ-GA-045). */
+        }
+
+        first start;
+        then decide targetCheck;
+            if targetChosen then sendCopy;
+            else done;                         // the button inactive, nothing sent (REQ-GA-149)
+        first sendCopy then copyAnswer;
+        decide copyAnswer;
+            if copied then sayCopied;
+            else notCopied;
+        decide notCopied;
+            if refused then nameRefusal;
+            else failed;
+        decide failed;
+            if storeUnreachable then goReadOnly;
+            else nameFailure;
+        first sayCopied then done;
+        first nameRefusal then done;
+        first goReadOnly then done;
+        first nameFailure then done;
+    }
+
+    /* A write route of IF-104 v3 (9, 10, 11, 14) in the backend (WebApplication.liveStoreWrites; HR-007, HR-008, D-787, D-794). */
+    action def LiveStoreWrite {
+        attribute liveReachable : Boolean;
+        attribute refused : Boolean;
+        attribute copySet : Boolean;
+        attribute moveRan : Boolean;
+
+        action answerUnreachable {
+            doc /* 503 `store_unreachable`, neither store written (REQ-API-104; without a copy REQ-API-050). */
+        }
+        action checkRequest {
+            doc /* Session, `Origin`, owner, the kind guard first, the body, the rules and route 8's record check (REQ-API-096 to 100). */
+        }
+        action answerRefusal {
+            doc /* The refusal's status and signal, no version written (REQ-API-098, 099, 100). */
+        }
+        action writeLive {
+            doc /* The write in the live store, none to the copy directly (REQ-API-066 as changed). */
+        }
+        action answerWithoutKey {
+            doc /* No copy set: the answer as IF-104 v3 has it, no key `copy` (REQ-API-103). */
+        }
+        action moveIntoCopy {
+            doc /* `move_graph` of N-3.1 for the written graph under the copy's lock (REQ-API-102). */
+        }
+        action answerMoved {
+            doc /* The answer with `copy: "moved"`; the copy shows the written version (REQ-API-102). */
+        }
+        action answerBehind {
+            doc /* The write stands in the live store; the answer with `copy: "behind"`, one log line naming the graph and why; the
+                   next sync carries it (REQ-API-103). */
+        }
+
+        first start;
+        then decide reachable;
+            if liveReachable then checkRequest;
+            else answerUnreachable;
+        first answerUnreachable then done;
+        first checkRequest then refusalCheck;
+        decide refusalCheck;
+            if refused then answerRefusal;
+            else writeLive;
+        first answerRefusal then done;
+        first writeLive then copyCheck;
+        decide copyCheck;
+            if copySet then moveIntoCopy;
+            else answerWithoutKey;
+        first answerWithoutKey then done;
+        first moveIntoCopy then moveCheck;
+        decide moveCheck;
+            if moveRan then answerMoved;
+            else answerBehind;
+        first answerMoved then done;
+        first answerBehind then done;
     }
 
     // ---------------------------------------------------------------- activity shown to the user

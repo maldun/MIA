@@ -155,6 +155,8 @@ package MIA_Architecture {
         in item request : GraphApiRequest;
         out item answer : GraphApiAnswer;
     }
+    // G-V4.EDIT, A-210: IF-104 v3 adds routes 12 `kinds`, 13 `toolbox` and 14 `copy-step` on the same link. G-V4.EDITPLUS builds route 14
+    // and, by joint amendment (D-673, D-794; drafted as A-270), corrects golden 11 and 12 and adds the answer key `copy` of routes 9, 10, 11, 14
     interface def GraphApiLink {
         end serverSide : GraphApiPort;
         end pageSide : ~GraphApiPort;
@@ -355,6 +357,30 @@ package MIA_Architecture {
                    graph_profiles.kinds_answer(), ASM-12), header fields and `change_header` built in T-02. */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py", "graph_profiles.py"); }
         }
+        part copyStepRoute {
+            doc /* Target (G-V4.EDITPLUS, HR-003 to HR-005, FR-94): route 14 `copy-step` of IF-104 v3 (A-210) beside the other routes of
+                   graph_api_v2.py: after session, `Origin` and owner the kinds of both graphs first (`kinds_differ` with both kinds, then
+                   `unknown_kind`, `not_editable`), then the body (`invalid`, `same_graph`, `not_found` step, `name_taken`); the step of the
+                   source's version (`version`, default the current one) copied deep and without connections under `name` (default the
+                   step's ID) into a new version of the target authored by the account, with one record of kind `editor` holding one
+                   `add_step` entry; the target with the step checked by the rules of its kind and route 8's record check as route 9 does
+                   (`rules_broken`, `refused`; the record check is G-V4.CONTEXT's, D-656); the source graph gets no version; every
+                   refusal writes nothing (REQ-API-096 to 100). Golden 11 and 12 copy `step.write` of `cp2.multi` after the joint
+                   amendment of D-673 (REQ-API-101, D-800). Adapted from the prototype's copy-step route (reuse map R5). */
+            @Implementation { :>> status = ImplementationStatus::proposed; }
+        }
+        part liveStoreWrites {
+            doc /* Target (G-V4.EDITPLUS, HR-007 to HR-009, FR-95): the write path of the write routes 9 `save`, 10 `restore`, 11
+                   `save_arrangement` and 14 `copy_step` while a copy is set (REQ-API-060): every write goes to the live store and none to
+                   the copy directly (REQ-API-066 as changed); after a successful write the written graph is moved into the copy with
+                   N-3.1's `move_graph` under the copy's lock before the answer (D-787), and the answer carries the key `copy`: `"moved"`,
+                   or `"behind"` when the move did not run (the lock held by a sync, a conflict), the write standing in the live store
+                   and the next sync carrying it, one log line naming the graph and why; no key without a copy (REQ-API-102, 103; the key
+                   by joint amendment of IF-104 v3, D-794); while the live store does not answer every write route answers 503
+                   `store_unreachable` and neither store is written, reads go on from the copy (REQ-API-104). N-3.1's move and sync are
+                   used unchanged (TRANSFER). Behaviour: MIA_Behavior::LiveStoreWrite. */
+            @Implementation { :>> status = ImplementationStatus::proposed; }
+        }
         part variantStore {
             doc /* Target: character variants as data (shown or hidden parts, colours), stored like presets; a workflow names one, the chat has the default. */
             @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("preset_store.py", "presets_api.py"); }
@@ -369,21 +395,28 @@ package MIA_Architecture {
         part pageFrame {
             doc /* Target (G-V4.VIEW): top band, left column, picture, actions, history and replay row, graph status; the areas of EDIT, REPLAY
                    and RUN present and empty, each with one quiet line; the main app's tokens.css copied unchanged and kept identical by a check,
-                   own styles only from its tokens; light and dark; keyboard reach; no outside request; the page sends only GET (REQ-GA-012 to 016, 022, 041 to 043). */
+                   own styles only from its tokens; light and dark; keyboard reach; no outside request; the page sends only GET (REQ-GA-012 to 016, 022, 041 to 043).
+                   G-V4.EDITPLUS (target, TD-91, HR-010): a route that fails other than by "not logged in" or "store does not answer", or does
+                   not answer at all, is named with its reason in one status-band line and the picture and places stay (REQ-GA-045 as changed). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/index.html", "graph_app/app.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/graph.css", "graph_app/tokens.css"); }
         }
         part graphList {
-            doc /* Target (G-V4.VIEW): the list of stored graphs with kind, the filter by name or description, the store shown read-only, opening a graph in its current version (REQ-GA-017 to 021, 023). */
+            doc /* Target (G-V4.VIEW): the list of stored graphs with kind, the filter by name or description, the store shown read-only, opening a graph in its current version (REQ-GA-017 to 021, 023).
+                   G-V4.EDITPLUS (target, TD-94, HR-011): only the graph chosen last is drawn, an answer for an earlier choice dropped (REQ-GA-021 as changed). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/viewer.js", "graph_app/list-filter.js", "graph_app/store-note.js"); }
         }
         part graphView {
             doc /* Node-and-edge view with a vendored graph library (plain HTML and JavaScript, no build step).
                    G-V4.VIEW: every step and connection, what cannot be drawn, kinds and attention marks, text as text, the saved arrangement or
-                   physics with a fixed seed and solver, moved steps stay, the layered reset, the settings in one place (REQ-GA-024 to 035). */
+                   physics with a fixed seed and solver, moved steps stay, the layered reset, the settings in one place (REQ-GA-024 to 035).
+                   G-V4.EDITPLUS (target, TD-92, HR-012): an untrusted step drawn with a solid `--danger` border of 2 px, a missing step with a
+                   dashed `--text-muted` border, also in the hexagon renderer (drawing.js, step-marks.js; REQ-GA-158, REQ-GA-027 as changed). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/drawing.js", "graph_app/adapter.js", "graph_app/step-marks.js", "graph_app/problems.js", "graph_app/arrangement.js", "graph_app/settings.js", "graph_app/vendor"); }
         }
         part detailsColumn {
-            doc /* Target (G-V4.VIEW): the left column: content of the selected step or connection as read-only fields and stored text, trust and lifecycle in words, empty when nothing is selected (REQ-GA-036, 037, 044). */
+            doc /* Target (G-V4.VIEW): the left column: content of the selected step or connection as read-only fields and stored text, trust and lifecycle in words, empty when nothing is selected (REQ-GA-036, 037, 044).
+                   G-V4.EDITPLUS (target, TD-93, HR-013): the five trust fields of every processing or loop-controlling step, also without
+                   trust data of its own, a missing field shown as "none" (panel.js; REQ-GA-037 as changed). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/viewer.js", "graph_app/panel.js"); }
         }
         part historyList {
@@ -419,6 +452,37 @@ package MIA_Architecture {
                    (D-672), Edit a tab stop during a session (aria-disabled), the editor's controls only when route 1 says owner, a
                    connection's ends named in the changes as text. */
             @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_app/editor.js", "graph_app/graph.css", "graph_app/edit-model.js", "graph_app/edit-panel.js", "graph_app/undo-stack.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/drawing.js", "graph_app/app.js"); }
+        }
+        part arrangementSave {
+            doc /* Target (G-V4.EDITPLUS, HR-001, HR-002, FR-74): the owner's "Save arrangement" button in the actions row on the current
+                   version, also for a kind the editor cannot change and during an editing session (D-788, D-611 (3)); one route 11
+                   request with the places of all drawn steps, said in the band with the number of places kept; one route 11 request
+                   right after a successful Keep with the places of all drawn steps of the kept version (D-789); no button on an earlier
+                   version, during a playback or comparison of REPLAY's replay part (D-696) or while the live store does not answer; a
+                   drop alone saves nothing (REQ-GA-032, D-788) (REQ-GA-140 to 145, REQ-GA-043 as changed). Uses the places offered by
+                   viewer.js (EDIT's editor interface); adapted test-first from round 02's arrangement.js (reuse map R6, keep+tests).
+                   Behaviour: MIA_Behavior::KeepThenArrangement, SaveArrangementPress. */
+            @Implementation { :>> status = ImplementationStatus::proposed; }
+        }
+        part copyForm {
+            doc /* Target (G-V4.EDITPLUS, HR-004, HR-006, HR-014, FR-94): the copy form in the left column for a selected step of the
+                   shown stored version, to the owner only and outside an editing session (D-790); targets only the other graphs of the
+                   source's kind whose kind route 12 answers editable (from route 3 and route 12, ASM-EDITPLUS-3); the step's ID as the
+                   proposed name; one route 14 request on confirm, the button inactive until a target is chosen; a copy made named in
+                   one band line, the source graph staying shown (D-799); a refusal named in words in the form, its choices kept;
+                   everything put in as text (REQ-GA-146 to 152). Adapted from round 03's copy-panel.js (reuse map R8).
+                   Behaviour: MIA_Behavior::CopyFromForm. */
+            @Implementation { :>> status = ImplementationStatus::proposed; }
+        }
+        part readOnlyNotice {
+            doc /* Target (G-V4.EDITPLUS, HR-008, HR-009, FR-95): while route 2 answers `live_reachable: false`, or after a write answered
+                   503 `store_unreachable`, no Edit, Restore, "Save arrangement" or copy form, the edit state `read-only`, and one band
+                   line with the reason and a "Try again" button (D-795); a refused write keeps the working copy and the drawn places
+                   (D-791); "Try again" asks route 2 once, nothing runs in the background; a store that still does not answer is added
+                   to the notice with the time of the try; an answer `copy: "behind"` said in one band line (D-794) (REQ-GA-153 to 157,
+                   159, REQ-GA-017 as changed). Read-only from `store.live_reachable` and `me.owner` only, no new field (D-471 (3)).
+                   Behaviour: MIA_Behavior::EditorWriteStates. */
+            @Implementation { :>> status = ImplementationStatus::proposed; }
         }
         part nodeEditor {
             doc /* Edits one node or edge as a JSON document; saving creates a new version. Superseded for the graph app by editorCore (G-V4.EDIT, REQ-GA-002 refined by FR-68, FR-92). */
@@ -810,6 +874,8 @@ package MIA_Architecture {
         part composeStack {
             doc /* MIA, the graph app (graph), the database (db, profile db), Ollama, SearXNG and Caddy as containers, images pinned by digest; ROCm and NVIDIA
                    overrides; up.sh (start, first account, backup and restore); the runbook (D-127, D-133, D-139, D-145).
+                   G-V4.EDITPLUS (target, D-781): the living MVP (compose.live.yaml, deploy-current.sh, D-750 to D-755) runs with no copy
+                   set, so every write of its editor stays in its own data volume (REQ-OPR-013).
                    G-V4.VIEW: the release image installs requirements-db.txt, so the database store works in the container (REQ-OPR-011, D-430 (9)). */
             @Implementation {
                 :>> status = ImplementationStatus::built;
@@ -1917,6 +1983,13 @@ package MIA_Requirements {
         doc /* The system shall keep where the owner placed the steps of a graph between visits, the same for everyone who opens it, without making a new version. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    /* G-V4.EDITPLUS: FR-94 of specs/mia/goals/G-V4.EDIT/top-level-spec.md, refined only by EDITPLUS (D-608); FR-74 and FR-95 above
+       came with EDIT's top-level spec. EDITPLUS's HR-001 to HR-018 appear as their parents (tools/gen_node_requirements_model.py). */
+    requirement def <'FR-94'> CopyAStepIntoAnotherGraph {
+        subject mia : MiaSystem;
+        doc /* The system shall let the owner copy a step into another graph of the same kind as an independent copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'FR-76'> RecordEveryEditorChange {
         subject mia : MiaSystem;
         doc /* The system shall record every change made in the editor as a separate entry with who made it, when, what it did and what version it started from. */
@@ -2051,6 +2124,7 @@ package MIA_Requirements {
     requirement fr77 : ReasonForAChange;
     requirement fr80 : RecordedChangesNeverAltered;
     requirement fr81 : RecordedChangesMoveWithTheGraph;
+    requirement fr94 : CopyAStepIntoAnotherGraph;
     requirement fr95 : KeptChangesToTheLiveStore;
     requirement nfr12 : OnlyLoggedInUsersSeeGraphs;
     requirement nfr13 : ViewerInsideTheHomeNetwork;
@@ -2169,6 +2243,7 @@ package MIA_Allocation {
     satisfy fr77 by mia;
     satisfy fr80 by mia;
     satisfy fr81 by mia;
+    satisfy fr94 by mia;
     satisfy fr95 by mia;
     satisfy nfr12 by mia;
     satisfy nfr13 by mia;
@@ -2417,6 +2492,17 @@ package MIA_Allocation {
     allocate fr80 to mia.persistence.graphRecords;
     allocate fr81 to mia.persistence.graphRecords;
     allocate fr95 to mia.webApp.graphApiV2;
+    // G-V4.EDITPLUS: the arrangement save, the copy of a step and the live-store write path; the four viewer fixes (TD-91 to TD-94)
+    allocate fr74 to mia.graphApp.arrangementSave;
+    allocate fr94 to mia.webApp.copyStepRoute;
+    allocate fr94 to mia.graphApp.copyForm;
+    allocate fr94 to mia.persistence.graphRecords;
+    allocate fr95 to mia.webApp.liveStoreWrites;
+    allocate fr95 to mia.persistence.storageLayer;
+    allocate fr95 to mia.graphApp.readOnlyNotice;
+    allocate fr95 to mia.graphApp.arrangementSave;
+    allocate fr95 to mia.operation.composeStack;
+    allocate fr48 to mia.graphApp.pageFrame;
     allocate nfr12 to mia.webApp.accessControl;
     allocate nfr12 to mia.graphApp.pageFrame;
     allocate nfr13 to mia.graphApp.pageFrame;
@@ -2507,6 +2593,18 @@ package MIA_Allocation {
                none outside the host; the web log lists every query that left the machine. */
         subject mia : MiaSystem;
         objective { verify nfr5; }
+        return verdict : VerdictKind;
+    }
+
+    verification def EditPlusWritePathCheck {
+        doc /* G-V4.EDITPLUS (HR-015 to HR-017): route 14 through IF-104 v3's golden 11 and 12 as corrected (D-673, D-800) on both v3
+               mocks and on the files and PostgreSQL backends; every write route with a copy set, on a files live store and on a
+               throw-away postgres:16 live store, each with a files copy: the write in the live store, the written graph in the copy
+               when the write answers (`copy: "moved"`) or behind with the lock held (`copy: "behind"`), 503 and nothing written
+               with the live store unreachable; the page on the v3 JS mock and in Firefox; SMOKE-EDITPLUS-001 on a throw-away
+               database (D-781); the living MVP's release folder unchanged by its writes (REQ-OPR-013). Exact, no statistical rule. */
+        subject mia : MiaSystem;
+        objective { verify fr74; verify fr94; verify fr95; }
         return verdict : VerdictKind;
     }
 
@@ -6485,6 +6583,156 @@ package MIA_NodeRequirements {
         doc /* When the owner walks AC-1 on `ctx.lookup` in Firefox, the Graph app shall end with a kept version and a restored earlier version, each refusal naming the same rules in every entry point. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-GA-140'> TheSaveArrangementButton_Ga140 {
+        subject s : GraphApp;
+        doc /* While the account is the owner and the current version of a graph is shown, the Graph app shall offer a "Save arrangement" button in the actions row. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-141'> AllDrawnPlacesInOneRequest_Ga141 {
+        subject s : GraphApp;
+        doc /* When the owner presses "Save arrangement", the Graph app shall send the places of all drawn steps of the shown graph in one route 11 request. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-142'> TheSaveIsSaid_Ga142 {
+        subject s : GraphApp;
+        doc /* When route 11 answers a save of the arrangement, the Graph app shall say in one line of the status band that the arrangement is saved, with the number of places kept. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-143'> KeepSavesThePlacesOnce_Ga143 {
+        subject s : GraphApp;
+        doc /* When a Keep succeeds, the Graph app shall send the places of all drawn steps of the kept version in one route 11 request. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-144'> NoSaveOnAnEarlierVersion_Ga144 {
+        subject s : GraphApp;
+        doc /* While an earlier version of a graph is shown, the Graph app shall offer no "Save arrangement" button. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-145'> NoSaveDuringAPlaybackOrComparison_Ga145 {
+        subject s : GraphApp;
+        doc /* While a playback or a comparison of REPLAY's replay part runs, the Graph app shall offer no "Save arrangement" button. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-146'> WhenTheCopyFormIsOffered_Ga146 {
+        subject s : GraphApp;
+        doc /* While the account is the owner, no editing session runs and a step of a stored version is selected, the Graph app shall offer the copy form for that step in the left column. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-147'> OnlyGraphsACopyCanGoTo_Ga147 {
+        subject s : GraphApp;
+        doc /* The Graph app shall list as targets in the copy form only the other graphs of the source graph's kind whose kind route 12 answers as editable. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-148'> TheStepSIDAsTheProposedName_Ga148 {
+        subject s : GraphApp;
+        doc /* When the copy form opens for a step, the Graph app shall propose the step's ID as the name of the copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-149'> OneCopyRequest_Ga149 {
+        subject s : GraphApp;
+        doc /* When the owner confirms the copy form, the Graph app shall send one route 14 request with the step, the chosen target graph, the name and the shown version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-150'> ACopyMadeIsSaid_Ga150 {
+        subject s : GraphApp;
+        doc /* When route 14 answers a copy, the Graph app shall name in one status-band line the step, the target graph, the copy's name and the target's new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-151'> ARefusedCopyIsNamedInWords_Ga151 {
+        subject s : GraphApp;
+        doc /* If route 14 refuses a copy, then the Graph app shall name the refusal in words in the copy form and keep the form's choices. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-152'> CopyFormNoticesAndBandAsText_Ga152 {
+        subject s : GraphApp;
+        doc /* The Graph app shall put every graph ID, step name, reason and refusal into the copy form, the read-only notice and the status band as text, never as markup. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-096'> AStepCopiedAsANewVersionOfTheTarget_Api096 {
+        subject s : WebApplication;
+        doc /* When the owner copies a step into another graph of the same, editable kind, the API and accounts shall store a deep copy of the step without connections as a new version of the target. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-097'> OneAddStepEntryInTheTargetSRecord_Api097 {
+        subject s : WebApplication;
+        doc /* When the API and accounts store a copied step, they shall write one record of kind `editor` with one `add_step` entry for the new version of the target. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-098'> TwoKindsRefusedFirst_Api098 {
+        subject s : WebApplication;
+        doc /* If the two graphs of a copy have different kinds, then the API and accounts shall answer 422 `kinds_differ` with both kinds before any other check of the body. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-099'> TheOtherRefusalsOfACopy_Api099 {
+        subject s : WebApplication;
+        doc /* If a copy meets a condition of IF-104 v3's error rows for route 14, then the API and accounts shall answer that row's signal and write no version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-100'> TheRulesAndTheRecordCheckAsOnRoute9_Api100 {
+        subject s : WebApplication;
+        doc /* If the target graph with the copied step breaks a rule of its kind or the record check refuses it, then the API and accounts shall answer as route 9 does and write no version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-101'> Golden11And12CopyAnExistingStep_Api101 {
+        subject s : WebApplication;
+        doc /* The API and accounts shall pass IF-104 v3's golden examples 11 and 12 as corrected by a joint amendment to copy the step `step.write` of `cp2.multi`. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-API-102'> TheWrittenGraphMovedIntoTheCopy_Api102 {
+        subject s : WebApplication;
+        doc /* When a write to the live store succeeds while a copy is set, the API and accounts shall move that graph into the copy before they answer the write. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-103'> AMoveThatDoesNotRunIsSaid_Api103 {
+        subject s : WebApplication;
+        doc /* If the move of a written graph into the copy does not run, then the API and accounts shall keep the write in the live store and answer it with `copy: "behind"`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-104'> NoWriteWhileTheLiveStoreDoesNotAnswer_Api104 {
+        subject s : WebApplication;
+        doc /* If the live store does not answer while a copy is set, then the API and accounts shall answer every write route with 503 `store_unreachable` and write to neither store. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-OPR-013'> TheLivingMVPWritesOnlyItsOwnData_Opr013 {
+        subject s : OperationLayer;
+        doc /* The Operation shall run the living MVP with no copy set, so that every write of its editor stays in the living MVP's own data volume. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-153'> NoChangeOfferedWhileTheLiveStoreDoesNotAnswer_Ga153 {
+        subject s : GraphApp;
+        doc /* While route 2 answers `live_reachable: false`, the Graph app shall offer no Edit, Restore, "Save arrangement" or copy form. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-154'> TheReasonInTheStatusBand_Ga154 {
+        subject s : GraphApp;
+        doc /* While route 2 answers `live_reachable: false`, the Graph app shall say in one line of the status band that changing is not possible now because the live store does not answer. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-155'> AWriteRefusedForTheStoreKeepsTheWorkingCopy_Ga155 {
+        subject s : GraphApp;
+        doc /* If a write route answers 503 `store_unreachable`, then the Graph app shall keep the working copy and the drawn places, and become read-only with the reason of REQ-GA-154. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-156'> TryAgainAsksTheStoreOnce_Ga156 {
+        subject s : GraphApp;
+        doc /* When the owner presses "Try again" in the read-only notice, the Graph app shall ask route 2 once and leave the read-only state if it answers `live_reachable: true`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-159'> TheStoreStillDoesNotAnswer_Ga159 {
+        subject s : GraphApp;
+        doc /* If route 2 still answers `live_reachable: false` after "Try again", then the Graph app shall add to the read-only notice that the live store still does not answer, with the time of the try. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-157'> ACopyThatLagsIsSaid_Ga157 {
+        subject s : GraphApp;
+        doc /* When a write route answers `copy: "behind"`, the Graph app shall say in one status-band line that the change is kept in the live store and reaches MIA's copy later. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-158'> UntrustedAndMissingStepsDifferByTheirBorder_Ga158 {
+        subject s : GraphApp;
+        doc /* The Graph app shall draw an untrusted step with a solid border in the token `--danger` and a missing step with a dashed border in the token `--text-muted`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
 
     requirement r_req_clv_001 : ChatViewWithSenderAndStreaming_Clv001;
     requirement r_req_clv_002 : StopAndQueuePosition_Clv002;
@@ -7278,6 +7526,36 @@ package MIA_NodeRequirements {
     requirement r_req_ga_053 : TheLegendOfAContextGraph_Ga053;
     requirement r_req_ga_054 : ContextContentIsShownAsText_Ga054;
     requirement r_req_ga_055 : AC1InTheBrowser_Ga055;
+    requirement r_req_ga_140 : TheSaveArrangementButton_Ga140;
+    requirement r_req_ga_141 : AllDrawnPlacesInOneRequest_Ga141;
+    requirement r_req_ga_142 : TheSaveIsSaid_Ga142;
+    requirement r_req_ga_143 : KeepSavesThePlacesOnce_Ga143;
+    requirement r_req_ga_144 : NoSaveOnAnEarlierVersion_Ga144;
+    requirement r_req_ga_145 : NoSaveDuringAPlaybackOrComparison_Ga145;
+    requirement r_req_ga_146 : WhenTheCopyFormIsOffered_Ga146;
+    requirement r_req_ga_147 : OnlyGraphsACopyCanGoTo_Ga147;
+    requirement r_req_ga_148 : TheStepSIDAsTheProposedName_Ga148;
+    requirement r_req_ga_149 : OneCopyRequest_Ga149;
+    requirement r_req_ga_150 : ACopyMadeIsSaid_Ga150;
+    requirement r_req_ga_151 : ARefusedCopyIsNamedInWords_Ga151;
+    requirement r_req_ga_152 : CopyFormNoticesAndBandAsText_Ga152;
+    requirement r_req_api_096 : AStepCopiedAsANewVersionOfTheTarget_Api096;
+    requirement r_req_api_097 : OneAddStepEntryInTheTargetSRecord_Api097;
+    requirement r_req_api_098 : TwoKindsRefusedFirst_Api098;
+    requirement r_req_api_099 : TheOtherRefusalsOfACopy_Api099;
+    requirement r_req_api_100 : TheRulesAndTheRecordCheckAsOnRoute9_Api100;
+    requirement r_req_api_101 : Golden11And12CopyAnExistingStep_Api101;
+    requirement r_req_api_102 : TheWrittenGraphMovedIntoTheCopy_Api102;
+    requirement r_req_api_103 : AMoveThatDoesNotRunIsSaid_Api103;
+    requirement r_req_api_104 : NoWriteWhileTheLiveStoreDoesNotAnswer_Api104;
+    requirement r_req_opr_013 : TheLivingMVPWritesOnlyItsOwnData_Opr013;
+    requirement r_req_ga_153 : NoChangeOfferedWhileTheLiveStoreDoesNotAnswer_Ga153;
+    requirement r_req_ga_154 : TheReasonInTheStatusBand_Ga154;
+    requirement r_req_ga_155 : AWriteRefusedForTheStoreKeepsTheWorkingCopy_Ga155;
+    requirement r_req_ga_156 : TryAgainAsksTheStoreOnce_Ga156;
+    requirement r_req_ga_159 : TheStoreStillDoesNotAnswer_Ga159;
+    requirement r_req_ga_157 : ACopyThatLagsIsSaid_Ga157;
+    requirement r_req_ga_158 : UntrustedAndMissingStepsDifferByTheirBorder_Ga158;
 
     satisfy r_req_clv_001 by mia.frontEnd;
     satisfy r_req_clv_002 by mia.frontEnd;
@@ -8071,6 +8349,36 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_053 by mia.graphApp;
     satisfy r_req_ga_054 by mia.graphApp;
     satisfy r_req_ga_055 by mia.graphApp;
+    satisfy r_req_ga_140 by mia.graphApp;
+    satisfy r_req_ga_141 by mia.graphApp;
+    satisfy r_req_ga_142 by mia.graphApp;
+    satisfy r_req_ga_143 by mia.graphApp;
+    satisfy r_req_ga_144 by mia.graphApp;
+    satisfy r_req_ga_145 by mia.graphApp;
+    satisfy r_req_ga_146 by mia.graphApp;
+    satisfy r_req_ga_147 by mia.graphApp;
+    satisfy r_req_ga_148 by mia.graphApp;
+    satisfy r_req_ga_149 by mia.graphApp;
+    satisfy r_req_ga_150 by mia.graphApp;
+    satisfy r_req_ga_151 by mia.graphApp;
+    satisfy r_req_ga_152 by mia.graphApp;
+    satisfy r_req_api_096 by mia.webApp;
+    satisfy r_req_api_097 by mia.webApp;
+    satisfy r_req_api_098 by mia.webApp;
+    satisfy r_req_api_099 by mia.webApp;
+    satisfy r_req_api_100 by mia.webApp;
+    satisfy r_req_api_101 by mia.webApp;
+    satisfy r_req_api_102 by mia.webApp;
+    satisfy r_req_api_103 by mia.webApp;
+    satisfy r_req_api_104 by mia.webApp;
+    satisfy r_req_opr_013 by mia.operation;
+    satisfy r_req_ga_153 by mia.graphApp;
+    satisfy r_req_ga_154 by mia.graphApp;
+    satisfy r_req_ga_155 by mia.graphApp;
+    satisfy r_req_ga_156 by mia.graphApp;
+    satisfy r_req_ga_159 by mia.graphApp;
+    satisfy r_req_ga_157 by mia.graphApp;
+    satisfy r_req_ga_158 by mia.graphApp;
     allocate r_req_clv_001 to mia.frontEnd;
     allocate r_req_clv_002 to mia.frontEnd;
     allocate r_req_clv_003 to mia.frontEnd;
@@ -8863,6 +9171,36 @@ package MIA_NodeRequirements {
     allocate r_req_ga_053 to mia.graphApp;
     allocate r_req_ga_054 to mia.graphApp;
     allocate r_req_ga_055 to mia.graphApp;
+    allocate r_req_ga_140 to mia.graphApp;
+    allocate r_req_ga_141 to mia.graphApp;
+    allocate r_req_ga_142 to mia.graphApp;
+    allocate r_req_ga_143 to mia.graphApp;
+    allocate r_req_ga_144 to mia.graphApp;
+    allocate r_req_ga_145 to mia.graphApp;
+    allocate r_req_ga_146 to mia.graphApp;
+    allocate r_req_ga_147 to mia.graphApp;
+    allocate r_req_ga_148 to mia.graphApp;
+    allocate r_req_ga_149 to mia.graphApp;
+    allocate r_req_ga_150 to mia.graphApp;
+    allocate r_req_ga_151 to mia.graphApp;
+    allocate r_req_ga_152 to mia.graphApp;
+    allocate r_req_api_096 to mia.webApp;
+    allocate r_req_api_097 to mia.webApp;
+    allocate r_req_api_098 to mia.webApp;
+    allocate r_req_api_099 to mia.webApp;
+    allocate r_req_api_100 to mia.webApp;
+    allocate r_req_api_101 to mia.webApp;
+    allocate r_req_api_102 to mia.webApp;
+    allocate r_req_api_103 to mia.webApp;
+    allocate r_req_api_104 to mia.webApp;
+    allocate r_req_opr_013 to mia.operation;
+    allocate r_req_ga_153 to mia.graphApp;
+    allocate r_req_ga_154 to mia.graphApp;
+    allocate r_req_ga_155 to mia.graphApp;
+    allocate r_req_ga_156 to mia.graphApp;
+    allocate r_req_ga_159 to mia.graphApp;
+    allocate r_req_ga_157 to mia.graphApp;
+    allocate r_req_ga_158 to mia.graphApp;
 
     dependency from r_req_clv_001 to r_req_fe_001;
     dependency from r_req_clv_002 to r_req_fe_002;
@@ -9653,5 +9991,36 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_089 to fr71;
     dependency from r_req_ga_089 to fr72;
     dependency from r_req_ga_089 to fr73;
+    dependency from r_req_ga_140 to fr74;
+    dependency from r_req_ga_141 to fr74;
+    dependency from r_req_ga_142 to fr74;
+    dependency from r_req_ga_143 to fr74;
+    dependency from r_req_ga_144 to fr74;
+    dependency from r_req_ga_145 to fr74;
+    dependency from r_req_ga_146 to fr94;
+    dependency from r_req_ga_147 to fr94;
+    dependency from r_req_ga_148 to fr94;
+    dependency from r_req_ga_149 to fr94;
+    dependency from r_req_ga_150 to fr94;
+    dependency from r_req_ga_151 to fr94;
+    dependency from r_req_ga_151 to fr48;
+    dependency from r_req_ga_152 to fr94;
+    dependency from r_req_api_096 to fr94;
+    dependency from r_req_api_097 to fr94;
+    dependency from r_req_api_098 to fr94;
+    dependency from r_req_api_099 to fr94;
+    dependency from r_req_api_100 to fr94;
+    dependency from r_req_api_101 to fr94;
+    dependency from r_req_api_102 to fr95;
+    dependency from r_req_api_103 to fr95;
+    dependency from r_req_api_104 to fr95;
+    dependency from r_req_opr_013 to fr95;
+    dependency from r_req_ga_153 to fr95;
+    dependency from r_req_ga_154 to fr95;
+    dependency from r_req_ga_155 to fr95;
+    dependency from r_req_ga_156 to fr95;
+    dependency from r_req_ga_159 to fr95;
+    dependency from r_req_ga_157 to fr95;
+    dependency from r_req_ga_158 to fr50;
 }
 // END GENERATED: node requirements
