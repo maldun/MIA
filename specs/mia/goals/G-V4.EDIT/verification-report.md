@@ -197,3 +197,89 @@ Numbers for the decisions: D-680 onward (EDIT's range D-660 to D-689), amendment
 - NFR-18 (a first change in under three minutes without instructions, VAL-EDIT-01).
 - The status bar's "read-only" while editing and the `[data-later=EDIT]` line beside a working Edit: do they confuse?
 - Layout B at widths other than 1500 px (the side panel is 20 to 26 rem; the picture gets narrower in edit mode).
+
+## Re-verify (T-08, A-213)
+**Date:** 2026-11-29   **Commit re-verified:** `029ac34e` (T-08) on `goal/v4.edit`; the diff since the first report `0f1e202e`: `a99aa1c3`, `542ecfe6`, `1176404a`, `564cd998` (Plan's records and the A-213 drafts), `20974169` (A-213 installed, the owner's commit), `029ac34e` (T-08). While my unit suite ran, two more commits from the owner's account arrived: `6cab4776` ("plan: A-213 approved (owner)": the note's box, five Status lines) and `e98798a5` ("plan: TD-120 signed off (owner)"). They change records only, no code and no check. I read them and took them into the records part below (HEAD `e98798a5`).
+**Reviewer:** an independent AI reviewer (Opus 5.5), fresh context; it never saw the implementation chats. It treated the implementation log as claims and ran every check below itself. No model runs. No person has read this section yet.
+
+### Proposal
+**Verified with accepted deviations**, as proposed in the first report and decided in D-680 to D-684, once the owner has answered Q-8 and Q-9 below. A-213's approval is recorded by the owner's commit `6cab4776`. T-08 meets REQ-GA-090 and REQ-GA-017 (changed): their checks are green, and the seven defects I planted were all caught. The protected material changed only by A-213's install, byte for byte. V-3 is closed. The status-bar part of V-5 is closed. The new findings V-10 to V-12 are Low or Info. None is an implementation defect.
+
+- [ ] Re-verify accepted by the owner. Date:
+
+### Protected material (TR-EDIT-007)
+| Check | Result |
+|---|---|
+| `git diff --stat 0f1e202e HEAD` on `tests/acceptance`, `tests/helpers` (mocks included), `tests/smoke`, `contracts`, `benchmarks`, `stages.yaml`, `specs/mia/goals/G-V4.EDIT/test-requirements.md`, `specs/mia/deferred.md` | 8 files. All 8 are changed by `20974169` ("plan: A-213 installed (owner)") and by no other commit in the range. `tests/smoke`, `benchmarks` and `stages.yaml` are unchanged |
+| Each installed file vs. its draft under `specs/mia/amendments/A-213/` (`cmp`) | byte-identical, all 8: `contracts/IF-104-graph-api.md`, `specs/mia/deferred.md`, `test-requirements.md`, `tests/acceptance/graph_edit_page.test.mjs`, both v3 suites, both v3 mocks. The drafts have not changed since `1176404a` |
+| T-08 commit `029ac34e` | touches no protected path: only `graph_app/editor.js`, `store-note.js`, `viewer.js`, three files in `tests/js/` (not protected), `goal.md` and `implementation-log.md` |
+| Approval of A-213 | The install commit `20974169` comes from the owner's account. At `029ac34e` the note's box was still `[ ]`. The owner ticked it in `6cab4776` ("Approval: [x] the owner (Mal'Dun Finsterschreck, 2026-11-29)"). The same commit set REQ-GA-090, REQ-GA-017 (changed), TR-EDIT-001, 004 and 007 to Approved. The note's header line still says "Status: **drafted**" (`A-213-note.md:3`, V-12) |
+| After `029ac34e` | `e98798a5` changes one line of the protected `specs/mia/deferred.md`: TD-120's `Sign-off: [X]`. This is an owner's record, not a check. `6cab4776` changes `test-requirements.md` in its Status lines only |
+
+### Matrix rows (added and changed)
+| Requirement | Check(s) | Result |
+|---|---|---|
+| REQ-GA-090 (new; Approved in `6cab4776`) | TC-GA-074; unit test `tests/js/graph-editor.test.mjs` (a start check that fails) | pass. Defect runs D1, D4 and D6 all caught (see below). V-10: the text while the start check runs is not specified |
+| REQ-GA-017 (changed; Approved in `6cab4776`) | TC-GA-075 (editor's page); TC-GA-021 (VIEW's page, still `read-only`); unit tests `store-note.test.mjs`, `graph-viewer-editor.test.mjs` | pass. Defect runs D2, D3, D5 and D7 all caught. V-11: `showEditState` is not in the interface note |
+| TC-IF-104-32 (extended; REQ-API-076, 077; IF-104 v3 interpretation) | Python suite on mock, files and PostgreSQL 16; JS suite on the mock | pass on all three sides, none skipped. The interpretation matches the real side: `graph_api_v2.py:184-189` `_header_changed` (target in `header_of` of the graph's kind; `before` equal to the value in the graph played so far, `None` when absent); `:202-213` `editor_entries` (plays the entries in order, so "the graph the entries before it give" holds); `:283-286` `sent_graph` (loops `HEADER_FIELDS` in contract order, so the first field in that order is named, whatever the body order) |
+
+### My runs (2026-11-29, worktree `goal-v4-edit` at `029ac34e`; venv `mia312` Python 3.12, node 22.22.0, Playwright Firefox headless)
+| Check | Result |
+|---|---|
+| `node --test tests/acceptance/graph_edit_page.test.mjs` | 13/13 (TC-GA-052 to 065, 074, 075) |
+| `node --test tests/acceptance/graph_view_page.test.mjs` | 15/15 (TC-GA-021 included) |
+| Whole node suite `tests/js/*.test.mjs` + `tests/acceptance/*.test.mjs` + `tests/acceptance/contract/*.test.mjs` | 375 tests: 346 pass, 0 fail, 29 skipped (the JS v1, v2 and v3 suites' `[real]` cases, as designed; the Python suites run the real side). `tests/js` alone: 279/279 |
+| IF-104 v1 / v2 / v3 (Python) | 10/10, 33/33, 15/15 (v3: TC-IF-104-28 to 32 × mock, files, PostgreSQL 16 under podman; 0 skipped) |
+| `test_graph_edit_browser.py` (Firefox) | 11/11 in each of 3 runs (28 s each) |
+| `test_graph_view_browser.py` (Firefox) | 8/8 in each of 3 runs (22 s each) |
+| Unit suite `python -m unittest discover -s tests`, alone after the browser runs | Ran 2667 in 590 s: 1 failure (4 skipped, 2 expected failures). The failure was `test_checkout_untouched`: "files left or changed in the checkout: requirements.md, test-requirements.md". The cause was the owner's commit `6cab4776` (16:52) during the run, not a test. I re-ran the module alone once after that: OK (1 test, 89 s). Every other test passed |
+| `trace_check.py` | 607 errors, against 606 in the first report. The one new error is `TD-120: requirement REQ-GA-073 is not in any requirements.md`. The A-213 note foresaw it: it clears when REQ-GA-073 moves into N-5's file at the merge |
+| `check_sysml_model.py` | OK (no `.sysml` changed in the range) |
+| Static, by hand on T-08's diff | No new HTML sink. The edit-state word and "Not checked yet." go in through `textContent` or `el(...)` text nodes. No dependency changed |
+
+### Defect runs (TR-EDIT-006; my own, in a `git archive` copy of `029ac34e` in my scratch folder; each defect planted alone, `node --test tests/acceptance/graph_edit_page.test.mjs` run once, then the original restored and checked with `sha1sum -c`; the worktree was never edited)
+| # | Defect | Expected to fail | Result |
+|---|---|---|---|
+| D1 | Edit without the start check (`edit()` draws and renders as in T-07, without `redrawAndCheck()`) | TC-GA-074 | **failed**, as required. TC-GA-052 failed too (it expects `[data-rules-ok]` after `edit()`). 11 pass |
+| D2 | the status word fixed to `read-only` in `graphStatus` | TC-GA-075 | **failed**; 12 pass |
+| D3 (own) | `editable` shown to a guest (the `owner &&` dropped from the edit state) | TC-GA-075 | **failed** (ben's page); 12 pass |
+| D4 (own) | "No rule is broken." shown before the start check answers (`session.checked` taken as true) | TC-GA-074 | **failed**; 12 pass |
+| D5 (own) | `editable` on an older version (the edit state ignores `older`) | TC-GA-075 | **failed**; 12 pass |
+| D6 (own) | the start check sent, but its answer ignored (only answers to later checks count) | TC-GA-074 | **failed**. TC-GA-052 failed too. 11 pass |
+| D7 (own) | `editable` instead of `editing` during a session | TC-GA-075 | **failed**; 12 pass |
+
+All restored. The copy's `editor.js` and `store-note.js` matched their checksums after each run.
+
+### Code against the specification (T-08's files)
+- **Specified, done.** `editor.js:343`: `edit()` ends with `await redrawAndCheck()`, which sends the working copy (the stored graph) once to route 8 through REQ-GA-061's path and its newest-answer guard. `edit()` resolves after the answer, as `page-interface-note.md` section 1 says. `editor.js:211-213`: until a check has answered, the panel shows neither `[data-rule]` nor `[data-rules-ok]`. `editor.js:93`: `editing` during a session, `editable` for the owner where Edit is offered (an opened current version of an editable kind), `read-only` otherwise, as the Terms entry says. `store-note.js:11-13` defaults to `read-only`, so VIEW's page without an editor keeps TC-GA-021. `viewer.js:172`: every newly drawn version writes `read-only` until the editor's `showOffers()` runs. `showOffers()` runs right after: `draw()`, then `tell(editor.opened)`, both in the same turn once the kinds are known. Discard (`endSession(true)`) redraws first and then sets the word. `drawWorking` of a working copy and `layered()` do not touch the status line, so `editing` stays during a session.
+- **Done, not specified.** V-10: the text "Not checked yet." with `[data-rules-unchecked]`. V-11: `showEditState`, and `[data-rules-unchecked]` as a hook.
+- **"Edit and Restore no longer wait for the kinds"** (implementer's question 3; `editor.js:89`). Once route 12 has answered, `showOffers()` now runs in the same turn. Before, it ran one microtask later. While the kinds are unknown, or after their read failed, it still waits and asks again. I found no change a user can see, apart from the word following a new version at once. The order `decorateHistory` → `onOpened` is unchanged. `onOpened` runs `showOffers()` → `showRestoreButtons()` over every history entry, so a stale `opened` during `decorateHistory` is put right in the same turn. All page and browser checks are green. **No finding.**
+- **Before route 12 answers** on the first load, the owner sees `read-only`. Edit is not offered yet in that moment, so this follows the definition. Info only, no finding.
+- **V-9 / IF-104 v3 interpretation.** Matches `graph_api_v2.py` (rows above). One detail that no case reaches: the Python side compares with `==` (`1 == 1.0 == True`), while the JS mock compares sorted-key JSON (`true` ≠ `1`). A `before` of `true` against a stored `1` would be accepted by Python and refused by the JS mock. Header values are text, lists and objects from IF-301, so I record this without a number.
+
+### New findings
+| # | Finding | Severity | Destination |
+|---|---|---|---|
+| V-10 | **"Not checked yet." is behaviour that no requirement states.** `graph_app/editor.js:213`: while the start check is pending, and after a start check that failed, the rule report shows `[data-rules-unchecked]` "Not checked yet.". After a failure, REQ-GA-061's message "The rules could not be checked (…); Keep waits for a check." appears beside it (`editor.js:286`), and Keep stays disabled. REQ-GA-090 says only what the panel must not say, and the interface note's `rules` part (`page-interface-note.md:53`) lists only `[data-rule]` and `[data-rules-ok]`. D-681 chose the start check *instead of* "Not checked yet" until the first change. Here the words appear only for the length of the start check, or after it failed. That is a narrower use, but it is the same text the owner did not choose. The implementer raised it as T-08 open question 1 | Low | Phase 2 wording (REQ-GA-090's criterion and the note's `rules` part), or accept: Q-8 |
+| V-11 | **The viewer's new interface method `showEditState(word)` is not in `page-interface-note.md` section 2** (`graph_app/viewer.js:358-361`; the note's table is at `page-interface-note.md:34-47`). Section 3 also lacks the hook `[data-rules-unchecked]`. The note is approved, and its line 3 says a change after approval is a plan amendment. A-213 changed the note's section 1 (`edit()`) and its status-bar hook, but not section 2. The same pattern as T-03's `onConnect`, which was added later by D-676 | Low | Plan: two lines in the note (sections 2 and 3), at the merge or with the A-213 approval: Q-9 |
+| V-12 | **Records that still lag after the approval.** `A-213-note.md:3` still says "Status: **drafted** … for the owner's approval", although its box is ticked (`6cab4776`). `page-interface-note.md`'s History line says A-213 is "drafted". REQ-GA-017 (changed)'s History (`requirements.md:631`) does not name the approval, although REQ-GA-090's does. TD-120's Status says `open` with `Sign-off: [X]`. That is consistent: the deferral is signed off and still open until its target is met. This is the same kind of record lag as V-6 (A-212). D-683 left such lines to the owner, and I changed none | Info | Owner, or Commit's tidy |
+
+### Status of earlier findings
+- **V-3: closed.** Edit sends one check (`editor.js:343`), and `sample.broken` shows `connection_endpoints` from the start (TC-GA-074 green; D1, D4 and D6 caught). The words while the check runs are V-10.
+- **V-5, the status-bar part: closed.** REQ-GA-017 (changed) was approved in `6cab4776`. The status bar says `editing` during a session and `editable` after Keep or Discard (TC-GA-075 green; D2, D3, D5 and D7 caught). VIEW's page still says `read-only` (TC-GA-021 green). The rest of V-5 stays accepted (D-682).
+- **V-9:** written into IF-104 v3 (A-213), and both mocks follow it. TC-IF-104-32 is green on mock, files and PostgreSQL. Closed (A-213 approved, `6cab4776`).
+- **V-1, V-2:** deferred as TD-120 (`specs/mia/deferred.md:638-651`), as D-680 and D-684 decided: number TD-120, requirements HR-008 and REQ-GA-073, interim criterion, target, owner, trigger (G-V4.CONTEXT's T-04 Plan or 2026-12-31), Decision D-680, Status open. At `029ac34e`, `Sign-off: [ ]` was empty, as expected. The owner ticked it in `e98798a5`. It sits after TD-95 on this branch and moves after TD-99 at the merge (D-684). The `Relaxed: TD-120` lines on HR-008 and REQ-GA-073 are left for the merge (D-684). Target check: specified only.
+- **V-6:** the A-212 note still says "drafted" (`A-212-note.md:3`). D-683 left it to the owner, unchanged.
+
+### Checks that did not run as required (this re-verify)
+- No CI stage log; every result above comes from my local runs.
+- SMOKE-EDIT-001 and the release image stay Phase 6, as in the first report. T-08 changes no backend and no packaging.
+- Nothing else: TR-EDIT-005 (Firefox, 3 runs each), TR-EDIT-003 (PostgreSQL ran, not skipped) and TR-EDIT-006 (both required defects plus five of my own) were met.
+
+### Open questions for the owner (from D-685)
+- **Q-8 (V-10):** While the start check runs, and after it failed, the panel says "Not checked yet." (`[data-rules-unchecked]`). Options: (a) write the words and the hook into REQ-GA-090's criterion and the note's `rules` part; (b) accept them as unspecified page text, as with V-5; (c) other words, such as "Checking…" while pending and only the failure message after a failure.
+- **Q-9 (V-11):** Add `showEditState(word)` to `page-interface-note.md` section 2 and `[data-rules-unchecked]` to section 3: now, on this branch with A-213's approval, or at the merge?
+- **Q-10 (V-12):** Should the stale lines be tidied now or at Commit (A-213 note line 3 "drafted", the interface note's History, REQ-GA-017's History)? They are approval records, so they are yours to set.
+
+### Updated proposal
+**Verified with accepted deviations** (V-1 and V-2 through TD-120; V-4, V-5 and V-9 as D-682 decided; V-7, V-8 and V-12 informational; V-10 and V-11 as the owner answers Q-8 and Q-9). A-213 is approved (`6cab4776`), and TD-120 is signed off (`e98798a5`). Nothing in T-08 needs to go back to Implement. The report's sign-off boxes stay the owner's.
