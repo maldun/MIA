@@ -79,7 +79,16 @@
 | Every stop logged instead of worked around | yes: F-1 and F-2 (outside the task files) were stopped and decided by D-813; F-4 (protected test) went through A-281 |
 | Exit criterion | TC-RUN-052 to 060 green: yes. Informative table recorded: yes. Report signed by the owner: open (box above) |
 
-## Notes (all low; proposed destination)
+## Notes (all low; decided by the owner in D-814)
+| Note | Decision (D-814) | Who acts, when |
+|---|---|---|
+| N-1 | later goal, FB-12 (`specs/mia/feedback/FB-12.md`); accepted deviation for this merge | a later goal |
+| N-2 | REQ-RUN-050 gets one sentence and acceptance line ('tiny' is a valid `default_profile`); its check is `test_tiny_can_be_the_default_profile`; amendment A-282 (tighten), approved by D-814 (2) | Commit session, when REQ-RUN-050 moves into N-2.4.1 |
+| N-3 | planned Commit step | Commit session |
+| N-4 | stays strict (D-813 (2)); note in the Deploy record and `README.md` | Deploy |
+| N-5 | nothing to do | – |
+
+Details of each note:
 - **N-1 – The memory_write run record names the profile `light` in tiny mode.** Its `model_call` events take the skill's setting, while tiny:3b answered. The model is traceable only through the run environment (REQ-RUN-057). It is not wrong against any requirement, but `run_explain.py` readers may be misled. *Destination:* the owner decides. Either accept it as a known limitation, or add a requirement by Plan amendment (it touches `pipeline.py` and `skill_converter.py`, outside TINY).
 - **N-2 – `default_profile: "tiny"` starts on the tiny model**, but no requirement names it. The behaviour falls out of the profile table, as for `light`, and a unit test fixes it. *Destination:* accept, or add one line to REQ-RUN-050 at the merge.
 - **N-3 – `trace_check.py` flags REQ-RUN-050 to 060 as unknown** until they move into N-2.4.1's `requirements.md` and `test-spec.md`. *Destination:* Commit (planned step).
@@ -91,5 +100,6 @@
 - Chat quality in tiny mode is not measured (D-810 (3)). REQ-RUN-007 (first text within 10 s) is not decided in tiny mode.
 
 ## Hand over
-- Owner: tick the box above (verdict and acceptance), then Commit (`commit-phase`, `agent-app-commit`). The commit step merges into `goal/v4` and moves REQ-RUN-050 to 060 and the TC rows into N-2.4.1.
+- Owner: tick the box above (verdict and acceptance), then Commit (`commit-phase`, `agent-app-commit`). The commit step merges into `goal/v4`, moves REQ-RUN-050 to 060 and the TC rows into N-2.4.1, and adds A-282 to REQ-RUN-050 (D-814 (2)).
+- Deploy: the strict preflight (N-4) goes into the Deploy record and `README.md`.
 - Push (owner): `git push -4 origin goal/v4.tiny`.
