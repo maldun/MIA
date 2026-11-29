@@ -43,6 +43,28 @@ Planted defects of the fix round: `fix-round/defects.json` (ten defects, kept in
 LLS change log of the fix round: none beyond A-244 (every changed behaviour has its requirement or interface text there).
 Not fixed, as decided (D-578): V-5 (known limit, runbook order), V-7a (fingerprint sort order: the interface text was not changed in A-244 either; open for the re-verify), V-7c (note for SWITCH), V-10 (closed by keeping the defect file).
 
+## Second fix round (A-245, D-580, D-581, 2026-11-30)
+Amendment A-245 drafted in `d5cf563f` (four acceptance cases for R-1, the V-7a interface text); not installed yet (owner: `bash tools/apply_amendment_a245.sh --do`). R-2 fixed in `ca8565bd`.
+
+| Finding | Commit | Tests green (reported) | Change |
+|---|---|---|---|
+| R-1 | d5cf563f (drafts) | the drafts of `test_migration_move.py` (26 tests), `test_migration_run.py` (8), `test_migration_snapshots.py` (6), run from `red-tests/` on 5dc60cc5: OK. The new cases are green on unchanged code, as expected: the code was right and the checks had a gap | none in the code; TC-WFM-203 (d), TC-WFM-204 (A, B, A), TC-WFM-214 (c), TC-RUN-063 (library error); REQ-WFM-206, 207, 225, REQ-RUN-063 acceptance criteria and TR-MIGRATION-009 Draft |
+| R-2 | ca8565bd | `test_migrate_documents.py` (new case red first with `KeyError: 'fingerprint'`, then green) | `migrate._readable_report`: a JSON object without `fingerprint` gives `refused: cannot read the report <path>: no fingerprint`, exit 1; interface line of V-8 extended |
+| V-7a | d5cf563f | – | `interface.md`: the fingerprint sorts rows by `json.dumps(row, sort_keys=True)`, not by `[table, id, version]`; code and reports unchanged |
+
+Planted defects: `fix-round/defects-a245.json` (five). Against the drafts (a copy of the file with the `red-tests/` paths), each was caught by its new case only. Against the installed tests (before A-245), the four R-1 defects were NOT CAUGHT, which confirms R-1. `fix-round/defects.json` again caught 10 of 10, and its V-8 defect is also caught by the new R-2 case.
+
+| Finding | Defect | Caught by |
+|---|---|---|
+| R-1 (V-1) | "not kept" compared with the first old version | TC-WFM-204 (A, B, A) |
+| R-1 (V-2) | `migrate` records checked for version 1 only | TC-WFM-203 (d) |
+| R-1 (V-6) | the smallest earlier moved version restored | TC-WFM-214 (c) |
+| R-1 (V-3) | the catch moved around the library lookup | TC-RUN-063 (library error) |
+| R-2 | a report without fingerprint reaches `remove_old_rows` | `test_retire_with_a_report_without_fingerprint_says_so_in_one_line` |
+
+Regression set (`tools/regress.sh --base 5dc60cc5`, on ca8565bd): unit suite 2707 tests OK (skipped 4, expected failures 2). Only `test_decide_guard.py` and `test_judge_calibration.py` failed among the acceptance scripts (`behaviour.FUNCTIONS`, as before). On the `git archive` export of the base, `test_graph_loader`, `test_migration_import`, `test_migration_run`, `test_migration_snapshots`, `test_rules_rule_set`, `test_run_graph_order` and `test_stored_graph_run` were red, and they are OK in the worktree. The base export has no git, and `fixture_at_commit` and the rule-set diff read git. `trace_check.py`: no line changed by the draft. No real model was run.
+LLS change log: the reason `no fingerprint` (R-2) is in the interface text; nothing else.
+
 ## Planted defects (TR-MIGRATION-009)
 Each defect patched in for one run of its check (script outside the repository, monkeypatching `graph_migration`); the check must fail.
 
@@ -131,6 +153,8 @@ Each defect patched in for one run of its check (script outside the repository, 
 - T-01: the move calls `GraphModel._scoped` and `_first_refusal` (the save path's own first refusal) for every version before the first write (plan note of T-01); `graph_model.py` is unchanged.
 
 ## Open questions for Phase 4
+- **Re-verify of the second fix round (A-245):** only `d5cf563f` (drafts, D-581), the owner's install commit of A-245, and `ca8565bd` (R-2). Check the four cases against D-580 (1) and D-581, the planted defects of `fix-round/defects-a245.json` (before the install with the `red-tests/` paths), the R-2 refusal, and the V-7a interface text against `graph_migration.fingerprint`.
+- Status lines of A-245 to be set by the owner: REQ-WFM-206, 207, 225, REQ-RUN-063; TR-MIGRATION-009; the A-245 box in `test-spec.md`.
 - **Re-verify of the fix round (A-244):** only the commits b4a89111, e4b48926, 18d02bc9, 50d03186 (and the drafts 0f97bc1c, installed a6846ed9). Check D-579 (the exact rules, including the IF-203 v4 change and REQ-WFM-234 instead of a sentence in REQ-WFM-226), the planted defects of `fix-round/defects.json`, and V-7a, which neither A-244 nor the fix round touched (interface text vs. JSON-text sort order of the fingerprint).
 - Status lines of A-244 to be set by the owner: REQ-WFM-206, 207, 211, 225, 234, REQ-RUN-063, REQ-RTB-040; TR-MIGRATION-001, 009, 010; the A-244 box in `test-spec.md`.
 - The difference texts of the table above.
