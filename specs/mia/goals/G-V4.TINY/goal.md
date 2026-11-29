@@ -68,5 +68,5 @@ Inside the scope of G-V4 (`../G-V4/goal.md`).
 | Implement | done | T-01 to T-04 (T-04 added by D-813), `implementation-log.md`; A-281 approved (D-813 (1)), installed by the owner |
 | Verify | done | `verification-report.md` (2026-11-29, independent AI reviewer): verified, notes N-1 to N-5 decided in D-814; ticked by the owner 2026-11-29 (`91ad53b9`) |
 | Commit | done | merged into `goal/v4` by the owner at `7752f431` (2026-11-29), the acceptance of the unsupervised goal; requirements and checks moved into N-2.4.1 with A-282; TR-TINY-001 to 004 installed by the owner (`3c87e9bb`, D-815); `merge-request.md` |
-| Deploy | open | delivered with G-V4; SMOKE-RUN-002 on the owner's host |
+| Deploy | done | 2026-11-29 on the living MVP (dev+7752f431, the same code as `goal/v4` @ 0e60833f; D-816 (1), an exception to D-750 for TINY only): preflight OK, all three pins equal; SMOKE-RUN-002 pass (tiny: only llama3.2 loaded, header, answer, memory at most "lives in Graz" (nothing stored, FB-11); `/light!`: only gemma4:12b-it-qat; CPU step: llama3.2 at 100% CPU, local setting removed); strict preflight (N-4, D-813 (2)) noted in `deploy/README.md`; artifact `localhost/mia:g-v4-tiny` (`06683d350701`) kept; findings F-1 (orphaned socat on 8586), F-2 (EDIT's smoke on an empty store); `deployment-record.md` |
 | Validate | open | with G-V4 (the owner uses `/tiny!`) |
