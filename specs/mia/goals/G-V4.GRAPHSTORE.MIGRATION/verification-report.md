@@ -5,7 +5,54 @@
 **Date:** 2026-11-29   **Reviewer:** an independent AI reviewer (Opus 5.5, fresh context, never saw the implementation chat). Two read-only review agents (same model, fresh context, no access to the implementation log) read the code against the specification, one for T-01/T-02/A-243 and one for T-03 to T-06; I reproduced every finding of theirs that this report keeps. No person has read this report yet.
 **Decision record:** the owner's answers to the questions below get the next free numbers of MIGRATION's block (D-578 and up; amendments A-244 and up; Verify findings V-1 and up).
 
-## Verdict
+## Re-verify of the fix round (A-244), 2026-11-29
+**Scope:** only the amendment A-244 (`360b5589..a6846ed9`) and the fix commits (`a6846ed9..50d03186`: b4a89111, e4b48926, 18d02bc9, 50d03186). The later commits 8235ebbe and 708c9bea change docs only. **Reviewer:** an AI reviewer (Opus 5.5) that started with a fresh context (after `/clear`) from the handover, D-578, D-579 and this report, and never saw the fix-round chat. It runs in the same background job folder that the fix round used, so the clean clones are new folders (`<job tmp>/rv/`). No real model, no real data, no push.
+
+**Proposal: the fix round of V-1 to V-4, V-6, V-7b, V-8 and V-9 is verified.** Every A-244 rule is built as D-579 says, every new case fails on f7b792a3 and passes now, and the protected material changed only in the owner's install commit. No finding blocks. The goal's verdict waits for the second round of D-580 (R-1 through A-245, R-2, V-7a), the re-verify of that round, and the owner's Status lines of A-244 and A-245.
+
+- [ ] Re-verify of the A-244 fix round accepted by the owner. Date:
+
+| Check | Result |
+|---|---|
+| Protected material `360b5589..HEAD` (`tests/acceptance`, `tests/helpers`, `tests/smoke`, `tests/integration`, `contracts`, `benchmarks`, `stages.yaml`, both `test-requirements.md`, `deferred.md`, `eval/`, `threat-model.md`, `eval-spec.md`, `decomposition.yaml`) | changed only by a6846ed9 (owner, no agent co-author; 11 files). Each of these files is byte-identical to its draft: the eight test and helper files in `red-tests/`, `IF-203`, `IF-302` and `test-requirements.md` in `specs/mia/amendments/A-244/`. No protected file has changed since a6846ed9. `skills/`, `library/`, `eval/`, `.claude/`, `requirements*.txt` and Containerfile are unchanged, and no `.sysml` file changed |
+| Each A-244 case red before the fix, green after (clean clones; base = f7b792a3 code with a6846ed9's tests, head = 50d03186; venv `mia312`, PostgreSQL ran) | base: `test_migration_move` 2 F + 1 E (TC-WFM-203 c, 204 equal versions, 206 d), `test_migration_run` 1 F (TC-RUN-063 driver error), `test_migration_snapshots` 2 E (TC-WFM-214 a, b), `test_record_changes_migrate` 1 F (TC-RTB-040 no n), IF-302 contract 1 F (TC-IF-302-15 real), IF-203 v4 contract 1 F (TC-IF-203-22 real). Every mock side and every older case was green. head: all six OK (IF-203 v4: 2 skips, golden 16 as before) |
+| Regression set `tools/regress.sh --base a6846ed9` on the head clone | unit suite 2706 tests OK (skipped 4, expected failures 2). Acceptance scripts not OK: `test_decide_guard.py`, `test_judge_calibration.py` (`behaviour.FUNCTIONS`, red on every base, outside this goal) and `test_rules_rule_set.py`. That one fails only because the clone has no local branch `goal/v4` (`git diff goal/v4` exit 128); it is OK in the worktree. Against a6846ed9 the A-244 scripts and both contract suites went red → OK. `test_graph_loader`, `test_migration_import`, `test_run_graph_order` and `test_stored_graph_run` are red only in the base export (no git there), as in the first Verify |
+| `trace_check.py` | no new line against 360b5589 |
+| `goal_check.py --parent-ref goal/v4`, `agent_check.py` | no MIGRATION item; agent_check unchanged (one WARN of another suite) |
+| ruff (`E9,F,C901`), bandit on the 7 changed production files, base vs head | no new finding (no complexity increase reported) |
+| Fix-round defects `fix-round/defects.json` (`plant_defects.py`, head clone) | 10 of 10 caught, each by its new case |
+| My defects (`<job tmp>/rv/my-defects.json`, `my-defects2.json`) | 5 of 9 caught: V-3 re-raise, V-4 graph fields, V-4 connection fields, V-8 broken JSON, V-9 re-raise. One more of mine was a no-op and is not counted. **Not caught:** V-1 compared with the *first* old version instead of the one before; V-2 record check only for version 1; V-6 `min` instead of `max` of the earlier named versions; V-3 catch moved around the library lookup (rule 4). → R-1 |
+| `verify-repro/repro_findings.py` | base: V-1 to V-5, V-7a, V-7b FOUND. head: V-1, V-2, V-3, V-4, V-7b not found; V-5 and V-7a still FOUND (as decided: V-5 is a known limit, V-7a is open) |
+| My probes (`<job tmp>/rv/scripts/repro_reverify.py`, temp stores) | old versions A, B, A moved twice: stored `A, B, A` both times (correct). An empty author only in version 2 of `z9`: nothing saved, `z9` refused `schema source_author` (correct). `retire` with a report `{"kind": "real", "moved": ["g"]}` (no fingerprint): traceback `KeyError: 'fingerprint'`, exit 1 → R-2 |
+
+**The rules of D-579 against the code (inspection):**
+| Rule | Requirement / interface | Code | Agrees |
+|---|---|---|---|
+| (1) V-6 | REQ-WFM-225, IF-203 v4 row 26, error row, golden 17 | `snapshot_store._resolved`: no entry → `None` (skipped, listed under `skipped` only if non-empty); otherwise the greatest named old version ≤ the item's; none ≤ → `not_found`. `workflow_library.migrated_versions` maps old version → stored version. Mock does the same | yes. No production code reads the answer beyond `kept_as` (grep: only tests call `restore_snapshot`), so the change is additive as D-579 says |
+| (2) V-1 | REQ-WFM-207 | `_save_versions`: not kept ⇔ converted content equals the converted old version before it, checked before the `moved` skip on every run | yes |
+| (3) V-2 | REQ-WFM-206 | `_problems`: `record_tables.validate("graph_changes", …)` for every old version in `_plan`, before the first write; refusal `{graph, rule: schema, detail: <field>}` | yes |
+| (4) V-3 | REQ-RUN-063 | `core._lookup`: `except Exception` around `graph_versions` and `read_graph` only (the library `resolve` is outside), logged with the class, raised as `StorageError("unavailable")` | yes (by inspection; no check, R-1) |
+| (5) V-4 | REQ-WFM-211 | `_not_moved` with `CARRIED`, steps, connections (stored ID), document, sorted; before `_differences` | yes; `CARRIED` is the field set of `to_stored` |
+| (6) V-9 | REQ-WFM-234, TC-WFM-220 (unit) | `extensions/review/entry.py`: seed wrapped, one warning, review runs on | yes |
+| (7) V-8 | interface | `migrate._readable_report`: `refused: cannot read the report <path>: <reason>`, exit 1 for a missing file, broken JSON or a non-object | yes, except a readable object without the fields `retire` needs (R-2) |
+| (8) V-5 | runbook | `deploy/RUNBOOK.md`: the real move and `retire` on the files store before `files-to-db` | yes |
+| V-7b | REQ-RTB-040, IF-302 v16 golden 6 | `record_tables._migrate_entries` checks that `n` is present first, like the mock | yes |
+
+**Changed unit tests:** `test_snapshot_graphs.py` replaced the old `not_found` case for an unnamed item with two cases: an item named only for later versions (still `not_found`) and an unnamed item (skipped). It also added a case for a version between two named ones. `test_review_entry.py` and `test_migrate_documents.py` each got one case. None of these was weakened.
+
+**IF-203 frozen at G-V4:** row 26, the error row and golden 17 changed on the subgoal's line of work. D-579 treats the owner's install as the joint amendment. `goal_check.py --parent-ref goal/v4` reports nothing for MIGRATION. Sibling goals that call `restore_snapshot` see one more key only when an item was skipped.
+
+### Re-verify findings
+| ID | Severity | Finding | Proposed destination |
+|---|---|---|---|
+| R-1 | low (checks only; the code is right) | Three A-244 rules are not tied down by any check. The checks pass if V-1 compares with the first old version instead of the one before it (an A, B, A history would lose its last version), if V-2 checks only version 1's record, or if V-6 picks the smallest earlier named version instead of the greatest. Rule (4), the catch staying outside the library lookup, has no check either | Phase 3: four unit cases (A, B, A moved twice keeps three versions; a refused record only in version 2 saves nothing; entries for old versions 1 and 2, item old version 3 → the stored version of old 2, not of old 1; an error of the library's `resolve` still raises), no amendment needed. Or accept |
+| R-2 | low | `migrate retire` with a JSON object that lacks `fingerprint` (a hand-edited or truncated report with `kind: real` and `moved`) still ends in a traceback. V-8 covered only a missing file, broken JSON and a non-object | Phase 3: the same one-line refusal when `fingerprint` is missing, with a unit case in `test_migrate_documents.py`. Or accept: `migrate` itself never writes such a report |
+| V-7a | low (open since Verify) | the fingerprint sorts rows by their JSON text; the interface says "the sorted list of [table, id, version, …]"; they differ from 10 versions of one record on | interface text to the built order (an amendment of the interface wording; reports already written stay valid), or code sorts by `[table, id, version]` (changes every fingerprint) |
+
+### Owner's decisions (re-verify)
+**Answered 2026-11-29 (D-580):** R-1 by acceptance cases in amendment A-245, not by the unit cases I recommended. A-245 is drafted by a fresh Plan session and installed by the owner; its V-6 case touches IF-203 v4 only if it needs a golden. R-2 is fixed in the same round, as recommended. V-7a: the interface text follows the built order, as recommended. Next: `specs/mia/handover-2026-11-29-g-v4-migration-a245-next.md`.
+
+## Verdict (first Verify, 2026-11-29)
 **Proposal: verified with accepted deviations, after a small fix round (Phase 3) for V-1, V-2, V-3, V-7b and V-8, and the owner's answers on V-4 to V-6.**
 
 Every one of the 40 requirements in scope has a green check that I ran myself in a clean checkout with the venv `mia312`. The PostgreSQL checks ran on a throw-away postgres:16 and did not skip. The protected material differs from the baseline only by A-242 and A-243. Both match their staged drafts byte for byte; the owner installed them and approved their items. My six planted defects each fail a check, and so do the 28 of the implementation log.
