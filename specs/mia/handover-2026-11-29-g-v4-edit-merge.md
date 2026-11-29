@@ -33,7 +33,7 @@ git push -4 origin goal/v4
 2. Record in `specs/mia/goals/G-V4.EDIT/goal.md`: Commit done (the merge commit); Deploy: with the next G-V4 build, as RUN (`4af3f050`), or empty with a reason; Validate: the first test run of G-V5 (parked, D-386). In `specs/mia/goals/G-V4/goal.md`: A-210, A-211, A-213 applied (if the Commit session has not done it).
 3. Tell the other lines (they wait for this merge):
    - CONTEXT: merge `goal/v4` (`handover-2026-11-29-g-v4-context-merge-v4.md` on `goal/v4.context`; start prompt there), then Plan step 4 part 2 (`handover-2026-11-29-g-v4-context-red-tests-page.md`; it holds TD-120's trigger), then T-04.
-   - REPLAY: Implement may start; EDITPLUS: Plan may start (corrects golden 11, 12, D-673).
+   - REPLAY: its Plan (steps 1a to 3 run now, D-693) needs EDIT on `goal/v4` for its red tests (step 4); Implement after its plan gate. EDITPLUS: Plan may start (corrects golden 11, 12, D-673).
    Coordination: `handover-2026-11-29-g-v4-lines-edit-context-replay-code.md` on `goal/v4.edit`.
 
 ## Numbers after the merge
