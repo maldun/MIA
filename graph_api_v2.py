@@ -515,9 +515,10 @@ def create_graph_v2_blueprint(backend, store, is_owner, allowed_origins, *, live
     return bp
 
 
-def create_app(backend, accounts_store, store, allowed_origins, *, live=None):
+def create_app(backend, accounts_store, store, allowed_origins, *, live=None, build=None):
     """IF-104 v2 as a Flask app of its own: the account routes of IF-101, the guard, and the v2 routes on `backend` (REQ-API-030); the owner is the first account.
-    `live`: see create_graph_v2_blueprint (keyword only, so the positional calls of VIEW cannot shift, D-470)"""
+    `live`: see create_graph_v2_blueprint (keyword only, so the positional calls of VIEW cannot shift, D-470).
+    `build`: the builder run of the build route (IF-106, G-V4.BUILDER); a stub for the red tests of A-293, the route is not built yet"""
     if store not in STORES:
         raise ValueError('the setting "store" must be "files" or "database", not %s' % (_shown(store),))
     origins = list(allowed_origins)
