@@ -17,7 +17,7 @@ Two findings are gaps in the specification that the owner would notice at the pa
 
 The rest (V-3 to V-9) is low or informational.
 
-- [ ] Verified by the owner. Date:
+- [X] Verified by the owner. Date: 2026-11-29
 
 ## Automated checks (all run by me on 2026-11-29; venv `mia312` Python 3.12, node 22.22.0, Playwright 1.64.1 with headless Firefox; no model runs)
 | Check | Result |
@@ -205,7 +205,7 @@ Numbers for the decisions: D-680 onward (EDIT's range D-660 to D-689), amendment
 ### Proposal
 **Verified with accepted deviations**, as proposed in the first report and decided in D-680 to D-684, once the owner has answered Q-8 and Q-9 below. A-213's approval is recorded by the owner's commit `6cab4776`. T-08 meets REQ-GA-090 and REQ-GA-017 (changed): their checks are green, and the seven defects I planted were all caught. The protected material changed only by A-213's install, byte for byte. V-3 is closed. The status-bar part of V-5 is closed. The new findings V-10 to V-12 are Low or Info. None is an implementation defect.
 
-- [ ] Re-verify accepted by the owner. Date:
+- [X] Re-verify accepted by the owner. Date: 2026-11-29
 
 ### Protected material (TR-EDIT-007)
 | Check | Result |
