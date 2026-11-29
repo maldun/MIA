@@ -724,7 +724,10 @@ def sync_copy(when):
     if _autosync is not None:
         _autosync.run(when)
 
-_workflow_library = WorkflowLibrary(_votes_store, is_owner=accounts.owner_check(cfg, _votes_store), pins=lambda: pins_from_config(cfg))             # IF-203 on the same storage; the review workflow is its first entry (a draft); the owner of the snapshots is `owner_account`, else the first account
+# IF-203 on the same storage; the owner of the snapshots is `owner_account`, else the first account. With "store": "database" the stored graphs
+# are in the database while the library stays on files: the library names them through `graphs` (A-243, REQ-WFM-232, 233)
+_library_graphs = Storage(_live_store) if _graph_store == "database" else None
+_workflow_library = WorkflowLibrary(_votes_store, is_owner=accounts.owner_check(cfg, _votes_store), pins=lambda: pins_from_config(cfg), graphs=_library_graphs)
 
 def run_memory_skill(inputs):
     """the skill memory_write: what to remember from one message of the user"""

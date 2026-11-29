@@ -74,5 +74,57 @@ class Commands(unittest.TestCase):
         self.assertEqual(stop.exception.code, 2)
 
 
+class LibraryOnFilesGraphsInTheDatabase(unittest.TestCase):
+    """A-243, D-577: --data together with --database-url = the library on files, the stored graphs in the database (here a second files store
+    stands in for the database through open_db)."""
+
+    def setUp(self):
+        self.data, self.db = (tempfile.mkdtemp(prefix=p) for p in ("migrate-lib-", "migrate-db-"))
+        for folder in (self.data, self.db):
+            self.addCleanup(shutil.rmtree, folder, True)
+        ms.review_store(FileBackend(self.data))
+        self.opened = []
+
+    def open_db(self, url):
+        self.opened.append(url)
+        return FileBackend(self.db)
+
+    def run_both(self, *argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = migrate.main(list(argv) + ["--data", self.data, "--database-url", "postgresql://db/mia"], open_db=self.open_db)
+        return code, out.getvalue().splitlines()
+
+    @mark.req("REQ-WFM-229", "REQ-WFM-231")
+    def test_the_move_saves_into_the_database_and_retire_removes_on_files(self):
+        """Example: move-documents --real --data D --database-url U -> review stored in U, not in D; retire --report R -> workflows of D empty, U as before."""
+        # Given the old review in the data folder and an empty database
+        # When the real move runs on both
+        code, _ = self.run_both("move-documents", "--real")
+        # Then the stored review is in the database and the data folder holds no graph
+        self.assertEqual((code, FileBackend(self.db).ids("graphs"), FileBackend(self.data).ids("graphs")), (0, ["review"], []))
+        # When retire runs with the real report
+        folder = os.path.join(self.data, "reports", "migration")
+        real = os.path.join(folder, next(n for n in os.listdir(folder) if n.endswith("-real.json")))
+        before = sorted(FileBackend(self.db).ids("graphs"))
+        done = self.run_both("retire", "--report", real)
+        # Then the old row is gone from the data folder and the database is as it was
+        self.assertEqual((done[0], FileBackend(self.data).ids("workflows"), sorted(FileBackend(self.db).ids("graphs"))), (0, [], before))
+        self.assertEqual(self.opened, ["postgresql://db/mia", "postgresql://db/mia"])
+
+    @mark.req("REQ-WFM-230")
+    def test_the_trial_copies_both_stores(self):
+        """Example: move-documents --trial --data D --database-url U, U holding g1 -> the trial store holds review and g1; D and U unchanged."""
+        # Given a stored graph in the database
+        ms.stored(FileBackend(self.db), ms.simple_graph("g1", "one"))
+        # When the trial runs on both
+        code, lines = self.run_both("move-documents", "--trial")
+        copy = lines[0].split(": ", 1)[1]
+        self.addCleanup(shutil.rmtree, copy, True)
+        # Then the trial store holds both, and the two stores are as before
+        self.assertEqual((code, sorted(FileBackend(copy).ids("graphs"))), (0, ["g1", "review"]))
+        self.assertEqual((FileBackend(self.data).ids("graphs"), FileBackend(self.db).ids("graphs")), ([], ["g1"]))
+
+
 if __name__ == "__main__":
     unittest.main()

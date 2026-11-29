@@ -39,12 +39,13 @@ def review_workflow():
     return {"nodes": nodes, "edges": edges, "implemented_by": "review_chat.run_review", "title": "Literature review"}
 
 
-def ensure_review_graph(storage, author="library"):
-    """REQ-WFM-226: saves the stored `review` only when neither the old `workflows/review` (the move takes it over) nor a stored `review` exists;
-    True if it was saved now"""
-    if storage.backend.versions("workflows", REVIEW_ID) or storage.backend.versions("graphs", REVIEW_ID):
+def ensure_review_graph(storage, author="library", graphs=None):
+    """REQ-WFM-226, 233: saves the stored `review` into the graph store `graphs` (the library store `storage` when left out) only when neither the
+    old `workflows/review` of the library store (the move takes it over) nor a stored `review` exists; True if it was saved now"""
+    graphs = graphs or storage
+    if storage.backend.versions("workflows", REVIEW_ID) or graphs.backend.versions("graphs", REVIEW_ID):
         return False
-    result = GraphModel(storage, author=author).save_graph(graph_migration.to_stored(REVIEW_ID, review_workflow())["graph"])
+    result = GraphModel(graphs, author=author).save_graph(graph_migration.to_stored(REVIEW_ID, review_workflow())["graph"])
     if not result.saved:
         raise ValueError("the review graph was not saved: %s" % (result.rules or result.rule))
     return True

@@ -77,11 +77,13 @@ def _storage_call(call, *args, **kw):
 
 
 class WorkflowLibrary:
-    def __init__(self, storage, costs=None, meta=None, is_owner=None, pins=None):
+    def __init__(self, storage, costs=None, meta=None, is_owner=None, pins=None, graphs=None):
         # costs: node id -> {"seconds", "calls", "tokens"} as measured by the runs (IF-202), or a function that gives them
         # is_owner: account -> bool, the account that creates accounts (REQ-WFM-066); without it nobody is the owner and every snapshot call is `forbidden`
         # pins: the model pins in force (eval-spec.md) as stored in a snapshot; a mapping or a function that gives it
+        # graphs: the Storage of the stored graphs and their records of changes; left out, the library's own (A-243, REQ-WFM-232)
         self._storage, self._meta = storage, meta or TableMeta(storage)
+        self._graphs = graphs or storage
         self._costs = costs if callable(costs) else (lambda: costs or {})
         self._is_owner = is_owner or (lambda account: False)
         self._pins = pins if callable(pins) else (lambda: dict(pins or {}))
@@ -90,8 +92,13 @@ class WorkflowLibrary:
 
     @property
     def storage(self):
-        """the Storage of the library, where the review extension seeds its stored graph (REQ-WFM-226)"""
+        """the Storage of the library, where the review extension looks for the old review (REQ-WFM-226, 233)"""
         return self._storage
+
+    @property
+    def graph_storage(self):
+        """the Storage of the stored graphs, where the review extension seeds its graph (REQ-WFM-233)"""
+        return self._graphs
 
     @staticmethod
     def _kind(kind):
@@ -201,10 +208,10 @@ class WorkflowLibrary:
     # --- stored graphs in snapshots (IF-203 v4, A-240; REQ-WFM-222 to 225): the header table `graphs`, no pointer ---
 
     def graph_ids(self):
-        return _storage_call(self._storage.ids, "graphs")
+        return _storage_call(self._graphs.ids, "graphs")
 
     def newest_graph_version(self, graph_id):
-        return len(_storage_call(self._storage.history, "graphs", graph_id))
+        return len(_storage_call(self._graphs.history, "graphs", graph_id))
 
     def has_record(self, kind, record_id):
         """whether an item of a library kind still has a record (the old kinds lose theirs when the owner retires them, REQ-WFM-225)"""
@@ -221,7 +228,7 @@ class WorkflowLibrary:
             raise
         for number in range(1, stored + 1):
             try:
-                doc = self._storage.get("graph_changes", "%s/%d" % (record_id, number))["doc"]
+                doc = self._graphs.get("graph_changes", "%s/%d" % (record_id, number))["doc"]
             except StorageError as err:
                 if err.code == "not_found":
                     continue
@@ -239,7 +246,7 @@ class WorkflowLibrary:
         except ImportError:
             import graph_api_v2      # imported here: the graph API imports this module
         try:
-            return graph_api_v2.restore_version(self._storage, graph_id, version, author, reason)
+            return graph_api_v2.restore_version(self._graphs, graph_id, version, author, reason)
         except graph_api_v2.NotFound as err:
             raise WorkflowLibraryError("not_found", detail={"kind": "graphs", "id": graph_id, "version": version}) from err
         except graph_api_v2.Refused as err:

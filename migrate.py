@@ -8,6 +8,7 @@ Migration between the file storage and the database, and the library export and 
   python -m MIA.migrate lag            --data DIR | --database-url URL  --copy DIR
   python -m MIA.migrate sync           --data DIR | --database-url URL  --copy DIR
   python -m MIA.migrate move-documents --trial | --real  --data DIR | --database-url URL  [--reports DIR]
+      (move-documents, retire, import with both --data and --database-url: the library on files, the stored graphs in the database)
   python -m MIA.migrate retire         --report PATH  --data DIR | --database-url URL  [--archive DIR]
   python -m MIA.migrate import SKILL... [--yes]  --data DIR | --database-url URL
 
@@ -170,17 +171,21 @@ def _copy_command(parser, args, open_db):
     return 0
 
 
-def _open_live(parser, args, open_db):
-    """the live store of a migration command: the database when an address is given, else the data folder"""
+def _open_stores(parser, args, open_db):
+    """(library store, graph store) of a migration command: the database when only an address is given, the data folder when only a folder is;
+    both given = the library on files, the stored graphs in the database (A-243, REQ-WFM-229 to 231)"""
     if not (args.data or args.database_url):
         parser.error("%s needs the live store (--data or --database-url)" % args.command)
-    if not args.database_url and not os.path.isdir(args.data):
+    if args.data and not os.path.isdir(args.data):
         raise CannotOpen("no such folder: %s" % args.data)
-    return open_db(args.database_url) if args.database_url else FileBackend(args.data)
+    if args.data and args.database_url:
+        return FileBackend(args.data), open_db(args.database_url)
+    live = open_db(args.database_url) if args.database_url else FileBackend(args.data)
+    return live, live
 
 
 def _migration_command(parser, args, open_db):
-    """move-documents and retire (G-V4.GRAPHSTORE.MIGRATION)"""
+    """move-documents, retire and import (G-V4.GRAPHSTORE.MIGRATION)"""
     if args.command == "move-documents" and args.trial == args.real:
         parser.error("move-documents needs exactly one of --trial and --real")
     if args.command == "retire" and not args.report:
@@ -191,25 +196,28 @@ def _migration_command(parser, args, open_db):
     if args.command == "move-documents" and not reports:
         parser.error("move-documents on a database needs --reports")
     try:
-        live = _open_live(parser, args, open_db)
+        library, graphs = _open_stores(parser, args, open_db)
     except CannotOpen as err:
         print("cannot open the live store: %s" % err)
         return 1
+    apart = graphs is not library
     try:
         if args.command == "retire":
-            return _retire(live, args)
+            return _retire(library, args)
         if args.command == "import":
-            return _import(live, args)
+            return _import(graphs, args)
         if args.trial:
-            report, copy = graph_migration.trial(live)
+            report, copy = graph_migration.trial(library, graph_backend=graphs if apart else None)
             print("trial store: %s" % copy)
         else:
-            report = graph_migration.real_move(Storage(live))
+            report = graph_migration.real_move(Storage(library), graphs=Storage(graphs) if apart else None)
     except StorageError as err:
         print(_explain(err))
         return 1
     finally:
-        live.close()
+        library.close()
+        if apart:
+            graphs.close()
     for line in graph_migration.report_lines(report):
         print(line)
     json_path, txt_path = graph_migration.write_report(report, reports)

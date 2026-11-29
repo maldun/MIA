@@ -14,7 +14,7 @@ def make(services):
     def run(text, on_delta, on_emotion, should_stop, ask=None, options=None, monitor=None, files=None, reports=None, run_report=None):
         # REQ-WFM-226: the review's graph is seeded as a stored graph when a review run starts, not when the app starts: a start writes no graph
         # into the live store (the copy and its lag of REQ-API-062, 064 stay as they were; D-576)
-        review_entry.ensure_review_graph(services.library.storage)
+        review_entry.ensure_review_graph(services.library.storage, graphs=services.library.graph_storage)
         def run_skill(name, inputs):
             result = services.core.run(name, inputs, should_stop=should_stop, started_by="command")
             if result.status == "stopped":

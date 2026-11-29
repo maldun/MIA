@@ -6,8 +6,10 @@ graph with the same ID, through CORE's save path, and writes one `migrate` recor
 specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/interface.md.
 
 - to_stored(graph_id, doc, kind="workflow") -> {"graph": <stored form>} | {"refused": {"rule", "detail"}}
-- move_documents(storage, author="migration") -> report; real_move(storage) -> report (kind `real`)
-- trial(live_backend, folder=None) -> (report, folder) (kind `trial`, on a copy in a new files store)
+- move_documents(storage, author="migration", kind="real", graphs=None) -> report; real_move(storage, graphs=None) -> report (kind `real`)
+- trial(library_backend, folder=None, graph_backend=None) -> (report, folder) (kind `trial`, on a copy of both stores in a new files store)
+The library store (`storage`) holds the old rows; the graph store (`graphs`, the library store when left out) the stored graphs and their records
+of changes (A-243, REQ-WFM-229 to 231): an installation with "store": "database" keeps the library on files and the graphs in the database.
 - fingerprint(backend) -> SHA-256 hex of the old rows of `workflows` and `context_graphs`
 - write_report(report, folder) -> (json_path, txt_path)
 - remove_old_rows(storage, report_path, archive_folder) -> {"removed", "archive"}; refuses with MigrationRefused
@@ -79,10 +81,10 @@ def _now():
     return datetime.now(timezone.utc)
 
 
-def _derived_row(storage, record_id, newest):
-    """REQ-WFM-204: a derived document names its skill's stored graph, the pipeline `<name>@<version>` the import saves it as"""
+def _derived_row(graphs, record_id, newest):
+    """REQ-WFM-204: a derived document names its skill's stored graph (in the graph store), the pipeline `<name>@<version>` the import saves it as"""
     pipeline = newest.get("pipeline")
-    imported = isinstance(pipeline, str) and bool(storage.backend.versions("graphs", pipeline))
+    imported = isinstance(pipeline, str) and bool(graphs.backend.versions("graphs", pipeline))
     return {"document": record_id, "skill": newest["skill"], "graph": pipeline if imported else NOT_IMPORTED}
 
 
@@ -115,8 +117,9 @@ def _moved_sources(storage, graph_id, table):
     return moved, pending
 
 
-def _plan(storage, model):
-    """Every old graph converted and checked before the first write (REQ-WFM-206): (work, derived rows, refused rows)"""
+def _plan(storage, graph_store, model):
+    """Every old graph of the library store converted and checked against the graph store before the first write (REQ-WFM-206, 229):
+    (work, derived rows, refused rows)"""
     work, derived, refused = [], [], []
     tables_of = {}
     for table, record_id, found in _old_graphs(storage.backend):
@@ -125,12 +128,12 @@ def _plan(storage, model):
         if not found:
             continue
         if "skill" in found[-1]["doc"]:
-            derived.append(_derived_row(storage, record_id, found[-1]["doc"]))
+            derived.append(_derived_row(graph_store, record_id, found[-1]["doc"]))
             continue
         if len(tables_of[record_id]) > 1:
             refused.append({"graph": record_id, "rule": "conflict", "detail": "in %s" % " and ".join(tables_of[record_id])})
             continue
-        moved, pending = _moved_sources(storage, record_id, table)
+        moved, pending = _moved_sources(graph_store, record_id, table)
         if moved is None:
             refused.append({"graph": record_id, "rule": "conflict", "detail": "a stored version without a migrate entry"})
             continue
@@ -215,33 +218,38 @@ def _row(model, item, kept):
             "connections": [len(newest_old["edges"]), len(newest["edges"])], "versions": [len(item["entries"]), versions], "differences": differences}
 
 
-def move_documents(storage, author="migration", kind="real"):
-    """The move on one Storage (REQ-WFM-200, 204 to 208, 210, 211): all or nothing, every old graph checked before the first write."""
-    model = GraphModel(storage, author=author)
+def move_documents(storage, author="migration", kind="real", graphs=None):
+    """The move of the old rows of `storage` into the graph store `graphs` (the same Storage when left out; REQ-WFM-200, 204 to 208, 210, 211,
+    229): all or nothing, every old graph checked before the first write."""
+    graphs = graphs or storage
+    model = GraphModel(graphs, author=author)
     report = {"kind": kind, "time": _now().isoformat(timespec="seconds"), "fingerprint": fingerprint(storage.backend), "moved": False,
               "rows": [], "derived": [], "refused": []}
-    work, report["derived"], report["refused"] = _plan(storage, model)
+    work, report["derived"], report["refused"] = _plan(storage, graphs, model)
     if report["refused"]:
         return report
-    kept = [_save_versions(storage, model, item, author) for item in work]
+    kept = [_save_versions(graphs, model, item, author) for item in work]
     report["rows"] = [_row(model, item, done) for item, done in zip(work, kept)]
     report["moved"] = True
     return report
 
 
-def real_move(storage):
-    """The move on the live store, report kind `real`."""
-    return move_documents(storage, kind="real")
+def real_move(storage, graphs=None):
+    """The move on the live stores, report kind `real`."""
+    return move_documents(storage, kind="real", graphs=graphs)
 
 
-def trial(live_backend, folder=None):
-    """The move on a copy of every record of the live store in a new files store (REQ-WFM-209); the live store is only read. Returns (report, folder)."""
+def trial(library_backend, folder=None, graph_backend=None):
+    """The move on a copy of every record of the library store and then of the graph store in one new files store (REQ-WFM-209, 230); both
+    stores are only read. Returns (report, folder)."""
     folder = folder or tempfile.mkdtemp(prefix="mia-migration-trial-")
     copy = FileBackend(folder)
-    for table in sorted(table_definitions()):
-        for record_id in live_backend.ids(table):
-            for entry in live_backend.versions(table, record_id):
-                copy.append(table, record_id, entry)
+    sources = [library_backend] + ([graph_backend] if graph_backend is not None and graph_backend is not library_backend else [])
+    for source in sources:
+        for table in sorted(table_definitions()):
+            for record_id in source.ids(table):
+                for entry in source.versions(table, record_id):
+                    copy.append(table, record_id, entry)
     return move_documents(Storage(copy), kind="trial"), folder
 
 

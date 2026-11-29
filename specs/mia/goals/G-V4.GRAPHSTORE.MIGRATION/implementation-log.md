@@ -37,6 +37,11 @@ Each defect patched in for one run of its check (script outside the repository, 
 | T-03 | an import that always adds a version | TC-WFM-209, 210 | fails (2 failures) |
 | T-03 | a changed import saved without the yes | TC-WFM-210 | fails |
 | T-03 | chat imported | TC-WFM-211 | fails |
+| A-243 | a moved graph saved into the library store instead of the graph store | TC-WFM-218 | fails |
+| A-243 | a trial that copies only the library store | TC-WFM-218 | fails |
+| A-243 | a removal that also removes from the graph store | TC-WFM-218 | fails |
+| A-243 | a restore saved into the library store | TC-WFM-219 | fails (error: the graph store's version is not found) |
+| A-243 | review seeded into the library store | TC-WFM-219 | fails (error: no `review` in the graph store) |
 
 ## Findings
 | Finding | Task | Covered by test |
@@ -49,7 +54,7 @@ Each defect patched in for one run of its check (script outside the repository, 
 | Amendment | What | Decision | State |
 |---|---|---|---|
 | A-242 | F-1: the graph fixtures converted with the skill's own budget (`tools/make_core_fixtures.py`, commit `45260553`); the fixture guard of TR-MIGRATION-003 (`FIXTURE_COMMIT`, two docstrings) moves from `d3d449bb` to that commit | D-574 | drafted; on a scratch clone the import checks are green with the T-03 draft; install with `tools/apply_amendment_a242.sh` |
-| A-243 | F-2: library store and graph store: REQ-WFM-229 to 233, TC-WFM-218, 219, interface "Two stores" (`66c1b6e1`); new `test_migration_two_stores.py`; TR-MIGRATION-001, 005, 009, 011 changed (Draft until re-approved) | D-575, D-577 | drafted; red by `TypeError` on scratch; installed with A-242 by the same script |
+| A-243 | F-2: library store and graph store: REQ-WFM-229 to 233, TC-WFM-218, 219, interface "Two stores" (`66c1b6e1`); new `test_migration_two_stores.py`; TR-MIGRATION-001, 005, 009, 011 changed | D-575, D-577 | installed by the owner (`c7b89a25`, together with A-242); approved by the owner in the session of 2026-11-29, the Status lines of REQ-WFM-229 to 233, TR-MIGRATION-001, 003, 005, 009, 011 and the TC-WFM-218/219 box still to be set by the owner; code: see the A-243 commit |
 
 ## Stop conditions hit
 | Date | Task | Condition | Escalated to | Outcome |
@@ -73,6 +78,8 @@ Each defect patched in for one run of its check (script outside the repository, 
 | `sync_skills` keeps its name and signature and returns `{"stored", "not_imported", "graphs", "problems"}`; `tools/sync_workflows.py` prints that list and lost `--do` | `run_workflow.sync_skills`, `tools/sync_workflows.py` | plan option "a report of the skills and their stored graphs" |
 | `migrate import` prints one line per skill (`<skill>: saved|unchanged <graph> version <n>`, `<skill>: refused, <reason>`, `<skill>: differs from <graph> version <n>, nothing saved (--yes saves it)` with one line per difference below); exit 1 when any skill was refused or differs without `--yes`, the other skills still run | `migrate._import` | interface names only the command; Verify: accept the texts |
 | `migrate import` reads the skills and the library beside `migrate.py` (no option for other folders) | `migrate._skill_core` | none |
+| `web_app` gives the library a separate graph store only with `"store": "database"`; on files the library keeps its one Storage (two Storage objects on one folder would split the change listeners) | `web_app._workflow_library` | none; `test_web_app_live_store.py` checks both |
+| `migrate.py` with both `--data` and `--database-url`: `move-documents`, `retire` and `import` take the library from the folder and the graphs from the database; `files-to-db`, `db-to-files`, `lag`, `sync` keep their meaning | `migrate._open_stores` | interface "Two stores" (D-577: unit test `test_migrate_documents.py`) |
 | Report file names use UTC time with microseconds (`20261129T101500123456Z-trial.json`) so two reports of one second do not overwrite each other | `graph_migration.write_report` | interface: `<time>-<kind>.json` |
 
 ## Decisions

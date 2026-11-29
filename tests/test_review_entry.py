@@ -24,17 +24,19 @@ class ReviewEntry(unittest.TestCase):
         self.assertEqual((len(self.storage.history("graphs", "review")), self.storage.ids("workflows")), (1, []))
 
     def test_a_review_run_seeds_the_graph_before_it_starts(self):
-        """REQ-WFM-226, D-576: the review task seeds the stored graph when its run starts (the run itself is replaced here)."""
+        """REQ-WFM-226, 233, D-576: the review task seeds the stored graph into the library's graph store when its run starts (the run itself is
+        replaced here); the library store gets no graph."""
         seen = []
-        services = types.SimpleNamespace(library=types.SimpleNamespace(storage=self.storage), web_get=None, core=None, scholar=None, cfg={},
-                                         pipeline_event=None, speaker=lambda task: None)
+        graphs = Storage(FileBackend(tempfile.mkdtemp()))
+        services = types.SimpleNamespace(library=types.SimpleNamespace(storage=self.storage, graph_storage=graphs), web_get=None, core=None,
+                                         scholar=None, cfg={}, pipeline_event=None, speaker=lambda task: None)
         original = entry_.review_chat.run_review
-        entry_.review_chat.run_review = lambda *args, **kwargs: seen.append(self.storage.ids("graphs")) or "report"
+        entry_.review_chat.run_review = lambda *args, **kwargs: seen.append(graphs.ids("graphs")) or "report"
         try:
             answer = entry_.make(services)("question", None, None, lambda: False)
         finally:
             entry_.review_chat.run_review = original
-        self.assertEqual((answer, seen), ("report", [["review"]]))
+        self.assertEqual((answer, seen, self.storage.ids("graphs")), ("report", [["review"]], []))
 
     def test_data_and_process_nodes_alternate_and_the_chain_has_no_cycle(self):
         doc = re_.review_workflow()
