@@ -1,8 +1,12 @@
 // The replay part of the history row (N-5, G-V4.REPLAY, page-interface-note.md sections 1 and 3): the record of the version shown (part
 // changeList, REQ-GA-091 to 096) and the controls of a playback. Only reads (route 7); every text of a record goes in as text (REQ-GA-096).
-// T-01 builds the list and a first playback of the span's entries, enough for the line of an entry (TC-GA-079); the played graph, the marks,
-// the jumps and boundary checks, the comparison and the layout come with T-02 to T-05.
+// T-01 built the list, T-02 the playback step by step: the played graph drawn with the mark of the changed part (REQ-GA-097 to 102); the jumps
+// and boundary checks, the comparison and the layout come with T-03 to T-05.
 import { entryText, reasonText, recordHead, recordKindWords, entriesInOrder } from './change-list.js';
+import { playSpan } from './playback.js';
+
+/** the word of a change on a step or a connection (REQ-GA-100, the words of the comparison, REQ-GA-116); a header change marks nothing */
+const WORDS = { add: 'added', remove: 'removed', change: 'changed' };
 
 export function createReplay({ document, viewer, api }) {
   const el = (tag, attrs = {}, ...children) => {
@@ -28,9 +32,12 @@ export function createReplay({ document, viewer, api }) {
   historyRow.insertBefore(part, historyRow.querySelector('[data-later=REPLAY]').parentElement);      // before the later lines, which stay (D-695)
 
   let records = [];        // route 7's items of the open graph
+  let graphId = null;      // the open graph
+  let start0 = null;       // the content of the span's start version (route 4) in a playback
   let shownVersion = null; // the version the history shows; its record is listed (D-700)
   let asked = 0;           // the newest route 7 call; an older answer is dropped
   let mode = 'record';
+  let shownMarks = {};     // {ID: word} of the picture the replay part handed to the drawing
   let steps = [];
   let step = 0;
   let from = null;
@@ -78,18 +85,36 @@ export function createReplay({ document, viewer, api }) {
     offer(end, mode === 'playback');
   }
 
-  /** the entries of every record after From up to To, in version and entry order */
-  function spanSteps() {
-    return records.filter((r) => r.version > from && r.version <= to).sort((a, b) => a.version - b.version)
-      .flatMap((r) => entriesInOrder(r).map((e) => ({ kind: 'entry', version: r.version, n: e.n, op: e.op, target: e.target, jump: null, entry: e })));
+  /** the played graph after the steps taken: the start version's content at step 0 */
+  const playedGraph = (k) => (k === 0 ? start0 : steps[k - 1].graph);
+
+  /** the picture of the current step: a removed step or connection stays drawn, marked, until the next step (D-702) */
+  function drawStep() {
+    const marks = { nodes: {}, edges: {} };
+    let graph = playedGraph(step);
+    if (step > 0) {
+      const { op, target } = steps[step - 1];
+      const [verb, what] = op.split('_');
+      if (what === 'step' || what === 'connection') marks[what === 'step' ? 'nodes' : 'edges'][target] = WORDS[verb];
+      if (verb === 'remove') graph = playedGraph(step - 1);
+    }
+    shownMarks = { ...marks.nodes, ...marks.edges };
+    viewer.drawPlayed({ graph, marks });
+  }
+
+  /** back to the record of the version shown; its picture drawn again without a mark (REQ-GA-102) */
+  function leave() {
+    mode = 'record';
+    steps = [];
+    step = 0;
+    start0 = null;
+    shownMarks = {};
   }
 
   /** the record follows the version shown (D-700); a playback ends when another version is shown */
   async function follow(answer) {
     const call = ++asked;
-    mode = 'record';
-    steps = [];
-    step = 0;
+    leave();
     if (!answer) {
       records = [];
       shownVersion = from = to = null;
@@ -103,6 +128,7 @@ export function createReplay({ document, viewer, api }) {
     }
     if (call !== asked) return;
     records = got;
+    graphId = answer.graph.id;
     shownVersion = answer.version;
     const earlier = records.map((r) => r.version).filter((v) => v < shownVersion);
     from = earlier.length ? Math.max(...earlier) : shownVersion;
@@ -113,21 +139,44 @@ export function createReplay({ document, viewer, api }) {
   viewer.onHistory((answer) => { follow(answer); });
   fromChoice.addEventListener('change', () => { from = Number(fromChoice.value); render(); });
   toChoice.addEventListener('change', () => { to = Number(toChoice.value); render(); });
-  start.addEventListener('click', () => {
+  /** the playback of From to To begins at the start version's content (REQ-GA-097) */
+  start.addEventListener('click', async () => {
+    const call = asked;
+    let content;
+    try {
+      content = (await api.readGraph(graphId, from)).graph;
+    } catch {
+      return;      // the error line of a failed route is T-03's (REQ-GA-112)
+    }
+    if (call !== asked) return;      // another version was shown meanwhile
+    start0 = content;
+    steps = playSpan({ records, contents: { [from]: content }, from, to }).steps;
     mode = 'playback';
-    steps = spanSteps();
     step = 0;
+    drawStep();
     render();
   });
-  forward.addEventListener('click', () => { step = Math.min(step + 1, steps.length); render(); });
-  back.addEventListener('click', () => { step = Math.max(step - 1, 0); render(); });
-  end.addEventListener('click', () => { mode = 'record'; steps = []; step = 0; render(); });
+  const move = (by) => {
+    step = Math.min(Math.max(step + by, 0), steps.length);
+    drawStep();
+    render();
+  };
+  forward.addEventListener('click', () => move(1));
+  back.addEventListener('click', () => move(-1));
+  end.addEventListener('click', () => {
+    leave();
+    viewer.drawPlayed(null);
+    render();
+  });
   render();
 
   return {
-    /** read-only: {mode, step, steps, from, to, graph} (page-interface-note.md section 1); the played graph comes with T-02 */
+    /** read-only: {mode, step, steps, from, to, graph} (page-interface-note.md section 1) */
     state() {
-      return { mode, step, steps: steps.map(({ kind, version, n, jump, op, target }) => ({ kind, version, n, jump, op, target })), from, to, graph: null };
+      return { mode, step, steps: steps.map(({ kind, version, n, jump, op, target }) => ({ kind, version, n, jump, op, target })), from, to,
+        graph: mode === 'playback' ? structuredClone(playedGraph(step)) : null };
     },
+    /** {ID: word} of the marks in the picture the replay part handed to the drawing (the browser hook's marks(), section 3) */
+    marks() { return { ...shownMarks }; },
   };
 }

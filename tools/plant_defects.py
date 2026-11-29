@@ -12,6 +12,10 @@ as `node --test <check>` and its failing tests are read from node's "not ok <n> 
 The file is restored byte for byte after every defect, also when a check hangs or the tool is stopped, and its bytecode is removed before and
 after each run: a restore of the same size within the same second left stale bytecode once, so a defect ran on in the next checks (TRANSFER
 T-06). The checks run with PYTHONDONTWRITEBYTECODE, so no bytecode of a planted defect is ever written.
+
+Baseline (G-V4.REPLAY T-02, D-719): before any defect is planted, each check file named in DEFECTS.json runs once as it is, and a defect
+counts only the failures beyond that run. A check file that still holds red checks of later tasks thus gives a clean caught or NOT CAUGHT;
+the baseline is printed above the table.
 """
 import argparse
 import glob
@@ -51,8 +55,14 @@ def run_checks(root, checks, python, timeout):
     return failed
 
 
-def plant(root, defect, python, timeout):
-    """the failing tests of one defect; the file is restored in every case"""
+def baseline(root, defects, python, timeout):
+    """{check file: its failing tests without any defect}, each file run once"""
+    checks = dict.fromkeys(check for defect in defects for check in defect["checks"])
+    return {check: run_checks(root, [check], python, timeout) for check in checks}
+
+
+def plant(root, defect, python, timeout, red=None):
+    """the failing tests of one defect beyond the baseline `red` ({check: failing}); the file is restored in every case"""
     path = os.path.join(root, defect["file"])
     with open(path, "rb") as f:
         original = f.read()
@@ -61,7 +71,11 @@ def plant(root, defect, python, timeout):
     try:
         with open(path, "w", encoding="utf-8") as f:
             f.write(text.replace(defect["old"], defect["new"], 1))
-        return run_checks(root, defect["checks"], python, timeout)
+        failed = []
+        for check in defect["checks"]:
+            already = set((red or {}).get(check, []))
+            failed += [name for name in run_checks(root, [check], python, timeout) if name not in already]
+        return failed
     finally:
         with open(path, "wb") as f:
             f.write(original)
@@ -91,10 +105,13 @@ def main(argv=None):
     if refused:
         print("nothing planted:\n  " + "\n  ".join(refused))
         return 2
-    print("| Defect | Failing checks |\n|---|---|")
+    red = baseline(args.root, defects, args.python, args.timeout)
+    for check, failing in red.items():
+        print("baseline (no defect): %s: %d failing%s" % (check, len(failing), " (%s)" % ", ".join(failing) if failing else ""), flush=True)
+    print("| Defect | Failing checks (beyond the baseline) |\n|---|---|")
     missed = 0
     for defect in defects:
-        failed = plant(args.root, defect, args.python, args.timeout)
+        failed = plant(args.root, defect, args.python, args.timeout, red)
         missed += not failed
         print("| %s | %s |" % (defect["name"], ", ".join(failed) if failed else "NOT CAUGHT"), flush=True)
     return 1 if missed else 0

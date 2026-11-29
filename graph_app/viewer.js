@@ -187,6 +187,19 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     selection.replaceChildren(hint);
   }
 
+  /** a played graph with the marks of its step (G-V4.REPLAY, REQ-GA-100): the left column reads the played graph, nothing is connected */
+  function drawPlayedGraph({ graph, marks }) {
+    working = graph;
+    picture = pictureOf({ graph: { ...shown.graph, ...graph }, steps: shown.steps, problems: [] });
+    const nodes = picture.nodes.map((n) => (marks.nodes[n.id] ? { ...n, change: marks.nodes[n.id], label: `${n.label} · ${marks.nodes[n.id]}` } : n));
+    const edges = picture.edges.map((e) => (marks.edges[e.id] ? { ...e, change: marks.edges[e.id], label: marks.edges[e.id] } : e));
+    const shownPlaces = theDrawing().positions();
+    drawing.show({ nodes: placed(nodes, { ...saved, ...shownPlaces }, moved), edges }, drawingOptions(settings));
+    drawing.setConnecting?.(false);
+    stepList.replaceChildren(...picture.nodes.map((n) => stepEntry(n.id)));
+    selection.replaceChildren(hint);
+  }
+
   /** a step of the step list: the other way to a step besides the picture, by Tab, the arrow keys and Enter (REQ-GA-041) */
   function stepEntry(id) {
     const item = el('li', { 'data-step-id': id, class: 'step-entry', tabindex: '0' }, id);
@@ -344,6 +357,13 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     drawWorking(graph) {
       if (!shown) return;
       if (graph) drawWorkingCopy(graph);
+      else draw();
+    },
+    /** a played graph in place of the shown version (G-V4.REPLAY): `marks` {nodes, edges} by ID give a step or connection its `change` word,
+     *  also in its label (page-interface-note.md section 2); the steps keep the places they have; null draws the shown version again */
+    drawPlayed(played) {
+      if (!shown) return;
+      if (played) drawPlayedGraph(played);
       else draw();
     },
     /** the drawing's places, whole pixels */

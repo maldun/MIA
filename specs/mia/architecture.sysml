@@ -457,8 +457,10 @@ package MIA_Architecture {
                    others, keyboard reach (REQ-GA-118 to 124, D-695, D-696, D-698). Only reads (routes 4 to 7), no playback or comparison
                    while an editing session runs (REQ-GA-125 to 127, D-705). The playback rule exists twice (Python and JavaScript); the
                    contract check ReplayAgreesWithBackendCheck holds this module to apply_change (REQ-GA-128, 130, 131). Rewritten
-                   test-first from round 02's replay.js (reuse map R4, R6). */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+                   test-first from round 02's replay.js (reuse map R4, R6). Built so far (T-02): applyEntry and playSpan in playback.js
+                   (entries only; a span ends at an entry that does not fit until T-03's jumps); Start, Forward, Back and End with the played
+                   graph and its marks in replay.js; the viewer's drawPlayed (viewer.js); the `change` mark and its word in drawing.js. */
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_app/playback.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/drawing.js"); }
         }
         part comparison {
             doc /* Target (G-V4.REPLAY, HR-004): the net difference of two kept versions (From and To of the playback's choice, D-701),
