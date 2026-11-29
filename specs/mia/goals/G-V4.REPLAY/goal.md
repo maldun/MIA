@@ -56,6 +56,7 @@ Inside the scope of G-V4 (`../G-V4/goal.md`). Items are the top-level items of t
 | FR-80 | partly | the page offers no action that alters or deletes an entry, checked end to end (OC-5); the write-once record and its refusal are VIEW's (REQ-API-039, REQ-RTB-011), Verified there |
 | FR-81 | partly | the check that playback after a move gives the same result (OC-5); carrying the records is TRANSFER's (REQ-SLY-030) and a version without its record is VIEW's (REQ-API-040) |
 | NFR-20 | in | every kept version explained from the earliest recorded version without a gap; `before_the_record` named; comparison works for such versions (OC-4) |
+| NFR-14 | partly | the replay controls work by keyboard (REQ-GA-124, D-704); light and dark come from the tokens as in force (REQ-GA-015, 016); the rest of NFR-14 is VIEW's and EDIT's |
 | FR-16 | partly | the record of changes is a recorded history in the sense of FR-16 (FR-76 to FR-81, NFR-20); the run events are not changed |
 | FR-22 | out | the graph app as a whole is G-V4's; REPLAY fills only its replay part through FR-76 to FR-81 and NFR-20 (D-362: the legacy text stays) |
 | REQ-GA-004 | out | split in EDIT's plan; its comparison part is FR-79 here; IF-104 v1 `diff` stays as it is (document form, D-430 (3)) |
@@ -98,7 +99,7 @@ Also out, not listed as rows: G-V4.EDIT's REQ-API-077, REQ-API-078 (the `change_
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | `top-level-spec.md` approved 2026-11-20 (D-389 to D-391) |
-| Plan | in progress | started 2026-11-29 on `goal/v4.replay` (EDIT's plan approved, D-472); step 0 answered (D-690 to D-695; the gate box is the owner's); step 1a drafted 2026-11-29 (`high-level-spec.md`), approved by the owner (`c717dae4`); step 1b drafted 2026-11-29 (`requirements.md`, REQ-GA-091 to REQ-GA-134 in nine groups, Draft, for the owner's batched review); step 4 (red tests) waits for EDIT's merge into `goal/v4` (D-693) |
+| Plan | in progress | started 2026-11-29 on `goal/v4.replay` (EDIT's plan approved, D-472); step 0 answered (D-690 to D-695; the gate box is the owner's); step 1a drafted 2026-11-29 (`high-level-spec.md`), approved by the owner (`c717dae4`); step 1b drafted 2026-11-29 (`requirements.md`, REQ-GA-091 to REQ-GA-134 in nine groups, Draft, for the owner's batched review; its questions answered, D-700 to D-706); step 4 (red tests) waits for EDIT's merge into `goal/v4` (D-693) |
 | Implement | open | after G-V4.EDIT is merged into `goal/v4`, beside G-V4.EDITPLUS; whichever merges second first merges `goal/v4` into its branch (D-693) |
 | Verify | open | |
 | Commit | open | |

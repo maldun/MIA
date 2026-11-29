@@ -52,7 +52,7 @@
 - Level: low   Subject: GraphApp
 - Group: CL
 - Text: While the history of a graph is open, the Graph app shall list in the replay part every entry of the shown version's record, in the order of its `n`.
-- Rationale: refines HR-006 and FR-76; the list follows the version shown through the history list, previous and next (REQ-GA-039, 040), so no extra control is needed (Q-10 of step 1b); round 02 `explain` (CP11)
+- Rationale: refines HR-006 and FR-76; the list follows the version shown through the history list, previous and next (REQ-GA-039, 040), so no extra control is needed (D-700); round 02 `explain` (CP11)
 - Parent: HR-006
 - Priority: Must
 - Verification method: Test
@@ -171,7 +171,7 @@
 - Level: low   Subject: GraphApp
 - Group: PB
 - Text: When a playback step applies an entry to a step or a connection, the Graph app shall mark that step or connection in the picture with the kind of change.
-- Rationale: refines FR-78 ("the changed step is marked") and OC-1 ("the changed step or connection"); the kinds are added, removed and changed, with the marks and words of the comparison (REQ-GA-116); a removed step or connection stays drawn, marked removed, until the next step (Q-12 of step 1b), so the owner sees what went
+- Rationale: refines FR-78 ("the changed step is marked") and OC-1 ("the changed step or connection"); the kinds are added, removed and changed, with the marks and words of the comparison (REQ-GA-116); a removed step or connection stays drawn, marked removed, until the next step (D-702), so the owner sees what went
 - Parent: FR-78
 - Priority: Must
 - Verification method: Test
@@ -212,7 +212,7 @@
 - Level: low   Subject: GraphApp
 - Group: SJ
 - Text: The Graph app shall let the owner choose a span's start version and a later end version among the graph's versions, starting with the shown version's own record.
-- Rationale: refines HR-002 (D-692: any span, earlier to later); one pair of choices From and To serves the playback and the comparison (Q-11 of step 1b); starting with the shown version (From its `from_version`, To the shown version) makes the shortest span the default; a version without a predecessor gives From = To = 1 and nothing to play
+- Rationale: refines HR-002 (D-692: any span, earlier to later); one pair of choices From and To serves the playback and the comparison (D-701); starting with the shown version (From its `from_version`, To the shown version) makes the shortest span the default; a version without a predecessor gives From = To = 1 and nothing to play
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
@@ -478,7 +478,7 @@
 - Level: low   Subject: GraphApp
 - Group: LY
 - Text: The Graph app shall keep the `[data-later=REPLAY]` line beside the replay controls as one line with no control in it.
-- Rationale: refines HR-009 (D-695, as D-677 for EDIT); REQ-GA-013 and the protected TC-GA-033 do not change; the controls are siblings of the line, never inside it; its words are Q-13 of step 1b
+- Rationale: refines HR-009 (D-695, as D-677 for EDIT); REQ-GA-013 and the protected TC-GA-033 do not change; the controls are siblings of the line, never inside it; its words stay as they are, reworded later with EDIT's line (D-703)
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
@@ -491,14 +491,14 @@
 - Level: low   Subject: GraphApp
 - Group: LY
 - Text: The Graph app shall let the owner choose From and To, start, step forward and back, end a playback and compare with the keyboard alone.
-- Rationale: suggestion, Q-14 of step 1b: NFR-14 ("works by keyboard") holds for the viewer (REQ-GA-041) and the editor (REQ-GA-085); without it the replay part would be the one part a keyboard cannot reach. If accepted, NFR-14 joins REPLAY's scope as "partly"
-- Parent: HR-009
+- Rationale: D-704: NFR-14 ("works by keyboard") holds for the viewer (REQ-GA-041) and the editor (REQ-GA-085); without it the replay part would be the one part a keyboard cannot reach. NFR-14 is in REPLAY's scope as "partly"
+- Parent: HR-009, NFR-14
 - Priority: Should
 - Verification method: Test
 - Acceptance criterion: in Firefox with key presses only, the owner opens the history of `cp2.multi`, chooses From 4 and To 5, starts, steps forward to the end and back once, ends, and compares (exact)
 - Verified by: – (step 3)
 - Status: Draft
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new as a suggestion (basis: NFR-14, REQ-GA-041, REQ-GA-085)
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new as a suggestion (basis: NFR-14, REQ-GA-041, REQ-GA-085); kept by the owner's answer D-704
 
 ## Group RO – nothing alters the record
 
@@ -532,14 +532,14 @@
 - Level: low   Subject: GraphApp
 - Group: RO
 - Text: While an editing session runs, the Graph app shall offer no playback and no comparison.
-- Rationale: suggestion, Q-15 of step 1b: the picture is the working copy then (EDIT's REQ-GA-056); a playback would replace it; the replay controls are disabled until Keep or Discard
+- Rationale: D-705: the picture is the working copy then (EDIT's REQ-GA-056); a playback would replace it; the replay controls are disabled until Keep or Discard
 - Parent: HR-008
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: Edit on `cp2.multi`: Start and Compare are disabled; after Discard they are enabled again (exact)
 - Verified by: – (step 3)
 - Status: Draft
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new as a suggestion (basis: HR-008, REQ-GA-056)
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new as a suggestion (basis: HR-008, REQ-GA-056); kept by the owner's answer D-705
 
 ## Group CC – the contract check and the measures
 
