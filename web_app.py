@@ -16,6 +16,7 @@
 
 from flask import Flask, render_template, request, send_file, g, jsonify, send_from_directory
 from flask import current_app
+import contextvars
 import datetime
 import json
 import mimetypes
@@ -603,7 +604,10 @@ mood = MoodTracker(_own_path(CONST.MOODS_FILE_KEY, CONST.DEFAULT_MOODS_FILE),
 voice_lines = VoiceLines(os.path.join(FPATH, "library", "voice_lines.json"), VoiceExpressor.DEFAULT_PATH, mood_names(os.path.join(FPATH, CONST.DEFAULT_MOODS_FILE)),
                          log=logger.warning)                  # the line a mood says (REQ-CHA-007)
 # the tasks of MIA as skills with pipelines (ui/REQUIREMENTS_CORE.md); the chat is the first one
-pipeline_model = OllamaModel(TurnClient(_ollama, model_turns, "background"), lambda profile: getattr(comm, "_profiles", {}).get(profile),
+# the profile every model call of the running skill takes instead of its own; set only around memory_write in tiny mode (REQ-RUN-059). A context variable,
+# so it reaches the runner's worker threads (pipeline.py copies the context) and no other run; every other skill keeps its profile (REQ-RUN-060)
+_profile_instead = contextvars.ContextVar("profile_instead", default=None)
+pipeline_model = OllamaModel(TurnClient(_ollama, model_turns, "background"), lambda profile: getattr(comm, "_profiles", {}).get(_profile_instead.get() or profile),
                              lambda: (comm.version, comm.llm_options), keep_alive=comm.keep_alive)
 _runs_dir = _own_path(CONST.RUNS_DIR_KEY, CONST.DEFAULT_RUNS_DIR)
 # prompts, answers and the pages that were read are kept in full, by hash (content_store.py); conversations only with "store_chat_texts"; old texts go after "store_days"
@@ -732,8 +736,13 @@ def sync_copy(when):
 _workflow_library = WorkflowLibrary(_votes_store, is_owner=accounts.owner_check(cfg, _votes_store), pins=lambda: pins_from_config(cfg))             # IF-203 on the same storage; the review workflow is its first entry (a draft); the owner of the snapshots is `owner_account`, else the first account
 
 def run_memory_skill(inputs):
-    """the skill memory_write: what to remember from one message of the user"""
-    result = core.run("memory_write", inputs)
+    """the skill memory_write: what to remember from one message of the user. In tiny mode it runs on the tiny model with its options: on its pinned light
+    model it would load the light model back onto the GPU after every message (REQ-RUN-059, D-810 (2))"""
+    token = _profile_instead.set(comm.TINY_PROFILE if comm.profile == comm.TINY_PROFILE else None)
+    try:
+        result = core.run("memory_write", inputs)
+    finally:
+        _profile_instead.reset(token)
     if result.status != "done":
         raise RuntimeError(result.error)
     return result.answer
