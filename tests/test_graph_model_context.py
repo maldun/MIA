@@ -19,16 +19,19 @@ from storage_files import FileBackend                                           
 TABLES = ("graph_nodes", "graph_edges", "context_nodes", "context_edges", "graphs")
 
 
+# Since IF-301 v6 (D-654) every context graph here lists its category and relation and every item has a source note, so the eight context rules
+# name only what a test breaks on purpose.
 def step(local_id, category="claim", **fields):
-    return {"id": local_id, "data": dict({"type": category}, **fields)}
+    return {"id": local_id, "data": dict({"type": category, "source": "owner"}, **fields)}
 
 
 def link(edge_id, start, end):
-    return {"id": edge_id, "from": start, "to": end, "data": {}}
+    return {"id": edge_id, "from": start, "to": end, "data": {"relation": "about", "source": "owner"}}
 
 
 def context(graph_id, nodes, edges, description="d"):
-    return {"id": graph_id, "kind": "context", "context_graph_id": "", "testbench_id": "", "description": description, "nodes": nodes, "edges": edges}
+    return {"id": graph_id, "kind": "context", "context_graph_id": "", "testbench_id": "", "description": description, "nodes": nodes, "edges": edges,
+            "categories": [{"id": "claim", "fields": []}], "relations": [{"name": "about", "from": ["claim"], "to": ["claim"]}]}
 
 
 def workflow(graph_id):

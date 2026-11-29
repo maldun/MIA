@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "helpers"))
 from graph_rule_set import kinds, rule_report, run_check                     # noqa: E402
 from markers import mark                                                     # noqa: E402
 from rules_graphs import TEXT, connection, data, graph, master, transform    # noqa: E402
+from context_graphs import CONTEXT_RULES, golden39_graph, item               # noqa: E402
 
 
 def rules_of(report):
@@ -46,7 +47,7 @@ class RuleSetUnit(unittest.TestCase):
         first["context"]["rules"].append("x")
         first["workflow"]["runs"] = False
         # Then: the next answer is unchanged
-        self.assertEqual(kinds()["context"]["rules"], ["step_identity", "connection_endpoints", "duplicate_connection"])
+        self.assertEqual(kinds()["context"]["rules"], CONTEXT_RULES)
         self.assertTrue(kinds()["workflow"]["runs"])
 
     @mark.req("REQ-GTB-037")
@@ -194,6 +195,64 @@ class RuleSetUnit(unittest.TestCase):
         said = run_check(g)
         # Then: both readers are named, each with q
         self.assertEqual([(b["step"], b["input"], b["parts"]) for b in said["broken"]], [("t", "q", ["q"]), ("m", "q", ["q"])])
+
+
+class ContextRulesUnit(unittest.TestCase):
+    """G-V4.CONTEXT T-02 (IF-301 v6, rules C0 to C7): edge cases the acceptance checks do not spell out."""
+
+    @mark.req("REQ-GTB-069", "REQ-GTB-071")
+    def test_a_step_that_is_not_an_object_counts_as_empty_data(self):
+        """A context step that is not an object is named by step_identity, category and source_note under str() of it (IF-301 v6, C4 to C7).
+
+        Example: golden 39 with the step 5 in place of c1 -> [step_identity ["5"], category ["5"], source_note ["5"]].
+        """
+        # Given: golden 39 with the number 5 in place of the step c1
+        g = golden39_graph()
+        g["nodes"][1] = 5
+        # When: it is checked
+        report = rule_report(g)
+        # Then: rule 1, C4 and C6 each name "5"
+        self.assertEqual(report, [item("step_identity", ["5"]), item("category", ["5"]), item("source_note", ["5"])])
+
+    @mark.req("REQ-GTB-072")
+    def test_the_ends_of_a_category_named_by_the_header_are_not_judged(self):
+        """A listed relation whose end is a step of a category C0 names (categories.topic) is not named by relation (one cause, one item).
+
+        Example: about allows only claim as start, used topic -> topic, topic's field of input date -> [header ["categories.topic"]] only.
+        """
+        # Given: golden 39 without c1, a category claim, about only from claim, and topic's field of the unknown input date
+        g = golden39_graph()
+        del g["nodes"][1]
+        g["categories"].append({"id": "claim", "fields": []})
+        g["categories"][0]["fields"] = [{"name": "title", "input": "date"}]
+        g["relations"] = [{"name": "about", "from": ["claim"], "to": ["topic"]}]
+        # When: it is checked; Then: only the header names the cause
+        self.assertEqual(rule_report(g), [item("header", ["categories.topic"])])
+
+    @mark.req("REQ-GTB-072")
+    def test_an_unlisted_relation_is_named_whatever_its_ends(self):
+        """A connection whose relation is not listed is named even when one end is of an unknown category (the exception is about the ends).
+
+        Example: golden 41's e2 with relation knows -> category ["p1"], relation ["e2"].
+        """
+        # Given: golden 39 with p1 of the unknown category person and e2 knows from p1 to t1, all with source notes
+        g = golden39_graph()
+        g["nodes"][1] = {"id": "p1", "data": {"type": "person", "source": "owner"}}
+        g["edges"].append({"id": "e2", "from": "p1", "to": "t1", "data": {"relation": "knows", "source": "owner"}})
+        # When: it is checked; Then: C4 names p1 and C7 names e2
+        self.assertEqual(rule_report(g), [item("category", ["p1"]), item("relation", ["e2"])])
+
+    @mark.req("REQ-GTB-038")
+    def test_a_workflow_graph_ignores_a_header_of_categories(self):
+        """The context rules are not asked for a workflow graph, even when it carries categories, relations and a budget.
+
+        Example: a sound workflow graph with "budget": -1 and "categories": 5 -> [].
+        """
+        # Given: a sound workflow graph with a malformed context header
+        g = graph([data("d", value="x"), transform("t1"), data("o")], [connection("e1", "d", "t1"), connection("e2", "t1", "o")])
+        g.update(budget=-1, categories=5, relations=None)
+        # When: it is checked; Then: no rule is broken
+        self.assertEqual(rule_report(g), [])
 
 
 if __name__ == "__main__":

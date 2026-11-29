@@ -749,7 +749,8 @@ package MIA_Architecture {
                    `category_schemas`), the eight rules of the context kind, `toolbox_id` not empty (REQ-GTB-061 to 072, REQ-GTB-035).
                    Built (T-01) in graph_tables.py: `fields_to_schema`, `category_schemas`, `header_parts` (the parts the rule `header`
                    names, for graph_rule_set.py in T-02), `budget_ok`, the header guard of `check_record`; TYPE_SCHEMAS derived from
-                   the field lists TYPE_FIELDS. */
+                   the field lists TYPE_FIELDS. Built (T-02) in graph_rule_set.py: the context entry of the registry with the eight rules,
+                   the rules `header`, `category`, `budget`, `source_note`, `relation` read the header with graph_tables (D-653, A-229). */
             @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_tables.py", "graph_rules.py", "graph_rule_set.py", "record_tables.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }

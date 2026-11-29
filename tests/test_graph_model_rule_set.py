@@ -140,14 +140,18 @@ class SaveOnTheRuleSet(unittest.TestCase):
 
     @mark.req("REQ-WFM-155")
     def test_a_context_graph_is_refused_by_the_context_rules_only(self):
-        """A context graph with a cycle and a repeated step ID names only step_identity (the cycle is no context rule).
+        """A context graph with a cycle and a repeated step ID names only step_identity (the cycle is no context rule). Since IF-301 v6 (D-651) the
+        graph lists its category and relation and every item has a source note, so the eight context rules have nothing else to name.
 
         Example: c1 -> c2 -> c1 and c1 twice -> rules [step_identity ["c1"]].
         """
-        # Given
-        nodes = [{"id": "c1", "data": {"type": "entity"}}, {"id": "c2", "data": {"type": "entity"}}, {"id": "c1", "data": {"type": "entity"}}]
-        edges = [{"id": "a", "from": "c1", "to": "c2", "data": {}}, {"id": "b", "from": "c2", "to": "c1", "data": {}}]
-        graph = {**make_graph("cx", nodes, edges), "kind": "context"}
+        # Given: a header with the category entity and the relation linked between entities; every step and connection with a source note
+        step = {"type": "entity", "source": "owner"}
+        nodes = [{"id": "c1", "data": dict(step)}, {"id": "c2", "data": dict(step)}, {"id": "c1", "data": dict(step)}]
+        link = {"relation": "linked", "source": "owner"}
+        edges = [{"id": "a", "from": "c1", "to": "c2", "data": dict(link)}, {"id": "b", "from": "c2", "to": "c1", "data": dict(link)}]
+        graph = {**make_graph("cx", nodes, edges), "kind": "context", "categories": [{"id": "entity", "fields": []}],
+                 "relations": [{"name": "linked", "from": ["entity"], "to": ["entity"]}]}
         # When
         result = self.model.save_graph(graph)
         # Then
