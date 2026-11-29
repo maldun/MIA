@@ -75,4 +75,4 @@ git tag plan-baseline-replay
 ```
 `--do` writes exactly these 14 paths: `tests/helpers/replay_sequences.json`, `tests/helpers/replay_sequences.py`, `tests/helpers/replay_page.mjs`, `tests/helpers/replay_faults.mjs`, `tests/helpers/replay_faults.py`, `tests/helpers/replay_contract.py`, `tests/helpers/replay_contract_runner.mjs`, `tests/helpers/replay_generator.py`, `tests/acceptance/graph_replay_page.test.mjs`, `tests/acceptance/test_replay_contract.py`, `tests/acceptance/test_replay_move.py`, `tests/acceptance/test_graph_replay_browser.py`, `tests/smoke/smoke_replay.py`, and the changed `specs/mia/goals/G-V4.REPLAY/test-requirements.md`. `--report` writes only into a new temporary folder, removed at its end.
 
-- Approval: [ ] the owner
+- Approval: [X] the owner

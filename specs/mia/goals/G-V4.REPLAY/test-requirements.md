@@ -159,7 +159,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Credibility aspect: power and false-alarm rate
 - Verified by: the `plant_defects.py` run, every defect `CAUGHT`, recorded in the implementation log of the task that builds the behaviour
 - Status: Approved
-- History: Approved with the test requirements (2026-11-29); changed by amendment A-250 after D-718 (owner, 2026-11-29): the defect "the boundary check always saying identical" paired with TC-GA-091 and TC-GA-105 instead of TC-GA-107 (that check plays only correct records and cannot catch it), TC-GA-107 left out of Applies to, and the defects file written per task with a Node runner for the `.mjs` checks (Q-5); back to Draft for the owner
+- History: Approved with the test requirements (2026-11-29); changed by amendment A-250 after D-718 (owner, 2026-11-29): the defect "the boundary check always saying identical" paired with TC-GA-091 and TC-GA-105 instead of TC-GA-107 (that check plays only correct records and cannot catch it), TC-GA-107 left out of Applies to, and the defects file written per task with a Node runner for the `.mjs` checks (Q-5); back to Draft for the owner; approved again by the owner on 2026-11-29 (`ebe9d204`)
 
 ### TR-REPLAY-014 – Protected material and EDIT's merge
 - Applies to: TC-GA-076, TC-GA-077, TC-GA-078, TC-GA-079, TC-GA-080, TC-GA-081, TC-GA-082, TC-GA-083, TC-GA-084, TC-GA-085, TC-GA-086, TC-GA-087, TC-GA-088, TC-GA-089, TC-GA-090, TC-GA-091, TC-GA-092, TC-GA-093, TC-GA-094, TC-GA-095, TC-GA-096, TC-GA-097, TC-GA-098, TC-GA-099, TC-GA-100, TC-GA-101, TC-GA-102, TC-GA-103, TC-GA-104, TC-GA-105, TC-GA-106, TC-GA-107, TC-GA-108, TC-GA-109, TC-GA-110, TC-GA-111, TC-GA-033 (unchanged), SMOKE-REPLAY-001
