@@ -21,18 +21,20 @@ import tempfile
 from datetime import datetime, timezone
 
 try:
-    from . import graph_rule_set
+    from . import graph_rule_set, record_tables
     from .graph_model import GraphModel
     from .storage import Storage, StorageError, table_definitions
     from .storage_files import FileBackend
 except ImportError:  # used as plain script / in tests
     import graph_rule_set
+    import record_tables
     from graph_model import GraphModel
     from storage import Storage, StorageError, table_definitions
     from storage_files import FileBackend
 
 OLD_TABLES = {"workflows": "workflow", "context_graphs": "context"}      # the old table and the kind of the stored graph it becomes
 STEP_TYPES = {"process": "transform", "data": "data"}
+CARRIED = {"step": ("id", "kind", "note"), "connection": ("id", "from", "to", "data"), "graph": ("id", "nodes", "edges", "title", "implemented_by")}
 NOT_IMPORTED = "not imported yet"
 
 
@@ -117,6 +119,25 @@ def _moved_sources(storage, graph_id, table):
     return moved, pending
 
 
+def _migrate_record(graph_id, version, table, n, entry):
+    """the `migrate` record of changes of stored version `version`, made from old version `n` (REQ-WFM-205, IF-302 v16)"""
+    return {"graph": graph_id, "version": version, "from_version": version - 1, "kind": "migrate",
+            "entries": [{"n": 1, "op": "migrate", "source_table": table, "source_id": graph_id, "source_version": n,
+                         "source_author": entry["author"], "source_time": entry["time"]}]}
+
+
+def _problems(model, table, record_id, n, entry):
+    """the refused rows of one old version: conversion, the rules and the save path, then its `migrate` record (REQ-WFM-206, A-244)"""
+    converted = to_stored(record_id, entry["doc"], OLD_TABLES[table])
+    if "refused" in converted:
+        return None, [converted["refused"]]
+    problems = _check(model, converted["graph"])
+    if not problems:
+        refused = record_tables.validate("graph_changes", _migrate_record(record_id, n, table, n, entry))
+        problems = [refused] if refused else []
+    return converted["graph"], problems
+
+
 def _plan(storage, graph_store, model):
     """Every old graph of the library store converted and checked against the graph store before the first write (REQ-WFM-206, 229):
     (work, derived rows, refused rows)"""
@@ -138,12 +159,11 @@ def _plan(storage, graph_store, model):
             refused.append({"graph": record_id, "rule": "conflict", "detail": "a stored version without a migrate entry"})
             continue
         graphs, problems = [], []
-        for entry in found:
-            converted = to_stored(record_id, entry["doc"], OLD_TABLES[table])
-            problems = [converted["refused"]] if "refused" in converted else _check(model, converted["graph"])
+        for n, entry in enumerate(found, start=1):
+            graph, problems = _problems(model, table, record_id, n, entry)
             if problems:
                 break
-            graphs.append(converted["graph"])
+            graphs.append(graph)
         refused += [dict({"graph": record_id}, **p) for p in problems]
         work.append({"table": table, "id": record_id, "entries": found, "graphs": graphs, "moved": moved, "pending": pending})
     return work, derived, refused
@@ -155,21 +175,21 @@ def _content(graph):
 
 def _save_versions(storage, model, item, author):
     """Saves each old version that no `migrate` record names, oldest first (REQ-WFM-200, 205, 207); the record is written first, so an interrupted
-    move finds it as pending and saves the version it names. Returns {old version: stored version or None for not kept}."""
+    move finds it as pending and saves the version it names. Returns {old version: stored version or None for not kept}.
+    A version whose converted content equals the one before it is not kept, on every run: it has no record, so the comparison must not depend
+    on what is stored (REQ-WFM-207, A-244)."""
     graph_id, kept = item["id"], dict(item["moved"])
-    for n, (entry, graph) in enumerate(zip(item["entries"], item["graphs"]), start=1):
-        if n in kept:
-            continue
-        stored = len(storage.backend.versions("graphs", graph_id))
-        if stored and _content(model.read_graph(graph_id)) == _content(graph):
+    graphs = item["graphs"]
+    for n, (entry, graph) in enumerate(zip(item["entries"], graphs), start=1):
+        if n > 1 and _content(graphs[n - 2]) == _content(graph):
             kept[n] = None                    # the save path keeps no version of the same content (REQ-WFM-211)
             continue
-        version = stored + 1
+        if n in kept:
+            continue
+        version = len(storage.backend.versions("graphs", graph_id)) + 1
         if item["pending"] is None or item["pending"]["source_version"] != n:
-            record = {"graph": graph_id, "version": version, "from_version": version - 1, "kind": "migrate",
-                      "entries": [{"n": 1, "op": "migrate", "source_table": item["table"], "source_id": graph_id, "source_version": n,
-                                   "source_author": entry["author"], "source_time": entry["time"]}]}
-            storage.put("graph_changes", "%s/%d" % (graph_id, version), record, author, expected_version=0)
+            storage.put("graph_changes", "%s/%d" % (graph_id, version), _migrate_record(graph_id, version, item["table"], n, entry), author,
+                        expected_version=0)
         item["pending"] = None
         saved = model.save_graph(graph)
         if not saved.saved:
@@ -203,6 +223,17 @@ def _differences(expected, actual):
     return found
 
 
+def _not_moved(doc, graph):
+    """REQ-WFM-211 (A-244): the fields of an old version the conversion does not carry, steps, then connections (by their stored ID), then the
+    document, each in sorted order"""
+    found = []
+    for node in doc["nodes"]:
+        found += ["step %s: %s not moved" % (node["id"], f) for f in sorted(set(node) - set(CARRIED["step"]))]
+    for edge, stored in zip(doc["edges"], graph["edges"]):
+        found += ["connection %s: %s not moved" % (stored["id"], f) for f in sorted(set(edge) - set(CARRIED["connection"]))]
+    return found + ["graph: %s not moved" % f for f in sorted(set(doc) - set(CARRIED["graph"]))]
+
+
 def _row(model, item, kept):
     """the report row of one old graph (REQ-WFM-210)"""
     differences = []
@@ -210,7 +241,8 @@ def _row(model, item, kept):
         if kept[n] is None:
             differences.append("version %d: not kept, same content as version %d" % (n, n - 1))
             continue
-        differences += ["version %d: %s" % (n, d) if len(item["graphs"]) > 1 else d for d in _differences(graph, model.read_graph(item["id"], kept[n]))]
+        found = _not_moved(item["entries"][n - 1]["doc"], graph) + _differences(graph, model.read_graph(item["id"], kept[n]))
+        differences += ["version %d: %s" % (n, d) if len(item["graphs"]) > 1 else d for d in found]
     newest_old = item["entries"][-1]["doc"]
     newest = model.read_graph(item["id"])
     versions = len({v for v in kept.values() if v is not None})
