@@ -116,7 +116,7 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 ## Frozen requirements
 | Requirement | Shared by | Reason |
 |---|---|---|
-| IF-102 | G-V4.GRAPHSTORE, G-V4.GRAPHAPI | the storage layer interface, read by both groups; changes only by a joint amendment (scoped record IDs, sync) |
+| IF-102 | G-V4.GRAPHSTORE, G-V4.GRAPHAPI | the storage layer interface, read by both groups; changes only by a joint amendment (TRANSFER, merged at `f6ccde75`, needed no IF-102 change, D-460, D-553) |
 | IF-104 | G-V4.GRAPHSTORE, G-V4.GRAPHAPI | the graph interface for the app; IF-104 v2 is written at G-V4 level (D-368) and shared with VIEW, EDIT, REPLAY and CONTEXT |
 | IF-203 | G-V4.GRAPHSTORE, G-V4.GRAPHAPI | the workflow library interface, used by storage and by the run |
 | IF-301 | G-V4.GRAPHSTORE, G-V4.GRAPHAPI | the graph tables; scoped record IDs and the rules refusal live here (D-368) |

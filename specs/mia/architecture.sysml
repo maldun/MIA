@@ -500,7 +500,9 @@ package MIA_Architecture {
             doc /* Executes pipeline graphs of seven node kinds, enforces budgets, emits events, retries locally;
                    core.py loads a skill, takes its pipeline from the library and runs it;
                    run_workflow.py runs a workflow of the library (IF-202) and gives the harness its access (IF-105),
-                   tools/sync_workflows.py writes one library workflow per skill (D-112). */
+                   tools/sync_workflows.py writes one library workflow per skill (D-112).
+                   G-V4.GRAPHAPI.RUN (planned): graph_run.py reads the loaded graph of IF-301 v5 and runs one step at a time; a skill whose
+                   graph is stored runs from its newest version, and the run record names graph and version (REQ-RUN-040 to 045). */
             @Implementation {
                 :>> status = ImplementationStatus::built;
                 :>> modules = ("core.py", "pipeline.py", "pipeline_model.py", "schema_check.py", "run_workflow.py", "tools/sync_workflows.py", "graph_run.py");
@@ -519,7 +521,9 @@ package MIA_Architecture {
                    G-V4.CONTEXT (target): the save keeps a context graph's `categories`, `relations` and `budget` in its header and the read
                    gives them per version; each context step is checked against its own graph's categories (REQ-WFM-169 to 171).
                    G-V4.EDIT (built in T-02, graph_model.py): a stored graph of a kind it does not know is read with its stored kind, each
-                   member from the known table that holds its record (REQ-WFM-172, round 05 finding 7). */
+                   member from the known table that holds its record (REQ-WFM-172, round 05 finding 7).
+                   G-V4.GRAPHAPI.RUN (planned): the order of steps on the loaded graph of IF-301 v5, ties by the position of the step in the
+                   stored graph (REQ-WFM-166, 167). */
             @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("context_graph.py", "graph_model.py"); }
         }
         part scheduler {
@@ -771,7 +775,9 @@ package MIA_Architecture {
                    version) of IF-302 v15 (A-172) in record_tables.py, read and written by the graph API v2 (REQ-RTB-010, 011).
                    G-V4.GRAPHAPI.RULES: the registry of kinds, the rule report and the run check of IF-301 v4 (A-170), in graph_rule_set.py.
                    G-V4.CONTEXT (target): IF-301 v6 (A-225): the header of a context graph, the field language (`fields_to_schema`,
-                   `category_schemas`), the eight rules of the context kind, `toolbox_id` not empty (REQ-GTB-061 to 072, REQ-GTB-035). */
+                   `category_schemas`), the eight rules of the context kind, `toolbox_id` not empty (REQ-GTB-061 to 072, REQ-GTB-035).
+                   G-V4.GRAPHAPI.RUN: the loader of IF-301 v5 (A-187), the operation load of graph_rule_set.py (T-01): the one loaded graph
+                   (a networkx MultiDiGraph, networkx==3.7) that the order, the graph rules and the run read; (planned, T-02) the rule set's own view and copied cycle finder go. */
             @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_tables.py", "graph_rules.py", "graph_rule_set.py", "record_tables.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
@@ -1831,6 +1837,18 @@ package MIA_Requirements {
         doc /* The system shall refuse to run a graph that breaks the rules, has a step input that nobody supplies or is of a kind that cannot run, and name the broken part before any step has run. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    /* G-V4.GRAPHAPI.RUN: items of the same top-level spec that the requirements of G-V4.GRAPHAPI.RUN refine; their parents HR-001 to HR-007
+       (RUN high-level spec) appear here as their own parents FR-65 and NFR-17 (D-420). */
+    requirement def <'FR-65'> OneStepAfterTheOther {
+        subject mia : MiaSystem;
+        doc /* The system shall run the steps of a stored graph one after the other in a fixed order in which every step runs after the steps it reads from. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'NFR-17'> SameResultsAfterTheRework {
+        subject mia : MiaSystem;
+        doc /* Skills give the same results after the rework as before. */
+        @Trace { :>> verifiedBy = (HowVerified::measurement, HowVerified::test); }
+    }
     /* G-V4.VIEW: items of the G-V4 top-level specs that the requirements of G-V4.VIEW refine (D-439): FR-48 to FR-55 and NFR-12 to NFR-14
        from specs/mia/goals/G-V4.VIEW/top-level-spec.md; FR-70 to FR-74, FR-95 and NFR-19 from ../G-V4.EDIT, FR-76, FR-77, FR-80 and FR-81 from
        ../G-V4.REPLAY, whose backend side VIEW builds (D-430 (7)). VIEW's HR-001 to HR-009 appear as their parents (tools/gen_node_requirements_model.py). */
@@ -2014,6 +2032,8 @@ package MIA_Requirements {
     requirement nfr16 : NoHalfStoredGraph;
     requirement fr63 : OneRuleSetPerKind;
     requirement fr64 : RefuseARunThatCannotWork;
+    requirement fr65 : OneStepAfterTheOther;
+    requirement nfr17 : SameResultsAfterTheRework;
     requirement fr48 : OpenAnyStoredGraphByName;
     requirement fr49 : DrawEveryStepAndConnection;
     requirement fr50 : KindTrustAndLifecycleAtAGlance;
@@ -2130,6 +2150,8 @@ package MIA_Allocation {
     satisfy nfr16 by mia;
     satisfy fr63 by mia;
     satisfy fr64 by mia;
+    satisfy fr65 by mia;
+    satisfy nfr17 by mia;
     satisfy fr48 by mia;
     satisfy fr49 by mia;
     satisfy fr50 by mia;
@@ -2362,6 +2384,10 @@ package MIA_Allocation {
     allocate fr63 to mia.taskRuntime.workflowGraph;
     allocate fr64 to mia.persistence.graphRecords;
     allocate fr64 to mia.taskRuntime.pipelineRunner;
+    allocate fr65 to mia.persistence.graphRecords;
+    allocate fr65 to mia.taskRuntime.workflowGraph;
+    allocate fr65 to mia.taskRuntime.pipelineRunner;
+    allocate nfr17 to mia.taskRuntime.pipelineRunner;
     allocate fr48 to mia.webApp.graphApiV2;
     allocate fr48 to mia.graphApp.graphList;
     allocate fr49 to mia.webApp.graphApiV2;
@@ -3996,32 +4022,32 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-110'> SameOutcomesResearch_Wfm110 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall run the converted skill research so that it behaves as expected in at least 85 % of the dev cases of EV-research. */
+        doc /* The Workflow management shall run the skill research from its stored graph so that it behaves as expected in at least 85 % of the dev cases of EV-research. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-111'> SameOutcomesPlanQuestion_Wfm111 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall run the converted skill plan_question so that it behaves as expected in at least 54 % of the dev cases of EV-plans. */
+        doc /* The Workflow management shall run the skill plan_question from its stored graph so that it behaves as expected in at least 54 % of the dev cases of EV-plans. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-112'> SameOutcomesVerifyClaim_Wfm112 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall run the converted skill verify_claim so that it behaves as expected in at least 83 % of the dev cases of EV-verdicts. */
+        doc /* The Workflow management shall run the skill verify_claim from its stored graph so that it behaves as expected in at least 83 % of the dev cases of EV-verdicts. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-113'> SameOutcomesVerifyComputable_Wfm113 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall run the converted skill verify_computable so that it behaves as expected in at least 87 % of the dev cases of EV-computable. */
+        doc /* The Workflow management shall run the skill verify_computable from its stored graph so that it behaves as expected in at least 87 % of the dev cases of EV-computable. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-114'> SameOutcomesExtractClaims_Wfm114 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall run the converted skill extract_claims so that it behaves as expected in at least 59 % of the dev cases of EV-extraction. */
+        doc /* The Workflow management shall run the skill extract_claims from its stored graph so that it behaves as expected in at least 59 % of the dev cases of EV-extraction. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-115'> SameOutputsExtractClaimsRules_Wfm115 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall run the converted skill extract_claims_rules so that it gives the same output as the old runner on every dev case of EV-extraction. */
+        doc /* The Workflow management shall run the skill extract_claims_rules from its stored graph so that it gives the same output as the old runner on every dev case of EV-extraction. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-130'> RunRecordOfEverySkillRun_Wfm130 {
@@ -4199,6 +4225,21 @@ package MIA_NodeRequirements {
         doc /* If the versions of a graph or the history of one of its steps are asked for a graph ID that was never stored, then the Workflow management shall answer `not_found`. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-WFM-166'> EveryStepAfterTheStepsItReadsFrom_Wfm166 {
+        subject s : TaskRuntime;
+        doc /* When the order of a workflow graph is asked, the Workflow management shall list every step of its loaded graph once, each after every step it reads from. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-167'> TiesInTheOrderStepsBecameReady_Wfm167 {
+        subject s : TaskRuntime;
+        doc /* When the order of a workflow graph is asked, the Workflow management shall list first the steps that read from no step, in their position in the stored form, and then each further step as soon as the last step it reads from is listed, in the order in which the steps became ready. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-168'> TheSameModelCallsFromTheStoredGraph_Wfm168 {
+        subject s : TaskRuntime;
+        doc /* When one of the six skills runs from its stored graph on scripted replies, the Workflow management shall make the model calls of the old runner, in order, with equal prompts and options. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-RUN-001'> InternetTasksOnlyOnCommand_Run001 {
         subject s : TaskRuntime;
         doc /* The Pipeline runner shall start a task that reaches the internet only by a command of a user. */
@@ -4276,7 +4317,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-RUN-016'> RunInTopologicalOrder_Run016 {
         subject s : TaskRuntime;
-        doc /* When a workflow graph is run, the Pipeline runner shall run its transforms and master nodes in a topological order, each reading its input data nodes and writing its output data nodes. */
+        doc /* When a workflow graph is run, the Pipeline runner shall run its transforms and master nodes in the order of REQ-WFM-166 and REQ-WFM-167, each reading its input data nodes and writing its output data nodes. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-RUN-017'> UntrustedDoesNotRun_Run017 {
@@ -4342,6 +4383,51 @@ package MIA_NodeRequirements {
     requirement def <'REQ-RUN-039'> InputsAPrepareFunctionMayGive_Run039 {
         subject s : TaskRuntime;
         doc /* When the Pipeline runner asks the run check, it shall count every input of a step whose function has a prepare function as a given value. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-040'> OneStepAtATime_Run040 {
+        subject s : TaskRuntime;
+        doc /* While a graph is running, the Pipeline runner shall start a step only after the step before it in the order has finished. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-041'> TheRunReadsTheLoadedGraph_Run041 {
+        subject s : TaskRuntime;
+        doc /* When a graph is run, the Pipeline runner shall take the types of the steps and the roles and names of the connections from the graph that `load` gives for it. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-RUN-047'> TheGraphRunStandsOnItsOwn_Run047 {
+        subject s : TaskRuntime;
+        doc /* The modules of the graph run (`graph_run.py`) and of the graph rule set (`graph_rule_set.py`) shall import only the Python standard library, networkx and each other. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-RUN-042'> ASkillWithAStoredGraphRunsFromIt_Run042 {
+        subject s : TaskRuntime;
+        doc /* When a skill runs whose graph is in the store, the Pipeline runner shall run the newest version of that graph, loaded by IF-301, with the step functions of the toolbox. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-043'> WithoutAStoredGraphAsBefore_Run043 {
+        subject s : TaskRuntime;
+        doc /* While a skill has no graph in the store, the Pipeline runner shall run it as before this change. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-044'> TheRunRecordNamesTheGraphAndItsVersion_Run044 {
+        subject s : TaskRuntime;
+        doc /* When a skill runs from its stored graph, the Pipeline runner shall write the graph ID and the version that ran into the fields `graph` and `graph_version` of the run record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-045'> AStoredGraphThatCannotRunIsRefusedNamed_Run045 {
+        subject s : TaskRuntime;
+        doc /* If the stored graph of a skill is refused by the run check, then the Pipeline runner shall end the run refused, name the graph ID and its version and run no step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-046'> TheAnswerOfARunFromTheStoredGraph_Run046 {
+        subject s : TaskRuntime;
+        doc /* When a skill runs from its stored graph, the Pipeline runner shall give as the answer the value of the data step that the skill's pipeline names as its result. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-048'> AVariantRunDoesNotUseTheStoredGraph_Run048 {
+        subject s : TaskRuntime;
+        doc /* When a skill runs with a pipeline given by the caller, the Pipeline runner shall run that pipeline as before this change, without reading the store. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-TLS-001'> CodeChecksFirst_Tls001 {
@@ -5346,7 +5432,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GTB-043'> Rule3ConnectionEnds_Gtb043 {
         subject s : Persistence;
-        doc /* The Graph tables shall report the rule `connection_endpoints` for every connection whose start or end names no step of the graph, naming those connections. */
+        doc /* The Graph tables shall report the rule `connection_endpoints` for every connection whose start or end names no step of the graph, or whose ID is not a non-empty text, naming those connections. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GTB-044'> Rule4DuplicateConnection_Gtb044 {
@@ -5392,6 +5478,46 @@ package MIA_NodeRequirements {
     requirement def <'REQ-GTB-052'> TheDocumentFormKeepsItsFiveRules_Gtb052 {
         subject s : Persistence;
         doc /* The Graph tables shall keep the check of the document form (IF-301 `validate`) and its five rules unchanged in IF-301 v4. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-053'> OneLoadedGraphFromTheStoredForm_Gtb053 {
+        subject s : Persistence;
+        doc /* When `load` of IF-301 is given a graph in stored form, the Graph tables shall return a networkx `MultiDiGraph` with one node per well-formed step and one edge per well-formed connection. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-054'> StepsKeepTheirFieldsAndTheirPosition_Gtb054 {
+        subject s : Persistence;
+        doc /* The Graph tables shall give each node of a loaded graph the attribute `data`, equal to the step's `data`, and the attribute `position`, the step's position in the stored form. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-055'> ConnectionsKeepTheirFieldsAndTheirPosition_Gtb055 {
+        subject s : Persistence;
+        doc /* The Graph tables shall give each edge of a loaded graph the key of the connection ID and the attributes `data`, equal to the connection's `data`, and `position`, the connection's position in the stored form. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-056'> TheGraphSOwnFields_Gtb056 {
+        subject s : Persistence;
+        doc /* The Graph tables shall keep in the attributes of the loaded graph every field of the stored form other than `nodes` and `edges`, and the kind `workflow` where the stored form names no kind. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-057'> MalformedItemsAreLeftOutNeverAnError_Gtb057 {
+        subject s : Persistence;
+        doc /* If a step or connection of the given graph is not well-formed, then the Graph tables shall leave it out of the loaded graph and raise no exception. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-058'> LoadingChangesNothing_Gtb058 {
+        subject s : Persistence;
+        doc /* The Graph tables shall build the loaded graph from copies, so that a change of the loaded graph leaves the stored form unchanged and a change of the stored form leaves the loaded graph unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-059'> TheGraphRulesReadTheLoadedGraph_Gtb059 {
+        subject s : Persistence;
+        doc /* The Graph tables shall evaluate the rules about adjacency, one writer, session setting and stop limit, cycle and unsupplied inputs on the graph that `load` gives for the checked stored form. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-GTB-060'> TheSameRuleAnswersAsBefore_Gtb060 {
+        subject s : Persistence;
+        doc /* The Graph tables shall give, through the loaded graph, the same `rule_report` and `run_check` answers as IF-301 v4 gave before this change, for every stored form whose connections have unique non-empty text IDs and lead from and to existing steps. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-RTB-001'> SharedStateHeld_Rtb001 {
@@ -6470,6 +6596,9 @@ package MIA_NodeRequirements {
     requirement r_req_wfm_163 : ARefusedSaveCarriesTheRuleReport_Wfm163;
     requirement r_req_wfm_164 : TheFlatListOfNamedIDs_Wfm164;
     requirement r_req_wfm_165 : HistoryOfAGraphThatWasNeverStored_Wfm165;
+    requirement r_req_wfm_166 : EveryStepAfterTheStepsItReadsFrom_Wfm166;
+    requirement r_req_wfm_167 : TiesInTheOrderStepsBecameReady_Wfm167;
+    requirement r_req_wfm_168 : TheSameModelCallsFromTheStoredGraph_Wfm168;
     requirement r_req_run_001 : InternetTasksOnlyOnCommand_Run001;
     requirement r_req_run_002 : SwitchTheModel_Run002;
     requirement r_req_run_003 : ModelServerUnreachable_Run003;
@@ -6499,6 +6628,15 @@ package MIA_NodeRequirements {
     requirement r_req_run_037 : ARefusedRunNamesEveryPart_Run037;
     requirement r_req_run_038 : TrustAfterTheRunCheck_Run038;
     requirement r_req_run_039 : InputsAPrepareFunctionMayGive_Run039;
+    requirement r_req_run_040 : OneStepAtATime_Run040;
+    requirement r_req_run_041 : TheRunReadsTheLoadedGraph_Run041;
+    requirement r_req_run_047 : TheGraphRunStandsOnItsOwn_Run047;
+    requirement r_req_run_042 : ASkillWithAStoredGraphRunsFromIt_Run042;
+    requirement r_req_run_043 : WithoutAStoredGraphAsBefore_Run043;
+    requirement r_req_run_044 : TheRunRecordNamesTheGraphAndItsVersion_Run044;
+    requirement r_req_run_045 : AStoredGraphThatCannotRunIsRefusedNamed_Run045;
+    requirement r_req_run_046 : TheAnswerOfARunFromTheStoredGraph_Run046;
+    requirement r_req_run_048 : AVariantRunDoesNotUseTheStoredGraph_Run048;
     requirement r_req_tls_001 : CodeChecksFirst_Tls001;
     requirement r_req_tls_002 : LookupWithSources_Tls002;
     requirement r_req_tls_003 : SourceRecordsAndCutOff_Tls003;
@@ -6709,6 +6847,14 @@ package MIA_NodeRequirements {
     requirement r_req_gtb_050 : RefusalOfARunRulesThenInputs_Gtb050;
     requirement r_req_gtb_051 : UnsuppliedInput_Gtb051;
     requirement r_req_gtb_052 : TheDocumentFormKeepsItsFiveRules_Gtb052;
+    requirement r_req_gtb_053 : OneLoadedGraphFromTheStoredForm_Gtb053;
+    requirement r_req_gtb_054 : StepsKeepTheirFieldsAndTheirPosition_Gtb054;
+    requirement r_req_gtb_055 : ConnectionsKeepTheirFieldsAndTheirPosition_Gtb055;
+    requirement r_req_gtb_056 : TheGraphSOwnFields_Gtb056;
+    requirement r_req_gtb_057 : MalformedItemsAreLeftOutNeverAnError_Gtb057;
+    requirement r_req_gtb_058 : LoadingChangesNothing_Gtb058;
+    requirement r_req_gtb_059 : TheGraphRulesReadTheLoadedGraph_Gtb059;
+    requirement r_req_gtb_060 : TheSameRuleAnswersAsBefore_Gtb060;
     requirement r_req_rtb_001 : SharedStateHeld_Rtb001;
     requirement r_req_rtb_002 : RunResults_Rtb002;
     requirement r_req_rtb_003 : VotesStored_Rtb003;
@@ -7197,6 +7343,9 @@ package MIA_NodeRequirements {
     satisfy r_req_wfm_163 by mia.taskRuntime;
     satisfy r_req_wfm_164 by mia.taskRuntime;
     satisfy r_req_wfm_165 by mia.taskRuntime;
+    satisfy r_req_wfm_166 by mia.taskRuntime;
+    satisfy r_req_wfm_167 by mia.taskRuntime;
+    satisfy r_req_wfm_168 by mia.taskRuntime;
     satisfy r_req_run_001 by mia.taskRuntime;
     satisfy r_req_run_002 by mia.taskRuntime;
     satisfy r_req_run_003 by mia.taskRuntime;
@@ -7226,6 +7375,15 @@ package MIA_NodeRequirements {
     satisfy r_req_run_037 by mia.taskRuntime;
     satisfy r_req_run_038 by mia.taskRuntime;
     satisfy r_req_run_039 by mia.taskRuntime;
+    satisfy r_req_run_040 by mia.taskRuntime;
+    satisfy r_req_run_041 by mia.taskRuntime;
+    satisfy r_req_run_047 by mia.taskRuntime;
+    satisfy r_req_run_042 by mia.taskRuntime;
+    satisfy r_req_run_043 by mia.taskRuntime;
+    satisfy r_req_run_044 by mia.taskRuntime;
+    satisfy r_req_run_045 by mia.taskRuntime;
+    satisfy r_req_run_046 by mia.taskRuntime;
+    satisfy r_req_run_048 by mia.taskRuntime;
     satisfy r_req_tls_001 by mia.verifier;
     satisfy r_req_tls_002 by mia.verifier;
     satisfy r_req_tls_003 by mia.verifier;
@@ -7436,6 +7594,14 @@ package MIA_NodeRequirements {
     satisfy r_req_gtb_050 by mia.persistence;
     satisfy r_req_gtb_051 by mia.persistence;
     satisfy r_req_gtb_052 by mia.persistence;
+    satisfy r_req_gtb_053 by mia.persistence;
+    satisfy r_req_gtb_054 by mia.persistence;
+    satisfy r_req_gtb_055 by mia.persistence;
+    satisfy r_req_gtb_056 by mia.persistence;
+    satisfy r_req_gtb_057 by mia.persistence;
+    satisfy r_req_gtb_058 by mia.persistence;
+    satisfy r_req_gtb_059 by mia.persistence;
+    satisfy r_req_gtb_060 by mia.persistence;
     satisfy r_req_rtb_001 by mia.persistence;
     satisfy r_req_rtb_002 by mia.persistence;
     satisfy r_req_rtb_003 by mia.persistence;
@@ -7923,6 +8089,9 @@ package MIA_NodeRequirements {
     allocate r_req_wfm_163 to mia.taskRuntime;
     allocate r_req_wfm_164 to mia.taskRuntime;
     allocate r_req_wfm_165 to mia.taskRuntime;
+    allocate r_req_wfm_166 to mia.taskRuntime;
+    allocate r_req_wfm_167 to mia.taskRuntime;
+    allocate r_req_wfm_168 to mia.taskRuntime;
     allocate r_req_run_001 to mia.taskRuntime;
     allocate r_req_run_002 to mia.taskRuntime;
     allocate r_req_run_003 to mia.taskRuntime;
@@ -7952,6 +8121,15 @@ package MIA_NodeRequirements {
     allocate r_req_run_037 to mia.taskRuntime;
     allocate r_req_run_038 to mia.taskRuntime;
     allocate r_req_run_039 to mia.taskRuntime;
+    allocate r_req_run_040 to mia.taskRuntime;
+    allocate r_req_run_041 to mia.taskRuntime;
+    allocate r_req_run_047 to mia.taskRuntime;
+    allocate r_req_run_042 to mia.taskRuntime;
+    allocate r_req_run_043 to mia.taskRuntime;
+    allocate r_req_run_044 to mia.taskRuntime;
+    allocate r_req_run_045 to mia.taskRuntime;
+    allocate r_req_run_046 to mia.taskRuntime;
+    allocate r_req_run_048 to mia.taskRuntime;
     allocate r_req_tls_001 to mia.verifier;
     allocate r_req_tls_002 to mia.verifier;
     allocate r_req_tls_003 to mia.verifier;
@@ -8162,6 +8340,14 @@ package MIA_NodeRequirements {
     allocate r_req_gtb_050 to mia.persistence;
     allocate r_req_gtb_051 to mia.persistence;
     allocate r_req_gtb_052 to mia.persistence;
+    allocate r_req_gtb_053 to mia.persistence;
+    allocate r_req_gtb_054 to mia.persistence;
+    allocate r_req_gtb_055 to mia.persistence;
+    allocate r_req_gtb_056 to mia.persistence;
+    allocate r_req_gtb_057 to mia.persistence;
+    allocate r_req_gtb_058 to mia.persistence;
+    allocate r_req_gtb_059 to mia.persistence;
+    allocate r_req_gtb_060 to mia.persistence;
     allocate r_req_rtb_001 to mia.persistence;
     allocate r_req_rtb_002 to mia.persistence;
     allocate r_req_rtb_003 to mia.persistence;
@@ -8653,6 +8839,9 @@ package MIA_NodeRequirements {
     dependency from r_req_wfm_163 to fr63;
     dependency from r_req_wfm_164 to fr63;
     dependency from r_req_wfm_165 to fr57;
+    dependency from r_req_wfm_166 to fr65;
+    dependency from r_req_wfm_167 to fr65;
+    dependency from r_req_wfm_168 to nfr17;
     dependency from r_req_run_001 to r_req_wfx_002;
     dependency from r_req_run_002 to r_req_wfx_003;
     dependency from r_req_run_003 to r_req_wfx_004;
@@ -8668,7 +8857,6 @@ package MIA_NodeRequirements {
     dependency from r_req_run_013 to r_req_wfx_023;
     dependency from r_req_run_014 to if202;
     dependency from r_req_run_015 to r_req_wfx_024;
-    dependency from r_req_run_016 to fr37;
     dependency from r_req_run_017 to fr38;
     dependency from r_req_run_018 to fr37;
     dependency from r_req_run_019 to fr37;
@@ -8682,6 +8870,15 @@ package MIA_NodeRequirements {
     dependency from r_req_run_037 to fr64;
     dependency from r_req_run_038 to fr64;
     dependency from r_req_run_039 to fr64;
+    dependency from r_req_run_040 to fr65;
+    dependency from r_req_run_041 to fr65;
+    dependency from r_req_run_047 to fr65;
+    dependency from r_req_run_042 to fr65;
+    dependency from r_req_run_043 to fr65;
+    dependency from r_req_run_044 to fr65;
+    dependency from r_req_run_045 to fr65;
+    dependency from r_req_run_046 to fr65;
+    dependency from r_req_run_048 to fr65;
     dependency from r_req_tls_001 to r_req_wfx_005;
     dependency from r_req_tls_002 to r_req_wfx_006;
     dependency from r_req_tls_003 to r_req_wfx_007;
@@ -8893,6 +9090,14 @@ package MIA_NodeRequirements {
     dependency from r_req_gtb_050 to fr64;
     dependency from r_req_gtb_051 to fr64;
     dependency from r_req_gtb_052 to fr63;
+    dependency from r_req_gtb_053 to fr65;
+    dependency from r_req_gtb_054 to fr65;
+    dependency from r_req_gtb_055 to fr65;
+    dependency from r_req_gtb_056 to fr65;
+    dependency from r_req_gtb_057 to fr65;
+    dependency from r_req_gtb_058 to fr65;
+    dependency from r_req_gtb_059 to fr65;
+    dependency from r_req_gtb_060 to nfr17;
     dependency from r_req_rtb_001 to r_req_db_002;
     dependency from r_req_rtb_002 to r_req_db_010;
     dependency from r_req_rtb_003 to r_req_db_012;
