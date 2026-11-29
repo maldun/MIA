@@ -17,7 +17,9 @@
 | item / relation | a named thing / a named connection between two items (FR-98) |
 | definition / stated fact | a sentence of the document that defines a term / states a fact, quoted word for word (FR-98, D-382) |
 | passage | the quote of a proposal: for an item or relation the model's quote, for a definition or fact the quoted text |
-| same name | two names equal after lower-casing and collapsing runs of spaces to one (FR-99, FR-111) |
+| same name | two names equal after lower-casing and collapsing runs of spaces to one (FR-111: duplicates) |
+| spike's name comparison | `checks.entity_in_source` of DEP-8: lower case; punctuation, hyphens and underscores as spaces; runs of spaces as one; the plural endings -s, -es, -ies; a name with a short form in brackets counts under either (FR-99, D-872) |
+| spike's quote comparison | `checks.norm` of DEP-8 on quote and document: lower case, punctuation as spaces, runs of spaces as one; the quote is a substring of the document (FR-99, D-872) |
 | measured pair | a (model pin, kind) whose marked sample met NFR-23: today MP-light with items and relations (n6 sample) |
 | read stage | the library node `code.read_context`, which gives a model step the confirmed items of a context graph (D-529) |
 | context descriptor | the data node `descriptor.context` with `{graph, version, budget}` wired into a read stage |
@@ -218,12 +220,13 @@
 ### REQ-CGB-014 – An item's name must occur in the document
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: CK
-- Text: The check step of the Context-graph builder shall refuse an item or relation whose name, or either end's name, does not occur in the document under the same-name comparison.
-- Rationale: FR-99, D-382; the whole document, not the chunk (spike C finding)
+- Text: The check step of the Context-graph builder shall refuse an item or relation whose name, or either end's name, does not occur in the document under the spike's name comparison.
+- Rationale: FR-99 (D-872), D-382; the whole document, not the chunk (spike C finding)
+- Changed: 2026-11-29, D-872 (the spike's comparison instead of case and spaces only), decided by the owner
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the planted name "Zorblax" absent from the fixed document is refused with reason `name_not_in_document`; "knowledge  Graph" is accepted for "Knowledge graph" in the text
+- Acceptance criterion: the planted name "Zorblax" absent from the fixed document is refused with reason `name_not_in_document`; "knowledge  Graph" is accepted for "Knowledge graph" in the text, "knowledge-graphs" for "knowledge graph", "LLMs" for "Large Language Models (LLMs)"
 - Verified by: TC-CGB-013
 - Status: Approved
 - History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
@@ -231,12 +234,13 @@
 ### REQ-CGB-015 – A definition or fact must quote word for word
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: CK
-- Text: The check step of the Context-graph builder shall refuse a definition or stated fact whose quoted passage does not occur word for word in the document, as `checks.py` of DEP-8 compares.
-- Rationale: FR-99
+- Text: The check step of the Context-graph builder shall refuse a definition or stated fact whose quoted passage does not occur in the document under the spike's quote comparison.
+- Rationale: FR-99 (D-872)
+- Changed: 2026-11-29, D-872 (the spike's comparison), decided by the owner
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a quote with one changed word is refused with `quote_not_in_document`; the exact sentence passes
+- Acceptance criterion: a quote with one changed word is refused with `quote_not_in_document`; the exact sentence passes, and so does the sentence with other punctuation and case
 - Verified by: TC-CGB-014
 - Status: Approved
 - History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
@@ -254,16 +258,16 @@
 - Status: Approved
 - History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
-### REQ-CGB-017 – Both ends of a relation near its quote
+### REQ-CGB-017 – Both ends of a relation in its quote
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: CK
-- Text: The check step of the Context-graph builder shall refuse a relation unless both ends occur in its quote or in the sentence directly before or after it.
-- Rationale: FR-100; the neighbour rule of spike C (`neighbour_check.py`)
-- Provisional: VAL-015 – whether one neighbouring sentence on each side is the right reach (FR-100's neighbour part)
+- Text: The check step of the Context-graph builder shall refuse a relation unless both ends occur in its quote under the spike's name comparison.
+- Rationale: FR-100 is met (it refuses every relation whose ends are not in its passage or the neighbouring sentences); the spike's strict rule keeps the owner's marks (D-872). Widening the reach to the neighbouring sentences is the question of VAL-015, with a sample of its own
+- Changed: 2026-11-29, D-872 (the spike's strict rule instead of the neighbour rule), decided by the owner
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: an end in the next sentence passes; an end two sentences away gives `relation_ends_not_near_quote`
+- Acceptance criterion: both ends in the quote pass; an end only in the next sentence gives `relation_ends_not_near_quote`
 - Verified by: TC-CGB-016
 - Status: Approved
 - History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)

@@ -23,10 +23,10 @@ Every check is exact except TC-CGB-024 (the equivalence on the real pinned model
 | TC-CGB-010 | REQ-CGB-010, REQ-CGB-012 | unit | 0 | a recording fake model; one fixed chunk | messages, schema and options = `option1.ask`'s; `num_ctx` 8192, temperature 0, thinking off | exact |
 | TC-CGB-011 | REQ-CGB-011, REQ-CGB-012 | unit | 0 | as TC-CGB-010 | = `option_df.ask`'s | exact |
 | TC-CGB-012 | REQ-CGB-013 | unit | 0 | runs without choice and with `full` | `gemma4:12b-it-qat`, `gemma4:26b`; the record names the pin | exact |
-| TC-CGB-013 | REQ-CGB-014 | unit | 0 | F-1 with a scripted reply naming "Zorblax" and "knowledge  Graph" | "Zorblax" refused `name_not_in_document`; "knowledge  Graph" accepted | exact |
-| TC-CGB-014 | REQ-CGB-015 | unit | 0 | a definition quoting one changed word; the exact sentence | `quote_not_in_document`; accepted | exact |
+| TC-CGB-013 | REQ-CGB-014 | unit | 0 | F-1 with a scripted reply naming "Zorblax", "knowledge  Graph", "knowledge-graphs" and "LLMs" | "Zorblax" refused `name_not_in_document`; the other three accepted (D-872) | exact |
+| TC-CGB-014 | REQ-CGB-015 | unit | 0 | a definition quoting one changed word; the exact sentence; the sentence with other punctuation and case | `quote_not_in_document`; accepted; accepted | exact |
 | TC-CGB-015 | REQ-CGB-016 | unit | 0 | an item whose quote is no passage; an item whose quote lacks its name | `quote_not_in_document`, `quote_without_name` | exact |
-| TC-CGB-016 | REQ-CGB-017 | unit | 0 | a relation whose end is in the next sentence; one two sentences away | accepted; `relation_ends_not_near_quote` | exact |
+| TC-CGB-016 | REQ-CGB-017 | unit | 0 | a relation with both ends in its quote; one whose end is only in the next sentence | accepted; `relation_ends_not_near_quote` (D-872) | exact |
 | TC-CGB-017 | REQ-CGB-018 | integration | 1 | F-1 with the scripted replies of AC-1 | 3 refused, each with kind, text, passage, a reason of IF-107 | exact |
 | TC-CGB-018 | REQ-CGB-019 | unit | 0 | "Knowledge graph" from chunks 1 and 3 | one proposal, two passages, chunk order | exact |
 | TC-CGB-019 | REQ-CGB-020 | unit | 0 | fake graph holding "Ontology"; with and without a chosen graph | `matches` = its item id; no `matches` without a graph | exact |
@@ -81,7 +81,7 @@ Every check is exact except TC-CGB-024 (the equivalence on the real pinned model
 |---|---|---|
 | a document of 0 bytes; only white space | `no_text` | TC-CGB-008 |
 | a name with tabs and double spaces | same-name comparison holds | TC-CGB-013, TC-CGB-018 |
-| a quote at the first or the last sentence (no neighbour on one side) | the relation rule looks only at the side that exists | TC-CGB-016 |
+| a relation whose ends are the same name | accepted when the name is in the quote | TC-CGB-016 |
 | limits 0 and 1 | 0 proposals kept / one chunk at most | TC-CGB-021, TC-CGB-022 |
 | a descriptor budget larger than the header's | the header's wins | TC-CGB-029 |
 | an empty context graph for reading | no item, event with 0 items | TC-CGB-029 |
@@ -101,7 +101,7 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 | ID | Criterion | How and by whom |
 |---|---|---|
 | VAL-014 | the defaults of 300 proposals and 600 s per document suit the owner's documents (HR-005, REQ-CGB-022) | the owner builds from at least five of their own documents; a limit hit on an ordinary document, or a wait the owner finds too long, changes the default (Validate of G-V4, else G-V5) |
-| VAL-015 | one neighbouring sentence on each side is the right reach for relations (REQ-CGB-017, FR-100) | the owner looks at the relations refused as `relation_ends_not_near_quote` in the same builds; a refused relation the owner would have kept widens the reach |
+| VAL-015 | the strict relation rule (both ends in the quote) refuses few relations the owner wants (REQ-CGB-017, FR-100, D-872) | the owner looks at the relations refused as `relation_ends_not_near_quote` in the same builds; if many are wanted, the reach is widened to the neighbouring sentences with a sample of its own |
 
 ## Scenarios
 
