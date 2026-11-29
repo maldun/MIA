@@ -6,12 +6,15 @@
 **Amendment of 2026-11-24 (D-520), approved by the owner 2026-11-24:** FR-110 (the builder is itself a workflow), the container row of 3.3 revisited, AC-4, two risk rows. Provisional ID FR-110: FR-106 to FR-109 are reserved for the parked G-V5.
 - [X] Amendment approved by the owner. Date: 2026-11-24
 
+**Amendment of 2026-11-29 (D-523), proposed after a prior-art survey (`prior-art.md`):** FR-111 (duplicates), two risk rows (instruction-like text, LangExtract as a considered alternative), references. Needs the owner's approval:
+- [ ] Amendment approved by the owner. Date:
+
 ## 1. Context and goal
 A context graph is the knowledge a skill reads when it runs. Today the owner would have to write it by hand. The owner wants a tool that builds it up from material the owner adds, proposes items with the passage they come from, and lets only items the owner has confirmed reach a skill. The earlier spike showed that a general off-the-shelf builder invents too many items (7.7 % against a bar of 5 %), so this builder is MIA's own and is held to the owner's bar.
 
 ## 2. Scope
 ### In scope
-Building from documents the owner adds (first slice, D-381), with proposals, sources, checks against invented items, confirmation, limits; manual additions; steps reading the confirmed part within a token budget (the last task of this subgoal). Requirements FR-98 to FR-105 and NFR-23 to NFR-25 (all reviewed, D-382 to D-384); FR-110 (approved 2026-11-24, D-520).
+Building from documents the owner adds (first slice, D-381), with proposals, sources, checks against invented items, confirmation, limits; manual additions; steps reading the confirmed part within a token budget (the last task of this subgoal). Requirements FR-98 to FR-105 and NFR-23 to NFR-25 (all reviewed, D-382 to D-384); FR-110 (approved 2026-11-24, D-520); FR-111 (proposed 2026-11-29, D-523).
 ### Out of scope (non-goals)
 Building from runs, reviews and web results (a later slice, D-381); categories as schemas edited in the editor beyond G-V4.CONTEXT; any model other than the pinned local one.
 
@@ -35,6 +38,8 @@ Building from runs, reviews and web results (a later slice, D-381); categories a
   - Outcome: Given a confirmed item, when the owner opens it, then the document and passage it was proposed from, or the owner's manual entry with its note, are shown with who confirmed it and when; if the owner changed a proposal before confirming it, the original proposal and the owner's change are shown side by side.
 - FR-110: The system shall build the proposals with a workflow of its own that the owner can view, check and change like any other workflow, and shall record each run of the builder like any other run. *(Approved 2026-11-24, D-520.)*
   - Outcome: Given the builder, when the owner opens its workflow in the graph viewer, then every step from reading the document to the list of checked proposals is shown with its connections; a change of a step becomes a new version only under the same rules and checks as any other workflow; each run of the builder is recorded like any other run, with the version of the builder's workflow and the model it used, and can be looked at afterwards; the owner's confirmation is not a step of the workflow, so nothing the workflow does confirms an item.
+- FR-111: The system shall show a proposal that names an item already proposed or already in the context graph as that same item, and leave every merge to the owner. *(Proposed 2026-11-29, D-523.)*
+  - Outcome: Given a document that names the same item in two places, or an item the context graph already holds, when the builder runs, then the owner sees one item with all the passages it comes from, or the proposal marked as matching the item already in the graph; the same name ignoring upper and lower case and extra spaces counts as the same item; no second item is created and nothing is merged without the owner's decision.
 
 ### 3.2 Non-functional requirements
 - NFR-23 (Correctness of proposals): The builder rarely invents.
@@ -83,6 +88,8 @@ The owner adds documents and later points the builder at runs and web results; t
 | Two quality notions, the owner's bar and a model as judge (kappa 0.11, not usable) | no automatic quality check | only the owner's marks decide (spike C) |
 | The builder as a workflow needs runs from stored graphs, which no production code does yet (D-473) | BUILDER waits for G-V4.GRAPHAPI.RUN | dependency added to `goal.md` (D-520); owner |
 | The marked samples (spike C, 120-item sample) came from the spike scripts, not from a workflow on the runner | NFR-23 holds for the spike's builder, not yet for the workflow | the workflow keeps the spike's chunking, quotes and checks; Plan decides whether an equivalence check against the spike's proposals is enough or a new sample is marked; owner |
+| Detecting instruction-like text (NFR-25) with a small local model is weak: off-the-shelf models detect poorly and flag clean documents (Chen et al. 2025); 2026 studies on memory poisoning name the write path into agent memory as the weak spot, which content screening does not close (`prior-art.md`) | the flag may miss or over-flag | the owner's confirmation is the defense (TB-context, FR-101); the flag is a second signal; Plan designs it as a deterministic check plus marking the document text in the prompt (spotlighting); proposed D-523 |
+| An existing extractor could replace the builder's own steps: LangExtract (Apache-2.0, Ollama) covers chunking, schema extraction and source positions | own code to maintain | **considered, not taken (D-523):** its grounding falls back to fuzzy matches, so it does not meet FR-99's exact check without changes, and the owner's marks carry over only for option 1's own proposals (D-521 (2)); `prior-art.md` |
 
 ### Prototype decisions
 | Item | Decision | Report or reason |
@@ -91,4 +98,5 @@ The owner adds documents and later points the builder at runs and web results; t
 
 ## 7. References
 - `requirements.md` FR-41, FR-42; `explore-skill-rework/interview.md` (rows 18, 21), `spikes.md`, `n6-sample-plan.md`
+- `prior-art.md` (survey of existing tools and publications, 2026-11-29, D-523)
 - Parent `../G-V4/goal.md`; related `../G-V4.CONTEXT/top-level-spec.md`; decisions D-379, D-380

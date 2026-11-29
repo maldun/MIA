@@ -31,7 +31,7 @@ Inside the scope of G-V4 (`../G-V4/goal.md`). Items are the existing top-level i
 | Item | In/Out | Reason |
 |---|---|---|
 | FR-41 | in | context graphs with categories as schemas, reading the confirmed part within a budget (FR-104) and the pin of a version by a tested or trusted skill; the stale mark of testbenches goes with FR-44 (out of G-V4, D-522) |
-| FR-42 | in | the builder: proposals with source, confirmation, limits, the builder as a workflow (FR-98 to FR-103, FR-105, FR-110, NFR-23 to NFR-25) |
+| FR-42 | in | the builder: proposals with source, confirmation, limits, the builder as a workflow, duplicates shown as one item (FR-98 to FR-103, FR-105, FR-110, FR-111 proposed D-523, NFR-23 to NFR-25) |
 | FR-30 | out | the stored form is G-V4.GRAPHSTORE, editing G-V4.CONTEXT |
 | NFR-3 | out | untrusted input for the builder is handled by NFR-25 of its spec; the graph-side rule is G-V4.GRAPHAPI |
 
