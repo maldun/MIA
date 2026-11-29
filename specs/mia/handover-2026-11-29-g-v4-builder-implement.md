@@ -7,7 +7,7 @@ Replaces `handover-2026-11-29-g-v4-builder-plan.md` (kept as history). Read `CLA
 - The sample pages and the oracle's source live on `spike/builder-samples` (worktree `.claude/worktrees/builder-samples`).
 
 ## The plan package (all in `specs/mia/goals/G-V4.BUILDER/`)
-`goal.md` (OC-1 to OC-5), `top-level-spec.md` (amended D-520, D-523, D-527, D-534, D-872; all boxes ticked), `prior-art.md`, `high-level-spec.md` (HR-001 to HR-015), `requirements.md` (60 approved), `test-spec.md`, `test-requirements.md` (TR-BUILDER-001 to 010), `formal.yaml` (budgets, confirmed), `page-interface-note.md` (editor hooks), `plan.md`. System files changed: `architecture.sysml` (agent view, IF-106/107), `threat-model.md` (TB-context, THR-014 to 016), `eval-spec.md` (section G-V4.BUILDER), `decomposition.yaml` (N-6, A-290, A-291), `deferred.md` (TD-150). Decisions D-520 to D-539 and D-870 to D-880 in `specs/mia/review-log.md`.
+`goal.md` (OC-1 to OC-5), `top-level-spec.md` (amended D-520, D-523, D-527, D-534, D-872; all boxes ticked), `prior-art.md`, `high-level-spec.md` (HR-001 to HR-015), `requirements.md` (60 approved), `test-spec.md`, `test-requirements.md` (TR-BUILDER-001 to 010), `formal.yaml` (budgets, confirmed), `page-interface-note.md` (editor hooks), `plan.md`. System files changed: `architecture.sysml` (agent view, IF-106/107), `threat-model.md` (TB-context, THR-014 to 016), `eval-spec.md` (section G-V4.BUILDER), `decomposition.yaml` (N-6, A-290, A-291), `deferred.md` (TD-150). Decisions D-520 to D-539 and D-870 to D-881 in `specs/mia/review-log.md`.
 
 ## Design in five lines (read the decisions for the why)
 1. The builder is MIA's own: spike C's option 1 ported unchanged (chunker, prompts, schemas, the spike's name and quote comparison, the strict relation rule), so the owner's marks carry over (D-521 (2), D-525, D-872).
@@ -34,7 +34,7 @@ Stubs on the line: `context_builder.py` (raises NotImplementedError), `tools/bui
 3. T-05, T-06 and T-08 need CONTEXT merged into `goal/v4` and `goal/v4` merged into this line: **ask the owner before that merge** (D-521 (4) rule), then write A-294 (editor checks against CONTEXT's IF-104 mock, hooks of `page-interface-note.md`; TC-CGB-050) for the owner's install.
 
 ## Numbers
-Decisions D-881 to D-899 (block D-870 to D-899, D-870). Amendments: A-294 is reserved for part 3 of the red tests; A-296 to A-299 free (block A-290 to A-299). Deferrals TD-151 to TD-159. Red-team RT-025 to RT-029 (RT-020 to 024 used). REQ-GA-209 to 219, TC-GA-209 to 219; REQ-API-096 to 099, TC-API-096 to 099; REQ-CGB-047 and up (new prefix); VAL-016 and up. THR-013 is CODE's; THR-017 and up need a check of every branch first.
+Decisions D-882 to D-889 (block D-870 to D-889, D-881; D-890 to D-898 belong to no line of BUILDER). Amendments: A-294 is reserved for part 3 of the red tests; A-296 to A-299 free (block A-290 to A-299). Deferrals TD-151 to TD-159. Red-team RT-025 to RT-029 (RT-020 to 024 used). REQ-GA-209 to 219, TC-GA-209 to 219; REQ-API-096 to 099, TC-API-096 to 099; REQ-CGB-047 and up (new prefix); VAL-016 and up. THR-013 is CODE's; THR-017 and up need a check of every branch first.
 
 ## Rules this session learned
 - Protected files change only by an amendment the owner installs (`tools/apply_amendment_aNNN.sh --do`, the command on one line). Generate install scripts without `__pycache__` files (A-292 needed a fix).
@@ -49,5 +49,5 @@ Start Phase 3 (Implement) of G-V4.BUILDER. Read CLAUDE.md and
 /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-builder/specs/mia/handover-2026-11-29-g-v4-builder-implement.md,
 then specs/mia/goals/G-V4.BUILDER/plan.md. Work only in .claude/worktrees/goal-v4-builder. Load dev-workflow, implement-phase,
 agent-app and agent-app-implement. First read the log of T-01 (eval/runs/builder_equiv__*.jsonl) and report it, then do T-02,
-test first. Ask before merging goal/v4. No model runs without telling the running sessions first. Next free decision D-881. Do not push.
+test first. Ask before merging goal/v4. No model runs without telling the running sessions first. Next free decision D-882. Do not push.
 ```
