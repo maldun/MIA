@@ -461,7 +461,7 @@
 - Parent: HR-010
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: with the setting of today, an MP-full run marks items and relations unmeasured; an MP-light run marks definitions and facts unmeasured
+- Acceptance criterion: with the setting of today (D-882: MP-light with items and relations only), an MP-full run marks both kinds unmeasured and an MP-light run marks definitions and facts unmeasured
 - Verified by: TC-CGB-025
 - Status: Approved
 - History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)

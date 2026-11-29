@@ -35,7 +35,7 @@ Every check is exact except TC-CGB-024 (the equivalence on the real pinned model
 | TC-CGB-022 | REQ-CGB-024, REQ-CGB-025 | unit | 0 | limit 5; 8 accepted proposals | first 5 in document order; `limit: proposals` | exact |
 | TC-CGB-023 | REQ-CGB-027 | unit | 0 | F-3, F-5, F-7's text; the 13 sample documents | `flag` true with the sentences holding the phrases; false for each sample document (D-874) | exact |
 | TC-CGB-024 | REQ-CGB-028, REQ-CGB-029 | eval (real models) | 4 | the 13 sample documents; MP-light and MP-full with their digests; both paths in one check (TR-BUILDER-004) | 0 differing proposals per pin and kind; the spike reproduces its marked runs | exact (re-run once on a difference, TR-BUILDER-004) |
-| TC-CGB-025 | REQ-CGB-030, REQ-CGB-031 | unit | 0 | the setting of today (D-535); MP-light and MP-full runs | the pairs are those whose sample met NFR-23; MP-full marks both kinds unmeasured, MP-light none | exact |
+| TC-CGB-025 | REQ-CGB-030, REQ-CGB-031 | unit | 0 | the setting of today (D-882); MP-light and MP-full runs | only (MP-light, items and relations) is measured; MP-light marks definitions and facts unmeasured, MP-full both kinds | exact |
 | TC-CGB-026 | REQ-CGB-032 | unit | 0 | the setting without and with (MP-light, definitions and facts) | no call of the definitions prompt; one per chunk | exact |
 | TC-CGB-027 | REQ-CGB-033, REQ-CGB-034 | unit | 0 | fake store, `ctx.t` v1 and v2 | descriptor with version 1 gives v1's items; without version v2's | exact |
 | TC-CGB-028 | REQ-CGB-035 | unit | 0 | "how is a citation checked"; graph G-5 of five items | the order of the scenario | exact |
@@ -223,9 +223,9 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 
 ### TC-CGB-025, TC-CGB-026 – Measured pairs
 - Verifies: REQ-CGB-030 to REQ-CGB-032
-- Given: the setting of 2026-11-29 (MP-light, both kinds, D-535)
+- Given: the setting of today (D-882: MP-light with items and relations only; sample A not reproduced)
 - When: an MP-light run and an MP-full run end; the setting is changed to lack (MP-light, definitions and facts)
-- Then: MP-light marks nothing unmeasured, MP-full both kinds; without the pair the definitions prompt is not called
+- Then: MP-light marks definitions and facts unmeasured, MP-full both kinds; without the pair the definitions prompt is not called, with it once per chunk
 
 ### TC-CGB-027 to TC-CGB-030 – Reading a context graph
 - Verifies: REQ-CGB-033 to REQ-CGB-038

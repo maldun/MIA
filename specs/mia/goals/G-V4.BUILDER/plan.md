@@ -38,7 +38,7 @@ Riskiest first: T-01 decides whether the owner's marks can carry over at all.
 
 | Task | Requirements | Green when | Depends on |
 |---|---|---|---|
-| T-01 Spike: the spike reproduces its marked runs | REQ-CGB-029 | TC-CGB-024 with `MIA_BUILDER_EQUIV_SELECT=req:REQ-CGB-029,pin:MP-light`: 26 of 26 equal (a difference re-run once in a fresh process); the log in `eval/runs/` | the owner's word; sessions told |
+| T-01 Spike: the spike reproduces its marked runs (**done 2026-11-30, D-882:** items and relations 13 of 13; definitions and facts 2 of 13, the difference stays: unmeasured until a new sample) | REQ-CGB-029 | TC-CGB-024 with `MIA_BUILDER_EQUIV_SELECT=req:REQ-CGB-029,pin:MP-light`: 26 of 26 equal (a difference re-run once in a fresh process); the log in `eval/runs/` | the owner's word; sessions told |
 | T-02 Reading, chunks, model steps, checks | REQ-CGB-005 to 018 | TC-CGB-005 to 016, 052; the planted defects of TR-BUILDER-009 for the checks | – |
 | T-03 The record of a run: merge, limits, flag, measured pairs, saved form | REQ-CGB-019 to 027, 030 to 032, REQ-API-092, 093 (the pure saved form) | TC-CGB-017 to 023, 025, 026, 044 to 048; TC-IF-107 real side; `web_tools._INJECTION` with the builder's phrases (D-874) | T-02 |
 | T-04 The stored workflow `context.build` | REQ-CGB-001 to 004, 028 | TC-CGB-001 to 004; then TC-CGB-024 `req:REQ-CGB-028,pin:MP-light` 26 of 26 (on the owner's word) | T-03 |
@@ -90,6 +90,10 @@ TC-CGB-049 (the command on a folder and the editor in Firefox), TC-CGB-051 (in t
 ## Open points before the gate
 - A-294 (editor checks, TC-CGB-050) is written after CONTEXT's merge; the gate may be ticked before it with A-294 named as its condition, as CONTEXT did for its page tests.
 - The binding pass (M52, fixed and open) is not run: no plan of G-V4 has done it; the interfaces (IF-106, IF-107), the checks of the equivalence and the red-team protections are covered by protected tests anyway.
+
+## Deploy preflight (D-882)
+- After every re-creation of the Ollama container or update of its image: the items part of REQ-CGB-029 (`MIA_BUILDER_EQUIV=1 MIA_BUILDER_EQUIV_SELECT=req:REQ-CGB-029,pin:MP-light,kind:items`, about 20 minutes) before builder results count as measured.
+- A-296 (the measured pairs of today in the tests) is installed before T-03.
 
 ## At the merge (Commit phase, not a task)
 - REQ-CGB into the N-6 node files, REQ-GA-200 to 208 into N-5, REQ-API-090 to 095 into N-2.1, IF-106 and IF-107 into their owners' files (the decomposition check's IF-106 error then goes away); TR-BUILDER-001 to 010 into `specs/mia/test-requirements.md` by the owner's script.

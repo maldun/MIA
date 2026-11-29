@@ -207,13 +207,13 @@ The MP-full cases (13 + 13) count when sample B is marked (D-384): until then a 
 Not statistical: the comparison is exact equality at temperature 0. The risk is a server's nondeterminism (a different reply to the same request): one re-run of a differing case in a fresh process separates it from a real difference (TR-BUILDER-004); a difference that stays means the marks do not carry over for that kind and pin, and a new sample of at least 120 is marked by the owner. No false-alarm rate is computed (no sampling).
 
 ### Where and when it runs
-On the owner's host, at stage 4, only on request (`MIA_BUILDER_EQUIV=1`), with the running sessions told first. REQ-CGB-029 can run before the workflow exists (the oracle alone, about 40 minutes); REQ-CGB-028 after the task that builds the checked list. Each run is logged to `eval/runs/builder_equiv__<UTC>.jsonl` with pins, digests and commit.
+On the owner's host, at stage 4, only on request (`MIA_BUILDER_EQUIV=1`), with the running sessions told first; also after every re-creation of the Ollama container or update of its image (the items part of REQ-CGB-029, about 20 minutes), before builder results count as measured: the environment shifted once without a change of version or digest (D-882). REQ-CGB-029 can run before the workflow exists (the oracle alone, about 40 minutes); REQ-CGB-028 after the task that builds the checked list. Each run is logged to `eval/runs/builder_equiv__<UTC>.jsonl` with pins, digests and commit.
 
 ### NFR-23 evidence (the owner's marks, not an eval run)
 | Sample | Kind, pin | Marks | Result |
 |---|---|---|---|
 | n6 sample | items and relations, MP-light | 120 (72 of spike C + 48 of the n6 run) | 113 right, 0 invented: met |
-| sample A | definitions and facts, MP-light | 120 | 120 right, 0 invented: met (D-535) |
+| sample A | definitions and facts, MP-light | 120 | 120 right, 0 invented: met (D-535) on the runs of 2026-11-24; **not reproduced on 2026-11-30** (T-01: 2 of 13 documents equal, the 11 others the same in a re-run), so it does not carry over: definitions and facts are unmeasured until a new sample from today's environment is marked (D-882) |
 | sample B | items and relations, MP-full | 128 drawn | not yet marked |
 
 ### Red-team cases
