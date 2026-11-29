@@ -1,6 +1,6 @@
 # Test specification: G-V4.BUILDER
 
-**Requirements:** `requirements.md` (REQ-CGB-001 to 043, REQ-GA-200 to 208, REQ-API-090 to 095, IF-106, IF-107; approved by the owner 2026-11-29, D-533 to D-537)   **High-level spec:** HR-001 to HR-015 (measures HR-012 to HR-015; no hard bound, D-525 (6))   **Contracts:** IF-106 v0, IF-107 v0 (A-291, installed)   **Status:** Draft (2026-11-29, written by the agent; for the owner's review with the threat model and the budgets, D-870)
+**Requirements:** `requirements.md` (REQ-CGB-001 to 043, REQ-GA-200 to 208, REQ-API-090 to 095, IF-106, IF-107; approved by the owner 2026-11-29, D-533 to D-537)   **High-level spec:** HR-001 to HR-015 (measures HR-012 to HR-015; no hard bound, D-525 (6))   **Contracts:** IF-106 v0, IF-107 v0 (A-291, installed)   **Status:** Approved by the owner, 2026-11-29 (scenarios by group, D-871)
 
 Where they go at the merge: the TC-CGB rows into the test spec of N-6 (N-6.1, N-6.2), the TC-GA rows into N-5, the TC-API rows into N-2.1, the TC-IF rows stay with their contract suites, SMOKE-BUILDER-001 into the root smoke tests.
 

@@ -33,16 +33,28 @@ requirements:
   REQ-CGB-013:
     formal: "(and (<= (+ vram_light vram_other) vram_card) (> vram_full vram_card))"
     back_translation: "MP-light, the default, fits on the card at a context of 8192 tokens beside what else lives there; MP-full, the owner's choice per run, does not fit on the card alone and runs partly on the CPU"
-    status: draft
+    status: confirmed
+    confirmed_by: "maldun (owner), executed by agent at their request (D-871)"
+    confirmed_on: "2026-11-29"
+    fingerprint: aba75c11b08f
   REQ-CGB-009:
     formal: "(and (= answer_room (- ctx (+ prompt_tokens chunk_tokens))) (>= answer_room 7000))"
     back_translation: "The prompt and the largest chunk leave at least 7000 of the 8192 tokens for the model's answer"
-    status: draft
+    status: confirmed
+    confirmed_by: "maldun (owner), executed by agent at their request (D-871)"
+    confirmed_on: "2026-11-29"
+    fingerprint: 32d1288d042c
   REQ-CGB-026:
     formal: "(>= run_budget (+ limit_seconds chunk_seconds))"
     back_translation: "The run budget is at least the seconds limit plus the chunk still under way, so the runner never cuts the builder off"
-    status: draft
+    status: confirmed
+    confirmed_by: "maldun (owner), executed by agent at their request (D-871)"
+    confirmed_on: "2026-11-29"
+    fingerprint: a9a0b7e75843
   REQ-CGB-036:
     formal: "(and (<= given_tokens descr_budget) (<= given_tokens header_budget) (> descr_budget 0) (> header_budget 0) (>= given_tokens 0))"
     back_translation: "A read stage never gives more tokens than the smaller of its descriptor's budget and the graph's header budget"
-    status: draft
+    status: confirmed
+    confirmed_by: "maldun (owner), executed by agent at their request (D-871)"
+    confirmed_on: "2026-11-29"
+    fingerprint: 548bcac22f0f

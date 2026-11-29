@@ -1,6 +1,6 @@
 # Test requirements: G-V4.BUILDER
 
-**Test spec:** `test-spec.md`   **Status:** Draft (2026-11-29, written by the agent, for the owner's review by group; installed into `specs/mia/goals/G-V4.BUILDER/test-requirements.md` by A-292)
+**Test spec:** `test-spec.md`   **Status:** Approved by the owner, 2026-11-29 (by group, D-871; installed into `specs/mia/goals/G-V4.BUILDER/test-requirements.md` by A-292)
 
 At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/test-requirements.md`, through an owner's script as for CONTEXT and RUN.
 
@@ -24,7 +24,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Draft
+- Status: Approved
 
 ### TR-BUILDER-002 – Fixtures and sample documents
 - Applies to: TC-CGB-001 to TC-CGB-050, TC-GA-200 to TC-GA-207
@@ -35,7 +35,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: the equivalence and the marks hold for exactly these documents; fixtures made by a script can be checked and remade.
 - Credibility aspect: validity domain
 - Verified by: inspection (the helper's documents equal the spike's at that commit; the script remakes the PDFs byte for byte or by their extracted text)
-- Status: Draft
+- Status: Approved
 
 ### TR-BUILDER-003 – Scripted model replies
 - Applies to: every check at stages 0 to 2
@@ -46,7 +46,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: the deterministic parts must not depend on a model; the model's part is TC-CGB-024 and the owner's marks.
 - Credibility aspect: fidelity of stand-ins
 - Verified by: inspection (the mock's fidelity statement in `decomposition.yaml`; a check fails when a request leaves the mock)
-- Status: Draft
+- Status: Approved
 
 ### TR-BUILDER-004 – The equivalence run
 - Applies to: TC-CGB-024
@@ -57,7 +57,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: D-521 (2): the marks carry over only for the same proposals on the same documents, model and settings; one re-run separates a server's noise from a real difference (CLAUDE.md: never decide on one run, never change seeds to pass).
 - Credibility aspect: reproducibility
 - Verified by: the run log (pins, digests, server version, commit)
-- Status: Draft
+- Status: Approved
 
 ### TR-BUILDER-005 – The owner's marks
 - Applies to: the evidence of NFR-23 (the n6 sample, samples A and B)
@@ -68,7 +68,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: NFR-23's outcome; the page's pre-set of D-524 and D-532 leaves every mark the owner's.
 - Credibility aspect: labels by people
 - Verified by: inspection (the marks file, its scorer's output, the sample plan's section 6)
-- Status: Draft
+- Status: Approved
 
 ### TR-BUILDER-006 – The browser walk
 - Applies to: TC-GA-200 to TC-GA-207, TC-CGB-049
@@ -79,7 +79,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: the owner uses Firefox; the same driver as VIEW keeps the checks comparable.
 - Credibility aspect: reference environment
 - Verified by: inspection
-- Status: Draft
+- Status: Approved
 
 ### TR-BUILDER-007 – The command
 - Applies to: TC-CGB-039 to TC-CGB-043, TC-CGB-049
@@ -90,7 +90,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: the owner runs it from a shell; a subprocess checks the real exit codes and output.
 - Credibility aspect: reference environment
 - Verified by: inspection
-- Status: Draft
+- Status: Approved
 
 ### TR-BUILDER-008 – Adversarial replies for the red-team checks
 - Applies to: TC-CGB-044 to TC-CGB-048
@@ -101,7 +101,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: THR-014 to 016: the mitigations are requirements on code (marks, checks, limits, the read stage); a well-behaved model would hide a gap.
 - Credibility aspect: worst case
 - Verified by: inspection (each reply names the instruction it follows)
-- Status: Draft
+- Status: Approved
 
 ### TR-BUILDER-009 – Ability to fail
 - Applies to: every check of `test-spec.md`
@@ -112,7 +112,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: a check that cannot fail proves nothing; the planted defects are the mistakes spike C found or the design guards against.
 - Credibility aspect: sensitivity
 - Verified by: the red run and the plant report
-- Status: Draft
+- Status: Approved
 
 ### TR-BUILDER-010 – The network check
 - Applies to: TC-CGB-051, SMOKE-BUILDER-001
@@ -123,4 +123,4 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Rationale: NFR-24's outcome "nothing is sent to any outside address"; the stack network is where the builder runs.
 - Credibility aspect: reference environment
 - Verified by: the connection log
-- Status: Draft
+- Status: Approved
