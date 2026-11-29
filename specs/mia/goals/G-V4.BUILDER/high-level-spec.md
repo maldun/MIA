@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.BUILDER – Tool to build context graphs
 
-**Status:** Approved by the owner, 2026-11-29 (box ticked; groups 1 to 3, D-526). **Changed 2026-11-29 (D-527):** HR-007 and HR-008 rewritten for a context graph per model step, DEP-10 and a key decision added; HR-007 and HR-008 approved again (D-528). **Changed again 2026-11-29 (D-529):** the link is a data node `descriptor.context` wired into a read stage `code.read_context`; no IF-301 change (DEP-10 dropped); a `map` that keeps its results at a limit; HR-007, HR-008 back to review
+**Status:** Approved by the owner, 2026-11-29 (box ticked; groups 1 to 3, D-526). **Changed 2026-11-29 (D-527):** HR-007 and HR-008 rewritten for a context graph per model step, DEP-10 and a key decision added; HR-007 and HR-008 approved again (D-528). **Changed again 2026-11-29 (D-529):** the link is a data node `descriptor.context` wired into a read stage `code.read_context`; no IF-301 change (DEP-10 dropped); HR-007, HR-008 approved again (D-530). **D-530:** no runner change: the limits by a time gate in the workflow, the context text by a slot in the template of the model node that wants it; HR-005 back to review
 **Top-level spec:** `top-level-spec.md` (FR-98 to FR-105, FR-110, FR-111, NFR-23 to NFR-25; refines FR-41, FR-42)   **Owner:** Stefan Reiterer   **Date:** 2026-11-29
 **Basis:** spike C option 1 (`explore-skill-rework/spikes.md`; scripts `spikes/lightrag/option1.py`, `option_df.py`, `checks.py` on `spike/builder-samples` at `3bebc69f`), the n6 sample (113 right, 0 invented of 120), samples A and B (drawn, marks pending), the prior-art survey (`prior-art.md`), RUN's stored-graph run (merged), CONTEXT's approved IF-301 v6 (on `goal/v4.context`, not merged), the decisions D-520 to D-525. No prototype round (TLS: prototype not needed; spike C answered feasibility).
 
@@ -12,8 +12,8 @@ The builder is MIA's own: a **stored workflow** (kind `workflow`) that the pipel
 | N-6 Context-graph builder: workflow and node types | the builder's workflow `context.build` (read document, flag instruction-like text, cut into chunks, a `map` over the chunks with one model step each, check every proposal, merge duplicates, collect); node types ported from option 1: the sentence chunker (at most 3000 characters, no overlap), the two model steps (items and relations; definitions and facts) with their prompts and JSON schemas, the checks (name in document ignoring case and spaces, quote word for word, both ends of a relation in the quote or its neighbouring sentences) | library entries (`library/pipelines/context.build/`, `library/nodes/…`), Python 3.12 code nodes; model steps through the model layer to Ollama (IF-103) | new | D-520, D-525 |
 | N-6 Context-graph builder: page | add a document, start a builder run (light model by default, full by choice), see proposals with their passages and refusals, confirm, change or reject singly or as a selection, add an item by hand with a source note, see where an item comes from | plain JavaScript modules, no build step, in the graph app's folder like the other graph pages (REQ-GA-009); reached from the graph viewer | new | D-381 |
 | N-2.1 API and accounts | the builder routes of **IF-106** (new): start a run on a document, the proposals of a run, confirm / change / reject, manual entry; confirmed items saved through the existing save path of context graphs | the server's existing route style; a mock and a contract suite of IF-106 before code | existing, new routes | D-525 |
-| N-2.4.1 Pipeline runner | runs `context.build` from its stored graph (RUN's path); keeps the proposals in the run record; stops at the builder's limits and keeps what it has | RUN's `GraphRunner` on the loaded graph; the `map` construct gets an opt-in to stop at a seconds or item limit and keep its results (today a limit inside a `map` fails the run and loses them); the code of `code.read_context` in the common operations | existing, changed | D-473, D-520, D-529 |
-| N-2.3 Workflow management | the link and the pin as a stage detail: a data node `descriptor.context` (`{graph, version, budget}`) wired into a read stage, like `descriptor.model`; one descriptor wired to several read stages is the workflow's default; the library node type `code.read_context` | library entries and the existing settings wiring; the `value` of a data node is free JSON in IF-301, so IF-301 stays unchanged | existing, new library node | D-522, D-525, D-527, D-529 |
+| N-2.4.1 Pipeline runner | runs `context.build` from its stored graph (RUN's path); keeps the proposals in the run record | RUN's `GraphRunner` on the loaded graph; the `map` construct as it is; the skill's run budget is set above the builder's seconds limit plus one chunk, so the run's own limit never cuts the builder off | existing, unchanged | D-473, D-520, D-530 |
+| N-2.3 Workflow management | the link and the pin as a stage detail: a data node `descriptor.context` (`{graph, version, budget}`) wired into a read stage, like `descriptor.model`; one descriptor wired to several read stages is the workflow's default; the library node type `code.read_context` | library entries and the existing settings wiring; the `value` of a data node is free JSON in IF-301, so IF-301 stays unchanged | existing, new library node | D-522, D-525, D-527, D-529, D-530 |
 | N-3.2 Workflows and context graphs | the context graph with its header (categories, relations, budget), the rules of the context kind, the source note on every item | IF-301 v6 (CONTEXT, A-225) | existing (CONTEXT) | D-632 to D-639 |
 | N-5 Graph app | shows `context.build` like any workflow (FR-110) and links to the builder page | the viewer as it is, one link | existing, one link | D-381 |
 
@@ -24,6 +24,8 @@ The builder is MIA's own: a **stored workflow** (kind `workflow`) that the pipel
 | Instruction-like text is flagged by the existing `check.injection_signals` before the proposals are shown; no delimiters in the prompt now | `code.untrusted_wrap` (spotlighting) now | wrapping changes the prompt and so the proposals; the owner's confirmation is the defense (D-523); spotlighting later as its own prompt version with its own sample (TD-150) | D-525 (2) |
 | Proposals live only in the builder run's record; a confirmed item carries its source (document name and hash, passage, run, the original proposal) | a proposals table in N-3.2 | no new table, no change of the frozen IF-301; a run is recorded like any run (FR-110); steps can only read the context graph | D-525 (3) |
 | "Best match" for FR-104 is word overlap computed in code | embeddings through the model server | deterministic and exactly testable; no new model, pin or VRAM | D-525 (4) |
+| The limits are kept inside the workflow: a time gate before each chunk (a `branch` in the `map` body) and a cut of the list at the proposal limit | a `map` that stops and keeps its results (a runner change) | no change of shared runner code; the seconds limit stops further chunks, the proposal limit keeps the first proposals (work on the chunk under way still finishes) | D-530 |
+| Text reaches a model step's prompt only through a slot of its own template (`{{context}}`, later `{{step_skill}}`) | a generic rule in `model_step` for reserved input names | no change of the shared model operation; no model node reads context today, so nothing is rebuilt | D-530 |
 | The builder routes are a new interface IF-106 | IF-104 v4 | IF-104 is frozen and shared by EDIT, VIEW, CONTEXT, REPLAY; a joint amendment for routes only the builder uses does not pay | D-525 (5) |
 | The pin is `context_graph_version` in the workflow header | the skill file | versioned with the workflow, shown in the viewer, set when the workflow becomes tested or trusted | D-525 (7) |
 | A context graph is linked per model step as a stage detail: a data node `descriptor.context` wired into an explicit read stage `code.read_context`, whose text output feeds the model step; a step without a read stage reads nothing; code steps read nothing | a field on the model step (IF-301 v7); the model operation reads the descriptor itself; one graph per workflow | different steps need different knowledge; uses the existing descriptor wiring (no IF-301 or IF-401 change); the reading is a visible, testable step that records graph and version in its own event; the model step stays generic | D-527, D-529 |
@@ -82,11 +84,12 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 ### HR-005 – The limits are settings
 - Kind: rule
 - Parent: FR-103
-- Text: The builder shall read its limits from settings, by default at most 300 proposals and at most 600 seconds per document, and shall stop at the first one reached, keep what it proposed and name the limit.
-- Rationale: FR-103; the defaults are about four times the largest spike document (about 70 accepted proposals, about 110 s on MP-light, 170 s on MP-full).
+- Text: The builder shall read its limits from settings, by default at most 300 proposals and 600 seconds per document, start no further chunk once the seconds limit has passed, keep at most the proposal limit, and name the limit reached.
+- Rationale: FR-103; the defaults are about four times the largest spike document (about 70 accepted proposals, about 110 s on MP-light, 170 s on MP-full). Kept inside the workflow by a time gate and a cut (D-530): the chunk under way finishes, so a run may pass the seconds limit by one chunk.
 - Provisional: VAL-014 – whether 300 proposals and 600 s suit the owner's documents
+- Changed: 2026-11-29, D-530 (a time gate and a cut in the workflow, no runner change); back to review
 - Depends on: DEP-1
-- Status: Approved
+- Status: Draft
 
 ### HR-006 – Document formats
 - Kind: rule
@@ -101,18 +104,18 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Parent: FR-41, FR-104
 - Text: A read stage `code.read_context` shall read the context graph named in the data node `descriptor.context` wired into it, at the version that node names, or else at the latest confirmed version.
 - Rationale: D-522 (1), D-527, D-529: a context graph is a stage detail like the model; one descriptor wired to several read stages is the workflow's default; the version is set when the workflow becomes tested or trusted (the pin).
-- Changed: 2026-11-29, D-529 (a descriptor and a read stage instead of fields on the model step); back to review
+- Changed: 2026-11-29, D-529 (a descriptor and a read stage instead of fields on the model step); approved by the owner 2026-11-29 (D-530)
 - Depends on: DEP-6
-- Status: Draft
+- Status: Approved
 
 ### HR-008 – Reading within the budget, best word overlap first
 - Kind: rule
 - Parent: FR-104
 - Text: The read stage shall give the model step after it the confirmed items ordered by word overlap with the step's question, items without overlap last, as many as fit the budget of its descriptor, at most the graph's header budget, and record the graph and version in its own event.
 - Rationale: D-525 (4), D-527, D-529; D-429 (4) keeps one budget per context graph in its header as the cap; the record answers OC-3 without a change of IF-401.
-- Changed: 2026-11-29, D-529 (the read stage and its event); back to review
+- Changed: 2026-11-29, D-529 (the read stage and its event); approved by the owner 2026-11-29 (D-530)
 - Depends on: DEP-6
-- Status: Draft
+- Status: Approved
 
 ### HR-009 – Instruction-like text is flagged first
 - Kind: rule
