@@ -355,6 +355,10 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     guardLeaving(fn) { editor.guard = fn; },
     /** fn(item, version, current) for every history entry after it is drawn (REQ-GA-070) */
     decorateHistory(fn) { editor.decorate.push(fn); },
+    /** the edit state `editing`, `editable` or `read-only` at the end of the status line, until another version is drawn (REQ-GA-017 changed) */
+    showEditState(word) {
+      if (shown) status.textContent = graphStatus(shown, word);
+    },
     /** the elements an editor adds to */
     areas() { return { actionsRow: areaOf('actions-row'), leftColumn: areaOf('left-column'), picture: areaOf('picture') }; },
   };

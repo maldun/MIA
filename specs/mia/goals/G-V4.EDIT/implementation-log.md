@@ -11,6 +11,7 @@ Goal: G-V4.EDIT   Line of work: goal/v4.edit   Supervision: supervised (plan gat
 | T-05 Restore, forms from the profile, kinds the editor cannot change | done | see `git log` ("feat: T-05 restore, forms from the profile, kinds the editor cannot change") | TC-GA-061 to 065 (page); T-04's page checks still green (11/11); TC-GA-054, 058, 060, 073 and now TC-GA-072 (4 runs); VIEW's node checks 15/15, browser checks 8/8 (3 runs); `tests/js` 270/270 | TR-EDIT-006 run for TC-GA-064 logged; open questions 1 to 8 |
 | T-06 Layout B, look, keyboard, owner only, text | done except two checks blocked (stop condition, see T-06) | see `git log` ("feat: T-06 layout B, look, keyboard, owner only, text") | TC-GA-066, 068, 070, 071 (3 runs); TC-GA-067's in-view part; TC-GA-054, 058, 060, 072, 073 still green; page checks 11/11; VIEW's browser checks 8/8 (3 runs), node checks 15/15; `tests/js` 276/276 | TC-GA-067 (Tab part) and TC-GA-069 red: the protected checks expect Tab to wrap past the page's end, headless Firefox does not (proposed A-212); TR-EDIT-006 (TC-GA-070) and TR-EDIT-008 (TC-GA-071) runs logged; open questions 1 to 7 |
 | T-07 AC-1 and AC-2 end to end, smoke check, packaging | done | see `git log` ("feat: T-07 walks, smoke check, packaging") | TC-GA-072, 073 (3 runs before A-212, 3 after); `test_graph_edit_browser.py` 11/11 in 3 of 3 runs after A-212 (`0dc5bc6e`), TC-GA-067 and 069 included; TC-API-079, 080 still green; SMOKE-EDIT-001 green on a local throw-away server; unit suite 2667 tests; `tests/js` 276/276 | no product change (the walks found no difference); TR-EDIT-006 run for TC-GA-072 logged; the release image holds the new modules |
+| T-08 One check at Edit, the status bar's edit state (A-213) | done | see `git log` ("feat(graph-app): T-08 one check at Edit, the status bar's edit state") | TC-GA-074, 075 (page); page checks 13/13; `test_graph_edit_browser.py` 11/11 (3 runs); VIEW's browser checks 8/8 (3 runs), node checks 15/15; IF-104 v1 10/10, v2 33/33, v3 15/15; `tests/js` 279/279; unit suite 2667 tests OK | TR-EDIT-006 runs for TC-GA-074 and 075 logged; open questions 1 to 4 |
 
 ## T-01: Kinds and toolbox
 
@@ -235,3 +236,34 @@ Open the printed address; the page says "Not logged in": in the browser console 
 **Deviations:** none. Implement is not marked done in the goal's Phases table (left to the hand-over after the owner has seen T-07).
 
 **Open questions for Verify:** none new.
+
+## T-08: One check at Edit, the status bar's edit state (A-213, D-681, D-682)
+
+**What was done**
+- `graph_app/editor.js`: `edit()` ends with `redrawAndCheck()`, so the stored graph goes once to route 8 through REQ-GA-061's path (the same newest-answer guard) and `edit()` resolves after its answer (REQ-GA-090). A session has `checked`: until a check answered, the rules list holds neither a `[data-rule]` nor `[data-rules-ok]` but `[data-rules-unchecked]` "Not checked yet." (open question 1). `showOffers()` hands the edit state to the viewer: `editing` during a session, `editable` for the owner where Edit is offered (the current version of an editable kind), `read-only` otherwise (REQ-GA-017 changed). It now awaits the kinds only while they are not known, so the word follows a newly drawn version in the same turn (open question 3).
+- `graph_app/store-note.js`: `graphStatus(shown, editState = 'read-only')` ends in the word it is given; VIEW's page without an editor still says `read-only` (TC-GA-021).
+- `graph_app/viewer.js`: editor interface method `showEditState(word)` (open question 2); every newly drawn version (`draw()`) writes `read-only` until the editor says otherwise.
+- Unit tests written first and seen red: `tests/js/store-note.test.mjs` (the word at the end, `read-only` by default), `tests/js/graph-viewer-editor.test.mjs` (`showEditState`, a newly drawn version says `read-only` again), `tests/js/graph-editor.test.mjs` (a start check that does not answer: session open, no `[data-rules-ok]`, no `[data-rule]`, "could not be checked", Keep disabled).
+- Before starting: A-213's install commit `20974169` present; TC-GA-074, 075 red, the other 11 page checks green.
+
+**TR-EDIT-006 (TC-GA-074, 075)** — `sha1sum` of `editor.js` and `store-note.js` taken; each defect planted from a copy, `node --test tests/acceptance/graph_edit_page.test.mjs` run once, the copy put back.
+- Start check removed (`edit()` drew and rendered without `redrawAndCheck()`, the T-07 code): TC-GA-074 **failed**; TC-GA-052 failed too (it expects `[data-rules-ok]` right after `edit()`, which without a check now says "Not checked yet."); 11 pass.
+- Status word fixed to `read-only` in `graphStatus`: TC-GA-075 **failed**; 12 pass.
+- Restored: `sha1sum -c` OK for both files; the page checks 13/13 again.
+
+**Tests green (my runs, feedback only, not verification)**
+- `graph_edit_page.test.mjs` 13/13 (TC-GA-074, 075 included); `graph_view_page.test.mjs` 15/15 (TC-GA-021 unchanged).
+- Node suite: `tests/js/*.test.mjs` 279/279; `tests/acceptance/*.test.mjs` 28/28; `tests/acceptance/contract/*.test.mjs` 39 pass, 0 fail, 29 skipped (by design, as in T-07); all together 375 tests, 346 pass, 0 fail, 29 skipped.
+- IF-104 v1 10/10, v2 33/33, v3 15/15 (TC-IF-104-32 included; mock, files and PostgreSQL, nothing skipped).
+- `test_graph_edit_browser.py` (Firefox) 11/11 in 3 of 3 runs; `test_graph_view_browser.py` 8/8 in 3 of 3 runs.
+- Unit suite `python -m unittest discover -s tests` (venv `mia312`), after the browser runs, not at the same time: 2667 tests OK (4 skipped, 2 expected failures), no failure or error.
+
+**Findings:** none in the code beyond the task; the failing start check is covered by the new unit test in `graph-editor.test.mjs`.
+
+**Deviations:** none from T-08's bounds; no protected file, backend file or Status line touched.
+
+**Open questions for the re-verify**
+1. The text before a check answered (and after a start check that did not answer) is "Not checked yet." with `[data-rules-unchecked]`; REQ-GA-090 says only what the panel must not say. Behaviour only in the code (P25): the owner may want the words in REQ-GA-090 or the panel part of `page-interface-note.md`. A failing start check uses REQ-GA-061's message ("The rules could not be checked (...); Keep waits for a check.") and Keep stays disabled.
+2. The viewer's editor interface has a new method `showEditState(word)`; `page-interface-note.md` section 2 (outside T-08's files) does not list it yet, as with T-03's `onConnect`.
+3. `showOffers()` no longer waits a turn when the kinds are known; Edit, Restore and the kind note thus follow a newly drawn version at once too (all page and browser checks green).
+4. A-213's note still shows `Approval: [ ]`, and REQ-GA-090, REQ-GA-017 (changed), TR-EDIT-001, 004, 007 still say `Status: Draft`; the install commit `20974169` is the owner's, so T-08 went ahead as the start prompt says. The Status lines and the box are the owner's.

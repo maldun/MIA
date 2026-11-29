@@ -156,3 +156,26 @@ test('section 2: decorateHistory is called for every history entry after it is d
   assert.deepEqual(seen, [['2', 2, true], ['1', 1, false]]);
   assert.equal(root.querySelectorAll('[data-version="1"] button').length, 1);
 });
+
+test('REQ-GA-017 (changed, A-213): showEditState puts the editor\'s word into the status line; a newly drawn version says read-only again', async () => {
+  // Example: g version 2 -> "... · read-only"; showEditState('editable') -> "... · editable"; drawWorking(copy) keeps it; showVersion(1) -> "read-only".
+  // Given g opened; the status line of a viewer without an editor's word
+  const { root, viewer } = page();
+  const status = () => root.querySelector('[role=status]').textContent;
+  await viewer.start();
+  viewer.showEditState('editing');          // nothing shown yet: nothing changes
+  await viewer.open('g');
+  assert.ok(status().endsWith(' · read-only'), status());
+  // When the editor says editable, then editing while it draws a working copy
+  viewer.showEditState('editable');
+  const editable = status();
+  viewer.showEditState('editing');
+  viewer.drawWorking(version(2).graph);
+  // Then the status line ends in each word in turn
+  assert.ok(editable.endsWith(' · version 2 · stored by anna · t2 · editable'), editable);
+  assert.ok(status().endsWith(' · editing'), status());
+  // When another version is drawn
+  await viewer.showVersion(1);
+  // Then it says read-only until the editor says otherwise
+  assert.ok(status().endsWith(' · version 1 of 2 · stored by anna · t1 · read-only'), status());
+});

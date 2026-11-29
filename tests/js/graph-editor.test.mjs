@@ -165,3 +165,18 @@ test('REQ-GA-075: the lists of the profile are read when a session starts; an un
   // And there the stored tool stays the one choice besides the empty one
   assert.deepEqual(other.root.querySelectorAll('[data-form-field="toolbox_id"] option').map((o) => o.value), ['', 't4']);
 });
+
+test('REQ-GA-090: a start check that does not answer leaves the rules unchecked: no "No rule is broken.", the problem said', async () => {
+  // Example: cp2.multi, store unreachable at Edit -> session opens, no [data-rules-ok], no [data-rule], [data-edit-message] "could not be checked".
+  // Given cp2.multi open, the store then unreachable
+  const { root, mock, editor } = await opened(['cp2.multi'], 'cp2.multi');
+  mock.unreachable = true;
+  // When the owner chooses Edit
+  await editor.edit();
+  // Then the session runs, but the panel claims no rule result and says the check failed
+  assert.equal(editor.state().editing, true);
+  assert.equal(root.querySelector('[data-rules-ok]'), null);
+  assert.equal(root.querySelectorAll('[data-rule]').length, 0);
+  assert.ok(textOf(root, '[data-edit-message]').includes('could not be checked'), textOf(root, '[data-edit-message]'));
+  assert.equal(offered(root, '#edit-keep'), false);
+});

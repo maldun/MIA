@@ -1,9 +1,10 @@
 // The editor of the graph app (N-5, G-V4.EDIT, page-interface-note.md): added to a viewer through its editor interface (section 2), it puts
 // Edit, Undo and Redo into the actions row and, while an editing session runs, the side panel right of the picture. The working copy lives
-// only here until Keep (HR-004): every change is checked by route 8 (REQ-GA-061), Keep sends it with the opened version and the session's
-// entries (REQ-GA-065), and a conflict or refusal loses nothing (REQ-GA-066, 067). Discard and leaving ask first (REQ-GA-068, 069). Outside a
-// session it offers Restore in the history and for an older version shown (REQ-GA-070, 071); a kind it cannot change is named with its reason
-// (REQ-GA-078). Forms come from the profile (edit-panel.js, HR-001). Every text from the store or the owner goes in as text, never as markup.
+// only here until Keep (HR-004): the stored graph at the session's start and every change are checked by route 8 (REQ-GA-090, 061), Keep
+// sends it with the opened version and the session's entries (REQ-GA-065), and a conflict or refusal loses nothing (REQ-GA-066, 067).
+// Discard and leaving ask first (REQ-GA-068, 069); the status bar says the edit state (REQ-GA-017 changed). Outside a session it offers
+// Restore in the history and for an older version shown (REQ-GA-070, 071); a kind it cannot change is named with its reason (REQ-GA-078).
+// Forms come from the profile (edit-panel.js, HR-001). Every text from the store or the owner goes in as text, never as markup.
 import { profileOf, kindOf, workingCopy, addStep, removeStep, removeConnection, addConnection, changeData } from './edit-model.js';
 import { fieldControl, itemForm, option } from './edit-panel.js';
 import { start, push, undo as undone, redo as redone, canUndo, canRedo } from './undo-stack.js';
@@ -82,13 +83,16 @@ export function createEditor({ document, viewer, api }) {
     return lists;
   }
 
-  /** Edit, Restore and the kind note for the version shown (REQ-GA-056, 070, 071, 078); before the kinds answer nothing is offered */
+  /** Edit, Restore, the kind note and the status bar's edit state for the version shown (REQ-GA-056, 070, 071, 078, 017 changed); before
+   *  the kinds answer nothing is offered. Once the kinds are known it runs at once, so the edit state follows a newly drawn version directly. */
   async function showOffers() {
-    await theKinds();
+    if (!kindsAnswer) await theKinds();
     const { editable, reason } = profileOf(kindsAnswer, opened ? kindOf(opened.graph) : null);
     const older = Boolean(opened) && opened.version !== opened.current;
+    const editOffered = Boolean(opened) && editable && !older;
+    viewer.showEditState(session ? 'editing' : owner && editOffered ? 'editable' : 'read-only');
     // during a session Edit stays a tab stop, so Tab goes Edit, Undo, Redo (REQ-GA-083); it says it is not available instead
-    offer(editButton, Boolean(opened) && editable && !older);
+    offer(editButton, editOffered);
     editButton.setAttribute('aria-disabled', String(Boolean(session)));
     kindNote.hidden = !opened || editable;
     kindNote.textContent = kindNote.hidden ? '' : `Kind: ${kindOf(opened.graph)}. ${reason ?? 'The kinds of graphs could not be read.'}`;
@@ -204,8 +208,9 @@ export function createEditor({ document, viewer, api }) {
   function render() {
     const { working, entries } = present();
     const report = session.report;
+    // before the first check answered the report is unknown, so the panel claims neither a rule nor that none is broken (REQ-GA-090)
     panel.rules.replaceChildren(...(report.length ? report.map((r) => el('li', { 'data-rule': r.rule }, ruleText(r)))
-      : [el('li', { 'data-rules-ok': '' }, 'No rule is broken.')]));
+      : [session.checked ? el('li', { 'data-rules-ok': '' }, 'No rule is broken.') : el('li', { 'data-rules-unchecked': '' }, 'Not checked yet.')]));
     renderEnds(working);
     panel.changes.replaceChildren(...entries.map((e, i) => changeItem(e, i)));
     offer(panel.keep, keepOffered());
@@ -283,7 +288,10 @@ export function createEditor({ document, viewer, api }) {
     if (session !== s || mine !== s.seq) return;       // a newer change is being checked (REQ-GA-061)
     s.pending = false;
     s.checkProblem = problem;
-    if (report) s.report = report;
+    if (report) {
+      s.report = report;
+      s.checked = true;
+    }
     render();
   }
 
@@ -313,7 +321,8 @@ export function createEditor({ document, viewer, api }) {
   const entriesSent = () => present().entries.map((e, i) => ({ ...e, reason: session.reasons[i]?.trim() || null }));
 
   const controller = {
-    /** an editing session on the shown current version of an editable kind, with empty inputs (REQ-GA-056) */
+    /** an editing session on the shown current version of an editable kind, with empty inputs (REQ-GA-056); resolves once the start check
+     *  of the stored graph answered (REQ-GA-090) */
     async edit() {
       if (!owner || session || !opened || opened.version !== opened.current) return;
       const { editable, profile } = profileOf(await theKinds(), kindOf(opened.graph));
@@ -322,7 +331,7 @@ export function createEditor({ document, viewer, api }) {
       if (session) return;
       watchUnload();
       session = { id: opened.graph.id, version: opened.version, profile, lists, history: start({ working: workingCopy(opened.graph), entries: [] }),
-        reasons: [], report: [], pending: false, checkProblem: '', message: '', changedOnce: false, seq: 0, selected: {} };
+        reasons: [], report: [], checked: false, pending: false, checkProblem: '', message: '', changedOnce: false, seq: 0, selected: {} };
       panel = buildPanel(profile);
       root.insertBefore(panel.aside, picture.nextElementSibling);
       root.classList.add('editing');
@@ -331,9 +340,7 @@ export function createEditor({ document, viewer, api }) {
       redoButton.hidden = false;
       actionMessage.textContent = '';
       showOffers();
-      viewer.drawWorking(present().working);
-      render();
-      renderForm();
+      await redrawAndCheck();
     },
     /** a step of a profile type with its start content and a free ID; resolves to the ID (REQ-GA-057) */
     async addStep(type) { return session ? apply(addStep(present().working, type, session.profile)) : undefined; },
