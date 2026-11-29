@@ -58,7 +58,8 @@ class BuilderResultContract(unittest.TestCase):
     @mark.req("IF-107", "REQ-CGB-031")
     @each_provider(IF)
     def test_a_wrong_unmeasured_list_is_a_problem(self, builder):
-        """TC-IF-107-05 rule 4: an MP-light record must list no unmeasured kind (D-535); an MP-full record must list both.
+        """TC-IF-107-05 rule 4: under both kinds measured on MP-light (the stub's records), an MP-light record lists no unmeasured kind and
+        an MP-full record lists both.
         Example: the fixed record with model MP-full and unmeasured [] gives the problem 'unmeasured'."""
         r = builder.run("fixed")
         r["model"] = "MP-full"

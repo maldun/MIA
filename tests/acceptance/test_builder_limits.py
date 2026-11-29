@@ -98,17 +98,17 @@ class Flag(unittest.TestCase):
 class Measured(unittest.TestCase):
     @mark.req("REQ-CGB-030", "REQ-CGB-031")
     def test_the_measured_pairs_of_today(self):
-        """TC-CGB-025: the measured pairs are MP-light with both kinds (n6 sample, sample A, D-535); an MP-light run marks nothing
-        unmeasured, an MP-full run both kinds.
+        """TC-CGB-025: the measured pairs are MP-light with items and relations only (the n6 sample; sample A not reproduced, D-882); an
+        MP-light run marks definitions and facts unmeasured, an MP-full run both kinds.
         Example: an MP-full run of F-1 has unmeasured ["items and relations", "definitions and facts"]."""
-        # Given the measured pairs of today (D-535)
+        # Given the measured pairs of today (D-882)
         cb = builder()
-        self.assertEqual(set(cb.MEASURED), {("MP-light", "items and relations"), ("MP-light", "definitions and facts")})
+        self.assertEqual(set(cb.MEASURED), {("MP-light", "items and relations")})
         # When F-1 is built on MP-light and on MP-full
         light = cb.build("F-1.md", fx.f1_text().encode(), RecordingModel(fx.f1_model))
         full = cb.build("F-1.md", fx.f1_text().encode(), RecordingModel(fx.f1_model), model="full")
-        # Then MP-light marks nothing unmeasured, MP-full both kinds
-        self.assertEqual(light["unmeasured"], [])
+        # Then MP-light marks definitions and facts unmeasured, MP-full both kinds
+        self.assertEqual(light["unmeasured"], ["definitions and facts"])
         self.assertEqual(full["unmeasured"], ["items and relations", "definitions and facts"])
 
     @mark.req("REQ-CGB-032")
@@ -118,7 +118,7 @@ class Measured(unittest.TestCase):
         # Given the measured pairs without and with (MP-light, definitions and facts)
         cb = builder()
         # When F-1 is built with each; Then the definitions prompt is sent 0 times, then once per chunk
-        for measured, calls in (({("MP-light", "items and relations")}, 0), (set(cb.MEASURED), 2)):
+        for measured, calls in (({("MP-light", "items and relations")}, 0), (fx.BOTH_MEASURED, 2)):
             model = RecordingModel(fx.f1_model)
             cb.build("F-1.md", fx.f1_text().encode(), model, settings={"measured": measured})
             asked = [c for c in model.calls if c["messages"][-1]["content"].startswith(fx.DEFINITIONS_PROMPT_START)]

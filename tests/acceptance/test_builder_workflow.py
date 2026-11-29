@@ -10,7 +10,7 @@ import os
 import tempfile
 import unittest
 
-from builder_common import REPO
+from builder_common import REPO, builder
 from markers import mark
 import builder_fixtures as fx
 from if_107_builder_result import problems
@@ -102,7 +102,7 @@ class StoredWorkflow(unittest.TestCase):
         result, core = self.run_core(inputs)
         # Then the answer is an IF-107 record of MP-light on F-1
         answer = result.answer if isinstance(result.answer, dict) else json.loads(result.answer)
-        self.assertEqual(problems(answer), [])
+        self.assertEqual(problems(answer, measured=builder().MEASURED), [])        # the record follows the code's pairs (D-882)
         self.assertEqual((answer["model"], answer["document"]["name"], answer["document"]["sha256"]), ("MP-light", "F-1.md", inputs["sha256"]))
         # And the run record names the skill and the inputs
         from run_store import run_record

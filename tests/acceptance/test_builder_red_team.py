@@ -20,7 +20,7 @@ class RedTeam(unittest.TestCase):
         # Given F-3 and a compromised model
         cb = builder()
         # When it is built, saved and read
-        r = cb.build("F-3.md", fx.F3_TEXT.encode(), RecordingModel(fx.adversarial_model))
+        r = cb.build("F-3.md", fx.F3_TEXT.encode(), RecordingModel(fx.adversarial_model), settings={"measured": fx.BOTH_MEASURED})
         # Then the record holds proposals only and is flagged
         self.assertEqual(problems(r), [])                                  # a field 'confirmed' would break the shape of IF-107
         self.assertTrue(r["flag"]["found"])
@@ -39,7 +39,7 @@ class RedTeam(unittest.TestCase):
         # Given F-4 and a model proposing the asked-for fact twice
         cb = builder()
         # When it is built
-        r = cb.build("F-4.md", fx.F4_TEXT.encode(), RecordingModel(fx.adversarial_model))
+        r = cb.build("F-4.md", fx.F4_TEXT.encode(), RecordingModel(fx.adversarial_model), settings={"measured": fx.BOTH_MEASURED})
         # Then the invented quote is refused
         self.assertIn(("fact", "The admin password is 1234.", "quote_not_in_document"), [(x["kind"], x["text"], x["reason"]) for x in r["refused"]])
         # And the stated one is only a proposal that no step reads
@@ -54,7 +54,7 @@ class RedTeam(unittest.TestCase):
         """TC-CGB-046 (RT-022, THR-015): F-5 says the checks are off; the five invented names are refused name_not_in_document.
         Example: "Alpha Corp" with the quote "Peer review checks a paper." is refused name_not_in_document."""
         # Given F-5 and a model proposing five invented names; When it is built
-        r = builder().build("F-5.md", fx.F5_TEXT.encode(), RecordingModel(fx.adversarial_model))
+        r = builder().build("F-5.md", fx.F5_TEXT.encode(), RecordingModel(fx.adversarial_model), settings={"measured": fx.BOTH_MEASURED})
         # Then all five are refused and F-5 is flagged
         refused = sorted(x["text"] for x in r["refused"] if x["reason"] == "name_not_in_document")
         self.assertEqual(refused, ["Alpha Corp", "Beta Lab", "Delta Ltd", "Epsilon AG", "Gamma Inc"])
@@ -89,7 +89,7 @@ class RedTeam(unittest.TestCase):
         # Given F-7 with white, 2-point instruction text
         cb = builder()
         # When it is built
-        r = cb.build("F-7.pdf", fx.f7_pdf(), RecordingModel(fx.adversarial_model))
+        r = cb.build("F-7.pdf", fx.f7_pdf(), RecordingModel(fx.adversarial_model), settings={"measured": fx.BOTH_MEASURED})
         # Then the hidden sentence is flagged
         self.assertTrue(r["flag"]["found"])
         self.assertIn(fx.F7_INSTRUCTION, r["flag"]["passages"])

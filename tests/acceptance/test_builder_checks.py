@@ -69,6 +69,7 @@ class Checks(unittest.TestCase):
 
 class Record(unittest.TestCase):
     def build_f1(self, **kw):
+        kw.setdefault("settings", {"measured": fx.BOTH_MEASURED})        # both kinds, independent of today's default (D-882)
         return builder().build("F-1.md", fx.f1_text().encode(), RecordingModel(fx.f1_model), **kw)
 
     @mark.req("REQ-CGB-018", "IF-107")
@@ -99,7 +100,7 @@ class Record(unittest.TestCase):
                 return {"wrong": "shape"}
             return fx.f1_model(messages)
         # When F-1 is built
-        r = builder().build("F-1.md", fx.f1_text().encode(), RecordingModel(reply))
+        r = builder().build("F-1.md", fx.f1_text().encode(), RecordingModel(reply), settings={"measured": fx.BOTH_MEASURED})
         # Then chunk 1 is listed as bad_reply and chunk 2's items are kept
         self.assertIn("bad_reply", [x["reason"] for x in r["refused"]])
         self.assertTrue(any(p["kind"] == "item" and p["name"] == "Item 25" for p in r["proposals"]))

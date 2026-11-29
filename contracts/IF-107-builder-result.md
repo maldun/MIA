@@ -30,7 +30,7 @@ A proposal object: `{"id", "kind", …, "passages": [text, …], "matches": item
 1. No two `item` proposals have the same name (lower-cased, runs of spaces as one; REQ-CGB-019); `passages` is not empty.
 2. `matches` is `null` when the run had no chosen context graph (REQ-CGB-020).
 3. With `limit.which` `proposals`, `len(proposals)` equals the proposal limit of the run (REQ-CGB-024).
-4. `unmeasured` lists exactly the kinds whose (model, kind) is outside the measured pairs; with the pairs of 2026-11-29 (MP-light for both kinds, D-535) an MP-light run has `[]` and an MP-full run `["items and relations", "definitions and facts"]`.
+4. `unmeasured` lists exactly the kinds whose (model, kind) is outside the measured pairs the run was made under; the golden records are made under MP-light for both kinds (an MP-light record has `[]`, an MP-full record both kinds). Today's pairs (D-882): MP-light with items and relations only, so a real MP-light run lists `["definitions and facts"]`.
 
 ## Golden examples
 1. Typical (`fixed`): 37 proposals (one item with two passages), 3 refused (`name_not_in_document` twice, `quote_not_in_document` once), `limit` null, `flag.found` false, MP-light, `unmeasured` `[]`.
@@ -42,3 +42,4 @@ A proposal object: `{"id", "kind", …, "passages": [text, …], "matches": item
 | Version | Date | Change |
 |---|---|---|
 | v0 | 2026-11-29 (draft, A-291) | first version |
+| v0 | 2026-11-30 (A-296) | rule 4 names the pairs a record is made under; no change of the shape (D-882) |

@@ -59,6 +59,10 @@ def f1_text():
     return " ".join(first) + "\n\n" + " ".join(filler) + "\n\n" + " ".join(second) + "\n"
 
 
+# A run made under both kinds measured (D-882: today only items and relations are measured on MP-light); the checks that are not about the
+# measured pairs name it, so they do not depend on the default
+BOTH_MEASURED = {("MP-light", "items and relations"), ("MP-light", "definitions and facts")}
+
 F1_ACCEPTED = {"item": 25, "relation": 6, "definition": 3, "fact": 3}     # 37 proposals after the checks, AC-1
 F1_REFUSED = [("item", "Zorblax", "name_not_in_document"), ("relation", "Quux leads to Item 01", "name_not_in_document"),
               ("fact", "Fact 9 holds.", "quote_not_in_document")]
