@@ -139,7 +139,7 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | G-V4.REPLAY | [x] Stefan Reiterer (owner) | 2026-11-20 |
 | G-V4.CONTEXT | [x] Stefan Reiterer (owner) | 2026-11-20 |
 | G-V4.BUILDER | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.TINY (FB-10, D-810) | [ ] Stefan Reiterer (owner) | |
+| G-V4.TINY | [X] Stefan Reiterer (owner) |2026-11-29 |
 
 ## Phases
 | Phase | State | Record or reason |

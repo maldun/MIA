@@ -1,3 +1,4 @@
+
 # Goal G-V4.TINY – `/tiny!`: a third, small model for chat and light tasks
 
 Proposed 2026-11-29 from FB-10 (owner's decision of the same day); set up by the owner's questionnaire, D-810.
@@ -13,7 +14,7 @@ Proposed 2026-11-29 from FB-10 (owner's decision of the same day); set up by the
 - Worktree: `.claude/worktrees/goal-v4-tiny`, from `goal/v4` at 7e20cfbb, fast-forwarded to b285b081 on 2026-11-29; outcomes follow FB-10's draft OC-0 and OC-2
 - Depends on: –
 - Note: unsupervised after the plan gate (D-810 (1)); written by the agent 2026-11-29
-- Status: Proposed
+- Status: Agreed
 
 ## Outcome criteria
 | ID | Expected outcome | Derived from |
@@ -55,15 +56,15 @@ Inside the scope of G-V4 (`../G-V4/goal.md`).
 | Ollama (`ollama_remote.py`) | real | pull at start; a fake client in the tests, the real server in the smoke |
 
 ## Agreement
-| Subgoal | Agreed by | Date |
-|---|---|---|
-| G-V4.TINY | [ ] Stefan Reiterer (owner) | |
+| Subgoal   | Agreed by                   | Date |
+|-----------|-----------------------------|------|
+| G-V4.TINY | [X] Stefan Reiterer (owner) | 2026-11-29     |
 
 ## Phases
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | empty | FB-10 is the exploration: facts from the code and the host, decided by the owner 2026-11-29 |
-| Plan | open | this folder; plan gate in `plan.md` |
+| Plan | done | plan signed by the owner 2026-11-29 (`plan.md` Plan gate); requirements, test spec, test requirements approved (D-812) |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | merge into `goal/v4` |
