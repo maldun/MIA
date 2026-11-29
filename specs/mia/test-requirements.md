@@ -16,12 +16,18 @@ Requirements on the checks of `test-spec.md` (M41): under which conditions a ver
 | 2 | Conversion stand-ins | the fake model server of the same-calls check | TR-CONVERT-006 |
 | 3 | Conversion exact values | hand-checked expected values of the deterministic conversion and snapshot tests | TR-CONVERT-007 |
 | 4 | Conversion component checks | The unit and component checks of the converter, the toolbox entries and the descriptors | TR-CONVERT-008 |
-| 5 | FI | Fault injection: what makes the interruption checks credible | TR-CORE-001, TR-CORE-002 |
-| 6 | BK | Backends and data: the stores and the graphs the checks run on | TR-CORE-003, TR-CORE-004, TR-CORE-009 |
-| 7 | EX | Exact values: expected names, IDs and counts, signed off as a group | TR-CORE-005, TR-CORE-007, TR-CORE-008, TR-RULES-001 |
-| 8 | CR | Ability to fail: the checks are shown able to fail; the older suites stay untouched (RULES) | TR-CORE-006, TR-RULES-008, TR-RULES-009 |
-| 9 | DA | Data (RULES): the graphs, the corpus and the skills the checks run on | TR-RULES-002, TR-RULES-003, TR-RULES-004 |
-| 10 | EP | Entry points and stand-ins (RULES): how the run, the save and the check route are driven, and what the mock proves | TR-RULES-005, TR-RULES-006, TR-RULES-007 |
+| 5 | FI | Fault injection: what makes the interruption checks credible | TR-CORE-001, TR-CORE-002, TR-TRANSFER-004, TR-TRANSFER-006 |
+| 6 | BK | Backends and data: the stores and the graphs the checks run on | TR-CORE-003, TR-CORE-004, TR-CORE-009, TR-TRANSFER-002, TR-TRANSFER-003, TR-TRANSFER-007 |
+| 7 | EX | Exact values: expected names, IDs and counts, signed off as a group | TR-CORE-005, TR-CORE-007, TR-CORE-008, TR-RULES-001, TR-VIEW-018, TR-VIEW-019, TR-VIEW-020, TR-TRANSFER-001, TR-TRANSFER-005, TR-RUN-001, TR-EDIT-001 |
+| 8 | CR | Ability to fail: the checks are shown able to fail; the older suites stay untouched (RULES) | TR-CORE-006, TR-RULES-008, TR-RULES-009, TR-VIEW-021, TR-TRANSFER-008, TR-RUN-007, TR-RUN-008, TR-RUN-010, TR-EDIT-006, TR-EDIT-007, TR-EDIT-008 |
+| 9 | DA | Data (RULES): the graphs, the corpus and the skills the checks run on | TR-RULES-002, TR-RULES-003, TR-RULES-004, TR-RUN-002, TR-RUN-003, TR-RUN-004, TR-EDIT-002, TR-EDIT-009 |
+| 10 | EP | Entry points and stand-ins (RULES): how the run, the save and the check route are driven, and what the mock proves | TR-RULES-005, TR-RULES-006, TR-RULES-007, TR-TRANSFER-009, TR-TRANSFER-010, TR-TRANSFER-011, TR-RUN-005, TR-RUN-006, TR-RUN-009, TR-RUN-012, TR-EDIT-003, TR-EDIT-004, TR-EDIT-005, TR-EDIT-010 |
+| 11 | SD | Stores and data: the stores, the fixture graphs, the accounts the checks run on (VIEW) | TR-VIEW-001, TR-VIEW-002, TR-VIEW-003 |
+| 12 | SI | Stand-ins: what the mocks, the fake DOM and the fault wrappers prove (VIEW) | TR-VIEW-004, TR-VIEW-005, TR-VIEW-006, TR-VIEW-007 |
+| 13 | BR | Browser: Firefox, the test server, "settled", the request record, keyboard, colours (VIEW) | TR-VIEW-008, TR-VIEW-009, TR-VIEW-010, TR-VIEW-011, TR-VIEW-012, TR-VIEW-013 |
+| 14 | DP | Dependencies on other goals and on installed material (VIEW) | TR-VIEW-014, TR-VIEW-015 |
+| 15 | SM | Smoke checks on the owner's host (VIEW) | TR-VIEW-016, TR-VIEW-017 |
+| 16 | EV | The equivalence runs on the stored-graph path (RUN) | TR-RUN-011 |
 
 ### TR-CONVERT-001 – Equivalence runs use the pinned model
 - Applies to: EV-research, EV-plans, EV-verdicts, EV-computable, EV-extraction, TC-WFM-110, TC-WFM-111, TC-WFM-112, TC-WFM-113, TC-WFM-114
@@ -711,3 +717,656 @@ Test requirements of the checks TC-GTB-037 to 047, TC-IF-301-27 to 34, TC-WFM-17
 - Credibility aspect: reference accuracy
 - Verified by: inspection (git diff)
 - Status: Approved; moved here at the merge 2026-11-22 (G-V4.GRAPHAPI.RULES, plan.md "At the merge")
+
+## G-V4.VIEW (Plan step 3, 2026-11-22, D-442; prefix TR-VIEW-; moved at the merge 2026-11-25)
+
+Test requirements of the checks TC-API-018 to 025, TC-OPR-011, TC-GA-017 to 039, TC-IF-104-17 to 27, TC-IF-302-13, 14 and SMOKE-VIEW-001, 002, unchanged from `specs/mia/goals/G-V4.VIEW/test-requirements.md`. Their groups are rows of the table `## Groups` at the top: EX and CR are shared with CORE and RULES (same meaning), SD, SI, BR, DP and SM are new.
+
+### TR-VIEW-001 – Both stores, skips visible
+- Applies to: TC-IF-104-17, TC-IF-104-18, TC-IF-104-19, TC-IF-104-20, TC-IF-104-21, TC-IF-104-22, TC-IF-104-23, TC-IF-104-24, TC-IF-104-25, TC-IF-104-26, TC-IF-104-27, TC-API-021
+- Requirement: REQ-API-018
+- Group: SD
+- Kind: setup
+- Text: The check shall run on a new file store in a temporary folder and on a throw-away PostgreSQL 16 database started by the test (`core_stores`, image `postgres:16` local, never pulled), and shall report a variant that cannot run as skipped with its reason, never as passed.
+- Rationale: REQ-API-018 asks for the same answers on both stores; the PostgreSQL variant needs podman, the image and psycopg 3, which the venv `mia312` has and the system Python has not (CLAUDE.md); a hidden skip would read as success (as TR-CORE-003).
+- Credibility aspect: measurement conditions
+- Verified by: inspection of the test report (each case listed three times: mock, files, postgres)
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-002 – The fixture graphs
+- Applies to: TC-API-018, TC-API-020, TC-GA-017, TC-GA-018, TC-GA-019, TC-GA-020, TC-GA-021, TC-GA-022, TC-GA-023, TC-GA-024, TC-GA-025, TC-GA-026, TC-GA-027, TC-GA-028, TC-GA-029, TC-GA-030, TC-GA-033, TC-GA-034, TC-GA-035, TC-GA-036, TC-GA-037, TC-GA-038, TC-GA-039, TC-GA-040, SMOKE-VIEW-002
+- Requirement: REQ-GA-019
+- Group: SD
+- Kind: setup
+- Text: The checks shall take their graphs from `tests/fixtures/graph_view/`, made by the prototype's `make_sample_store.py` (R11, `prototype/g-v4`) and kept unchanged: cp2.multi (versions 1 to 4 by anna, ben, anna, ben, version n naming the tool tn, 3 steps, 2 connections), sample.code (7 steps, 6 connections, the hostile step), sample.broken (e2 to the missing var.gone), plus four added graphs: a context graph `ctx.small` (steps of types `concept`, `source` and `data`, the last a workflow type, A-175), a graph `swarm.one` of kind `swarm` with one untrusted step, a graph `chat` whose description is "Chat with the owner", and a chain `chain.fifty` of 50 steps and 49 connections; the JS checks read the same graphs as JSON.
+- Rationale: the scenarios name these graphs and their counts; one source for the Python, the JS and the browser checks keeps their answers comparable, and the counts are the expected values of TC-GA-017 and TC-GA-022; the four added graphs are the cases R11 lacks (REQ-GA-020, 028, SMOKE-VIEW-002).
+- Credibility aspect: reference accuracy
+- Verified by: inspection of the fixture list against this text (IDs, versions, authors, counts)
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-003 – Fresh stores and accounts
+- Applies to: TC-API-018, TC-API-019, TC-API-020, TC-API-021, TC-API-022, TC-API-023, TC-API-024, TC-API-025, TC-GA-033, TC-GA-034, TC-GA-035, TC-GA-036, TC-GA-037, TC-GA-038, TC-GA-039, TC-GA-040
+- Requirement: REQ-API-046
+- Group: SD
+- Kind: setup
+- Text: Each check shall start on a store and an accounts store that no other check has written to, with `anna` made first (the owner) and `ben` made second, each with its own password; the Firefox checks log in as anna through `/api/login` once per check.
+- Rationale: the owner is the first account (`accounts.owner_check`), so the order of making decides who may write; a store shared between checks would let an earlier save change a later count; one login per check is the case of NFR-12 ("one login is enough").
+- Credibility aspect: measurement conditions
+- Verified by: review of the test setup
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-004 – What the JS mock proves
+- Applies to: TC-GA-017, TC-GA-018, TC-GA-019, TC-GA-020, TC-GA-021, TC-GA-022, TC-GA-023, TC-GA-024, TC-GA-025, TC-GA-026, TC-GA-027, TC-GA-028, TC-GA-029, TC-GA-030
+- Requirement: REQ-GA-019
+- Group: SI
+- Kind: setup
+- Text: The node checks shall use the protected JS mock of IF-104 v2 only through its routes (no reach into its fields except `seed` and `unreachable`), shall count only while the JS contract suite passes on that mock, and shall use no value the mock and the real provider are known to treat differently (a place with a half, a rule other than `step_identity`, `connection_endpoints`, `cycle`, an exact time).
+- Rationale: the node checks prove the page's logic over the answers the contract fixes; the mock's fidelity limits (its header: three rules, no record checks, a fixed toolbox, half-up rounding, a counter for time) must not decide a verdict; that the page works with the real provider is shown by the Firefox checks (D-440 (2)).
+- Credibility aspect: stand-in fidelity
+- Verified by: inspection of the node checks against the mock's fidelity list; the JS contract suite in the same run
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-005 – What the fake DOM proves
+- Applies to: TC-GA-017, TC-GA-019, TC-GA-020, TC-GA-021, TC-GA-022, TC-GA-023, TC-GA-024, TC-GA-025, TC-GA-026, TC-GA-027, TC-GA-028, TC-GA-029, TC-GA-030
+- Requirement: REQ-GA-024
+- Group: SI
+- Kind: setup
+- Text: The node checks shall assert on text, attributes and elements of the fake DOM (`tests/js/fake-dom.mjs`) and on the nodes, connections and options the page hands to the drawing library, never on places in pixels, sizes or colours; claims about pixels, colours, focus and requests are made only by the Firefox checks.
+- Rationale: the fake DOM has no layout, no styles and no drawing; a node check that read a place would test the fake, not the page; vis-network draws what it is handed, so the handed data is the page's part of REQ-GA-024 to 027.
+- Credibility aspect: stand-in fidelity
+- Verified by: review of the node checks
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-006 – Fault wrappers are shown to fire
+- Applies to: TC-IF-104-26, TC-API-021, TC-API-023, TC-GA-020
+- Requirement: REQ-API-040
+- Group: SI
+- Kind: setup
+- Text: Each fault stand-in shall be shown to fire in the same check before its verdict counts: the unreachable store (every backend call raises `ConnectionError`), the failing record table (only writes to `graph_changes` raise; a write to `graphs` succeeds in the same save), the record the store refuses (step.write with the extra field `colour`, refused by IF-301 `check_record` with `schema_break`, D-444), the unreachable JS mock.
+- Rationale: a wrapper that never fires makes a refusal check pass for the wrong reason; TC-API-023 needs the version write to succeed and only the record write to fail, else it shows a refused save, not a version without its record.
+- Credibility aspect: stand-in fidelity
+- Verified by: an assertion in each check that the fault was raised at least once (a call counter of the wrapper)
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-007 – The store setting is read as in production
+- Applies to: TC-API-018, TC-API-019, SMOKE-VIEW-001
+- Requirement: REQ-API-019
+- Group: SI
+- Kind: setup
+- Text: The checks shall give the store setting the way the product reads it (D-440 (4)): the configuration key `store` (`files`, `database`, absent, or the wrong values `postgress`, `""`, `5`) and the address from `MIA_DATABASE_URL`, set in a copy of the configuration and an environment of the test; they shall not call the store choice with prepared objects.
+- Rationale: REQ-API-019 and 020 are about the configuration as the owner writes it; a check that hands in a backend object would skip the part that can go wrong (the key, the default folder, the message).
+- Credibility aspect: validity domain
+- Verified by: review of the test setup
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-008 – Firefox as the reference browser
+- Applies to: TC-GA-033, TC-GA-034, TC-GA-035, TC-GA-036, TC-GA-037, TC-GA-038, TC-GA-039, TC-GA-040, SMOKE-VIEW-002
+- Requirement: REQ-GA-012
+- Group: BR
+- Kind: setup
+- Text: The checks shall drive the Firefox build installed by Playwright for Python at the version pinned in `requirements-browser.txt` (a release at least two weeks old at install, DEP-5, DEP-6), headless, viewport 1280 × 800 at device scale factor 1, locale `en-US`, colour scheme `light` unless the check sets `dark`, a new browser context per check, and a step timeout of 10 s; where Playwright or its Firefox is missing the checks skip with that reason, never pass.
+- Rationale: the owner's choice of browser and size (D-430, REQ-GA-012 "1280 × 800"); one pinned build keeps pixel places and colours comparable between runs (REQ-GA-031); a new context per check has no storage, cookies or cache of an earlier check.
+- Credibility aspect: measurement conditions
+- Verified by: inspection of the test report (browser name and version printed once per run)
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-009 – One origin with the real provider
+- Applies to: TC-GA-033, TC-GA-034, TC-GA-035, TC-GA-036, TC-GA-037, TC-GA-038, TC-GA-039, TC-GA-040
+- Requirement: REQ-GA-042
+- Group: BR
+- Kind: setup
+- Text: The Firefox checks shall run against one local test server on `127.0.0.1` at a free port that serves `graph_app/` at `/graph/` and the real provider `graph_api_v2.create_app` with the account routes at `/api/`, on a throw-away file store seeded per TR-VIEW-002, with that origin as the only allowed origin.
+- Rationale: D-440 (2); in production Caddy gives page and API one origin (DEP-9), and the session cookie and the "nothing from outside" check depend on it; the real provider removes the mock's fidelity limits from the browser verdicts.
+- Credibility aspect: validity domain
+- Verified by: inspection of the server helper
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-010 – When the picture counts as settled
+- Applies to: TC-GA-036, TC-GA-037, SMOKE-VIEW-002
+- Requirement: REQ-GA-031
+- Group: BR
+- Kind: setup
+- Text: A picture shall count as settled when the drawing library has reported that it stabilised (or physics is off), and the places shall then be read through the read-only test hook the page offers (named in `plan.md`) and rounded to whole pixels; a picture not settled within 10 s fails the check.
+- Rationale: places read during the movement differ from run to run and would make REQ-GA-031 flaky or meaningless; rounding to whole pixels is the tolerance of the scenario; a bound on the wait keeps a never-settling picture from hanging the run.
+- Credibility aspect: numerical settings
+- Verified by: review; the check prints the time to settle
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-011 – Every request is recorded
+- Applies to: TC-GA-037, TC-GA-039
+- Requirement: REQ-GA-043
+- Group: BR
+- Kind: setup
+- Text: The checks shall record every request the page makes from the first navigation to the end of the check, through the browser's own request events (documents, scripts, styles, fonts, images, fetches and web sockets), with method and full address, and shall fail on any request to another origin or any request to `/api/v2` other than GET.
+- Rationale: a record taken only from the page's own fetch calls would miss a font or script from outside (NFR-13) and a write sent by the drawing library; the browser's events see everything that leaves the page.
+- Credibility aspect: measurement conditions
+- Verified by: a planted request to `https://example.invalid/x.css` in a copy of the page fails TC-GA-039 (see TR-VIEW-021)
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-012 – Keyboard only
+- Applies to: TC-GA-038
+- Requirement: REQ-GA-041
+- Group: BR
+- Kind: setup
+- Text: The check shall use key presses only (Tab, Shift+Tab, arrow keys, Enter, Space, Escape) and no mouse or touch call, and shall assert after each step which element has the focus.
+- Rationale: one mouse click hidden in the setup would let a page that cannot be reached by keyboard pass; asserting the focus shows each step was reached, not only the end state.
+- Credibility aspect: validity domain
+- Verified by: review of the check
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-013 – Colours compared with the browser's token values
+- Applies to: TC-GA-034, TC-GA-040
+- Requirement: REQ-GA-016
+- Group: BR
+- Kind: setup
+- Text: The check shall take the expected colours from the browser itself, as the computed value of a probe element styled with the token variable in the same page and theme, and compare them with the computed colour of the page background and a step label, as RGB values equal to the last digit.
+- Rationale: hard-coded hex values in the test would copy the tokens and break with any change of `tokens.css`; the browser's own resolution of the variable is the reference the requirement means ("equal the token values of that theme").
+- Credibility aspect: reference accuracy
+- Verified by: the two themes give different values in the same run (the check can fail)
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-014 – Checks that wait for RULES
+- Applies to: TC-API-025, TC-IF-104-22, TC-IF-104-23
+- Requirement: REQ-API-035
+- Group: DP
+- Kind: setup
+- Text: TC-API-025 shall count only on code that holds IF-301 v4 (`graph_rule_set`, G-V4.GRAPHAPI.RULES merged into `goal/v4` and from there into this branch); until then it fails naming RULES; the real side of TC-IF-104-22 and 23 counts for the rule names only as far as CORE's rules name them.
+- Rationale: REQ-API-031 and 035 ask for the IF-301 v4 rule report, which only RULES provides (handover, section 4); a pass on CORE's rules would not show HR-008.
+- Credibility aspect: validity domain
+- Verified by: inspection of the branch state in the verification report
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-015 – Installed contract suites unchanged
+- Applies to: TC-IF-104-17, TC-IF-104-18, TC-IF-104-19, TC-IF-104-20, TC-IF-104-21, TC-IF-104-22, TC-IF-104-23, TC-IF-104-24, TC-IF-104-25, TC-IF-104-26, TC-IF-104-27, TC-IF-302-13, TC-IF-302-14, TC-API-020
+- Requirement: REQ-API-030
+- Group: DP
+- Kind: setup
+- Text: The contract cases shall count only when run from suite files byte-identical to those installed by A-171, A-172 and A-174, and the IF-104 v1 suites (Python and JS) byte-identical to `goal/v4`, with the mock and the real variants all passing.
+- Rationale: the suites are the frozen interface shared with EDIT, REPLAY and CONTEXT (D-368, D-425 A); REQ-API-030 keeps v1 unchanged beside v2.
+- Credibility aspect: reviewer independence
+- Verified by: `git diff --stat` of the suite files against the installing commits in the verification report
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-016 – The image smoke check writes nothing
+- Applies to: SMOKE-VIEW-001
+- Requirement: REQ-OPR-011
+- Group: SM
+- Kind: setup
+- Text: The smoke check shall build the release image from `deploy/` on the owner's host, start it with `store: database` and the owner's `MIA_DATABASE_URL` from `deploy/.env`, run only `import psycopg` in the container and `GET /api/v2/store` as the owner, and send no request that writes.
+- Rationale: the check proves the image can open the owner's database (REQ-OPR-011); the live graphs are not test data (as TR-CORE-009).
+- Credibility aspect: measurement conditions
+- Verified by: inspection of the smoke script
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-017 – The opening time is measured, not judged
+- Applies to: SMOKE-VIEW-002
+- Requirement: REQ-GA-031
+- Group: SM
+- Kind: setup
+- Text: The measurement shall run on the owner's host with the installed release's graph app and API against a throw-away file store holding `chain.fifty` (TR-VIEW-002), in Firefox per TR-VIEW-008, five openings with a reload between them after one warm-up opening not counted, each timed from the choice in the list to "settled" (TR-VIEW-010), and report the median and the smallest and largest time in milliseconds without a pass or fail.
+- Rationale: NFR-11 has no hard bound (D-425 E-H); the number is for the owner to read with VAL-VIEW-01; a warm-up keeps the first load of the vendored library out of the figure; the live store is not written.
+- Credibility aspect: repetitions and seeds
+- Verified by: the deployment record holds the five times, the median and the range
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-018 – Exact values
+- Applies to: TC-API-018, TC-API-019, TC-API-020, TC-API-021, TC-API-022, TC-API-023, TC-API-024, TC-API-025, TC-OPR-011, TC-GA-017, TC-GA-018, TC-GA-019, TC-GA-020, TC-GA-021, TC-GA-022, TC-GA-023, TC-GA-024, TC-GA-025, TC-GA-026, TC-GA-027, TC-GA-028, TC-GA-029, TC-GA-030, TC-GA-031, TC-GA-033, TC-GA-035, TC-GA-038, TC-GA-039, TC-IF-104-17, TC-IF-104-18, TC-IF-104-19, TC-IF-104-20, TC-IF-104-21, TC-IF-104-22, TC-IF-104-23, TC-IF-104-24, TC-IF-104-25, TC-IF-104-26, TC-IF-104-27, TC-IF-302-13, TC-IF-302-14
+- Requirement: REQ-API-023
+- Group: EX
+- Kind: unit
+- Text: The expected values of these checks shall be written as exact values: statuses, codes, IDs, versions, authors, counts, orders, words of the page and hashes, with no tolerance; places in pixels are compared rounded to whole pixels (TC-GA-036, TC-GA-037 only).
+- Rationale: every outcome of the test spec is exact (its limit column); a tolerance would hide a defect.
+- Credibility aspect: reference accuracy
+- Verified by: known answer
+- Sign-off: skimmed as a group
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-019 – Times are not compared exactly
+- Applies to: TC-GA-021, TC-GA-030, TC-IF-104-17, TC-IF-104-25
+- Requirement: REQ-GA-017
+- Group: EX
+- Kind: unit
+- Text: The checks shall compare a time only as the text the IF-104 v2 answer holds for that version (the page shows what it was given), and in the backend checks only for being present and not decreasing, never against a fixed clock value.
+- Rationale: the time is the store's clock (the mock's is a counter); fixed values would make the checks flaky and say nothing about the requirement (as TR-CORE-008).
+- Credibility aspect: measurement conditions
+- Verified by: review
+- Sign-off: skimmed as a group
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-020 – What the file checks read
+- Applies to: TC-GA-031, TC-GA-032, TC-OPR-011
+- Requirement: REQ-GA-015
+- Group: EX
+- Kind: unit
+- Text: TC-GA-031 shall hash the files as committed (bytes, no line-ending change); TC-GA-032 shall scan every `.css` of `graph_app/` except `tokens.css` and `vendor/`, plus `style` attributes and `<style>` blocks of its HTML, for `#` colours, `rgb(`, `rgba(`, `hsl(`, `hsla(`, the CSS named colours, `font-family` values and `px` values of `border-radius` and `box-shadow`, allowing them only inside a `var(--…)` use; TC-OPR-011 shall read the stage of `deploy/Containerfile` that the release image is built from.
+- Rationale: these are the forms in which a style can bypass the tokens (REQ-GA-015) and a file can drift (REQ-GA-014); the list fixes what "outside the tokens" means so the scan is reproducible.
+- Credibility aspect: validity domain
+- Verified by: known answer (TR-VIEW-021's planted literal)
+- Sign-off: skimmed as a group
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+### TR-VIEW-021 – Each new check is shown able to fail
+- Applies to: TC-API-018, TC-API-019, TC-API-020, TC-API-021, TC-API-022, TC-API-023, TC-API-024, TC-API-025, TC-OPR-011, TC-GA-017, TC-GA-018, TC-GA-019, TC-GA-020, TC-GA-021, TC-GA-022, TC-GA-023, TC-GA-024, TC-GA-025, TC-GA-026, TC-GA-027, TC-GA-028, TC-GA-029, TC-GA-030, TC-GA-031, TC-GA-032, TC-GA-033, TC-GA-034, TC-GA-035, TC-GA-036, TC-GA-037, TC-GA-038, TC-GA-039, TC-GA-040
+- Requirement: REQ-GA-043
+- Group: CR
+- Kind: setup
+- Text: Each of these checks shall be shown able to fail once, by running it against a deliberate defect of the unit it checks, before its pass is trusted; the defects are listed per check in `plan.md` (for example: the store default changed to PostgreSQL, the record written twice, the origin check removed, a filter that ignores the description, a mark on every step, a link around the stored name, a random seed, a page that saves the arrangement on drop, a planted `color: #fff`, a planted request to `https://example.invalid/x.css`).
+- Rationale: the page logic comes from the prototype (R6 keep+tests), and a check written against existing code tends to confirm it; the red state before the code is not enough where a stub could pass by accident (as TR-CORE-006).
+- Credibility aspect: reviewer independence
+- Verified by: mutation (each listed defect makes its check fail; recorded in the implementation log)
+- Status: Approved; moved here at the merge 2026-11-25 (G-V4.VIEW, plan.md "At the merge")
+
+## G-V4.GRAPHSTORE.TRANSFER (Plan step 3, 2026-11-22; A-196, A-197 2026-11-27; prefix TR-TRANSFER-; moved at the merge 2026-11-27)
+
+Test requirements of the checks TC-SLY-009, TC-SLY-016 to 040, TC-API-060 to 067 and SMOKE-TRANSFER-001, unchanged from `specs/mia/goals/G-V4.GRAPHSTORE.TRANSFER/test-requirements.md` (with the A-196 and A-197 changes installed on the line of work); only a History line records the move. Their groups are rows of the table `## Groups` at the top: FI, BK, EX, CR and EP are shared with CORE, RULES and VIEW (same meaning).
+
+### TR-TRANSFER-001 – Exact values
+- Applies to: TC-SLY-016, TC-SLY-017, TC-SLY-018, TC-SLY-019, TC-SLY-020, TC-SLY-021, TC-SLY-022, TC-SLY-023, TC-SLY-024, TC-SLY-025, TC-SLY-026, TC-SLY-027, TC-SLY-040, TC-SLY-030, TC-SLY-031, TC-SLY-032, TC-SLY-033, TC-SLY-034, TC-SLY-035, TC-SLY-039, TC-SLY-009, TC-API-060, TC-API-061, TC-API-062, TC-API-064, TC-API-065, TC-API-066, TC-API-067
+- Requirement: REQ-SLY-016
+- Group: EX
+- Kind: unit
+- Text: The expected values of these checks shall be written as exact values: record histories entry by entry, IDs, states, counts, call orders and refusals with rule and detail, with no tolerance and no check by "contains".
+- Rationale: every outcome is a history, a name, a count or an equality (test spec, limit column); a move "without loss" is checked entry by entry, so a check by "contains" would hide a lost or changed version.
+- Credibility aspect: reference accuracy
+- Verified by: known answer
+- Sign-off: skimmed as a group
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+### TR-TRANSFER-002 – Both backends, skips visible
+- Applies to: TC-SLY-016, TC-SLY-018, TC-SLY-022, TC-SLY-024, TC-SLY-025, TC-SLY-040, TC-SLY-029, TC-SLY-036, TC-SLY-038
+- Requirement: REQ-SLY-022
+- Group: BK
+- Kind: setup
+- Text: The check shall run on the files backend and on PostgreSQL 16 started as a throw-away container named by the test, with CORE's `tests/helpers/core_stores.py`, and shall report a half that cannot run as skipped, never as passed.
+- Rationale: the same behaviour on both is FR-58 and HR-005; the copy is always files, the live side is both (TR-CORE-003, adopted unchanged in substance); a missing podman must not read as success.
+- Credibility aspect: measurement conditions
+- Verified by: inspection of the test report
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+### TR-TRANSFER-003 – The sample store from the fixtures
+- Applies to: TC-SLY-016, TC-SLY-017, TC-SLY-018, TC-SLY-019, TC-SLY-020, TC-SLY-021, TC-SLY-024, TC-SLY-025, TC-SLY-026, TC-SLY-029, TC-SLY-033, TC-SLY-037, TC-SLY-009, SMOKE-TRANSFER-001
+- Requirement: REQ-SLY-016
+- Group: BK
+- Kind: setup
+- Text: The checks shall build the sample store from the 15 converted skill graphs, the graph `sample.code` and the context graph `context.cp13` under `tests/fixtures/graphs/`, unchanged, plus `cp2.multi` with four versions saved by four authors through the graph model.
+- Rationale: the golden examples of CORE (TR-CORE-004) cover every kind of step including a loop-controlling one (D-374) and a context graph; `cp2.multi` gives the several versions and authors of AC-005 and AC-006.
+- Credibility aspect: reference accuracy
+- Verified by: inspection of the fixture list
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+### TR-TRANSFER-004 – Every write position is tried, and the injector fires
+- Applies to: TC-SLY-026, TC-SLY-029, TC-SLY-036, TC-SLY-038
+- Requirement: REQ-SLY-029
+- Group: FI
+- Kind: setup
+- Text: The check shall interrupt the run after every single write of that run — each append, cut back and removal on the target, and the writing of the aside file — one run per write position, through CORE's `FailingBackend` on the target side, and shall show that it fired by comparing the counted writes with the writes of the same run without a stop.
+- Rationale: HR-007 "at any one write": no sampling (TR-CORE-001, 002); an injector that never fires would let every position pass; the uninterrupted run gives the known number of writes. CORE's injector counts only appends; a sync also cuts back and removes on the copy and writes the aside file, and the positions between those writes are where the header-first defect sits (D-466), so `FailingBackend` is extended to count them (protected helper, installed with the red tests; CORE's counts stay, a save only appends; owner, review of group FI).
+- Credibility aspect: power and false-alarm rate
+- Verified by: mutation (header written first, or removed first in the sync, must fail the check)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+### TR-TRANSFER-005 – Times copied are compared exactly, times made are not
+- Applies to: TC-SLY-016, TC-SLY-020, TC-SLY-022, TC-SLY-025, TC-SLY-040, TC-SLY-026, TC-API-064
+- Requirement: REQ-SLY-016
+- Group: EX
+- Kind: unit
+- Text: A check shall compare the time of a version exactly where the time was copied by a move or sync, and shall set a fixed clock where it compares times made by two saves.
+- Rationale: FR-59 "times unchanged" is an exact claim about copied values; a time made by a save is the clock of the store (TR-CORE-008), so TC-SLY-022 fixes the clock instead of loosening the comparison.
+- Credibility aspect: measurement conditions
+- Verified by: review
+- Sign-off: skimmed as a group
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+### TR-TRANSFER-006 – The lock is tried across real processes
+- Applies to: TC-SLY-028, TC-SLY-039
+- Requirement: REQ-SLY-028
+- Group: FI
+- Kind: setup
+- Text: The check shall hold the copy's lock in a separate operating-system process and kill that process with SIGKILL before the second attempt, never with threads in one process.
+- Rationale: the lock is an operating-system lock released when its process ends; a lock tried by threads of one process may pass for the wrong reason, and only a killed process shows that a crashed sync leaves no stale lock.
+- Credibility aspect: stand-in fidelity
+- Verified by: inspection
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+### TR-TRANSFER-007 – Only throw-away databases and folders
+- Applies to: TC-SLY-016, TC-SLY-018, TC-SLY-022, TC-SLY-024, TC-SLY-025, TC-SLY-040, TC-SLY-029, TC-SLY-036, TC-SLY-038, TC-API-063, TC-API-065, TC-API-066, TC-API-067, SMOKE-TRANSFER-001
+- Requirement: REQ-SLY-016
+- Group: BK
+- Kind: setup
+- Text: The checks shall write only to folders under a new temporary folder and to databases they create; the smoke check shall write only to a new database `mia_smoke` and new folders, refuse any other database name, and drop them by name afterwards.
+- Rationale: TR-CORE-009 and CORE's Deploy lessons: the owner's data (volume `mia-data`, his database) is never a fixture; the live store switch is a later owner gate (D-460 (1)).
+- Credibility aspect: measurement conditions
+- Verified by: inspection
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+### TR-TRANSFER-008 – Each check is shown able to fail
+- Applies to: TC-SLY-017, TC-SLY-018, TC-SLY-019, TC-SLY-023, TC-SLY-026, TC-SLY-029, TC-SLY-038, TC-SLY-031
+- Requirement: REQ-SLY-019
+- Group: CR
+- Kind: setup
+- Text: Each of these checks shall be shown able to fail by running it once against a deliberate defect before it is trusted: the per-record check of today, the headers written first, no flush, the removal before the aside file, the header removed first in the sync, a one-graph move that overwrites.
+- Rationale: the two defects of today (survey) and the prototype's header-first removal (D-466) are the faults these checks exist for; a check that cannot catch them proves nothing.
+- Credibility aspect: reviewer independence
+- Verified by: mutation
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+### TR-TRANSFER-009 – The backend is started and stopped for real
+- Applies to: TC-API-060, TC-API-061, TC-API-062, TC-API-063, TC-API-064, TC-API-065, TC-API-066, TC-API-067
+- Requirement: REQ-API-062
+- Group: EP
+- Kind: setup
+- Text: The checks shall start the backend through the same start function and stop it through the same orderly-stop list as `python -m MIA` does, with a configuration naming `store`, `copy` and `autosync`, and an unreachable live store shall be a database address on a port where nothing listens.
+- Rationale: AutoSync hangs on the start and the stop hook (survey: `__main__.py`); a check that calls the sync directly would not show that the hook runs, nor that the stop sync runs before the database is closed. Today `__main__.py` does the start steps and `socketio.run` in one function: Implement splits the start steps and the stop list into two functions that `__main__` calls and the checks call with Flask's test client (a structural change inside N-2.1, no new part or interface; owner, review of group EP).
+- Credibility aspect: stand-in fidelity
+- Verified by: inspection
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+### TR-TRANSFER-010 – VIEW's parts, skipped until they exist
+- Applies to: TC-SLY-030, TC-API-060, TC-API-061, TC-API-062, TC-API-063, TC-API-064
+- Requirement: REQ-SLY-030
+- Group: EP
+- Kind: setup
+- Text: TC-SLY-030 shall write the side records through the table definitions of IF-302 v15 (VIEW, A-172), and TC-API-060 to 064 shall configure the backend through VIEW's `store` setting and ask VIEW's `GET /api/v2/store`; each shall be skipped, with the reason, while that part of VIEW is missing, and shall be green before TRANSFER's Verify.
+- Rationale: D-460: the side tables are carried by an explicit list, tested once VIEW is merged into `goal/v4`; the copy setting lies on top of VIEW's store setting (D-465); a skip keeps the gap visible, a stand-in table or route would test TRANSFER against itself. Extended to the API checks by the agent on the owner's delegation (2026-11-22, D-468).
+- Credibility aspect: validity domain
+- Verified by: inspection of the test report
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+### TR-TRANSFER-011 – The path search
+- Applies to: TC-SLY-037
+- Requirement: REQ-SLY-037
+- Group: EP
+- Kind: setup
+- Text: The check shall place the source under a folder whose name holds a random 16-character token and shall search every file of the resulting folders, as bytes, for that token, for the absolute path of every folder the check made, and for the home folder's path.
+- Rationale: AC-008 "no file holds a path of where it was made"; a random token cannot appear by chance, and a byte search also finds a path inside JSON strings. The folders the check made lie under the system's temporary folder, outside home and without the token: a file that held the copy's own path was missed (V-4 of Verify, A-197).
+- Credibility aspect: power and false-alarm rate
+- Verified by: mutation (an aside file that holds the copy's absolute folder must fail the check: defect D1 of `verify-repro/defects.json`)
+- Status: Approved
+- History: G-V4.GRAPHSTORE.TRANSFER Plan, 2026-11-22, new; Verify, 2026-11-27, changed by A-197 (D-548: every folder the check made)
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+
+## G-V4.GRAPHAPI.RUN (Plan step 3, 2026-11-24; A-188 to A-192; prefix TR-RUN-; moved at the merge 2026-11-28)
+
+Test requirements of the checks TC-GTB-048 to 053, TC-IF-301-35 to 39, TC-WFM-185 to 187, TC-WFM-110 to 115, TC-RUN-041 to 050 and SMOKE-RUN-001, unchanged from `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-requirements.md` (with A-188 to A-192 installed); their groups EX, DA, EP and CR are rows of the `## Groups` table above, shared with CORE, RULES, VIEW and TRANSFER, EV is a new row. TR-RUN-011 adopts TR-CONVERT-001 to 005 for the stored-graph path, TR-RUN-005 adopts TR-CONVERT-006.
+
+### TR-RUN-001 – Exact values
+- Applies to: TC-GTB-048, TC-GTB-049, TC-GTB-050, TC-GTB-053, TC-IF-301-35, TC-IF-301-36, TC-IF-301-37, TC-IF-301-38, TC-IF-301-39, TC-WFM-186, TC-RUN-041, TC-RUN-046, TC-WFM-115
+- Requirement: REQ-GTB-053
+- Group: EX
+- Kind: unit
+- Text: The expected values of these checks shall be written as exact values: IDs, keys, attributes, orders, field values and outputs, with no tolerance and no check by "contains".
+- Rationale: every outcome is an ID, an order or an equality (test spec, limit column); a check that ignored the order or allowed extra nodes or edges would hide a loader that keeps a malformed item or loses a parallel connection.
+- Credibility aspect: reference accuracy
+- Verified by: known answer
+- Sign-off: skimmed as a group
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+### TR-RUN-002 – The oracle is recorded before any code changes
+- Applies to: TC-GTB-052, TC-WFM-186, TC-RUN-045, TC-RUN-048
+- Requirement: HR-006
+- Group: DA
+- Kind: setup
+- Text: The oracle shall be recorded by one script at a named commit of `goal/v4` before the first code change of RUN, hold the `rule_report` and `run_check` answers, the orders of `order_of` and the model calls and answers of the six skills on scripted replies, and the checks shall fail when that commit is not an ancestor of the tested code or the file differs from its committed version.
+- Rationale: "the same as before" (OC-2, HR-006) needs a record of before that the change cannot touch; recorded after a change it would confirm the change; the oracle file is protected material (a helper under `tests/helpers/`), changed only by an amendment.
+- Credibility aspect: reference accuracy
+- Verified by: inspection (git log of the oracle file, the commit named in its header)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+### TR-RUN-003 – The 500 random graphs
+- Applies to: TC-GTB-052, TC-WFM-185, TC-WFM-186
+- Requirement: REQ-GTB-060
+- Group: DA
+- Kind: setup
+- Text: The random graphs shall come from one generator in `tests/helpers/` with `random.Random(7)`: 500 workflow graphs of 2 to 8 steps of the types data, transform and master, connections drawn between any two steps including self loops and parallel connections, and the check shall fail when fewer than 500 graphs or another count of acyclic graphs than the oracle's is produced.
+- Rationale: the networkx spike used 500 random graphs with seed 7 and self loops, but as scratch code; the generator is now fixed in the repository and its acyclic count is stored with the oracle, so a silently changed generator cannot make the check easier; the seed is fixed in Plan and never changed to make a check pass.
+- Credibility aspect: validity domain
+- Verified by: known answer (the counts stored with the oracle)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+### TR-RUN-004 – The converted skills
+- Applies to: TC-GTB-048, TC-GTB-049, TC-GTB-052, TC-WFM-185
+- Requirement: HR-006
+- Group: DA
+- Kind: setup
+- Text: The converted skill graphs shall be built at test time with `tests/helpers/rules_graphs.converted_skills`, as TR-RULES-004 requires, and the check shall fail when fewer than 15 graphs are built or `review_full`, `research` or `verify_computable` is missing.
+- Rationale: built, not copied, so a change of a skill shows up; the three named skills carry the cases OC-3 names (six named inputs, master steps); a check over zero graphs passes.
+- Credibility aspect: reference accuracy
+- Verified by: known answer (15 skills on 2026-11-24)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+### TR-RUN-005 – The fake model server
+- Applies to: TC-WFM-187, TC-RUN-044, TC-RUN-045, TC-RUN-046, TC-RUN-047, TC-RUN-048, TC-RUN-050
+- Requirement: REQ-WFM-168
+- Group: EP
+- Kind: setup
+- Text: These checks shall meet TR-CONVERT-006 (the fake model server of `pipeline.py` passes the contract suite of the model server interface and never decides an eval criterion) and use the scripted replies of REQ-WFM-058 unchanged.
+- Rationale: the checks compare lists of calls, so the fake must record prompt and options as the real client sends them; the same scripted replies as G-V2 make a difference come from the stored-graph path, not from new replies.
+- Credibility aspect: stand-in fidelity
+- Verified by: contract suite
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+### TR-RUN-006 – No step ran, shown by markers that can fire
+- Applies to: TC-RUN-047, TC-RUN-041
+- Requirement: REQ-RUN-045
+- Group: EP
+- Kind: setup
+- Text: "No step ran" and the run order shall be shown by a marker function per step that records its calls, and in the same check a sound twin shall call each of its markers.
+- Rationale: as TR-RULES-005: a count of zero proves nothing if the markers cannot be called.
+- Credibility aspect: power and false-alarm rate
+- Verified by: mutation (a runner that falls back to version 1 or runs the first step before the run check must fail TC-RUN-047)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+### TR-RUN-007 – Each check is shown able to fail
+- Applies to: TC-GTB-048, TC-GTB-050, TC-GTB-051, TC-GTB-052, TC-GTB-053, TC-WFM-185, TC-WFM-186, TC-RUN-042, TC-RUN-044, TC-RUN-046, TC-RUN-047, TC-RUN-048, TC-RUN-049, TC-RUN-050, TC-WFM-187
+- Requirement: REQ-GTB-060
+- Group: CR
+- Kind: setup
+- Text: Each of these checks shall be shown able to fail by running it once against a deliberate defect of the unit it checks, before the check is trusted.
+- Rationale: the defects: the loader keeps a second `d1` or drops a parallel connection; data shared, not copied; one rule answering from its old view with one changed branch; ties by ID instead of position; two steps run in a thread pool; the stored graph ignored (the in-memory converted graph runs); version 1 run instead of the newest; the run record without `graph_version`; one prompt changed in the stored graph; the answer taken from the last data step of the stored form (A-190); `graph_run.py` importing `graph_model` (A-190); the guard that keeps a variant run (`pipeline=`) away from the store removed from `core.py`, with the variant's graph stored (A-192, V-2 of the first Verify).
+- Credibility aspect: reviewer independence
+- Verified by: mutation
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+### TR-RUN-008 – What the inspections check
+- Applies to: TC-GTB-051, TC-RUN-043
+- Requirement: REQ-GTB-059
+- Group: CR
+- Kind: setup
+- Text: The inspections shall be done by the owner or the verifying reviewer with a written checklist, one line per function of `graph_rule_set.py` and `graph_run.py`, backed by a search that finds no `["nodes"]`, `["edges"]`, adjacency map or cycle finder outside the loader.
+- Rationale: REQ-GTB-059 and REQ-RUN-041 are about where the graph is read, which a test of the answers cannot see (the answers stay the same by TC-GTB-052); the search makes the inspection repeatable, the checklist covers what a search misses (a view built under another name).
+- Credibility aspect: reviewer independence
+- Verified by: inspection
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+### TR-RUN-009 – The throw-away store and the counted read
+- Applies to: TC-RUN-044, TC-RUN-045, TC-RUN-046, TC-RUN-047, TC-RUN-048, TC-RUN-050, TC-WFM-187, TC-WFM-115, TC-WFM-110, TC-WFM-111, TC-WFM-112, TC-WFM-113, TC-WFM-114, SMOKE-RUN-001
+- Requirement: REQ-RUN-042
+- Group: EP
+- Kind: setup
+- Text: Each of these checks shall save its graphs through CORE's save path into a new files store in a temporary folder, read them through N-2.3 wrapped to count its calls, and delete the store at the end. For the eval runs of TC-WFM-110 to 114 the evidence of the read is the run header `stored_graph` (graph ID and version) together with the harness's guard that refuses a case not run from the stored graph (`cost.converted`), instead of a count.
+- Rationale: D-476: RUN's checks do not wait for MIGRATION's import; the save path, not a hand-written file, so a stored graph is one the rules accepted; a count proves the graph was read from the store and not taken from memory; a fresh store per check, so one check cannot feed another. The eval harness runs the app's Core, not a test helper, so it has no counter to wrap; the header names what was stored, and the guard stops the run if the core fell back to the old runner, which only the stored path can avoid in these runs (`build_core` passes no `conversion_dir`) (A-192, D-492, V-3 of the first Verify).
+- Credibility aspect: stand-in fidelity
+- Verified by: inspection
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+  
+### TR-RUN-010 – The contract suites, both sides, older suites untouched
+- Applies to: TC-IF-301-35, TC-IF-301-36, TC-IF-301-37, TC-IF-301-38, TC-IF-301-39, TC-RUN-043
+- Requirement: REQ-GTB-053
+- Group: CR
+- Kind: setup
+- Text: The IF-301 v5 mock shall pass the same contract cases as the real module, and the suites of IF-301 v1 to v4 and TC-RUN-016 to 019 and 030 to 039 shall run from files that `git diff goal/v4` shows unchanged.
+- Rationale: EDIT, CONTEXT, VIEW and the runner test against the mock, so it must agree with the real side on every golden example (A-187 is a joint amendment); a suite edited to pass would hide a changed answer.
+- Credibility aspect: stand-in fidelity
+- Verified by: contract suite on both sides; inspection (git diff)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+### TR-RUN-011 – The equivalence runs on the stored-graph path
+- Applies to: TC-WFM-110, TC-WFM-111, TC-WFM-112, TC-WFM-113, TC-WFM-114
+- Requirement: REQ-WFM-110, REQ-WFM-111, REQ-WFM-112, REQ-WFM-113, REQ-WFM-114
+- Group: EV
+- Kind: setup
+- Text: These checks shall meet TR-CONVERT-001 to TR-CONVERT-005 with the skill run from its stored graph in place of the converted skill, use the old-runner baselines of commit `1fb0c35` unchanged, and write into the run header the stored-graph path, the graph ID and its version.
+- Rationale: the rule of G-V2 (pin, repeats, fresh seeds for the one re-run, power, dev cases) stays as it was, only the path changes (D-473 (3)); the baselines were recorded at 3 repeats before any converted run (A-122), so TR-CONVERT-004 is met without a new baseline; the header proves which path ran.
+- Credibility aspect: repetitions and seeds
+- Verified by: inspection of the run header and `eval_decide.py --rerun`
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+### TR-RUN-012 – One step at a time, measured on a monotonic clock
+- Applies to: TC-RUN-042
+- Requirement: REQ-RUN-040
+- Group: EP
+- Kind: setup
+- Text: The check shall take start and end of each step from `time.monotonic()`, let each step sleep 0.05 s, and compare start with the end of the step before it with no tolerance.
+- Rationale: a monotonic clock cannot step back; 0.05 s is long enough that two steps run at the same time overlap by far more than the clock's resolution, so the defect of TR-RUN-007 (a thread pool) fails the check on every run, and the check costs about 0.3 s.
+- Credibility aspect: numerical settings
+- Verified by: mutation
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-28 (G-V4.GRAPHAPI.RUN, plan.md "At the merge")
+
+## G-V4.EDIT (Plan step 3, 2026-11-28; A-211 to A-213; prefix TR-EDIT-; moved at the merge 2026-11-29)
+
+Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-192, TC-GA-039 (changed), TC-GA-052 to 075 and SMOKE-EDIT-001, unchanged from `specs/mia/goals/G-V4.EDIT/test-requirements.md` (with A-211 to A-213 installed); their groups EX, DA, EP and CR are rows of the `## Groups` table above, shared with CORE, RULES, VIEW, TRANSFER and RUN.
+
+### TR-EDIT-001 – Exact values
+- Applies to: TC-IF-104-28, TC-IF-104-29, TC-IF-104-30, TC-IF-104-31, TC-IF-104-32, TC-API-071, TC-API-072, TC-API-073, TC-API-074, TC-API-075, TC-API-076, TC-API-077, TC-API-078, TC-API-079, TC-API-080, TC-WFM-192, TC-GA-052, TC-GA-053, TC-GA-055, TC-GA-056, TC-GA-057, TC-GA-059, TC-GA-061, TC-GA-062, TC-GA-063, TC-GA-064, TC-GA-065, TC-GA-074, TC-GA-075, SMOKE-EDIT-001
+- Requirement: REQ-API-070
+- Group: EX
+- Kind: unit
+- Text: The expected values of these checks shall be written as exact values: status code and error code with its named fields, version numbers, entry lists with `n`, `op`, `target`, `before`, `after`, `reason`, the IDs offered in a choice in order, enabled or disabled controls, and the texts the page shows, with no tolerance and no check by "contains" except for the free sentence of a message. The workflow profile of golden 9 is: `data` ("data step", start `{"type": "data"}`, fields `value` json, `parameters` json object); `transform` ("processing step", start `{"type": "transform", "toolbox_id": ""}`, field `toolbox_id` choice from `toolbox` with `filter: {"controller": false}`, required, `keep_unknown`, message "A processing step needs a tool."); `master` ("loop-controlling step", start `{"type": "master", "toolbox_id": "", "stop": {"max_repetitions": 1}}`, fields `toolbox_id` as for `transform` with `filter: {"controller": true}` and message "A loop-controlling step needs a tool.", `stop.max_repetitions` number above 0 whole, `stop.max_seconds` number above 0, `task` json object; `need_one_of` the two stop limits with "A loop-controlling step needs a limit: repetitions or seconds."); each `closed: true`; connection fields `role` choice `""`, `settings`, `order`, `code` and `as` text. Labels as in round 05's `graph_profiles_proto.py` at `prototype/g-v4` commit `4e9b9777`.
+- Rationale: every outcome is a code, a number, an order or an equality; the profile is the one the owner validated in CP21 and CP25 (finding 1: round 02's forms unchanged), with the `master` tool message corrected (the prototype said "processing step").
+- Credibility aspect: reference accuracy
+- Verified by: known answer
+- Sign-off: skimmed as a group
+- Status: Approved
+- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge"); approved again by the owner in 6cab4776 (A-213).
+  
+
+### TR-EDIT-002 – The golden store and VIEW's fixture graphs
+- Applies to: TC-IF-104-28, TC-IF-104-29, TC-IF-104-30, TC-IF-104-31, TC-IF-104-32, TC-API-071, TC-API-072, TC-API-073, TC-API-074, TC-API-075, TC-API-076, TC-API-077, TC-API-078, TC-API-079, TC-API-080, TC-WFM-192, TC-GA-052, TC-GA-053, TC-GA-054, TC-GA-055, TC-GA-056, TC-GA-057, TC-GA-058, TC-GA-059, TC-GA-060, TC-GA-061, TC-GA-062, TC-GA-063, TC-GA-065, TC-GA-066, TC-GA-067, TC-GA-068, TC-GA-069, TC-GA-070, TC-GA-071, TC-GA-072, TC-GA-073
+- Requirement: REQ-WFM-172
+- Group: DA
+- Kind: setup
+- Text: The contract cases shall use the golden store of IF-104 v3 on v2's store as the v2 contract suite builds it (its `cp2.multi` with versions 1 to 4, `sample.code`, `sample.broken`), the other backend checks and the page and browser checks VIEW's fixture folder `tests/fixtures/graph_view/` (TR-VIEW-002); both plus `ctx.one` (a context graph with two versions; its two categories and one relation only after G-V4.CONTEXT's merge, the store cannot keep them before, D-671), `plan.b` (a second workflow graph) and `odd.plan` (kind `plan`, two versions), the last written around the Storage layer as `put_unknown` of `proto_checks/cp22_check_fixtures.py` at `prototype/g-v4` commit `5106fd08` does it, copied into a test helper with that commit named; TC-API-080 takes one graph per workflow rule from `tests/helpers/rules_graphs.py` unchanged. The page checks use the same graphs through the JS mock.
+- Rationale: the golden examples and the owner's CP22 run used exactly these graphs; `odd.plan` can only exist written around the Storage layer (cp19's finding), as a newer program would leave it.
+- Credibility aspect: validity domain
+- Verified by: inspection (the helper's text equals the fixture at that commit; the fixture folder unchanged against `goal/v4`)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+
+### TR-EDIT-003 – The throw-away stores
+- Applies to: TC-IF-104-28, TC-IF-104-29, TC-IF-104-30, TC-IF-104-31, TC-IF-104-32, TC-API-071, TC-API-072, TC-API-073, TC-API-074, TC-API-075, TC-API-076, TC-API-077, TC-API-078, TC-API-079, TC-API-080, TC-WFM-192, TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066, TC-GA-067, TC-GA-068, TC-GA-069, TC-GA-070, TC-GA-071, TC-GA-072, TC-GA-073, TC-GA-039 (changed)
+- Requirement: REQ-WFM-172
+- Group: EP
+- Kind: setup
+- Text: These checks shall run on a files store in a new temporary folder and an accounts store made by the check (the owner made first, a second account second, as TR-VIEW-003), through the real Storage layer, Workflow management and v3 backend; TC-WFM-192 and golden 14 also on a throw-away PostgreSQL 16 database started by the test (image `postgres:16` local, never pulled, as TR-VIEW-001); a variant that cannot run is reported as skipped with its reason, never as passed.
+- Rationale: an unknown kind's read path differs per backend only in how members are fetched; the rest is plain data that IF-102's contract suite keeps equal on both backends. A shared store would let one check see another's versions.
+- Credibility aspect: stand-in fidelity
+- Verified by: inspection (no check opens a path outside its temporary folder; the PostgreSQL variant shows in the run as run or skipped with reason)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+
+### TR-EDIT-004 – The page on the IF-104 v3 mock
+- Applies to: TC-GA-052, TC-GA-053, TC-GA-055, TC-GA-056, TC-GA-057, TC-GA-059, TC-GA-061, TC-GA-062, TC-GA-063, TC-GA-064, TC-GA-065, TC-GA-074, TC-GA-075
+- Requirement: REQ-GA-061
+- Group: EP
+- Kind: setup
+- Text: These checks shall run the real page modules of `graph_app/` under `node --test` on the fake DOM (`tests/js/fake-dom.mjs`) against the protected JS mock of IF-104 v3, only through its routes, and shall count only while the v3 JS contract suite passes on that mock; the mock's `check` and the refusals of save and restore implement the rules `step_identity`, `connection_endpoints` and `cycle` (as the v2 mock), the page checks use no other rule, and the contract suite shows the mock's report equal to the real one for its golden graphs (D-669); assertions are on text, attributes, elements and what the page hands to the drawing library, never on pixels, colours or focus (as TR-VIEW-004, 005).
+- Rationale: the mock is only as good as its contract suite (decomposition rule); a JS mock cannot run the Python rule set, so the page checks stay inside the three rules the contract suite compares (D-669).
+- Credibility aspect: stand-in fidelity
+- Verified by: the IF-104 v3 contract suite on both sides
+- Status: Approved
+- History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge"); approved again by the owner in 6cab4776 (A-213).
+  
+
+### TR-EDIT-005 – The real page in Firefox
+- Applies to: TC-GA-054, TC-GA-058, TC-GA-060, TC-GA-066, TC-GA-067, TC-GA-068, TC-GA-069, TC-GA-070, TC-GA-071, TC-GA-072, TC-GA-073, TC-GA-039 (changed)
+- Requirement: REQ-GA-088
+- Group: EP
+- Kind: setup
+- Text: These checks shall run the product's page (`graph_app/`, never a prototype page) in headless Firefox through Playwright 1.64.1, at a viewport of 1500 × 900 px with device scale 1 and locale en-US, against the real v3 backend on the store of TR-EDIT-003, logged in through `/api/login`; they wait on page state (an element, a request, the library's stabilised event), never on a fixed sleep except the 2 s hold of TC-GA-058; places are read as TR-VIEW-010 says, colours as TR-VIEW-013, requests as TR-VIEW-011, keyboard steps as TR-VIEW-012; a check that cannot start Firefox is skipped with a message and does not count as passed.
+- Rationale: VIEW's browser checks work so; 1500 px is the width at which the owner judged layout B (CP24, finding 16); a fixed sleep makes a check slow and still flaky.
+- Credibility aspect: measurement conditions
+- Verified by: inspection (the check opens `/` of the backend under test and reads the page's own title; no `wait_for_timeout` other than the one named)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+
+### TR-EDIT-006 – Each guard and block can fail
+- Applies to: TC-API-075, TC-API-078, TC-API-080, TC-GA-055, TC-GA-057, TC-GA-059, TC-GA-060, TC-GA-064, TC-GA-070, TC-GA-072
+- Requirement: REQ-API-074
+- Group: CR
+- Kind: setup
+- Text: Each of these checks shall be run once against a build with its guard taken out, and shall fail: the kind guard of save and restore removed (TC-API-075); header entries not compared (TC-API-078); route 9 checking the rules of a kind other than the stored one (TC-API-080); Keep never disabled (TC-GA-055); a save sent on every change (TC-GA-057, TC-GA-072); the working copy cleared on a refusal (TC-GA-059); Discard and leaving without confirmation (TC-GA-060); one workflow word in the panel's code path (TC-GA-064); Edit shown to every account (TC-GA-070).
+- Rationale: a guard check that stays green without its guard proves nothing; these are the behaviours the owner would not see until data is lost.
+- Credibility aspect: power and false-alarm rate
+- Verified by: the runs, recorded in the implementation log of the task that builds each guard
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+
+### TR-EDIT-007 – Protected material
+- Applies to: TC-GA-039 (changed), TC-GA-058, TC-GA-067 (changed), TC-GA-069 (changed), TC-IF-104-28, TC-IF-104-29, TC-IF-104-30, TC-IF-104-31, TC-IF-104-32 (changed), TC-GA-074, TC-GA-075
+- Requirement: REQ-GA-064
+- Group: CR
+- Kind: setup
+- Text: The protected checks of IF-104 v1 and v2 and of VIEW shall stay byte-identical to `goal/v4` except TC-GA-039 in `tests/acceptance/test_graph_view_browser.py`, which changes only by amendment A-211 (D-670; TC-GA-026 stays, REQ-GA-064 is met inside `drawing.js`), written outside the implementing session; the v3 suite files count only when byte-identical to those of EDIT's red commit (`plan-baseline-edit`), except `tests/acceptance/test_graph_edit_browser.py`, whose TC-GA-067 (Tab part) and TC-GA-069 change only by amendment A-212 (D-679: a Tab that leaves the focus on the same element, not cancelled by the page, counts as reaching the address bar and puts the focus on the body; this is the checks' only step that is not a key press, TR-VIEW-012), written outside the implementing session; and except, by amendment A-213 (D-681, D-682), written outside the implementing session: `tests/acceptance/graph_edit_page.test.mjs` (TC-GA-074 and TC-GA-075 added, nothing else of the file changed), the v3 suites `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `test_if_104_v3_graph_api.test.mjs` (only TC-IF-104-32 extended by the cases of IF-104 v3's interpretation of `change_header` and of the first header field named) and the v3 mocks `tests/helpers/mocks/if_104_v3_graph_api.py` and `if_104_v3_graph_api.mjs` (only the play-back of an editor's `change_header` entry).
+- Rationale: REQ-GA-043 and REQ-GA-064 change VIEW's behaviour; nothing else of v1, v2 or VIEW may change, and the implementing session must not adjust a check to its code.
+- Credibility aspect: reviewer independence
+- Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-edit` at Verify
+- Status: Approved
+- History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again; 2026-11-29 TC-GA-074, TC-GA-075 and TC-IF-104-32 with the two v3 suite files and the two v3 mocks added to the exceptions by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge"); approved again by the owner in 6cab4776 (A-213); earlier re-approved in 8f5c9bcd (A-212).
+
+### TR-EDIT-008 – The injected text
+- Applies to: TC-GA-071
+- Requirement: REQ-GA-087
+- Group: CR
+- Kind: setup
+- Text: The payloads shall be VIEW's hostile step name `<img src=x onerror=alert(1)> step "quoted" & more`, `<script>alert(1)</script>`, `"><b>x</b>`, `&lt;i&gt;` and a text of 300 characters with a new line; the check counts `img`, `script` and `b` elements in the page before and after each step and listens for any dialog.
+- Rationale: as TR-CONTEXT-009: element injection, script, attribute break-out, entity decoding and long text; counting elements and dialogs catches injection in whichever part of the editor it happens.
+- Credibility aspect: validity domain
+- Verified by: inspection (the check fails on a page that sets `innerHTML` from one field, tried once at Implement)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+
+### TR-EDIT-009 – The made-up kind
+- Applies to: TC-GA-064, TC-API-073
+- Requirement: REQ-GA-077
+- Group: DA
+- Kind: setup
+- Text: The kind `demo` shall be the profile `DEMO` of `proto_checks/cp21.test.mjs` at `prototype/g-v4` commit `808e486c` (type `note` with a required text `title` and its message, `weight.count` number above 0 whole, `colour` choice; connection field `relation` choice `""`, `cites`, `contradicts`), copied into a test helper with that commit named; the words that must not appear in its panel are `processing`, `loop-controlling`, `data step`, `tool`, `toolbox`, `transform`, `master`.
+- Rationale: round 05 finding 2 showed the editor's generality with exactly this kind; a list of forbidden words makes "names no kind" checkable.
+- Credibility aspect: validity domain
+- Verified by: inspection (the helper's text equals the fixture at that commit)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+
+### TR-EDIT-010 – The smoke check reads only
+- Applies to: SMOKE-EDIT-001
+- Requirement: REQ-API-069
+- Group: EP
+- Kind: setup
+- Text: SMOKE-EDIT-001 shall run on the target host after the release is started, with two sessions the operator made by logging in through the browser (the owner and the second account, given as their `mia_session` cookies in `MIA_SMOKE_OWNER_COOKIE` and `MIA_SMOKE_GUEST_COOKIE`), sending only GET requests; it logs in nowhere, writes nothing and changes no version; without the two cookies it reports that it cannot run (D-674).
+- Rationale: a smoke check must not change what it checks; the live store is the owner's data.
+- Credibility aspect: measurement conditions
+- Verified by: inspection (the smoke script sends GET only, the page's other requests aborted and listed; its run is recorded in the deployment record)
+- Status: Approved
+- History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")

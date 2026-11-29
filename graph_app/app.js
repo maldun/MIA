@@ -1,52 +1,23 @@
-// The page of the Graph app (N-5). T-01: open a graph, a library entry or a stored record from a JSON file and draw it with vis-network
-// (REQ-GA-001, D-124). Reading and saving through IF-104 follow in the later tasks of the node plan; nothing here leaves the page.
-import { graphsOf, visData, visOptions } from './graph-view.js';
+// The page entry of the graph app (N-5, G-V4.VIEW and G-V4.EDIT, page-interface-note.md section 1): the viewer on IF-104 of this backend,
+// with the editor added to it.
+import { createViewer } from './viewer.js';
+import { createEditor } from './editor.js';
+import { httpApi } from './api.js';
+import { visDrawing } from './drawing.js';
+import { pageStorage } from './settings.js';
+import { followTheme } from './theme.js';
 
-const view = document.getElementById('view');
-const status = document.getElementById('status');
-const detail = document.getElementById('detail');
-const pick = document.getElementById('pick');
-let network = null;
-let shown = [];
+followTheme(globalThis, document.documentElement);     // before the first drawing reads the tokens (A-176)
 
-/** the colors of the page's style (light or dark), since vis-network draws on a canvas and does not read CSS */
-function colors() {
-  const style = getComputedStyle(document.documentElement);
-  const value = (name) => style.getPropertyValue(name).trim();
-  return { data: value('--data'), process: value('--process'), line: value('--line'), text: value('--fg') };
-}
-
-function draw(fileName, { name, graph }) {
-  const { nodes, edges, problems } = visData(graph);
-  network?.destroy();
-  network = new vis.Network(view, { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) }, visOptions(colors()));
-  network.on('click', ({ nodes: [nodeId], edges: [edgeId] }) => {
-    const nodeEntry = nodeId === undefined ? undefined : graph.nodes.find((node) => node.id === nodeId);
-    const edgeEntry = edgeId === undefined ? undefined : graph.edges[Number(edgeId.slice(1))];
-    const entry = nodeEntry ?? edgeEntry;
-    detail.textContent = entry === undefined ? '' : JSON.stringify(entry, null, 2);   // text, never markup
-  });
-  const counts = `${nodes.length} nodes, ${edges.length} edges`;
-  status.textContent = `${fileName} (${name}): ${counts}${problems.length ? `; not drawn: ${problems.join('; ')}` : ''}`;
-  detail.textContent = '';
-}
-
-function show(entry, fileName) {
-  shown = graphsOf(entry);
-  pick.replaceChildren(...shown.map(({ name }, index) => new Option(name, String(index))));
-  pick.parentElement.hidden = shown.length < 2;
-  pick.onchange = () => draw(fileName, shown[Number(pick.value)]);
-  draw(fileName, shown[0]);
-}
-
-document.getElementById('file').addEventListener('change', async (event) => {
-  const file = event.target.files[0];
-  if (!file) return;
-  try {
-    show(JSON.parse(await file.text()), file.name);
-  } catch (error) {
-    network?.destroy();
-    network = null;
-    status.textContent = `${file.name}: ${error.message}`;
-  }
+const api = httpApi((url, init) => fetch(url, { credentials: 'same-origin', ...init }));
+const viewer = createViewer({
+  document,
+  root: document.getElementById('app'),
+  api,
+  storage: pageStorage(globalThis),
+  makeDrawing: (container) => visDrawing(container, globalThis.vis),
 });
+const editor = createEditor({ document, viewer, api });
+// the browser checks' read-only view of the editing session (G-V4.EDIT page-interface-note.md section 3)
+globalThis.graphEditTest = { working: () => editor.state().working, entries: () => editor.state().entries };
+viewer.start();

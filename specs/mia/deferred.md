@@ -559,3 +559,153 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Decision: D-357, 2026-11-20
 - Sign-off: maldun, 2026-11-20
 - Status: open
+
+## TD-91 – Errors other than 401 and 503 show nothing on the graph page
+- Kind: defer
+- Requirement: REQ-GA-045 (Verify V-11 of G-V4.VIEW)
+- Interim criterion: a 401 shows the login note (TC-GA-019) and a 503 keeps the picture with a line that the store does not answer (TC-GA-020); any other error (a 404 between list and opening, a 500, MIA down) leaves the page as it was, with nothing said
+- Target: REQ-GA-045 as written: one line in the status band names the failure and its reason, the picture stays (node test with the JS mock answering 404, 500 and nothing)
+- Reason: the owner wants the notice (D-502 (2)); the page side of the write routes comes with G-V4.EDIT, which reworks the same error handling of `viewer.js`
+- Effort: about two hours (the band line, three mock cases)
+- Risk of the gap: the owner clicks a graph and nothing happens, with no hint why. Mitigation: read-only viewer, nothing is lost; the browser console shows the failed request
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.EDIT, or 2026-12-31, whichever first
+- Target check: specified only
+- Decision: D-502 (2), 2026-11-25
+- Sign-off: [X]
+- Status: open
+
+## TD-92 – An untrusted step's dashed border looks like a missing step
+- Kind: defer
+- Requirement: REQ-GA-027 (Verify V-14 item 1 of G-V4.VIEW)
+- Interim criterion: an untrusted step carries the one-word mark `untrusted` (TC-GA-024) and, in the code, a dashed `--danger` border (`graph_app/drawing.js`); a missing step is drawn dashed and labelled `missing step` (TC-GA-023), so the words tell them apart, the border does not
+- Target: an untrusted step and a missing step that differ at a glance without reading the words (a node check of the drawing options), as REQ-GA-027 "a mark of at most one word" asks
+- Reason: the owner sees it as a defect (D-502 (3)); the close look in Firefox in Deploy (`sample.broken`) shows how much it matters before EDIT changes the look
+- Effort: about an hour
+- Risk of the gap: the owner mistakes an untrusted step for a broken connection or the other way round. Mitigation: the word mark and the left column
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.EDIT, or the owner's close look in Deploy if it shows the mix-up, or 2026-12-31, whichever first
+- Target check: specified only
+- Decision: D-502 (3), 2026-11-25
+- Sign-off: [X]
+- Status: open
+
+## TD-93 – A transform step without trust hides its trust fields
+- Kind: defer
+- Requirement: REQ-GA-037 (Verify V-14 item 10 of G-V4.VIEW)
+- Interim criterion: a transform step without a toolbox entry is marked `untrusted` in the picture (TC-GA-024), and the hostile step of sample.code shows trust, lifecycle, reason, changed and code in words (TC-GA-029); for a transform step whose step data carries no trust the left column hides these fields
+- Target: every processing or loop-controlling step shows its trust, lifecycle, reason, changed and code in the left column, also when it is untrusted for lack of an entry (node check)
+- Reason: the owner sees it as a defect (D-502 (3)); EDIT shows the same column with edit controls
+- Effort: about an hour
+- Risk of the gap: the picture says untrusted and the column says nothing about why. Mitigation: the mark is shown
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.EDIT, or 2026-12-31, whichever first
+- Target check: specified only
+- Decision: D-502 (3), 2026-11-25
+- Sign-off: [X]
+- Status: open
+
+## TD-94 – Answers that arrive out of order when two graphs are opened quickly
+- Kind: defer
+- Requirement: REQ-GA-021 (Verify V-14 item 11 of G-V4.VIEW)
+- Interim criterion: choosing a graph draws its current version (TC-GA-017); when two graphs are chosen in quick succession, the answer that arrives last is drawn, which can be the first graph chosen
+- Target: only the graph chosen last is drawn, whatever order the answers arrive in (node check with a mock that answers out of order)
+- Reason: the owner sees it as a defect (D-502 (3)); EDIT adds saves on the same path, where a stale answer would matter more
+- Effort: about two hours (a request counter or abort per opening)
+- Risk of the gap: the list shows one graph chosen and the picture another. Mitigation: the status bar names the drawn graph
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.EDIT, or 2026-12-31, whichever first
+- Target check: specified only
+- Decision: D-502 (3), 2026-11-25
+- Sign-off: [X]
+- Status: open
+
+## TD-95 – An empty toolbox reason becomes "it is in the toolbox"
+- Kind: defer
+- Requirement: REQ-API-027 (Verify V-14 item 12 of G-V4.VIEW)
+- Interim criterion: a step with a toolbox entry is answered with that entry's trust, lifecycle and reason (TC-IF-104-19); when the entry's reason is empty, `graph_api_v2.py` answers the made-up reason "it is in the toolbox"
+- Target: the stored reason as it is (empty stays empty, or a reason the toolbox itself gives), checked in the IF-104 v2 suite
+- Reason: the owner sees it as a defect (D-502 (3)); trust per step and its reasons are the subject of G-V4.GRAPHAPI.CODE
+- Effort: under an hour, plus a contract case
+- Risk of the gap: the left column states a reason nobody gave. Mitigation: only trusted entries without a reason are affected
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.GRAPHAPI.CODE, or 2026-12-31, whichever first
+- Target check: specified only
+- Decision: D-502 (3), 2026-11-25
+- Sign-off: [X]
+- Status: open
+
+## TD-96 – A stored graph that is not used says so
+- Kind: defer
+- Requirement: REQ-RUN-042 (implementation log of G-V4.GRAPHAPI.RUN, "Unspecified behavior" row 2)
+- Interim criterion: a skill whose stored graph has an `ask_user` step while `ask` is given, or whose pipeline cannot be converted, runs on the old runner as before; nothing records that the stored graph was not used
+- Target: such a run either runs from the stored graph, is refused, or its run record names the stored graph that was not used and why; decided with the run path of SWITCH
+- Reason: no stored graph exists in the live store before G-V4.GRAPHSTORE.MIGRATION, so it cannot happen in use yet; SWITCH makes stored graphs the run path (owner D-488)
+- Effort: about an hour plus a check, once the target is decided
+- Risk of the gap: an eval or a run log shows the old runner where a stored graph was expected. Mitigation: the run record has no `graph` field then (REQ-RUN-044)
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Target check: specified only
+- Decision: D-488, 2026-11-28
+- Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
+- Status: open
+
+## TD-97 – A stored graph without its result step
+- Kind: defer
+- Requirement: REQ-RUN-046 (open point of A-190; "Unspecified behavior" row 3)
+- Interim criterion: a stored graph that lacks the data step the skill's pipeline names as its result runs to `done` with no answer (None)
+- Target: the run ends refused, naming the missing result step, the graph ID and the version, as REQ-RUN-045 does for a broken rule
+- Reason: only an edited stored graph can lack it, and editing comes with G-V4.EDIT; SWITCH makes stored graphs the run path (owner D-488)
+- Effort: under an hour plus a check
+- Risk of the gap: an edited graph answers nothing without saying why. Mitigation: no stored graph is edited before EDIT's merge
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Target check: specified only
+- Decision: D-488, 2026-11-28
+- Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
+- Status: open
+
+## TD-98 – `tests/plain_modules.py` may no longer be needed
+- Kind: defer
+- Requirement: – (test support; F-3 of G-V3.REPORT, F-7 of G-V4.GRAPHAPI.RUN)
+- Interim criterion: `tests/plain_modules.py` hides the package `MIA` for four converted-skill test modules, as before
+- Target: the shim is removed, and the four modules pass without it in the unit suite
+- Reason: after F-7's fix (T-05) the second `common_operations` should no longer appear; outside RUN's tasks (owner D-489)
+- Effort: under an hour
+- Risk of the gap: none in use; a test shim hides how the modules import
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH, or the next change of those four test modules, whichever first
+- Target check: specified only
+- Decision: D-489, 2026-11-28
+- Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
+- Status: open
+
+## TD-99 – A storage error while the run looks for its stored graph
+- Kind: defer
+- Requirement: REQ-RUN-042 (V-4 of the first Verify of G-V4.GRAPHAPI.RUN; `Core._stored_graph`)
+- Interim criterion: when the store answers the question for a skill's graph with an error other than `not_found`, `Core.run` ends with that error (raised to the caller); the old runner does not run. A unit test pins it; no requirement says it
+- Target: decided with the run path of SWITCH, beside TD-96: the run either ends with that error named in its run record, or runs on the old runner and its record names the store error
+- Reason: no stored graph and no live store are used by a run before G-V4.GRAPHSTORE.MIGRATION, and SWITCH decides the run path once stored graphs are the only one (owner D-493)
+- Effort: about an hour plus a check, once the target is decided
+- Risk of the gap: a broken or unreachable store stops every skill run with a storage error instead of an answer. Mitigation: no Core in use gets `graph_store=` before SWITCH
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Target check: specified only
+- Decision: D-493, 2026-11-28
+- Sign-off: [X]
+- Status: open
+
+## TD-120 – A record check's refusal shows only on Keep, not in the rule report while editing
+- Kind: defer
+- Requirement: HR-008 ("every refused change shall be refused with the same rules while editing and on keep") and REQ-GA-073 (its rationale: the rule report names an unknown key of a closed type) of G-V4.EDIT (Verify V-1 and V-2 of G-V4.EDIT)
+- Interim criterion: route 8 `check` reports the workflow rules only; a change that a record check refuses (for example `schema_break` for the old type's keys after a type change) is offered for Keep and then refused on Keep with `refused`, its rule and detail, which the page names while keeping the working copy (REQ-GA-067, TC-GA-059); a step with an empty `toolbox_id` is kept until G-V4.CONTEXT's REQ-GTB-067 is merged, and after that refused on Keep the same way
+- Target: route 8 also reports the record check's refusal, so the page shows it in the rule report and withholds Keep before the owner tries (a contract case of IF-104 and a page check)
+- Reason: the owner accepted V-1 and V-2 as deviations for now, to be fixed after the merge of G-V4.EDIT (D-680); route 8 is also changed by G-V4.CONTEXT (T-04, the API's context entries), so the fix is planned together with it
+- Effort: about half a day (route 8 runs the record check of the sent graph and answers its refusal beside the rules; IF-104 v3 text, both mocks and a suite case; the page shows the refusal like a broken rule)
+- Risk of the gap: the owner is offered Keep for a change that Keep refuses, or keeps a processing step without a tool until REQ-GTB-067 is merged. Mitigation: the refusal is named on Keep and nothing of the working copy is lost; nothing is stored that the record check refuses
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.CONTEXT's T-04 (the API's context entries), or 2026-12-31, whichever first
+- Target check: specified only
+- Decision: D-680, 2026-11-29
+- Sign-off: [X]
+- Status: open

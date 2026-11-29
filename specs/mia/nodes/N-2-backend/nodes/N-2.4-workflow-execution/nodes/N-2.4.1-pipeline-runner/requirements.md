@@ -196,16 +196,16 @@ Runs a workflow step by step under budgets: model calls and model management, pr
 
 ### REQ-RUN-016 – Run in topological order
 - Level: low-2   Subject: TaskRuntime
-- Text: When a workflow graph is run, the Pipeline runner shall run its transforms and master nodes in a topological order, each reading its input data nodes and writing its output data nodes.
-- Rationale: refines FR-37; the owner's note (algorithm)
-- Parent: FR-37
 - Group: EX
+- Text: When a workflow graph is run, the Pipeline runner shall run its transforms and master nodes in the order of REQ-WFM-166 and REQ-WFM-167, each reading its input data nodes and writing its output data nodes.
+- Rationale: in force: "…in a topological order…"; changed so that the run uses the one order with its tie rule (FR-65, HR-002); the acceptance criterion in force is kept
+- Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: AC-31: a graph with three transforms runs in an order that respects its edges and the output nodes hold the results (exact)
-- Verified by: TC-RUN-016
+- Acceptance criterion: AC-31: a graph with three transforms runs in an order that respects its edges and the output nodes hold the results (exact, in force); and the run order of two independent transforms follows their positions (exact)
+- Verified by: TC-RUN-016, TC-RUN-041
 - Status: Verified
-- History: G-V2 Plan step 1 (2026-11-07), new
+- History: G-V2 Plan step 1 (2026-11-07), new; G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, changed (the one order, D-475 (2)); Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28); text replaced here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge").
 
 ### REQ-RUN-017 – Untrusted does not run
 - Level: low-2   Subject: TaskRuntime
@@ -256,8 +256,8 @@ Runs a workflow step by step under budgets: model calls and model management, pr
 - Verification method: Test
 - Acceptance criterion: AC-31: a Stage with two inputs (one renamed by the edge field `as`), one output and a settings node receives exactly those three objects (exact)
 - Verified by: TC-RUN-030
-- Status: Draft
-- History: G-V2.CONVERT A-124 (owner approval 2026-11-15, D-249), new
+- Status: Approved
+- History: G-V2.CONVERT A-124 (owner approval 2026-11-15, D-249), new; taken in unchanged by G-V4.GRAPHAPI.RUN (group RN) and approved with it; Status set at its merge 2026-11-28
 
 ### REQ-RUN-031 – Per-output writes
 - Level: low-2   Subject: TaskRuntime
@@ -269,8 +269,8 @@ Runs a workflow step by step under budgets: model calls and model management, pr
 - Verification method: Test
 - Acceptance criterion: AC-31: a Stage with two outputs gets two different values written; a Stage returning a plain value writes it to both; an unknown output name fails the node and the run result names it (exact)
 - Verified by: TC-RUN-031
-- Status: Draft
-- History: G-V2.CONVERT A-124 (owner approval 2026-11-15, D-249), new
+- Status: Approved
+- History: G-V2.CONVERT A-124 (owner approval 2026-11-15, D-249), new; taken in unchanged by G-V4.GRAPHAPI.RUN (group RN) and approved with it; Status set at its merge 2026-11-28
 
 ### REQ-RUN-032 – Plain callables unchanged
 - Level: low-2   Subject: TaskRuntime
@@ -282,8 +282,8 @@ Runs a workflow step by step under budgets: model calls and model management, pr
 - Verification method: Test
 - Acceptance criterion: AC-31: TC-RUN-016 to TC-RUN-019 give the same results with the new code, and a plain function runs next to a Stage in one graph (exact)
 - Verified by: TC-RUN-032
-- Status: Draft
-- History: G-V2.CONVERT A-124 (owner approval 2026-11-15, D-249), new
+- Status: Approved
+- History: G-V2.CONVERT A-124 (owner approval 2026-11-15, D-249), new; taken in unchanged by G-V4.GRAPHAPI.RUN (group RN) and approved with it; Status set at its merge 2026-11-28
 
 ### REQ-RUN-033 – Broken wiring refused before any node ran
 - Level: low-2   Subject: TaskRuntime
@@ -295,8 +295,8 @@ Runs a workflow step by step under budgets: model calls and model management, pr
 - Verification method: Test
 - Acceptance criterion: AC-32: nothing ran and the refusal names the transform (exact), with an accepted twin that runs
 - Verified by: TC-RUN-033
-- Status: Draft
-- History: G-V2.CONVERT A-124 (owner approval 2026-11-15, D-249), new
+- Status: Approved
+- History: G-V2.CONVERT A-124 (owner approval 2026-11-15, D-249), new; taken in unchanged by G-V4.GRAPHAPI.RUN (group RN) and approved with it; Status set at its merge 2026-11-28
 
 ### REQ-RUN-034 – Start values of data nodes
 - Level: low-2   Subject: TaskRuntime
@@ -308,8 +308,8 @@ Runs a workflow step by step under budgets: model calls and model management, pr
 - Verification method: Test
 - Acceptance criterion: AC-31: with a graph value, a prepare value and a run value for one node, the Stage gets the run value; without the run value the prepare value; without both the graph value; without any, nothing (exact)
 - Verified by: TC-RUN-034
-- Status: Draft
-- History: G-V2.CONVERT A-124 (owner decision 2026-11-15, D-250), new
+- Status: Approved
+- History: G-V2.CONVERT A-124 (owner decision 2026-11-15, D-250), new; taken in unchanged by G-V4.GRAPHAPI.RUN (group RN) and approved with it; Status set at its merge 2026-11-28
 
 ### REQ-RUN-035 – Order edge
 - Level: low-2   Subject: TaskRuntime
@@ -321,8 +321,8 @@ Runs a workflow step by step under budgets: model calls and model management, pr
 - Verification method: Test
 - Acceptance criterion: AC-31: a transform with an order edge runs after the writer of that data node, which it would not without the edge, and its inputs hold no entry for it (exact)
 - Verified by: TC-RUN-035
-- Status: Draft
-- History: G-V2.CONVERT A-124 addition (owner decision 2026-11-16, D-251), new
+- Status: Approved
+- History: G-V2.CONVERT A-124 addition (owner decision 2026-11-16, D-251), new; taken in unchanged by G-V4.GRAPHAPI.RUN (group RN) and approved with it; Status set at its merge 2026-11-28
 
 ## Iteration 4 (goal G-V4.GRAPHAPI.RULES, one rule set for graphs; moved at the merge 2026-11-22)
 Requirements of the subgoal G-V4.GRAPHAPI.RULES (goal record `specs/mia/goals/G-V4.GRAPHAPI.RULES/`: plan, test requirements TR-RULES-001 to 009, verification report). Verified 2026-11-22 (verdict ticked by the owner); Verify findings decided in D-461: V-1 fixed (`f478e040`), V-2 corrected in the contract (A-185), V-4 accepted as stated, V-3, V-6, V-7 noted. The rule set is offered through IF-301 v4 (`contracts/IF-301-graph-tables.md`, A-170, A-185).
@@ -389,3 +389,137 @@ Terms (kind, rule report, run check, unsupplied input): see the section "Terms o
 - Verified by: TC-RUN-039
 - Status: Verified
 - History: G-V4.GRAPHAPI.RULES Plan step 1b, 2026-11-22, new (basis: scratch run 2026-11-22 of the protected run tests with the run check in front; owner's choice D-418 (1)); verified (G-V4.GRAPHAPI.RULES verification report, verdict ticked by the owner 2026-11-22) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RULES/requirements.md` at the merge (plan.md, "At the merge"). Accepted as stated (Verify V-4, D-461): an input of a Stage with a prepare function makes its data step given for the whole run.
+
+## Iteration 4 (goal G-V4.GRAPHAPI.RUN, the stored graph as one graph for the order, the rules and the run; moved at the merge 2026-11-28)
+Requirements of the subgoal G-V4.GRAPHAPI.RUN (goal record `specs/mia/goals/G-V4.GRAPHAPI.RUN/`: plan, test requirements TR-RUN-001 to 012, verification report). Verified 2026-11-28 (both boxes ticked by the owner, the first Verify and the re-verify); Verify findings: V-1 closed (tag set), V-2 by A-192, V-3 fixed (`6895ad44`, D-492), V-4 deferred as TD-99, V-5 closed (REQ-RUN-048 Approved, TD-96 to TD-98 signed off), V-6 accepted as known (D-494). The texts are those of the goal file with the approved changes in force (A-188 to A-192, the plan gate); the Status lines stay Approved until the owner sets Verified. Terms (loaded graph, stored-graph path, graph of a skill, run record): see the section "Terms of G-V4.GRAPHAPI.RUN" in `specs/mia/nodes/N-3-database/nodes/N-3.2-workflows-and-context-graphs/requirements.md`. The run record's fields `graph` and `graph_version` (REQ-RUN-044) are written into N-2.4.3's run log.
+
+## Groups of G-V4.GRAPHAPI.RUN
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 4 | RN | The run reads the loaded graph, one step at a time (FR-65, HR-001, HR-002, HR-003) | REQ-RUN-040, REQ-RUN-041, REQ-RUN-047 (A-190) (and REQ-RUN-030 to 035 taken in unchanged, below) |
+| 5 | SP | A skill runs from its stored graph, and its run record says which (HR-004) | REQ-RUN-042, REQ-RUN-043, REQ-RUN-044, REQ-RUN-045, REQ-RUN-046 (A-190), REQ-RUN-048 (A-191) |
+
+REQ-RUN-016 (group OR, changed) is replaced in place above; REQ-RUN-030 to 035 (group RN) are taken in unchanged, their Status set to Approved.
+
+### REQ-RUN-040 – One step at a time
+- Level: low-2   Subject: TaskRuntime
+- Group: RN
+- Text: While a graph is running, the Pipeline runner shall start a step only after the step before it in the order has finished.
+- Rationale: refines FR-65 "no two steps run at the same time"; the items of a map step with `workers` above 1 run in parallel inside that one step and are not steps of the graph (high-level spec, key decisions)
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in a run of a graph with four independent transforms whose functions record their start and end times and sleep 0.05 s, every start is after the end of the step before in the order (exact)
+- Verified by: TC-RUN-042
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-RUN-041 – The run reads the loaded graph
+- Level: low-2   Subject: TaskRuntime
+- Group: RN
+- Text: When a graph is run, the Pipeline runner shall take the types of the steps and the roles and names of the connections from the graph that `load` gives for it.
+- Rationale: refines HR-001: `_kinds`, the `reads` map, `_given` and the edge scans of `graph_run.py` go; the run sees what the order and the rules see
+- Parent: HR-001
+- Priority: Must
+- Verification method: Inspection
+- Acceptance criterion: `graph_run.py` reads steps and connections only through a loaded graph; no list of `graph["nodes"]` or `graph["edges"]` is scanned in it (inspection); TC-RUN-016 to 019 and 030 to 039 stay green unchanged (exact)
+- Verified by: TC-RUN-043
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-RUN-047 – The graph run stands on its own
+- Level: low-2   Subject: TaskRuntime
+- Group: RN
+- Text: The modules of the graph run (`graph_run.py`) and of the graph rule set (`graph_rule_set.py`) shall import only the Python standard library, networkx and each other.
+- Rationale: the owner wants the graph runner re-usable outside MIA as a module boundary only (D-485): the two files can be copied out later; no package and no command line of their own. The order of steps (`order_of`) moves into the rule set for it; `graph_model.order_of` stays the same function for its callers
+- Parent: HR-001
+- Priority: Must
+- Verification method: Inspection
+- Acceptance criterion: the import statements of `graph_run.py` and `graph_rule_set.py`, read with Python's `ast`, name only modules of `sys.stdlib_module_names`, `networkx`, `graph_rule_set` and `graph_run` (exact)
+- Verified by: TC-RUN-049
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN T-03, 2026-11-27, new by amendment A-190 (D-485, owner's word in the questionnaire); Approved confirmed in Emacs on 2026-11-27; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+REQ-RUN-030 to REQ-RUN-035 (Stage gets inputs, outputs and settings; per-output writes; plain callables unchanged; broken wiring refused before any node ran; start values; order edge) are taken in **unchanged** from G-V2 (Draft there, built and checked by TC-RUN-030 to 035) for approval with this group: they state what the run does with the loaded graph's roles and names (HR-003, OC-3). Their texts stay in `specs/mia/nodes/N-2-backend/nodes/N-2.4-workflow-execution/nodes/N-2.4.1-pipeline-runner/requirements.md`; only their status changes, at the merge, to Approved.
+
+### REQ-RUN-042 – A skill with a stored graph runs from it
+- Level: low-2   Subject: TaskRuntime
+- Group: SP
+- Text: When a skill runs whose graph is in the store, the Pipeline runner shall run the newest version of that graph, loaded by IF-301, with the step functions of the toolbox.
+- Rationale: refines HR-004 and OC-1, OC-4: the path from storage to a run is RUN's (D-473 (1)); the graph of a skill is named `<pipeline name>@<pipeline version>`, as the converted graphs are today
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with the converted graph of verify_claim saved through CORE's save path into a throw-away store, a run of verify_claim on scripted replies reads that graph (the read is recorded) and gives the answer of the in-memory converted run (exact)
+- Verified by: TC-RUN-044
+- Status: Approved
+- Relaxed: TD-96
+- Target: a run whose stored graph is not used (TD-96) or whose store answers an error (TD-99) (TD-99 relaxes this requirement too; the trace check takes one record per requirement) runs from the stored graph, is refused, or its run record names the stored graph and why; decided with the run path of G-V4.GRAPHAPI.SWITCH
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Relaxed and Target lines at the merge 2026-11-28 (TD-96, TD-99, signed off)
+
+### REQ-RUN-043 – Without a stored graph, as before
+- Level: low-2   Subject: TaskRuntime
+- Group: SP
+- Text: While a skill has no graph in the store, the Pipeline runner shall run it as before this change.
+- Rationale: MIGRATION imports the skills later (D-473 (1)); until then nothing changes for a skill without a stored graph; SWITCH removes the old runner (D-474)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with an empty store, a run of each of the six skills on scripted replies gives the same model calls and answer as at `goal/v4` (exact)
+- Verified by: TC-RUN-045
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-RUN-044 – The run record names the graph and its version
+- Level: low-2   Subject: TaskRuntime
+- Group: SP
+- Text: When a skill runs from its stored graph, the Pipeline runner shall write the graph ID and the version that ran into the fields `graph` and `graph_version` of the run record.
+- Rationale: refines HR-004 (owner, D-475 (3)); MIGRATION's OC-3 ("says which graph and version it used") and CODE's FR-67 (the version that ran) use it; a run without a stored graph writes neither field
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the run of TC-RUN-044 with the graph saved twice (versions 1 and 2) has a run record with `graph` = `verify.single@1` and `graph_version` = 2; a run with an empty store has neither field (exact)
+- Verified by: TC-RUN-046
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-RUN-045 – A stored graph that cannot run is refused, named
+- Level: low-2   Subject: TaskRuntime
+- Group: SP
+- Text: If the stored graph of a skill is refused by the run check, then the Pipeline runner shall end the run refused, name the graph ID and its version and run no step.
+- Rationale: a stored graph may have been changed in the editor since it was imported; it is refused like any graph (REQ-RUN-036, 037) and the owner learns which graph and version
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with a stored version 2 of the graph of verify_claim that has a cycle, the run ends `refused` naming `cycle`, `verify.single@1` and version 2, and the marker of every step was called 0 times (exact)
+- Verified by: TC-RUN-047
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-RUN-046 – The answer of a run from the stored graph
+- Level: low-2   Subject: TaskRuntime
+- Group: SP
+- Text: When a skill runs from its stored graph, the Pipeline runner shall give as the answer the value of the data step that the skill's pipeline names as its result.
+- Rationale: the stored form names no answer step, and not every step gives an answer (owner, D-485); the pipeline of the library names its result, as for the in-memory converted run (`skill_converter.run_converted`), so the answer of research is `var.answer#2`, not one of its other data steps that no step reads. The run still runs the stored graph only; the pipeline is converted in memory for this name alone
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: for each of the six skills saved into a throw-away store, the answer of the run from the stored graph on the scripted replies equals the answer recorded for the old runner by the oracle of TR-RUN-002 (0 differences)
+- Verified by: TC-RUN-048
+- Status: Approved
+- Relaxed: TD-97
+- Target: a stored graph without the skill's result step ends the run refused, naming the missing step, the graph ID and the version (TD-97)
+- History: G-V4.GRAPHAPI.RUN T-03, 2026-11-27, new by amendment A-190 (D-485, owner's word in the questionnaire); Approved confirmed in Emacs on 2026-11-27; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Relaxed and Target lines at the merge 2026-11-28 (TD-97, signed off)
+
+### REQ-RUN-048 – A variant run does not use the stored graph
+- Level: low-2   Subject: TaskRuntime
+- Group: SP
+- Text: When a skill runs with a pipeline given by the caller, the Pipeline runner shall run that pipeline as before this change, without reading the store.
+- Rationale: a variant (`Core.run(..., pipeline=...)`, as the eval harness and the evidence tests use it) is not the skill's graph, so the skill's stored graph does not stand for it; the code of T-03 already does so (`core.py` `run`), and no requirement said it (implementation log, "Unspecified behavior", row 1; owner D-488). How variants run once stored graphs are the only path is for G-V4.GRAPHAPI.SWITCH
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with the skill's graph saved in a throw-away store, a run with a variant pipeline reads the store 0 times, its run record has no `graph` field, and its model calls and answer equal those of the same variant without a store (0 differences)
+- Verified by: TC-RUN-050
+- Status: Approved
+- History: G-V4.GRAPHAPI.RUN before Verify, 2026-11-28, new by amendment A-191 (D-488, owner's questionnaire); Approved confirmed in Emacs on 2026-11-28; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.

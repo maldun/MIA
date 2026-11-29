@@ -106,7 +106,7 @@ Tests of this part alone against the mocks of its neighbours. Interfaces: IF-203
 | TC-WFM-065 | REQ-WFM-065 | Component | 2 | component test with the mocks of the neighbouring interfaces; the lists of versions of every item before and after a restore | AC-40: each list before is a prefix of the list after (no version deleted) | exact |
 | TC-WFM-066 | REQ-WFM-066 | Component | 2 | component test with the mocks of the neighbouring interfaces; the owner account (the account that creates accounts) and a second account created by it | AC-40: the non-owner is refused for take and restore and the state is unchanged; the owner succeeds | exact |
 | TC-WFM-069 | REQ-WFM-069 | Component | 2 | component test with the mocks of the neighbouring interfaces; the equivalence settings at version 1 (margin 0.10, repeats 3, rule threshold) and a change of the margin to 0.05 | AC-34: version 2 is created; a new result names 2; the earlier result still names 1 and is not decided again | exact |
-| TC-WFM-115 | REQ-WFM-115 | Component | 2 | the old runner and the converted skill extract_claims_rules on the 51 dev cases of EV-extraction, no model | AC-34: the 51 outputs are equal; a planted difference in one output is reported as a diff | exact |
+| TC-WFM-115 | REQ-WFM-115 | component | 2 | extract_claims_rules saved into a throw-away store; the 51 dev cases of EV-extraction; no model | the 51 outputs from the stored graph equal the 51 outputs of the old runner run in the same check; a planted difference is reported with a diff naming the case | exact |
 | TC-WFM-116 | REQ-WFM-058 (A-123) | Component | 1 | the shipped library nodes (`library/nodes`) and the registries of research, extraction and verification | every function a shipped code node names is in `common_operations.FUNCTIONS` and callable; a function of the old registries is the same object there | exact |
 | TC-WFM-117 | REQ-WFM-058 (A-123) | Component | 2 | the toolbox seeded from `library/nodes`, input of top_urls, tally and tidy_claims | `Toolbox.run(<node id>, args)` gives exactly the value of the old function | exact |
 | TC-WFM-118 | REQ-WFM-058 (A-123) | Component | 1 | the seeded toolbox | every shipped entry of kind code, model, tool or script has code text with `run(args)` or `stage(inputs, outputs, node)`; entries of common functions are at most 12 lines | exact |
@@ -194,42 +194,43 @@ TC-WFM-110 to 114 (the five eval criteria of the converted skills) are statistic
 - When: the margin is changed to 0.05 and a second result is recorded
 - Then: settings version 2 exists; the new result names 2; the earlier result still names 1 and is not decided again
 
-### TC-WFM-115 – Same outputs of the rule-based skill
+### TC-WFM-115 – Same outputs of the rule-based skill from the stored graph
 - Verifies: REQ-WFM-115
-- Given: the old runner and the converted extract_claims_rules, the 51 dev cases of EV-extraction (no model); a copy of the converted skill with one output changed
-- When: both run all 51 cases
-- Then: the 51 outputs are equal; the changed copy is reported with a diff naming the case
+- Given: extract_claims_rules saved into a throw-away store; the 51 dev cases of EV-extraction; no model; a copy of the stored graph with one output changed
+- When: the skill runs all 51 cases from the stored graph and on the old runner, in the same check
+- Then: the 51 outputs are equal
+- And: the changed copy is reported with a diff naming the case
 
-### TC-WFM-110 – Equivalence of research
+### TC-WFM-110 – Equivalence of research from its stored graph
 - Verifies: REQ-WFM-110
-- Given: suite EV-research dev (20 cases, tagged split:dev), pin MP-light (digest in eval-spec.md), 3 repeats folded by majority, the converted skill research, the v0.1.0 baseline recorded at 3 repeats (reference 0.92)
-- When: one run of the suite with `python tools/eval.py run research --pin MP-light --repeats 3`
+- Given: suite EV-research dev (20 cases, `split:dev`), pin MP-light (digest in `eval-spec.md`), 3 repeats folded by majority, research saved into a throw-away store and run from it, the old-runner baseline of commit `1fb0c35` (0.95, 57 of 60)
+- When: one run of the suite on the stored-graph path (`python tools/eval.py run research --pin MP-light --repeats 3`, with the store named)
 - Then: `eval_decide.py` on the criterion of REQ-WFM-110: PASS with at least 17 of 20 cases right (0.85); a FAIL is re-run once with fresh seeds and only the re-run counts
-- And: the secondary suite EV-research_compound is run and reported, not decided
+- And: the run header names the stored-graph path, the graph ID and its version; EV-research_compound is run and reported, not decided
 
-### TC-WFM-111 – Equivalence of plan_question
+### TC-WFM-111 – Equivalence of plan_question from its stored graph
 - Verifies: REQ-WFM-111
-- Given: suite EV-plans dev (36 cases, split:dev), MP-light, 3 repeats, the converted skill plan_question, baseline of plan.free@1 (reference 0.64)
-- When: one run of the suite
+- Given: suite EV-plans dev (36 cases), MP-light, 3 repeats, plan_question run from its stored graph, the baseline of `plan.free@1` (0.64)
+- When: one run of the suite on the stored-graph path
 - Then: PASS with at least 20 of 36 cases right (0.54); a FAIL is re-run once
 
-### TC-WFM-112 – Equivalence of verify_claim
+### TC-WFM-112 – Equivalence of verify_claim from its stored graph
 - Verifies: REQ-WFM-112
-- Given: suite EV-verdicts dev (50 cases, split:dev), MP-light, 3 repeats, the converted skill verify_claim, baseline of verify.single@1 re-recorded at 3 repeats (reference 0.93 from 1 run)
-- When: one run of the suite
+- Given: suite EV-verdicts dev (50 cases), MP-light, 3 repeats, verify_claim run from its stored graph, the baseline of `verify.single@1` at 3 repeats (0.93)
+- When: one run of the suite on the stored-graph path
 - Then: PASS with at least 42 of 50 cases right (0.83); a FAIL is re-run once
 - And: EV-verdicts_injection and EV-verdicts_wikidata are run and reported, not decided
 
-### TC-WFM-113 – Equivalence of verify_computable
+### TC-WFM-113 – Equivalence of verify_computable from its stored graph
 - Verifies: REQ-WFM-113
-- Given: suite EV-computable dev (39 cases, split:dev), MP-light, 3 repeats, the converted skill verify_computable, baseline of verify.computable@2 re-recorded at 3 repeats (reference 0.92 from 1 run)
-- When: one run of the suite
+- Given: suite EV-computable dev (39 cases), MP-light, 3 repeats, verify_computable run from its stored graph, the baseline `computable__computable2` (0.974, 114 of 117)
+- When: one run of the suite on the stored-graph path
 - Then: PASS with at least 34 of 39 cases right (0.87); a FAIL is re-run once
 
-### TC-WFM-114 – Equivalence of extract_claims
+### TC-WFM-114 – Equivalence of extract_claims from its stored graph
 - Verifies: REQ-WFM-114
-- Given: suite EV-extraction dev (51 cases, split:dev), MP-light, 3 repeats, the converted skill extract_claims, baseline of extract.llm@1 re-recorded at 3 repeats (reference 0.69 from 1 run)
-- When: one run of the suite
+- Given: suite EV-extraction dev (51 cases), MP-light, 3 repeats, extract_claims run from its stored graph, the baseline of `extract.llm@1` at 3 repeats (0.69)
+- When: one run of the suite on the stored-graph path
 - Then: PASS with at least 31 of 51 cases right (0.59); a FAIL is re-run once
 
 ### TC-WFM-116 – Every function of a shipped node is in the common module
@@ -809,3 +810,62 @@ All checks of RULES are exact (rule names, IDs, orders, counts, equalities): no 
 - Given: a files store; a context graph with two identical connections under different IDs; a context graph with an empty step ID
 - When: each is saved
 - Then: the first is refused naming `duplicate_connection` and the second ID; the second is refused naming `step_identity`; nothing is written (Q-3, finding 7)
+
+## Test cases of G-V4.GRAPHAPI.RUN (moved at the merge 2026-11-28)
+Unchanged from `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-spec.md` (with A-188 to A-192); their test requirements TR-RUN-001 to 012 are in `specs/mia/test-requirements.md`. TC-WFM-115 (row) and the scenarios of TC-WFM-110 to 115 are replaced in place above; the statistical rows TC-WFM-110 to 114 in the root `specs/mia/test-spec.md`.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-WFM-185 | REQ-WFM-166 | component | 1 | the 15 converted skill graphs and the acyclic ones of the 500 random graphs | each order holds every step once; every edge points from an earlier to a later step | exact |
+| TC-WFM-186 | REQ-WFM-167, HR-006 | component | 1 | two independent steps listed `b`, `a` and `a`, `b`; steps `x`, `y`, `z` where `x` reads from `z`; the same where `x` reads from `y`; the recorded orders of the oracle | `b`, `a`; `a`, `b`; `y`, `z`, `x`; `y`, `z`, `x`; every order of the converted and the acyclic random graphs equals the recorded one | 0 differences |
+| TC-WFM-187 | REQ-WFM-168 | component | 2 | the six skills, each saved into a throw-away store; the fake model server with the scripted replies of REQ-WFM-058 | for each skill the list of model calls (order, prompt, options) from the stored graph equals that of the old runner; a planted change of one option is reported with the first differing call | exact |
+
+## Edge inputs of G-V4.GRAPHAPI.RUN
+| Requirement | Edge | Test ID | Expected result |
+|---|---|---|---|
+| REQ-WFM-167 | a self loop or a cycle | TC-WFM-185 | not ordered: the run check refuses it first (REQ-RUN-036); only acyclic random graphs are ordered |
+| REQ-WFM-167 | an indirect read (`x` reads `z`, `y` free) | TC-WFM-186 | `y`, `z`, `x` |
+
+## Scenarios (G-V4.GRAPHAPI.RUN, reviewed by group 2026-11-24, D-478)
+
+### TC-WFM-185 – Every step after the steps it reads from
+- Verifies: REQ-WFM-166
+- Given: the 15 converted skill graphs and the acyclic ones of the 500 random graphs
+- When: the order of each is asked
+- Then: each order lists every step of the graph exactly once
+- And: for every connection, the step it comes from is earlier in the order than the step it goes to
+
+### TC-WFM-186 – Ties in the order steps became ready, and the order as before
+- Verifies: REQ-WFM-167, HR-006
+- Given: two independent steps listed `b`, `a`; the same listed `a`, `b`; steps listed `x`, `y`, `z`, where `x` reads from `z` and `y` reads from nothing; steps listed `x`, `y`, `z`, where `x` reads from `y`; the orders recorded in the oracle (TR-RUN-002)
+- When: the order of each is asked
+- Then: `b`, `a`; `a`, `b`; `y`, `z`, `x`; `y`, `z`, `x` (the ready steps go in the order in which they became ready, not by position: `z` was ready before `x`)
+- And: the order of every converted and acyclic random graph equals the recorded order of today's `order_of` (0 differences)
+
+### TC-WFM-187 – The same model calls from the stored graph
+- Verifies: REQ-WFM-168
+- Given: the six skills, each saved into a throw-away store; the fake model server with the scripted replies of REQ-WFM-058 (TR-RUN-005)
+- When: each skill runs its scripted input from the stored graph and on the old runner
+- Then: for each skill the lists of model calls (order, prompt text, options) are equal
+- And: with one option changed in the stored graph (temperature 0 to 0.2), the check fails and names the skill and its first differing call
+
+## Test cases of G-V4.EDIT (moved at the merge 2026-11-29)
+Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); their test requirements TR-EDIT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_edit.sh`. All checks are exact; no statistical check, no benchmark (no hard bound, D-614 (5)). VAL-EDIT-01 stays in the goal record.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-WFM-192 | REQ-WFM-172 | component | 1 | `odd.plan` (kind `plan`, two versions) written into a files store and into a throw-away PostgreSQL 16 store as a newer program would (TR-EDIT-002) | `list_graphs` names it with kind `plan`; `read_graph` of version 1 and 2 gives its steps and connections and `kind: "plan"`; no exception | exact |
+
+## Edge inputs of G-V4.EDIT
+| Input | Expected | Checked by |
+|---|---|---|
+| a stored graph of an unknown kind whose step record is in neither known member table | `read_graph` names the missing member as a drawable problem or refuses with a reason; no `KeyError`, no 500 | TC-WFM-192 |
+
+## Scenarios (G-V4.EDIT)
+
+### TC-WFM-192 – A graph of an unknown kind can be read
+- Verifies: REQ-WFM-172
+- Given: `odd.plan`, a graph of the kind `plan` with two versions, written into a files store and into a PostgreSQL store as a newer program would write it
+- When: the graphs are listed and each version of `odd.plan` is read
+- Then: the list names it with kind `plan`, and each version comes back with its steps, connections and kind `plan`
+- And: nothing fails

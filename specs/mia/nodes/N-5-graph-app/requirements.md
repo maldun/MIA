@@ -92,15 +92,15 @@ An independent add-on tool that shows and edits workflow and context graphs thro
 
 ### REQ-GA-008 – Library export and seed
 - Level: high   Subject: GraphApp
-- Text: The Graph app shall offer the export of the library to files and the seed from files.
-- Rationale: refines FR-22
+- Text: The Graph app shall leave the export and the seed of the library to the commands of the Storage layer (superseded by REQ-SLY-009).
+- Rationale: D-367 moved export and seed from the graph app to GRAPHSTORE; D-460 re-parents it to FR-59 as a storage command (shown in the plan review); the Graph app keeps no export button
 - Parent: FR-22
 - Priority: Could
-- Verification method: Test
-- Acceptance criterion: AC-16: export then seed gives identical entries (exact)
-- Verified by: TC-GA-008
-- Status: Approved
-- History: –
+- Verification method: Inspection
+- Acceptance criterion: the Graph app's page has no export or seed control, and REQ-SLY-009's check covers export and seed (exact)
+- Verified by: TC-SLY-009
+- Status: Verified
+- History: G-V1, approved, out (D-177); G-V4.GRAPHSTORE.TRANSFER Plan step 1b, 2026-11-22, superseded by REQ-SLY-009 (plan gate 2026-11-23); verified (G-V4.GRAPHSTORE.TRANSFER verification report and re-verify of the fix commits, both boxes ticked by the owner 2026-11-27) and moved here from `specs/mia/goals/G-V4.GRAPHSTORE.TRANSFER/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Approved confirmed in Emacs on 2026-11-27; Verified confirmed in Emacs on 2026-11-27
 
 ### REQ-GA-009 – Plain stack with a vendored library
 - Level: high   Subject: GraphApp
@@ -137,3 +137,952 @@ An independent add-on tool that shows and edits workflow and context graphs thro
 - Verified by: TC-GA-011
 - Status: Approved
 - History: –
+
+## Iteration 4 (goal G-V4.VIEW, graph viewer and the IF-104 v2 backend; moved at the merge 2026-11-25)
+Requirements of the subgoal G-V4.VIEW (goal record `specs/mia/goals/G-V4.VIEW/`: plan, test requirements TR-VIEW-001 to 021, verification report). Verified 2026-11-24 (both boxes ticked by the owner); Verify findings decided in D-501: V-1, V-2, V-4, V-5, V-8, V-9, V-10, V-13 fixed, V-15 closed by the owner's image build, V-3 handed to G-V4.GRAPHSTORE.TRANSFER, V-6, V-7, V-11, V-12, V-14 accepted; the specification points of the merge in D-502. The routes are offered through IF-104 v2 (`contracts/`, A-171, A-174), the record tables through IF-302 v15 (A-172).
+
+Terms (store setting, owner, record of changes, entry, what cannot be drawn): see the section "Terms of G-V4.VIEW" in `specs/mia/nodes/N-2-backend/nodes/N-2.1-api-and-accounts/requirements.md`.
+
+## Groups of G-V4.VIEW
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 7 | FL | Frame and look: the owner's layout, the empty areas, the main app's tokens, light and dark, status bar, store shown (D-425, D-430, D-431, HR-009, NFR-14) | REQ-GA-012, REQ-GA-013, REQ-GA-014, REQ-GA-015, REQ-GA-016, REQ-GA-017, REQ-GA-018 |
+| 8 | LS | List and opening: list, filter, open, not logged in, store down (FR-48, NFR-12, AC-009, AC-035) | REQ-GA-019, REQ-GA-020, REQ-GA-021, REQ-GA-022, REQ-GA-023, REQ-GA-045 |
+| 9 | PI | The picture: every step and connection, what cannot be drawn, kinds, marks, other kinds of graph, text stays text (FR-49, FR-50, FR-54, D-426, AC-010 to AC-012) | REQ-GA-024, REQ-GA-025, REQ-GA-026, REQ-GA-027, REQ-GA-028, REQ-GA-029 |
+| 10 | AS | Arrangement and settings: saved arrangement, fixed seed, moved step, layered reset, settings (FR-52, FR-53, HR-003, AC-014, AC-015) | REQ-GA-030, REQ-GA-031, REQ-GA-032, REQ-GA-033, REQ-GA-034, REQ-GA-035 |
+| 11 | LC | Left column and history: selection, trust in words, history list, earlier versions (FR-51, FR-55, AC-013, AC-016) | REQ-GA-036, REQ-GA-044, REQ-GA-037, REQ-GA-038, REQ-GA-039, REQ-GA-040 |
+| 12 | QA | Keyboard, nothing from outside, nothing written (NFR-13, NFR-14, HR-005) | REQ-GA-041, REQ-GA-042, REQ-GA-043 |
+
+### REQ-GA-012 – The whole frame
+- Level: low   Subject: GraphApp
+- Group: FL
+- Text: The Graph app shall show the seven areas of the owner's layout: graph list, search band, other things, left column, picture, actions row, history and replay row, status bar.
+- Rationale: the owner's layout (D-425, `../G-V4/layout.drawio`); VIEW builds the whole frame now
+- Parent: FR-51
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox at 1280 × 800 each of the seven areas is present and visible by its label (exact)
+- Verified by: TC-GA-033
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-013 – Areas of later subgoals
+- Level: low   Subject: GraphApp
+- Group: FL
+- Text: The Graph app shall show each area that a later subgoal fills as an empty area with one line naming that subgoal and with no control in it.
+- Rationale: D-430 (5): no dead buttons; the actions row (EDIT), the replay buttons and start-with-input (REPLAY, RUN), the search band (later slice, FR-96) and the chat
+- Parent: FR-51
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the actions row, the replay part, the start-with-input part and the search band each hold one line naming its subgoal and no button, field or link (exact)
+- Verified by: TC-GA-033
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-014 – The main app's design tokens
+- Level: low   Subject: GraphApp
+- Group: FL
+- Text: The Graph app shall load a copy of the main app's design tokens file that is identical byte for byte to `templates/static/chat/tokens.css`.
+- Rationale: HR-009, D-431: the main app's look; a copy so the graph container starts alone (REQ-GA-011)
+- Parent: HR-009
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the copy and the main app's file have the same sha256 (exact)
+- Verified by: TC-GA-031
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-015 – Styles only from the tokens
+- Level: low   Subject: GraphApp
+- Group: FL
+- Text: The Graph app's own styles shall take every colour, font, spacing, radius and shadow from the variables of the design tokens.
+- Rationale: HR-009: one look, no drift from the main app
+- Parent: HR-009
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the page's own style sheets contain no colour literal, font name or pixel radius outside `var(--…)` uses (exact, by a scan of the files)
+- Verified by: TC-GA-032
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-016 – Light and dark
+- Level: low   Subject: GraphApp
+- Group: FL
+- Text: The Graph app shall show the theme chosen in the main app on the same device (dark, light, or auto, which follows the system's light or dark setting; no choice or an unknown value counts as auto) through the themes of the design tokens, the picture included, also when the choice changes while the page is open.
+- Rationale: NFR-14 and HR-009; the picture's colours are read from the tokens (D-431); one theme choice for the whole app (D-503: on the owner's host the system is light, so a page that follows only the system never shows dark)
+- Parent: NFR-14
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox without a saved choice, with the colour scheme light and then dark, the page background and the step label colour equal the token values of that theme (exact); with the saved choice dark or light they equal those of the chosen theme under either colour scheme, and with auto or an unknown value those of the colour scheme (exact); a choice saved in another page of the same origin re-colours the open page without a reload
+- Verified by: TC-GA-034, TC-GA-040
+- Status: Approved
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").; changed by A-176 (D-503, 2026-11-26): follows the main app's theme choice `mia.theme`, auto as before (the owner's look at Deploy); TC-GA-040 added; Approved confirmed in Emacs on 2026-11-27
+
+### REQ-GA-017 – Graph status
+- Level: low   Subject: GraphApp
+- Group: FL
+- Text: The Graph app shall show in the status bar the shown graph's ID, the shown version, who stored it and when, and its edit state.
+- Rationale: D-682 (Verify V-5 of G-V4.EDIT): during and after an editing session the status bar said "read-only" (VIEW's text) while the owner was editing the graph or could edit it; the edit state says what the owner can do instead; VIEW's page without the editor offers no Edit, so there it still says "read-only"
+- Parent: FR-55, FR-68
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: VIEW's page shows for `cp2.multi` version 4 `cp2.multi`, version 4, ben, its time and `read-only`; the editor's page as the owner shows `editable` on `cp2.multi` version 4, `editing` after Edit and after a change, `editable` after Discard and on version 5 after Keep, and `read-only` on version 2, on `ctx.one` and for the second account; each time exactly one of the three words (exact)
+- Verified by: TC-GA-021, TC-GA-075
+- Status: Verified
+- Detail: The version reads `version n` for the current one and `version n of m` for an earlier one.
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour kept from the code written down (Verify V-14, accepted D-501) (item 9); G-V4.EDIT Verify, 2026-11-29, change proposed by amendment A-213 (D-682, V-5), for the owner's review; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29); text replaced here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"). REQ-GA-017 re-approved in 6cab4776.
+
+### REQ-GA-018 – Which store is shown
+- Level: low   Subject: GraphApp
+- Group: FL
+- Text: The Graph app shall show under other things which store it reads and whether that store answers, read-only.
+- Rationale: D-430 (6): the store is chosen by configuration and only shown; IF-104 v2 route 2
+- Parent: FR-48
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with the store route answering `files` and reachable the entry reads files and reachable, and it offers no control (exact)
+- Verified by: TC-GA-021
+- Status: Verified
+- Detail: The store part has no visible heading (D-459).
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour the owner kept at Verify written down (D-501).
+
+### REQ-GA-019 – The list of graphs
+- Level: low   Subject: GraphApp
+- Group: LS
+- Text: The Graph app shall list every graph that IF-104 v2 names, each with its ID, kind, version and numbers of steps and connections.
+- Rationale: FR-48; the kind is named for every graph, also an unknown one
+- Parent: FR-48
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the JS mock with cp2.multi and sample.code both are listed with kind, version and counts (exact)
+- Verified by: TC-GA-017 (witness of AC-009)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-020 – Filter by name or description
+- Level: low   Subject: GraphApp
+- Group: LS
+- Text: When the owner types into the list filter, the Graph app shall show only the graphs whose ID or description contains every typed word, ignoring case.
+- Rationale: FR-48 and AC-009 (name or description)
+- Parent: FR-48
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: typing `chat` keeps the graphs whose ID or description holds chat; typing `CODE step` keeps sample.code (exact)
+- Verified by: TC-GA-018 (witness of AC-009)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-021 – Opening a graph
+- Level: low   Subject: GraphApp
+- Group: LS
+- Text: When the owner chooses a graph in the list, the Graph app shall draw its current version.
+- Rationale: FR-48
+- Parent: FR-48
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: choosing cp2.multi draws version 4 (exact)
+- Verified by: TC-GA-017 (witness of AC-009)
+- Status: Verified
+- Relaxed: TD-94
+- Target: the requirement as written, without the known gap (answers that arrive out of order when two graphs are opened quickly are not guarded (V-14 item 11); see TD-94)
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): Relaxed TD-94.
+
+### REQ-GA-022 – Not logged in
+- Level: low   Subject: GraphApp
+- Group: LS
+- Text: If IF-104 v2 answers that no one is logged in, then the Graph app shall show no graph and ask the person to log in through the main app.
+- Rationale: NFR-12 and AC-035; one login is enough (the session cookie of the main app)
+- Parent: NFR-12
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with the mock answering 401 the page shows no list and no picture and a link to the main app's login (exact)
+- Verified by: TC-GA-019 (witness of AC-035)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-023 – The store does not answer
+- Level: low   Subject: GraphApp
+- Group: LS
+- Text: If IF-104 v2 answers that the store cannot be reached, then the Graph app shall say so and keep what it already shows.
+- Rationale: FR-95 (page side for reading); IF-104 v2 503 `store_unreachable`
+- Parent: FR-48
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with the mock unreachable after opening cp2.multi the picture stays and a line says the store does not answer (exact)
+- Verified by: TC-GA-020
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-045 – Another failure is said
+- Level: low   Subject: GraphApp
+- Group: LS
+- Text: If IF-104 v2 answers with an error other than "not logged in" or "store does not answer", or does not answer at all, then the Graph app shall say in one line of the status band that the graph could not be loaded, with the reason, and keep what it already shows.
+- Rationale: Verify V-11: a 404 between list and opening, a 500 or MIA down show nothing today; the owner wants a notice (D-502 (2)); not met yet, deferred (TD-91)
+- Parent: FR-48
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: with the mock answering 404 for a listed graph, 500, and no answer, the band says each time that the graph could not be loaded and names the reason; the picture shown before stays (exact)
+- Verified by: deferred (TD-91)
+- Status: Deferred
+- Relaxed: TD-91
+- Target: the requirement as written (see TD-91)
+- History: D-502 (merge of G-V4.VIEW, 2026-11-25), new (Verify V-11); deferred to the Plan of G-V4.EDIT (TD-91)
+
+### REQ-GA-024 – Every step and connection
+- Level: low   Subject: GraphApp
+- Group: PI
+- Text: When a graph is opened, the Graph app shall draw every step and every connection of it, each connection with its direction.
+- Rationale: FR-49
+- Parent: FR-49
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: sample.code is drawn with 7 steps and 6 arrows (exact)
+- Verified by: TC-GA-022 (witness of AC-010)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-025 – What cannot be drawn
+- Level: low   Subject: GraphApp
+- Group: PI
+- Text: When IF-104 v2 names a connection to a missing step, the Graph app shall draw that connection dashed to a marked missing step and name the problem beside the picture.
+- Rationale: FR-49 ("nothing is dropped silently") and AC-010
+- Parent: FR-49
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: sample.broken shows e2 dashed to a step marked missing step `var.gone` and the problem named in the left column (exact)
+- Verified by: TC-GA-023 (witness of AC-010)
+- Status: Verified
+- Detail: A step ID used twice is drawn once. The stored text shown for a missing step is `{id, missing: true}`.
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour the owner kept at Verify written down (D-501); behaviour kept from the code written down (Verify V-14, accepted D-501) (item 2).
+
+### REQ-GA-026 – Kinds of step at a glance
+- Level: low   Subject: GraphApp
+- Group: PI
+- Text: The Graph app shall draw data steps as ellipses, processing steps as boxes and loop-controlling steps as hexagons, each with its kind in words.
+- Rationale: FR-50 ("without relying on colour alone") and AC-011; prototype round 02 (step-marks.js)
+- Parent: FR-50
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in sample.code var.in is an ellipse labelled data, step.check a box labelled processing, loop.review a hexagon labelled loop-controlling (exact)
+- Verified by: TC-GA-024 (witness of AC-011)
+- Status: Verified
+- Detail: The label has two lines: the step's ID, then its kind and marks, joined by a middle dot.
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour the owner kept at Verify written down (D-501).
+
+### REQ-GA-027 – A mark only where attention is needed
+- Level: low   Subject: GraphApp
+- Group: PI
+- Text: The Graph app shall put a mark of at most one word on a processing or loop-controlling step that is untrusted, changed since trusted or holds code, and no mark on any other step.
+- Rationale: D-426: minimal marks in the picture, trusted steps plain; FR-50, AC-011
+- Parent: FR-50
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in sample.code the hostile step carries the marks untrusted and code; step.check and loop.review (trusted) carry none (exact)
+- Verified by: TC-GA-024 (witness of AC-011)
+- Status: Verified
+- Relaxed: TD-92
+- Target: the requirement as written, without the known gap (the dashed `--danger` border of an untrusted step looks like a missing step's dashes (V-14 item 1); see TD-92)
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): Relaxed TD-92.
+
+### REQ-GA-028 – A graph of another kind
+- Level: low   Subject: GraphApp
+- Group: PI
+- Text: When a graph is not a workflow graph, the Graph app shall draw its steps in one neutral shape with their type in words, without trust marks, read-only.
+- Rationale: D-425 C/D: context graphs drawn generically, an unknown kind plain; FR-48, FR-50
+- Parent: FR-50
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a context graph and a graph of kind `swarm` are drawn with boxes labelled by type, no marks, and their kind named in the status bar (exact)
+- Verified by: TC-GA-025
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-029 – Stored text stays text
+- Level: low   Subject: GraphApp
+- Group: PI
+- Text: The Graph app shall show every ID, name and value of a graph as plain text and never as markup, a link or code it runs.
+- Rationale: FR-54, AC-012, THR-011; the page builds its elements with text only
+- Parent: FR-54
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: sample.code's step `<img src=x onerror=alert(1)> step "quoted" & more` appears as that text in the picture, the step list and the left column, no image element exists and no dialog opens (exact)
+- Verified by: TC-GA-035 (witness of AC-012)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-030 – The saved arrangement
+- Level: low   Subject: GraphApp
+- Group: AS
+- Text: When a graph with a saved arrangement is opened, the Graph app shall place its steps where the arrangement puts them.
+- Rationale: FR-52 and HR-003
+- Parent: FR-52
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: cp2.multi with var.in saved at 10, -3 opens with var.in at 10, -3 (exact)
+- Verified by: TC-GA-026 (witness of AC-014)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-031 – The same picture every time
+- Level: low   Subject: GraphApp
+- Group: AS
+- Text: When a graph without a saved arrangement is opened, the Graph app shall arrange it with one fixed solver and one fixed seed.
+- Rationale: HR-003 (D-436: replaces the "physics off" line of the old test); FR-52
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: opening sample.code twice gives the same place for every step (exact, rounded to whole pixels)
+- Verified by: TC-GA-036
+- Status: Verified
+- Detail: Fixed layout numbers: Barnes-Hut with `avoidOverlap` 0.6, 400 stabilisation iterations, then `fit`.
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour kept from the code written down (Verify V-14, accepted D-501) (item 6).
+
+### REQ-GA-032 – A moved step stays
+- Level: low   Subject: GraphApp
+- Group: AS
+- Text: When the owner drags a step, the Graph app shall keep it where it was dropped while the graph is open.
+- Rationale: FR-52; nothing is saved (saving the arrangement is EDIT's page side)
+- Parent: FR-52
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after dragging step.check by 100 px it stays there and nothing is sent to IF-104 v2 (exact)
+- Verified by: TC-GA-037 (witness of AC-014)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-033 – The layered reset
+- Level: low   Subject: GraphApp
+- Group: AS
+- Text: When the owner asks for the layered arrangement, the Graph app shall place the steps in layers so that every connection points forward.
+- Rationale: FR-52 (the reproducible reset) and AC-014
+- Parent: FR-52
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after the reset every connection of sample.code goes from a lower to a higher layer (exact)
+- Verified by: TC-GA-027 (witness of AC-014)
+- Status: Verified
+- Detail: Layers are 220 px apart. The reset is offered inside the settings popover.
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour kept from the code written down (Verify V-14, accepted D-501) (items 6, 7).
+
+### REQ-GA-034 – Settings in one place
+- Level: low   Subject: GraphApp
+- Group: AS
+- Text: When the owner changes the connection style (rounded or straight) or the automatic arrangement (on or off) in the one settings place, the Graph app shall redraw the picture at once.
+- Rationale: FR-53 and AC-015
+- Parent: FR-53
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: switching to straight and arrangement off changes the drawn connections and stops the movement without reloading; moved steps stay (exact)
+- Verified by: TC-GA-028, TC-GA-037 (witness of AC-015)
+- Status: Verified
+- Detail: The view settings sit in the picture's header (D-458). With "arrangement on" the picture settles once, then physics is switched off.
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour the owner kept at Verify written down (D-501); behaviour kept from the code written down (Verify V-14, accepted D-501) (item 5).
+
+### REQ-GA-035 – Settings remembered
+- Level: low   Subject: GraphApp
+- Group: AS
+- Text: The Graph app shall remember the settings on the device for the next visit and work with its defaults when they cannot be kept.
+- Rationale: FR-53 and AC-015; defaults rounded connections and arrangement on (prototype)
+- Parent: FR-53
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after a reload the settings are still straight and off; with the storage blocked the page opens with rounded and on (exact)
+- Verified by: TC-GA-028 (witness of AC-015)
+- Status: Verified
+- Detail: The settings are kept under the key `mia-graph-viewer-settings`; a stored value that is not valid is dropped silently and its default used.
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour kept from the code written down (Verify V-14, accepted D-501) (item 3).
+
+### REQ-GA-036 – Content of the selection
+- Level: low   Subject: GraphApp
+- Group: LC
+- Text: When the owner selects a step or a connection, the Graph app shall show in the left column its known values as labelled read-only fields and its full stored text.
+- Rationale: FR-51 and AC-013
+- Parent: FR-51
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: selecting step.check shows its kind and toolbox ID as fields and its stored text; clicking empty space empties the column (exact)
+- Verified by: TC-GA-029 (witness of AC-013)
+- Status: Verified
+- Detail: The drawing interface reports a selection through `onSelect`.
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour the owner kept at Verify written down (D-501).
+
+### REQ-GA-044 – Nothing selected
+- Level: low   Subject: GraphApp
+- Group: LC
+- Text: When the owner selects nothing, the Graph app shall leave the left column empty.
+- Rationale: FR-51 ("selecting nothing clears it") and AC-013; split from REQ-GA-036
+- Parent: FR-51
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after selecting step.check, a click on empty space empties the left column (exact)
+- Verified by: TC-GA-029 (witness of AC-013)
+- Status: Verified
+- Detail: The left column then reads "Nothing selected."
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour kept from the code written down (Verify V-14, accepted D-501) (item 9).
+
+### REQ-GA-037 – Trust and lifecycle in words
+- Level: low   Subject: GraphApp
+- Group: LC
+- Text: When the owner selects a processing or loop-controlling step, the Graph app shall show its trust, lifecycle, reason and whether it changed since trusted or holds code in the left column.
+- Rationale: D-426: the full trust and lifecycle text is in the left column; FR-50
+- Parent: FR-50
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: selecting the hostile step of sample.code shows untrusted, no lifecycle, "it is not in the toolbox", not changed, holds code (exact)
+- Verified by: TC-GA-029
+- Status: Verified
+- Relaxed: TD-93
+- Target: the requirement as written, without the known gap (a transform step without trust is marked untrusted, but its trust fields are hidden in the left column (V-14 item 10); see TD-93)
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): Relaxed TD-93.
+
+### REQ-GA-038 – The history list
+- Level: low   Subject: GraphApp
+- Group: LC
+- Text: When the owner opens the history of a graph, the Graph app shall list its versions newest first with who stored each and when, the current one marked.
+- Rationale: FR-55 and AC-016
+- Parent: FR-55
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: cp2.multi lists 4, 3, 2, 1 with ben, anna, ben, anna, version 4 marked current (exact)
+- Verified by: TC-GA-030 (witness of AC-016)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-039 – An earlier version
+- Level: low   Subject: GraphApp
+- Group: LC
+- Text: When the owner chooses an entry of the history, the Graph app shall draw that version read-only and name it with its time in the status bar.
+- Rationale: FR-55 and AC-016
+- Parent: FR-55
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: choosing version 2 draws the step naming t2 and the status bar reads version 2 with its time (exact)
+- Verified by: TC-GA-030 (witness of AC-016)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-040 – Previous and next
+- Level: low   Subject: GraphApp
+- Group: LC
+- Text: The Graph app shall let the owner step from the shown version to the next older and the next newer one, and offer no step beyond the oldest or the newest.
+- Rationale: FR-55 and AC-016
+- Parent: FR-55
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: from version 2, previous shows 1 and next shows 3; at version 1 previous is not offered (exact)
+- Verified by: TC-GA-030 (witness of AC-016)
+- Status: Verified
+- Detail: Previous and next are offered only after the history is opened.
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour kept from the code written down (Verify V-14, accepted D-501) (item 8).
+
+### REQ-GA-041 – By keyboard
+- Level: low   Subject: GraphApp
+- Group: QA
+- Text: The Graph app shall let the owner pick a graph, move from step to step, select a step and open the settings with the keyboard alone.
+- Rationale: NFR-14; a step list beside the picture serves the keyboard (prototype round 02)
+- Parent: NFR-14
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox with key presses only the owner opens sample.code, reaches step.check, selects it (its fields appear) and opens the settings (exact)
+- Verified by: TC-GA-038
+- Status: Verified
+- Detail: The arrow keys also move through the graph list.
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); D-502 (merge of G-V4.VIEW, 2026-11-25): behaviour kept from the code written down (Verify V-14, accepted D-501) (item 4).
+
+### REQ-GA-042 – Nothing from outside
+- Level: low   Subject: GraphApp
+- Group: QA
+- Text: The Graph app shall request nothing from an address other than its own origin.
+- Rationale: NFR-13 and REQ-GA-010; the vendored library and the copied tokens are served by the graph container
+- Parent: NFR-13
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox, opening sample.code, selecting steps, opening the history and the settings makes no request to another origin (exact)
+- Verified by: TC-GA-039
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+### REQ-GA-043 – The page writes only on Keep and Restore
+- Level: low   Subject: GraphApp
+- Group: QA
+- Text: The Graph app shall send a request that changes a graph or a version only when the owner chooses Keep or Restore, and no request that changes an arrangement.
+- Rationale: refines HR-004; the editor writes, so VIEW's "writes nothing" becomes "writes only on Keep and Restore"; route 8 `check` stores nothing; the arrangement save is G-V4.EDITPLUS's, which changes this requirement again
+- Parent: HR-004, REQ-GA-005
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: during a session of opening, dragging, history, Edit, ten changes, Undo, Redo and Discard the page sends only GET requests and `check` requests to IF-104; Keep sends one `PUT` save and Restore one `POST` restore (exact)
+- Verified by: TC-GA-039 (changed), TC-GA-057
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); G-V4.EDIT Plan step 1b, 2026-11-28, change proposed; accepted by group EC (D-626), Status for the owner to set; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29); text replaced here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge").
+
+## Iteration 4 (goal G-V4.EDIT, the graph editor and the IF-104 v3 backend; moved at the merge 2026-11-29)
+Requirements of the subgoal G-V4.EDIT (goal record `specs/mia/goals/G-V4.EDIT/`: plan, test requirements TR-EDIT-001 to 010, page interface note, verification report). Verified 2026-11-29 (both boxes ticked by the owner, the first Verify and the re-verify of T-08 and A-213); Verify findings decided in D-680 to D-685: V-1 and V-2 deferred as TD-120, V-3 closed by A-213 and T-08, V-4 to V-9 decided in D-683 and D-684, V-10 and V-11 written down at the merge (D-685), V-12 records for the owner. The routes are offered through IF-104 v3 (`contracts/`, A-210 with A-226, A-213). The texts are those of the goal file with the approved changes in force (A-210 to A-213, the plan gate); the Status lines stay Approved until the owner sets Verified. Terms (editing session, working copy, kinds answer, profile, field, other fields, editable kind, rule report, entry, side panel, actions row, edit state): see the section "Terms of G-V4.EDIT" in `specs/mia/nodes/N-2-backend/nodes/N-2.1-api-and-accounts/requirements.md`.
+
+## Groups of G-V4.EDIT (N-5)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 4 | EC | The editor core in the page: edit mode, add, remove, connect (also by dragging), undo and redo, Keep, conflicts, Discard, leaving (HR-003, HR-004) | REQ-GA-056, REQ-GA-057, REQ-GA-058, REQ-GA-059, REQ-GA-060, REQ-GA-061, REQ-GA-062, REQ-GA-063, REQ-GA-064, REQ-GA-065, REQ-GA-066, REQ-GA-067, REQ-GA-068, REQ-GA-069, REQ-GA-043 (changed), REQ-GA-090 |
+| 5 | RS | Restore from the history list (D-619) | REQ-GA-070, REQ-GA-071 |
+| 6 | FP | Forms from the profile; kinds the editor cannot change (HR-001, OC-5, OC-9) | REQ-GA-072, REQ-GA-073, REQ-GA-074, REQ-GA-075, REQ-GA-076, REQ-GA-077, REQ-GA-078 |
+| 7 | LY | Layout B, light and dark, keyboard, the viewer's editor interface (D-616, NFR-14) | REQ-GA-079, REQ-GA-080, REQ-GA-081, REQ-GA-082, REQ-GA-083, REQ-GA-084, REQ-GA-085, REQ-GA-017 (changed) |
+| 8 | SC | Only the owner edits; content is text (HR-006, HR-007) | REQ-GA-086, REQ-GA-087 |
+| 9 | AC | End to end (HR-008, HR-009) | REQ-GA-088, REQ-GA-089 |
+
+REQ-GA-043 (group EC, changed: the page writes only on Keep and Restore) and REQ-GA-017 (group LY, changed: the edit state in the status bar, A-213) are replaced in place above, in the section of G-V4.VIEW.
+
+### REQ-GA-056 – Edit opens a working copy
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: When the owner chooses Edit on the current version of a graph of an editable kind, the Graph app shall open an editing session on a working copy with empty editing inputs.
+- Rationale: refines HR-004; round 05 finding 18: text typed for one graph stayed in the inputs for the next
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on `cp2.multi` version 4: Edit shows the side panel with an empty rule report and no changes; after typing a connection name, Discard, opening `sample.code` and Edit, the connection inputs are empty (exact)
+- Verified by: TC-GA-052
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-057 – Add a step
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: When the owner adds a step of a type of the profile, the Graph app shall draw a new step with the type's start content and a free ID in the working copy.
+- Rationale: refines FR-68; the start content keeps the step's own rules (round 05 finding 3)
+- Parent: FR-68
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: adding a `transform` to `cp2.multi` twice gives two new steps with distinct IDs not used before, each with the start content of golden 9, both drawn; the store's version list is unchanged (exact)
+- Verified by: TC-GA-053
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, round 05 CP21); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-058 – Remove a step or a connection
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: When the owner removes the selected step or connection, the Graph app shall take it out of the working copy, a step together with every connection that ends at it.
+- Rationale: refines FR-68; a connection to a missing step would be a drawable problem (REQ-GA-025), not an edit the owner meant
+- Parent: FR-68
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: removing step `step.write` of `cp2.multi` (connections `e1` and `e2` end at it) leaves the working copy without `step.write`, `e1` and `e2` and records three entries; removing one connection leaves both its steps (exact)
+- Verified by: TC-GA-053
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-059 – Draw a connection in the picture
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: While the owner edits a graph, when the owner drags from one step to another in the picture, the Graph app shall open the connection form with both ends filled.
+- Rationale: refines FR-68; D-617 (round 05 finding 24): the owner expected to draw connections in the graph view; the connection is added only when the form is confirmed, so a slip of the mouse adds nothing
+- Parent: FR-68
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox, dragging from `var.in` to `var.out` of `cp2.multi` in edit mode opens the connection form with from `var.in` and to `var.out`; confirming it adds one connection `var.in`→`var.out` to the working copy; cancelling adds nothing; outside edit mode the same drag moves the step and opens no form (exact)
+- Verified by: TC-GA-054
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-617); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-060 – Connect through the form
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: While the owner edits a graph, the Graph app shall let the owner add a connection in the connection form by choosing its two ends and filling the profile's connection fields.
+- Rationale: refines FR-68; the keyboard way to connect (NFR-14, D-617)
+- Parent: FR-68
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on `cp2.multi`, choosing from `var.in`, to `var.out` and role `order` adds one connection with those ends and `data.role` `order`; the from and to choices list exactly the working copy's step IDs (exact)
+- Verified by: TC-GA-054
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-061 – The rule report after every change
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: When the working copy changes, the Graph app shall send it to route 8 `check` and show each broken rule of the answer with its text and parts in the side panel.
+- Rationale: refines HR-003 and FR-69 ("at once … before the owner tries to keep"); one rule set on the backend (D-363)
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the JS mock, adding a connection `var.out`→`step.write` that closes a cycle in `cp2.multi` sends one check and shows the rule `cycle` with its text and parts; undoing it sends one check and shows no rule (exact)
+- Verified by: TC-GA-055
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, round 05 CP24); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-062 – No Keep while a rule is broken
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: While the last rule report of the working copy names a broken rule, the Graph app shall offer Keep disabled with the words "Fix the rules above to keep".
+- Rationale: refines HR-003 and FR-70; the backend refuses such a keep too (REQ-API-041)
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with the cycle of REQ-GA-061 Keep is disabled and shows those words; after Undo Keep is enabled; before the first change Keep is disabled because there is nothing to keep (exact)
+- Verified by: TC-GA-055
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-090 – One check when editing starts
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: When an editing session starts, the Graph app shall send the working copy once to route 8 `check`, show "Not checked yet." in the rule report of the side panel until that check answers or when it fails, and show the rule report of its answer.
+- Rationale: refines HR-003 and FR-69; D-681 (Verify V-3 of G-V4.EDIT): without a check the empty report said "No rule is broken." for a stored version that already breaks a rule (`sample.broken`) until the first change; with the check the panel shows the stored graph's real report from the start and never claims that no rule is broken before a check answered
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the JS mock, Edit on `sample.broken` sends one check and shows `connection_endpoints` with its text and parts and Keep disabled with "Fix the rules above to keep"; until that check answers the side panel does not say "No rule is broken."; Edit on `cp2.multi` sends one check and shows "No rule is broken."; while that check runs, and after it failed, the rule report says "Not checked yet." (hook `[data-rules-unchecked]`) (exact)
+- Verified by: TC-GA-074
+- Status: Approved
+- History: G-V4.EDIT Verify, 2026-11-29, new by amendment A-213 (D-681, V-3), for the owner's review; Approved in batch in Emacs on 2026-11-29; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified; Commit of G-V4.EDIT, 2026-11-29, changed by D-685 (Q-8, Verify V-10): the words "Not checked yet." while the start check runs or after it failed written into text and criterion, Status back to Draft for the owner's approval; approved by the owner on 2026-11-29 (e5409080).
+
+### REQ-GA-063 – Undo and redo
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: While the owner edits a graph, the Graph app shall undo the last change of the working copy on Undo and redo the last undone change on Redo, one change at a time.
+- Rationale: refines HR-004 and FR-91; undone changes are not recorded (D-371); a new change after an Undo drops what could be redone
+- Parent: FR-91
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: FR-91's outcome: three changes, Undo twice, Redo once: the working copy and the picture show the first and second change, the changes list holds two entries, no save request was sent; after a fourth change Redo is disabled (exact)
+- Verified by: TC-GA-056
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, `undo-stack.js`); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-064 – A placed step can be moved again
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: When the owner drags a step that was dropped before or has a saved place, the Graph app shall move it and hold it at its new place while the graph is open.
+- Rationale: refines FR-74 and REQ-GA-032; D-618 (round 05 finding 22): a dropped or saved step got `fixed: true` and could not be dragged again; the solver is off after settling, so it stays where dropped without `fixed`; holds in view and in edit mode
+- Parent: REQ-GA-032
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox on `sample.code`: drag `step.check` by 100 px, then drag it again by 100 px: it ends 200 px from its first place and stays there for 2 s; with a saved arrangement, a saved step dragged by 100 px moves 100 px (±2 px) (exact)
+- Verified by: TC-GA-058
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-618); VIEW's tests that expect `fixed` (`tests/js/graph-arrangement.test.mjs`, `graph-viewer-arrange.test.mjs`) change with it by amendment; accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-065 – Keep
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: When the owner chooses Keep, the Graph app shall send the working copy to route 9 with the opened version as `expected_version` and the session's entries with their reasons, and then show the new version.
+- Rationale: refines FR-71 and FR-72; a reason per change is optional (D-371, FR-77); the entries let REPLAY play the change back
+- Parent: FR-71, FR-72
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the JS mock, two changes on version 4 of `cp2.multi`, a reason typed for the second, Keep: one save with `expected_version: 4`, two entries, the second with the reason; the page then shows version 5 as current and leaves edit mode (exact)
+- Verified by: TC-GA-057
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02, `change-log.js`); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-066 – A conflict loses nothing
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: If a keep is answered 409 `conflict`, then the Graph app shall say that the graph changed to version `current` meanwhile and keep the working copy, its entries and its undo history unchanged.
+- Rationale: refines FR-72 and AC-2 ("is told that the graph changed and loses nothing"); HR-008's metric: the working copy after a conflict equals the one before
+- Parent: FR-72
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the JS mock answering 409 with `current: 5`: the side panel says the graph changed to version 5; the working copy, the entries and Undo are as before the keep (deep equal) (exact)
+- Verified by: TC-GA-059
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-067 – A refused keep or restore is said
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: If a keep or restore is refused with `rules_broken`, `refused`, `unknown_kind` or `not_editable`, then the Graph app shall name the broken rules or the reason in the side panel (for a restore outside an editing session: in the actions row) and keep the working copy unchanged.
+- Rationale: refines FR-70, FR-72, FR-73; a rule may break between the last check and the keep (another session), or a restore may break a rule of today
+- Parent: FR-70
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the JS mock, a keep answered 422 `rules_broken` with the rule `cycle` shows `cycle` and its text; a restore answered 422 `not_editable` shows the reason; the working copy is unchanged after each (exact)
+- Verified by: TC-GA-059
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; changed at T-04, 2026-11-28 (D-678): a restore is offered only outside an editing session, where there is no side panel, so its refusal is named in the actions row; back to Draft for the owner to approve; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.  REQ-GA-017 re-approved in 6cab4776, REQ-GA-067 in 8ffaf224.
+
+### REQ-GA-068 – Discard asks first
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: When the owner chooses Discard while the working copy holds changes not kept, the Graph app shall ask once whether to drop them, naming their number, and leave edit mode only after the owner confirms.
+- Rationale: refines HR-004; D-620: one confirmation protects a session's work; with no change Discard leaves at once
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with two changes, Discard asks "Drop 2 changes?"; No keeps the session as it was; Yes shows the stored version 4 and leaves edit mode; with no change Discard leaves without asking (exact)
+- Verified by: TC-GA-060
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-620); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-069 – Leaving an editing session asks first
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: When the owner opens another graph or version, or leaves the page, while the working copy holds changes not kept, the Graph app shall ask whether to drop them before it goes on.
+- Rationale: refines HR-004; D-621: opening another graph or version asks as Discard does; on reload or closing the tab the browser's own leave warning is asked (`beforeunload`)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with one change, choosing `sample.code` in the list asks "Drop 1 change?"; No keeps `cp2.multi` in edit mode; Yes opens `sample.code`; choosing version 2 in the history asks the same; a reload in Firefox raises the `beforeunload` warning; with no change none of them asks (exact)
+- Verified by: TC-GA-060
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-621); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-070 – Restore beside each older version
+- Level: low   Subject: GraphApp
+- Group: RS
+- Text: While the owner looks at the history of a graph of an editable kind outside an editing session, the Graph app shall offer Restore beside every version except the current one.
+- Rationale: refines FR-73; D-619 (round 05 finding 23): the owner found no way to restore in either layout; the history list is where versions are chosen
+- Parent: FR-73
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the history of `cp2.multi` (versions 1 to 4) shows Restore beside 3, 2 and 1 and not beside 4; choosing it beside 2 sends one restore of version 2 and then shows version 5 as current; in edit mode no Restore is shown (exact)
+- Verified by: TC-GA-061
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-619); accepted by group RS (D-627), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-071 – Restore the version shown
+- Level: low   Subject: GraphApp
+- Group: RS
+- Text: While an older version of a graph of an editable kind is shown, the Graph app shall offer "Restore this version" in the actions row.
+- Rationale: refines FR-73; D-619 keeps ASM-18's place as a second way, for the owner who looks at an older version first
+- Parent: FR-73
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: showing version 2 of `cp2.multi` offers "Restore this version" in the actions row; on version 4 it is not shown; choosing it sends one restore of version 2 (exact)
+- Verified by: TC-GA-061
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: ASM-18, D-619); accepted by group RS (D-627), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-072 – The form of a step
+- Level: low   Subject: GraphApp
+- Group: FP
+- Text: When the owner selects a step while editing, the Graph app shall show each field of its type's field list as a labelled form field of the field's input kind, filled from the step's data.
+- Rationale: refines FR-92 and HR-001; `text` a text field, `number` a number field, `choice` a choice, `json` a JSON text; a path name reads the nested value (ASM-10)
+- Parent: FR-92
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: selecting a `master` step with `stop.max_repetitions` 3 shows its `toolbox_id` as a choice and `stop.max_repetitions`, `stop.max_seconds` as number fields with the stored values and the labels of golden 9 (exact)
+- Verified by: TC-GA-062
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-073 – Other fields as text
+- Level: low   Subject: GraphApp
+- Group: FP
+- Text: When the owner selects a step while editing, the Graph app shall show the keys of its data that its type's field list does not name as one editable JSON text.
+- Rationale: refines FR-92 ("any other field as editable text"); a closed type refuses unknown keys on keep (REQ-GTB-022), which the rule report then names; `type` is named by no field list, so it is edited here and the form follows it (D-662)
+- Parent: FR-92
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a `data` step with `{"type": "data", "value": 1, "note": "x"}` shows `value` in the form and `{"type": "data", "note": "x"}` as the other-fields text; changing `note` to `"y"` there changes only `note` in the working copy; changing `type` to `"transform"` there shows the form of a processing step (exact)
+- Verified by: TC-GA-062
+- Status: Approved
+- Relaxed: TD-120
+- Target: the requirement as written, without the known gap (a record check's refusal, such as an unknown key of a closed type, shows only on Keep, not in the rule report while editing (Verify V-1, V-2); see TD-120)
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group FP (D-628), Status for the owner to set; criterion made explicit for `type` after the group review (D-662, Step 3), comes back for the owner's look; Approved confirmed in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified; D-684 (merge of G-V4.EDIT, 2026-11-29): Relaxed TD-120.
+
+### REQ-GA-074 – A value that does not fit is refused
+- Level: low   Subject: GraphApp
+- Group: FP
+- Text: If a typed value does not fit its field, its type's `need_one_of` group, or JSON for the other-fields text, then the Graph app shall name the field and reason and leave the working copy unchanged.
+- Rationale: refines FR-92 ("refused with the reason before it is kept"); the reason is the field's `message` when the profile gives one
+- Parent: FR-92
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: `stop.max_seconds` = `-1` names the field ("above 0"); both stop limits cleared names the group's message; other-fields text `{"note":` names "not JSON"; the working copy is unchanged after each (exact)
+- Verified by: TC-GA-063
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-075 – A choice from the toolbox
+- Level: low   Subject: GraphApp
+- Group: FP
+- Text: Where a field is a `choice` with `list: "toolbox"`, the Graph app shall offer the entries of the toolbox answer that match every key of its `filter`, each with its trust and lifecycle in words.
+- Rationale: refines FR-92; round 05 finding 3: a processing step offers the 74 processing tools, a loop-controlling step the 3 controllers
+- Parent: FR-92
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the toolbox of TC-API-074 (five entries, `b.two` retired, two controllers), the `toolbox_id` of a `transform` offers `a.one` and `z.last`, of a `master` `control.loop` and `control.wait`, each with trust and lifecycle (exact)
+- Verified by: TC-GA-063
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set; criterion corrected to the toolbox of TC-API-074 (D-671, step 4), back for the owner's look; Approved confirmed in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-076 – The fields of a connection
+- Level: low   Subject: GraphApp
+- Group: FP
+- Text: When the owner selects a connection while editing, the Graph app shall show the connection fields of the profile as labelled form fields, filled from the connection's data.
+- Rationale: refines FR-92; workflow: `role` and `as`; CONTEXT's relation comes through the same fields (REQ-GA-048)
+- Parent: FR-92
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: selecting connection `e1` of `cp2.multi` shows `role` as a choice and `as` as a text, both empty as stored; changing `role` to `order` changes only `data.role` (exact)
+- Verified by: TC-GA-062
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-077 – A kind the page has never seen
+- Level: low   Subject: GraphApp
+- Group: FP
+- Text: Where the kinds answer gives an editable profile of a kind the page has never seen, the Graph app shall edit a graph of that kind with the types, forms and checks of that profile.
+- Rationale: refines HR-001: the page names no kind, type or field (D-403); round 05 finding 2 and `cp21.test.mjs` showed it with a made-up kind
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the JS mock with a kind `demo` (a required text, a whole number, a fixed choice, a connection field `relation`), a `demo` graph can be edited: add a step, fill its form, a missing required text is refused, connect with a relation; no word of the workflow profile appears in the side panel (exact)
+- Verified by: TC-GA-064
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, finding 2); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-078 – A kind the editor cannot change
+- Level: low   Subject: GraphApp
+- Group: FP
+- Text: When the owner opens a graph whose kind is not editable or not in the kinds answer, the Graph app shall show it read-only with its kind and reason, with Edit disabled and no Restore.
+- Rationale: refines OC-9, FR-72, FR-73; D-602; the backend refuses too (REQ-API-074, 075)
+- Parent: FR-72, FR-73
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the JS mock, `ctx.one` shows "context" and the reason of REQ-API-072, Edit disabled, and no Restore in its history; `odd.plan` shows "plan" and the `unknown_reason` (exact)
+- Verified by: TC-GA-065
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group FP (D-628), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified; Commit of G-V4.EDIT, 2026-11-29, text changed by D-686 (Verify V-7): "without Edit or Restore" becomes "with Edit disabled and no Restore", as its criterion, TC-GA-065 and the page say; Status back to Draft for the owner's approval; approved by the owner on 2026-11-29 (e5409080).
+
+### REQ-GA-079 – The side panel
+- Level: low   Subject: GraphApp
+- Group: LY
+- Text: While the owner edits a graph, the Graph app shall show the rule report, adding a step, the connection form, the selection's form, the changes, Keep and Discard in a side panel beside the picture.
+- Rationale: refines FR-68 and FR-92; D-616: layout B chosen in CP25 (finding 16: the form has room, the picture keeps its height)
+- Parent: FR-68
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox at 1500 px width in edit mode, the side panel is right of the picture and holds these seven parts top to bottom; outside edit mode there is no side panel and the picture is as wide as in VIEW (exact)
+- Verified by: TC-GA-066
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24 layout B, D-616); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-080 – The left column while editing
+- Level: low   Subject: GraphApp
+- Group: LY
+- Text: While the owner edits a graph, the Graph app shall keep the left column read-only with the step list and a hint that the form is in the side panel.
+- Rationale: refines FR-68; ASM-19 adopted (D-616): the step list is the keyboard path to a step's form (REQ-GA-041)
+- Parent: FR-68
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in edit mode the left column shows the step list and the hint and no input; choosing a step in the list selects it and shows its form in the side panel (exact)
+- Verified by: TC-GA-066
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: ASM-19, D-616); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-081 – Undo and Redo in the actions row
+- Level: low   Subject: GraphApp
+- Group: LY
+- Text: While the owner edits a graph, the Graph app shall show Undo and Redo in the actions row, each disabled when there is nothing to undo or redo.
+- Rationale: refines FR-91; layout B keeps Edit, Undo, Redo and Restore in the actions row (CP24)
+- Parent: FR-91
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after Edit both are disabled; after one change Undo is enabled, Redo disabled; after Undo the reverse (exact)
+- Verified by: TC-GA-056
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP24); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-082 – Rule report and Keep stay in view
+- Level: low   Subject: GraphApp
+- Group: LY
+- Text: While the side panel scrolls, the Graph app shall keep the rule report at its top and Keep and Discard at its bottom in view.
+- Rationale: refines HR-003; F14 as recommended (D-616); round 05 finding 14: the rule report scrolled out of view with a long form
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox at 1500 × 900 px with a `transform` form open and the side panel scrolled to its end, the rule report and Keep are both inside the visible part of the panel (exact)
+- Verified by: TC-GA-067
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (F14, D-616); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-083 – Tab order follows the reading order
+- Level: low   Subject: GraphApp
+- Group: LY
+- Text: While the owner edits a graph, the Graph app shall move the keyboard focus with Tab through the actions row, the left column, the picture and the side panel in this order.
+- Rationale: refines NFR-14; round 05 finding 20: the side panel first came after the history and the status bar
+- Parent: NFR-14
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox, pressing Tab from the address bar in edit mode reaches Edit, Undo, Redo, the step list, the picture, then the first control of the side panel, before the history and the status bar (exact)
+- Verified by: TC-GA-067
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (finding 20); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-084 – The editor in light and dark
+- Level: low   Subject: GraphApp
+- Group: LY
+- Text: The Graph app shall draw the side panel, its forms, the rule report and the confirmation questions in the theme of REQ-GA-016, with colours only from the design tokens.
+- Rationale: refines NFR-14 and REQ-GA-015, 016; D-616: the owner asked that the editor follow dark mode as the product page does
+- Parent: NFR-14
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox with `mia.theme` dark and light, the computed background and text colour of the side panel, a form field and the rule report equal the token values of that theme; the editor's style sheet has no colour literal outside `tokens.css` (exact)
+- Verified by: TC-GA-068
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-616); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-085 – Editing by keyboard
+- Level: low   Subject: GraphApp
+- Group: LY
+- Text: The Graph app shall let the owner start editing, add a step, change a field, connect two steps, undo, redo and keep with the keyboard alone.
+- Rationale: refines NFR-14 and extends REQ-GA-041 to the editor; the connection form is the keyboard way to connect (D-617)
+- Parent: NFR-14
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox with key presses only, the owner opens `cp2.multi`, chooses Edit, adds a `data` step, sets its value, connects it to `step.write` through the form, undoes and redoes the connection, and keeps: version 5 (exact)
+- Verified by: TC-GA-069
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: REQ-GA-041, D-617); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-086 – No editing control for another account
+- Level: low   Subject: GraphApp
+- Group: SC
+- Text: While the account is not the owner, the Graph app shall show no Edit, Restore or other editing control.
+- Rationale: refines HR-006 and NFR-19 (route 1 `me.owner`); the backend refuses such an account anyway (REQ-API-032 to 034)
+- Parent: HR-006
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: as `guest` on `cp2.multi` and on its version 2, the page has no element of the editor's controls (Edit, Undo, Redo, Restore, the side panel) (exact)
+- Verified by: TC-GA-070
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-006, HR-009); accepted by group SC (D-660), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-087 – Content in the editor is text
+- Level: low   Subject: GraphApp
+- Group: SC
+- Text: The Graph app shall put every name, field value, tool and rule text into the editor's forms, lists and messages as text, never as markup.
+- Rationale: refines HR-007; a graph's content may come from outside and contain code text (TLS 3.5, VIEW's REQ-GA-029); `textContent` and input values only
+- Parent: HR-007
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: editing `sample.code`, the step `<img src=x onerror=alert(1)> step "quoted" & more` appears in the step choices, the form and the changes exactly as stored; no `img` element is created and no script runs (exact)
+- Verified by: TC-GA-071
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-007, VIEW golden 3); accepted by group SC (D-660), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-088 – AC-1 in the browser
+- Level: low   Subject: GraphApp
+- Group: AC
+- Text: The Graph app shall let the owner carry out AC-1 of the top-level spec in Firefox on the files backend, ending with the kept version and a restored older one.
+- Rationale: refines HR-008; HR-008's method (add a step and a connection, a field through its form and one through the other-fields text, a refused value, undo two and redo one, a cycle refused with the rule named, keep, restore)
+- Parent: HR-008
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the walk of HR-008 on `cp2.multi` ends with version 5 holding exactly the kept changes and version 6 equal in content to version 2; no write before Keep; the rule reports of check and keep agree for every rule-breaking graph of the walk (exact)
+- Verified by: TC-GA-072
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008); accepted by group AC (D-661), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-GA-089 – AC-2 in the browser
+- Level: low   Subject: GraphApp
+- Group: AC
+- Text: The Graph app shall tell the second of two sessions that keeps a change on the same version of a graph that the graph changed, with its working copy intact.
+- Rationale: refines HR-008 and AC-2
+- Parent: HR-008
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in Firefox, two pages as `owner` edit `cp2.multi` version 4; the first keeps (version 5); the second's Keep says the graph changed to version 5, its working copy deep-equals the one before, and no version 6 exists (exact)
+- Verified by: TC-GA-073
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008); accepted by group AC (D-661), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.

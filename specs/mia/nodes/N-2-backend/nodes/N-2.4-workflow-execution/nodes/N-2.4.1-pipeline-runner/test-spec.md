@@ -162,3 +162,114 @@ All checks of RULES are exact (rule names, IDs, orders, counts, equalities): no 
 - When: each of the 15 skills is run checked with its usual inputs, and the round 04 sample `sample.broken` is run
 - Then: each skill's run check is ready; `sample.broken` is refused naming `e2` and no step ran
 - And: the throw-away store is removed afterwards; MIA's own store is not written
+
+## Test cases of G-V4.GRAPHAPI.RUN (moved at the merge 2026-11-28)
+Unchanged from `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-spec.md` (with A-188 to A-192); their test requirements TR-RUN-001 to 012 are in `specs/mia/test-requirements.md`. All checks are exact.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-RUN-041 | REQ-RUN-016 | component | 0 | two independent transforms `t2`, `t1` (listed in this order), each with a marker that records its call | `t2` is called before `t1`; listed `t1`, `t2`, `t1` first | exact |
+| TC-RUN-042 | REQ-RUN-040 | component | 1 | a graph with four independent transforms whose functions record start and end (monotonic clock) and sleep 0.05 s | every start is at or after the end of the step before it in the order | exact order of times |
+| TC-RUN-043 | REQ-RUN-041 | inspection and regression | 1 | `graph_run.py` after the change; TC-RUN-016 to 019 and 030 to 039 unchanged | `graph_run.py` scans no `graph["nodes"]` or `graph["edges"]`; it reads steps and connections only through a loaded graph; the named checks are green and their files unchanged against `goal/v4` | inspection yes; all green |
+| TC-RUN-044 | REQ-RUN-042 | component | 1 | the converted graph of verify_claim saved into a throw-away files store; scripted replies; the read of N-2.3 wrapped to count | a run of verify_claim reads that graph once, newest version, and gives the answer of the in-memory converted run | exact |
+| TC-RUN-045 | REQ-RUN-043 | component | 2 | an empty throw-away store; the six skills on the scripted replies of REQ-WFM-058; the oracle of TR-RUN-002 | each run makes the recorded model calls and gives the recorded answer | 0 differences |
+| TC-RUN-046 | REQ-RUN-044 | component | 1 | the store of TC-RUN-044 with the graph saved twice (versions 1 and 2); an empty store | the run record has `graph` = `verify.single@1` and `graph_version` = 2; with the empty store the record has neither field | exact |
+| TC-RUN-047 | REQ-RUN-045 | component | 1 | the store of TC-RUN-044 with a version 2 that has a cycle; a marker per step | the run ends `refused` naming `cycle`, `verify.single@1` and version 2; every marker was called 0 times; version 1 alone runs and calls the markers | exact counts |
+| TC-RUN-048 | REQ-RUN-046 | component | 2 | the six skills, each saved into a throw-away store; the scripted replies of REQ-WFM-058; the oracle of TR-RUN-002 | each run from the stored graph gives the answer the oracle recorded for the old runner (A-190) | 0 differences |
+| TC-RUN-050 | REQ-RUN-048 | component | 1 | verify_claim and research, each saved into a throw-away store together with its variant's graph (`verify.jury@1`, `research.baseline@1`); the scripted replies of REQ-WFM-058 | the variant run asks the store 0 times (`graph_versions` and `read_graph`), its record has no `graph`, its model calls and answer equal the same variant's without a store (A-191, A-192) | 0 differences |
+| TC-RUN-049 | REQ-RUN-047 | inspection | 0 | the import statements of `graph_run.py` and `graph_rule_set.py`, read with `ast` | only modules of the standard library, `networkx`, `graph_rule_set` and `graph_run` (A-190) | exact |
+
+TC-RUN-016 (AC-31) stays as it is and verifies REQ-RUN-016 together with TC-RUN-041. TC-RUN-030 to 035 verify REQ-RUN-030 to 035 unchanged and are part of the regression of TC-RUN-043.
+
+## Edge inputs of G-V4.GRAPHAPI.RUN
+| Requirement | Edge | Test ID | Expected result |
+|---|---|---|---|
+| REQ-RUN-040 | a map step with `workers` 2 | TC-RUN-042 | its items may overlap inside the step; the next step starts after the map step ended (D-475, key decisions) |
+| REQ-RUN-042 | the graph saved twice | TC-RUN-046 | version 2 runs |
+| REQ-RUN-045 | version 2 refused, version 1 sound | TC-RUN-047 | refused; the runner does not fall back to version 1 |
+| REQ-RUN-046 | research: 22 data steps that no step reads, the result `var.answer#2` among them | TC-RUN-048 | the value of `var.answer#2`, as the old runner's answer |
+| REQ-RUN-047 | an import inside a function or under `try` | TC-RUN-049 | counted: every import statement of the module is read, wherever it stands |
+| REQ-RUN-048 | the variant named by the caller is a different pipeline than the skill's own | TC-RUN-050 | the variant runs on the old runner; the store is not read |
+
+## Smoke tests of G-V4.GRAPHAPI.RUN (run in Phase 6, target environment)
+| Test ID | Verifies | Target | Conditions | Expected result |
+|---|---|---|---|---|
+| SMOKE-RUN-001 | REQ-RUN-042, REQ-RUN-044 | the owner's host, the installed release, a throw-away files store | verify_claim saved into the store and run once on MP-light with one claim of EV-verdicts dev | the run ends `done`; its run record names `verify.single@1` and version 1 |
+
+## Scenarios (G-V4.GRAPHAPI.RUN, reviewed by group 2026-11-24, D-478; A-190 to A-192)
+
+### TC-RUN-041 – The run follows the positions
+- Verifies: REQ-RUN-016
+- Given: a graph with two independent transforms listed `t2`, `t1`, each with a marker that appends its name to a list; the same graph listed `t1`, `t2`
+- When: each graph is run
+- Then: the first list is `t2`, `t1`; the second `t1`, `t2`
+
+### TC-RUN-042 – One step at a time
+- Verifies: REQ-RUN-040
+- Given: a graph with four independent transforms; each function records its start and end on a monotonic clock and sleeps 0.05 s between them; a map step with `workers` 2 after them
+- When: the graph is run
+- Then: each step starts at or after the end of the step before it in the order
+- And: the step after the map step starts after the map step ended (its items may overlap inside it)
+
+### TC-RUN-043 – The run reads the loaded graph (inspection and regression)
+- Verifies: REQ-RUN-041
+- Given: `graph_run.py` after the change; TC-RUN-016 to 019 and TC-RUN-030 to 039 as they are on `goal/v4`
+- When: a reviewer reads the module with the checklist of TR-RUN-008, and the named checks run
+- Then: `graph_run.py` scans no list `graph["nodes"]` or `graph["edges"]`; types, roles and names come from the loaded graph
+- And: the named checks are green and their files are unchanged against `goal/v4`
+
+### TC-RUN-044 – A skill with a stored graph runs from it
+- Verifies: REQ-RUN-042
+- Given: a throw-away files store with the converted graph of verify_claim saved through CORE's save path as `verify.single@1`; the read of N-2.3 wrapped so that it counts its calls; scripted replies; the answer of the in-memory converted run of the same claim, taken in the same check
+- When: verify_claim runs one claim
+- Then: the graph was read once, by its ID, at its newest version
+- And: the answer equals the answer of the in-memory converted run
+
+### TC-RUN-045 – Without a stored graph, as before
+- Verifies: REQ-RUN-043
+- Given: an empty throw-away store; the scripted replies of REQ-WFM-058; the model calls and answers of the six skills recorded in the oracle at `goal/v4`
+- When: each of the six skills runs its scripted input
+- Then: each makes the recorded model calls (order, prompt, options) and gives the recorded answer (0 differences)
+
+### TC-RUN-046 – The run record names graph and version
+- Verifies: REQ-RUN-044
+- Given: the store of TC-RUN-044 with `verify.single@1` saved twice (versions 1 and 2, the second with a changed description); an empty store
+- When: verify_claim runs once against each store
+- Then: the run record of the first run has `graph` = `verify.single@1` and `graph_version` = 2
+- And: the run record of the second run has neither field
+
+### TC-RUN-047 – A stored graph that cannot run is refused, named
+- Verifies: REQ-RUN-045
+- Given: the store of TC-RUN-044 with a version 2 of `verify.single@1` that has a cycle; a marker function per step
+- When: verify_claim runs
+- Then: the run ends `refused`, naming the rule `cycle`, the graph `verify.single@1` and version 2
+- And: every marker was called 0 times, and the runner did not fall back to version 1
+- And: with only version 1 in the store the run ends `done` and calls its markers (TR-RUN-006)
+
+### TC-RUN-048 – The answer of a run from the stored graph (A-190)
+- Verifies: REQ-RUN-046
+- Given: each of the six skills saved into its own throw-away store; the scripted replies of REQ-WFM-058 (TR-RUN-005); the answers the oracle of TR-RUN-002 recorded for the old runner
+- When: each skill runs its scripted input from the stored graph
+- Then: each run read its stored graph once and gives the recorded answer
+- And: research, whose stored graph has 22 data steps that no step reads, answers with the value of its result step `var.answer#2`
+
+### TC-RUN-049 – The graph run stands on its own (inspection, A-190)
+- Verifies: REQ-RUN-047
+- Given: the source of `graph_run.py` and `graph_rule_set.py`
+- When: every import statement in them is read with Python's `ast` (also inside functions and `try` blocks)
+- Then: each imported module is in `sys.stdlib_module_names`, is `networkx`, or is `graph_rule_set` or `graph_run` (a relative import `from . import x` counts as `x`)
+- And: a module that imports `graph_model` is reported (the sound twin of the check, TR-RUN-007)
+
+### TC-RUN-050 – A variant run does not use the stored graph (A-191, A-192)
+- Verifies: REQ-RUN-048
+- Given: verify_claim and research, each with its own graph and its variant's graph (`verify.jury@1`, `research.baseline@1`, converted and bound under the skill's settings) saved into its own throw-away store with the counted read (TR-RUN-009), where asking for a graph's versions (`graph_versions`) counts as a read too (A-192); the scripted replies of REQ-WFM-058 (TR-RUN-005)
+- When: each skill runs its scripted input with its variant, once against its store and once on a Core without a store
+- Then: the store was asked for no graph's versions and read 0 times, and the run record has no `graph` and no `graph_version`
+- And: the model calls (order, prompt, options) and the answer equal those of the run without a store (verify_claim: 3 calls, research: 1, both `done`)
+- And: the sound twin, the same skill without a variant against the same kind of store (both graphs saved), asks for its own graph's versions once and reads its own graph once (both counters can fire, TR-RUN-007)
+
+### SMOKE-RUN-001 – One skill from its stored graph on the target
+- Verifies: REQ-RUN-042, REQ-RUN-044
+- Given: the owner's host with the installed release, MP-light, a throw-away files store with verify_claim saved
+- When: verify_claim runs one claim of EV-verdicts dev
+- Then: the run ends `done` and its run record names `verify.single@1` and version 1

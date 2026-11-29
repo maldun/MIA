@@ -5,11 +5,11 @@
   (graph_rule_set, REQ-WFM-162), then the record checks; a refusal for broken rules carries the report in `rules` and names the parts of every item
   in `named`, in order, repeats kept (REQ-WFM-150, REQ-WFM-163).
 - check_graph(graph) -> the same parts as a flat list (REQ-WFM-164).
-- read_graph(graph_id, version=None) -> the stored graph dict.
+- read_graph(graph_id, version=None) -> the stored graph dict; also of a kind the program does not know, its members from the known tables (REQ-WFM-172).
 - topological_order(graph_id) -> the node IDs of a stored graph in an order in which every edge points forward.
 
 Node fields are the proposal of goal.md: data nodes `value`, `parameters`; transform and master `toolbox_id`; master `stop`
-({"max_repetitions": n} and/or {"max_seconds": s}, the names of IF-301 v2). find_cycle stays here for the runner (N-2.4.1).
+({"max_repetitions": n} and/or {"max_seconds": s}, the names of IF-301 v2).
 """
 
 from collections import namedtuple
@@ -37,37 +37,17 @@ def _kind(graph):
     return kind if isinstance(kind, str) and kind in MEMBER_TABLES else None
 
 
+def _member_tables(kind):
+    """(node tables, edge tables) a header of `kind` pins its members in: its own pair, or for a kind the program does not know every known pair,
+    since a newer program may keep such a graph's members in either (REQ-WFM-172, round 05 finding 7)"""
+    if kind in MEMBER_TABLES:
+        return tuple((table,) for table in MEMBER_TABLES[kind])
+    return tuple(tuple(pair[i] for pair in MEMBER_TABLES.values()) for i in (0, 1))
+
+
 def _parts(report):
     """The parts of every item of a rule report, in order, repeats kept (REQ-WFM-150, REQ-WFM-164)."""
     return [part for item in report for part in item["parts"]]
-
-
-def find_cycle(ids, edges):
-    """One cycle as node IDs, first ID repeated at the end, or None. Iterative, so a long chain does not depend on the Python stack (F-12)."""
-    following = {i: [] for i in ids}
-    for edge in edges:
-        following[edge["from"]].append(edge["to"])
-    state = {}      # 1 = on the current path, 2 = done
-    path = []
-    for root in ids:
-        if root in state:
-            continue
-        state[root] = 1
-        path.append(root)
-        walk = [iter(following[root])]      # one iterator of followers per node on the path
-        while walk:
-            for nxt in walk[-1]:
-                if state.get(nxt) == 1:
-                    return path[path.index(nxt):] + [nxt]
-                if nxt not in state:
-                    state[nxt] = 1
-                    path.append(nxt)
-                    walk.append(iter(following[nxt]))
-                    break
-            else:
-                state[path.pop()] = 2
-                walk.pop()
-    return None
 
 
 def check_graph(graph):
@@ -76,20 +56,8 @@ def check_graph(graph):
     return _parts(graph_rule_set.rule_report(graph))
 
 
-def order_of(graph):
-    """The node IDs of a graph dict in an order in which every edge points forward (also used by the run, N-2.4.1)."""
-    waiting = {n["id"]: 0 for n in graph["nodes"]}
-    following = {i: [] for i in waiting}
-    for e in graph["edges"]:
-        waiting[e["to"]] += 1
-        following[e["from"]].append(e["to"])
-    order = [i for i, w in waiting.items() if w == 0]
-    for node in order:      # the list grows while it is walked
-        for nxt in following[node]:
-            waiting[nxt] -= 1
-            if waiting[nxt] == 0:
-                order.append(nxt)
-    return order
+# REQ-RUN-047 (A-190): the order lives in the rule set, so the graph run imports nothing of MIA but it; the same function for the callers here
+order_of = graph_rule_set.order_of
 
 
 class GraphModel:
@@ -176,14 +144,24 @@ class GraphModel:
         data = header["data"]
         local = lambda record_id: graph_tables.split_scoped(record_id)[1]      # noqa: E731
 
-        def member(table, pin):
-            doc = self.tables.get(table, pin["id"], pin["version"])["doc"]
+        def member(tables, pin):
+            doc = self._pinned(tables, pin)
             ends = {end: local(doc[end]) for end in ("from", "to") if end in doc}
             return {**doc, "id": local(doc["id"]), **ends}
-        node_table, edge_table = MEMBER_TABLES[data["kind"]]
-        kind = {"kind": "context"} if data["kind"] == "context" else {}        # a workflow graph keeps the shape it had before (REQ-WFM-157)
+        node_tables, edge_tables = _member_tables(data["kind"])
+        kind = {} if data["kind"] == "workflow" else {"kind": data["kind"]}        # a workflow graph keeps the shape it had before (REQ-WFM-157)
         return {"id": header["id"], **kind, **{key: data[key] for key in HEADER},
-                "nodes": [member(node_table, pin) for pin in data["nodes"]], "edges": [member(edge_table, pin) for pin in data["edges"]]}
+                "nodes": [member(node_tables, pin) for pin in data["nodes"]], "edges": [member(edge_tables, pin) for pin in data["edges"]]}
+
+    def _pinned(self, tables, pin):
+        """The record a header pins, from the first of `tables` that holds it; StorageError not_found naming the record when none does."""
+        for table in tables:
+            try:
+                return self.tables.get(table, pin["id"], pin["version"])["doc"]
+            except StorageError as err:
+                if err.code != "not_found":
+                    raise
+        raise StorageError("not_found", detail=pin["id"])
 
     def graph_versions(self, graph_id):
         """The versions of a stored graph, oldest first: [{"version", "author", "time"}] (REQ-WFM-158)."""
