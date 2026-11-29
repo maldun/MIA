@@ -1,35 +1,92 @@
-# A-270 (draft): IF-104 v3 golden 11 and 12, the answer key `copy`, route 14's refusal order, the changed checks of EDIT and TRANSFER, the triggers of TD-91 to TD-94 (G-V4.EDITPLUS, 2026-11-29)
+# A-270: EDITPLUS's red tests and the joint amendment of IF-104 v3 (golden 11 and 12, the answer key `copy`, route 14's refusal order), the changed checks of EDIT and TRANSFER, the triggers of TD-91 to TD-94 (G-V4.EDITPLUS, 2026-11-29)
 
-Status: Draft (Plan step 3, written by the agent as text for step 4; nothing staged, no protected file touched). Step 4 turns it into the amendment with its drafts under `specs/mia/amendments/A-270/` and the owner's install script; the owner approves it and installs it outside the implementing session (TR-EDITPLUS-012).
+Status: **Proposed** (Plan step 4, written by the agent outside any implementing session; staged under `specs/mia/amendments/A-270/`, nothing installed). The owner approves it and installs it with `tools/apply_amendment_a270.sh --do` (TR-EDITPLUS-012); the consumers agree in G-V4's Joint amendments table (row A-270). Was `A-270-draft-note.md` (Plan step 3, approved with the test spec, D-812 of EDITPLUS's block, renumbered D-902).
 
-- From: D-673 (golden 11 and 12 copy a step `cp2.multi` does not have, found in EDIT's step 4), D-800 (`step.write`), D-794 (the key `copy`), D-783 (the Trigger lines), D-785 (`demo.one` for a kind the editor cannot change), D-787 and D-798 (REQ-API-066 and REQ-GA-043 changed), and two findings of EDITPLUS's step 3 (points 3 and 4 below, decided D-803 and D-804).
-- Joint amendment (M35): IF-104 v3 is shared; the consumers VIEW, EDIT, CONTEXT and REPLAY agree in G-V4's Joint amendments table (as D-612 did for A-210); TRANSFER agrees for REQ-API-066 and TC-API-066. REPLAY's golden store does not use golden 11 (D-710) but builds on the suites' fixture, which point 3 changes in `plan.b` only.
+- From: D-673 (golden 11 and 12 copy a step `cp2.multi` does not have), D-800 (`step.write`), D-794 (the key `copy`), D-783 (the Trigger lines), D-785 (`demo.one` for a kind the editor cannot change), D-787 and D-798 (REQ-API-066 and REQ-GA-043 changed), D-803 (the suites' `plan.b`), D-804 (route 14's order), D-805 (1500 × 900), D-807 (`demo.two`, `odd.plan2`), D-808 (planted defects of `.mjs` checks wait for REPLAY's runner), D-809 (TC-GA-166 rewrites the request).
+- Joint amendment (M35): IF-104 v3 is shared; VIEW, EDIT, CONTEXT and REPLAY agree; TRANSFER agrees for REQ-API-066 and TC-API-066.
 
-## What changes
-1. **`contracts/IF-104-graph-api.md`, v3 Golden examples 11 and 12** (D-673, D-800): "step `a`" becomes "step `step.write`" in both (four places); golden 11 also says the answer carries no `copy` key when no copy is set.
-   - 11. Copy: `owner` copies step `step.write` of `cp2.multi` into `plan.b`: `plan.b` gets a new version with step `step.write` (same `data`, no connections), `changed: true`; `changes` of `plan.b` lists it as `editor` with one `add_step` entry; a later change of `step.write` in `cp2.multi` leaves `plan.b` unchanged.
-   - 12. Copy refusals: copying `step.write` into `plan.b` again gives 409 `name_taken`; into `cp2.multi` itself 422 `same_graph`; into `ctx.one` 422 `kinds_differ` with `from_kind: "workflow"`, `to_kind: "context"`, also with an empty `name`; none writes a version.
-   - The store sentence above the examples: "`plan.b`, a second workflow graph" becomes "`plan.b`, a second workflow graph with the one data step `var.b`".
-2. **The answer key `copy`** (D-794), added to v3 without a new version (as v2's live-store fields): a new paragraph "v3 Answers of the write routes while a copy is set": while the backend reads a copy (REQ-API-060), the answers of routes 9, 10, 11 and 14 carry `copy`: `"moved"` when the written graph was moved into the copy before the answer, `"behind"` when the move did not run (the copy's lock held by a sync, or a conflict); the write stands in the live store and the next sync carries it. Without a copy the key is absent. Routes 9, 10, 11 and 14 answer 503 `store_unreachable` while the live store does not answer, also when the copy could be read (v2's row "the store cannot be reached" extended by "or, with a copy set, the live store"). Version table: a row `v3 (A-270)` naming both additions. The mocks never set a copy, so they never send the key (their store answer stays `shown: live`).
-3. **Finding of step 3, the suites' `plan.b`** (D-803): `tests/acceptance/contract/test_if_104_v3_graph_api.py` builds `plan.b` as `small("plan.b", "tool.a")`, which has the steps `var.in`, `step.write`, `var.out`; golden 11 with `step.write` would then be refused `name_taken`. The page helper's `plan.b` (`EDIT_VERSIONS` of `tests/helpers/graph_edit_page.mjs`) has the one step `var.b`. Decided D-803: the Python and the JS v3 suites build `plan.b` as the page helper does (description `a second workflow graph`, one step `var.b` `{"type": "data", "value": "b"}`, no connection); no golden example before 11 reads `plan.b`'s steps.
-4. **Finding of step 3, route 14's refusal order in the v3 mocks** (D-804): both mocks check `name` (empty or with a slash) before the kinds of the two graphs, and `same_graph` before `kinds_differ`; IF-104 v3 "Kinds the editor cannot change" and REQ-API-098 put the kinds first ("before any other check of the body", "also with an empty `name`"). Decided D-804, the order, in `tests/helpers/mocks/if_104_v3_graph_api.py` `copy_step` and `.mjs` `_copyStep`: `step` and `target` texts (`invalid` `step and target`; without them no graph can be looked up), the two graphs (`not_found`), `kinds_differ`, `unknown_kind` and `not_editable` of the target, then `invalid` `name`, `same_graph`, the step (`not_found` step), `name_taken`, the rules. The contract text gets one sentence naming this order (D-611 (6): one fixed order). `same_graph` after the kinds changes no answer (one graph has one kind).
-5. **The v3 suites**: TC-IF-104-33 (golden 11) and TC-IF-104-34 (golden 12) added to both suites, on both mocks and on the files and PostgreSQL backends, as `test-spec.md` of G-V4.EDITPLUS states them; the suite docstrings' sentence "Golden 11 and 12 (copy-step) are written by G-V4.EDITPLUS's plan" replaced by the two case IDs. CONTEXT's TC-IF-104-35 (golden 16) is added to the same files on `goal/v4.context`: whichever merges second resolves (D-785).
-6. **Changed checks of other goals** (as the test spec's table "Protected checks this goal changes"):
-   - `tests/acceptance/graph_edit_page.test.mjs` TC-GA-057: after the save, one `PUT /api/v2/graphs/cp2.multi/arrangement`; the last assertion `writes(mock)` equals the save, that arrangement save and the restore (REQ-GA-043 changed, REQ-GA-143). Example line updated. A refused Keep is the mock's 409 `conflict` (D-806).
-   - the same file, TC-GA-075: `ctx.one` replaced by `demo.one` seeded without a profile (TR-EDITPLUS-002); at the end, the page's route 2 answered `live_reachable: false` through EDITPLUS's answer helper (TR-EDITPLUS-003): `read-only` (REQ-GA-017 changed).
-   - `tests/acceptance/test_graph_edit_browser.py` TC-GA-072: `self.assertEqual([m for m, u in self.not_written(self.requests[before_keep:])], ["PUT"])` becomes `["PUT", "PUT"]` with the second's path the arrangement; the comment "Keep sent one save" becomes "Keep sent one save and then one arrangement save".
-   - `tests/acceptance/test_transfer_backend.py` TC-API-066: the move replaced by a recording stand-in; a restore, an arrangement save and a copy into `plan.b` added; the copy unchanged entry by entry; the stand-in called once per write with the written graph (REQ-API-066 changed).
-   - Test requirements in force that list these checks (`specs/mia/test-requirements.md`): TR-EDIT-007's exceptions and TR-TRANSFER-007's Applies to need no change of text beyond naming A-270 in their History; TR-EDITPLUS-012 names the exceptions.
-7. **`specs/mia/deferred.md`, the Trigger lines of TD-91 to TD-94** (D-783): each becomes "met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge"; "Target check: specified only" becomes the check IDs (TD-91: TC-GA-160; TD-92: TC-GA-162, TC-GA-163; TD-93: TC-GA-164; TD-94: TC-GA-161).
+## What and why
+1. **The red tests of EDITPLUS** (the approved `test-spec.md`, 49 checks; TR-EDITPLUS-001 to 013): page checks on the IF-104 v3 JS mock, Firefox checks at 1500 × 900, backend checks of route 14 and of the writes while a copy is set, golden 11 and 12 in both v3 suites, two smoke checks. Hooks they name: `specs/mia/goals/G-V4.EDITPLUS/page-interface-note.md` (Draft, for the owner with this amendment).
+2. **IF-104 v3 contract text** (`contracts/IF-104-graph-api.md`): golden 11 and 12 copy `step.write` (four places), golden 11 says the answer has no `copy` key, golden 12 adds "also with an empty `name`"; the store sentence names `plan.b`'s one data step `var.b`; one sentence fixing route 14's refusal order; a section "v3 Answers of the write routes while a copy is set" (the key `copy`: `moved` or `behind`, absent without a copy); an error row "with a copy set, the live store cannot be reached: 503 `store_unreachable`, routes 9, 10, 11, 14"; a version row `v3 (A-270)`. Additive: v3 keeps its number.
+3. **Both v3 mocks** (`tests/helpers/mocks/if_104_v3_graph_api.py`, `.mjs`): only `copy_step` / `_copyStep`, the order of D-804 (texts, the two graphs, `kinds_differ`, the target's `unknown_kind`/`not_editable`, then `name`, `same_graph`, the step, `name_taken`, the rules); a request that meets only one refusal gets the same answer as before.
+4. **Both v3 suites**: the fixture `plan.b` as the page helper's (one step `var.b`, D-803); TC-IF-104-33 (golden 11) and TC-IF-104-34 (golden 12) added; the Python suite's real side gets `copy_step`; the docstrings name the two cases.
+5. **Changed checks of other goals** (TR-EDITPLUS-012): TC-GA-057 (one arrangement save right after the save; the last assertion lists save, arrangement, restore), TC-GA-075 (`demo.one` in place of `ctx.one`, with A-230's helper text word for word so the second merge of CONTEXT and EDITPLUS meets identical lines; at the end a page whose route 2 answers `live_reachable: false` says `read-only`), TC-GA-072 (Keep sent `["PUT", "PUT"]`, the second to `.../arrangement`; a bounded wait on the request record, at most 10 s, because the arrangement save follows the save's answer), TC-API-066 (the move replaced by a recording stand-in; restore, arrangement save and copy added; the stand-in called with `cp2.multi` three times and `plan.b` once).
+6. **`specs/mia/deferred.md`**: TD-91 to TD-94 Trigger "met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)"; Target check TC-GA-160 (TD-91), TC-GA-162, 163 (TD-92), TC-GA-164 (TD-93), TC-GA-161 (TD-94).
+7. **`specs/mia/test-requirements.md`** (staged flat as `A-270/specs-mia-test-requirements.md`, the deny rule also blocks the mirrored path): only the History lines of TR-EDIT-007 and TR-TRANSFER-007 name A-270; text and Status unchanged.
 
-## Not changed
-IF-104 v1 and v2 text; goldens 1 to 10 and 13 to 16; every other check of VIEW, EDIT, TRANSFER and REPLAY (the test spec lists the ones that run unchanged); IF-302 `arrangements`; TRANSFER's move and sync.
+Not changed: IF-104 v1, v2; goldens 1 to 10 and 13 to 16; every other check of VIEW, EDIT, TRANSFER, REPLAY; VIEW's and EDIT's page helpers; `edit_fixtures.py` (its `plan.b` has no `step.write` either); IF-302.
+
+## Every path the script writes (`--do`)
+New: `tests/helpers/editplus_page.mjs`, `tests/helpers/editplus_stores.py`, `tests/helpers/editplus_server.py`, `tests/acceptance/graph_editplus_page.test.mjs`, `tests/acceptance/test_editplus_backend.py`, `tests/acceptance/test_editplus_browser.py`, `tests/smoke/smoke_editplus.py`, `tests/smoke/smoke_editplus_mvp.py`.
+Changed: `contracts/IF-104-graph-api.md`, `tests/helpers/mocks/if_104_v3_graph_api.py`, `tests/helpers/mocks/if_104_v3_graph_api.mjs`, `tests/acceptance/contract/test_if_104_v3_graph_api.py`, `tests/acceptance/contract/test_if_104_v3_graph_api.test.mjs`, `tests/acceptance/graph_edit_page.test.mjs`, `tests/acceptance/test_graph_edit_browser.py`, `tests/acceptance/test_transfer_backend.py`, `specs/mia/deferred.md`, `specs/mia/test-requirements.md` (from `specs/mia/amendments/A-270/specs-mia-test-requirements.md`).
+Each other file comes from `specs/mia/amendments/A-270/<same path>`. `bash tools/apply_amendment_a270.sh` shows the diffs (`--readable`, `--full`); `--report` runs the checks on a scratch copy.
+
+## Checks written
+| File | Checks |
+|---|---|
+| `tests/acceptance/graph_editplus_page.test.mjs` | TC-GA-140 to 144, 145 (skipped: "needs G-V4.REPLAY's replay part (D-693)", TR-EDITPLUS-010), 146 to 151, 153 to 162, 164 |
+| `tests/acceptance/test_editplus_browser.py` | TC-GA-152, 163, 165, 166, 167 |
+| `tests/acceptance/test_editplus_backend.py` | TC-API-096 (files, PostgreSQL), 097, 098, 099, 100, 101 (files, PostgreSQL), 102, 103 (PostgreSQL closed port, files folder missing) |
+| both v3 suites | TC-IF-104-33, 34 (mock, files, PostgreSQL; JS: mock, real skipped) |
+| `tests/smoke/smoke_editplus.py`, `smoke_editplus_mvp.py` | SMOKE-EDITPLUS-001, 002 |
+| changed | TC-GA-057, 075 (`graph_edit_page.test.mjs`), TC-GA-072 (`test_graph_edit_browser.py`), TC-API-066 (`test_transfer_backend.py`) |
+
+## The red state (evidence, scratch copy of `f273ad56` with the drafts installed; node 22.22.0, venv mia312, Firefox 157.0 headless; 2026-11-29)
+- Page checks: 21 red, each by assertion naming its first missing hook or behaviour (`#arrangement-save not found`, `[data-copy-form] select[data-copy-target] not found`, `#store-try-again not found`; TC-GA-143 without the arrangement request, TC-GA-155 `editing` instead of `read-only`, TC-GA-158 no band line, TC-GA-160 "the page threw instead of naming the failure", TC-GA-161 `cp2.multi`'s steps drawn after `plan.b` was chosen, TC-GA-162 `borderDashes [4, 3]`, width 1); TC-GA-145 skipped with its reason; **TC-GA-164 green** (question 1).
+- EDIT's page checks: TC-GA-057 red (0 arrangement saves), TC-GA-075 red only at its new last part (`editable`, not `read-only`); the other 11 green.
+- Browser: TC-GA-152 red (route 14: Flask's 404), 163 (`window.graphViewTest.border` missing), 165 (`#arrangement-save` missing), 166 (the copy form missing), 167 (after Keep the copy still shows version 6: no move); TC-GA-072 red only at Keep's requests (`['PUT'] != ['PUT', 'PUT']`).
+- Backend: TC-API-096 to 099 red on the missing route 14 (files and PostgreSQL), TC-API-101 (both) and 102 red on the missing `copy` key, TC-API-103 red (files: the writes answer 404 `not_found` from the empty "live store"; PostgreSQL: route 14 missing, 9 to 11 already 503); **TC-API-100 red in its setup** (question 2); TC-API-066 red on the missing route 14 (save, restore, arrangement in the live store already pass).
+- v3 suites: TC-IF-104-33 and 34 green on both mocks, red on files and PostgreSQL ("no route POST .../copy-step"); TC-IF-104-34 fails on today's mocks (`invalid name` before `kinds_differ`, D-804's defect), so the mock change is caught.
+- Smoke: both "cannot run" (exit 2) without a target; the database name check refuses any name but `mia_smoke`.
+- No import or collection error anywhere.
+
+## Stays green (same scratch copy)
+Node suite without EDITPLUS's file and the two changed checks: 347 passed, 31 skipped (the `[real]` cases), 0 other failures; VIEW's browser checks (8) OK; EDIT's browser checks OK except TC-GA-072; EDIT's backend checks (11) OK; VIEW's backend checks (9) OK; IF-104 v1 (10) and v2 (33) suites OK; the v3 suite OK except TC-IF-104-33/34 on the real side (the 15 existing cases green on files and PostgreSQL with the new `plan.b`); TRANSFER's backend checks OK except TC-API-066. CONTEXT and REPLAY are not merged into `goal/v4`, so their checks are not in this branch.
+
+## Expected values reachable (scratch-only stand-ins, never committed)
+A stand-in "Save arrangement" with a status band in `editor.js`, `saveArrangement` in `api.js`, a ticket guard in `viewer.js` `openGraph` and the border rule of REQ-GA-158 in `drawing.js` make TC-GA-140, 141, 142, 144, 161 and 162 pass, with no other node check turning red; the mocks make TC-IF-104-33 and 34 pass.
+
+## One value recalculated by hand (TC-GA-141)
+VIEW's recording drawing places a step that has no saved or dropped place at x = 100 × its index, y = 0 (`recordingDrawing` in `tests/helpers/graph_view_page.mjs`); cp2.multi version 4 has no arrangement, its steps in stored order are `var.in` (0), `step.write` (1), `var.out` (2). After the drag of `var.in` to (120, −40) the drawn places are `var.in` (120, −40), `step.write` (100, 0), `var.out` (200, 0), so the one route 11 request must carry exactly `{"var.in": {"x": 120, "y": -40}, "step.write": {"x": 100, "y": 0}, "var.out": {"x": 200, "y": 0}}` (±1 px for the two read from the drawing). The stand-in run sent exactly that.
+
+## Planted defects (TR-EDITPLUS-011, D-808)
+Not run here. The page checks TC-GA-141, 143, 144, 147, 153, 155, 156, 159, 160, 161, 162, 164 are `.mjs`: their planted-defect runs wait for REPLAY's merge into `goal/v4`, which brings the Node runner of `tools/plant_defects.py` and its baseline; EDITPLUS adds no runner. The Python checks (TC-GA-152, TC-IF-104-34, TC-API-098, 101, 102, 103) run with the tool as it is, in the task that builds the behaviour. Shown here already: TC-IF-104-34 catches "the name checked before the kinds" on both mocks.
+
+## Questions for the owner (next free decision D-904; EDITPLUS's block D-900 to D-929)
+1. **TC-GA-164 is green today.** The mock and the real backend give every transform step its trust fields (`it is not in the toolbox` without an entry), so `step.plain` shows all five already; TD-93's case is a `steps` entry *without* trust fields (as for a step added in an editing session). Recommended: the check answers `sample.plain`'s route 4 through EDITPLUS's answer helper with `steps["step.plain"] = {"kind": "transform"}` and expects the five fields (trust `untrusted` with its reason, `none` where missing); TR-EDITPLUS-002/003 name that answer. Other: keep it as it is (a guard, not a red check).
+2. **TC-API-100's setup does not hold.** Route 9 refuses `plan.b` with `step.bad` (`toolbox_id: 5`) as `422 refused` (`rule: schema_break`, `detail: toolbox_id`: the record check), not `422 rules_broken` as TR-EDITPLUS-004 says. Recommended: TR-EDITPLUS-004 expects route 9's record-check refusal (REQ-API-100 covers "or the record check refuses it"); the check is otherwise as staged. Other: `step.bad` becomes `{"type": "loop"}`, which route 9 answers `rules_broken` (`step_kind`).
+3. **TC-GA-158 and the arrangement save after Keep.** After a Keep answered `copy: "behind"` the page also sends the arrangement (REQ-GA-143), whose answer REQ-GA-142 would announce in the same one-line band. Recommended: REQ-GA-142's line only for the button; the check expects exactly the Keep's line (as staged). Other: the band shows the Keep's line and then the arrangement line.
+4. **A files live store that is missing (TC-API-103, TC-GA-167).** In the real start the files live store is the data folder that also holds the accounts, so renaming it away logs everyone out. Recommended: as staged, these cases run the same blueprint through `create_app(copy, …, live=…)` with an accounts store of their own; the PostgreSQL case of TC-API-103 keeps the real start.
+5. **TC-GA-167 and TC-API-102 start from a synced copy.** With AC-006's lag the page shows the copy's version 4 and Keep sends `expected_version: 4` against the live store's 6: a 409 conflict; TC-API-102's lag would count cp2.multi before the save. Recommended: as staged, AC-006 with the copy synced first. Other: keep the lag and expect the conflict.
+6. **The checksum of SMOKE-EDITPLUS-002.** `deploy/deploy-current.sh` computes none (TR-EDITPLUS-009 says "as it computes it"). Recommended: as staged, the smoke check computes its own (sha256 over every file of the release's volume, mounted read-only); TR-EDITPLUS-009's wording follows at the merge.
+7. **The page-interface note** (`specs/mia/goals/G-V4.EDITPLUS/page-interface-note.md`, Draft): approve the hook names and "no new module" (the controls in `editor.js` and `viewer.js`).
+8. **The order with CONTEXT.** CONTEXT's A-230 (installed on `goal/v4.context`) changes the same lines of `graph_edit_page.test.mjs` (TC-GA-065, 075), both v3 mocks, both v3 suites and the contract; whichever merges second into `goal/v4` resolves (D-785). TC-GA-075 here uses A-230's helper text word for word.
 
 ## Agreement (for G-V4's Joint amendments table)
 | Consumer | What it agrees to | Box |
 |---|---|---|
 | G-V4.VIEW | golden 11, 12 text; the key `copy` is additive; route 14's order | [ ] |
 | G-V4.EDIT | the mocks' order; the suites' `plan.b`; TC-GA-057, 072, 075 changed | [ ] |
-| G-V4.CONTEXT | the suites' fixture `plan.b`; TC-IF-104-35 beside 33 and 34 | [ ] |
+| G-V4.CONTEXT | the suites' fixture `plan.b`; TC-IF-104-35 beside 33 and 34; TC-GA-075 with A-230's `demo.one` | [ ] |
 | G-V4.REPLAY | the suites' fixture `plan.b` (its golden store builds on it, D-710) | [ ] |
 | G-V4.GRAPHSTORE.TRANSFER | REQ-API-066 changed; TC-API-066 changed | [ ] |
+
+The row of G-V4's `goal.md` (Joint amendments) is prepared: A-270, proposed, boxes empty.
+
+## Install (the owner, on `goal/v4.editplus`)
+```
+bash tools/apply_amendment_a270.sh             # look
+bash tools/apply_amendment_a270.sh --report    # the checks on a scratch copy
+bash tools/apply_amendment_a270.sh --do        # install, then run the checks
+git add contracts/IF-104-graph-api.md tests/helpers/mocks/if_104_v3_graph_api.py tests/helpers/mocks/if_104_v3_graph_api.mjs \
+  tests/acceptance/contract/test_if_104_v3_graph_api.py tests/acceptance/contract/test_if_104_v3_graph_api.test.mjs \
+  tests/acceptance/graph_edit_page.test.mjs tests/acceptance/test_graph_edit_browser.py tests/acceptance/test_transfer_backend.py \
+  tests/helpers/editplus_page.mjs tests/helpers/editplus_stores.py tests/helpers/editplus_server.py \
+  tests/acceptance/graph_editplus_page.test.mjs tests/acceptance/test_editplus_backend.py tests/acceptance/test_editplus_browser.py \
+  tests/smoke/smoke_editplus.py tests/smoke/smoke_editplus_mvp.py specs/mia/deferred.md specs/mia/test-requirements.md
+git commit -m "plan: A-270 installed (red tests of EDITPLUS, joint amendment of IF-104 v3)"
+git tag plan-baseline-editplus
+```
+
+## Approval
+- [ ] A-270 approved by the owner (name, date), questions 1 to 8 answered
