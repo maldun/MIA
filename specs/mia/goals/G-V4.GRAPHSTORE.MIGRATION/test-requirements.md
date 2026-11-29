@@ -1,6 +1,6 @@
 # Test requirements: G-V4.GRAPHSTORE.MIGRATION
 
-**Test spec:** `test-spec.md`   **Status:** Approved by the owner 2026-11-29 (each item signed); written by the agent by delegation (D-560)
+**Test spec:** `test-spec.md`   **Status:** Approved by the owner 2026-11-29 (each item signed); written by the agent by delegation (D-560). Staged copy of amendments A-242 and A-243 (D-574, D-575): TR-MIGRATION-001, 005, 009, 011 changed by A-243; TR-MIGRATION-003 by A-242
 
 At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/test-requirements.md` (new section at the end), through an owner's script as for RUN. TR-CORE-001 and 002 (the failing backend) and TR-TRANSFER-004 (interruptions counted by writes) are adopted where named.
 
@@ -16,7 +16,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 | 5 | SM | The smoke check on the owner's copy | TR-MIGRATION-012 |
 
 ### TR-MIGRATION-001 – Exact values
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-302-15
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-302-15, TC-WFM-218, TC-WFM-219
 - Requirement: REQ-WFM-200
 - Group: EX
 - Kind: unit
@@ -25,7 +25,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Approved
+- Status: Draft (changed by A-243, D-575; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-002 – The review document comes from the extension
 - Applies to: TC-WFM-201, TC-WFM-200, TC-WFM-206, TC-WFM-215
@@ -43,11 +43,11 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Requirement: REQ-WFM-216
 - Group: DA
 - Kind: setup
-- Text: The import checks shall compare with the fixture graphs in `tests/fixtures/graphs` that RUN's checks and equivalence runs used, unchanged against `goal/v4` at `d3d449bb`, and fail when a fixture differs from that commit.
-- Rationale: the import must give exactly the graphs on which RUN decided the six skills (D-490, D-495), so no eval run is needed here; a fixture changed to match the import would hide a difference.
+- Text: The import checks shall compare with the fixture graphs in `tests/fixtures/graphs` as converted with each skill's own budget, as RUN's equivalence runs converted them (`tools/eval.py store_skill_graph`, D-495), unchanged against commit `45260553` (A-242, D-574), and fail when a fixture differs from that commit.
+- Rationale: the import must give exactly the graphs on which RUN decided the six skills (D-490, D-495), so no eval run is needed here; a fixture changed to match the import would hide a difference. Before A-242 the fixtures were converted with a fixed 300 s and differed from RUN's runs for research and verify_computable in `stop.max_seconds` (F-1).
 - Credibility aspect: reference accuracy
-- Verified by: inspection (git diff of the fixtures against `d3d449bb`)
-- Status: Approved
+- Verified by: inspection (git diff of the fixtures against `45260553`)
+- Status: Draft (changed by A-242, D-574; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-004 – The fingerprint is computed by hand
 - Applies to: TC-WFM-206, TC-WFM-207
@@ -61,15 +61,15 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Status: Approved
 
 ### TR-MIGRATION-005 – Both backends, throw-away stores
-- Applies to: TC-WFM-200, TC-WFM-205, TC-SLY-042
+- Applies to: TC-WFM-200, TC-WFM-205, TC-SLY-042, TC-WFM-218, TC-WFM-219
 - Requirement: REQ-WFM-209
 - Group: EP
 - Kind: setup
-- Text: These checks shall run once on a files store in a new temporary folder and once on a throw-away PostgreSQL 16 under podman (data on tmpfs), started by the check; the PostgreSQL run may skip only when podman, the image or psycopg 3 is missing, and Verify runs it with the venv `mia312`, where it must not skip.
+- Text: These checks shall run once on a files store in a new temporary folder and once on a throw-away PostgreSQL 16 under podman (data on tmpfs), started by the check; the PostgreSQL run may skip only when podman, the image or psycopg 3 is missing, and Verify runs it with the venv `mia312`, where it must not skip. TC-WFM-218 and TC-WFM-219 run once, with the library store on a files store in a new temporary folder and the graph store on that throw-away PostgreSQL 16 (the installation with `"store": "database"`, A-243); they skip under the same conditions.
 - Rationale: the move and the removal touch both backends (HR-001, HR-003); a skip on the host's Python 3.14 is expected, not on the venv (CLAUDE.md).
 - Credibility aspect: validity domain
 - Verified by: inspection (the Verify log names the PostgreSQL run)
-- Status: Approved
+- Status: Draft (changed by A-243, D-575; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-006 – The failing backend
 - Applies to: TC-WFM-204, TC-WFM-207, TC-WFM-208, TC-WFM-213
@@ -107,15 +107,15 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Status: Approved
 
 ### TR-MIGRATION-009 – Each check can fail
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216, TC-WFM-218, TC-WFM-219
 - Requirement: HR-002
 - Group: CR
 - Kind: setup
-- Text: In the task that turns a check green, a planted defect shall make it fail, logged in the implementation log: only the newest version moved; a note dropped; a derived document moved; one graph saved before the bad one is found; a version moved twice on a re-run; the trial writing to the live store; a fingerprint of other rows accepted; removal before the archive; a removed version left behind; a remove of `graphs`; an import that always adds a version; a changed import saved without the yes; chat imported; a Core without store in the app; no `graph_unused`; a store error raised; a run without its answer step started; a snapshot without graph items; a restore by pointer; a half restore; an old item not mapped; review seeded over an old row; a `workflows` write left in `sync_skills`.
+- Text: In the task that turns a check green, a planted defect shall make it fail, logged in the implementation log: only the newest version moved; a note dropped; a derived document moved; one graph saved before the bad one is found; a version moved twice on a re-run; the trial writing to the live store; a fingerprint of other rows accepted; removal before the archive; a removed version left behind; a remove of `graphs`; an import that always adds a version; a changed import saved without the yes; chat imported; a Core without store in the app; no `graph_unused`; a store error raised; a run without its answer step started; a snapshot without graph items; a restore by pointer; a half restore; an old item not mapped; review seeded over an old row; a `workflows` write left in `sync_skills`; a moved graph saved into the library store instead of the graph store; a trial that copies only the library store; a removal that also removes from the graph store; a restore saved into the library store; review seeded into the library store (A-243).
 - Rationale: a check that cannot fail proves nothing; the list names one defect per check, each the likeliest way the requirement is missed.
 - Credibility aspect: discriminating power
 - Verified by: inspection (the implementation log)
-- Status: Approved
+- Status: Draft (changed by A-243, D-575; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-010 – Protected checks stay unchanged
 - Applies to: TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-302-15, TC-WFM-212
@@ -129,7 +129,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Status: Approved
 
 ### TR-MIGRATION-011 – No check touches the owner's data
-- Applies to: TC-WFM-200, TC-WFM-205, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-214, TC-RUN-060
+- Applies to: TC-WFM-200, TC-WFM-205, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-214, TC-RUN-060, TC-WFM-218, TC-WFM-219
 - Requirement: HR-001
 - Group: CR
 - Kind: setup
@@ -137,7 +137,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Rationale: the real move and the removal are the owner's (D-560); a check run in the main checkout must never change his data.
 - Credibility aspect: validity domain
 - Verified by: known answer (a guard asserted in each check)
-- Status: Approved
+- Status: Draft (changed by A-243, D-575; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-012 – The smoke check on a copy
 - Applies to: SMOKE-MIGRATION-001

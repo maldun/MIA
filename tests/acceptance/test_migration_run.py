@@ -3,7 +3,7 @@ Acceptance tests of the run with the live store (group SW of G-V4.GRAPHSTORE.MIG
 TD-96, TD-97, TD-99).
 
 Runs use RUN's Core on the scripted replies of REQ-WFM-058 with a recording model and recording tools, so "0 model calls" is counted, never assumed
-(TR-MIGRATION-007). The stored verify_claim graph is the fixture verify.single@1, unchanged against d3d449bb, which TC-WFM-209 shows the import
+(TR-MIGRATION-007). The stored verify_claim graph is the fixture verify.single@1, unchanged against 45260553, which TC-WFM-209 shows the import
 gives (TR-MIGRATION-003). TC-RUN-060 takes the graph store from graph_model.live_store, the one function web_app.py must call for its Core, and
 inspects web_app.py for that call (TR-MIGRATION-008). Every store is a new files store (TR-MIGRATION-011). Red until the runner task.
 RUN's pin of the old behaviour of TD-99 (tests/test_core_stored_graph.py, a storage error raised) is replaced by the implementing task.
