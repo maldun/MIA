@@ -10,7 +10,8 @@ Replaces `handover-2026-11-29-g-v4-migration-fix-round-next.md` (kept as history
 | Evidence | `goals/G-V4.GRAPHSTORE.MIGRATION/implementation-log.md`, section "Fix round of the Verify findings"; planted defects `goals/G-V4.GRAPHSTORE.MIGRATION/fix-round/defects.json` (ten, each caught by its new case) |
 | Regression set | after each group: unit suite green; acceptance scripts not OK only `test_decide_guard.py`, `test_judge_calibration.py` (`behaviour.FUNCTIONS` missing, red on every base, outside this goal) |
 | Open | V-7a (fingerprint sort order vs. interface text) was not in D-578's fix list and is untouched: the re-verify proposes interface text or code |
-| Test stack for the owner | project `mia-migtest` (port 8595) still runs the image of f7b792a3; rebuild from `50d03186` before looking at the fixes there |
+| Test stack for the owner | project `mia-migtest` (http 8595, https 8596), image `localhost/mia:g-v4-migration` id 6485cae38ebd built from `50d03186`, volume `mia-migtest_mia-data` (copy of `mia_mia-data`, real move run twice on it: `review` version 1, one record; old rows kept); stack folder `/home/maldun/.claude-work/jobs/0c1f13f9/tmp/migtest/src/deploy` (scratch: `bash up.sh down` there, then `podman volume rm mia-migtest_mia-data`) |
+| Feedback candidate | `specs/mia/feedback/FB-candidate-graph-description.md` (the graph page shows no description); number at the merge into `goal/v4` |
 
 ## Re-verify (fresh session, Phase 4)
 1. Re-verify the fix commits only (`git diff a6846ed9..50d03186` for code, `360b5589..a6846ed9` for the amendment): every A-244 case red on f7b792a3 and green now; protected material changed only by `a6846ed9`; the rules of D-579 against REQ-WFM-206, 207, 211, 225, 234, REQ-RUN-063, REQ-RTB-040 and IF-203 v4 / IF-302 v16 in `contracts/`.
