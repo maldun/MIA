@@ -10,7 +10,8 @@ Started 2026-11-29 from `plan-baseline-migration` (plan gate ticked 2026-11-28).
 | T-02 Trial, removal and the commands | done | f0ac320b | TC-WFM-205 (files, PostgreSQL), 207, 208, 217; TC-SLY-042 kept green (files, PostgreSQL); SMOKE-MIGRATION-001 green on a copy of a test store (review in three versions, ctx, a derived chat document; run through a symlink `MIA` to the worktree); new unit tests `test_migrate_documents.py` (3) | runbook section "Move of the old graph documents" |
 | T-03 The import | stopped (F-1) | – | TC-WFM-210, 211 green with the draft; TC-WFM-209 red for research and verify_computable | waits for the owner's decision on F-1; the draft `graph_import.py` is in the working tree, not committed |
 | T-04 Skills run from their stored graph in the app | waiting for T-03 | – | – | depends on T-03 |
-| T-05 Snapshots of stored graphs | done | (this commit) | TC-WFM-212 to 214; TC-IF-203-18 to 20 (mock and real side); TC-IF-203-21 skipped on both sides until IF-301 v6; v2 snapshot suite, `test_snapshot_store.py`, `test_library_snapshots.py`, IF-104 v1 and v2 suites, `test_view_backend.py` green; new unit tests `test_snapshot_graphs.py` (4) | |
+| T-05 Snapshots of stored graphs | done | f7163166 | TC-WFM-212 to 214; TC-IF-203-18 to 20 (mock and real side); TC-IF-203-21 skipped on both sides until IF-301 v6; v2 snapshot suite, `test_snapshot_store.py`, `test_library_snapshots.py`, IF-104 v1 and v2 suites, `test_view_backend.py` green; new unit tests `test_snapshot_graphs.py` (4) | |
+| T-06 The document form gets no new rows | done | (this commit) | TC-WFM-215, 216; `test_review_entry.py`, `test_review_wiring.py`, `test_run_workflow.py` changed with the behaviour | `tools/eval.py` needed no change: it writes no document row (its `store_skill_graph` saves the stored form) |
 
 ## Planted defects (TR-MIGRATION-009)
 Each defect patched in for one run of its check (script outside the repository, monkeypatching `graph_migration`); the check must fail.
@@ -31,11 +32,15 @@ Each defect patched in for one run of its check (script outside the repository, 
 | T-05 | a restore by pointer (a `current_versions` pointer for the graph, no new version) | TC-WFM-212 | fails |
 | T-05 | a half restore (no put back of a graph) | TC-WFM-213 | fails |
 | T-05 | an old item not mapped | TC-WFM-214 | fails |
+| T-06 | review seeded over an old row | TC-WFM-215 | fails |
+| T-06 | a `workflows` write left in `sync_skills` | TC-WFM-216 | fails |
 
 ## Findings
 | Finding | Task | Covered by test |
 |---|---|---|
 | F-1: TC-WFM-209 compares the import with the fixtures `tests/fixtures/graphs/research.escalate@1.json` and `verify.computable@2.json`, but `tools/make_core_fixtures.py` converted every pipeline with a fixed 300 s, while the interface ("built as `tools/eval.py store_skill_graph` builds it"), `skill_converter.run_converted` and RUN's `--stored` equivalence runs (D-495) convert with the skill's own budget (research 600 s, verify_computable 240 s). The two graphs differ only in `stop.max_seconds` of the master steps `step.read`, `step.escalate` (600 vs 300) and `step.repair` (240 vs 300); the other four skills have 300 s and match. So the fixtures are not "exactly the graphs RUN's equivalence runs used" (TR-MIGRATION-003, test spec). Stop condition: a protected test seems wrong. Options: (a) amendment: fixtures of these two regenerated with the skill budget (or TC-WFM-209 compares with the graph `store_skill_graph` builds); (b) the import converts with 300 s as the fixtures do, so the stored research graph stops its loops after 300 s instead of 600 s and differs from what RUN's runs measured. Recommended: (a) | T-03 | TC-WFM-209 (protected, red for two skills) |
+| F-2: with `"store": "database"` the app keeps the library (and so the old rows `workflows`, `context_graphs`, the snapshots and the seeded `review`) on the files store `data/db` (`web_app._votes_store`), but the stored graphs in the database (`_live_store`). The move, the removal and the snapshot restore work on one Storage, so on such an installation `move-documents --data data/db` would write the stored graphs into the files store, and `--database-url` would find no old rows. The owner's installation has no `"store"` setting (files: one store, checked in `deploy/setup_cfg.compose.json` and the checkout's `data/db` on 2026-11-29), so the move as built fits it. Not a stop for the tasks: an open question for the owner whether a database installation must be served (then an amendment: the move reads the old rows from the files store and writes into the live store) | T-06 | none yet (open question) |
+| F-3: seeding the review graph at app start (the `register` hook) broke TRANSFER's protected TC-API-062 and 064: a start must write no graph into the live store, or the copy shows a lag. Decided by the owner (D-576): the review is seeded when the first `/review` run starts; `entry.make`'s `run` calls `ensure_review_graph` before `run_review`, and the `register` hook is gone | T-06 | TC-API-062, 064 (protected, green again); TC-WFM-215, 216 |
 
 ## Plan amendments
 None.
@@ -58,9 +63,12 @@ None.
 | The snapshot store treats a library without `graph_ids` as one of IF-203 v2 without stored graphs (no graph items, old items by pointer only): the protected `tests/helpers/snapshot_lab.py` library of `test_snapshot_store.py` has no graph operations | `snapshot_store.SnapshotStore.graphs` | none |
 | An old-kind item that is gone and that no `migrate` entry names is refused before the automatic `before restore of` snapshot is written (IF-203 v4 asks only that nothing changes) | `snapshot_store._resolved` | none; unit test `test_an_unmapped_old_item_is_refused_before_anything_is_written` |
 | A graph put back after a failed restore gets a `restore` record whose reason is `put back after the failed restore of <name>` | `snapshot_store._put_back` | IF-203 v4 says "saving its content from before the call as a new version"; the record's reason is not fixed |
+| `WorkflowLibrary.storage` (read-only) gives the review extension the Storage to seed its graph into, because the services of the app name only the library | `workflow_library.py`, `extensions/review/entry.py` | none |
+| `sync_skills` keeps its name and signature and returns `{"stored", "not_imported", "graphs", "problems"}`; `tools/sync_workflows.py` prints that list and lost `--do` | `run_workflow.sync_skills`, `tools/sync_workflows.py` | plan option "a report of the skills and their stored graphs" |
 | Report file names use UTC time with microseconds (`20261129T101500123456Z-trial.json`) so two reports of one second do not overwrite each other | `graph_migration.write_report` | interface: `<time>-<kind>.json` |
 
 ## Decisions
+- T-06: `ensure_review_workflow` and `run_workflow.workflow_of_skill` are removed (no caller left). The unit test of TC-WFM-018 lost its promotion check (`not_promotable` for the draft row): the draft row of the document form is gone, the stored graph has no lifecycle of `workflow_meta`; the structural checks of the review stay. TC-RUN-014's sync test is replaced by a test of the report (REQ-WFM-227). Verify: confirm that REQ-WFM-018 ("a library entry") is met by the stored graph.
 - T-05: the restore route's keep path is now the module function `graph_api_v2.restore_version` (with `keep` and `_log`), used by `GraphWriter.restore` and by `WorkflowLibrary.restore_graph`; the route's answers are unchanged (IF-104 v1 and v2 suites, `test_graph_api_v2.py`, `test_view_backend.py` green). `workflow_library` imports `graph_api_v2` inside `restore_graph`, because the graph API imports the library.
 - T-05: a graph item's way back is recorded only after its restore succeeded: a refused graph was not changed and needs no put back.
 - T-01: the `migrate` record is written before the version it names (its ID `<graph>/<version>` is the next version number). A record whose version does not exist yet is "pending": a re-run finds it, writes no second record and saves the version it names. So a stored version always has its record, and a stored version without one is a conflict (REQ-WFM-207, 208).
@@ -70,3 +78,4 @@ None.
 ## Open questions for Phase 4
 - The difference texts of the table above.
 - F-1 and its decision.
+- F-2 (database installations).

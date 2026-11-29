@@ -88,6 +88,11 @@ class WorkflowLibrary:
         self.fail_set_current_version_at = None      # test seam (TC-IF-203-17): the n-th pointer move of a snapshot restore fails once with `unavailable`
         self._restore_moves = None
 
+    @property
+    def storage(self):
+        """the Storage of the library, where the review extension seeds its stored graph (REQ-WFM-226)"""
+        return self._storage
+
     @staticmethod
     def _kind(kind):
         if kind not in KINDS + (SNAPSHOTS,):

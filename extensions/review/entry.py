@@ -9,14 +9,12 @@ except ImportError:  # used as plain script / in tests
     import research_chat
 
 
-def register(services):
-    """the description of the review as an entry of the workflow library (a draft; what runs is review_chat.run_review)"""
-    review_entry.ensure_review_workflow(services.library)
-
-
 def make(services):
     full_text = FullTextSource(services.web_get)                  # open access links only; a PDF only through the wall of pdf_text.py
     def run(text, on_delta, on_emotion, should_stop, ask=None, options=None, monitor=None, files=None, reports=None, run_report=None):
+        # REQ-WFM-226: the review's graph is seeded as a stored graph when a review run starts, not when the app starts: a start writes no graph
+        # into the live store (the copy and its lag of REQ-API-062, 064 stay as they were; D-576)
+        review_entry.ensure_review_graph(services.library.storage)
         def run_skill(name, inputs):
             result = services.core.run(name, inputs, should_stop=should_stop, started_by="command")
             if result.status == "stopped":
