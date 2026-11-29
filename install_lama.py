@@ -52,8 +52,8 @@ def install_ollama(name="ollama",version="llama3.2",docker="docker",mode="rocm",
     proc.wait()
 
 # Note: only downloads the models; `ollama run` would load the model into the GPU (VRAM) right away
-def start_ollama(version="lama3.2",version_light=None,docker="docker",timeout=10,mode="rocm",port=11434,name="ollama",**_):
-    for model in [version,version_light]:
+def start_ollama(version="lama3.2",version_light=None,version_tiny=None,docker="docker",timeout=10,mode="rocm",port=11434,name="ollama",**_):
+    for model in [version,version_light,version_tiny]:      # version_tiny: REQ-RUN-056 on the managed path (D-813 (3))
         if model is None:
             continue
         cmd = [docker] + f"exec {name} ollama pull".split() + [model]

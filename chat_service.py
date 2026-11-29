@@ -72,6 +72,7 @@ CONTROL_CHARACTERS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 COMMANDS = (
     {"command": "/light!", "description": "Switch to the small model (saves GPU memory)", "confirm": True},      # for all users at once (REQ-RUN-002)
     {"command": "/full!", "description": "Switch back to the large model", "confirm": True},
+    {"command": "/tiny!", "description": "Switch to the tiny model (low load; back with /light! or /full!)", "confirm": True},     # REQ-RUN-054
     {"command": "/dream!", "description": "Sort and summarize MIA's memory", "confirm": False},
     {"command": "/time!", "description": "Send the current time to MIA", "confirm": False},
     {"command": "/tasks", "description": "Read all tasks back, word for word", "confirm": False},

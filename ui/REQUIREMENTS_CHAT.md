@@ -26,7 +26,7 @@ What exists today (`templates/index.html`, `web_app.py`), as facts:
 - The socket handler of a message **blocks** until the whole exchange is finished (LLM, speech, pauses), so a second message or a
   second device has to wait, and there is no way to stop MIA.
 - `socket.io` and `marked` are loaded from CDNs (needs internet; against the privacy goal).
-- Commands (`/light!`, `/full!`, `/break!`, `/goodnight!`, `/dream!`, `/time!`) are typed blind; their result appears as an "answer".
+- Commands (`/light!`, `/full!`, `/tiny!`, `/break!`, `/goodnight!`, `/dream!`, `/time!`) are typed blind; their result appears as an "answer".
 - The LLM history (`memories.json`) is MIA's *memory*, not a chat log: it contains calibration prompts, hourly time updates
   ("Hi MIA it is ..."), summaries and correction messages ("penalties"), and it is replaced by a summary when MIA "dreams".
   Answers start with an emotion keyword line (`thinking`, `happy`, ...) that is filtered out before showing.
@@ -156,7 +156,7 @@ A brief, friendly message about how MIA feels or what she is doing, in the place
   newline** on desktop; on phones Enter inserts a newline and the send button sends (setting). Never sends while an IME composition is active.
 - A **stop** button replaces send while MIA is answering (stops the answer; the part already received stays, marked as stopped).
 - While MIA is busy a new message is queued (one place, shown as "waiting") or refused with a hint; behavior is a setting, default: queue one.
-- **Slash commands:** typing `/` opens a list of the commands with a short description (`/light!` small model, `/full!` large model,
+- **Slash commands:** typing `/` opens a list of the commands with a short description (`/light!` small model, `/full!` large model, `/tiny!` tiny model,
   `/dream!` summarize memory, `/goodnight!` dream and shut down, `/break!` shut down, `/time!` send the time to MIA), filtered while typing,
   selectable with arrows/Enter/tap. Commands appear in the conversation as system notes, not as chat bubbles. Dangerous ones
   (`/break!`, `/goodnight!`) ask for confirmation.

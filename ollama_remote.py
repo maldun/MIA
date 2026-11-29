@@ -61,13 +61,13 @@ def pull_missing(client, models, log=print):
 
 
 def prepare(cfg, timeout=None, log=lambda message: print(message, flush=True), client=None):
-    """wait for the server, then pull version and version_light if missing. True if Ollama was reachable."""
+    """wait for the server, then pull version, version_light and version_tiny if missing. True if Ollama was reachable."""
     client = client or Client(host=ollama_url(cfg))
     if not wait_for_ollama(client, timeout=cfg.get("ollama_wait", 300) if timeout is None else timeout, log=log, url=ollama_url(cfg)):
         log("Ollama at %s does not answer" % ollama_url(cfg))
         return False
     if cfg.get("ollama_pull", True):
-        pull_missing(client, [cfg.get("version"), cfg.get("version_light")], log=log)
+        pull_missing(client, [cfg.get("version"), cfg.get("version_light"), cfg.get("version_tiny")], log=log)
     else:
         log("ollama_pull is false: the models are not checked")
     return True
