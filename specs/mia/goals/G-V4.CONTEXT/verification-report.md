@@ -197,3 +197,42 @@ V-1 (if the owner keeps the check as is), V-2, V-5, V-6.
 ## Reviewers
 - AI reviewer: Claude (Opus 5.5), fresh context, 2026-11-30. Proposed verdict: verified with accepted deviations.
 - Owner: see the sign-off box under "Verdict".
+
+## Re-verify (A-231, V-1)
+Date 2026-11-30. Commit re-verified: `6348fd38` (goal/v4.context; diff since the first verification `8725cd54`: `c39fcf23`, `bd54c26d`, `676ae61d`, `6348fd38`). Fresh AI reviewer (Claude Opus 5.5) that saw neither the implementation nor the first verification chat. Venv `/home/maldun/prog/Python/venvs/mia312` (Python 3.12). No model runs, nothing on the living MVP. Scope: only A-231 and V-1; the first report stands for the rest.
+
+**Protected material.** `git diff --stat 8725cd54 HEAD` over `tests/acceptance`, `tests/helpers`, `tests/smoke`, `tests/integration`, `contracts`, `benchmarks`, `stages.yaml`, `eval/suites`, `eval/baselines`: one file, `tests/acceptance/test_context_rule_set.py` (+7 −1), changed only by the owner's install commit `676ae61d` ("plan: A-231 installed ..."). `cmp` with the draft `specs/mia/amendments/A-231/tests/acceptance/test_context_rule_set.py`: byte-identical. The diff adds only the `to`-end case and widens the docstring; no existing assertion or expected value changes. No other protected path changed.
+
+**Approval state (reported, not set by me).** `A-231-note.md:61` ticked and dated by the owner ("[X] ... 2026-11-30", `6348fd38`). REQ-GTB-072 (`requirements.md:252`) Status `Approved`; its History names D-860 and A-231. D-860 (`review-log.md:1128`) decides the amendment. See V-8 for the leftover wording.
+
+**Runs (all green):**
+| Check | Count | Result |
+|---|---|---|
+| `tests/acceptance/test_context_rule_set.py` | 7 | OK (TC-GTB-068 with the new case "about to claim only, used topic -> topic") |
+| `tests/acceptance/contract/test_if_301_v6_context.py` | 12 | OK |
+| `tests/test_graph_rule_set.py` | 15 | OK |
+
+**Defect runs (`tools/plant_defects.py --python <venv>`, the tool restored `graph_rule_set.py` each time; `git status` clean afterwards):**
+| Defect set | Result |
+|---|---|
+| `a231-defects.json`: the relation rule without its `to` check | **caught** by `test_the_relation_rule` (TC-GTB-068) |
+| `tr-context-007-defects.json`: TR-CONTEXT-007's ten | **10 of 10 caught**, the same failing checks as in the first report; run 5 (rule `relation` removed) now fails three subtests of TC-GTB-068 |
+| Own (scratch file): `end not in relation["to"]` becomes `end not in relation["from"]` | **caught** by `test_the_relation_rule` |
+| Own probe (scratch file, also with `tests/test_graph_rule_set.py`): `end not in relation["to"]` becomes `start not in relation["to"]` | **NOT CAUGHT** (V-9) |
+
+**V-1: closed.** The `to` end of REQ-GTB-072 now has a check that fails when the rule stops judging it (the planted defect and my own variant are caught); the criterion and TC-GTB-068 name the case.
+
+**New findings:**
+| ID | Severity | Finding | Where | Destination |
+|---|---|---|---|---|
+| V-8 | Low | Records lag behind the owner's approval: REQ-GTB-072's Status reads "Approved (proposed change; in force until it is approved: <the old criterion>)", and its History ends with "Draft for the owner's approval; the approved criterion stays in force until then", no approval entry. TC-GTB-068's History says the same ("Draft for the owner's approval with A-231"). The approval itself is clear (`6348fd38`, A-231 note ticked); only the text is stale. Not a P9 case | `specs/mia/goals/G-V4.CONTEXT/requirements.md:252-253`; `specs/mia/goals/G-V4.CONTEXT/test-spec.md:180` | Owner or Commit: Status `Approved` without the parenthetical, a History line "approved by the owner 2026-11-30 (A-231)" in both |
+| V-9 | Low | Every case of TC-GTB-068 (and TC-IF-301-43 to 45) uses an edge whose two ends have the same category (`topic` to `topic`), so a rule that judges the wrong end against a list cannot be told from the right one: with `start not in relation["to"]` in place of `end not in relation["to"]` no acceptance, contract or unit check fails. The code is right by inspection; this is the same family as V-1 (end confusion), narrower and less likely | `graph_rule_set.py:274`; `tests/acceptance/test_context_rule_set.py:160-182` | Owner: accept as a deviation (recommended: the A-231 case covers the defect D-860 named), or a later amendment with an edge between two categories (e.g. `about` allowing `from` `topic`, `to` `claim`, used from `claim` to `topic`, names `e1`) |
+
+**Updated proposal: verified with accepted deviations**, if the owner accepts V-2, V-5, V-6 (decided in D-861, D-862, D-863) and V-9, and V-8's records are fixed (or accepted) before the merge. V-1 is closed and no longer a deviation candidate. No implementation defect against an approved requirement. Decision numbers: next free D-864; none recorded by me.
+
+**Sign-off (owner):**
+- [ ] Re-verify accepted, V-1 closed
+- [ ] V-9 accepted as a deviation (or sent to Plan)
+- [ ] V-8's records fixed or accepted
+
+Reviewer: Claude (Opus 5.5), fresh context, 2026-11-30.
