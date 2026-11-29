@@ -635,7 +635,7 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Sign-off: [X]
 - Status: open
 
-## TD-100 – A record check's refusal shows only on Keep, not in the rule report while editing
+## TD-120 – A record check's refusal shows only on Keep, not in the rule report while editing
 - Kind: defer
 - Requirement: HR-008 ("every refused change shall be refused with the same rules while editing and on keep") and REQ-GA-073 (its rationale: the rule report names an unknown key of a closed type) of G-V4.EDIT (Verify V-1 and V-2 of G-V4.EDIT)
 - Interim criterion: route 8 `check` reports the workflow rules only; a change that a record check refuses (for example `schema_break` for the old type's keys after a type change) is offered for Keep and then refused on Keep with `refused`, its rule and detail, which the page names while keeping the working copy (REQ-GA-067, TC-GA-059); a step with an empty `toolbox_id` is kept until G-V4.CONTEXT's REQ-GTB-067 is merged, and after that refused on Keep the same way

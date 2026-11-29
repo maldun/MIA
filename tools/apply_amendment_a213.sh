@@ -2,7 +2,7 @@
 # Amendment A-213 (G-V4.EDIT, D-680 to D-682; specs/mia/amendments/A-213-note.md): EDIT's page checks TC-GA-074 (one check when Edit starts,
 # REQ-GA-090) and TC-GA-075 (the status bar's edit state, REQ-GA-017 changed); IF-104 v3's interpretation of an editor's `change_header` entry
 # and of the first header field named, with golden 15 / TC-IF-104-32 extended and both v3 mocks following it; TR-EDIT-001, 004 and 007 (the
-# exceptions); deferral TD-100 (D-680). Installs the drafts from specs/mia/amendments/A-213/.
+# exceptions); deferral TD-120 (D-680). Installs the drafts from specs/mia/amendments/A-213/.
 #   bash tools/apply_amendment_a213.sh            show the diff (changes nothing); --report for the readable form
 #   bash tools/apply_amendment_a213.sh --do       install, then run the changed checks; commit afterwards as "plan: A-213 installed (owner)"
 set -eu
