@@ -218,14 +218,15 @@ class WorkflowLibrary:
         self._kind(kind)
         return self._newest(kind, record_id) > 0
 
-    def migrated_version(self, table, record_id, version):
-        """the version of the stored graph `record_id` whose `migrate` record names that old table, ID and version (IF-302 v16), or None"""
+    def migrated_versions(self, table, record_id):
+        """{old version: stored version} of the `migrate` records of the stored graph `record_id` that name that old table and ID (IF-302 v16)"""
         try:
             stored = self.newest_graph_version(record_id)
         except WorkflowLibraryError as err:
             if err.code == "not_found":
-                return None
+                return {}
             raise
+        found = {}
         for number in range(1, stored + 1):
             try:
                 doc = self._graphs.get("graph_changes", "%s/%d" % (record_id, number))["doc"]
@@ -234,9 +235,9 @@ class WorkflowLibrary:
                     continue
                 raise
             entry = doc["entries"][0] if doc.get("kind") == "migrate" and doc.get("entries") else {}
-            if (entry.get("source_table"), entry.get("source_id"), entry.get("source_version")) == (table, record_id, version):
-                return number
-        return None
+            if (entry.get("source_table"), entry.get("source_id")) == (table, record_id):
+                found[entry["source_version"]] = number
+        return found
 
     def restore_graph(self, graph_id, version, author, reason):
         """the content of a stored version as a new version with one `restore` entry, through the restore route's own path (REQ-WFM-223); a version

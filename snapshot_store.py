@@ -7,7 +7,8 @@ pointer of every item to the stored version (`set_current_version`, A-121, D-241
 `library` offers IF-203 v2 as far as snapshots need it: list_ids(kind), read(kind, id, version=None), save(kind, id, doc, author), set_current_version(kind, id, version, author),
 get_trust(id), set_trust(id, trust, author), get_lifecycle(id), set_lifecycle(id, lifecycle, author, evidence=None), pins(); the snapshots themselves are records of the kind
 `snapshots`. IF-203 v4 (A-240) adds the stored graphs: graph_ids(), newest_graph_version(id), restore_graph(id, version, author, reason), has_record(kind, id),
-migrated_version(table, id, version); a graph item is restored as a new version, and an item of an old kind whose record is gone through its `migrate` entry. `accounts.is_owner(account)` says whether an account is the owner (the account that creates accounts, REQ-WFM-066).
+migrated_versions(table, id); a graph item is restored as a new version, and an item of an old kind whose record is gone through its `migrate` entry (an item no
+entry names is skipped and listed in the answer, A-244). `accounts.is_owner(account)` says whether an account is the owner (the account that creates accounts, REQ-WFM-066).
 """
 import logging
 import time
@@ -118,7 +119,9 @@ class SnapshotStore:
         self._owner_only(account)
         stored = self.read_snapshot(name)
         self._check_items(name, stored)
-        items = [self._resolved(item) for item in stored["items"]]
+        resolved = [(item, self._resolved(item)) for item in stored["items"]]
+        items = [target for _, target in resolved if target is not None]
+        skipped = [dict(item) for item, target in resolved if target is None]
         kept = "before restore of %s" % name
         taken, count = set(self.library.list_ids("snapshots")), 1
         while kept in taken:
@@ -146,16 +149,21 @@ class SnapshotStore:
                 except Exception:          # the caller must see the error that started the restore, not one of the way back
                     log.exception("snapshot restore: could not change %s/%s back", before["kind"], before["id"])
             raise
-        return {"kept_as": kept}
+        return {"kept_as": kept, **({"skipped": skipped} if skipped else {})}
 
     def _resolved(self, item):
-        """the item itself, or for an old-kind item whose record is gone the stored graph version its `migrate` entry names (REQ-WFM-225)"""
+        """the item itself, or for an old-kind item whose record is gone the stored graph version made from the greatest old version up to its
+        own (a version the move did not keep had the content of the one before it), or None when no `migrate` entry names its table and ID: after
+        the move that is a derived document, which is skipped (REQ-WFM-225, A-244)"""
         if not self.graphs or item["kind"] not in OLD_KINDS or self.library.has_record(item["kind"], item["id"]):
             return item
-        version = self.library.migrated_version(item["kind"], item["id"], item["version"])
-        if version is None:
+        moved = self.library.migrated_versions(item["kind"], item["id"])
+        if not moved:
+            return None
+        earlier = [n for n in moved if n <= item["version"]]
+        if not earlier:
             raise ItemNotFound(dict(item))
-        return {"kind": GRAPHS, "id": item["id"], "version": version}
+        return {"kind": GRAPHS, "id": item["id"], "version": moved[max(earlier)]}
 
     def _state_of(self, kind, record_id):
         if kind == GRAPHS:

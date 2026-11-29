@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(HERE, "helpers"))
 
 from markers import mark                                            # noqa: E402
 import migration_stores as ms                                       # noqa: E402
+from graph_model import GraphModel                                  # noqa: E402
 from storage import Storage                                         # noqa: E402
 from storage_files import FileBackend                               # noqa: E402
 from workflow_library import WorkflowLibrary, WorkflowLibraryError  # noqa: E402
@@ -27,18 +28,55 @@ class GraphSnapshots(unittest.TestCase):
         self.storage = Storage(self.backend)
         self.lib = WorkflowLibrary(self.storage, is_owner=lambda account: account == OWNER)
 
+    def migrate_record(self, graph_id, version, source_version):
+        """a `migrate` record of stored version `version`, made from old `workflows/<graph_id>` version `source_version`"""
+        self.storage.put("graph_changes", "%s/%d" % (graph_id, version), {
+            "graph": graph_id, "version": version, "from_version": version - 1, "kind": "migrate",
+            "entries": [{"n": 1, "op": "migrate", "source_table": "workflows", "source_id": graph_id, "source_version": source_version,
+                         "source_author": "owner", "source_time": "2026-11-29T00:00:00"}]}, "migration")
+
     @mark.req("REQ-WFM-225")
-    def test_an_unmapped_old_item_is_refused_before_anything_is_written(self):
-        """Example: a snapshot naming {workflows, gone, 1} -> not_found with the item; no `before restore of` snapshot is written."""
-        # Given a snapshot whose only item is an old record that is gone and that no migrate entry names
-        self.storage.put("snapshots", "s", {"name": "s", "time": 1.0, "author": OWNER, "items": [{"kind": "workflows", "id": "gone", "version": 1}],
+    def test_an_old_item_named_only_for_later_versions_is_refused_before_anything_is_written(self):
+        """Example: stored g version 1 made from old version 2; a snapshot naming {workflows, g, 1} -> not_found with the item; no snapshot kept."""
+        # Given stored g whose only migrate record names old version 2, and a snapshot of old version 1
+        ms.stored(self.backend, ms.simple_graph("g", "two"))
+        self.migrate_record("g", 1, 2)
+        self.storage.put("snapshots", "s", {"name": "s", "time": 1.0, "author": OWNER, "items": [{"kind": "workflows", "id": "g", "version": 1}],
                                             "pins": {}, "format": 1}, OWNER)
         # When the owner restores it
         with self.assertRaises(WorkflowLibraryError) as refused:
             self.lib.restore_snapshot("s", OWNER)
         # Then not_found naming the item, and no snapshot was kept
-        self.assertEqual((refused.exception.code, refused.exception.detail), ("not_found", {"kind": "workflows", "id": "gone", "version": 1}))
+        self.assertEqual((refused.exception.code, refused.exception.detail), ("not_found", {"kind": "workflows", "id": "g", "version": 1}))
         self.assertEqual(self.backend.ids("snapshots"), ["s"])
+
+    @mark.req("REQ-WFM-225")
+    def test_an_old_item_no_migrate_entry_names_is_skipped_and_listed(self):
+        """Example: a snapshot naming only {workflows, gone, 1} -> {"kept_as": "before restore of s", "skipped": [the item]}; no graph written."""
+        # Given a snapshot whose only item is an old record that is gone and that no migrate entry names (a derived document)
+        item = {"kind": "workflows", "id": "gone", "version": 1}
+        self.storage.put("snapshots", "s", {"name": "s", "time": 1.0, "author": OWNER, "items": [item], "pins": {}, "format": 1}, OWNER)
+        # When the owner restores it
+        answer = self.lib.restore_snapshot("s", OWNER)
+        # Then it is skipped and named, and no graph was written
+        self.assertEqual(answer, {"kept_as": "before restore of s", "skipped": [item]})
+        self.assertEqual((self.backend.ids("graphs"), self.backend.ids("graph_changes")), ([], []))
+
+    @mark.req("REQ-WFM-225")
+    def test_a_version_between_two_named_ones_restores_the_earlier(self):
+        """Example: stored g 1 from old 1, g 2 from old 3; old version 2 (not kept) restores the content of g 1 as version 4 after an edit."""
+        # Given stored g version 1 (old 1) and 2 (old 3), an edit (version 3), and a snapshot of old version 2
+        ms.stored(self.backend, ms.simple_graph("g", "A"))
+        self.migrate_record("g", 1, 1)
+        ms.stored(self.backend, ms.simple_graph("g", "B"))
+        self.migrate_record("g", 2, 3)
+        ms.stored(self.backend, ms.simple_graph("g", "edited"))
+        self.storage.put("snapshots", "s", {"name": "s", "time": 1.0, "author": OWNER, "items": [{"kind": "workflows", "id": "g", "version": 2}],
+                                            "pins": {}, "format": 1}, OWNER)
+        # When the owner restores it
+        self.lib.restore_snapshot("s", OWNER)
+        # Then g version 4 has the description of version 1
+        self.assertEqual(GraphModel(self.storage).read_graph("g", 4)["description"], "A")
 
     @mark.req("REQ-WFM-225")
     def test_an_old_item_whose_record_still_exists_moves_its_pointer(self):
