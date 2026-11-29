@@ -158,7 +158,8 @@ class ContextRules(unittest.TestCase):
 
     @mark.req("REQ-GTB-072")
     def test_the_relation_rule(self):
-        """TC-GTB-068: the relation knows and a relation about allowing only claims as its start, used from topic to topic, each name e1; golden 40 and 41 do not.
+        """TC-GTB-068: the relation knows, a relation about allowing only claims as its start and one allowing only claims as its end, each used from
+        topic to topic, each name e1; golden 40 and 41 do not.
 
         Example: golden 39 with e1's relation knows -> [relation ["e1"]].
         """
@@ -167,9 +168,14 @@ class ContextRules(unittest.TestCase):
         from_claim = golden39_graph()
         from_claim["categories"].append({"id": "claim", "fields": []})
         from_claim["relations"] = [{"name": "about", "from": ["claim"], "to": ["topic"]}]
+        # A-231 (D-860): the start topic is allowed, only the end is not, so this case fails when the rule stops judging the `to` end
+        to_claim = golden39_graph()
+        to_claim["categories"].append({"id": "claim", "fields": []})
+        to_claim["relations"] = [{"name": "about", "from": ["topic"], "to": ["claim"]}]
         cases = [  # label, the graph, the relation items
             ("relation knows", knows, [item("relation", ["e1"])]),
             ("about from claim only, used topic -> topic", from_claim, [item("relation", ["e1"])]),
+            ("about to claim only, used topic -> topic", to_claim, [item("relation", ["e1"])]),
             ("golden 40, relations", golden40_relations(), []),
             ("golden 40, field", golden40_field(), []),
             ("golden 41", golden41(), []),
