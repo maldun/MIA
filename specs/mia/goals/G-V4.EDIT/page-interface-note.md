@@ -19,7 +19,7 @@ The scenarios say what the page shows; the checks need the module a node test ca
 ### Editor controller (returned by `createEditor`)
 | Method | Effect |
 |---|---|
-| `edit()` | opens an editing session on the shown current version (REQ-GA-056) |
+| `edit()` | opens an editing session on the shown current version (REQ-GA-056) and sends its one start check (REQ-GA-090, A-213); resolves after that check answered |
 | `addStep(type)` | adds a step of that profile type; resolves to its new ID (REQ-GA-057) |
 | `removeStep(id)`, `removeConnection(id)` | REQ-GA-058 |
 | `connect(from, to)` | opens the connection form with both ends filled, as a drag does (REQ-GA-059); the form's own add or cancel finishes it |
@@ -57,6 +57,7 @@ VIEW's checks stay green: none of these changes what the viewer shows without an
   - `changes`: one `[data-change="<n>"]` per entry, with `input[data-reason="<n>"]`.
   - `keep`: `#edit-keep`, with `[data-keep-note]` ("Fix the rules above to keep") while disabled for a broken rule; `discard`: `#edit-discard`.
   - `[data-edit-message]` in the side panel: the conflict and refusals (REQ-GA-066, 067).
+- Status bar (VIEW's `[data-area=status-bar]`; REQ-GA-017 changed, A-213): its text holds exactly one edit-state word, `editing`, `editable` or `read-only` (Terms of `requirements.md`).
 - Left column while editing: `[data-edit-hint]` ("The form is in the side panel on the right.").
 - Confirmation (REQ-GA-068, 069): an in-page `dialog[data-confirm]` with its question as text, `[data-confirm-yes]` and `[data-confirm-no]`; in-page so it takes the theme's tokens (REQ-GA-084). Leaving the page uses the browser's `beforeunload` while changes are not kept.
 - Test hook (browser only, read-only): `window.graphEditTest = {working(), entries()}` beside VIEW's `window.graphViewTest`.
@@ -77,3 +78,6 @@ VIEW's checks stay green: none of these changes what the viewer shows without an
 ## Open questions (with my proposal)
 1. Names of modules, controller methods, viewer interface and hooks as above? Proposal: yes; Implement writes the page against them.
 2. TR-EDIT-004 says the JS mock's `check` and refusals give "the reports of the real rule set". The v2 JS mock implements three of the eight workflow rules (`step_identity`, `connection_endpoints`, `cycle`), and a JS mock cannot run the Python rule set. Proposal: the v3 JS mock keeps those three; the page checks use only them (the cycle of TC-GA-055); the contract suite shows that the mock's report equals the real one for its golden graphs. TR-EDIT-004's text changes accordingly (comes back for the owner).
+
+## History
+- 2026-11-29: amendment A-213 (drafted, D-681, D-682) adds the start check to `edit()` and the edit-state word of the status bar; for the owner's review with A-213.

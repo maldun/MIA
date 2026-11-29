@@ -2,7 +2,8 @@
 
 **Top-level spec:** `specs/mia/goals/G-V4.EDIT/top-level-spec.md` (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19; REQ-GA-002 to REQ-GA-004)   **High-level spec:** `specs/mia/goals/G-V4.EDIT/high-level-spec.md` (HR-001 to HR-009, accepted by group, D-615)   **Status:** Draft (2026-11-28, written by the agent for Plan step 1b); all nine groups accepted by the owner (D-623 to D-629, D-660, D-661); the Status lines are the owner's to set
 
-<!-- The requirements this subgoal adds, and the proposed wording change of one requirement in force (REQ-GA-043).
+<!-- The requirements this subgoal adds, and the proposed wording change of one requirement in force (REQ-GA-043); amendment A-213 (D-681, D-682)
+     proposes REQ-GA-090 and a change of REQ-GA-017 (the status bar).
      Basis: IF-104 v3 (A-210 with A-226, agreed D-612), prototype round 05 (CP21 to CP25, closed D-616; findings 14, 16, 18 to 20, 22 to 24;
      ASM-9 to ASM-12, ASM-19), decisions D-403, D-404, D-602, D-611, D-614 to D-622, D-371 (a reason per change, optional).
      Where they go at the merge: group BE and CH into N-2.1 (offered through IF-104 v3), group RD into N-2.3, the page groups (EC, RS, FP, LY,
@@ -27,6 +28,7 @@
 | entry | one item of the record of changes: `{"n", "op", "target", "before", "after", "reason"}` (IF-104 v2, v3) |
 | side panel | the third column right of the picture that holds the editor in layout B (D-616) |
 | actions row | the row of buttons above the picture (VIEW, REQ-GA-012) |
+| edit state | the status bar's word for what the owner can do with the version shown (REQ-GA-017 changed, A-213): `editing` while an editing session runs on it; `editable` outside a session where the page offers Edit for it (the owner, the current version, an editable kind); `read-only` otherwise |
 
 ## Groups
 | Order | Group | What it covers | Requirements |
@@ -34,10 +36,10 @@
 | 1 | BE | The backend routes of IF-104 v3 for the editor: `kinds`, `toolbox`, the guard of kinds the editor cannot change, header fields refused on a workflow graph (HR-001, HR-002) | REQ-API-069, REQ-API-070, REQ-API-071, REQ-API-072, REQ-API-073, REQ-API-074, REQ-API-075, REQ-API-076 |
 | 2 | CH | Every kept version explained: `change_header` (HR-005) | REQ-API-077, REQ-API-078 |
 | 3 | RD | A stored graph of an unknown kind can be read (D-614 (3)) | REQ-WFM-172 |
-| 4 | EC | The editor core in the page: edit mode, add, remove, connect (also by dragging), undo and redo, Keep, conflicts, Discard, leaving (HR-003, HR-004) | REQ-GA-056, REQ-GA-057, REQ-GA-058, REQ-GA-059, REQ-GA-060, REQ-GA-061, REQ-GA-062, REQ-GA-063, REQ-GA-064, REQ-GA-065, REQ-GA-066, REQ-GA-067, REQ-GA-068, REQ-GA-069, REQ-GA-043 (changed) |
+| 4 | EC | The editor core in the page: edit mode, add, remove, connect (also by dragging), undo and redo, Keep, conflicts, Discard, leaving (HR-003, HR-004) | REQ-GA-056, REQ-GA-057, REQ-GA-058, REQ-GA-059, REQ-GA-060, REQ-GA-061, REQ-GA-062, REQ-GA-063, REQ-GA-064, REQ-GA-065, REQ-GA-066, REQ-GA-067, REQ-GA-068, REQ-GA-069, REQ-GA-043 (changed), REQ-GA-090 |
 | 5 | RS | Restore from the history list (D-619) | REQ-GA-070, REQ-GA-071 |
 | 6 | FP | Forms from the profile; kinds the editor cannot change (HR-001, OC-5, OC-9) | REQ-GA-072, REQ-GA-073, REQ-GA-074, REQ-GA-075, REQ-GA-076, REQ-GA-077, REQ-GA-078 |
-| 7 | LY | Layout B, light and dark, keyboard, the viewer's editor interface (D-616, NFR-14) | REQ-GA-079, REQ-GA-080, REQ-GA-081, REQ-GA-082, REQ-GA-083, REQ-GA-084, REQ-GA-085 |
+| 7 | LY | Layout B, light and dark, keyboard, the viewer's editor interface (D-616, NFR-14) | REQ-GA-079, REQ-GA-080, REQ-GA-081, REQ-GA-082, REQ-GA-083, REQ-GA-084, REQ-GA-085, REQ-GA-017 (changed) |
 | 8 | SC | Only the owner edits; content is text (HR-006, HR-007) | REQ-GA-086, REQ-GA-087 |
 | 9 | AC | End to end (HR-008, HR-009) | REQ-GA-088, REQ-GA-089 |
 
@@ -282,6 +284,19 @@
 - Verified by: TC-GA-055
 - Status: Approved
 - History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
+
+### REQ-GA-090 – One check when editing starts
+- Level: low   Subject: GraphApp
+- Group: EC
+- Text: When an editing session starts, the Graph app shall send the working copy once to route 8 `check` and show the rule report of its answer in the side panel.
+- Rationale: refines HR-003 and FR-69; D-681 (Verify V-3 of G-V4.EDIT): without a check the empty report said "No rule is broken." for a stored version that already breaks a rule (`sample.broken`) until the first change; with the check the panel shows the stored graph's real report from the start and never claims that no rule is broken before a check answered
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the JS mock, Edit on `sample.broken` sends one check and shows `connection_endpoints` with its text and parts and Keep disabled with "Fix the rules above to keep"; until that check answers the side panel does not say "No rule is broken."; Edit on `cp2.multi` sends one check and shows "No rule is broken." (exact)
+- Verified by: TC-GA-074
+- Status: Draft
+- History: G-V4.EDIT Verify, 2026-11-29, new by amendment A-213 (D-681, V-3), for the owner's review
 
 ### REQ-GA-063 – Undo and redo
 - Level: low   Subject: GraphApp
@@ -601,6 +616,19 @@
 - Verified by: TC-GA-069
 - Status: Approved
 - History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: REQ-GA-041, D-617); accepted by group LY (D-629), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
+
+### REQ-GA-017 (changed) – Graph status
+- Level: low   Subject: GraphApp
+- Group: LY
+- Text: The Graph app shall show in the status bar the shown graph's ID, the shown version, who stored it and when, and its edit state.
+- Rationale: D-682 (Verify V-5 of G-V4.EDIT): during and after an editing session the status bar said "read-only" (VIEW's text) while the owner was editing the graph or could edit it; the edit state says what the owner can do instead; VIEW's page without the editor offers no Edit, so there it still says "read-only"
+- Parent: FR-55, FR-68
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: VIEW's page shows for `cp2.multi` version 4 `cp2.multi`, version 4, ben, its time and `read-only`; the editor's page as the owner shows `editable` on `cp2.multi` version 4, `editing` after Edit and after a change, `editable` after Discard and on version 5 after Keep, and `read-only` on version 2, on `ctx.one` and for the second account; each time exactly one of the three words (exact)
+- Verified by: TC-GA-021, TC-GA-075
+- Status: Draft (proposed change; in force until it is approved: VIEW's Approved text "The Graph app shall show in the status bar the shown graph's ID, the shown version, who stored it and when, and that it is read-only.")
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Verify, 2026-11-29, change proposed by amendment A-213 (D-682, V-5), for the owner's review
 
 ## Group SC – only the owner edits; content is text
 

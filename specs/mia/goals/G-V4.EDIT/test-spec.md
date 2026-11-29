@@ -1,6 +1,6 @@
 # Test specification: G-V4.EDIT
 
-**Requirements:** `requirements.md` (REQ-API-069 to 078, REQ-WFM-172, REQ-GA-056 to 089, REQ-GA-043 changed; all groups accepted, D-623 to D-629, D-660, D-661)   **High-level spec:** HR-001 to HR-009 (no hard bound, D-614 (5))   **Contract:** IF-104 v3 (A-210 with A-226, agreed D-612; golden 9 to 16)   **Status:** Draft (2026-11-28, written by the agent, for the owner's review one check at a time)
+**Requirements:** `requirements.md` (REQ-API-069 to 078, REQ-WFM-172, REQ-GA-056 to 089, REQ-GA-043 changed; REQ-GA-090 and REQ-GA-017 changed proposed by amendment A-213; all groups accepted, D-623 to D-629, D-660, D-661)   **High-level spec:** HR-001 to HR-009 (no hard bound, D-614 (5))   **Contract:** IF-104 v3 (A-210 with A-226, agreed D-612; golden 9 to 16)   **Status:** Draft (2026-11-28, written by the agent, for the owner's review one check at a time)
 
 Where they go at the merge: the TC-IF-104 and TC-API rows into the test spec of N-2.1, TC-WFM-192 into N-2.3, the TC-GA rows into N-5, SMOKE-EDIT-001 into the root smoke tests.
 
@@ -12,6 +12,8 @@ Every check is exact: the expected value is a status and error code, a version n
 
 **The page's end in headless Firefox** (amendment A-212, D-679): headed Firefox goes by Tab from the page's last control to its toolbar (the address bar) and from there to the page's start; headless Firefox keeps the focus on the last control. In TC-GA-067's Tab part and TC-GA-069 a Tab that leaves the focus on the same element (not the body), and that the page did not cancel, counts as reaching the address bar; the check then puts the focus on the body, so the next Tab starts at the top of the page. A page that moves the focus itself (a trap) or cancels the Tab gets no such step. History: 2026-11-29, added for A-212 (D-679, T-06's stop condition).
 
+**Amendment A-213** (drafted 2026-11-29, D-680 to D-682; protected changes drafted in `specs/mia/amendments/A-213/`, written outside the implementing session): TC-GA-074 (REQ-GA-090, one check when Edit starts) and TC-GA-075 (REQ-GA-017 changed, the edit state in the status bar) are new page checks in `tests/acceptance/graph_edit_page.test.mjs`; TC-IF-104-32 (golden 15) is extended by IF-104 v3's interpretation of an editor's `change_header` entry and of the first header field named, and both v3 mocks follow it. VIEW's TC-GA-021 stays: VIEW's page without the editor offers no Edit, so it still says `read-only`. The unit test `tests/js/store-note.test.mjs` (not protected) changes test-first in T-08 if `graphStatus` changes. History: 2026-11-29, added for A-213.
+
 ## Test cases
 | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
 |---|---|---|---|---|---|---|
@@ -19,7 +21,7 @@ Every check is exact: the expected value is a status and error code, a version n
 | TC-IF-104-29 | REQ-API-073 | contract | 1 | golden 10, real backend and both mocks | as golden 10 | exact |
 | TC-IF-104-30 | REQ-API-075 | contract | 1 | golden 13, real backend and both mocks | as golden 13 | exact |
 | TC-IF-104-31 | REQ-API-074, REQ-WFM-172 | contract | 1 | golden 14, real backend (files and PostgreSQL) and both mocks | as golden 14 | exact |
-| TC-IF-104-32 | REQ-API-076, REQ-API-077 | contract | 1 | golden 15, real backend and both mocks | as golden 15 | exact |
+| TC-IF-104-32 | REQ-API-076, REQ-API-077 | contract | 1 | golden 15 (extended by A-213), real backend and both mocks | as golden 15: also `budget` and `relations` sent give `field: "relations"`; on version 5 a `change_header` with a `before` that is not the stored text, or of `categories`, is 422 `changes_do_not_match` with no version; with the stored text version 6 of kind `editor` | exact |
 | TC-API-071 | REQ-API-069 | component | 1 | the v3 backend on a throw-away files store; sessions of `owner`, `guest`, none | `owner` and `guest` get the same answer: keys exactly `workflow`, `context`; `rules`, `runs` equal to IF-301 `kinds()`; `unknown_reason` not empty; no session 401 `unauthenticated` | exact |
 | TC-API-072 | REQ-API-070 | component | 1 | as TC-API-071; IF-301's `rule_report` on a one-step graph per start content | the workflow profile as golden 9 (TR-EDIT-001's table); each start content gives no item of `step_kind` or `stop_limit` | exact |
 | TC-API-073 | REQ-API-071, REQ-API-072 | component | 1 | as TC-API-071, once with the registry of IF-301, once with a registry that adds a kind `demo` | `context`: `editable: false`, the reason of REQ-API-072, `node_types: []`, `connection_fields: []`, no `types_from`, no `node_fields`; `demo`: `editable: false`, the reason of REQ-API-071, empty lists | exact |
@@ -54,6 +56,8 @@ Every check is exact: the expected value is a status and error code, a version n
 | TC-GA-071 | REQ-GA-087 | browser | 2 | the real page in Firefox, `sample.code` and a graph holding the payloads of TR-EDIT-008 as step ID, field value, tool and connection name, in edit mode | each payload literally in the step choices, the form, the other-fields text and the changes; no element of a payload created; no dialog | exact |
 | TC-GA-072 | REQ-GA-088, HR-008 | browser | 2 | the real page in Firefox on a throw-away files store with `cp2.multi`; the owner | the walk of HR-008 ends with version 5 holding exactly the kept changes and version 6 equal in content to version 2; no write request before Keep; each rule-breaking working copy of the walk gets the same rules from check and from keep | 0 differences |
 | TC-GA-073 | REQ-GA-089 | browser | 2 | two Firefox pages as the owner on the store of TC-GA-072, both editing `cp2.multi` version 4 | the first keeps (version 5); the second's Keep says the graph changed to version 5, its working copy deep-equal to before; no version 6 | exact |
+| TC-GA-074 | REQ-GA-090 | page | 1 | the page on the JS mock, `sample.broken` (its connection `e2` ends at the missing step `var.gone`) and `cp2.multi`, the owner; the check route held once until released | while the start check has not answered no `[data-rules-ok]`; then one check sent, `[data-rule=connection_endpoints]` with the mock report's text and parts, no `[data-rules-ok]`, Keep disabled with "Fix the rules above to keep", no entry; `cp2.multi`: Edit sends one check and shows `[data-rules-ok]`; only reads and checks sent | exact |
+| TC-GA-075 | REQ-GA-017 (changed) | page | 1 | the page on the JS mock, `cp2.multi` (four versions) and `ctx.one`, the owner; a second page as `ben` | the status bar's text holds exactly one of `editing`, `editable`, `read-only`: `editable` on version 4; `editing` after Edit and after a change; `editable` after Discard (Yes); `editable` on version 5 after Keep; `read-only` on version 2, on `ctx.one` and for `ben` on `cp2.multi` | exact |
 | SMOKE-EDIT-001 | REQ-API-069, REQ-API-072, REQ-GA-086 | smoke | 1 | the deployed backend on the target, read only | `GET /api/v2/kinds` as the owner gives `workflow` editable and `context` not editable; the page served as the second account shows no Edit | exact |
 
 ## Edge inputs
@@ -90,7 +94,8 @@ SMOKE-EDIT-001 (above).
 - Given: the golden store of IF-104 v3 (v2's store plus `ctx.one`, `plan.b` and `odd.plan`); the real backend and the Python and JS mocks of v3
 - When: golden 9, 10, 13, 14 and 15 run on each side
 - Then: every side gives exactly the answer the golden example states
-- And: golden 14 runs on the files and the PostgreSQL backend
+- And: golden 14 runs on the files and the PostgreSQL backend; golden 15 includes IF-104 v3's interpretation (A-213): `budget` and `relations` sent for `cp2.multi` name `relations`; on version 5 an editor's `change_header` of `description` with version 4's text as `before`, or one of `categories`, is refused `changes_do_not_match` with no version written, and with the stored text as `before` it is version 6 of kind `editor`
+- History: 2026-11-29, golden 15's part extended by amendment A-213 (D-682, Verify V-9)
 
 ### TC-API-071 – The kinds answer for every session
 - Verifies: REQ-API-069
@@ -175,6 +180,22 @@ SMOKE-EDIT-001 (above).
 - When: the owner chooses Edit; later types a connection name, discards, opens `sample.code` and chooses Edit again
 - Then: the side panel opens with no broken rule and no change listed
 - And: on the second graph every editing input is empty
+
+### TC-GA-074 – Edit shows the stored graph's rule report from the start
+- Verifies: REQ-GA-090
+- Given: the page on the JS mock with `sample.broken` at version 1 open, as the owner; its connection `e2` ends at the missing step `var.gone`, so the mock's check reports `connection_endpoints`; the check route holds its next answer until the check releases it
+- When: the owner chooses Edit, and the held check is then answered
+- Then: while the check has not answered, the side panel does not say "No rule is broken."; after it answered exactly one check was sent, the side panel names `connection_endpoints` with its text and parts and does not say "No rule is broken.", Keep is disabled with "Fix the rules above to keep", and no change is listed
+- And: after Discard, on `cp2.multi` (which breaks no rule) Edit sends one check and the side panel says "No rule is broken."; only reads and checks were sent
+- History: 2026-11-29, new by amendment A-213 (D-681, Verify V-3)
+
+### TC-GA-075 – The status bar says what the owner can do
+- Verifies: REQ-GA-017 (changed)
+- Given: the page on the JS mock with `cp2.multi` (four versions) and `ctx.one` (a kind the editor cannot change), as the owner; a second page as `ben`
+- When: the owner opens `cp2.multi`, chooses Edit, makes a change, discards (Yes), edits again, makes a change and keeps, shows version 2, opens `ctx.one`; `ben` opens `cp2.multi`
+- Then: the status bar's text holds exactly one of the words `editing`, `editable`, `read-only`: `editable` on version 4 before Edit, `editing` after Edit and after the change, `editable` on version 4 after Discard and on version 5 after Keep
+- And: `read-only` on version 2, on `ctx.one` and on `ben`'s page
+- History: 2026-11-29, new by amendment A-213 (D-682, Verify V-5)
 
 ### TC-GA-053 – Add and remove
 - Verifies: REQ-GA-057, REQ-GA-058

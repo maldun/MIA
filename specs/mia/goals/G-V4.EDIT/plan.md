@@ -42,6 +42,7 @@ Line of work `goal/v4.edit` (worktree `.claude/worktrees/goal-v4-edit`), merges 
 | T-05 Restore, forms from the profile, kinds the editor cannot change | REQ-GA-070 to 078 | TC-GA-061 to 065 | T-04 |
 | T-06 Layout B, look, keyboard, owner only, text | REQ-GA-079 to 087 | TC-GA-066 to 071 | T-05 |
 | T-07 AC-1 and AC-2 end to end, the smoke check, packaging | REQ-GA-088, 089 | TC-GA-072, 073; TC-API-079, 080 still green; SMOKE-EDIT-001 green on a local server; the release image holds the new modules | T-06 |
+| T-08 Fixes of Verify: one check at Edit, the status bar's edit state (A-213) | REQ-GA-090, REQ-GA-017 (changed) | TC-GA-074, 075; TC-IF-104-32 stays green on every side; all of EDIT's and VIEW's checks still green | T-07; A-213 installed by the owner |
 
 ### T-01: Kinds and toolbox
 - Implements: REQ-API-069 to REQ-API-073
@@ -92,6 +93,15 @@ Line of work `goal/v4.edit` (worktree `.claude/worktrees/goal-v4-edit`), merges 
 - Tests to turn green: TC-GA-072, 073; TC-API-079, 080 stay green; SMOKE-EDIT-001 run on a local server (green)
 - Touches: nothing of the product unless a walk finds a difference; then the finding gets a test first (CLAUDE.md). Packaging: the release image copies the whole repository (`deploy/Containerfile` `COPY . MIA/`) and the graph app's container serves `graph_app/` as a folder (`deploy/compose.yaml`), so `graph_profiles.py` and the new page modules come with it; checked by building the image and listing `graph_app/` and `graph_profiles.py` inside it
 - Done when: the listed checks green; TR-EDIT-006's run for TC-GA-072 (a save on every change) logged; the whole suite on the venv `mia312` green (`python -m unittest discover -s tests`, `node --test "tests/js/*.test.mjs"` and the acceptance node checks)
+
+### T-08: Fixes of Verify: one check at Edit, the status bar's edit state (amendment A-213)
+- Implements: REQ-GA-090 (D-681, V-3), REQ-GA-017 (changed) (D-682, V-5); for V-9 nothing in the product: the real backend already plays back `change_header` as IF-104 v3's interpretation says, and A-213 changes only the v3 mocks (installed by the owner)
+- Tests to turn green: TC-GA-074, TC-GA-075 (page); TC-IF-104-32 stays green on the mocks and on the real side (files and PostgreSQL); TC-GA-021 and every other check of VIEW and EDIT stay green
+- Touches: `graph_app/editor.js` (`edit()` sends the start check through the path of REQ-GA-061 and resolves after its answer; until a check answered the rule report says neither a rule nor "No rule is broken."; the edit-state word in the status bar), `graph_app/store-note.js` and `graph_app/viewer.js` only as far as the status line needs it (the viewer without the editor keeps `read-only`); unit tests in `tests/js/` (not protected; `tests/js/store-note.test.mjs` changed test-first if `graphStatus` changes)
+- Must not touch: protected material (`tests/acceptance/`, `tests/helpers/` with the mocks, `tests/smoke/`, `contracts/`, `test-requirements.md`, `deferred.md`); the backend (`graph_api_v2.py`, `graph_profiles.py`); TD-100's target (route 8 with the record check, D-680: after EDIT's merge)
+- Demonstrator after this task: Edit on a stored graph that breaks a rule names the rule at once, and the status bar says `editing` during a session and `editable` after Keep or Discard
+- Done when: the listed tests green; a TR-EDIT-006 run logged (the start check removed: TC-GA-074 fails; the status word fixed to `read-only`: TC-GA-075 fails); the whole node suite and EDIT's browser checks green
+- Afterwards: a short re-verify of T-08 and A-213 by a fresh reviewer (the diff since the verification report's commit `0f1e202e`, the A-213 checks, the protected-material diff with A-213's exceptions); the verification report is signed after T-08 and that re-verify, not before (D-681)
 
 ## Open points before the gate
 - Numbers: EDIT continues with D-676 (range D-660 to D-689), A-212; the task cut accepted (D-675); TD numbers from TD-99 are shared with CONTEXT (none needed so far).
