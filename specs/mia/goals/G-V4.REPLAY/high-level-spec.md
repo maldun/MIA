@@ -48,7 +48,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Text: The page shall apply a recorded entry to a graph only when the entry fits it as `apply_change` decides (its `before` equal to the stored value, `change_header` as A-213 says), and shall name the entry that does not fit.
 - Rationale: D-691: the playback is computed in the page and must not play back a history the backend would refuse; A-213 closed the same gap for `change_header` on the backend (Verify V-9 of EDIT). Entry kinds `editor` and `derived` play the same way; a `derived` record is named as worked out from the difference.
 - Depends on: DEP-4, DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-002 – A playback spans any two versions, jumps named
 - Kind: rule
@@ -56,7 +57,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Text: When the owner plays back from an earlier to a later version, the page shall chain the records of every version in between in order, mark each version boundary, and show a version kept before the record existed, or a restore, as a jump named with its kind and versions.
 - Rationale: D-692. A jump is not a change of the record: it replaces the played graph by the kept content of that version (route 4), so the span goes on without a gap; the jump is shown, never hidden. A single version's record is the shortest span.
 - Depends on: DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-003 – Every playback is checked against the kept versions
 - Kind: rule
@@ -64,7 +66,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Text: At each version boundary of a playback and at its end, the page shall compare the played graph with that kept version, including its description and header fields, and when they differ or an entry does not fit, shall name the version or entry and continue from the kept version as a named jump.
 - Rationale: D-691 ("the page checks the end of every playback against the kept version and says so if they differ"); every boundary is checked and the span goes on from the kept version, so the rest of it is still explained (D-697). An identical boundary or end is reported as identical.
 - Depends on: DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-004 – Comparison is the net difference, marked three ways
 - Kind: rule
@@ -72,7 +75,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Text: When the owner compares two versions, the page shall list the steps, connections and header fields, the description included, that were added, removed or changed between their contents, each with old and new content, and shall mark each of the three kinds differently on one picture.
 - Rationale: FR-79; D-692 "the comparison still shows what differs" for versions before the record (it needs only route 4); each mark also carries a word so it does not rest on colour alone (round 02 `markText`). The list holds the same entries as `derive` of the two contents (HR-005).
 - Depends on: DEP-2, DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-005 – One contract check holds the page to the backend
 - Kind: constraint
@@ -80,7 +84,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Text: One contract check shall run the page's playback and difference modules under Node on every version of IF-104 v3's golden store and on the seeded sequences of HR-010, and shall find them equal to `apply_change` and `derive` of the backend.
 - Rationale: D-691: the playback rule lives in Python and in JavaScript; this check is what keeps them one rule. Equal means: the same graph content after each entry (as the backend's `content` compares) and the same list of entries in the same order for the difference; the same refusal for an entry that does not fit.
 - Depends on: DEP-1, DEP-4, DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-006 – Every entry shown with who, when, what and why
 - Kind: rule
@@ -88,7 +93,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Text: For every kept version the page shall show each entry of its record with the version's account and time, the operation, its target, the value before and after, the version it started from, and its reason or that it has none.
 - Rationale: FR-76, FR-77; the account and time are the version's (assumption above, D-690). A `restore` record shows the restored version; a version kept before the record says so (REQ-API-042). Moves of steps are not in the record (D-371).
 - Depends on: DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-007 – The record shown as text
 - Kind: constraint
@@ -96,7 +102,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Text: The page shall show every reason, value, name and field of the record as text, and shall never run or interpret it as markup.
 - Rationale: TLS 3.5 ("shown as text only"); a reason is typed by the owner, a value may come from an imported graph (EDIT's HR-007, VIEW's FR-54).
 - Depends on: DEP-2
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-008 – No way to alter the record
 - Kind: constraint
@@ -104,7 +111,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Text: The replay part of the page shall offer no control that changes or deletes an entry, and shall send no request that writes.
 - Rationale: FR-80; the refusal and the write-once record are VIEW's backend (REQ-API-039, REQ-RTB-011, Verified there); REPLAY makes sure the page offers nothing (OC-5). Playback, jumps and the comparison change nothing that is stored.
 - Depends on: DEP-5, DEP-6
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-009 – Layout: the replay part of the history row
 - Kind: design
@@ -112,7 +120,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Text: The page shall place the list of entries with the current entry highlighted, the playback controls and the comparison's choice of two versions in the replay part of VIEW's history row, and shall keep each step's place in the picture through a playback and a comparison.
 - Rationale: the owner's sketch (D-425: "a row with history, replay buttons"), VIEW's frame, D-694 (no new round), D-695 (the line `data-later=REPLAY` stays beside the controls). D-698: the list sits with the controls, the left column keeps showing the selection. D-696: places come from the saved arrangement, otherwise from the layout at the start of the span; an added step is placed by the layout without moving the others; nothing is saved; the comparison draws both versions in one picture the same way.
 - Depends on: DEP-2
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-010 – Measure: every version explained, seeded sequences
 - Kind: measure
@@ -123,7 +132,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Rationale: G-V4's OC-8 measure ("replay of the edit log on the first version gives the stored last version for every edit sequence of a seeded generator"); exit criterion of `goal.md`. The size is the owner's (D-699).
 - Reference: Fedora host, Python 3.12, Node of DEP-4, the files store in a temporary folder, seeds as above.
 - Detail in: the test requirements of this subgoal (step 3).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-011 – Measure: AC-1 to AC-3 in Firefox
 - Kind: measure
@@ -134,7 +144,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Rationale: AC-1 to AC-3 of the top-level spec.
 - Reference: Fedora host, Python 3.12, Firefox of DEP-3, a throw-away files store.
 - Detail in: the test requirements of this subgoal (step 3).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ### HR-012 – Measure: playback after a move
 - Kind: measure
@@ -145,7 +156,8 @@ Hard bounds: **none proposed** (as VIEW, D-425 E-H, and EDIT, D-614 (5)): FR-78 
 - Rationale: FR-81 seen from the page (OC-5); carrying the records is TRANSFER's (REQ-SLY-030).
 - Reference: as HR-010, plus podman and postgres:16 (local image, never pulled).
 - Detail in: the test requirements of this subgoal (step 3).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-11-29
 
 ## 4. Split proposal
 ### Nodes (decomposition)
@@ -180,4 +192,4 @@ Keep REPLAY together.
 ## Approval
 The approval of the whole document is the owner's: tick the box (in Emacs `C-c C-c` on the line) or say so in the chat; the agent then sets the status to Approved and never before.
 
-- [ ] Approved by maldun (owner). Date:
+- [X] Approved by maldun (owner). Date:
