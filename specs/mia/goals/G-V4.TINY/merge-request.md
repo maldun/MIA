@@ -6,7 +6,7 @@
 **Goal record:** `specs/mia/goals/G-V4.TINY/goal.md`   **Plan:** `specs/mia/goals/G-V4.TINY/plan.md`
 **Verification report:** `specs/mia/goals/G-V4.TINY/verification-report.md` (`352660ec`: verified, 11 of 11 checks green; ticked by the owner 2026-11-29, `91ad53b9`)
 **Implementation log:** `specs/mia/goals/G-V4.TINY/implementation-log.md`
-**Drafted:** 2026-11-29 by the agent (Commit phase); Merge: [ ] the owner
+**Drafted:** 2026-11-29 by the agent (Commit phase); Merge: [X] the owner
 
 ## What TINY delivers
 - **OC-1:** `/tiny!` (listed, confirmation required) switches MIA for all users to the model `version_tiny` with `llm_options_tiny` and unloads the model before. The chat turns, the time update, the spoken expression lines and memory_write then run on it, and the header names it (REQ-RUN-050, 051, 054, 055, 058, 059).
