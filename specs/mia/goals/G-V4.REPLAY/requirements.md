@@ -57,9 +57,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the IF-104 v3 JS mock, `cp2.multi` kept as version 5 with three editor entries: the history opened and version 5 shown, the replay part lists entries 1, 2, 3 in that order; showing version 4 (a record of kind `before_the_record`) lists no entry (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-076
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-006, round 02 `change-log.js`); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-006, round 02 `change-log.js`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-092 – Who, when and from which version
 - Level: low   Subject: GraphApp
@@ -70,9 +70,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: version 5 of `cp2.multi` kept by `owner` at time T from version 4: the line names `owner`, T as the status bar writes times (REQ-GA-017) and "from version 4" (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-076
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-006, ASM of D-690); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-006, ASM of D-690); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-093 – What an entry did
 - Level: low   Subject: GraphApp
@@ -83,9 +83,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: entries `change_step` of `a` (`toolbox_id` from `x.one` to `x.two`), `remove_connection` `e1` (`a` → `b`) and `change_header` `description` (old text → new text) read "changed step a: toolbox_id: "x.one" → "x.two"", "removed connection e1: a → b" and "changed the description: "old" → "new"" (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-077
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-006, round 02 `describeChange`); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-006, round 02 `describeChange`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-094 – The reason, or that there is none
 - Level: low   Subject: GraphApp
@@ -96,9 +96,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: version 5 with entry 1 reason "fix the tool" and entry 2 without: entry 1 shows "fix the tool", entry 2 shows "no reason given" (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-077, TC-GA-109
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-006, FR-77); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-006, FR-77); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-095 – The kind of record in words
 - Level: low   Subject: GraphApp
@@ -109,9 +109,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock a derived save (no `changes` sent), a restore of version 1 and a seeded version each show their words above; an editor record shows none of the three (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-078
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-006, REQ-API-042, round 02 `explain`); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-006, REQ-API-042, round 02 `explain`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-096 – The record is text
 - Level: low   Subject: GraphApp
@@ -122,9 +122,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: an entry with the reason `<img src=x onerror=alert(1)> "quoted" & more` and that text as a changed field's value shows it as that text in the list and in the playback line; no image element exists and no dialog opens (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-079
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-007, REQ-GA-029); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-007, REQ-GA-029); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group PB – playback, step by step
 
@@ -137,9 +137,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: span 4 to 5 of `cp2.multi` with three entries in version 5: the picture is identical to version 4 and the line says 3 steps to version 5 (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-080
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002, round 02 `replay.js`); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002, round 02 `replay.js`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-098 – Forward and back one step
 - Level: low   Subject: GraphApp
@@ -150,9 +150,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: span 4 to 5 with three entries: Forward three times draws after each the graph `apply_change` gives after entries 1, 2, 3; Back once then draws the graph after entry 2 again (identical, exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-080
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: FR-78, round 02 `states`); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: FR-78, round 02 `states`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-099 – No step beyond the ends
 - Level: low   Subject: GraphApp
@@ -163,9 +163,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: at the start Back is disabled and Forward enabled; after the last step Forward is disabled and Back enabled (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-081
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: FR-78, REQ-GA-040); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: FR-78, REQ-GA-040); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-100 – The changed part is marked
 - Level: low   Subject: GraphApp
@@ -176,9 +176,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: after an `add_step` entry the new step carries the mark added; after `change_connection` the connection carries changed; after `remove_step` the removed step is drawn with the mark removed and is gone after the next Forward; no other step or connection carries a mark (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-082
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: FR-78, OC-1, round 02 CP12); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: FR-78, OC-1, round 02 CP12); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-101 – A header change is named
 - Level: low   Subject: GraphApp
@@ -189,9 +189,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a span whose last entry is `change_header` `description` from "old" to "new": at that step the line names the description, "old" and "new", and no step or connection carries a mark (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-083
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-001, A-210); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-001, A-210); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-102 – Leaving a playback
 - Level: low   Subject: GraphApp
@@ -202,9 +202,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: version 5 shown, playback 4 to 5 run to step 2, End: the picture is identical to version 5 with no mark; a playback ended by choosing version 3 in the history draws version 3 (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-084
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, HR-008); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, HR-008); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group SJ – span and jumps
 
@@ -217,9 +217,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: version 5 shown: From 4 and To 5 are chosen; the To choice offers only versions later than From and the From choice only versions earlier than To (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-085
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002, D-692); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002, D-692); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-104 – The records of a span chained
 - Level: low   Subject: GraphApp
@@ -230,9 +230,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: versions 5, 6, 7 kept with 2, 1, 3 editor entries: the span 4 to 7 has 6 steps, the entries of version 5, then 6, then 7, each in the order of its `n` (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-086
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002, D-692); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002, D-692); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-105 – Each version boundary marked
 - Level: low   Subject: GraphApp
@@ -243,9 +243,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: span 4 to 7 as in REQ-GA-104: after steps 2, 3 and 6 the line names versions 5, 6 and 7; the list holds three version lines, each above that version's entries (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-086
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002, D-692); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002, D-692); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-106 – A restore or a version before the record is a named jump
 - Level: low   Subject: GraphApp
@@ -256,9 +256,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: span 1 to 6 of `cp2.multi` (versions 1 to 4 seeded before the record, 5 an editor record, 6 a restore of version 1): steps 1 to 3 are jumps to versions 2, 3, 4 named "kept before the record existed", the entries of version 5 follow, the last step is a jump naming version 6 and version 1; the played graph after each jump is identical to that version (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-087
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002, D-692); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002, D-692); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-107 – A jump is one step
 - Level: low   Subject: GraphApp
@@ -269,9 +269,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: span 5 to 6 (version 6 a restore): 1 step; Forward draws version 6's content, Back draws version 5's again (identical, exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-088
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-002); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group BC – the check against the kept versions
 
@@ -284,9 +284,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on a graph without step `z` a `change_step` of `z`, an `add_step` of an existing step, a `change_step` whose `before` differs from the stored data, and a `change_header` of `categories` on a workflow graph are each not applied (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-089, TC-GA-105
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-001, A-213); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-001, A-213); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-109 – An entry that does not fit is named
 - Level: low   Subject: GraphApp
@@ -297,9 +297,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a record of version 6 whose entry 2 has a stale `before` (a fault put into the mock's record): the step after entry 1 is a jump to version 6's content naming version 6, entry 2 and its operation and target; the entries of version 7 follow (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-090
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-003, D-697); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-003, D-697); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-110 – Each boundary and the end checked
 - Level: low   Subject: GraphApp
@@ -310,9 +310,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: span 4 to 7 of a correct record: at versions 5, 6 and 7 the line says identical; a record of version 6 whose entries leave the description unchanged while version 6 changed it (a fault put into the mock's record): at version 6 the line says not identical (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-091
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-003, D-691); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-003, D-691); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-111 – A boundary that differs is named and the span goes on
 - Level: low   Subject: GraphApp
@@ -323,9 +323,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the faulty version 6 of REQ-GA-110: the next step is a jump to version 6's content naming version 6 as differing; the played graph after it is identical to version 6; the entries of version 7 follow and version 7 is reached identical (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-091
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-003, D-697); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-003, D-697); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-112 – A route that fails
 - Level: low   Subject: GraphApp
@@ -336,9 +336,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with the mock answering 500 on route 7, then nothing on route 4 for one version of the span: the replay part names each failure with its reason, Forward is disabled and the picture is unchanged (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-092
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-003, REQ-GA-045); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-003, REQ-GA-045); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group CM – the comparison of two versions
 
@@ -351,9 +351,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: versions 3 and 6 of a prepared graph (one step added, one connection removed, one field of a step changed, the description changed): four lines in the order of `derive`: the removed connection, the added step, the changed step, the description (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-093
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-004, FR-79, AC-2); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-004, FR-79, AC-2); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-114 – Old and new content
 - Level: low   Subject: GraphApp
@@ -364,9 +364,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the comparison of REQ-GA-113: the changed step's line names the field with its old and new value, the added step's line its type, the removed connection's line its ends, the description's line the old and new text (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-093
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-004, FR-79); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-004, FR-79); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-115 – Both versions in one picture
 - Level: low   Subject: GraphApp
@@ -377,9 +377,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the comparison of REQ-GA-113: the picture holds the steps and connections of version 6 plus the removed connection (exact, by ID)
-- Verified by: – (step 3)
+- Verified by: TC-GA-094
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-004, round 02 `compare.js`); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-004, round 02 `compare.js`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-116 – Three marks, each with its word
 - Level: low   Subject: GraphApp
@@ -390,9 +390,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the comparison of REQ-GA-113: the added step carries "added", the removed connection "removed", the changed step "changed", the three colours differ from each other, and no other part carries a mark (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-094, TC-GA-095
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-004, round 02 `markText`); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-004, round 02 `markText`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-117 – No difference is said
 - Level: low   Subject: GraphApp
@@ -403,9 +403,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: version 1 and version 6 (a restore of version 1): the replay part says "Version 1 and version 6 do not differ."; the list is empty and no part carries a mark (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-096
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-004, FR-73); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-004, FR-73); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group LY – layout
 
@@ -418,9 +418,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: in Firefox at 1280 × 800 with the history open, the list, the controls Start, Back, Forward, End, Compare and the From and To choices are inside `[data-area=history-row]` and visible (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-097
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-698); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-698); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-119 – The current entry highlighted
 - Level: low   Subject: GraphApp
@@ -431,9 +431,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: span 4 to 7: after Forward twice exactly entry 2 of version 5 is highlighted and visible in the list; after Back twice none is (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-098
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-698); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-698); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-120 – The left column keeps the selection
 - Level: low   Subject: GraphApp
@@ -444,9 +444,9 @@
 - Priority: Should
 - Verification method: Test
 - Acceptance criterion: during span 4 to 5, step `a` selected after its `change_step`: the left column shows `a`'s data after the change; Back shows its data before (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-099
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-698, REQ-GA-036, 044); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-698, REQ-GA-036, 044); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-121 – Places kept through a playback and a comparison
 - Level: low   Subject: GraphApp
@@ -457,9 +457,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: span 4 to 7 without a saved arrangement: every step present in version 4 has the same place (whole pixels) in every state of the playback; with a saved arrangement the places are those saved (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-100
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-696); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-696); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-122 – An added step is placed without moving the others
 - Level: low   Subject: GraphApp
@@ -470,9 +470,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a span whose second entry adds step `n`: after it `n` has a place and every other step keeps its place (exact, whole pixels); the same span played twice gives `n` the same place (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-100
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-696, REQ-GA-031); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-696, REQ-GA-031); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-123 – The data-later line stays
 - Level: low   Subject: GraphApp
@@ -483,9 +483,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: TC-GA-033 passes unchanged with REPLAY's controls in the page: exactly one visible `[data-later=REPLAY]`, one line naming REPLAY, no button, field or link inside it (exact)
-- Verified by: – (step 3; the protected TC-GA-033 stays as it is)
+- Verified by: TC-GA-097, TC-GA-033 (protected, unchanged)
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: D-695, D-677); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: D-695, D-677); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-124 – Replay by keyboard
 - Level: low   Subject: GraphApp
@@ -496,9 +496,9 @@
 - Priority: Should
 - Verification method: Test
 - Acceptance criterion: in Firefox with key presses only, the owner opens the history of `cp2.multi`, chooses From 4 and To 5, starts, steps forward to the end and back once, ends, and compares (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-101
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new as a suggestion (basis: NFR-14, REQ-GA-041, REQ-GA-085); kept by the owner's answer D-704; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new as a suggestion (basis: NFR-14, REQ-GA-041, REQ-GA-085); kept by the owner's answer D-704; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group RO – nothing alters the record
 
@@ -511,9 +511,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with a record shown, a playback running and a comparison shown, the replay part holds no control other than Start, Back, Forward, End, Compare, From and To, and no entry is editable (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-102
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-008, FR-80); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-008, FR-80); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-126 – The replay part only reads
 - Level: low   Subject: GraphApp
@@ -524,9 +524,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the JS mock during a session of showing records, playing a span with a jump forward and back, ending and comparing, every request is a GET of route 4, 5, 6 or 7 (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-103
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-008, D-696); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-008, D-696); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-127 – No playback while editing
 - Level: low   Subject: GraphApp
@@ -537,9 +537,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: Edit on `cp2.multi`: Start and Compare are disabled; after Discard they are enabled again (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-104
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new as a suggestion (basis: HR-008, REQ-GA-056); kept by the owner's answer D-705; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new as a suggestion (basis: HR-008, REQ-GA-056); kept by the owner's answer D-705; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group CC – the contract check and the measures
 
@@ -552,9 +552,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: every record of the golden store's graphs played entry by entry in both: 0 entries whose content differs, 0 entries refused by one and not the other; plus the faults of REQ-GA-109 and 110, refused or differing in both (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-105
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-005, D-691); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-005, D-691); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-129 – Difference as the backend derives it
 - Level: low   Subject: GraphApp
@@ -565,9 +565,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: every ordered pair of versions of every golden graph: 0 pairs whose lists differ (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-106
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-005, D-691); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-005, D-691); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-130 – Every version explained, seeded sequences
 - Level: low   Subject: GraphApp
@@ -578,9 +578,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: 0 graphs with a boundary or an end not identical; 0 versions without either a chained record or a named jump (exact, deterministic)
-- Verified by: – (step 3)
+- Verified by: TC-GA-107
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-010, D-699); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-010, D-699); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-131 – The same playback after a move
 - Level: low   Subject: GraphApp
@@ -591,9 +591,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: 0 differing steps between source and destination, step by step, over all 20 graphs; 0 differing records in route 7 (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-108
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-012, FR-81); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-012, FR-81); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Group AC – end to end
 
@@ -606,9 +606,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: 3 of 3 entries shown with account, time, before, after and reason in order; the end said identical (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-109
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-011, AC-1); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-011, AC-1); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-133 – AC-2 in the browser
 - Level: low   Subject: GraphApp
@@ -619,9 +619,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: 3 of 3 differences listed, each marked with its own kind and word (exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-110
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-011, AC-2); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-011, AC-2); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ### REQ-GA-134 – AC-3 in the browser
 - Level: low   Subject: GraphApp
@@ -632,9 +632,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: 0 controls that alter the record; route 7 gives the same records before and after the walk (0 differing entries, exact)
-- Verified by: – (step 3)
+- Verified by: TC-GA-111
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-011, AC-3); Approved in batch in Emacs on 2026-11-29
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-011, AC-3); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
 ## Assumptions
 | ID | Assumption | Checked in |
