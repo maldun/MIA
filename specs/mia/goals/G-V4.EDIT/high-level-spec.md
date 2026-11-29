@@ -80,7 +80,7 @@ Hard bounds: **none** (owner, D-614 (5)) (as RULES, D-416, and CONTEXT, D-646 (3
 - Depends on: DEP-6
 - Status: Approved
 
-### HR-006 – Only the owner editsy
+### HR-006 – Only the owner edits
 - Kind: constraint
 - Parent: NFR-19
 - Text: The page shall offer the editor only to the owner, and the backend shall refuse every change by another account.
