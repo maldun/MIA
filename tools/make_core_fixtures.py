@@ -51,7 +51,8 @@ def converted():
     nodes, lib, out = _latest_nodes("library/nodes"), Library("library"), []
     for path in sorted(glob.glob("skills/*.md")):
         skill = load_skill(path)
-        found = pipeline_graph.convert({k: v for k, v in lib.resolve(skill["pipeline"], "pipeline").items() if not k.startswith("_")}, nodes, 300)
+        found = pipeline_graph.convert({k: v for k, v in lib.resolve(skill["pipeline"], "pipeline").items() if not k.startswith("_")},
+                                        nodes, (skill.get("budget") or {}).get("seconds", 300))     # the skill's own budget, as tools/eval.py store_skill_graph converts (D-574)
         out.append(pipeline_graph.bind_skill(found["graph"], nodes, skill, None))
     return out
 

@@ -330,7 +330,7 @@
    "data": {
     "stop": {
      "max_repetitions": 2,
-     "max_seconds": 300
+     "max_seconds": 240
     },
     "toolbox_id": "control.branch",
     "type": "master"
