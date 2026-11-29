@@ -1,6 +1,6 @@
 # Requirements: G-V4.BUILDER (low level, new items)
 
-**Top-level spec:** `top-level-spec.md` (FR-98 to FR-105, FR-110, FR-111, NFR-23 to NFR-25)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-015, approved 2026-11-29, D-526 to D-531)   **Status:** Draft (2026-11-29, written by the agent on the owner's word "start step 1b"); groups WF to RD approved (D-533) except REQ-CGB-038 (changed by D-534); groups CL, ED, IF rewritten after D-534, for review
+**Top-level spec:** `top-level-spec.md` (FR-98 to FR-105, FR-110, FR-111, NFR-23 to NFR-25)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-015, approved 2026-11-29, D-526 to D-531)   **Status:** Draft (2026-11-29, written by the agent on the owner's word "start step 1b"); groups WF to RD approved (D-533) except REQ-CGB-038 (changed by D-534); groups CL, ED, IF rewritten after D-534 and approved (D-536, D-537): all requirements approved
 
 <!-- Where they go at the merge: REQ-CGB of N-6.1 into specs/mia/nodes/N-6-context-graph-builder/nodes/N-6.1-workflow-and-node-types/requirements.md,
      the command (CL) into the N-6 folder; REQ-GA-200 to 206 into N-5; IF-107 into the N-6 folder; IF-106 and REQ-API-090 to 095 into the N-2 and N-2.1 folders.
@@ -35,8 +35,8 @@
 | 7 | QM | Quality: the equivalence with option 1, the measured pairs (NFR-23, NFR-24, HR-010, HR-012) | REQ-CGB-028, REQ-CGB-029, REQ-CGB-030, REQ-CGB-031, REQ-CGB-032 | discuss – it decides whether the marks carry over |
 | 8 | RD | Reading: the read stage, its order, budget and record (FR-104, HR-007, HR-008) | REQ-CGB-033, REQ-CGB-034, REQ-CGB-035, REQ-CGB-036, REQ-CGB-037, REQ-CGB-038 | accept – internal, decided in D-529, D-530 |
 | 9 | CL | The command for files and folders (D-534) | REQ-CGB-039, REQ-CGB-040, REQ-CGB-041, REQ-CGB-042, REQ-CGB-043 | approved (D-536) |
-| 10 | ED | The editor: proposed items, confirm selected, build from file, source and original (D-534) | REQ-GA-200, REQ-GA-201, REQ-GA-202, REQ-GA-203, REQ-GA-204, REQ-GA-205, REQ-GA-206 | discuss – the GUI |
-| 11 | IF | The build route and the record of a run (IF-106, IF-107) | IF-106, IF-107, REQ-API-090, REQ-API-091, REQ-API-092, REQ-API-093, REQ-API-094, REQ-API-095 | discuss – changed after D-534; one open point (categories) |
+| 10 | ED | The editor: proposed items, confirm selected, build from file, source and original (D-534) | REQ-GA-200, REQ-GA-201, REQ-GA-202, REQ-GA-203, REQ-GA-204, REQ-GA-205, REQ-GA-206, REQ-GA-207, REQ-GA-208 | approved item by item (D-537) |
+| 11 | IF | The build route and the record of a run (IF-106, IF-107) | IF-106, IF-107, REQ-API-090, REQ-API-091, REQ-API-092, REQ-API-093, REQ-API-094, REQ-API-095 | approved (D-537) |
 
 ## Group WF – the builder is a workflow
 
@@ -632,7 +632,8 @@
 - Verification method: Test
 - Acceptance criterion: in the browser, an item with the mark has a dashed outline; after confirming it the outline is solid
 - Verified by: TC-GA-200
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-GA-201 – Confirm selected
 - Level: low   Subject: GraphApp   Node: N-5
@@ -644,7 +645,8 @@
 - Verification method: Test
 - Acceptance criterion: with 20 of 40 proposed items selected, 'confirm selected' leaves 20 marked; keep writes one version with 20 confirmed
 - Verified by: TC-GA-201
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-GA-202 – Build from file
 - Level: low   Subject: GraphApp   Node: N-5
@@ -656,7 +658,8 @@
 - Verification method: Test
 - Acceptance criterion: with an unkept change the field is disabled with the hint 'keep or discard first'; otherwise a file and 'build' post to the IF-106 mock with the open graph's id
 - Verified by: TC-GA-202
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-GA-203 – The warning before the proposals
 - Level: low   Subject: GraphApp   Node: N-5
@@ -668,7 +671,8 @@
 - Verification method: Test
 - Acceptance criterion: with the mock's flagged run the warning appears first; the graph reloads only after the owner closes it
 - Verified by: TC-GA-203
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-GA-204 – The summary of a build
 - Level: low   Subject: GraphApp   Node: N-5
@@ -680,7 +684,8 @@
 - Verification method: Test
 - Acceptance criterion: the mock's fixed run shows `saved 37, refused 3`, its reasons, `limit: none`, `unmeasured: none`, then the graph with 37 proposed items
 - Verified by: TC-GA-204
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-GA-205 – The source of an item and its original
 - Level: low   Subject: GraphApp   Node: N-5
@@ -692,7 +697,8 @@
 - Verification method: Test
 - Acceptance criterion: for an unchanged item: file name and passage; for an item whose name the owner changed: the original name beside the new one, the changed field marked
 - Verified by: TC-GA-205
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-GA-206 – Who confirmed and when
 - Level: low   Subject: GraphApp   Node: N-5
@@ -704,7 +710,34 @@
 - Verification method: Test
 - Acceptance criterion: after the owner confirms an item and keeps, its panel shows `confirmed by maldun` and the time of that version
 - Verified by: TC-GA-206
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
+
+### REQ-GA-207 – Confirm all proposed
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: When the owner chooses 'confirm all proposed' and agrees to the question naming their number, the graph app shall remove the proposed mark of every item of the working copy.
+- Rationale: the owner's wish in the review (D-537); the question with the number guards against confirming unread items in one click
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with 37 proposed items the question says "Confirm all 37 proposed items?"; 'yes' leaves none marked in the working copy, 'no' changes nothing
+- Verified by: TC-GA-207
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
+
+### REQ-GA-208 – The refused proposals of a build
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: The build summary of the graph app shall let the owner expand a list of the refused proposals, each with its passage and reason.
+- Rationale: the owner's wish in the review (D-537); FR-99's outcome "listed as refused with the reason"
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the mock's fixed run shows `refused 3` collapsed; expanded, three rows with kind, text, passage and reason
+- Verified by: TC-GA-204
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ## Group IF – the build route and the record of a run
 
@@ -718,7 +751,8 @@
 - Verification method: Test
 - Acceptance criterion: the contract suite passes against the mock (stage 1) and the real route (stage 2)
 - Verified by: TC-IF-106-01 to TC-IF-106-nn (A-291)
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### IF-107 – Record of a builder run
 - Level: high   Subject: ContextGraphBuilder   Node: N-6; consumer N-2 via N-2.1
@@ -730,7 +764,8 @@
 - Verification method: Test
 - Acceptance criterion: the contract suite passes against the stub (stage 1) and a real builder run with scripted replies (stage 2)
 - Verified by: TC-IF-107-01 to TC-IF-107-nn (A-291)
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-API-090 – Start a build
 - Level: low   Subject: WebApplication   Node: N-2.1
@@ -742,7 +777,8 @@
 - Verification method: Test
 - Acceptance criterion: the contract case 'start' answers `{run: <id>}`; a refused document answers the refusal of REQ-CGB-007 or 008 and starts nothing
 - Verified by: TC-API-090
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-API-091 – The state and result of a build
 - Level: low   Subject: WebApplication   Node: N-2.1
@@ -754,7 +790,8 @@
 - Verification method: Test
 - Acceptance criterion: the contract case 'result' answers `running` while the scripted run waits and then the IF-107 record with `version: 2`
 - Verified by: TC-API-091
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-API-092 – Proposals saved as marked items
 - Level: low   Subject: WebApplication   Node: N-2.1
@@ -766,7 +803,8 @@
 - Verification method: Test
 - Acceptance criterion: a run with 2 accepted items and 1 relation gives one new version with 2 items and 1 connection, each marked proposed, with these fields (exact)
 - Verified by: TC-API-092
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-API-093 – Categories and relation types for the proposals
 - Level: low   Subject: WebApplication   Node: N-2.1
@@ -778,7 +816,8 @@
 - Verification method: Test
 - Acceptance criterion: a build into an empty graph adds the categories `item`, `definition`, `fact` and each new relation name from `item` to `item`; the new version passes the rules of the context kind
 - Verified by: TC-API-093
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-API-094 – (withdrawn: manual entry happens in the editor)
 - Level: low   Subject: WebApplication   Node: N-2.1
@@ -790,7 +829,8 @@
 - Verification method: Inspection
 - Acceptance criterion: IF-106 names no manual-entry route
 - Verified by: TC-IF-106-01
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
 ### REQ-API-095 – Only the owner
 - Level: low   Subject: WebApplication   Node: N-2.1
@@ -802,5 +842,6 @@
 - Verification method: Test
 - Acceptance criterion: the route with another user's session answers 403, without a session 401; no run record is written
 - Verified by: TC-API-095
-- Status: Draft
+- Status: Approved
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
 
