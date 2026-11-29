@@ -150,15 +150,16 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Status: Approved
 
 ### TR-REPLAY-013 – Each check can fail
-- Applies to: TC-GA-079, TC-GA-082, TC-GA-089, TC-GA-090, TC-GA-091, TC-GA-093, TC-GA-102, TC-GA-103, TC-GA-104, TC-GA-105, TC-GA-106, TC-GA-107, TC-GA-111
+- Applies to: TC-GA-079, TC-GA-082, TC-GA-089, TC-GA-090, TC-GA-091, TC-GA-093, TC-GA-102, TC-GA-103, TC-GA-104, TC-GA-105, TC-GA-106, TC-GA-111
 - Requirement: REQ-GA-128
 - Group: CR
 - Kind: setup
-- Text: Each of these checks shall be run once against a build with one defect planted (`tools/plant_defects.py` with a defects file written in step 4) and shall fail: a reason set as HTML (TC-GA-079); a removed step dropped at once (TC-GA-082); the fit check taken out of the page's playback (TC-GA-089, TC-GA-090, TC-GA-105); the boundary check always saying identical (TC-GA-091, TC-GA-107); the comparison listing the records in between instead of the net difference (TC-GA-093, TC-GA-106); a delete control on an entry (TC-GA-102, TC-GA-111); a save sent on End (TC-GA-103); Start enabled while editing (TC-GA-104).
+- Text: Each of these checks shall be run once against a build with one defect planted (`tools/plant_defects.py` with a defects file written by the task that builds the behaviour, once its code exists, and run for the `.mjs` checks through a small Node runner added to the tools in T-01 or T-06) and shall fail: a reason set as HTML (TC-GA-079); a removed step dropped at once (TC-GA-082); the fit check taken out of the page's playback (TC-GA-089, TC-GA-090, TC-GA-105); the boundary check always saying identical (TC-GA-091, TC-GA-105); the comparison listing the records in between instead of the net difference (TC-GA-093, TC-GA-106); a delete control on an entry (TC-GA-102, TC-GA-111); a save sent on End (TC-GA-103); Start enabled while editing (TC-GA-104).
 - Rationale: a check that stays green without the behaviour it guards proves nothing; these are the defects the owner would not notice until a record explains a version wrongly.
 - Credibility aspect: power and false-alarm rate
 - Verified by: the `plant_defects.py` run, every defect `CAUGHT`, recorded in the implementation log of the task that builds the behaviour
-- Status: Approved
+- Status: Draft
+- History: Approved with the test requirements (2026-11-29); changed by amendment A-250 after D-718 (owner, 2026-11-29): the defect "the boundary check always saying identical" paired with TC-GA-091 and TC-GA-105 instead of TC-GA-107 (that check plays only correct records and cannot catch it), TC-GA-107 left out of Applies to, and the defects file written per task with a Node runner for the `.mjs` checks (Q-5); back to Draft for the owner
 
 ### TR-REPLAY-014 – Protected material and EDIT's merge
 - Applies to: TC-GA-076, TC-GA-077, TC-GA-078, TC-GA-079, TC-GA-080, TC-GA-081, TC-GA-082, TC-GA-083, TC-GA-084, TC-GA-085, TC-GA-086, TC-GA-087, TC-GA-088, TC-GA-089, TC-GA-090, TC-GA-091, TC-GA-092, TC-GA-093, TC-GA-094, TC-GA-095, TC-GA-096, TC-GA-097, TC-GA-098, TC-GA-099, TC-GA-100, TC-GA-101, TC-GA-102, TC-GA-103, TC-GA-104, TC-GA-105, TC-GA-106, TC-GA-107, TC-GA-108, TC-GA-109, TC-GA-110, TC-GA-111, TC-GA-033 (unchanged), SMOKE-REPLAY-001
