@@ -1,0 +1,19 @@
+#!/bin/bash
+# tools/hooks/post-merge-living-mvp   git post-merge hook: refreshes the living MVP (deploy/deploy-current.sh, G-V4 T-LIVE-01, D-750) after a local
+# merge of a goal/v4.* branch into goal/v4 (D-751 (3)); not after a pull, not on other branches. It runs in the background and logs to
+# ~/.local/state/mia-live/post-merge.log, so the merge returns at once and the fast stages are never blocked (M27).
+# Installed by the owner (agent configuration is the owner's, M20); git runs it in the worktree that merged.
+[ "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" = "goal/v4" ] || exit 0
+# the reflog line of the merge names what was merged: "merge goal/v4.edit: ..." for a local merge, "pull: ..." for a pull
+subject="$(git reflog -1 --format=%gs HEAD 2>/dev/null)"
+case "$subject" in
+  "merge goal/v4."*) ;;
+  *) exit 0 ;;
+esac
+top="$(git rev-parse --show-toplevel)"
+log="${XDG_STATE_HOME:-$HOME/.local/state}/mia-live/post-merge.log"
+mkdir -p "$(dirname "$log")"
+echo "== $(date '+%Y-%m-%d %H:%M:%S') $subject" >> "$log"
+nohup setsid bash "$top/deploy/deploy-current.sh" "$(git rev-parse HEAD)" >> "$log" 2>&1 < /dev/null &
+echo "living MVP: refresh started in the background (log: $log)"
+exit 0

@@ -1,0 +1,21 @@
+# The living MVP (G-V4 T-LIVE-01, D-750, D-751): laid over compose.yaml by deploy/deploy-current.sh, never by deploy/up.sh, so the release
+# behaviour of compose.yaml stays as it is. Only mia (on 127.0.0.1:MIA_PORT) and searxng (no port) run: the https front and the graph container
+# would publish or need the release's second port. The data volume is the fresh copy of the live store that deploy-current.sh made for this
+# refresh (MIA_LIVE_VOLUME), never the release's volume. Nothing is pulled: the images are built or must be local.
+services:
+  mia:
+    pull_policy: never
+    volumes:
+      - live-data:/opt/mia/MIA/data
+  searxng:
+    pull_policy: never
+  https:
+    profiles: ["release"]
+  graph:
+    profiles: ["release"]
+
+
+volumes:
+  live-data:
+    external: true
+    name: ${MIA_LIVE_VOLUME:?deploy/deploy-current.sh sets it}
