@@ -848,3 +848,24 @@ Unchanged from `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-spec.md` (with A-188 to A
 - When: each skill runs its scripted input from the stored graph and on the old runner
 - Then: for each skill the lists of model calls (order, prompt text, options) are equal
 - And: with one option changed in the stored graph (temperature 0 to 0.2), the check fails and names the skill and its first differing call
+
+## Test cases of G-V4.EDIT (moved at the merge 2026-11-29)
+Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); their test requirements TR-EDIT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_edit.sh`. All checks are exact; no statistical check, no benchmark (no hard bound, D-614 (5)). VAL-EDIT-01 stays in the goal record.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-WFM-192 | REQ-WFM-172 | component | 1 | `odd.plan` (kind `plan`, two versions) written into a files store and into a throw-away PostgreSQL 16 store as a newer program would (TR-EDIT-002) | `list_graphs` names it with kind `plan`; `read_graph` of version 1 and 2 gives its steps and connections and `kind: "plan"`; no exception | exact |
+
+## Edge inputs of G-V4.EDIT
+| Input | Expected | Checked by |
+|---|---|---|
+| a stored graph of an unknown kind whose step record is in neither known member table | `read_graph` names the missing member as a drawable problem or refuses with a reason; no `KeyError`, no 500 | TC-WFM-192 |
+
+## Scenarios (G-V4.EDIT)
+
+### TC-WFM-192 – A graph of an unknown kind can be read
+- Verifies: REQ-WFM-172
+- Given: `odd.plan`, a graph of the kind `plan` with two versions, written into a files store and into a PostgreSQL store as a newer program would write it
+- When: the graphs are listed and each version of `odd.plan` is read
+- Then: the list names it with kind `plan`, and each version comes back with its steps, connections and kind `plan`
+- And: nothing fails

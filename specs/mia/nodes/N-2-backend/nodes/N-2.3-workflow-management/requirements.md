@@ -1639,3 +1639,24 @@ REQ-WFM-110 to 115 (group EQ, changed: the skill runs from its stored graph) are
 - Verified by: TC-WFM-187
 - Status: Approved
 - History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+## Iteration 4 (goal G-V4.EDIT, the graph editor and the IF-104 v3 backend; moved at the merge 2026-11-29)
+Requirements of the subgoal G-V4.EDIT (goal record `specs/mia/goals/G-V4.EDIT/`: plan, test requirements TR-EDIT-001 to 010, page interface note, verification report). Verified 2026-11-29 (both boxes ticked by the owner, the first Verify and the re-verify of T-08 and A-213); Verify findings decided in D-680 to D-685: V-1 and V-2 deferred as TD-120, V-3 closed by A-213 and T-08, V-4 to V-9 decided in D-683 and D-684, V-10 and V-11 written down at the merge (D-685), V-12 records for the owner. The routes are offered through IF-104 v3 (`contracts/`, A-210 with A-226, A-213). The texts are those of the goal file with the approved changes in force (A-210 to A-213, the plan gate); the Status lines stay Approved until the owner sets Verified. Terms (editing session, working copy, kinds answer, profile, field, other fields, editable kind, rule report, entry, side panel, actions row, edit state): see the section "Terms of G-V4.EDIT" in `specs/mia/nodes/N-2-backend/nodes/N-2.1-api-and-accounts/requirements.md`.
+
+## Groups of G-V4.EDIT (N-2.3)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 3 | RD | A stored graph of an unknown kind can be read (D-614 (3)) | REQ-WFM-172 |
+
+### REQ-WFM-172 – A stored graph of an unknown kind can be read
+- Level: low   Subject: TaskRuntime
+- Group: RD
+- Text: When a version of a stored graph of an unknown kind is read, the Workflow management shall give its stored kind, header, steps and connections, each member from the known table holding its record.
+- Rationale: refines HR-002 and FR-72, FR-73 (the graph is shown before a change is refused); round 05 finding 7: `read_graph` raised `KeyError`, route 4 answered 500; D-614 (3); such a graph appears only in a store written by a newer program
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 14: `odd.plan` (kind `plan`, two versions, written into the store's files) is listed with `kind: "plan"`, and `read_graph` of each version gives its steps and connections with `kind: "plan"` and no error, on the files and the PostgreSQL backend (exact)
+- Verified by: TC-IF-104-31, TC-WFM-192
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, finding 7); accepted by group RD (D-625), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
