@@ -24,7 +24,7 @@ The names the red tests import and the answers they check. Stubs with these name
 
 ## Run (N-2.4.1)
 - `graph_model.live_store(backend, author="mia") -> GraphModel`: the one function `web_app.py` calls for its Core's `graph_store=` (REQ-RUN-060, TR-MIGRATION-008).
-- Run record field `graph_unused`: `{"reason": "none_stored"}`, `{"reason": "variant"}`, `{"reason": "ask_user" | "not_convertible", "graph", "version"}`, `{"reason": "store_error", "detail": <StorageError code>}`; absent on a run from a stored graph (REQ-RUN-061 to 063).
+- Run record field `graph_unused`: `{"reason": "none_stored"}`, `{"reason": "variant"}`, `{"reason": "ask_user" | "not_convertible", "graph", "version"}`, `{"reason": "store_error", "detail": <StorageError code, or "unavailable" for any other error of the store (A-244)>}`; absent on a run from a stored graph (REQ-RUN-061 to 063).
 - A stored graph without the answer step: `RunResult.status` `refused`, `error` containing the step ID, the graph ID and `version <n>` (REQ-RUN-064).
 
 ## The review extension (REQ-WFM-226)
@@ -45,3 +45,39 @@ The library store holds the old rows, the snapshots and the other library tables
 - `extensions/review/review_entry.ensure_review_graph(storage, author="library", graphs=None) -> bool`: the old `workflows/review` looked up in `storage`, the stored `review` looked up in and saved into `graphs` (REQ-WFM-233). The review extension calls it with `services.library.storage` and `services.library.graph_storage`.
 - `web_app.py`: the library gets `graphs=Storage(_live_store)` when `"store"` is `"database"`; on files it stays one store.
 - `python -m MIA.migrate move-documents | retire` with `--data DIR` and `--database-url URL` together: the library store is the files store in `DIR`, the graph store the database. `move-documents` and `--trial` work on both; `retire` removes from `DIR` only. Either option alone is one store as before.
+
+## Fix round (amendment A-244, D-578, D-579, Draft)
+The answers of the Verify findings V-1 to V-4, V-6, V-7b, V-8, V-9; every answer above that this section does not name stays as it is.
+- **Not kept on every run (V-1, REQ-WFM-207):** an old version whose converted content equals the converted content of the old version before it is not kept, on the first run and on every later one; it gets no `migrate` record and no stored version. The report row keeps `version <n>: not kept, same content as version <n-1>`.
+- **Record refusals before the first write (V-2, REQ-WFM-206):** the plan builds each version's `migrate` record and checks it with `record_tables.validate("graph_changes", ...)`; a refusal is a `refused` row `{"graph", "rule": "schema", "detail": <field>}` and nothing is written.
+- **Driver errors (V-3, REQ-RUN-063):** an error of the graph store that is not a `StorageError` (for example `psycopg.OperationalError`, `ConnectionError`) during the lookup counts as `StorageError("unavailable")`; it is logged as a warning with its class and text.
+- **Fields not moved (V-4, REQ-WFM-211):** a field of an old step other than `id`, `kind`, `note`, of a connection other than `id`, `from`, `to`, `data`, or of the document other than `id`, `nodes`, `edges`, `title`, `implemented_by` gives the difference `step <id>: <field> not moved`, `connection <id>: <field> not moved` (`<id>` the stored connection ID, `e<n>` when the old one had none) or `graph: <field> not moved`. Order: these first (steps in document order, then connections, then the document; fields sorted by name), then the differences of the stored comparison. With more than one old version each is prefixed `version <n>: ` as before.
+- **Restore of old items (V-6, REQ-WFM-225; IF-203 v4 golden 17):** an old-kind item whose record is gone restores the stored version whose `migrate` entry names its table, ID and the greatest old version up to the item's; an item whose table and ID no `migrate` entry names is skipped. `restore_snapshot` answers `{"kept_as": <name>, "skipped": [item, ...]}`, with `skipped` only when an item was skipped (otherwise `{"kept_as"}` as before); a skipped item changes nothing. `not_found` with the item stays for an item whose table and ID are named only for later old versions. `WorkflowLibrary.migrated_versions(table, id) -> {old version: stored version}` replaces `migrated_version`.
+- **`n` of the `migrate` entry (V-7b, REQ-RTB-040, IF-302 v16 golden 6):** an entry without `n` is `{"rule": "schema", "detail": "n"}`; its value is not checked (the mock's rule).
+- **`retire --report` (V-8):** a missing or unreadable report file, or one that is not JSON, prints one line `refused: cannot read the report <path>: <reason>` and exits 1; nothing is changed.
+- **Review seed (V-9, REQ-WFM-234):** the review extension calls `ensure_review_graph` inside a guard; any exception is logged as one warning (`review: the stored review graph was not seeded: <error>`) and the review runs on.
+- **Runbook (V-5, known limit):** `deploy/RUNBOOK.md`, section "Move of the old graph documents": the real move and `retire` run on the files store before `files-to-db` (D-553); the two-store trial counts old rows twice when both stores hold them.
+
+### Texts the owner sees (U-1 to U-20 of `implementation-log.md` and two review items, accepted as built, D-578)
+- U-1: the report's text file starts with `<kind> move, <time>, fingerprint <hex>, moved | nothing moved`, then the row lines.
+- U-2: further difference texts: `description: title differs`, `step <id> added`, `connection <id> added`; with more than one old version every difference except `not kept` is prefixed `version <n>: `.
+- U-3: an ID in both `workflows` and `context_graphs` is refused as `conflict` with detail `in workflows and context_graphs`, one row per table; nothing moves.
+- U-4: a rule-report refusal names its parts joined by `, ` as `detail`.
+- U-5: `move-documents --trial` leaves its trial store (`<tmp>/mia-migration-trial-*`) and prints its path; the reports go to `<data>/reports/migration`.
+- U-6: `retire` without `--archive` writes the archive beside the report.
+- U-7: a removal accepts a report whose fingerprint no longer matches only when an archive with the report's fingerprint is in the archive folder and every old row left is in it (REQ-WFM-215).
+- U-8: a library without `graph_ids` (IF-203 v2) has no graph items; old items restore by pointer only.
+- U-9: an old item that `restore_snapshot` cannot resolve (`not_found`) is refused before the automatic `before restore of` snapshot is written; a skipped item (A-244) does not stop the restore.
+- U-10: a graph put back after a failed restore gets a `restore` record with reason `put back after the failed restore of <name>`.
+- U-11: `WorkflowLibrary.storage` (read only) is the library's Storage.
+- U-12: `sync_skills` returns `{"stored", "not_imported", "graphs", "problems"}`; `tools/sync_workflows.py` prints it and has no `--do`.
+- U-13: `migrate import` prints `<skill>: saved|unchanged <graph> version <n>`, `<skill>: refused, <reason>`, `<skill>: differs from <graph> version <n>, nothing saved (--yes saves it)` with one line per difference below; exit 1 when a skill was refused or differs without `--yes`, the others still run.
+- U-14: `migrate import` reads the skills and the library beside `migrate.py`.
+- U-15: the library gets a separate graph store only with `"store": "database"`.
+- U-16: `graph_unused` is written only when the Core has a graph store (the app always has one).
+- U-17: the answer step is the `result` step of the skill's converted pipeline; refusal text `the stored graph <id> version <n> lacks the answer step <step>`; when the pipeline no longer converts the check is left out (`not_convertible`).
+- U-18: the old runner's record gets `graph_unused` through `RunLog.next_run_fields` (the next run started in the thread, once).
+- U-19: `run_explain show` prints `graph not used: <reason>` with ` (<graph> version <n>)` or ` (<code>)`.
+- U-20: report files are named by UTC time with microseconds (`20261129T101500123456Z-trial.json`).
+- Review item 1: `move-documents --database-url` alone needs `--reports`.
+- Review item 2: a refused move writes no comparison rows; the refusals are listed instead (REQ-WFM-210).

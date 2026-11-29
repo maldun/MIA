@@ -1,6 +1,6 @@
 """
 Acceptance tests of the run with the live store (group SW of G-V4.GRAPHSTORE.MIGRATION): TC-RUN-060 to TC-RUN-064 (REQ-RUN-060 to 064;
-TD-96, TD-97, TD-99).
+TD-96, TD-97, TD-99); TC-RUN-063 (driver error) of amendment A-244 (D-578, Verify finding V-3).
 
 Runs use RUN's Core on the scripted replies of REQ-WFM-058 with a recording model and recording tools, so "0 model calls" is counted, never assumed
 (TR-MIGRATION-007). The stored verify_claim graph is the fixture verify.single@1, unchanged against 45260553, which TC-WFM-209 shows the import
@@ -190,6 +190,13 @@ class UnavailableStore(ThrowAwayStore):
         raise StorageError("unavailable")
 
 
+class DisconnectedStore(ThrowAwayStore):
+    """a store whose lookup of a graph's versions fails as a database driver does when the connection is lost: not a StorageError"""
+
+    def graph_versions(self, graph_id):
+        raise ConnectionError("connection refused")
+
+
 class StoreErrors(unittest.TestCase):
     @mark.req("REQ-RUN-063")
     def test_a_store_error_does_not_stop_the_skill(self):
@@ -211,6 +218,28 @@ class StoreErrors(unittest.TestCase):
         # Then: done with the answer of the path without a stored graph
         self.assertEqual((result.status, result.answer), ("done", without.answer))
         # And: the record names the store error
+        self.assertEqual(run_record(core, result).get("graph_unused"), {"reason": "store_error", "detail": "unavailable"})
+
+    @mark.req("REQ-RUN-063")
+    def test_a_driver_error_of_the_store_does_not_stop_the_skill(self):
+        """TC-RUN-063 (driver error) (A-244, V-3): when the lookup fails with an error that is not a StorageError (a lost connection, as the
+        database driver raises it), verify_claim still ends done with the answer of the path without a stored graph, recorded as `unavailable`.
+
+        Example: status "done"; graph_unused {"reason": "store_error", "detail": "unavailable"}.
+        """
+        # Given: a store holding verify_claim's graph whose version lookup loses its connection; the answer of the run on an empty store
+        store = DisconnectedStore()
+        self.addCleanup(store.close)
+        store.save(ms.fixture_at_commit(GRAPH))
+        without, _, _ = run_on(self, store_with(self))
+        # When: verify_claim runs
+        try:
+            result, _, core = run_on(self, store)
+        except ConnectionError as error:
+            self.fail("the run raised the driver error instead of running on: %r" % (error,))
+        # Then: done with the answer of the path without a stored graph
+        self.assertEqual((result.status, result.answer), ("done", without.answer))
+        # And: the record names the store error as unavailable
         self.assertEqual(run_record(core, result).get("graph_unused"), {"reason": "store_error", "detail": "unavailable"})
 
 

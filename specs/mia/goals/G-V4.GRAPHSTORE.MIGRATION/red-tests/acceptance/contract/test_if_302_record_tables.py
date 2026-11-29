@@ -244,6 +244,21 @@ class RecordTablesContract(unittest.TestCase):
         self.assertEqual(tables.validate("graph_changes", dict(doc, entries=[entry, dict(entry, n=2)])), {"rule": "schema", "detail": "entries"})
         self.assertEqual(tables.definitions()["graph_changes"], {"versioned": True, "deletable": False})
 
+    @mark.req("IF-302", "REQ-RTB-040")
+    @each_provider(IF)
+    def test_a_migrate_entry_without_its_number_is_refused(self, tables):
+        """TC-IF-302-15 (v16, A-244) golden 6, variant without `n`: the migrate entry without its number is rule schema naming n, on the real side
+        as on the mock (Verify finding V-7b).
+        Example: golden 6 with the entry {op, source_table, ...} and no n -> {"rule": "schema", "detail": "n"}."""
+        # Given golden 6 with its entry's number left out
+        doc = {"graph": "review", "version": 1, "from_version": 0, "kind": "migrate",
+               "entries": [{"op": "migrate", "source_table": "workflows", "source_id": "review", "source_version": 1,
+                            "source_author": "library", "source_time": "2026-10-28T09:00:00"}]}
+        # When it is validated
+        answer = tables.validate("graph_changes", doc)
+        # Then it is rule schema naming n
+        self.assertEqual(answer, {"rule": "schema", "detail": "n"})
+
 
 if __name__ == "__main__":
     unittest.main()

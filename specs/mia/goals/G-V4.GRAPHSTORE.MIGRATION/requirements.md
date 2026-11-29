@@ -1,6 +1,6 @@
 # Requirements: G-V4.GRAPHSTORE.MIGRATION (low level, new items)
 
-**Top-level spec:** `specs/mia/goals/G-V4.GRAPHSTORE/top-level-spec.md` (FR-61, FR-62; FR-47 of `specs/mia/requirements.md`)   **High-level spec:** `high-level-spec.md` of this folder (HR-001 to HR-010, reviewed by group by delegation, D-563)   **Status:** Approved by the owner in batch in Emacs, 2026-11-29 (written by the agent by delegation, D-560)   **Plan baseline:** –
+**Top-level spec:** `specs/mia/goals/G-V4.GRAPHSTORE/top-level-spec.md` (FR-61, FR-62; FR-47 of `specs/mia/requirements.md`)   **High-level spec:** `high-level-spec.md` of this folder (HR-001 to HR-010, reviewed by group by delegation, D-563)   **Status:** Approved by the owner in batch in Emacs, 2026-11-29 (written by the agent by delegation, D-560); REQ-WFM-206, 207, 211, 225, REQ-RUN-063, REQ-RTB-040 changed and REQ-WFM-234 new by amendment A-244 (D-578, D-579), Draft until the owner approves   **Plan baseline:** –
 
 <!-- Where they go at the merge: groups MV, TR, RM (the commands), IM, SN, DW into N-2.3 (REQ-WFM); the removal operation of the backends (RM) into N-3.1 (REQ-SLY);
      the `migrate` entry (IF) into N-3.3 (REQ-RTB, with REQ-RTB-011); the run in the app (SW) into N-2.4.1 (REQ-RUN).
@@ -41,7 +41,7 @@
 | 4 | IM | A skill's pipeline is imported once (HR-005) | REQ-WFM-216, REQ-WFM-217, REQ-WFM-218, REQ-WFM-219, REQ-WFM-221 |
 | 5 | SW | Skills run from their stored graph in the app, and the run says why not (HR-006, HR-007) | REQ-RUN-060, REQ-RUN-061, REQ-RUN-062, REQ-RUN-063, REQ-RUN-064 |
 | 6 | SN | Snapshots of stored graphs (HR-008, HR-009) | REQ-WFM-222, REQ-WFM-223, REQ-WFM-224, REQ-WFM-225 |
-| 7 | DW | The document form gets no new rows (HR-010) | REQ-WFM-226, REQ-WFM-227 |
+| 7 | DW | The document form gets no new rows (HR-010) | REQ-WFM-226, REQ-WFM-227, REQ-WFM-234 (A-244, Draft) |
 | 8 | IF | The `migrate` entry in the record of changes (IF-302 v16, A-241) | REQ-RTB-040 |
 | 9 | TS | The library and the stored graphs in two stores (HR-001, HR-003, HR-004, HR-008, HR-010; A-243, Draft) | REQ-WFM-229, REQ-WFM-230, REQ-WFM-231, REQ-WFM-232, REQ-WFM-233 |
 
@@ -128,28 +128,28 @@
 ### REQ-WFM-206 – All or nothing
 - Level: low   Subject: TaskRuntime
 - Group: MV
-- Text: If any old graph cannot be converted or breaks a rule of IF-301, then Workflow management shall save no version of any graph, naming each such graph with its rule in the report.
+- Text: If any old graph cannot be converted, breaks a rule of IF-301, or has a version whose `migrate` record the record tables would refuse (IF-302 v16), then Workflow management shall save no version of any graph, naming each such graph with its rule in the report.
 - Rationale: refines HR-002 and HR-004; the risk "an old document breaks today's rules" of the high-level spec; the owner decides before anything moves
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a store with `review` and a document `bad` with a step of kind `loop` saves nothing (no header, no step record, no `graph_changes` record) and its report names `bad` with `node_identity` (exact)
+- Acceptance criterion: a store with `review` and a document `bad` with a step of kind `loop` saves nothing (no header, no step record, no `graph_changes` record) and its report names `bad` with `node_identity`; a store with `a1` by the owner and `z9` with an empty author saves nothing and names `z9` with `schema` and `source_author` (exact)
 - Verified by: TC-WFM-203
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Draft (changed by A-244; Approved before)
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-2), 2026-11-29, Draft until the owner approves
 
 ### REQ-WFM-207 – A move run again adds nothing, an interrupted one finishes
 - Level: low   Subject: TaskRuntime
 - Group: MV
-- Text: When the move runs on a store where versions were already moved, Workflow management shall skip each old version that a `migrate` entry names and save only the others.
+- Text: When the move runs on a store where versions were already moved, Workflow management shall skip each old version that a `migrate` entry names and each old version whose converted content equals that of the old version before it (not kept, REQ-WFM-211), and save only the others.
 - Rationale: refines HR-004; NFR-16 (an interrupted move can be run again to finish); a stored graph with the same ID whose versions have no `migrate` entry is refused instead (REQ-WFM-208)
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: running the move twice gives the same stored versions and records as running it once; a move stopped after `review` version 1 (failing backend) and run again ends with versions 1 to 3 and one `migrate` entry each (exact)
+- Acceptance criterion: running the move twice gives the same stored versions and records as running it once, also for old versions A, A, B (stored 1 = A, 2 = B, no third version); a move stopped after `review` version 1 (failing backend) and run again ends with versions 1 to 3 and one `migrate` entry each (exact)
 - Verified by: TC-WFM-204
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Draft (changed by A-244; Approved before)
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-1), 2026-11-29, Draft until the owner approves
 
 ## Group TR – trial, real move and report
 
@@ -195,15 +195,15 @@
 ### REQ-WFM-211 – What counts as a difference
 - Level: low   Subject: TaskRuntime
 - Group: TR
-- Text: The Workflow management shall report a difference for every step, connection or field of an old version that differs from the stored version after the new names are taken out.
+- Text: The Workflow management shall report a difference for every step, connection or field of an old version that differs from the stored version after the new names are taken out, and for every field of an old step, connection or document that the conversion of REQ-WFM-201 to 203 does not carry.
 - Rationale: refines HR-002; "no difference except the new names" (FR-61) must be checked, not assumed; a version the save path did not keep (same content as the one before) is a difference too (risk row of the high-level spec)
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: `review` reports none; an old graph with two equal consecutive versions reports `version 2: not kept, same content as version 1`; a fault that drops one note reports `description: note of <step> missing` (exact)
+- Acceptance criterion: `review` reports none; an old graph with two equal consecutive versions reports `version 2: not kept, same content as version 1`; a fault that drops one note reports `description: note of <step> missing`; an old step `a` with `label` and `inputs`, a connection with `label` and a document field `kind` report `step a: inputs not moved`, `step a: label not moved`, `connection e2: label not moved`, `graph: kind not moved` in this order (exact)
 - Verified by: TC-WFM-206
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Draft (changed by A-244; Approved before)
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-4), 2026-11-29, Draft until the owner approves
 
 ### REQ-WFM-212 – The report carries the fingerprint of the rows it compared
 - Level: low   Subject: TaskRuntime
@@ -396,15 +396,15 @@
 ### REQ-RUN-063 – A store error does not stop the skill (TD-99)
 - Level: low-2   Subject: TaskRuntime
 - Group: SW
-- Text: If the lookup of a skill's graph meets a storage error other than `not_found`, then the Pipeline runner shall run the skill without its stored graph and record the reason `store_error`.
+- Text: If the lookup of a skill's graph meets an error of the store other than `not_found` (a storage error, or any other error such as a lost database connection), then the Pipeline runner shall run the skill without its stored graph and record the reason `store_error`.
 - Rationale: refines HR-006; settles TD-99 (owner D-561 (4), direction D-562 (5)): an unreachable store must not stop every skill once the app has the live store (REQ-RUN-060)
 - Parent: HR-006
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a store whose `graph_versions` raises `StorageError("unavailable")` gives a finished run of verify_claim on scripted replies with `graph_unused` `{"reason": "store_error", "detail": "unavailable"}` (the error's code); the TD-99 pin of RUN's unit test changes with it (exact)
+- Acceptance criterion: a store whose `graph_versions` raises `StorageError("unavailable")` gives a finished run of verify_claim on scripted replies with `graph_unused` `{"reason": "store_error", "detail": "unavailable"}` (the error's code); one that raises `ConnectionError` gives the same with `detail` `unavailable`; the TD-99 pin of RUN's unit test changes with it (exact)
 - Verified by: TC-RUN-063
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Draft (changed by A-244; Approved before)
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-3), 2026-11-29, Draft until the owner approves
 
 ### REQ-RUN-064 – A stored graph without its answer step is refused (TD-97)
 - Level: low-2   Subject: TaskRuntime
@@ -463,15 +463,15 @@
 ### REQ-WFM-225 – A snapshot from before the move still restores
 - Level: low   Subject: TaskRuntime
 - Group: SN
-- Text: When the owner restores a snapshot item of kind `workflows` or `context_graphs` whose old row was removed, Workflow management shall restore the stored version whose `migrate` entry names that table, ID and version.
-- Rationale: refines HR-009; OC-2 ("restores either" snapshot); D-561 (2)
+- Text: When the owner restores a snapshot item of kind `workflows` or `context_graphs` whose old row was removed, Workflow management shall restore the stored version whose `migrate` entry names that table, ID and the greatest old version up to the item's version, and skip an item whose table and ID no `migrate` entry names, listing it under `skipped` in the restore's answer.
+- Rationale: refines HR-009; OC-2 ("restores either" snapshot); D-561 (2); A-244 (D-578, D-579): a version the move did not keep had the content of the version before it, and the only old graphs the move leaves without a `migrate` entry are derived documents (REQ-WFM-204), whose skill restores through its own item
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: snapshot before the move (`{workflows, review, 1}`), move, a new stored version 2, removal of the old rows, restore: `review` gets version 3 equal in content to stored version 1; an item no `migrate` entry names is refused `not_found` with the item (exact)
-- Verified by: TC-WFM-214, TC-IF-203-20
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Acceptance criterion: snapshot before the move (`{workflows, review, 1}`), move, a new stored version 2, removal of the old rows, restore: `review` gets version 3 equal in content to stored version 1; a snapshot naming old `review` version 2 (not kept, same content as version 1) and the derived document `verify_claim`: `review` gets the content of stored version 1 and the answer is `{kept_as, skipped: [{workflows, verify_claim, 1}]}`; an item `{workflows, gone, 1}` is skipped the same way and no graph changes (exact)
+- Verified by: TC-WFM-214, TC-IF-203-20, TC-IF-203-22
+- Status: Draft (changed by A-244; Approved before)
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-6), 2026-11-29, Draft until the owner approves
 
 ## Group DW – the document form gets no new rows
 
@@ -501,6 +501,19 @@
 - Status: Approved
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
 
+### REQ-WFM-234 – A failed seed does not stop the review
+- Level: low   Subject: TaskRuntime
+- Group: DW
+- Text: If the seed of REQ-WFM-226 fails (an error of the store, or a save that is refused), then the review extension shall log the failure and run the review on.
+- Rationale: refines HR-010; the review never reads its stored graph, so a store that is down must not stop it (Verify finding V-9, D-578)
+- Parent: HR-010
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: a review run whose seed raises `ConnectionError` or `ValueError` calls the review with its question and logs one warning naming the error (exact)
+- Verified by: TC-WFM-220
+- Status: Draft
+- History: G-V4.GRAPHSTORE.MIGRATION fix round, amendment A-244 (D-578, Verify finding V-9), 2026-11-29, new
+
 ## Group IF – the `migrate` entry
 
 ### REQ-RTB-040 – The record of changes accepts a `migrate` record
@@ -511,10 +524,10 @@
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: `validate("graph_changes", ...)` gives `None` for the record of `review` version 1 with `from_version` 0 and one entry (golden 6 of IF-302 v16); without `source_version` it gives `{rule: schema, detail: source_version}`; `from_version` 0 with `version` 2 gives detail `from_version`; two entries give detail `entries` (exact)
+- Acceptance criterion: `validate("graph_changes", ...)` gives `None` for the record of `review` version 1 with `from_version` 0 and one entry (golden 6 of IF-302 v16); without `source_version` it gives `{rule: schema, detail: source_version}`; without `n` it gives `{rule: schema, detail: n}`; `from_version` 0 with `version` 2 gives detail `from_version`; two entries give detail `entries` (exact)
 - Verified by: TC-RTB-040, TC-IF-302-15
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Draft (changed by A-244; Approved before)
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-7b), 2026-11-29, Draft until the owner approves
 
 ## Group TS – the library and the stored graphs in two stores
 

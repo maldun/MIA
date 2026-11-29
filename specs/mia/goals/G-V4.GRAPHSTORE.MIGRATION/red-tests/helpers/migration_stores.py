@@ -130,6 +130,12 @@ def derived_document(skill, pipeline):
             "edges": [{"from": "input", "to": "answer"}, {"from": "answer", "to": "answer_out"}]}
 
 
+
+def plain_document(title, note="in"):
+    """a small old graph a -> p -> b that converts cleanly (A-244): the title, one note on `a`, `implemented_by` x.run"""
+    return {"nodes": [{"id": "a", "kind": "data", "note": note}, {"id": "p", "kind": "process"}, {"id": "b", "kind": "data"}],
+            "edges": [{"from": "a", "to": "p"}, {"from": "p", "to": "b"}], "title": title, "implemented_by": "x.run"}
+
 def simple_graph(graph_id, description="", tool="tool.v1"):
     """a sound stored graph: data -> transform -> data"""
     return {"id": graph_id, "context_graph_id": "", "testbench_id": "", "description": description,

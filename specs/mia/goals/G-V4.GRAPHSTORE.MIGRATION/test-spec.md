@@ -1,6 +1,6 @@
 # Test specification: G-V4.GRAPHSTORE.MIGRATION
 
-**Requirements:** `requirements.md` (REQ-WFM-200 to 228 without 220 (withdrawn, D-571), REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564; REQ-WFM-229 to 233 Draft by amendment A-243, D-575)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Approved by the owner 2026-11-28 (box at the end); written by the agent by delegation (D-560)
+**Requirements:** `requirements.md` (REQ-WFM-200 to 228 without 220 (withdrawn, D-571), REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564; REQ-WFM-229 to 233 Draft by amendment A-243, D-575; REQ-WFM-234 and the changes of A-244 Draft, D-578, D-579)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Approved by the owner 2026-11-28 (box at the end); written by the agent by delegation (D-560)
 
 Where they go at the merge: the TC-WFM rows and TC-IF-203-18 to 21 into the test spec of N-2.3, TC-SLY-042 into N-3.1, TC-RTB-040 and TC-IF-302-15 into N-3.3, the TC-RUN rows into N-2.4.1, SMOKE-MIGRATION-001 into the root smoke table. This file stays as the record of the goal.
 
@@ -12,10 +12,10 @@ Every check is exact: the expected values are IDs, versions, texts, record lists
 | TC-WFM-200 | REQ-WFM-200, REQ-WFM-205 | component | 1 | store (both) with `review` in three versions (authors `library`, `owner`, `owner`) and a context graph `ctx` in one | stored `review` versions 1 to 3 made from old 1 to 3, stored `ctx` version 1; records `review/1` to `review/3` and `ctx/1` of kind `migrate`, one entry each with the old table, ID, version, author and time | exact |
 | TC-WFM-201 | REQ-WFM-201, REQ-WFM-202, REQ-WFM-203 | unit | 0 | `review_entry.review_workflow()` as the extension writes it (TR-MIGRATION-002); a document with one connection that has the ID `x7`; a document without title and notes | 8 transform steps with `toolbox_id` `review_chat.run_review`, 9 data steps, the same step IDs; description `Literature review` + 17 lines `<step>: <note>` in step order; connections `e1` to `e16` in the old order with the same ends; `x7` kept; the empty document gives an empty description | exact |
 | TC-WFM-202 | REQ-WFM-204 | component | 1 | store with `review`, the derived documents of verify_claim and chat, and the stored graph `verify.single@1` | no stored graph `verify_claim` or `chat`; report rows `verify_claim → verify.single@1` and `chat → not imported yet`; `review` moved | exact |
-| TC-WFM-203 | REQ-WFM-206, REQ-WFM-208 | component | 1 | (a) store with `review` and a document `bad` with a step of kind `loop`; (b) store with old `review` and a stored `review` saved by hand | (a) no header, step, connection or `graph_changes` record written; report names `bad` with `node_identity`; (b) nothing moved, report names `review` with `conflict` | exact record counts |
-| TC-WFM-204 | REQ-WFM-207 | component | 1 | store of TC-WFM-200; the move run twice; the same store behind a failing backend that fails the first write of `review` version 2 (TR-MIGRATION-006), then the move run again without the fault | the second run writes nothing; the interrupted run, run again, ends with versions 1 to 3 and one `migrate` entry each, as one uninterrupted run | exact |
+| TC-WFM-203 | REQ-WFM-206, REQ-WFM-208 | component | 1 | (a) store with `review` and a document `bad` with a step of kind `loop`; (b) store with old `review` and a stored `review` saved by hand; (c) (A-244) store with `a1` by the owner and `z9` with an empty author | (a) no header, step, connection or `graph_changes` record written; report names `bad` with `node_identity`; (b) nothing moved, report names `review` with `conflict`; (c) nothing written, report names `z9` with `schema`, `source_author` | exact record counts |
+| TC-WFM-204 | REQ-WFM-207 | component | 1 | store of TC-WFM-200; the move run twice; the same store behind a failing backend that fails the first write of `review` version 2 (TR-MIGRATION-006), then the move run again without the fault; (A-244) old `g` in versions A, A, B, the move run twice | the second run writes nothing; the interrupted run, run again, ends with versions 1 to 3 and one `migrate` entry each, as one uninterrupted run; `g`: stored versions 1 = A, 2 = B after both runs, records naming old 1 and 3, the second run writes nothing and reports `version 2: not kept, same content as version 1` | exact |
 | TC-WFM-205 | REQ-WFM-209 | component | 2 | live store (both) with `review` (one version), accounts, votes and a skill run; the trial | every `[table, id, version, data, author, time]` of the live store equal before and after; the throw-away store holds stored `review` version 1 and is not inside the live data folder | exact |
-| TC-WFM-206 | REQ-WFM-210, REQ-WFM-211, REQ-WFM-212 | component | 1 | (a) `review` version 1; (b) an old graph with two equal consecutive versions; (c) a planted fault that drops the note of `search`; the fingerprint of (a) computed by hand (TR-MIGRATION-004) | (a) text row `review: steps 17/17, connections 16/16, versions 1/1, differences none`, the same numbers in the JSON; kind `trial` for the trial and `real` for the real move, both with the hand-computed fingerprint; (b) `version 2: not kept, same content as version 1`; (c) `description: note of search missing` | exact |
+| TC-WFM-206 | REQ-WFM-210, REQ-WFM-211, REQ-WFM-212 | component | 1 | (a) `review` version 1; (b) an old graph with two equal consecutive versions; (c) a planted fault that drops the note of `search`; (d) (A-244) an old graph whose step `a` has `label` and `inputs`, whose connection 2 has `label`, and whose document has `kind`; the fingerprint of (a) computed by hand (TR-MIGRATION-004) | (a) text row `review: steps 17/17, connections 16/16, versions 1/1, differences none`, the same numbers in the JSON; kind `trial` for the trial and `real` for the real move, both with the hand-computed fingerprint; (b) `version 2: not kept, same content as version 1`; (c) `description: note of search missing`; (d) moved, differences `step a: inputs not moved`, `step a: label not moved`, `connection e2: label not moved`, `graph: kind not moved` | exact |
 | TC-WFM-207 | REQ-WFM-213, REQ-WFM-214 | component | 1 | store after a real move of `review`; removal asked with (a) the trial report, (b) the real report after a new old version of `review`, (c) the real report with a failing archive write, (d) the real report | (a) `refused: not a real-move report`; (b) `refused: the old rows changed since the report`; (c) refused, no row removed; (a) to (c) every old row still there; (d) the archive file holds every old row and version with the report's fingerprint, then no old row is left | exact |
 | TC-WFM-208 | REQ-WFM-215 | component | 1 | store with old `review` and `ctx`, a real-move report; the removal behind a failing backend that fails the removal of `ctx`, then run again with the same report | first run: archive written, `review` removed, `ctx` left; second run: no old row, one archive file with both | exact |
 | TC-SLY-042 | REQ-SLY-040 | component | 1 | both backends with `workflows/review` (two versions) and `graphs/review` | after `remove("workflows", "review")`: `versions` empty, `ids("workflows")` without it; `graphs/review` keeps its versions; green from the start (it guards the existing `remove`) | exact |
@@ -26,18 +26,19 @@ Every check is exact: the expected values are IDs, versions, texts, record lists
 | TC-RUN-060 | REQ-RUN-060 | component | 2 | the app's Core built by the app's own start function on a throw-away files store holding the imported verify_claim graph (TR-MIGRATION-008); scripted replies | verify_claim runs from the stored graph; its run record has `graph` `verify.single@1` and `graph_version` 1 | exact |
 | TC-RUN-061 | REQ-RUN-061 | component | 1 | an empty store; chat; a variant run of verify_claim with `verify.jury@1`; verify_claim with its stored graph | chat: `graph_unused` `{reason: none_stored}`, no `graph`; variant: `{reason: variant}`; stored: no `graph_unused` | exact |
 | TC-RUN-062 | REQ-RUN-062 | component | 1 | (a) a stored graph with an `ask_user` step, run with `ask`; (b) a stored verify_claim graph whose pipeline is made unconvertible in a test library copy | (a) `graph_unused` `{reason: ask_user, graph: <id>, version: 1}`; (b) `{reason: not_convertible, graph: verify.single@1, version: 1}`; both runs end as on the old path | exact |
-| TC-RUN-063 | REQ-RUN-063 | component | 1 | a store whose `graph_versions` raises `StorageError("unavailable")`; verify_claim; scripted replies | the run ends `done` with the answer of the path without a stored graph; `graph_unused` `{reason: store_error, detail: unavailable}`; RUN's TD-99 pin in `tests/test_core_stored_graph.py` replaced | exact |
+| TC-RUN-063 | REQ-RUN-063 | component | 1 | a store whose `graph_versions` raises `StorageError("unavailable")`; (A-244) one whose `graph_versions` raises `ConnectionError` (a driver error); verify_claim; scripted replies | each run ends `done` with the answer of the path without a stored graph; `graph_unused` `{reason: store_error, detail: unavailable}`; RUN's TD-99 pin in `tests/test_core_stored_graph.py` replaced | exact |
 | TC-RUN-064 | REQ-RUN-064 | component | 1 | the stored verify_claim graph saved again without its answer step (version 2); a scripted model counting calls; tools counting calls | status `refused`; error names the step ID, `verify.single@1` and `version 2`; 0 model calls, 0 tool calls | exact counts |
 | TC-WFM-212 | REQ-WFM-222, REQ-WFM-223 | component | 1 | stored graphs `review` (3 versions) and `verify.single@1` (1); `snapshot("s")`; `review` saved twice more (version 5); `restore_snapshot("s")` | items `{graphs, review, 3}` and `{graphs, verify.single@1, 1}` beside the library items; after the restore `review` version 6 equals version 3 in content, record `review/6` has one `restore` entry targeting 3; `verify.single@1` gets no version | exact |
 | TC-WFM-213 | REQ-WFM-224 | component | 1 | a snapshot whose first graph item restores and whose second names a version that breaks `cycle` under today's rules (written into the store below the save path, TR-MIGRATION-006) | refused naming that graph and `cycle`; the first graph's newest content equals its content before the call; the snapshot `before restore of s` exists; no version deleted | exact |
-| TC-WFM-214 | REQ-WFM-225, OC-2 | component | 2 | snapshot `before` (`{workflows, review, 1}`); real move; stored `review` version 2 saved; snapshot `after`; removal of the old rows; restore `before`; restore `after`; an item `{workflows, gone, 1}` no `migrate` entry names | restore `before`: `review` version 3 equal to stored version 1; restore `after`: version 4 equal to version 2; the item `gone`: `not_found` with the item, nothing changed | exact |
+| TC-WFM-214 | REQ-WFM-225, OC-2 | component | 2 | snapshot `before` (`{workflows, review, 1}`); real move; stored `review` version 2 saved; snapshot `after`; removal of the old rows; restore `before`; restore `after`; an item `{workflows, gone, 1}` no `migrate` entry names; (b) (A-244) old `review` in two equal versions and the derived document `verify_claim`, a snapshot `mid` naming `{workflows, review, 2}` and `{workflows, verify_claim, 1}`, real move, stored `review` version 2, removal, restore `mid` | restore `before`: `review` version 3 equal to stored version 1; restore `after`: version 4 equal to version 2; the item `gone`: skipped, the answer `{kept_as, skipped: [the item]}`, no graph changed; (b) `review` version 3 equal to stored version 1, answer `{kept_as: before restore of mid, skipped: [{workflows, verify_claim, 1}]}` | exact |
 | TC-WFM-215 | REQ-WFM-226 | component | 1 | (a) an empty store; (b) a store with old `review`; (c) a store with stored `review`; the review extension registered on each | (a) stored `review` version 1 equal to the move's result for the extension's document, no `workflows` row; (b) no stored graph; (c) no new version | exact |
 | TC-WFM-216 | REQ-WFM-227 | inspection and component | 0 | the production modules, read with `ast` (calls of `save`/`put` with the kind or table `workflows` or `context_graphs`); `sync_skills` on a store with the 15 skills | writes found only in `workflow_library.py` and `graph_api.py`; `sync_skills` writes no `workflows` row | exact |
 | TC-WFM-218 | REQ-WFM-229, REQ-WFM-230, REQ-WFM-231 | component | 2 | library store: a new files store with old `review` (one version), `ctx` and the derived document of verify_claim; graph store: a throw-away PostgreSQL 16 with `verify.single@1`; the trial, the real move, the removal with its report (A-243, Draft) | trial: both stores' entries unchanged, kind `trial` with the library store's fingerprint, the throw-away store holds `ctx`, `review`, `verify.single@1`; real move: moved, the same fingerprint, the graph store holds `ctx`, `review`, `verify.single@1` and the records `ctx/1`, `review/1`, the library store no record of the graph tables and unchanged old rows, derived row `verify_claim → verify.single@1`; removal: removed `context_graphs/ctx`, `workflows/review`, `workflows/verify_claim` from the library store, graph store entries unchanged | exact |
 | TC-WFM-219 | REQ-WFM-232, REQ-WFM-233 | component | 2 | library on a new files store, `g1` in two versions in a throw-away PostgreSQL 16 graph store; snapshot `s`, a version 3 of `g1`, restore of `s`; the review seed on these stores, and on a files library store with old `review` and an empty PostgreSQL graph store (A-243, Draft) | `s` names `{graphs, g1, 2}`; `g1` versions 1 to 4 in the graph store, version 4 equal in content to version 2, record `g1/4` of kind `restore`; no record of the graph tables in the library store; the seed answers true and the graph store holds `review` version 1; with the old row: false, the graph store empty | exact |
-| TC-RTB-040 | REQ-RTB-040 | unit | 0 | golden 6 of IF-302 v16 and its three broken variants | `None`; `{schema, source_version}`; `{schema, from_version}`; `{schema, entries}` | exact |
-| TC-IF-203-18 to TC-IF-203-21 | REQ-WFM-222 to REQ-WFM-225 | contract | 1 | golden 13 to 16 of IF-203 v4 (TC-IF-203-10 to 17 are the v2 suite's, D-571) (16 only once IF-301 v6 of CONTEXT is merged into `goal/v4`; skipped before, TR-MIGRATION-010), real side and mock side | as the golden examples | exact |
-| TC-IF-302-15 | REQ-RTB-040 | contract | 0 | golden 6 of IF-302 v16, real side and mock side | as golden 6 | exact |
+| TC-RTB-040 | REQ-RTB-040 | unit | 0 | golden 6 of IF-302 v16 and its four broken variants (the one without `n` by A-244) | `None`; `{schema, source_version}`; `{schema, from_version}`; `{schema, entries}`; `{schema, n}` | exact |
+| TC-IF-203-18 to TC-IF-203-22 | REQ-WFM-222 to REQ-WFM-225 | contract | 1 | golden 13 to 17 of IF-203 v4 (17 by A-244) (TC-IF-203-10 to 17 are the v2 suite's, D-571) (16 only once IF-301 v6 of CONTEXT is merged into `goal/v4`; skipped before, TR-MIGRATION-010), real side and mock side | as the golden examples | exact |
+| TC-IF-302-15 | REQ-RTB-040 | contract | 0 | golden 6 of IF-302 v16 and (A-244) its variant without `n`, real side and mock side | as golden 6; the variant `{schema, n}` | exact |
+| TC-WFM-220 | REQ-WFM-234 | unit | 0 | the review extension's run with a seed that raises `ConnectionError`, then `ValueError`; a recording review (A-244, unit test in `tests/test_review_entry.py`, not protected) | the review is called with the question each time; one warning per run naming the error | exact |
 
 The G-V2.SNAPSHOT checks (TC-WFM-061 to 066, TC-IF-203-08 to 12) and the IF-302 v15 suite stay as they are and green: v4 and v16 add, they do not change (TR-MIGRATION-010).
 
@@ -46,17 +47,19 @@ The G-V2.SNAPSHOT checks (TC-WFM-061 to 066, TC-IF-203-08 to 12) and the IF-302 
 |---|---|---|---|
 | REQ-WFM-202 | a version without title and without notes | TC-WFM-201 | empty description |
 | REQ-WFM-203 | a connection that already has an ID | TC-WFM-201 | the ID kept |
-| REQ-WFM-207 | the move run twice; interrupted after one version | TC-WFM-204 | nothing written the second time; finished on re-run |
+| REQ-WFM-207 | the move run twice; interrupted after one version; old versions A, A, B run twice (A-244) | TC-WFM-204 | nothing written the second time; finished on re-run; no third version |
 | REQ-WFM-211 | two equal consecutive old versions | TC-WFM-206 | reported as not kept |
 | REQ-WFM-213 | a new old version after the real move | TC-WFM-207 | removal refused |
 | REQ-WFM-215 | removal interrupted after the archive | TC-WFM-208 | finished on re-run, one archive |
 | REQ-WFM-228 | stored graphs in the same store | TC-WFM-217 | no remove outside the two old tables |
 | REQ-WFM-229 to 233 | the library and the stored graphs in two stores (`"store": "database"`) | TC-WFM-218, TC-WFM-219 | old rows read and removed in the library store, stored graphs and their records only in the graph store |
 | REQ-WFM-217 | an import with no change | TC-WFM-209 | `unchanged`, no version |
-| REQ-RUN-063 | a store error other than `not_found` | TC-RUN-063 | the run goes on, the error recorded |
+| REQ-RUN-063 | a store error other than `not_found`; a driver error that is no StorageError (A-244) | TC-RUN-063 | the run goes on, the error recorded (`unavailable` for the driver error) |
 | REQ-WFM-224 | an old version that breaks today's rules | TC-WFM-213 | the whole restore put back |
-| REQ-WFM-225 | an old item no `migrate` entry names | TC-WFM-214 | `not_found` |
-| REQ-RTB-040 | `from_version` 0 on a version other than 1 | TC-RTB-040 | `schema`, `from_version` |
+| REQ-WFM-225 | an old item whose table and ID no `migrate` entry names; a version the move did not keep (A-244) | TC-WFM-214, TC-IF-203-22 | skipped, listed in the answer; the stored version of the version before it |
+| REQ-WFM-206 | an old row whose `migrate` record would be refused (empty author, A-244) | TC-WFM-203 | nothing saved, `schema`, `source_author` |
+| REQ-WFM-211 | fields the conversion does not carry (A-244) | TC-WFM-206 | `<what> <id>: <field> not moved` |
+| REQ-RTB-040 | `from_version` 0 on a version other than 1; an entry without `n` (A-244) | TC-RTB-040 | `schema`, `from_version`; `schema`, `n` |
 
 ## Statistical checks (M19)
 None: no model-dependent behaviour changes. The six skills' stored-graph path was decided in RUN's Verify (D-490, D-495) on the graphs TC-WFM-209 shows the import produces.
@@ -102,6 +105,7 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - When: the move runs on each
 - Then: (a) no record is written, and the report names `bad` with `node_identity`
 - And: (b) nothing is moved, and the report names `review` with `conflict`
+- And (A-244): (c) with `a1` by the owner and `z9` with an empty author, whose `migrate` record would be refused, nothing is written and the report names `z9` with `schema` and `source_author`
 
 ### TC-WFM-204 – Run again, and finish after an interruption
 - Verifies: REQ-WFM-207
@@ -109,6 +113,7 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - When: the move runs twice on the first; on the second it runs, fails, and runs again without the fault
 - Then: the second run on the first store writes nothing
 - And: the interrupted store ends with versions 1 to 3 and one `migrate` entry each, like one uninterrupted run
+- And (A-244): old `g` in versions A, A, B, moved twice, keeps stored versions 1 = A and 2 = B with records naming old versions 1 and 3; the second run writes nothing
 
 ### TC-WFM-205 – The trial changes nothing real
 - Verifies: REQ-WFM-209
@@ -123,6 +128,7 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - When: the trial and the real move run on (a), the move on (b) and (c)
 - Then: (a) the text row is `review: steps 17/17, connections 16/16, versions 1/1, differences none`, the JSON has the same numbers, the kinds are `trial` and `real`, both with the hand-computed fingerprint
 - And: (b) reports `version 2: not kept, same content as version 1`; (c) reports `description: note of search missing`
+- And (A-244): (d) an old step `a` with `label` and `inputs`, a connection with `label` and a document field `kind` are moved and reported as `step a: inputs not moved`, `step a: label not moved`, `connection e2: label not moved`, `graph: kind not moved`
 
 ### TC-WFM-207 – Removal only with a matching real-move report, archive first
 - Verifies: REQ-WFM-213, REQ-WFM-214
@@ -199,7 +205,7 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - Given: a store whose lookup of versions raises `StorageError("unavailable")`; verify_claim; scripted replies
 - When: verify_claim runs
 - Then: it ends `done` with the answer of the path without a stored graph
-- And: its record has `graph_unused` `{reason: store_error, detail: unavailable}`
+- And: its record has `graph_unused` `{reason: store_error, detail: unavailable}`; the same holds when the lookup raises `ConnectionError`, as a database driver does (A-244)
 
 ### TC-RUN-064 – A stored graph without its answer step is refused
 - Verifies: REQ-RUN-064
@@ -227,7 +233,8 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - Given: the snapshot `before` with `{workflows, review, 1}`; the real move; stored `review` version 2; the snapshot `after`; the removal of the old rows; an item `{workflows, gone, 1}` that no `migrate` entry names
 - When: the owner restores `before`, then `after`, then a snapshot with the item `gone`
 - Then: after `before`, `review` version 3 equals stored version 1; after `after`, version 4 equals version 2
-- And: the item `gone` gives `not_found` naming it, and nothing changes
+- And: the item `gone` is skipped and named under `skipped` in the answer, and no graph changes (A-244)
+- And (A-244): a snapshot `mid` naming old `review` version 2 (not kept, same content as version 1) and the derived document `verify_claim` restores `review` with the content of stored version 1 and names `verify_claim` under `skipped`
 
 ### TC-WFM-215 – review is seeded in the stored form, once
 - Verifies: REQ-WFM-226
@@ -259,24 +266,31 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 
 ### TC-RTB-040 – The `migrate` record of changes
 - Verifies: REQ-RTB-040
-- Given: golden 6 of IF-302 v16 and three variants: without `source_version`, with `from_version` 0 on version 2, with two entries
+- Given: golden 6 of IF-302 v16 and four variants: without `source_version`, with `from_version` 0 on version 2, with two entries, without `n` (A-244)
 - When: each is validated
 - Then: golden 6 gives `None`
-- And: the variants give `schema` with `source_version`, `from_version`, `entries`
+- And: the variants give `schema` with `source_version`, `from_version`, `entries`, `n`
 
-### TC-IF-203-18 to TC-IF-203-21 – Contract suite IF-203 v4
+### TC-IF-203-18 to TC-IF-203-22 – Contract suite IF-203 v4
 - Verifies: REQ-WFM-222 to REQ-WFM-225
-- Given: golden 13 to 16 of IF-203 v4 (16: a context graph's header restored whole, an old context graph refused; runs once IF-301 v6 is merged), on the real library and on the mock
+- Given: golden 13 to 17 of IF-203 v4 (16: a context graph's header restored whole, an old context graph refused; runs once IF-301 v6 is merged; 17 by A-244: a version the move did not keep and a derived document), on the real library and on the mock
 - When: each is run
 - Then: both sides answer as the golden example
 - And: the v2 and v3 rows of the suite stay green unchanged
 
 ### TC-IF-302-15 – Contract suite IF-302 v16
 - Verifies: REQ-RTB-040
-- Given: golden 6 of IF-302 v16, real side and mock side
+- Given: golden 6 of IF-302 v16 and its variant without `n` (A-244), real side and mock side
 - When: each is validated
-- Then: both answer as golden 6
+- Then: both answer as golden 6, and the variant as `{schema, n}`
 - And: TC-IF-302-01 to 14 stay green unchanged
+
+### TC-WFM-220 – A failed seed does not stop the review (A-244)
+- Verifies: REQ-WFM-234
+- Given: the review extension's run, with a seed that raises `ConnectionError` (the store is down), then one that raises `ValueError` (the save is refused); a review that records its calls
+- When: a review run starts each time
+- Then: the review is called with the question
+- And: one warning per run names the error
 
 ### SMOKE-MIGRATION-001 – The trial on a copy of the owner's data
 - Verifies: REQ-WFM-209, REQ-WFM-210
@@ -290,3 +304,4 @@ The approval of the whole test spec (checks, edge inputs, smoke row, scenarios) 
 
 - [X] Approved by maldun (owner). Date: 2026-11-28
 - [x] Approved by maldun (owner): the rows, edge input and scenarios of TC-WFM-218 and TC-WFM-219 (amendment A-243, D-575). Date: (Mal'Dun Finsterschreck, 2026-11-29)
+- [ ] Approved by maldun (owner): the rows, edge inputs and scenarios changed or added by amendment A-244 (TC-WFM-203 (c), 204, 206 (d), 214, TC-RUN-063, TC-RTB-040, TC-IF-203-22, TC-IF-302-15, TC-WFM-220; D-578, D-579). Date:

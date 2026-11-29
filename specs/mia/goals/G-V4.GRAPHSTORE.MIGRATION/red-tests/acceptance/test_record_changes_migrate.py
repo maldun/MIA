@@ -1,6 +1,6 @@
 """
 Acceptance test of the `migrate` record of changes (group IF of G-V4.GRAPHSTORE.MIGRATION): TC-RTB-040 (REQ-RTB-040), golden 6 of IF-302 v16
-(A-241) and its three broken variants, on the real Record tables. Red until record_tables.py knows the kind `migrate`.
+(A-241) and its three broken variants, and the variant without `n` (A-244, V-7b), on the real Record tables. Red until record_tables.py knows the kind `migrate`.
 
 Run with: python tests/acceptance/test_record_changes_migrate.py
 """
@@ -45,6 +45,19 @@ class MigrateRecord(unittest.TestCase):
         # And: the variants give schema with source_version, from_version, entries
         self.assertEqual(answers[1:], [{"rule": "schema", "detail": "source_version"}, {"rule": "schema", "detail": "from_version"},
                                        {"rule": "schema", "detail": "entries"}])
+
+    @mark.req("REQ-RTB-040")
+    def test_a_migrate_entry_without_its_number_names_n(self):
+        """TC-RTB-040 (A-244, V-7b): golden 6 with the entry's `n` left out is rule schema naming n.
+
+        Example: validate("graph_changes", golden 6 without n) -> {"rule": "schema", "detail": "n"}.
+        """
+        # Given: golden 6 whose one entry has no n
+        entry = {k: v for k, v in GOLDEN_6["entries"][0].items() if k != "n"}
+        # When: it is validated
+        answer = record_tables.validate("graph_changes", dict(GOLDEN_6, entries=[entry]))
+        # Then: schema with n
+        self.assertEqual(answer, {"rule": "schema", "detail": "n"})
 
 
 if __name__ == "__main__":
