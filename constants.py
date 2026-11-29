@@ -64,6 +64,7 @@ CHAT_TOKEN_KEY = "chat_token"                  # token for deleting the conversa
 ACCOUNTS_KEY = "accounts_enabled"              # login, session and logout (N-2.1); off until the other routes are protected too (T-02)
 MODEL_KEY = "version"                        # the full model of the chat (pin MP-full of eval-spec.md)
 MODEL_LIGHT_KEY = "version_light"            # the light model (pin MP-light)
+MODEL_TINY_KEY = "version_tiny"              # the tiny model (pin MP-tiny), optional (REQ-RUN-050)
 OWNER_ACCOUNT_KEY = "owner_account"          # the account that creates accounts and so the only one that takes, lists and restores snapshots (REQ-WFM-066)
 ACCOUNTS_DIR_KEY = "accounts_dir"              # the folder of the file storage that holds the accounts
 BEHAVIOURS_FILE_KEY = "behaviours_file"          # the behaviours users can vote on (REQ-CHA-017), default library/behaviours.json
@@ -131,6 +132,7 @@ DREAM_COMMAND = "/dream!"
 UPDATE_COMMAND = "/time!"
 LIGHT_COMMAND = "/light!" # switch to the light model (saves GPU memory)
 FULL_COMMAND = "/full!" # switch back to the full model
+TINY_COMMAND = "/tiny!" # switch to the tiny model (REQ-RUN-051)
 
 MAIN_THREAD_ID_KEY = "MAIN_THREAD_ID"
 

@@ -5,11 +5,11 @@ Opened 2026-11-20 on the owner's request ("G-V4 starts a bigger rework"). Scope 
 - Kind: iteration
 - Parent: –
 - Statement: Every workflow and context graph has one stored truth in the live store or in a copy, runs as the graph the owner sees and edits, can be viewed, edited and replayed in the web app, and context graphs can be built from documents with items the owner confirms.
-- Exit criterion: OC-6 to OC-11 below (to confirm in Plan), checked by the exit criteria of the subgoals; the leftovers and the validation moved to G-V5 (D-385)
+- Exit criterion: OC-6 to OC-12 below (to confirm in Plan), checked by the exit criteria of the subgoals; the leftovers and the validation moved to G-V5 (D-385)
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4
-- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT)
+- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own)
 - Status: Proposed
 
 ## Owner's scope of 2026-11-20 (D-360)
@@ -31,6 +31,7 @@ OC-1 to OC-5 of the earlier draft (live settings, holdout decisions, harmful imp
 | OC-9 | Given a workflow graph that the owner has changed in the web app, when the owner looks at it later, then the changes, their reasons, who made them and when are shown, so the owner can follow how a graph was improved | FR-6, FR-22 (owner 2026-11-20, item 4; the improvement during the validation runs is in G-V5) |
 | OC-10 | Given a snapshot of the skill set taken before the rework and one after, when the owner restores either, then every graph is as it was at that snapshot, and the state before a restore is kept | FR-47 |
 | OC-11 | Given a document the owner adds, when the owner builds a context graph from it, then items are proposed with their source, only confirmed items are read by skills, and the proposals meet the owner's quality bar | FR-41, FR-42 (owner 2026-11-20, D-380) |
+| OC-12 | Given MIA on her normal model, when the owner switches to a small model with one command and confirms, then the chat and the light tasks use it, every skill keeps its pinned model, and one command brings her back (G-V4.TINY, D-810) | FR-8 |
 
 ## Measure ideas for Plan step 1a (technology dependent second layer, not outcomes)
 Written here so they are not lost; Plan turns them into `Kind: measure` items (Method, Metric, Reference, Detail in).
@@ -69,6 +70,7 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 |---|---|---|
 | FR-6 | partly | skills run from their stored graph (G-V4.GRAPHSTORE, G-V4.GRAPHAPI); the live trust, lifecycle, budgets and stop (TD-86, TD-87) are in G-V5.LEFTOVER |
 | FR-7 | in | the graph rules become one set and apply to the stored graph (G-V4.GRAPHAPI) |
+| FR-8 | partly | a third, small model for chat and light tasks, `/tiny!` (G-V4.TINY, FB-10, D-810); the rest of model management as built |
 | FR-22 | in | the graph app: view, edit, edit log (G-V4.VIEW, G-V4.EDIT, G-V4.REPLAY); the old text of the requirement stays as legacy (D-362) |
 | FR-30 | partly | context graphs follow the same stored form (G-V4.GRAPHSTORE) and are edited in G-V4.CONTEXT; their content and the context-graph builder stay as they are |
 | FR-34, FR-35, FR-46 | out | the open items of G-V3 moved to G-V5.LEFTOVER (D-385) |
@@ -88,7 +90,7 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 | NFR-9 | partly | the graph app runs as its own container (G-V4.VIEW); the other containers are unchanged |
 | FR-17 | out | the evaluation harness is used to decide OC-7 and OC-2, not changed |
 | FR-1, FR-2, FR-3, FR-4, FR-5, FR-23, FR-24, FR-25, FR-31, FR-32 | out | conversation, character, voice, transparency and persona are not touched by the graph rework |
-| FR-8, FR-14, FR-15, FR-18, FR-19, FR-27, FR-28, FR-29, FR-33 | out | model management, memory, rules, learning, operation, feedback, tasks and schedule are not touched |
+| FR-14, FR-15, FR-18, FR-19, FR-27, FR-28, FR-29, FR-33 | out | memory, rules, learning, operation, feedback, tasks and schedule are not touched |
 | FR-9, FR-10, FR-11, FR-12, FR-13 | out | the verification, lookup, literature, source and method skills only run on the new path; their behaviour is checked as equivalence under OC-7, not changed |
 | FR-20, FR-26 | out | the path to promotion and the specification and benchmark of a workflow stay as they are; improving graphs in the editor (OC-9) does not change them |
 | FR-41, FR-42 | in | the context-graph builder and the reading of the confirmed part (G-V4.BUILDER, D-380); was out as goal C |
@@ -146,6 +148,7 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | G-V4.CONTEXT                                | [x] Stefan Reiterer (owner) | 2026-11-20 |
 | G-V4.BUILDER                                | [x] Stefan Reiterer (owner) | 2026-11-20 |
 | G-V4.EDITPLUS (split from G-V4.EDIT, D-608) | [X] Stefan Reiterer (owner) | 2026-11-28 |
+| G-V4.TINY                                   | [X] Stefan Reiterer (owner) | 2026-11-29 |
 
 ## Phases
 | Phase | State | Record or reason |
