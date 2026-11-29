@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.BUILDER – Tool to build context graphs
 
-**Status:** Approved by the owner, 2026-11-29 (box ticked; groups 1 to 3, D-526). **Changed 2026-11-29 (D-527):** HR-007 and HR-008 rewritten for a context graph per model step, DEP-10 and a key decision added; these items are back to review
+**Status:** Approved by the owner, 2026-11-29 (box ticked; groups 1 to 3, D-526). **Changed 2026-11-29 (D-527):** HR-007 and HR-008 rewritten for a context graph per model step, DEP-10 and a key decision added; HR-007 and HR-008 approved again (D-528)
 **Top-level spec:** `top-level-spec.md` (FR-98 to FR-105, FR-110, FR-111, NFR-23 to NFR-25; refines FR-41, FR-42)   **Owner:** Stefan Reiterer   **Date:** 2026-11-29
 **Basis:** spike C option 1 (`explore-skill-rework/spikes.md`; scripts `spikes/lightrag/option1.py`, `option_df.py`, `checks.py` on `spike/builder-samples` at `3bebc69f`), the n6 sample (113 right, 0 invented of 120), samples A and B (drawn, marks pending), the prior-art survey (`prior-art.md`), RUN's stored-graph run (merged), CONTEXT's approved IF-301 v6 (on `goal/v4.context`, not merged), the decisions D-520 to D-525. No prototype round (TLS: prototype not needed; spike C answered feasibility).
 
@@ -102,18 +102,18 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 - Parent: FR-41, FR-104
 - Text: A model step shall read the context graph it names itself, or else its workflow's default graph, or none when it names none; a named version is read once the workflow is tested or trusted, otherwise the latest confirmed version.
 - Rationale: D-522 (1), D-525 (7), D-527; the run record names, per step, the graph and the version read (OC-3).
-- Changed: 2026-11-29, D-527 (per model step); back to review
+- Changed: 2026-11-29, D-527 (per model step); approved by the owner 2026-11-29 (D-528)
 - Depends on: DEP-6, DEP-10
-- Status: Draft
+- Status: Approved
 
 ### HR-008 – Reading within the budget, best word overlap first
 - Kind: rule
 - Parent: FR-104
 - Text: A model step that reads a context graph shall receive its confirmed items ordered by word overlap with the step's question, items without overlap last, as many as fit the step's budget, at most the budget of the graph's header.
 - Rationale: D-525 (4), D-527; D-429 (4) keeps one budget per context graph in its header, now the cap of every step's budget.
-- Changed: 2026-11-29, D-527 (budget per step); back to review
+- Changed: 2026-11-29, D-527 (budget per step); approved by the owner 2026-11-29 (D-528)
 - Depends on: DEP-6, DEP-10
-- Status: Draft
+- Status: Approved
 
 ### HR-009 – Instruction-like text is flagged first
 - Kind: rule
