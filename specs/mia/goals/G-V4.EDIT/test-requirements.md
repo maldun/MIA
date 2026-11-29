@@ -24,7 +24,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Draft
+- Status: Approved
 - History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again
 
 ### TR-EDIT-002 – The golden store and VIEW's fixture graphs
@@ -58,7 +58,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: the mock is only as good as its contract suite (decomposition rule); a JS mock cannot run the Python rule set, so the page checks stay inside the three rules the contract suite compares (D-669).
 - Credibility aspect: stand-in fidelity
 - Verified by: the IF-104 v3 contract suite on both sides
-- Status: Draft
+- Status: Approved
 - History: was Approved; 2026-11-29 TC-GA-074 and TC-GA-075 added to Applies to by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again
 
 ### TR-EDIT-005 – The real page in Firefox
@@ -92,7 +92,7 @@ At the merge TR-EDIT-001 to 010 go unchanged into the protected `specs/mia/test-
 - Rationale: REQ-GA-043 and REQ-GA-064 change VIEW's behaviour; nothing else of v1, v2 or VIEW may change, and the implementing session must not adjust a check to its code.
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-edit` at Verify
-- Status: Draft
+- Status: Approved
 - History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again; 2026-11-29 TC-GA-074, TC-GA-075 and TC-IF-104-32 with the two v3 suite files and the two v3 mocks added to the exceptions by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again
 
 ### TR-EDIT-008 – The injected text

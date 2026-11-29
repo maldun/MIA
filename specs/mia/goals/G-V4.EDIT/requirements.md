@@ -295,8 +295,8 @@
 - Verification method: Test
 - Acceptance criterion: on the JS mock, Edit on `sample.broken` sends one check and shows `connection_endpoints` with its text and parts and Keep disabled with "Fix the rules above to keep"; until that check answers the side panel does not say "No rule is broken."; Edit on `cp2.multi` sends one check and shows "No rule is broken." (exact)
 - Verified by: TC-GA-074
-- Status: Draft
-- History: G-V4.EDIT Verify, 2026-11-29, new by amendment A-213 (D-681, V-3), for the owner's review
+- Status: Approved
+- History: G-V4.EDIT Verify, 2026-11-29, new by amendment A-213 (D-681, V-3), for the owner's review; Approved in batch in Emacs on 2026-11-29
 
 ### REQ-GA-063 – Undo and redo
 - Level: low   Subject: GraphApp
@@ -627,7 +627,7 @@
 - Verification method: Test
 - Acceptance criterion: VIEW's page shows for `cp2.multi` version 4 `cp2.multi`, version 4, ben, its time and `read-only`; the editor's page as the owner shows `editable` on `cp2.multi` version 4, `editing` after Edit and after a change, `editable` after Discard and on version 5 after Keep, and `read-only` on version 2, on `ctx.one` and for the second account; each time exactly one of the three words (exact)
 - Verified by: TC-GA-021, TC-GA-075
-- Status: Draft (proposed change; in force until it is approved: VIEW's Approved text "The Graph app shall show in the status bar the shown graph's ID, the shown version, who stored it and when, and that it is read-only.")
+- Status: Approved
 - History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Verify, 2026-11-29, change proposed by amendment A-213 (D-682, V-5), for the owner's review
 
 ## Group SC – only the owner edits; content is text
