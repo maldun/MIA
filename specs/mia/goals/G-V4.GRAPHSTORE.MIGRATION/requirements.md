@@ -29,6 +29,8 @@
 | the nine user-interface skills | the skills `skill_converter` keeps on the old runner as part of the user interface (chat, check_speech, memory_write, review_abstract, review_full, review_keywords, review_section, review_summary, summarize) |
 | answer step | the data step the skill's pipeline names as the one that holds the skill's answer (`skill_converter`'s result node) |
 | graph item (of a snapshot) | an item `{"kind": "graphs", "id", "version"}` of a snapshot record |
+| library store | the store that holds the library: the old rows, the snapshots and the other tables of the library (`data/db`, `web_app._votes_store`) |
+| graph store | the store that holds the stored graphs and their `graph_changes` records (`web_app._live_store`): the library store on a files installation, the PostgreSQL database with `"store": "database"` (A-243, D-575) |
 
 ## Groups
 | Order | Group | What it covers | Requirements |
@@ -41,6 +43,7 @@
 | 6 | SN | Snapshots of stored graphs (HR-008, HR-009) | REQ-WFM-222, REQ-WFM-223, REQ-WFM-224, REQ-WFM-225 |
 | 7 | DW | The document form gets no new rows (HR-010) | REQ-WFM-226, REQ-WFM-227 |
 | 8 | IF | The `migrate` entry in the record of changes (IF-302 v16, A-241) | REQ-RTB-040 |
+| 9 | TS | The library and the stored graphs in two stores (HR-001, HR-003, HR-004, HR-008, HR-010; A-243, Draft) | REQ-WFM-229, REQ-WFM-230, REQ-WFM-231, REQ-WFM-232, REQ-WFM-233 |
 
 ## Group MV – the move
 
@@ -512,3 +515,70 @@
 - Verified by: TC-RTB-040, TC-IF-302-15
 - Status: Approved
 - History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+
+## Group TS – the library and the stored graphs in two stores
+
+### REQ-WFM-229 – The move reads the library store and saves into the graph store
+- Level: low   Subject: TaskRuntime
+- Group: TS
+- Text: When the owner runs the real move, Workflow management shall read the old rows from the library store, save the moved versions and their `migrate` records into the graph store, and compute the fingerprint from the old rows of the library store.
+- Rationale: refines HR-004; F-2: with `"store": "database"` the old rows stay on `data/db` while the app reads stored graphs from PostgreSQL (D-575); where both are one store (a files installation) the move is the one of REQ-WFM-200 to 208; a derived document names the stored graph found in the graph store (REQ-WFM-204)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: old `review` and `ctx` and a derived document of `verify_claim` in a files library store, `verify.single@1` in a PostgreSQL graph store: after the real move the graph store holds `ctx`, `review`, `verify.single@1` and the records `ctx/1`, `review/1`; the library store holds no record of the graph tables and its old rows are unchanged; the report's fingerprint is the one of the library store's old rows; the derived row names `verify.single@1` (exact)
+- Verified by: TC-WFM-218
+- Status: Draft
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new
+
+### REQ-WFM-230 – The trial copies both stores into one throw-away store
+- Level: low   Subject: TaskRuntime
+- Group: TS
+- Text: When the owner runs the trial on two stores, Workflow management shall copy every record of the library store and of the graph store into one new throw-away files store, run the move there, and leave every record of both stores unchanged.
+- Rationale: refines HR-001; REQ-WFM-209 for two stores; one throw-away store is enough because the move then runs as on a files installation, with the real save path and the refusal of a stored graph of the same name (REQ-WFM-208)
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the stores of TC-WFM-218: the list of entries of each store is the same before and after the trial; the report kind is `trial` with the library store's fingerprint; the throw-away store holds the graphs `ctx`, `review`, `verify.single@1` (exact)
+- Verified by: TC-WFM-218
+- Status: Draft
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new
+
+### REQ-WFM-231 – The removal works on the library store only
+- Level: low   Subject: TaskRuntime
+- Group: TS
+- Text: When the owner removes the old rows on two stores, Workflow management shall remove them from the library store and leave every record of the graph store unchanged.
+- Rationale: refines HR-003; REQ-WFM-213 to 215 and 228 apply to the library store, whose old rows the real-move report fingerprints; FR-57: no version of a stored graph is deleted
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after the real move of TC-WFM-218, the removal with its report removes `context_graphs/ctx`, `workflows/review` and `workflows/verify_claim` from the library store; the entries of the graph store are the same before and after (exact)
+- Verified by: TC-WFM-218
+- Status: Draft
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new
+
+### REQ-WFM-232 – Snapshots name and restore the stored graphs of the graph store
+- Level: low   Subject: TaskRuntime
+- Group: TS
+- Text: When the owner takes or restores a snapshot on two stores, Workflow management shall keep the snapshot record in the library store and take the graph items from, and save the restored versions with their `restore` records into, the graph store.
+- Rationale: refines HR-008; REQ-WFM-222 to 225 for two stores; the snapshot record stays with the library (IF-203 v4), the graphs it names are where the app reads them
+- Parent: HR-008
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a library on a files store and `g1` in two versions in a PostgreSQL graph store: the snapshot names `{graphs, g1, 2}`; after a version 3 and the restore, `g1` has version 4 in the graph store with the content of version 2 and a record `g1/4` of kind `restore`; the library store holds no record of the graph tables (exact)
+- Verified by: TC-WFM-219
+- Status: Draft
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new
+
+### REQ-WFM-233 – The review seed goes into the graph store
+- Level: low   Subject: TaskRuntime
+- Group: TS
+- Text: When the review extension seeds its graph on two stores, Workflow management shall look for the old `workflows/review` in the library store and the stored `review` in the graph store, and save the stored `review` into the graph store.
+- Rationale: refines HR-010; REQ-WFM-226 for two stores; the seed is written at the first `/review` run (D-576), so the start still writes nothing into the live store
+- Parent: HR-010
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: an empty files library store and an empty PostgreSQL graph store: the seed answers true, the graph store holds `review` version 1 and the library store no graph record; a library store with the old `review`: the seed answers false and the graph store stays empty (exact)
+- Verified by: TC-WFM-219
+- Status: Draft
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new

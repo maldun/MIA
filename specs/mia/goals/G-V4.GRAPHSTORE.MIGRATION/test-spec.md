@@ -1,6 +1,6 @@
 # Test specification: G-V4.GRAPHSTORE.MIGRATION
 
-**Requirements:** `requirements.md` (REQ-WFM-200 to 228 without 220 (withdrawn, D-571), REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Approved by the owner 2026-11-28 (box at the end); written by the agent by delegation (D-560)
+**Requirements:** `requirements.md` (REQ-WFM-200 to 228 without 220 (withdrawn, D-571), REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564; REQ-WFM-229 to 233 Draft by amendment A-243, D-575)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Approved by the owner 2026-11-28 (box at the end); written by the agent by delegation (D-560)
 
 Where they go at the merge: the TC-WFM rows and TC-IF-203-18 to 21 into the test spec of N-2.3, TC-SLY-042 into N-3.1, TC-RTB-040 and TC-IF-302-15 into N-3.3, the TC-RUN rows into N-2.4.1, SMOKE-MIGRATION-001 into the root smoke table. This file stays as the record of the goal.
 
@@ -33,6 +33,8 @@ Every check is exact: the expected values are IDs, versions, texts, record lists
 | TC-WFM-214 | REQ-WFM-225, OC-2 | component | 2 | snapshot `before` (`{workflows, review, 1}`); real move; stored `review` version 2 saved; snapshot `after`; removal of the old rows; restore `before`; restore `after`; an item `{workflows, gone, 1}` no `migrate` entry names | restore `before`: `review` version 3 equal to stored version 1; restore `after`: version 4 equal to version 2; the item `gone`: `not_found` with the item, nothing changed | exact |
 | TC-WFM-215 | REQ-WFM-226 | component | 1 | (a) an empty store; (b) a store with old `review`; (c) a store with stored `review`; the review extension registered on each | (a) stored `review` version 1 equal to the move's result for the extension's document, no `workflows` row; (b) no stored graph; (c) no new version | exact |
 | TC-WFM-216 | REQ-WFM-227 | inspection and component | 0 | the production modules, read with `ast` (calls of `save`/`put` with the kind or table `workflows` or `context_graphs`); `sync_skills` on a store with the 15 skills | writes found only in `workflow_library.py` and `graph_api.py`; `sync_skills` writes no `workflows` row | exact |
+| TC-WFM-218 | REQ-WFM-229, REQ-WFM-230, REQ-WFM-231 | component | 2 | library store: a new files store with old `review` (one version), `ctx` and the derived document of verify_claim; graph store: a throw-away PostgreSQL 16 with `verify.single@1`; the trial, the real move, the removal with its report (A-243, Draft) | trial: both stores' entries unchanged, kind `trial` with the library store's fingerprint, the throw-away store holds `ctx`, `review`, `verify.single@1`; real move: moved, the same fingerprint, the graph store holds `ctx`, `review`, `verify.single@1` and the records `ctx/1`, `review/1`, the library store no record of the graph tables and unchanged old rows, derived row `verify_claim → verify.single@1`; removal: removed `context_graphs/ctx`, `workflows/review`, `workflows/verify_claim` from the library store, graph store entries unchanged | exact |
+| TC-WFM-219 | REQ-WFM-232, REQ-WFM-233 | component | 2 | library on a new files store, `g1` in two versions in a throw-away PostgreSQL 16 graph store; snapshot `s`, a version 3 of `g1`, restore of `s`; the review seed on these stores, and on a files library store with old `review` and an empty PostgreSQL graph store (A-243, Draft) | `s` names `{graphs, g1, 2}`; `g1` versions 1 to 4 in the graph store, version 4 equal in content to version 2, record `g1/4` of kind `restore`; no record of the graph tables in the library store; the seed answers true and the graph store holds `review` version 1; with the old row: false, the graph store empty | exact |
 | TC-RTB-040 | REQ-RTB-040 | unit | 0 | golden 6 of IF-302 v16 and its three broken variants | `None`; `{schema, source_version}`; `{schema, from_version}`; `{schema, entries}` | exact |
 | TC-IF-203-18 to TC-IF-203-21 | REQ-WFM-222 to REQ-WFM-225 | contract | 1 | golden 13 to 16 of IF-203 v4 (TC-IF-203-10 to 17 are the v2 suite's, D-571) (16 only once IF-301 v6 of CONTEXT is merged into `goal/v4`; skipped before, TR-MIGRATION-010), real side and mock side | as the golden examples | exact |
 | TC-IF-302-15 | REQ-RTB-040 | contract | 0 | golden 6 of IF-302 v16, real side and mock side | as golden 6 | exact |
@@ -49,6 +51,7 @@ The G-V2.SNAPSHOT checks (TC-WFM-061 to 066, TC-IF-203-08 to 12) and the IF-302 
 | REQ-WFM-213 | a new old version after the real move | TC-WFM-207 | removal refused |
 | REQ-WFM-215 | removal interrupted after the archive | TC-WFM-208 | finished on re-run, one archive |
 | REQ-WFM-228 | stored graphs in the same store | TC-WFM-217 | no remove outside the two old tables |
+| REQ-WFM-229 to 233 | the library and the stored graphs in two stores (`"store": "database"`) | TC-WFM-218, TC-WFM-219 | old rows read and removed in the library store, stored graphs and their records only in the graph store |
 | REQ-WFM-217 | an import with no change | TC-WFM-209 | `unchanged`, no version |
 | REQ-RUN-063 | a store error other than `not_found` | TC-RUN-063 | the run goes on, the error recorded |
 | REQ-WFM-224 | an old version that breaks today's rules | TC-WFM-213 | the whole restore put back |
@@ -240,6 +243,20 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - Then: writes appear only in `workflow_library.py` and `graph_api.py`
 - And: `sync_skills` writes no `workflows` row
 
+### TC-WFM-218 – Move, trial and removal across two stores
+- Verifies: REQ-WFM-229, REQ-WFM-230, REQ-WFM-231 (A-243, Draft)
+- Given: a files library store with old `review`, `ctx` and the derived document of verify_claim; a PostgreSQL graph store with `verify.single@1`
+- When: the trial runs on both stores, then the real move, then the removal with the real report
+- Then: the trial leaves both stores as they were and its throw-away store holds `ctx`, `review` and `verify.single@1`; the real move saves `review` and `ctx` with their `migrate` records into the graph store only, with the fingerprint of the library store's old rows
+- And: the removal removes the three old rows from the library store and leaves the graph store as it was
+
+### TC-WFM-219 – Snapshots and the review seed across two stores
+- Verifies: REQ-WFM-232, REQ-WFM-233 (A-243, Draft)
+- Given: a library on a files store whose stored graphs are in a PostgreSQL graph store holding `g1` in two versions
+- When: the owner takes snapshot `s`, `g1` gets version 3, and `s` is restored; then the review seed runs on these stores and on a library store that holds the old `review`
+- Then: `s` names `g1` version 2, and `g1` version 4 in the graph store has the content of version 2 and a `restore` record; the library store holds no graph record
+- And: the seed saves `review` version 1 into the graph store; with the old row in the library store nothing is seeded
+
 ### TC-RTB-040 – The `migrate` record of changes
 - Verifies: REQ-RTB-040
 - Given: golden 6 of IF-302 v16 and three variants: without `source_version`, with `from_version` 0 on version 2, with two entries
@@ -272,3 +289,4 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 The approval of the whole test spec (checks, edge inputs, smoke row, scenarios) is the owner's: tick the box (in Emacs `C-c C-c` on the line); the agent then sets the status to Approved and never before.
 
 - [X] Approved by maldun (owner). Date: 2026-11-28
+- [ ] Approved by maldun (owner): the rows, edge input and scenarios of TC-WFM-218 and TC-WFM-219 (amendment A-243, D-575). Date:

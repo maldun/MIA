@@ -34,3 +34,14 @@ The names the red tests import and the answers they check. Stubs with these name
 - `python -m MIA.migrate move-documents --trial | --real (--data DIR | --database-url URL) [--reports DIR]`: prints the report's text lines, exit 0 when moved, 1 when refused.
 - `python -m MIA.migrate retire --report PATH (--data DIR | --database-url URL) [--archive DIR]`: exit 1 with the refusal text.
 - `python -m MIA.migrate import SKILL... [--yes] (--data DIR | --database-url URL)`.
+
+## Two stores (amendment A-243, D-575, Draft; REQ-WFM-229 to 233, TC-WFM-218, 219)
+The library store holds the old rows, the snapshots and the other library tables; the graph store holds the stored graphs and their `graph_changes` records. Every new parameter is optional: left out (`None`), the graph store is the library store, and every answer above stays as it is (files installations, TC-WFM-200 to 217).
+- `move_documents(storage, author="migration", kind="real", graphs=None) -> report`: the old rows and the fingerprint from `storage`; the stored graphs, the derived rows' lookup and the `migrate` records in `graphs` (REQ-WFM-229).
+- `real_move(storage, graphs=None) -> report`: `move_documents` with report kind `real` on the two stores.
+- `trial(library_backend, folder=None, graph_backend=None) -> (report, folder)`: copies every record of every table of `library_backend`, then of `graph_backend`, into one new `FileBackend` in `folder`, and runs `move_documents` there on that one store (REQ-WFM-230). The report's fingerprint is the one of the library store's old rows.
+- `remove_old_rows(storage, report_path, archive_folder)`: unchanged signature; `storage` is the library store; the graph store is not opened (REQ-WFM-231).
+- `WorkflowLibrary(storage, ..., graphs=None)`: snapshot records in `storage`; graph items, `graph_ids`, `newest_graph_version`, `migrated_version` and `restore_graph` (with its `restore` record) on `graphs` (REQ-WFM-232). Property `graph_storage`: the Storage of the stored graphs (`graphs`, or `storage` when left out); `storage` stays the library's.
+- `extensions/review/review_entry.ensure_review_graph(storage, author="library", graphs=None) -> bool`: the old `workflows/review` looked up in `storage`, the stored `review` looked up in and saved into `graphs` (REQ-WFM-233). The review extension calls it with `services.library.storage` and `services.library.graph_storage`.
+- `web_app.py`: the library gets `graphs=Storage(_live_store)` when `"store"` is `"database"`; on files it stays one store.
+- `python -m MIA.migrate move-documents | retire` with `--data DIR` and `--database-url URL` together: the library store is the files store in `DIR`, the graph store the database. `move-documents` and `--trial` work on both; `retire` removes from `DIR` only. Either option alone is one store as before.
