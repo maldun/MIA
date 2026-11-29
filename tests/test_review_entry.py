@@ -38,6 +38,33 @@ class ReviewEntry(unittest.TestCase):
             entry_.review_chat.run_review = original
         self.assertEqual((answer, seen, self.storage.ids("graphs")), ("report", [["review"]], []))
 
+    def test_a_failed_seed_is_logged_and_the_review_runs_on(self):
+        """TC-WFM-220 (REQ-WFM-234, A-244, V-9): a seed that raises ConnectionError (the store is down), then ValueError (a refused save):
+        the review is called with the question each time, and one warning per run names the error.
+
+        Example: run_review called with "question" twice; warnings "review: the stored review graph was not seeded: connection refused", "...: refused".
+        """
+        # Given: a seed that fails as given, and a review that records its question
+        seen = []
+        services = types.SimpleNamespace(library=types.SimpleNamespace(storage=self.storage, graph_storage=self.storage), web_get=None, core=None,
+                                         scholar=None, cfg={}, pipeline_event=None, speaker=lambda task: None)
+        originals = (entry_.review_chat.run_review, entry_.review_entry.ensure_review_graph)
+        entry_.review_chat.run_review = lambda text, *args, **kwargs: seen.append(text) or "report"
+        try:
+            for error in (ConnectionError("connection refused"), ValueError("refused")):
+                def fail(*args, error=error, **kwargs):
+                    raise error
+                entry_.review_entry.ensure_review_graph = fail
+                # When: a review run starts
+                with self.assertLogs("review", level="WARNING") as logged:
+                    answer = entry_.make(services)("question", None, None, lambda: False)
+                # Then: the review ran with the question, and one warning names the error
+                self.assertEqual((answer, seen[-1]), ("report", "question"))
+                self.assertEqual(logged.output, ["WARNING:review:review: the stored review graph was not seeded: %s" % error])
+        finally:
+            entry_.review_chat.run_review, entry_.review_entry.ensure_review_graph = originals
+        self.assertEqual(seen, ["question", "question"])
+
     def test_data_and_process_nodes_alternate_and_the_chain_has_no_cycle(self):
         doc = re_.review_workflow()
         kinds = [n["kind"] for n in doc["nodes"]]

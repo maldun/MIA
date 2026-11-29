@@ -30,6 +30,22 @@ class Commands(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.data, True)
         ms.review_store(FileBackend(self.data))
 
+    def test_retire_with_a_report_it_cannot_read_says_so_in_one_line(self):
+        """Example: retire --report <missing> or <not JSON> -> exit 1, one line "refused: cannot read the report <path>: ..."; the old rows stay (V-8)."""
+        # Given a path that does not exist and a report file that is not JSON
+        missing = os.path.join(self.data, "no-such-report.json")
+        broken = os.path.join(self.data, "broken.json")
+        with open(broken, "w", encoding="utf-8") as f:
+            f.write("{not json")
+        before = ms.old_rows(FileBackend(self.data))
+        # When retire runs with each
+        answers = [run("retire", "--report", path, "--data", self.data) for path in (missing, broken)]
+        # Then exit 1 and one line naming the report, and every old row is still there
+        for (code, lines), path in zip(answers, (missing, broken)):
+            self.assertEqual((code, len(lines)), (1, 1))
+            self.assertTrue(lines[0].startswith("refused: cannot read the report %s: " % path), lines[0])
+        self.assertEqual(ms.old_rows(FileBackend(self.data)), before)
+
     @mark.req("REQ-WFM-209", "REQ-WFM-210")
     def test_the_trial_prints_the_report_and_leaves_the_source(self):
         """Example: move-documents --trial --data D -> exit 0, the row of review, the report files in D/reports/migration; workflows/review unchanged."""

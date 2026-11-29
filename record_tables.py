@@ -29,11 +29,12 @@ def _is_place(place):
 
 
 def _migrate_entries(entries):
-    """IF-302 v16 (REQ-RTB-040): exactly one entry naming the old record a moved version came from"""
+    """IF-302 v16 (REQ-RTB-040): exactly one entry naming the old record a moved version came from; `n` must be there, its value is not checked
+    (golden 6 and the mock, A-244)"""
     if len(entries) != 1 or not isinstance(entries[0], dict):
         return {"rule": "schema", "detail": "entries"}
     entry = entries[0]
-    checks = (("op", lambda v: v == "migrate"), ("source_table", lambda v: v in MIGRATE_SOURCES),
+    checks = (("n", lambda v: True), ("op", lambda v: v == "migrate"), ("source_table", lambda v: v in MIGRATE_SOURCES),
               ("source_id", lambda v: isinstance(v, str) and v != ""), ("source_version", lambda v: _whole_number(v, 1)),
               ("source_author", lambda v: isinstance(v, str) and v != ""), ("source_time", lambda v: isinstance(v, str)))
     for field, ok in checks:

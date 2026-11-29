@@ -34,6 +34,7 @@ one line per graph that is not current, sync brings the copy to the live store, 
 the copy's lock (REQ-SLY-024 to 028). They may run while MIA runs.
 """
 import argparse
+import json
 import os
 import sys
 import tempfile
@@ -270,7 +271,21 @@ def _skill_core(work):
     return Core(os.path.join(here, "skills"), Library(os.path.join(here, "library"), None, os.path.join(work, "library.sqlite")), work)
 
 
+def _readable_report(path):
+    """None when the report file reads as a JSON object, else why not (V-8: one line instead of a traceback)"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            report = json.load(f)
+    except (OSError, ValueError) as err:
+        return str(err)
+    return None if isinstance(report, dict) else "not a JSON object"
+
+
 def _retire(live, args):
+    problem = _readable_report(args.report)
+    if problem:
+        print("refused: cannot read the report %s: %s" % (args.report, problem))
+        return 1
     try:
         answer = graph_migration.remove_old_rows(Storage(live), args.report, args.archive or os.path.dirname(os.path.abspath(args.report)))
     except graph_migration.MigrationRefused as err:
