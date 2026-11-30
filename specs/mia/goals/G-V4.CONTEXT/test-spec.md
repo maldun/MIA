@@ -8,6 +8,8 @@ Every check is exact: the expected value is a rule name, a list of parts, a vers
 
 The fixtures `ctx.lookup` and `ctx.other` are those of prototype round 06 (`proto_checks/cp26_check_fixtures.py`, the graphs the owner validated, D-645), copied into a test helper (TR-CONTEXT-002).
 
+**Moved at the merge (2026-11-30):** the test cases, edge inputs and scenarios are now in the node test specs: `specs/mia/nodes/N-3-database/nodes/N-3.2-workflows-and-context-graphs/test-spec.md` (TC-IF-301-41 to 46, the contract scenario split into one per check with the same text; TC-GTB-055 to 069; SMOKE-CONTEXT-001 with its scenario, beside the rules it checks; TC-GTB-037 and 038 rewritten in place for A-225's eight context rules), `specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/test-spec.md` (TC-WFM-189 to 191; TC-WFM-174 (changed) in place), `specs/mia/nodes/N-2-backend/nodes/N-2.1-api-and-accounts/test-spec.md` (TC-IF-104-35, TC-API-069, 070), `specs/mia/nodes/N-5-graph-app/test-spec.md` (TC-GA-042 to 051; SMOKE-EDIT-001's row and scenario follow A-230: `context` editable), each in the section "Test cases of G-V4.CONTEXT". The test requirements TR-CONTEXT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_context.sh`. This file stays as the record of the goal.
+
 ## Test cases
 | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
 |---|---|---|---|---|---|---|

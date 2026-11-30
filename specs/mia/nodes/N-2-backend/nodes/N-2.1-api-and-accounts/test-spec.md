@@ -418,3 +418,37 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 - Then: every side gives exactly the answer the golden example states
 - And: golden 15 includes IF-104 v3's interpretation (A-213): `budget` and `relations` sent for `cp2.multi` name `relations`; on version 5 an editor's `change_header` of `description` with version 4's text as `before`, or one of `categories`, is refused `changes_do_not_match` with no version written, and with the stored text as `before` it is version 6 of kind `editor`
 - History: 2026-11-29, golden 15's part extended by amendment A-213 (D-682, Verify V-9)
+
+## Test cases of G-V4.CONTEXT (moved at the merge 2026-11-30)
+Unchanged from `specs/mia/goals/G-V4.CONTEXT/test-spec.md` (with A-225, A-227 to A-231); their test requirements TR-CONTEXT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_context.sh`. All checks are exact; no statistical check, no benchmark (no hard bound, D-646 (3)). The fixtures `ctx.lookup` and `ctx.other` are those of prototype round 06, in `tests/helpers/context_graphs.py` (TR-CONTEXT-002).
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-IF-104-35 | HR-008 (TD-120's target, D-656) | contract | 1 | IF-104 v3 golden 17 (A-230), the real backend (files and PostgreSQL) and both v3 mocks | `cp2.multi` with the tool of `step.write` `""`: check `{"rules": [], "refused": {"rule": "schema_break", "detail": "toolbox_id"}}`, save 422 `refused` with the same rule and detail; with a cycle as well only its rules; the stored graph `{"rules": []}`; no version written | exact |
+| TC-API-069 | REQ-API-067 | component | 1 | the `kinds` route of IF-104 v3 on a throw-away files store | the entry `context` as in REQ-API-067's acceptance criterion | exact |
+| TC-API-070 | REQ-API-068, HR-008 (TD-120) | component | 1 | `ctx.lookup` in a throw-away files store; the owner's session; `plan.b` (workflow) in the same store | check with `"budget": 0` reports `budget`; save with a new relation gives a version that holds it; save without the three keys keeps the stored ones; a topic step without `title` is named by `category` alone; `plan.b` with its tool `""`: check `{"rules": [], "refused": {"rule": "schema_break", "detail": "toolbox_id"}}`, save 422 `refused` with the same rule and detail (A-230, D-656) | exact |
+
+## Scenarios (G-V4.CONTEXT)
+### TC-IF-104-35 – Contract suite IF-104 v3: route 8 names the record check's refusal
+- Verifies: HR-008 (TD-120's target, D-656)
+- Given: the golden store of IF-104 v3 with `cp2.multi` at version 4; the real backend (files and PostgreSQL) and the Python and JS mocks of v3
+- When: the owner checks `cp2.multi` with its processing step's tool `""`, saves it, checks it with a cycle added, and checks it as stored
+- Then: the first check answers no rule and the refusal `schema_break` `toolbox_id`, the save is refused with that rule and detail
+- And: the body with a cycle gets its rule report only, the stored graph an empty report and no refusal, and no version is written
+- History: 2026-11-29, new by A-230 (Plan step 4 part 2, golden 17)
+
+### TC-API-069 – The editor profile of the context kind
+- Verifies: REQ-API-067
+- Given: the backend on a throw-away files store
+- When: the `kinds` route is asked
+- Then: the entry `context` is editable, takes its step types from the header, has the required text field `source` for steps, and for connections the required choice `relation` from the header's relations and the required text `source`
+- And: its rules are the eight of REQ-GTB-035
+
+### TC-API-070 – The header in the graph body
+- Verifies: REQ-API-068
+- Given: `ctx.lookup` in a throw-away files store, the owner logged in
+- When: the owner checks it with budget 0, saves it with a new relation, and saves it without the three header fields
+- Then: the check reports `budget`; the first save makes a version that holds the new relation; the second keeps the stored categories, relations and budget
+- And: a check with a topic step that has no `title` names it by the rule `category` only, with no refusal beside it (one cause, one item)
+- And (TD-120's target, D-656): a check of the workflow graph `plan.b` with its processing step's tool `""` reports no rule and the record check's refusal `schema_break` `toolbox_id`, the same rule and detail the save is refused with
+- History: 2026-11-29, Plan step 4 part 2: the last two And lines added by A-230 (D-656: TD-120 built in CONTEXT)

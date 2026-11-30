@@ -13,6 +13,8 @@
      the editor core (working copy, undo, keep, restore, conflicts, forms from a profile) is EDIT's (D-631). A form per category and proposals
      of categories are BUILDER's (D-639 F11). A finished run's context graph is a later VIEW slice (D-635). -->
 
+**Moved at the merge (2026-11-30, plan.md "At the merge"):** the requirements are now in the node files: REQ-GTB-061 to 072 in `specs/mia/nodes/N-3-database/nodes/N-3.2-workflows-and-context-graphs/requirements.md` (with the terms of this file; REQ-GTB-035 changed in place), REQ-WFM-169 to 171 in `specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/requirements.md` (REQ-WFM-156 changed in place), REQ-API-067, 068 in `specs/mia/nodes/N-2-backend/nodes/N-2.1-api-and-accounts/requirements.md` (EDIT's REQ-API-072 there `Superseded by REQ-API-067`, Verify V-7), REQ-GA-046 to 055 in `specs/mia/nodes/N-5-graph-app/requirements.md` (VIEW's REQ-GA-028 was narrowed there in place by A-230), each in the section "Iteration 4 (goal G-V4.CONTEXT ...)". HR-001 to HR-008 stay in `high-level-spec.md`. The node files are the source from now on (they win over this file for the same ID); this file stays as the record of the goal.
+
 ## Terms
 | Term | Meaning |
 |---|---|

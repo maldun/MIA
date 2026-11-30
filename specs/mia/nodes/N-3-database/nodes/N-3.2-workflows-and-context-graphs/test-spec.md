@@ -268,8 +268,8 @@ All checks of RULES are exact (rule names, IDs, orders, counts, equalities): no 
 
 | Test ID | Verifies | Level | Setup / inputs | Expected result | Limit / tolerance |
 |---|---|---|---|---|---|
-| TC-GTB-037 | REQ-GTB-033, REQ-GTB-034, REQ-GTB-035, REQ-GTB-036 | unit | `kinds()` | exactly the kinds `workflow` and `context`; `workflow`: the eight rule names in order, runs yes; `context`: `step_identity`, `connection_endpoints`, `duplicate_connection`, runs no; changing the returned value does not change the next answer | exact |
-| TC-GTB-038 | REQ-GTB-035 | unit | a context graph with two connections `e1`, `e2` from `c1` to `c2` (no role, no name); a context graph with a cycle between steps of one category and two connected steps of one category | the first gives exactly `duplicate_connection` naming `e2`; the second gives `[]` (none of rules 2, 5 to 8 applies) | exact |
+| TC-GTB-037 | REQ-GTB-033, REQ-GTB-034, REQ-GTB-035, REQ-GTB-036 | unit | `kinds()` | exactly the kinds `workflow` and `context`; `workflow`: the eight rule names in order, runs yes; `context`: the eight rules of REQ-GTB-035 (changed) in order, runs no (A-225); changing the returned value does not change the next answer | exact |
+| TC-GTB-038 | REQ-GTB-035 (changed) | unit | a context graph with two connections `e1`, `e2` from `c1` to `c2` (no role, no name), since A-225 with a header that lists their category and a relation allowing it and a source note on every item; a context graph with a cycle between steps of one category and two connected steps of one category | the first gives exactly `duplicate_connection` naming `e2`; the second gives `[]` (none of rules 2, 5 to 8 applies) | exact |
 | TC-GTB-039 | REQ-GTB-037, REQ-GTB-038 | unit | a workflow graph with a connection to a missing step and two writers of one data step; a sound workflow graph; both again without the field `kind` | exactly two items, `connection_endpoints` before `single_writer`, each with its parts and the fixed sentence; the sound graph gives `[]`; without `kind` the reports are equal | exact |
 | TC-GTB-040 | REQ-GTB-039 | unit | the graph of TC-GTB-039 plus a cycle, under the kinds `swarm`, `""` and `5` | exactly one item `unknown_kind` naming `swarm`, `` and `5` | exact |
 | TC-GTB-041 | REQ-GTB-040 | unit | five malformed graphs: a step that is `5`, connection data that is `[]`, a step without `id`, a connection without `from`, `nodes` that is `"x"`; a graph that is a list | each returns a list, no exception, with the items of the paragraph "Malformed input" of IF-301 v4 | exact |
@@ -324,6 +324,7 @@ All checks of RULES are exact (rule names, IDs, orders, counts, equalities): no 
 - When: each is checked
 - Then: the first gives exactly one item, `duplicate_connection` naming `e2` (Q-3: rule 4 in full)
 - And: the second gives an empty list: a cycle and two connected steps of one category break no rule of the context kind
+- History: 2026-11-30, at the merge of G-V4.CONTEXT: both graphs carry a header with their category, a relation allowing it and a source note on every item, so no other context rule of A-225 breaks (`tests/acceptance/test_rules_rule_set.py`, A-225); TC-GTB-037 expects the eight context rules
 
 ### TC-GTB-039 – The rule report lists every broken rule in order
 - Verifies: REQ-GTB-037, REQ-GTB-038
@@ -557,3 +558,182 @@ Unchanged from `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-spec.md` (with A-188 to A
 - When: the contract suite runs against each side
 - Then: both sides give the result the golden example states
 - And: the suites of IF-301 v1 to v4 run unchanged and green (TR-RUN-010)
+
+## Test cases of G-V4.CONTEXT (moved at the merge 2026-11-30)
+Unchanged from `specs/mia/goals/G-V4.CONTEXT/test-spec.md` (with A-225, A-227 to A-231); their test requirements TR-CONTEXT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_context.sh`. All checks are exact; no statistical check, no benchmark (no hard bound, D-646 (3)). The fixtures `ctx.lookup` and `ctx.other` are those of prototype round 06, in `tests/helpers/context_graphs.py` (TR-CONTEXT-002). SMOKE-CONTEXT-001 (run at Deploy on the release's live store, D-863) is here, beside the rules it checks.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-IF-301-41 | REQ-GTB-061, REQ-GTB-062 | contract | 0 | golden 37 and its variants, real side and mock side | as golden 37 | exact |
+| TC-IF-301-42 | REQ-GTB-063, REQ-GTB-065 | contract | 0 | golden 38, both sides | as golden 38 | exact |
+| TC-IF-301-43 | REQ-GTB-035, REQ-GTB-069 to 072 | contract | 0 | golden 39 and its variants, both sides | as golden 39 | exact |
+| TC-IF-301-44 | REQ-GTB-068, REQ-GTB-069, REQ-GTB-072 | contract | 0 | golden 40, both sides | as golden 40 | exact |
+| TC-IF-301-45 | REQ-GTB-069, REQ-GTB-072 | contract | 0 | golden 41, both sides | as golden 41 | exact |
+| TC-IF-301-46 | REQ-GTB-067 | contract | 0 | golden 42, both sides | as golden 42 | exact |
+| TC-GTB-055 | REQ-GTB-061 | unit | 0 | the header of `ctx.lookup` with categories, relations and budget 2000; the same without the three | `check_record("graphs", …)` gives `None` for both | exact |
+| TC-GTB-056 | REQ-GTB-062 | unit | 0 | the header of `ctx.lookup` with budget `0`, `true`; a relation `to` `["claim"]`; a category without `id`; a field `input` `"date"` in `topic` | `schema_break` with the detail `budget`, `budget`, `relations`, `categories`, `categories.topic` | exact |
+| TC-GTB-057 | REQ-GTB-063 | unit | 0 | one field list per input kind (text required, json object, number whole above 0, choice with options, choice with `keep_unknown`); a field `stop.max_seconds` number above 0 required | each schema accepts and refuses the steps of TR-CONTEXT-001's table; `{"stop": {}}` and `{"stop": {"max_seconds": 0}}` refused, `{"stop": {"max_seconds": 1}}` accepted | exact |
+| TC-GTB-058 | REQ-GTB-064 | unit | 0 | the field list of `master` with the group `stop.max_repetitions`, `stop.max_seconds` | `{"type": "master", "toolbox_id": "x", "stop": {}}` refused; with either limit accepted | exact |
+| TC-GTB-059 | REQ-GTB-065 | unit | 0 | the category `claim` of golden 38; a `transform` step with a field `note` | the claim with `note` accepted; the transform `schema_break` naming `note` (REQ-GTB-022 in force) | exact |
+| TC-GTB-060 | REQ-GTB-066 | unit | 0 | the header of golden 37; the same with a second category whose field has `input` `"date"` | `{"topic": <schema of REQ-GTB-063>}` both times; no exception | exact |
+| TC-GTB-061 | REQ-GTB-067 | unit | 0 | `transform` and `master` steps with `toolbox_id` `""` and `"x"` | `""`: `schema_break` naming `toolbox_id`; `"x"`: accepted | exact |
+| TC-GTB-062 | REQ-GTB-067, HR-008 | property | 1 | the field lists of `data`, `transform`, `master` (`closed`); the golden steps of IF-301, the 20 samples of CP26 and the generated steps of TR-CONTEXT-003 | the derived schema and `TYPE_SCHEMAS` give the same answer (accepted, or refused with the same detail) for every step | 0 differences |
+| TC-GTB-063 | REQ-GTB-035 (changed) | unit | 0 | `kinds()`; a context graph with two identical connections under the IDs `e1`, `e2`, with categories, relations and source notes so no other rule breaks | the rules of `context` are the eight names in the order of REQ-GTB-035; `runs` false; the report is exactly `duplicate_connection ["e2"]` | exact |
+| TC-GTB-064 | REQ-GTB-068 | unit | 0 | golden 39's graph with a malformed category `topic` and a relation to the unknown category `nope` | the first item is `header ["categories.topic", "relations"]`; no `category` item for `t1` | exact |
+| TC-GTB-065 | REQ-GTB-069 | unit | 0 | golden 39, 40, 41; a `topic` step without the required `title` | `category ["c1"]`; none for `t1` in golden 40; `category ["p1"]`; `category` naming the step without `title` | exact |
+| TC-GTB-066 | REQ-GTB-070 | unit | 0 | golden 39's graph with budget `-1`, `0`, `true`, `"5"`, NaN, `2000`, `0.5`, none | `budget ["budget"]` for the first five; no `budget` item for the last three | exact |
+| TC-GTB-067 | REQ-GTB-071 | unit | 0 | golden 39 (`c1` with `""`), a connection with `"source": "  "`, one without `source` | `source_note` naming `c1`, then the two connections | exact |
+| TC-GTB-068 | REQ-GTB-072 | unit | 0 | golden 39 with relation `knows`; `about` allowing only `from` `claim` used from `topic` to `topic`; `about` allowing `from` `topic` and only `to` `claim` used from `topic` to `topic` (A-231); golden 40 and 41 | `relation ["e1"]` three times; no `relation` item in golden 40 and 41 | exact |
+| TC-GTB-069 | REQ-GTB-068 to 072 | unit | 0 | the malformed context inputs of "Edge inputs" | every input gives a list of rule items; no exception | exact |
+
+## Edge inputs of G-V4.CONTEXT
+| Input | Expected | Checked by |
+|---|---|---|
+| a context graph that is not an object; `nodes` = `"x"`; a step that is not an object; `data` = `[]` | a list of rule items, no exception (as REQ-GTB-040) | TC-GTB-069 |
+| `categories` = `{}`; a category that is a number; `fields` = `"x"`; `relations` = `null` | `header` naming `categories` or `relations`; no exception | TC-GTB-069, TC-GTB-064 |
+| a budget of `1e309` (infinite after parsing) | `budget` | TC-GTB-066 |
+| a source note of only tabs and new lines | `source_note` | TC-GTB-067 |
+
+## Smoke tests of G-V4.CONTEXT (run in Phase 6, target environment)
+| Test ID | Verifies | Target | Conditions | Expected result |
+|---|---|---|---|---|
+| SMOKE-CONTEXT-001 | REQ-GTB-067, REQ-GTB-069, REQ-GTB-071 (D-639 F2, F4) | the owner's host, the release's live store (`mia_mia-data`; the imported pipelines too if MIGRATION has imported them, D-863) | the live store, read only, before the release | no context graph without categories, no step without a source note, no `transform` or `master` step with an empty `toolbox_id`: 0 found; "nothing found" recorded as such |
+
+## Scenarios (G-V4.CONTEXT)
+### TC-IF-301-41 – Contract suite IF-301 v6, golden 37
+- Verifies: REQ-GTB-061, REQ-GTB-062
+- Given: the golden example 37 of IF-301 v6; the real Graph tables and the mock of IF-301 v6
+- When: the golden example runs on both sides
+- Then: both sides give exactly the answer the golden example states
+
+### TC-IF-301-42 – Contract suite IF-301 v6, golden 38
+- Verifies: REQ-GTB-063, REQ-GTB-065
+- Given: the golden example 38 of IF-301 v6; the real Graph tables and the mock of IF-301 v6
+- When: the golden example runs on both sides
+- Then: both sides give exactly the answer the golden example states
+
+### TC-IF-301-43 – Contract suite IF-301 v6, golden 39
+- Verifies: REQ-GTB-035, REQ-GTB-069 to 072
+- Given: the golden example 39 of IF-301 v6; the real Graph tables and the mock of IF-301 v6
+- When: the golden example runs on both sides
+- Then: both sides give exactly the answer the golden example states
+
+### TC-IF-301-44 – Contract suite IF-301 v6, golden 40
+- Verifies: REQ-GTB-068, REQ-GTB-069, REQ-GTB-072
+- Given: the golden example 40 of IF-301 v6; the real Graph tables and the mock of IF-301 v6
+- When: the golden example runs on both sides
+- Then: both sides give exactly the answer the golden example states
+
+### TC-IF-301-45 – Contract suite IF-301 v6, golden 41
+- Verifies: REQ-GTB-069, REQ-GTB-072
+- Given: the golden example 41 of IF-301 v6; the real Graph tables and the mock of IF-301 v6
+- When: the golden example runs on both sides
+- Then: both sides give exactly the answer the golden example states
+
+### TC-IF-301-46 – Contract suite IF-301 v6, golden 42
+- Verifies: REQ-GTB-067
+- Given: the golden example 42 of IF-301 v6; the real Graph tables and the mock of IF-301 v6
+- When: the golden example runs on both sides
+- Then: both sides give exactly the answer the golden example states
+
+### TC-GTB-055 – A well-formed header is accepted
+- Verifies: REQ-GTB-061
+- Given: the header of `ctx.lookup` with its categories, relations and budget 2000
+- When: the Graph tables check the header record
+- Then: nothing is refused
+- And: the same header without categories, relations and budget is not refused either
+
+### TC-GTB-056 – A malformed header is refused, naming the part
+- Verifies: REQ-GTB-062
+- Given: the header of `ctx.lookup`, changed in one place each time: budget `0`; budget `true`; a relation leading to the category `claim` the header does not have; a category without `id`; a field of `topic` with the input kind `"date"`
+- When: the Graph tables check each header record
+- Then: each is refused as `schema_break`, naming `budget`, `budget`, `relations`, `categories` and `categories.topic`
+
+### TC-GTB-057 – The schema follows from the field list
+- Verifies: REQ-GTB-063
+- Given: one field list per input kind, and a field `stop.max_seconds` (a number above 0, required)
+- When: the schema is derived from each list and the steps of TR-CONTEXT-001's table are checked against it
+- Then: each step is accepted or refused as the table says
+- And: `{"stop": {}}` and `{"stop": {"max_seconds": 0}}` are refused, `{"stop": {"max_seconds": 1}}` is accepted
+
+### TC-GTB-058 – At least one of a group
+- Verifies: REQ-GTB-064
+- Given: the field list of a loop-controlling step, with the group "max repetitions or max seconds"
+- When: a step with an empty `stop`, one with `max_repetitions` 3 and one with `max_seconds` 10 are checked
+- Then: the first is refused, the other two are accepted
+
+### TC-GTB-059 – Categories are open
+- Verifies: REQ-GTB-065
+- Given: the category `claim` of golden 38, and a processing step
+- When: a claim with an extra field `note` and a processing step with an extra field `note` are checked
+- Then: the claim is accepted
+- And: the processing step is refused naming `note`, as before (REQ-GTB-022)
+
+### TC-GTB-060 – The categories of a header as schemas
+- Verifies: REQ-GTB-066
+- Given: the header of golden 37, and the same with a second category whose field has an unknown input kind
+- When: the schemas of the categories are asked
+- Then: both answers hold `topic` with its schema and nothing else; nothing raises
+
+### TC-GTB-061 – A processing step names a tool
+- Verifies: REQ-GTB-067
+- Given: a processing step and a loop-controlling step, each once with the tool `""` and once with `"x"`
+- When: each is checked
+- Then: with `""` both are refused naming `toolbox_id`; with `"x"` both are accepted
+
+### TC-GTB-062 – The field lists and the stored schemas agree
+- Verifies: REQ-GTB-067, HR-008
+- Given: the field lists of the three workflow types; the golden steps of IF-301, the 20 samples of CP26 and the generated steps of TR-CONTEXT-003
+- When: every step is checked against the schema derived from its type's field list and against the stored schema
+- Then: both answers are the same for every step: accepted, or refused with the same detail (0 differences)
+
+### TC-GTB-063 – Eight rules for a context graph
+- Verifies: REQ-GTB-035 (changed)
+- Given: the registry of kinds; a context graph whose header lists its categories and relations, every item with a source note, and two identical connections `e1` and `e2`
+- When: the registry is read and the graph is checked
+- Then: the context kind lists the eight rules in the order of REQ-GTB-035 and cannot run
+- And: the report is exactly `duplicate_connection` naming `e2`
+
+### TC-GTB-064 – The header rule names every broken part once
+- Verifies: REQ-GTB-068
+- Given: the graph of golden 39 with a field of `topic` that has an unknown input kind and a relation leading from the unknown category `nope`
+- When: the graph is checked
+- Then: the first item is `header` naming `categories.topic`, then `relations`
+- And: the step `t1` of category `topic` is not named by `category`
+
+### TC-GTB-065 – The category rule
+- Verifies: REQ-GTB-069
+- Given: golden 39, 40 and 41, and a `topic` step without its required `title`
+- When: each is checked
+- Then: golden 39 names `c1` under `category`; golden 40 has no `category` item; golden 41 names `p1`; the step without `title` is named
+
+### TC-GTB-066 – The budget rule
+- Verifies: REQ-GTB-070
+- Given: the graph of golden 39 with the budget set to `-1`, `0`, `true`, `"5"`, NaN, `2000`, `0.5`, and without a budget
+- When: each is checked
+- Then: the first five give `budget` naming `budget`; the last three give no `budget` item
+
+### TC-GTB-067 – The source note rule
+- Verifies: REQ-GTB-071
+- Given: golden 39 (the step `c1` with an empty source note), plus a connection whose note is two spaces and one without a note
+- When: the graph is checked
+- Then: `source_note` names `c1`, then the two connections
+
+### TC-GTB-068 – The relation rule
+- Verifies: REQ-GTB-072
+- Given: golden 39 with the relation `knows`; a relation `about` that allows only claims as its start, used from a topic to a topic; a relation `about` that allows topics as its start and only claims as its end, used from a topic to a topic; golden 40 and 41
+- When: each is checked
+- Then: the first three name `e1` under `relation`; golden 40 and 41 have no `relation` item
+- History: 2026-11-30, Verify V-1, amendment A-231 (D-860): the third graph added (only the `to` end is not allowed), so the check fails when the rule stops judging a relation's `to` end; Draft for the owner's approval with A-231. Approved by the owner on 2026-11-30 (A-231,D-860)
+
+### TC-GTB-069 – Malformed context input never raises
+- Verifies: REQ-GTB-068 to 072
+- Given: the inputs of "Edge inputs"
+- When: each is checked as a context graph
+- Then: each gives a list of rule items, and no exception escapes
+
+### SMOKE-CONTEXT-001 – The live store holds nothing the new rules refuse
+- Verifies: REQ-GTB-067, REQ-GTB-069, REQ-GTB-071 (D-639 F2, F4)
+- Given: the live store on the target, read only, before the release
+- When: every stored graph is read
+- Then: no context graph is without categories, no context item is without a source note, and no processing or loop-controlling step has an empty tool
