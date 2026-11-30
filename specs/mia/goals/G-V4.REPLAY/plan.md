@@ -75,7 +75,7 @@ Re-run by the agent on 2026-11-29 on this branch (node 22.22.0, venv `mia312`, F
 ### T-04: The comparison
 - Implements: REQ-GA-113 to REQ-GA-117 (group CM)
 - Tests to turn green: TC-GA-093, 094, 096 (page), TC-GA-095 (browser)
-- Touches: `graph_app/comparison.js` (new: `difference` as `derive` gives it, in its order, the net difference), `graph_app/replay.js` (Compare, `[data-difference]`, `Version a and version b do not differ.`), `graph_app/viewer.js` and `graph_app/drawing.js` (both versions in one picture with the earlier one's places, the three marks with their own colours from the tokens), `graph_app/tokens.css` (the three mark colours, light and dark); unit tests; `specs/mia/architecture.sysml` (modules of `comparison`)
+- Touches: `graph_app/comparison.js` (new: `difference` as `derive` gives it, in its order, the net difference), `graph_app/replay.js` (Compare, `[data-difference]`, `Version a and version b do not differ.`), `graph_app/viewer.js` and `graph_app/drawing.js` (both versions in one picture with the earlier one's places, the three marks with their own colours from the tokens), the three marks from the main app's existing tokens `--ok`, `--danger`, `--warn` (D-843: `graph_app/tokens.css` stays a byte copy, REQ-GA-014); unit tests; `specs/mia/architecture.sysml` (modules of `comparison`)
 - Reuses: round 02's `compare.js` (reuse map R4), behaviour only; its gap (records in between instead of the net difference) is what TC-GA-093 guards
 - Must not touch: protected material; the backend (IF-104 v1 `diff` stays as it is); VIEW's look tokens other than the three new ones
 - Demonstrator: on a local server, Compare lists what differs between From and To with old and new content and marks it in one picture in three colours
