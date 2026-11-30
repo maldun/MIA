@@ -10,6 +10,7 @@ entry point the contract suite and the page checks run on.
 """
 import json
 import math
+from copy import deepcopy
 
 from flask import Blueprint, Flask, g, jsonify, request
 
@@ -390,6 +391,38 @@ class GraphWriter:
         saved = self.storage.put("arrangements", graph_id, {"graph": graph_id, "positions": kept}, author)
         return {"version": saved["version"], "saved": len(kept)}
 
+    def copy_step(self, graph_id, body, author):
+        """route 14 (REQ-API-096 to 100): step `step` of `graph_id` (of `version`, default the current one) as a new step `name` of `target` with
+        the same data and no connection, kept as route 9 keeps a version, with one `add_step` entry; the refusals in IF-104 v3's one order
+        (A-270, D-804): the kinds of both graphs before the name, so two kinds are refused also with an empty name"""
+        body = body if isinstance(body, dict) else {}
+        step, target, name, version = body.get("step"), body.get("target"), body.get("name"), body.get("version")
+        if not isinstance(step, str) or not isinstance(target, str):
+            raise Refused(422, "invalid", detail="step and target")
+        if version is not None and (not isinstance(version, int) or isinstance(version, bool)):
+            raise NotFound("version")
+        source = self.reader.read_graph(graph_id, version)["graph"]
+        stored = self.reader.read_graph(target)
+        from_kind, to_kind = source.get("kind", "workflow"), stored["graph"].get("kind", "workflow")
+        if from_kind != to_kind:
+            raise Refused(422, "kinds_differ", from_kind=from_kind, to_kind=to_kind)
+        self.editable(target)
+        name = step if name is None else name
+        if not isinstance(name, str) or not name or "/" in name:
+            raise Refused(422, "invalid", detail="name")
+        if target == graph_id:
+            raise Refused(422, "same_graph")
+        node = next((n for n in source["nodes"] if n["id"] == step), None)
+        if node is None:
+            raise NotFound("step")
+        if any(n["id"] == name for n in stored["graph"]["nodes"]):
+            raise Refused(409, "name_taken", name=name)
+        data = deepcopy(node.get("data") or {})      # a deep copy: a later change of either step leaves the other as it was (REQ-API-096)
+        graph = {**stored["graph"], "nodes": stored["graph"]["nodes"] + [{"id": name, "data": data}]}
+        entry = {"op": "add_step", "target": name, "before": None, "after": deepcopy(data), "reason": None}
+        kept = self._keep(target, stored, graph, author, "editor", lambda: [entry])
+        return {"graph": target, "step": name, "version": kept[0], "changed": True}
+
 
 def _opened(live):
     """the live store if it answers now, else None: `live()` may fail while the store is down (REQ-API-063)"""
@@ -481,6 +514,10 @@ def create_graph_v2_blueprint(backend, store, is_owner, allowed_origins, *, live
     @bp.put("/graphs/<graph_id>/arrangement", endpoint="save_arrangement")
     def save_arrangement(graph_id):
         return jsonify(writer().save_arrangement(graph_id, request.get_json(silent=True), g.account))
+
+    @bp.post("/graphs/<graph_id>/copy-step", endpoint="copy_step")
+    def copy_step(graph_id):
+        return jsonify(writer().copy_step(graph_id, request.get_json(silent=True), g.account))
 
     @bp.get("/graphs", endpoint="list_graphs")
     def list_graphs():

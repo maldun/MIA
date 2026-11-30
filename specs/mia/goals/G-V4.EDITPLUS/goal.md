@@ -77,8 +77,8 @@ The editor core (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19, REQ-GA-002 to REQ
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | empty | EDIT's top-level spec covers these items (approved 2026-11-20); split from EDIT (D-608) |
-| Plan | in progress | started 2026-11-29 on `goal/v4.editplus` from `goal/v4` at `66b5e24a` (EDIT merged `25bf33b6`); step 0 agreed (D-780 to D-786), steps 1a and 1b approved (D-787 to D-802), step 2 the model (`5da2b934`), step 3 the test spec accepted for now (D-900 to D-902), step 4 A-270 installed by the owner (`26a396be`, tag `plan-baseline-editplus`; D-904 to D-907), step 5 `plan.md` drafted (T-01 to T-07; Status Draft), plan gate open |
-| Implement | open | |
+| Plan | done | started 2026-11-29 on `goal/v4.editplus` from `goal/v4` at `66b5e24a` (EDIT merged `25bf33b6`); step 0 agreed (D-780 to D-786), steps 1a and 1b approved (D-787 to D-802), step 2 the model (`5da2b934`), step 3 the test spec accepted for now (D-900 to D-902), step 4 A-270 installed by the owner (`26a396be`, tag `plan-baseline-editplus`; D-904 to D-907), step 5 `plan.md` drafted (T-01 to T-07), plan gate signed by the owner 2026-11-30 (`17e45bd5`) |
+| Implement | in progress | started 2026-11-30; T-01 done (`implementation-log.md`) |
 | Verify | open | |
 | Commit | open | |
 | Deploy | open | |

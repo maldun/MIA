@@ -1,0 +1,12 @@
+[
+  {
+    "name": "the name checked before the kinds (TC-IF-104-34, TC-API-098)",
+    "file": "graph_api_v2.py",
+    "old": "        if from_kind != to_kind:\n            raise Refused(422, \"kinds_differ\", from_kind=from_kind, to_kind=to_kind)\n        self.editable(target)\n        name = step if name is None else name\n        if not isinstance(name, str) or not name or \"/\" in name:\n            raise Refused(422, \"invalid\", detail=\"name\")\n",
+    "new": "        name = step if name is None else name\n        if not isinstance(name, str) or not name or \"/\" in name:\n            raise Refused(422, \"invalid\", detail=\"name\")\n        if from_kind != to_kind:\n            raise Refused(422, \"kinds_differ\", from_kind=from_kind, to_kind=to_kind)\n        self.editable(target)\n",
+    "checks": [
+      "tests/acceptance/contract/test_if_104_v3_graph_api.py",
+      "tests/acceptance/test_editplus_backend.py"
+    ]
+  }
+]

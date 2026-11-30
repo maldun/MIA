@@ -510,6 +510,48 @@ class RecordOfChanges(Stored):
         self.assertEqual(self.web.get("/api/v2/graphs/g.none/changes").status_code, 404)
 
 
+class CopyStepRoute(Stored):
+    """route 14 beyond the contract and acceptance cases (G-V4.EDITPLUS T-01): the defaults, an unknown graph or version, a name that is no text"""
+
+    def setUp(self):
+        super().setUp()
+        two = small("g.two")
+        two["nodes"], two["edges"] = two["nodes"][:1], []
+        graph_model.GraphModel(Storage(self.backend), author="anna").save_graph(two)
+
+    def copy(self, payload, source="g.one"):
+        answer = self.web.post("/api/v2/graphs/%s/copy-step" % source, json=payload, headers={"Origin": ORIGIN})
+        return answer.status_code, answer.get_json()
+
+    def counts(self):
+        return {g: len(Storage(self.backend).history("graphs", g)) for g in ("g.one", "g.two")}
+
+    @mark.req("REQ-API-096")
+    def test_copy_takes_the_steps_id_and_the_current_version_by_default(self):
+        """Example: copy {step: step.a, target: g.two} -> {graph: g.two, step: step.a, version: 2, changed: true}; g.two's step.a names tool.a."""
+        # Given g.one (var.in -> step.a) and g.two holding only var.in
+        # When step.a is copied into g.two without name and version
+        status, answer = self.copy({"step": "step.a", "target": "g.two"})
+        # Then g.two version 2 holds step.a with g.one's data and no connection; g.one is unchanged
+        self.assertEqual((status, answer), (200, {"graph": "g.two", "step": "step.a", "version": 2, "changed": True}))
+        shown = self.web.get("/api/v2/graphs/g.two").get_json()
+        self.assertEqual([(n["id"], n["data"]) for n in shown["graph"]["nodes"]],
+                         [("var.in", {"type": "data", "value": "x"}), ("step.a", {"type": "transform", "toolbox_id": "tool.a"})])
+        self.assertEqual((shown["graph"]["edges"], self.counts()), ([], {"g.one": 1, "g.two": 2}))
+
+    @mark.req("REQ-API-099")
+    def test_unknown_graph_version_or_name_type_writes_nothing(self):
+        """Example: target g.none -> 404 not_found; version 9 -> 404 not_found {detail: version}; name 5 -> 422 invalid {detail: name}."""
+        # Given g.one and g.two at one version each
+        # When a copy names an unknown target, an unknown source version, and a name that is no text
+        rows = [self.copy({"step": "step.a", "target": "g.none"}), self.copy({"step": "step.a", "target": "g.two"}, source="g.none"),
+                self.copy({"step": "step.a", "target": "g.two", "version": 9}), self.copy({"step": "step.a", "target": "g.two", "name": 5})]
+        # Then each is refused with its row and nothing is written
+        self.assertEqual(rows, [(404, {"error": "not_found"}), (404, {"error": "not_found"}), (404, {"error": "not_found", "detail": "version"}),
+                                (422, {"error": "invalid", "detail": "name"})])
+        self.assertEqual(self.counts(), {"g.one": 1, "g.two": 1})
+
+
 class CopySet(unittest.TestCase):
     """create_app(copy, ..., live=open_live): reads from the copy, writes to the live store, the real store answer (T-06, D-470)"""
 

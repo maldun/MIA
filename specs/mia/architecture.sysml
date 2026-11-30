@@ -366,8 +366,9 @@ package MIA_Architecture {
                    `add_step` entry; the target with the step checked by the rules of its kind and route 8's record check as route 9 does
                    (`rules_broken`, `refused`; the record check is G-V4.CONTEXT's, D-656); the source graph gets no version; every
                    refusal writes nothing (REQ-API-096 to 100). Golden 11 and 12 copy `step.write` of `cp2.multi` after the joint
-                   amendment of D-673 (REQ-API-101, D-800). Adapted from the prototype's copy-step route (reuse map R5). */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+                   amendment of D-673 (REQ-API-101, D-800). Adapted from the prototype's copy-step route (reuse map R5). Built in
+                   T-01: GraphWriter.copy_step and the route `copy_step` of graph_api_v2.py, kept through route 9's `_keep`. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py"); }
         }
         part liveStoreWrites {
             doc /* Target (G-V4.EDITPLUS, HR-007 to HR-009, FR-95): the write path of the write routes 9 `save`, 10 `restore`, 11
