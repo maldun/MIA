@@ -950,8 +950,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: the entry `context` has `editable` true, `types_from` `"header"`, `node_fields` with the required text field `source`, and `connection_fields` with the required choice `relation` (`list` `"relations"`) and the required text `source`; `rules` are those of REQ-GTB-035 (exact)
 - Verified by: TC-API-069
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `graph_profiles_proto._CONTEXT`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `graph_profiles_proto._CONTEXT`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-API-068 – The header in the graph body
 - Level: low   Subject: WebApplication
@@ -963,5 +963,5 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: a check of `ctx.lookup` with `"budget": 0` reports `budget`; a save with a new relation keeps it in the new version; a save without the three keys keeps the stored ones (exact)
 - Verified by: TC-API-070
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, CP29); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, CP29); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
