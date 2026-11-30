@@ -2,7 +2,8 @@
 Smoke check SMOKE-EDIT-001 of G-V4.EDIT (REQ-API-069, REQ-API-072, REQ-GA-086; TR-EDIT-010): the editor is there on the target.
 
 On the target host (Deploy), after the release is started, read only:
-  1. GET /api/v2/kinds as the owner: `workflow` is `editable: true`, `context` is `editable: false`;
+  1. GET /api/v2/kinds as the owner: `workflow` is `editable: true`, `context` is `editable: true` (since G-V4.CONTEXT's merge, REQ-API-067;
+     changed by A-230, D-655: before it, `context` was `editable: false`);
   2. the graph page served to the second account of the deployment, in headless Firefox: with the first graph of the list open, the page has none
      of the editor's controls (#edit-start, #edit-undo, #edit-redo, #restore-shown, the side panel) (page-interface-note.md).
 Only GET requests are sent (TR-EDIT-010, D-674): the check logs in nowhere; it uses two sessions the operator made by logging in through the
@@ -99,7 +100,7 @@ def main():
         print("cannot run: " + why)
         return 2
     print("page as the second account: editor controls %s; requests other than GET %s" % (page["seen"], page["not_get"]))
-    green = editable == {"workflow": True, "context": False} and page["seen"] == [] and page["not_get"] == []
+    green = editable == {"workflow": True, "context": True} and page["seen"] == [] and page["not_get"] == []
     print("SMOKE-EDIT-001 " + ("green" if green else "red"))
     return 0 if green else 1
 

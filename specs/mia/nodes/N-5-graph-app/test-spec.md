@@ -40,7 +40,7 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 | TC-GA-022 | REQ-GA-024 | component (node) | 1 | sample.code opened | 7 drawn steps and 6 connections, each connection with an arrow at its end | exact |
 | TC-GA-023 | REQ-GA-025 | component (node) | 1 | sample.broken opened | e2 drawn dashed to an added step marked missing step `var.gone`; the problem named in the left column; var.in, step.a, e1 drawn as usual | exact |
 | TC-GA-024 | REQ-GA-026, REQ-GA-027 | component (node) | 1 | sample.code opened | shapes ellipse, box, hexagon with the words data, processing, loop-controlling; marks `untrusted` and `code` on the hostile step only | exact |
-| TC-GA-025 | REQ-GA-028 | component (node) | 1 | a context graph and a graph of kind `swarm` opened | every step a box labelled by its type, no mark; the kind named in the status bar; no control that changes anything | exact |
+| TC-GA-025 | REQ-GA-028 | component (node) | 1 | a graph of kind `swarm` opened (a context graph is drawn by REQ-GA-052 since A-230) | every step a box labelled by its type, no mark; the kind named in the status bar; no control that changes anything | exact |
 | TC-GA-026 | REQ-GA-030 | component (node) | 1 | cp2.multi with the arrangement `var.in` at 10, -3 | var.in placed at 10, -3 and fixed there at opening | exact |
 | TC-GA-027 | REQ-GA-033 | component (node) | 1 | sample.code, then the layered reset | every connection goes from a lower to a higher layer | exact |
 | TC-GA-028 | REQ-GA-034, REQ-GA-035 | component (node) | 1 | settings changed to straight and arrangement off; a fresh page with the same storage; a page whose storage throws | the drawing options change at once without a new load of the graph, moved places kept; the fresh page starts straight and off; the blocked page starts rounded and on | exact |
@@ -138,10 +138,11 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 
 ### TC-GA-025 – A graph of another kind
 - Verifies: REQ-GA-028
-- Given: in the JS mock a context graph (steps of types `concept`, `source` and `data`, the last a workflow type, A-175) and a graph of kind `swarm` with an untrusted step
-- When: each is opened
+- Given: in the JS mock a graph of kind `swarm` with an untrusted step
+- When: it is opened
 - Then: every step is a box labelled with its type in words, and no step carries a mark
-- And: the status bar names the kind (`context`, `swarm`) and the page offers no control that changes the graph
+- And: the status bar names the kind (`swarm`) and the page offers no control that changes the graph
+- History: 2026-11-29, changed by amendment A-230 (G-V4.CONTEXT, Q-2 of its note): a context graph is drawn with the look of its categories (REQ-GA-052, TC-GA-048), so `ctx.small` left this check
 
 ### TC-GA-026 – A saved arrangement is used
 - Verifies: REQ-GA-030
@@ -285,7 +286,7 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 | TC-GA-062 | REQ-GA-072, REQ-GA-073, REQ-GA-076 | page | 1 | as TC-GA-052 with a `master` step (`stop.max_repetitions` 3), a `data` step `{"type": "data", "value": 1, "note": "x"}`, connection `e1` | the `master` form: `toolbox_id` a choice, the two stop limits number fields with the stored values and golden 9's labels; the `data` step: `value` in the form, `{"type": "data", "note": "x"}` as other-fields text, `note` changed to `"y"` there changes only `note`, `type` changed to `"transform"` there gives the processing step's form; `e1`: `role` choice and `as` text, empty; `role` = `order` changes only `data.role` | exact |
 | TC-GA-063 | REQ-GA-074, REQ-GA-075 | page | 1 | as TC-GA-062; the mock's toolbox of TC-API-074 | `stop.max_seconds` = `-1` names the field ("above 0"); both limits cleared names the group's message; other-fields text `{"note":` names "not JSON"; working copy unchanged after each; `transform`'s choice offers `a.one`, `z.last`, `master`'s `control.loop`, `control.wait`, each with trust and lifecycle | exact |
 | TC-GA-064 | REQ-GA-077 | page | 1 | the JS mock with the made-up profile `demo` of TR-EDIT-009 and a `demo` graph | add a step, fill its form, a missing required text refused with its message, connect with a relation; the side panel holds none of the words of TR-EDIT-009's list | exact |
-| TC-GA-065 | REQ-GA-078 | page | 1 | the JS mock with `ctx.one` (context not editable) and `odd.plan` (kind `plan`, not in the answer) | `ctx.one`: "context" and REQ-API-072's reason shown, Edit disabled, no Restore in the history; `odd.plan`: "plan" and the `unknown_reason`, Edit disabled, no Restore | exact |
+| TC-GA-065 | REQ-GA-078 | page | 1 | the JS mock with `demo.one` (kind `demo` in the registry without a profile; A-230) and `odd.plan` (kind `plan`, not in the answer) | `demo.one`: "demo" and REQ-API-071's reason shown, Edit disabled, no Restore in the history; `odd.plan`: "plan" and the `unknown_reason`, Edit disabled, no Restore | exact |
 | TC-GA-066 | REQ-GA-079, REQ-GA-080 | browser | 2 | the real page in Firefox at 1500 × 900 px, `cp2.multi` | edit mode: the side panel's left edge right of the picture's right edge; its seven parts in the order of REQ-GA-079; the left column has the step list, the hint and no input; choosing a step in the list shows its form in the side panel; outside edit mode no side panel and the picture as wide as in VIEW | exact |
 | TC-GA-067 | REQ-GA-082, REQ-GA-083 | browser | 2 | as TC-GA-066, a `transform` form open | side panel scrolled to its end: the rule report and Keep inside its visible box; Tab from the address bar: Edit, Undo, Redo, the step list, the picture, the first control of the side panel, before the history and the status bar | exact |
 | TC-GA-068 | REQ-GA-084 | browser | 2 | as TC-GA-066, once with `mia.theme` dark, once light; a confirmation open | background and text colour of the side panel, a form field, the rule report and the confirmation equal the token values of that theme (TR-EDIT-005); the editor's style sheets hold no colour literal | exact |
@@ -295,7 +296,7 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 | TC-GA-072 | REQ-GA-088, HR-008 | browser | 2 | the real page in Firefox on a throw-away files store with `cp2.multi`; the owner | the walk of HR-008 ends with version 5 holding exactly the kept changes and version 6 equal in content to version 2; no write request before Keep; each rule-breaking working copy of the walk gets the same rules from check and from keep | 0 differences |
 | TC-GA-073 | REQ-GA-089 | browser | 2 | two Firefox pages as the owner on the store of TC-GA-072, both editing `cp2.multi` version 4 | the first keeps (version 5); the second's Keep says the graph changed to version 5, its working copy deep-equal to before; no version 6 | exact |
 | TC-GA-074 | REQ-GA-090 | page | 1 | the page on the JS mock, `sample.broken` (its connection `e2` ends at the missing step `var.gone`) and `cp2.multi`, the owner; the check route held once until released | while the start check has not answered no `[data-rules-ok]`; then one check sent, `[data-rule=connection_endpoints]` with the mock report's text and parts, no `[data-rules-ok]`, Keep disabled with "Fix the rules above to keep", no entry; `cp2.multi`: Edit sends one check and shows `[data-rules-ok]`; only reads and checks sent | exact |
-| TC-GA-075 | REQ-GA-017 (changed) | page | 1 | the page on the JS mock, `cp2.multi` (four versions) and `ctx.one`, the owner; a second page as `ben` | the status bar's text holds exactly one of `editing`, `editable`, `read-only`: `editable` on version 4; `editing` after Edit and after a change; `editable` after Discard (Yes); `editable` on version 5 after Keep; `read-only` on version 2, on `ctx.one` and for `ben` on `cp2.multi` | exact |
+| TC-GA-075 | REQ-GA-017 (changed) | page | 1 | the page on the JS mock, `cp2.multi` (four versions) and `demo.one` (a kind without a profile; A-230), the owner; a second page as `ben` | the status bar's text holds exactly one of `editing`, `editable`, `read-only`: `editable` on version 4; `editing` after Edit and after a change; `editable` after Discard (Yes); `editable` on version 5 after Keep; `read-only` on version 2, on `demo.one` and for `ben` on `cp2.multi` | exact |
 
 ## Edge inputs of G-V4.EDIT
 | Input | Expected | Checked by |
@@ -308,7 +309,7 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 ## Smoke tests of G-V4.EDIT (run in Phase 6, target environment)
 | Test ID | Verifies | Target | Conditions | Expected result |
 |---|---|---|---|---|
-| SMOKE-EDIT-001 | REQ-API-069, REQ-API-072, REQ-GA-086 | the owner's host, the installed release | the deployed backend on the target, read only | `GET /api/v2/kinds` as the owner gives `workflow` editable and `context` not editable; the page served as the second account shows no Edit |
+| SMOKE-EDIT-001 | REQ-API-069, REQ-API-067, REQ-GA-086 | the owner's host, the installed release | the deployed backend on the target, read only | `GET /api/v2/kinds` as the owner gives `workflow` and `context` editable (since G-V4.CONTEXT's merge; A-230, D-655); the page served as the second account shows no Edit |
 
 ## Scenarios (G-V4.EDIT)
 
@@ -329,11 +330,11 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 
 ### TC-GA-075 – The status bar says what the owner can do
 - Verifies: REQ-GA-017 (changed)
-- Given: the page on the JS mock with `cp2.multi` (four versions) and `ctx.one` (a kind the editor cannot change), as the owner; a second page as `ben`
-- When: the owner opens `cp2.multi`, chooses Edit, makes a change, discards (Yes), edits again, makes a change and keeps, shows version 2, opens `ctx.one`; `ben` opens `cp2.multi`
+- Given: the page on the JS mock with `cp2.multi` (four versions) and `demo.one` (a kind the editor cannot change: in the registry without a profile; A-230), as the owner; a second page as `ben`
+- When: the owner opens `cp2.multi`, chooses Edit, makes a change, discards (Yes), edits again, makes a change and keeps, shows version 2, opens `demo.one`; `ben` opens `cp2.multi`
 - Then: the status bar's text holds exactly one of the words `editing`, `editable`, `read-only`: `editable` on version 4 before Edit, `editing` after Edit and after the change, `editable` on version 4 after Discard and on version 5 after Keep
-- And: `read-only` on version 2, on `ctx.one` and on `ben`'s page
-- History: 2026-11-29, new by amendment A-213 (D-682, Verify V-5)
+- And: `read-only` on version 2, on `demo.one` and on `ben`'s page
+- History: 2026-11-29, new by amendment A-213 (D-682, Verify V-5); changed by amendment A-230 (G-V4.CONTEXT, D-655): `demo.one` in place of `ctx.one`, which is editable after CONTEXT's merge
 
 ### TC-GA-053 – Add and remove
 - Verifies: REQ-GA-057, REQ-GA-058
@@ -421,7 +422,7 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 
 ### TC-GA-065 – Kinds the editor cannot change are shown read-only
 - Verifies: REQ-GA-078
-- Given: the context graph `ctx.one` and `odd.plan` of the unknown kind `plan`
+- Given: `demo.one` of the kind `demo`, which the registry knows without a description (A-230: context graphs are editable after CONTEXT's merge), and `odd.plan` of the unknown kind `plan`
 - When: the owner opens each and its history
 - Then: each shows its kind and why it cannot be edited
 - And: Edit is disabled and no Restore is offered
@@ -482,8 +483,100 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 - And: the second's working copy is exactly as before, and there is no version 6
 
 ### SMOKE-EDIT-001 – The editor is there on the target
-- Verifies: REQ-API-069, REQ-API-072, REQ-GA-086
+- Verifies: REQ-API-069, REQ-API-067, REQ-GA-086
 - Given: the deployed release on the target host, read only
 - When: the kinds are asked as the owner, and the page is opened as the second account
-- Then: `workflow` is editable and `context` is not
+- Then: `workflow` and `context` are editable
 - And: the second account sees no Edit
+- History: 2026-11-30, at the merge of G-V4.CONTEXT: `context` is editable (REQ-API-072 superseded by REQ-API-067; `tests/smoke/smoke_edit.py` changed by A-230, D-655)
+
+## Test cases of G-V4.CONTEXT (moved at the merge 2026-11-30)
+Unchanged from `specs/mia/goals/G-V4.CONTEXT/test-spec.md` (with A-225, A-227 to A-231); their test requirements TR-CONTEXT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_context.sh`. All checks are exact; no statistical check, no benchmark (no hard bound, D-646 (3)). The fixtures `ctx.lookup` and `ctx.other` are those of prototype round 06, in `tests/helpers/context_graphs.py` (TR-CONTEXT-002).
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-GA-042 | REQ-GA-046 | page | 1 | the page with the IF-104 v3 mock, `ctx.lookup` open for editing; `ctx.other` listed | the step kinds are the categories of `ctx.lookup` in header order; after copying `person`, also `person`; after undo, not | exact |
+| TC-GA-043 | REQ-GA-047, HR-008 (TD-120) | page | 1 | as TC-GA-042; one step and one connection selected in turn; a new claim and a new connection without a note; `cp2.multi` with a new processing step | each form has the required field "source note", its text fields multi-line (textarea, D-659); clearing it shows its message and leaves the working copy as it was; the rule `source_note` names the new step and connection, Keep disabled; for `cp2.multi` the refusal `schema_break` `toolbox_id` is shown in the rules part and Keep is disabled (A-230, Q-1, D-656) | exact |
+| TC-GA-044 | REQ-GA-048 | page | 1 | as TC-GA-042; a new `claim` step; a pair of steps no relation allows | from the claim to `t.water` only `about` is offered; for the other pair no relation, with the sentence that none of the graph's relations allows it | exact |
+| TC-GA-045 | REQ-GA-049 | page | 1 | as TC-GA-042; the header text | budget 0 in the text shows `budget`, Keep disabled; undo gives the old budget and enables Keep | exact |
+| TC-GA-046 | REQ-GA-050 | page | 1 | as TC-GA-042; the texts `{"budget": 5,` and `[1]` | a message beside the text each time; working copy, undo list and rule report unchanged | exact |
+| TC-GA-047 | REQ-GA-051 | page | 1 | as TC-GA-042; the copy from `ctx.other` | `person` and `knows_about` added; `topic` named as already present, nothing added for it; undo removes the copy | exact |
+| TC-GA-048 | REQ-GA-052 | page | 1 | a look table giving `topic` an ellipse in one colour and `claim` a box in another; `ctx.lookup` and a step of `person` (not in the table) | the drawing options give each step its category's shape and colour and the category name; `person` gets the default look and the label `person` | exact |
+| TC-GA-049 | REQ-GA-053 | page | 1 | `ctx.lookup`; a workflow graph | the legend lists the categories drawn with shape and colour and no workflow words; for `cp2.multi` the workflow step types its steps use (data "data" ellipse, transform "processing" box, as `step-marks.js` `kindOf`) and no category; `swarm.one` no legend (A-230, D-658) | exact |
+| TC-GA-050 | REQ-GA-054 | browser | 2 | the real page in Firefox on a throw-away store; per payload of TR-CONTEXT-009 a context graph whose category name, relation name, one field value and one source note are that payload | each payload shows literally in the form, the kind choice of a new step (the "step list"), the relation choice, the header text, the legend and the picture labels; the text fields are textareas, so the 300-character payload keeps its new line (D-659); no element of the payloads is created; no dialog opens (A-230) | exact |
+| TC-GA-051 | REQ-GA-055, HR-007 | browser | 2 | the real page in Firefox on a throw-away store with `ctx.lookup` and `ctx.other`; one graph per context rule | AC-1 ends with versions 2 and 3; per rule graph, the report while editing, the refused keep and the refused restore are equal | 0 differences |
+
+## Edge inputs of G-V4.CONTEXT
+| Input | Expected | Checked by |
+|---|---|---|
+| header text of 1 MB in the page | the page answers within its normal path; refused or taken as JSON, no hang (no bound) | TC-GA-046 |
+
+## Scenarios (G-V4.CONTEXT)
+### TC-GA-042 – The step kinds are the graph's categories
+- Verifies: REQ-GA-046
+- Given: the page on the IF-104 v3 mock with `ctx.lookup` open for editing and `ctx.other` in the list
+- When: the owner opens "new step", copies `person` from `ctx.other`, opens "new step" again, undoes the copy and opens it once more
+- Then: first the categories of `ctx.lookup` in header order; then also `person`; then without `person`
+
+### TC-GA-043 – A source note on every item
+- Verifies: REQ-GA-047
+- Given: as TC-GA-042
+- When: the owner selects a step, then a connection, and clears the source note of each; then adds a claim and a connection from it without a note
+- Then: each form shows "source note" as a required field, every text field of the form multi-line (D-659), and clearing it shows the field's message and leaves the working copy as it was (a value that does not fit is not applied, EDIT's REQ-GA-074)
+- And: the rule `source_note` names the new step and the new connection, and Keep is disabled
+- And (TD-120's target, D-656): in the workflow graph `cp2.multi` a new processing step (its tool `""`) shows the check's refusal `schema_break` `toolbox_id` in the rules part, no "No rule is broken.", and Keep disabled with "Fix the rules above to keep"
+- History: 2026-11-29, Plan step 4 part 2, A-230: "clearing it shows ... the rule naming the item" read as Q-1 of the A-230 note (the form does not apply an empty required value, so the rule names items that have no note); the TD-120 line added (D-656)
+
+### TC-GA-044 – Only relations the two ends allow
+- Verifies: REQ-GA-048
+- Given: as TC-GA-042, with a new `claim` step
+- When: the owner connects the claim to `t.water`, then two steps that no relation of the graph allows
+- Then: only `about` is offered for the first; for the second, no relation is offered and the form says that no relation of the graph allows this connection
+
+### TC-GA-045 – The header edited as JSON text
+- Verifies: REQ-GA-049
+- Given: as TC-GA-042
+- When: the owner sets the budget to 0 in the header text, then undoes
+- Then: the rule `budget` is shown and Keep is disabled; after undo the budget is the old one and Keep is enabled
+
+### TC-GA-046 – Header text that is not JSON
+- Verifies: REQ-GA-050
+- Given: as TC-GA-042
+- When: the owner enters `{"budget": 5,`, then `[1]`
+- Then: each time a message appears beside the text, and the working copy, the undo list and the rule report stay as they were
+
+### TC-GA-047 – Copy categories and relations from another graph
+- Verifies: REQ-GA-051
+- Given: as TC-GA-042
+- When: the owner copies `person`, `knows_about` and `topic` from `ctx.other`, then undoes
+- Then: `person` and `knows_about` are added; `topic` is named as already present and nothing is added for it; after undo the header is as before
+
+### TC-GA-048 – Shape, colour and name per category
+- Verifies: REQ-GA-052
+- Given: a look table giving `topic` an ellipse in one colour and `claim` a box in another; `ctx.lookup` with an added step of category `person`, which the table does not list
+- When: the page draws the graph
+- Then: the topic steps are ellipses and the claim steps boxes in their colours, each labelled with its category's name
+- And: the `person` step has the table's default look and the label `person`
+
+### TC-GA-049 – The legend of a context graph
+- Verifies: REQ-GA-053
+- Given: `ctx.lookup`, then a workflow graph
+- When: each is shown
+- Then: for `ctx.lookup` the legend lists its categories with shape and colour and says nothing of data or processing steps
+- And: for the workflow graph `cp2.multi` the legend lists the workflow step types its steps use, in the order data, transform, master, each with VIEW's word and shape (`graph_app/step-marks.js` `kindOf`: data "data" ellipse, transform "processing" box), and no category; a graph of another kind (`swarm.one`) shows no legend
+- History: 2026-11-29, Plan step 4 part 2, A-230: the product page had no workflow legend; the owner chose to add one (D-658, Q-3, not the recommended option)
+
+### TC-GA-050 – Context content is shown as text
+- Verifies: REQ-GA-054
+- Given: the real page in Firefox on a throw-away store, and a context graph whose category name, relation name, one field value and one source note are each one of the payloads of TR-CONTEXT-009
+- When: the owner opens it, selects the step, opens the connection form between its two steps, and reads the header text
+- Then: each payload is shown literally in the step's form, the kind choice of a new step, the relation choice, the header text, the legend and the picture labels; the form's text fields are multi-line, so the 300-character payload keeps its new line
+- History: 2026-11-29, Plan step 4 part 2, A-230: "the step list" read as the kind choice of a new step (the step list of the left column shows step IDs only); one graph per payload; multi-line text fields by D-659 (Q-4, not the recommended option)
+- And: no element the payloads describe is created and no dialog opens
+
+### TC-GA-051 – AC-1 in the browser
+- Verifies: REQ-GA-055, HR-007
+- Given: the real page in Firefox on a throw-away store with `ctx.lookup` and `ctx.other`, and one graph per context rule (each breaking only that rule)
+- When: the owner walks AC-1 (add a `claim`, see the rules, fill it and its source note, connect it by `about`, keep, restore version 1), and each rule graph is checked while editing, kept and restored
+- Then: AC-1 ends with versions 2 and 3, version 3 equal in content to version 1
+- And: for every rule graph the three rule reports are equal (0 differences)

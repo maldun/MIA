@@ -704,8 +704,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about half a day (route 8 runs the record check of the sent graph and answers its refusal beside the rules; IF-104 v3 text, both mocks and a suite case; the page shows the refusal like a broken rule)
 - Risk of the gap: the owner is offered Keep for a change that Keep refuses, or keeps a processing step without a tool until REQ-GTB-067 is merged. Mitigation: the refusal is named on Keep and nothing of the working copy is lost; nothing is stored that the record check refuses
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.CONTEXT's T-04 (the API's context entries), or 2026-12-31, whichever first
-- Target check: specified only
-- Decision: D-680, 2026-11-29
+- Trigger: the Plan of G-V4.CONTEXT's T-04 (the API's context entries), or 2026-12-31, whichever first (met: G-V4.CONTEXT Plan step 4 part 2, 2026-11-29)
+- Target check: specified only until G-V4.CONTEXT's T-04 and T-05 build it; written as plain red checks by amendment A-230 (not as an xfail): TC-IF-104-35 (IF-104 v3 golden 17, both mocks, files and PostgreSQL), the record-check part of TC-API-070 and the TD-120 part of TC-GA-043
+- Decision: D-680, 2026-11-29; target built in G-V4.CONTEXT: D-656, 2026-11-29; Status becomes `done` at G-V4.CONTEXT's merge into `goal/v4`, with its target checks green
 - Sign-off: [X]
 - Status: open

@@ -3,7 +3,8 @@
 The registry of kinds is the one place where the rules of a stored graph are written (FR-63, D-404): per kind its rules in a fixed order, and whether
 a graph of that kind can run (FR-64).
   workflow: eight rules, local facts first and the cycle last (D-375); the cycle is asked only while rules 1 and 3 are kept (Q-5)
-  context:  rules 1, 3 and 4 of the same definitions (Q-3); a context graph cannot run
+  context:  since IF-301 v6 (A-225, REQ-GTB-035) eight rules: `header` first, rules 1, 3 and 4 of the same definitions (Q-3), then `category`,
+            `budget`, `source_note`, `relation`, each cause named by one item only (D-641 (2), ASM-14); a context graph cannot run
 
 kinds()                       -> {kind: {"rules": [...], "runs": bool}}, a copy
 rule_report(graph)            -> [{"rule", "parts", "text"}], every broken rule in the registry's order; [] when every rule is kept
@@ -22,10 +23,16 @@ import math
 
 import networkx
 
+try:
+    from . import graph_tables
+except ImportError:  # used as plain script / in tests
+    import graph_tables
+
 KINDS = {
     "workflow": {"rules": ["step_identity", "step_kind", "connection_endpoints", "duplicate_connection", "adjacency", "single_writer", "stop_limit", "cycle"],
                  "runs": True},
-    "context": {"rules": ["step_identity", "connection_endpoints", "duplicate_connection"], "runs": False},
+    "context": {"rules": ["header", "step_identity", "connection_endpoints", "duplicate_connection", "category", "budget", "source_note", "relation"],
+                "runs": False},
 }
 TEXTS = {
     "step_identity": "a step has an empty name or a name used twice",
@@ -37,6 +44,11 @@ TEXTS = {
     "stop_limit": "a session setting is wrong: a data step holds a stop or session setting, a step has more than one settings connection, "
                   "or a loop-controlling step has no valid stop limit",
     "cycle": "the steps run in a circle",
+    "header": "the graph's categories or relations are not well formed",
+    "category": "a step's category is not one of the graph's categories, or its fields do not match the category",
+    "budget": "the graph's budget is not a positive number",
+    "source_note": "a step or connection has no source note",
+    "relation": "a connection's relation is not one of the graph's relations, or it joins categories the relation does not allow",
     "unknown_kind": "the program does not know this kind of graph",
     "kind_cannot_run": "a graph of this kind cannot run",
     "unsupplied_input": "an input of the step has no writer, no start value in the graph and no value given with the run",
@@ -125,7 +137,11 @@ def _view(graph):
         endpoints, edges = ["edges"], []
     bad_steps, steps = _steps(nodes)
     bad_edges, objects = _connections(edges, {s["id"] for s in steps})
-    return {"identity": identity + bad_steps, "endpoints": endpoints + bad_edges, "steps": steps, "edges": objects, "loaded": load(graph)}
+    view = {"identity": identity + bad_steps, "endpoints": endpoints + bad_edges, "steps": steps, "edges": objects, "loaded": load(graph)}
+    if _graph_kind(graph) == "context":     # the header is read once, with the functions of the record guard, so the two cannot disagree
+        view.update(graph=graph, all_nodes=nodes, all_edges=edges,
+                    header=graph_tables.header_parts(graph), schemas=graph_tables.category_schemas(graph))
+    return view
 
 
 def _step_identity(view):
@@ -199,7 +215,69 @@ def _cycle(view):
     return [start for start, *_ in found] + [found[0][0]]
 
 
-RULES = {"step_identity": _step_identity, "step_kind": _step_kind, "connection_endpoints": _connection_endpoints,
+# ---------------------------------------------------------------- the rules of the context kind (IF-301 v6, C0 and C4 to C7)
+
+def _part(item):
+    """The name of a step or connection in a report: its ID, or str() of an item that is not an object (as rules 1 and 3)."""
+    return _text(item.get("id") if isinstance(item, dict) else item)
+
+
+def _header(view):
+    return view["header"]
+
+
+def _category(view):
+    """C4 (REQ-GTB-069): steps of no category of the header or whose data does not fit it; a category C0 names is not named again."""
+    named = {part.split(".", 1)[1] for part in view["header"] if part.startswith("categories.")}
+    schemas, found = view["schemas"], []
+    for node in view["all_nodes"]:
+        category = _data(node).get("type")
+        if isinstance(category, str) and category in named:
+            continue
+        if not isinstance(category, str) or category not in schemas \
+                or graph_tables.check_record("context_nodes", {"id": "g/step", "data": _data(node)}, categories=schemas) is not None:
+            found.append(_part(node))
+    return found
+
+
+def _budget(view):
+    """C5 (REQ-GTB-070)."""
+    return [] if graph_tables.budget_ok(view["graph"]) else ["budget"]
+
+
+def _has_note(item):
+    note = _data(item).get("source")
+    return isinstance(note, str) and bool(note.strip())
+
+
+def _source_note(view):
+    """C6 (REQ-GTB-071): steps first, then connections."""
+    return [_part(i) for i in view["all_nodes"] + view["all_edges"] if not _has_note(i)]
+
+
+def _relation(view):
+    """C7 (REQ-GTB-072): an unlisted relation is named whatever its ends; the ends of a listed one are judged only while C0 keeps `relations`
+    and both are steps of categories with a schema (an unknown or malformed category is C4's or C0's cause)."""
+    listed = view["graph"].get("relations")
+    relations = {r["name"]: r for r in listed if isinstance(r, dict) and isinstance(r.get("name"), str)} if isinstance(listed, list) else {}
+    category_of = {s["id"]: _data(s).get("type") for s in view["steps"]}
+    schemas, found = view["schemas"], []
+    for edge in view["all_edges"]:
+        name = _data(edge).get("relation")
+        relation = relations.get(name) if isinstance(name, str) else None
+        if relation is None:
+            found.append(_part(edge))
+            continue
+        if "relations" in view["header"] or not isinstance(edge, dict):
+            continue
+        start, end = category_of.get(_key(edge.get("from"))), category_of.get(_key(edge.get("to")))
+        if start in schemas and end in schemas and (start not in relation["from"] or end not in relation["to"]):
+            found.append(_part(edge))
+    return found
+
+
+RULES = {"header": _header, "category": _category, "budget": _budget, "source_note": _source_note, "relation": _relation,
+         "step_identity": _step_identity, "step_kind": _step_kind, "connection_endpoints": _connection_endpoints,
          "duplicate_connection": _duplicate_connection, "adjacency": _adjacency, "single_writer": _single_writer,
          "stop_limit": _stop_limit, "cycle": _cycle}
 

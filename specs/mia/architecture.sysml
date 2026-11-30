@@ -344,9 +344,11 @@ package MIA_Architecture {
                    on CORE's GraphModel. Reads (list, graph, versions, arrangement, changes, store, me) for every session; check, save, restore and
                    arrangement writes for the owner only; the store (files or PostgreSQL) named by the store setting; a refused save names the
                    broken rule (IF-301 v4 of RULES); the record of changes derived, checked and written once.
-                   G-V4.CONTEXT (target): the context entry of the `kinds` answer of IF-104 v3 and the header fields `categories`, `relations`,
-                   `budget` in the graph body of check and save (A-226, REQ-API-067, 068); the route itself, `change_header` and restore with the
-                   rule report are G-V4.EDIT's (A-210, D-646 (1)).
+                   G-V4.CONTEXT (built in T-04): the context entry of the `kinds` answer of IF-104 v3 (graph_profiles.py, REQ-API-067; it
+                   supersedes REQ-API-072) and the header fields `categories`, `relations`, `budget` in the graph body of check and save (A-226,
+                   REQ-API-068); route 8 `check` answers, when no rule breaks, the record check's refusal as `refused` {"rule", "detail"}
+                   from GraphModel.record_refusal, so the page withholds Keep before Keep refuses (TD-120's target, D-656, IF-104 v3 golden
+                   17, A-230); the route itself, `change_header` and restore with the rule report are G-V4.EDIT's (A-210, D-646 (1)).
                    G-V4.EDIT (target, IF-104 v3, A-210): route 12 `kinds` from a profile table beside the registry of kinds (the workflow
                    entry with its field lists until IF-301 v6, D-614 (2); a kind without a profile and, until CONTEXT, `context` not
                    editable), route 13 `toolbox`, one guard `unknown_kind` / `not_editable` on save and restore before any other check of
@@ -391,11 +393,24 @@ package MIA_Architecture {
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/viewer.js", "graph_app/history.js"); }
         }
         part contextEditing {
-            doc /* Target (G-V4.CONTEXT, on G-V4.EDIT's editor core, D-631): the context profile in the editor (step types from the
+            doc /* G-V4.CONTEXT, on G-V4.EDIT's editor core, D-631: the context profile in the editor (step types from the
                    header, a source note on every item, only the relations the two ends allow), the header edited as JSON text and copied
                    from another context graph in the working copy, shape, colour and name per category from a page-side table with its
-                   legend, every piece of context content put in as text (REQ-GA-046 to 055). Content: ContextGraphContent. */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+                   legend, every piece of context content put in as text (REQ-GA-046 to 055). Content: ContextGraphContent.
+                   Built so far (T-05): in edit-model.js the profile for the working copy (profileFor: types from the header's categories
+                   with their fields, then the source note; text fields multi-line, D-659), relationsBetween and connectionFields (the
+                   relation choice of the two ends), the header fields in the working copy, setHeader and copyDefinitions with their
+                   change_header entries; in edit-panel.js the header part (JSON text, copy from another graph of the kind) and the
+                   textarea of a multi-line field; in editor.js their wiring (type choice and relation choice recomputed, the connect
+                   note, the header text following undo, copyDefinitions of the controller) and route 8's `refused` in the rule report
+                   with Keep withheld (D-656, TD-120); copyDefinitions brings the categories a copied relation needs along (D-856).
+                   T-06: the page-side look table (context-look.js LOOK, a default), the look of a context step (step-marks.js lookOf, read
+                   for the kind context only) in the picture (adapter.js: shape, colour, label "<ID>\n<category name>") and its colour
+                   in the drawing (drawing.js, the border); the legend (legend.js: the categories of a context graph, the step types of a
+                   workflow graph after D-658, none for another kind) over the picture (viewer.js, graph.css); names put in as text only.
+                   T-07: copyDefinitions brings no category whose name the header has under another ID, the copy message names the
+                   clash (D-858). Built (D-859 (2), set at CONTEXT's Commit after Verify); graph.css holds the legend's rules. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/edit-model.js", "graph_app/edit-panel.js", "graph_app/editor.js", "graph_app/context-look.js", "graph_app/legend.js", "graph_app/adapter.js", "graph_app/step-marks.js", "graph_app/drawing.js", "graph_app/viewer.js", "graph_app/graph.css"); }
         }
         part editorCore {
             doc /* Target (G-V4.EDIT): the editor core in layout B (D-616): a working copy with undo and redo, nothing written before Keep;
@@ -518,8 +533,10 @@ package MIA_Architecture {
         }
         part workflowGraph {
             doc /* Target: workflows and agent sessions stored as process graphs and generated into runner configuration.
-                   G-V4.CONTEXT (target): the save keeps a context graph's `categories`, `relations` and `budget` in its header and the read
-                   gives them per version; each context step is checked against its own graph's categories (REQ-WFM-169 to 171).
+                   G-V4.CONTEXT (built in T-03, T-04, graph_model.py): the save keeps a context graph's `categories`, `relations` and `budget`
+                   in its header and the read gives them per version; each context step is checked against its own graph's categories
+                   (REQ-WFM-169 to 171); GraphModel.record_refusal gives the first record the Storage layer would refuse, without writing,
+                   for route 8's `refused` (TD-120's target, D-656), and None for a kind without member tables (D-862).
                    G-V4.EDIT (built in T-02, graph_model.py): a stored graph of a kind it does not know is read with its stored kind, each
                    member from the known table that holds its record (REQ-WFM-172, round 05 finding 7).
                    G-V4.GRAPHAPI.RUN (planned): the order of steps on the loaded graph of IF-301 v5, ties by the position of the step in the
@@ -774,11 +791,17 @@ package MIA_Architecture {
                    G-V4.VIEW: the record tables `arrangements` (one per graph, no version) and `graph_changes` (written once, per kept
                    version) of IF-302 v15 (A-172) in record_tables.py, read and written by the graph API v2 (REQ-RTB-010, 011).
                    G-V4.GRAPHAPI.RULES: the registry of kinds, the rule report and the run check of IF-301 v4 (A-170), in graph_rule_set.py.
-                   G-V4.CONTEXT (target): IF-301 v6 (A-225): the header of a context graph, the field language (`fields_to_schema`,
-                   `category_schemas`), the eight rules of the context kind, `toolbox_id` not empty (REQ-GTB-061 to 072, REQ-GTB-035).
                    G-V4.GRAPHAPI.RUN: the loader of IF-301 v5 (A-187), the operation load of graph_rule_set.py (T-01): the one loaded graph
-                   (a networkx MultiDiGraph, networkx==3.7) that the order, the graph rules and the run read; (planned, T-02) the rule set's own view and copied cycle finder go. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_tables.py", "graph_rules.py", "graph_rule_set.py", "record_tables.py"); }
+                   (a networkx MultiDiGraph, networkx==3.7) that the order, the graph rules and the run read; (planned, T-02) the rule set's own view and copied cycle finder go.
+                   G-V4.CONTEXT (built in T-01, T-02): IF-301 v6 (A-225, A-228): the header of a context graph, the field language (`fields_to_schema`,
+                   `category_schemas`), the eight rules of the context kind, `toolbox_id` not empty (REQ-GTB-061 to 072, REQ-GTB-035).
+                   Built (T-01) in graph_tables.py: `fields_to_schema`, `category_schemas`, `header_parts` (the parts the rule `header`
+                   names, for graph_rule_set.py in T-02), `budget_ok`, the header guard of `check_record`; TYPE_SCHEMAS derived from
+                   the field lists TYPE_FIELDS. Built (T-02) in graph_rule_set.py: the context entry of the registry with the eight rules,
+                   the rules `header`, `category`, `budget`, `source_note`, `relation` read the header with graph_tables (D-653, A-229).
+                   Status partly (G-V4.CONTEXT Verify V-3): the record tables, the rule set, the loader and the context header are built;
+                   the rest of the iteration-2 target (data classes rebuilt from a type ID) is not. */
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_tables.py", "graph_rules.py", "graph_rule_set.py", "record_tables.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part database {
@@ -3375,6 +3398,16 @@ package MIA_NodeRequirements {
         doc /* If the editor's entries of a save, played back on the current version, do not give the sent description and header fields, then the API and accounts shall refuse it with 422 `changes_do_not_match`. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-API-067'> TheEditorProfileOfTheContextKind_Api067 {
+        subject s : WebApplication;
+        doc /* The API and accounts shall describe the kind `context` in the `kinds` answer as editable, with step types from the header, a required source note per item and a required relation from the header. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-068'> TheHeaderInTheGraphBody_Api068 {
+        subject s : WebApplication;
+        doc /* When the check or save route of IF-104 v3 receives a context graph, the backend shall take its `categories`, `relations` and `budget` when sent and keep the stored ones when not sent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-CHA-001'> ChatEventsAndStreaming_Cha001 {
         subject s : ConversationCore;
         doc /* When the Chat agent receives a message through IF-201, it shall answer it as a stream of sentences with expression events. */
@@ -4295,6 +4328,21 @@ package MIA_NodeRequirements {
         doc /* When a version of a stored graph of an unknown kind is read, the Workflow management shall give its stored kind, header, steps and connections, each member from the known table holding its record. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-WFM-169'> TheHeaderIsKeptWithTheGraph_Wfm169 {
+        subject s : TaskRuntime;
+        doc /* When a context graph is saved, the Workflow management shall write its `categories`, `relations` and `budget` into the header of the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-170'> TheHeaderIsReadWithEveryVersion_Wfm170 {
+        subject s : TaskRuntime;
+        doc /* When a version of a context graph is read, the Workflow management shall give its `categories`, `relations` and `budget` as stored with that version, at the top level of the graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-171'> EachContextStepIsCheckedAgainstItsOwnGraphSCategories_Wfm171 {
+        subject s : TaskRuntime;
+        doc /* When a context graph is saved, the Workflow management shall check each of its steps against the categories of that graph's header and write nothing if a step is refused. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-RUN-001'> InternetTasksOnlyOnCommand_Run001 {
         subject s : TaskRuntime;
         doc /* The Pipeline runner shall start a task that reaches the internet only by a command of a user. */
@@ -4452,7 +4500,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-RUN-047'> TheGraphRunStandsOnItsOwn_Run047 {
         subject s : TaskRuntime;
-        doc /* The modules of the graph run (`graph_run.py`) and of the graph rule set (`graph_rule_set.py`) shall import only the Python standard library, networkx and each other. */
+        doc /* The modules of the graph run (`graph_run.py`), of the graph rule set (`graph_rule_set.py`) and of the graph tables (`graph_tables.py`, `graph_rules.py`) shall import only the Python standard library, networkx, jsonschema, referencing and each other. */
         @Trace { :>> verifiedBy = (HowVerified::inspection); }
     }
     requirement def <'REQ-RUN-042'> ASkillWithAStoredGraphRunsFromIt_Run042 {
@@ -5502,7 +5550,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GTB-035'> TheRulesOfAContextGraph_Gtb035 {
         subject s : Persistence;
-        doc /* The Graph tables shall list in the registry of kinds for the kind `context` the rules `step_identity`, `connection_endpoints` and `duplicate_connection`, in this order, with the definitions used for `workflow`. */
+        doc /* The Graph tables shall list in the registry of kinds for the kind `context` the rules `header`, `step_identity`, `connection_endpoints`, `duplicate_connection`, `category`, `budget`, `source_note` and `relation`, in this order. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GTB-036'> WhichKindsCanRun_Gtb036 {
@@ -5628,6 +5676,66 @@ package MIA_NodeRequirements {
     requirement def <'REQ-GTB-060'> TheSameRuleAnswersAsBefore_Gtb060 {
         subject s : Persistence;
         doc /* The Graph tables shall give, through the loaded graph, the same `rule_report` and `run_check` answers as IF-301 v4 gave before this change, for every stored form whose connections have unique non-empty text IDs and lead from and to existing steps. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-061'> WhatTheHeaderOfAContextGraphMayHold_Gtb061 {
+        subject s : Persistence;
+        doc /* The Graph tables shall accept a context graph's header that holds, beside the fields of every header, a well-formed `categories` list, a well-formed `relations` list and a `budget` above 0, each optional. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-062'> AMalformedHeaderIsRefused_Gtb062 {
+        subject s : Persistence;
+        doc /* If a context graph's header holds malformed `categories` or `relations`, or a `budget` that is not a finite number above 0, then the Graph tables shall refuse it as `schema_break` naming the first such part. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-063'> TheSchemaFollowsFromTheFieldList_Gtb063 {
+        subject s : Persistence;
+        doc /* When `fields_to_schema` of IF-301 is given a type ID and a field list, the Graph tables shall return the JSON schema the field-language table of IF-301 v6 gives for each field. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-064'> AtLeastOneOfAGroup_Gtb064 {
+        subject s : Persistence;
+        doc /* Where a type has a `need_one_of` group, the Graph tables shall refuse a step whose data holds none of the group's fields. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-065'> CategoriesAreOpen_Gtb065 {
+        subject s : Persistence;
+        doc /* The Graph tables shall accept fields of a context step that its category does not list. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-066'> TheCategoriesOfAHeaderAsSchemas_Gtb066 {
+        subject s : Persistence;
+        doc /* When `category_schemas` of IF-301 is given the header of a context graph, the Graph tables shall return the schema of every category whose field list is in the field language, keyed by its ID. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-067'> AProcessingStepNamesATool_Gtb067 {
+        subject s : Persistence;
+        doc /* If a `transform` or `master` step has a `toolbox_id` that is the empty text, then the Graph tables shall refuse it as `schema_break` naming `toolbox_id`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-068'> TheHeaderRule_Gtb068 {
+        subject s : Persistence;
+        doc /* The Graph tables shall report the rule `header` for a context graph whose `categories` or `relations` are not well-formed, naming each malformed part once. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-069'> TheCategoryRule_Gtb069 {
+        subject s : Persistence;
+        doc /* The Graph tables shall report the rule `category` for every context step whose category is not in the header or whose data does not fit it, unless the rule `header` names that category. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-070'> TheBudgetRule_Gtb070 {
+        subject s : Persistence;
+        doc /* The Graph tables shall report the rule `budget`, naming `budget`, for a context graph whose header holds a `budget` that is not a finite number above 0. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-071'> TheSourceNoteRule_Gtb071 {
+        subject s : Persistence;
+        doc /* The Graph tables shall report the rule `source_note` for every step and connection of a context graph whose `data.source` is not a text with a character other than white space. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-072'> TheRelationRule_Gtb072 {
+        subject s : Persistence;
+        doc /* The Graph tables shall report the rule `relation` for every context connection whose relation is not in the header or does not allow its ends' categories, unless the rule `category` or `header` names the cause. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-RTB-001'> SharedStateHeld_Rtb001 {
@@ -6147,7 +6255,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-028'> AGraphOfAnotherKind_Ga028 {
         subject s : GraphApp;
-        doc /* When a graph is not a workflow graph, the Graph app shall draw its steps in one neutral shape with their type in words, without trust marks, read-only. */
+        doc /* When a graph is neither a workflow graph nor a context graph, the Graph app shall draw its steps in one neutral shape with their type in words, without trust marks, read-only. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-029'> StoredTextStaysText_Ga029 {
@@ -6405,91 +6513,6 @@ package MIA_NodeRequirements {
         doc /* The Graph app shall tell the second of two sessions that keeps a change on the same version of a graph that the graph changed, with its working copy intact. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
-    requirement def <'REQ-GTB-061'> WhatTheHeaderOfAContextGraphMayHold_Gtb061 {
-        subject s : Persistence;
-        doc /* The Graph tables shall accept a context graph's header that holds, beside the fields of every header, a well-formed `categories` list, a well-formed `relations` list and a `budget` above 0, each optional. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-062'> AMalformedHeaderIsRefused_Gtb062 {
-        subject s : Persistence;
-        doc /* If a context graph's header holds malformed `categories` or `relations`, or a `budget` that is not a finite number above 0, then the Graph tables shall refuse it as `schema_break` naming the first such part. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-WFM-169'> TheHeaderIsKeptWithTheGraph_Wfm169 {
-        subject s : TaskRuntime;
-        doc /* When a context graph is saved, the Workflow management shall write its `categories`, `relations` and `budget` into the header of the new version. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-WFM-170'> TheHeaderIsReadWithEveryVersion_Wfm170 {
-        subject s : TaskRuntime;
-        doc /* When a version of a context graph is read, the Workflow management shall give its `categories`, `relations` and `budget` as stored with that version, at the top level of the graph. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-063'> TheSchemaFollowsFromTheFieldList_Gtb063 {
-        subject s : Persistence;
-        doc /* When `fields_to_schema` of IF-301 is given a type ID and a field list, the Graph tables shall return the JSON schema the field-language table of IF-301 v6 gives for each field. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-064'> AtLeastOneOfAGroup_Gtb064 {
-        subject s : Persistence;
-        doc /* Where a type has a `need_one_of` group, the Graph tables shall refuse a step whose data holds none of the group's fields. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-065'> CategoriesAreOpen_Gtb065 {
-        subject s : Persistence;
-        doc /* The Graph tables shall accept fields of a context step that its category does not list. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-066'> TheCategoriesOfAHeaderAsSchemas_Gtb066 {
-        subject s : Persistence;
-        doc /* When `category_schemas` of IF-301 is given the header of a context graph, the Graph tables shall return the schema of every category whose field list is in the field language, keyed by its ID. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-067'> AProcessingStepNamesATool_Gtb067 {
-        subject s : Persistence;
-        doc /* If a `transform` or `master` step has a `toolbox_id` that is the empty text, then the Graph tables shall refuse it as `schema_break` naming `toolbox_id`. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-WFM-171'> EachContextStepIsCheckedAgainstItsOwnGraphSCategories_Wfm171 {
-        subject s : TaskRuntime;
-        doc /* When a context graph is saved, the Workflow management shall check each of its steps against the categories of that graph's header and write nothing if a step is refused. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-068'> TheHeaderRule_Gtb068 {
-        subject s : Persistence;
-        doc /* The Graph tables shall report the rule `header` for a context graph whose `categories` or `relations` are not well-formed, naming each malformed part once. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-069'> TheCategoryRule_Gtb069 {
-        subject s : Persistence;
-        doc /* The Graph tables shall report the rule `category` for every context step whose category is not in the header or whose data does not fit it, unless the rule `header` names that category. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-070'> TheBudgetRule_Gtb070 {
-        subject s : Persistence;
-        doc /* The Graph tables shall report the rule `budget`, naming `budget`, for a context graph whose header holds a `budget` that is not a finite number above 0. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-071'> TheSourceNoteRule_Gtb071 {
-        subject s : Persistence;
-        doc /* The Graph tables shall report the rule `source_note` for every step and connection of a context graph whose `data.source` is not a text with a character other than white space. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GTB-072'> TheRelationRule_Gtb072 {
-        subject s : Persistence;
-        doc /* The Graph tables shall report the rule `relation` for every context connection whose relation is not in the header or does not allow its ends' categories, unless the rule `category` or `header` names the cause. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-067'> TheEditorProfileOfTheContextKind_Api067 {
-        subject s : WebApplication;
-        doc /* The API and accounts shall describe the kind `context` in the `kinds` answer as editable, with step types from the header, a required source note per item and a required relation from the header. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-068'> TheHeaderInTheGraphBody_Api068 {
-        subject s : WebApplication;
-        doc /* When the check or save route of IF-104 v3 receives a context graph, the backend shall take its `categories`, `relations` and `budget` when sent and keep the stored ones when not sent. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
     requirement def <'REQ-GA-046'> TheStepTypesAreTheGraphSCategories_Ga046 {
         subject s : GraphApp;
         doc /* While the owner edits a context graph, the Graph app shall offer as the kinds of a new step exactly the categories of the working copy's header. */
@@ -6527,7 +6550,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-053'> TheLegendOfAContextGraph_Ga053 {
         subject s : GraphApp;
-        doc /* While a context graph is shown, the Graph app shall show a legend of the categories it draws, not the legend of workflow steps. */
+        doc /* While a graph is shown, the Graph app shall show a legend of what it draws: for a context graph its categories, for a workflow graph its step types. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-054'> ContextContentIsShownAsText_Ga054 {
@@ -6711,6 +6734,8 @@ package MIA_NodeRequirements {
     requirement r_req_api_076 : HeaderFieldsOfAWorkflowGraphAreRefused_Api076;
     requirement r_req_api_077 : HeaderChangesAsEntries_Api077;
     requirement r_req_api_078 : TheEditorSEntriesMustCoverTheHeader_Api078;
+    requirement r_req_api_067 : TheEditorProfileOfTheContextKind_Api067;
+    requirement r_req_api_068 : TheHeaderInTheGraphBody_Api068;
     requirement r_req_cha_001 : ChatEventsAndStreaming_Cha001;
     requirement r_req_cha_002 : OneSharedMIA_Cha002;
     requirement r_req_cha_003 : QueueWithPositions_Cha003;
@@ -6895,6 +6920,9 @@ package MIA_NodeRequirements {
     requirement r_req_wfm_167 : TiesInTheOrderStepsBecameReady_Wfm167;
     requirement r_req_wfm_168 : TheSameModelCallsFromTheStoredGraph_Wfm168;
     requirement r_req_wfm_172 : AStoredGraphOfAnUnknownKindCanBeRead_Wfm172;
+    requirement r_req_wfm_169 : TheHeaderIsKeptWithTheGraph_Wfm169;
+    requirement r_req_wfm_170 : TheHeaderIsReadWithEveryVersion_Wfm170;
+    requirement r_req_wfm_171 : EachContextStepIsCheckedAgainstItsOwnGraphSCategories_Wfm171;
     requirement r_req_run_001 : InternetTasksOnlyOnCommand_Run001;
     requirement r_req_run_002 : SwitchTheModel_Run002;
     requirement r_req_run_003 : ModelServerUnreachable_Run003;
@@ -7162,6 +7190,18 @@ package MIA_NodeRequirements {
     requirement r_req_gtb_058 : LoadingChangesNothing_Gtb058;
     requirement r_req_gtb_059 : TheGraphRulesReadTheLoadedGraph_Gtb059;
     requirement r_req_gtb_060 : TheSameRuleAnswersAsBefore_Gtb060;
+    requirement r_req_gtb_061 : WhatTheHeaderOfAContextGraphMayHold_Gtb061;
+    requirement r_req_gtb_062 : AMalformedHeaderIsRefused_Gtb062;
+    requirement r_req_gtb_063 : TheSchemaFollowsFromTheFieldList_Gtb063;
+    requirement r_req_gtb_064 : AtLeastOneOfAGroup_Gtb064;
+    requirement r_req_gtb_065 : CategoriesAreOpen_Gtb065;
+    requirement r_req_gtb_066 : TheCategoriesOfAHeaderAsSchemas_Gtb066;
+    requirement r_req_gtb_067 : AProcessingStepNamesATool_Gtb067;
+    requirement r_req_gtb_068 : TheHeaderRule_Gtb068;
+    requirement r_req_gtb_069 : TheCategoryRule_Gtb069;
+    requirement r_req_gtb_070 : TheBudgetRule_Gtb070;
+    requirement r_req_gtb_071 : TheSourceNoteRule_Gtb071;
+    requirement r_req_gtb_072 : TheRelationRule_Gtb072;
     requirement r_req_rtb_001 : SharedStateHeld_Rtb001;
     requirement r_req_rtb_002 : RunResults_Rtb002;
     requirement r_req_rtb_003 : VotesStored_Rtb003;
@@ -7317,23 +7357,6 @@ package MIA_NodeRequirements {
     requirement r_req_ga_087 : ContentInTheEditorIsText_Ga087;
     requirement r_req_ga_088 : AC1InTheBrowser_Ga088;
     requirement r_req_ga_089 : AC2InTheBrowser_Ga089;
-    requirement r_req_gtb_061 : WhatTheHeaderOfAContextGraphMayHold_Gtb061;
-    requirement r_req_gtb_062 : AMalformedHeaderIsRefused_Gtb062;
-    requirement r_req_wfm_169 : TheHeaderIsKeptWithTheGraph_Wfm169;
-    requirement r_req_wfm_170 : TheHeaderIsReadWithEveryVersion_Wfm170;
-    requirement r_req_gtb_063 : TheSchemaFollowsFromTheFieldList_Gtb063;
-    requirement r_req_gtb_064 : AtLeastOneOfAGroup_Gtb064;
-    requirement r_req_gtb_065 : CategoriesAreOpen_Gtb065;
-    requirement r_req_gtb_066 : TheCategoriesOfAHeaderAsSchemas_Gtb066;
-    requirement r_req_gtb_067 : AProcessingStepNamesATool_Gtb067;
-    requirement r_req_wfm_171 : EachContextStepIsCheckedAgainstItsOwnGraphSCategories_Wfm171;
-    requirement r_req_gtb_068 : TheHeaderRule_Gtb068;
-    requirement r_req_gtb_069 : TheCategoryRule_Gtb069;
-    requirement r_req_gtb_070 : TheBudgetRule_Gtb070;
-    requirement r_req_gtb_071 : TheSourceNoteRule_Gtb071;
-    requirement r_req_gtb_072 : TheRelationRule_Gtb072;
-    requirement r_req_api_067 : TheEditorProfileOfTheContextKind_Api067;
-    requirement r_req_api_068 : TheHeaderInTheGraphBody_Api068;
     requirement r_req_ga_046 : TheStepTypesAreTheGraphSCategories_Ga046;
     requirement r_req_ga_047 : ASourceNoteOnEveryItem_Ga047;
     requirement r_req_ga_048 : OnlyRelationsTheTwoEndsAllow_Ga048;
@@ -7515,6 +7538,8 @@ package MIA_NodeRequirements {
     satisfy r_req_api_076 by mia.webApp;
     satisfy r_req_api_077 by mia.webApp;
     satisfy r_req_api_078 by mia.webApp;
+    satisfy r_req_api_067 by mia.webApp;
+    satisfy r_req_api_068 by mia.webApp;
     satisfy r_req_cha_001 by mia.conversation;
     satisfy r_req_cha_002 by mia.conversation;
     satisfy r_req_cha_003 by mia.conversation;
@@ -7699,6 +7724,9 @@ package MIA_NodeRequirements {
     satisfy r_req_wfm_167 by mia.taskRuntime;
     satisfy r_req_wfm_168 by mia.taskRuntime;
     satisfy r_req_wfm_172 by mia.taskRuntime;
+    satisfy r_req_wfm_169 by mia.taskRuntime;
+    satisfy r_req_wfm_170 by mia.taskRuntime;
+    satisfy r_req_wfm_171 by mia.taskRuntime;
     satisfy r_req_run_001 by mia.taskRuntime;
     satisfy r_req_run_002 by mia.taskRuntime;
     satisfy r_req_run_003 by mia.taskRuntime;
@@ -7966,6 +7994,18 @@ package MIA_NodeRequirements {
     satisfy r_req_gtb_058 by mia.persistence;
     satisfy r_req_gtb_059 by mia.persistence;
     satisfy r_req_gtb_060 by mia.persistence;
+    satisfy r_req_gtb_061 by mia.persistence;
+    satisfy r_req_gtb_062 by mia.persistence;
+    satisfy r_req_gtb_063 by mia.persistence;
+    satisfy r_req_gtb_064 by mia.persistence;
+    satisfy r_req_gtb_065 by mia.persistence;
+    satisfy r_req_gtb_066 by mia.persistence;
+    satisfy r_req_gtb_067 by mia.persistence;
+    satisfy r_req_gtb_068 by mia.persistence;
+    satisfy r_req_gtb_069 by mia.persistence;
+    satisfy r_req_gtb_070 by mia.persistence;
+    satisfy r_req_gtb_071 by mia.persistence;
+    satisfy r_req_gtb_072 by mia.persistence;
     satisfy r_req_rtb_001 by mia.persistence;
     satisfy r_req_rtb_002 by mia.persistence;
     satisfy r_req_rtb_003 by mia.persistence;
@@ -8121,23 +8161,6 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_087 by mia.graphApp;
     satisfy r_req_ga_088 by mia.graphApp;
     satisfy r_req_ga_089 by mia.graphApp;
-    satisfy r_req_gtb_061 by mia.persistence;
-    satisfy r_req_gtb_062 by mia.persistence;
-    satisfy r_req_wfm_169 by mia.taskRuntime;
-    satisfy r_req_wfm_170 by mia.taskRuntime;
-    satisfy r_req_gtb_063 by mia.persistence;
-    satisfy r_req_gtb_064 by mia.persistence;
-    satisfy r_req_gtb_065 by mia.persistence;
-    satisfy r_req_gtb_066 by mia.persistence;
-    satisfy r_req_gtb_067 by mia.persistence;
-    satisfy r_req_wfm_171 by mia.taskRuntime;
-    satisfy r_req_gtb_068 by mia.persistence;
-    satisfy r_req_gtb_069 by mia.persistence;
-    satisfy r_req_gtb_070 by mia.persistence;
-    satisfy r_req_gtb_071 by mia.persistence;
-    satisfy r_req_gtb_072 by mia.persistence;
-    satisfy r_req_api_067 by mia.webApp;
-    satisfy r_req_api_068 by mia.webApp;
     satisfy r_req_ga_046 by mia.graphApp;
     satisfy r_req_ga_047 by mia.graphApp;
     satisfy r_req_ga_048 by mia.graphApp;
@@ -8318,6 +8341,8 @@ package MIA_NodeRequirements {
     allocate r_req_api_076 to mia.webApp;
     allocate r_req_api_077 to mia.webApp;
     allocate r_req_api_078 to mia.webApp;
+    allocate r_req_api_067 to mia.webApp;
+    allocate r_req_api_068 to mia.webApp;
     allocate r_req_cha_001 to mia.conversation;
     allocate r_req_cha_002 to mia.conversation;
     allocate r_req_cha_003 to mia.conversation;
@@ -8502,6 +8527,9 @@ package MIA_NodeRequirements {
     allocate r_req_wfm_167 to mia.taskRuntime;
     allocate r_req_wfm_168 to mia.taskRuntime;
     allocate r_req_wfm_172 to mia.taskRuntime;
+    allocate r_req_wfm_169 to mia.taskRuntime;
+    allocate r_req_wfm_170 to mia.taskRuntime;
+    allocate r_req_wfm_171 to mia.taskRuntime;
     allocate r_req_run_001 to mia.taskRuntime;
     allocate r_req_run_002 to mia.taskRuntime;
     allocate r_req_run_003 to mia.taskRuntime;
@@ -8769,6 +8797,18 @@ package MIA_NodeRequirements {
     allocate r_req_gtb_058 to mia.persistence;
     allocate r_req_gtb_059 to mia.persistence;
     allocate r_req_gtb_060 to mia.persistence;
+    allocate r_req_gtb_061 to mia.persistence;
+    allocate r_req_gtb_062 to mia.persistence;
+    allocate r_req_gtb_063 to mia.persistence;
+    allocate r_req_gtb_064 to mia.persistence;
+    allocate r_req_gtb_065 to mia.persistence;
+    allocate r_req_gtb_066 to mia.persistence;
+    allocate r_req_gtb_067 to mia.persistence;
+    allocate r_req_gtb_068 to mia.persistence;
+    allocate r_req_gtb_069 to mia.persistence;
+    allocate r_req_gtb_070 to mia.persistence;
+    allocate r_req_gtb_071 to mia.persistence;
+    allocate r_req_gtb_072 to mia.persistence;
     allocate r_req_rtb_001 to mia.persistence;
     allocate r_req_rtb_002 to mia.persistence;
     allocate r_req_rtb_003 to mia.persistence;
@@ -8924,23 +8964,6 @@ package MIA_NodeRequirements {
     allocate r_req_ga_087 to mia.graphApp;
     allocate r_req_ga_088 to mia.graphApp;
     allocate r_req_ga_089 to mia.graphApp;
-    allocate r_req_gtb_061 to mia.persistence;
-    allocate r_req_gtb_062 to mia.persistence;
-    allocate r_req_wfm_169 to mia.taskRuntime;
-    allocate r_req_wfm_170 to mia.taskRuntime;
-    allocate r_req_gtb_063 to mia.persistence;
-    allocate r_req_gtb_064 to mia.persistence;
-    allocate r_req_gtb_065 to mia.persistence;
-    allocate r_req_gtb_066 to mia.persistence;
-    allocate r_req_gtb_067 to mia.persistence;
-    allocate r_req_wfm_171 to mia.taskRuntime;
-    allocate r_req_gtb_068 to mia.persistence;
-    allocate r_req_gtb_069 to mia.persistence;
-    allocate r_req_gtb_070 to mia.persistence;
-    allocate r_req_gtb_071 to mia.persistence;
-    allocate r_req_gtb_072 to mia.persistence;
-    allocate r_req_api_067 to mia.webApp;
-    allocate r_req_api_068 to mia.webApp;
     allocate r_req_ga_046 to mia.graphApp;
     allocate r_req_ga_047 to mia.graphApp;
     allocate r_req_ga_048 to mia.graphApp;
@@ -9547,7 +9570,7 @@ package MIA_NodeRequirements {
     dependency from r_req_gtb_032 to fr57;
     dependency from r_req_gtb_033 to fr63;
     dependency from r_req_gtb_034 to fr63;
-    dependency from r_req_gtb_035 to fr63;
+    dependency from r_req_gtb_035 to fr64;
     dependency from r_req_gtb_036 to fr63;
     dependency from r_req_gtb_037 to fr63;
     dependency from r_req_gtb_038 to fr63;

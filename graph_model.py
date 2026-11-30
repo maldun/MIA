@@ -28,6 +28,8 @@ SaveResult = namedtuple("SaveResult", "saved version named rule detail rules", d
 
 TABLE = "workflow_graphs"      # the table of the fake; the real Storage keeps the graph as records
 HEADER = ("context_graph_id", "testbench_id", "description")
+# a context graph's header also keeps its categories, relations and budget, each only when given (REQ-WFM-169, REQ-WFM-170, ASM-15)
+CONTEXT_HEADER = ("categories", "relations", "budget")
 MEMBER_TABLES = {"workflow": ("graph_nodes", "graph_edges"), "context": ("context_nodes", "context_edges")}     # the kind selects the tables (REQ-WFM-152)
 
 
@@ -48,6 +50,12 @@ def _member_tables(kind):
 def _parts(report):
     """The parts of every item of a rule report, in order, repeats kept (REQ-WFM-150, REQ-WFM-164)."""
     return [part for item in report for part in item["parts"]]
+
+
+def _header(graph, kind):
+    """The header fields of the graph as its kind stores them: the three of every graph, then those of a context graph it has."""
+    optional = CONTEXT_HEADER if kind == "context" else ()
+    return {**{key: graph[key] for key in HEADER}, **{key: graph[key] for key in optional if key in graph}}
 
 
 def check_graph(graph):
@@ -89,6 +97,15 @@ class GraphModel:
                 raise
             return SaveResult(False, None, [], refusal.rule, refusal.detail)
 
+    def record_refusal(self, graph):
+        """{"rule", "detail"} of the first record the Storage layer would refuse when the graph is saved, or None; nothing is written. A graph of a
+        kind without member tables gets None: its rules are all there is to check (TD-120's target, D-656: route 8 names it; REQ-WFM-171)."""
+        kind = _kind(graph)
+        if kind is None or not self.real:
+            return None
+        refused = self._first_refusal(graph, kind, *self._scoped(graph))
+        return {"rule": refused.rule, "detail": refused.detail} if refused else None
+
     def _scoped(self, graph):
         """The record form of the steps and connections: every ID, and the ends of a connection, as `<graph id>/<local id>` (REQ-WFM-144, REQ-GTB-029)."""
         scoped = lambda local: graph_tables.scoped(graph["id"], local)      # noqa: E731
@@ -101,12 +118,14 @@ class GraphModel:
         The header is tried with every member at version 1: that catches a graph ID with a slash through its steps (REQ-WFM-160)."""
         node_table, edge_table = MEMBER_TABLES[kind]
         stored = {("context_nodes" if kind == "context" else "nodes"): {n["id"]: [1] for n in nodes}}
+        # each context step against the categories of its own graph's header (REQ-WFM-171); the workflow types are fixed
+        categories = graph_tables.category_schemas(graph) if kind == "context" else None
         checks = [(node_table, n, None) for n in nodes] + [(edge_table, e, stored) for e in edges]
         trial = {"kind": kind, "nodes": [{"id": n["id"], "version": 1} for n in nodes], "edges": [{"id": e["id"], "version": 1} for e in edges],
-                 **{key: graph[key] for key in HEADER}}
+                 **_header(graph, kind)}
         checks.append(("graphs", {"id": graph["id"], "data": trial}, None))
         for table, record, known in checks:
-            broken = graph_tables.check_record(table, record, record_id=record["id"], stored=known)
+            broken = graph_tables.check_record(table, record, categories=categories, record_id=record["id"], stored=known)
             if broken:
                 return SaveResult(False, None, [], broken["rule"], broken["detail"])
         return None
@@ -121,7 +140,7 @@ class GraphModel:
                 latest = self._latest(table, record["id"])
                 same = latest is not None and latest["doc"] == record
                 pins[key].append({"id": record["id"], "version": latest["version"] if same else self.tables.put(table, record["id"], record, self.author)["version"]})
-        data = {"kind": kind, **pins, **{key: graph[key] for key in HEADER}}
+        data = {"kind": kind, **pins, **_header(graph, kind)}
         head = self._latest("graphs", graph["id"])
         if head is not None and head["doc"]["data"] == data:
             return SaveResult(True, head["version"], [])
@@ -150,7 +169,7 @@ class GraphModel:
             return {**doc, "id": local(doc["id"]), **ends}
         node_tables, edge_tables = _member_tables(data["kind"])
         kind = {} if data["kind"] == "workflow" else {"kind": data["kind"]}        # a workflow graph keeps the shape it had before (REQ-WFM-157)
-        return {"id": header["id"], **kind, **{key: data[key] for key in HEADER},
+        return {"id": header["id"], **kind, **_header(data, data["kind"]),
                 "nodes": [member(node_tables, pin) for pin in data["nodes"]], "edges": [member(edge_tables, pin) for pin in data["edges"]]}
 
     def _pinned(self, tables, pin):

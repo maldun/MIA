@@ -106,9 +106,7 @@ Hard bounds: **none** (owner, D-614 (5)) (as RULES, D-416, and CONTEXT, D-646 (3
 - Reference: Fedora host, Python 3.12, Firefox of DEP-3.
 - Detail in: the test requirements of this subgoal.
 - Status: Approved
-- Relaxed: TD-120
-- Target: the requirement as written, without the known gap (a record check's refusal shows only on Keep, not in the rule report while editing (Verify V-1, V-2); see TD-120)
-- History: Commit of G-V4.EDIT, 2026-11-29: Relaxed TD-120 (D-684, as D-502 for TD-91 to TD-95)
+- History: Commit of G-V4.EDIT, 2026-11-29: Relaxed TD-120 (D-684, as D-502 for TD-91 to TD-95); Commit of G-V4.CONTEXT, 2026-11-30: `Relaxed: TD-120` and its Target removed, TD-120 done (its target built in G-V4.CONTEXT, D-656; TC-IF-104-35, TC-API-070, TC-GA-043 green after the update with `goal/v4`).
 
 ### HR-009 – Measure: another account cannot change anything
 - Kind: measure

@@ -1,0 +1,51 @@
+[
+ {
+  "name": "REQ-GA-046: the step types from the stored graph, not from the working copy",
+  "file": "graph_app/editor.js",
+  "old": "const typed = () => profileFor(session.profile, present().working);",
+  "new": "const typed = () => profileFor(session.profile, opened.graph);",
+  "checks": ["tests/acceptance/context_edit_page.test.mjs"]
+ },
+ {
+  "name": "REQ-GA-047: a category's step without the profile's node fields (no source note)",
+  "file": "graph_app/edit-model.js",
+  "old": "fields: lines([...list(c.fields), ...list(profile.node_fields)])",
+  "new": "fields: lines([...list(c.fields)])",
+  "checks": ["tests/acceptance/context_edit_page.test.mjs"]
+ },
+ {
+  "name": "D-656: Keep offered beside a record refusal",
+  "file": "graph_app/editor.js",
+  "old": "session.report.length === 0 && !session.refused;",
+  "new": "session.report.length === 0;",
+  "checks": ["tests/acceptance/context_edit_page.test.mjs"]
+ },
+ {
+  "name": "REQ-GA-048: relations not filtered by the ends",
+  "file": "graph_app/edit-model.js",
+  "old": "isEntry(r) && list(r.from).includes(a) && list(r.to).includes(b)",
+  "new": "isEntry(r)",
+  "checks": ["tests/acceptance/context_edit_page.test.mjs"]
+ },
+ {
+  "name": "REQ-GA-049: the header text does not follow the working copy (undo)",
+  "file": "graph_app/editor.js",
+  "old": "if (text === panel.headerShown) return;",
+  "new": "if (panel.headerShown !== undefined) return;",
+  "checks": ["tests/acceptance/context_edit_page.test.mjs"]
+ },
+ {
+  "name": "REQ-GA-050: header text with another key is taken",
+  "file": "graph_app/edit-model.js",
+  "old": "if (other.length) return",
+  "new": "if (false) return",
+  "checks": ["tests/acceptance/context_edit_page.test.mjs"]
+ },
+ {
+  "name": "REQ-GA-051: a category the header has is copied again",
+  "file": "graph_app/edit-model.js",
+  "old": "(c.id === found.id || (found.name && c.name === found.name))",
+  "new": "false",
+  "checks": ["tests/acceptance/context_edit_page.test.mjs"]
+ }
+]
