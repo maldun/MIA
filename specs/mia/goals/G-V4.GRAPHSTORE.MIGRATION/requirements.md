@@ -149,7 +149,7 @@
 - Acceptance criterion: running the move twice gives the same stored versions and records as running it once, also for old versions A, A, B (stored 1 = A, 2 = B, no third version) and for old versions A, B, A (stored 1 = A, 2 = B, 3 = A: only the version before counts, A-245); a move stopped after `review` version 1 (failing backend) and run again ends with versions 1 to 3 and one `migrate` entry each (exact)
 - Verified by: TC-WFM-204
 - Status: Approved 
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-1), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Approved until the owner approves
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-1), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves
 
 ## Group TR – trial, real move and report
 
