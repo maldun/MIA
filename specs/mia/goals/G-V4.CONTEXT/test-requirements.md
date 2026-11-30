@@ -1,6 +1,6 @@
 # Test requirements: G-V4.CONTEXT
 
-**Test spec:** `test-spec.md`   **Status:** Draft (2026-11-28, written by the agent, for the owner's review by group)
+**Test spec:** `test-spec.md`   **Status:** Approved (written by the agent 2026-11-28; accepted by group and signed by the owner 2026-11-28; TR-CONTEXT-001 and 008 re-approved with A-227 and A-230)
 
 At the merge TR-CONTEXT-001 to 010 go unchanged into the protected `specs/mia/test-requirements.md` (new section at the end, groups as rows of its `## Groups` table), through an owner's script as for RULES and RUN.
 

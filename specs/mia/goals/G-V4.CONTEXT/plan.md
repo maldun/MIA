@@ -1,6 +1,6 @@
 # Plan: G-V4.CONTEXT (context graphs with their own categories, relations and budget, edited in the graph app)
 
-**Goal:** `specs/mia/goals/G-V4.CONTEXT/goal.md`   **Requirements:** `requirements.md` of this folder (REQ-GTB-061 to 072, REQ-WFM-169 to 171, REQ-API-067, 068, REQ-GA-046 to 055; changes of REQ-GTB-035 and REQ-WFM-156; approved by the owner 2026-11-28)   **Checks:** `test-spec.md` (37 checks, SMOKE-CONTEXT-001), `test-requirements.md` (TR-CONTEXT-001 to 010, approved)   **Contracts:** IF-301 v6 (A-225), IF-104 v3 with CONTEXT's part (A-226 inside EDIT's A-210)   **Status:** Draft (2026-11-28, written by the agent, for the owner's plan gate)
+**Goal:** `specs/mia/goals/G-V4.CONTEXT/goal.md`   **Requirements:** `requirements.md` of this folder (REQ-GTB-061 to 072, REQ-WFM-169 to 171, REQ-API-067, 068, REQ-GA-046 to 055; changes of REQ-GTB-035 and REQ-WFM-156; approved by the owner 2026-11-28)   **Checks:** `test-spec.md` (37 checks, SMOKE-CONTEXT-001), `test-requirements.md` (TR-CONTEXT-001 to 010, approved)   **Contracts:** IF-301 v6 (A-225), IF-104 v3 with CONTEXT's part (A-226 inside EDIT's A-210)   **Status:** Approved (written by the agent 2026-11-28; plan gate ticked by the owner 2026-11-28, D-648)
 
 Line of work `goal/v4.context` (worktree `.claude/worktrees/goal-v4-context`), merges into `goal/v4`; supervised; one line (D-646 (2)). Seven tasks. No new dependency, no new part: the graph tables, the rule set, the graph model and the API change; the page gets the part `contextEditing` on EDIT's editor core.
 

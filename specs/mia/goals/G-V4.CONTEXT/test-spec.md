@@ -1,6 +1,6 @@
 # Test specification: G-V4.CONTEXT
 
-**Requirements:** `requirements.md` (REQ-GTB-061 to 072, REQ-WFM-169 to 171, REQ-API-067, 068, REQ-GA-046 to 055; changes of REQ-GTB-035 and REQ-WFM-156; approved by the owner 2026-11-28)   **High-level spec:** HR-001 to HR-008 (no hard bound, D-646 (3))   **Contract:** IF-301 v6 (A-225, golden 37 to 42)   **Status:** Draft (2026-11-28, written by the agent, for the owner's review; 2026-11-29 Plan step 4 part 2: TC-API-070, TC-GA-043, 049, 050 changed with A-230 and D-657 to D-659, see their History lines)
+**Requirements:** `requirements.md` (REQ-GTB-061 to 072, REQ-WFM-169 to 171, REQ-API-067, 068, REQ-GA-046 to 055; changes of REQ-GTB-035 and REQ-WFM-156; approved by the owner 2026-11-28)   **High-level spec:** HR-001 to HR-008 (no hard bound, D-646 (3))   **Contract:** IF-301 v6 (A-225, golden 37 to 42)   **Status:** Approved (written by the agent 2026-11-28, accepted by group by the owner 2026-11-28; 2026-11-29 Plan step 4 part 2: TC-API-070, TC-GA-043, 049, 050 changed with A-230 and D-657 to D-659, see their History lines)
 
 Where they go at the merge: the TC-GTB and TC-IF-301 rows into the test spec of N-3.2, TC-IF-104-35 into N-2.1's, the TC-WFM rows into N-2.3, the TC-API rows into N-2.1, the TC-GA rows into N-5, SMOKE-CONTEXT-001 into the root smoke tests.
 

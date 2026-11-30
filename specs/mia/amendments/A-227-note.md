@@ -1,6 +1,6 @@
 # A-227: the older context fixtures keep the eight rules of the context kind (G-V4.CONTEXT Plan step 4, 2026-11-29)
 
-Status: **drafted, for the owner's approval.** Staged with A-225's test amendment in `specs/mia/amendments/A-225/`, installed by the same script (`tools/apply_amendment_a225.sh --do`, extended for A-227).
+Status: **approved by the owner 2026-11-28 and installed (`d73f714f`).** Staged with A-225's test amendment in `specs/mia/amendments/A-225/`, installed by the same script (`tools/apply_amendment_a225.sh --do`, extended for A-227).
 
 - [X] A-227 approved by the owner (maldun), together with TR-CONTEXT-008's new text. Date: 2026-11-28
 

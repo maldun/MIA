@@ -1,6 +1,6 @@
 # A-231: TC-GTB-068 and REQ-GTB-072 check the `to` end of a relation (G-V4.CONTEXT Verify V-1, 2026-11-30)
 
-Status: **drafted by the agent, for the owner's approval** (D-860). Draft in `specs/mia/amendments/A-231/` in the layout of the repository; installed by `tools/apply_amendment_a231.sh` (look by default, `--report` runs the changed check and the planted defect on a scratch copy, `--do` installs). Written outside the implementing session.
+Status: **drafted by the agent (D-860); installed (`676ae61d`) and approved (`6348fd38`) by the owner 2026-11-30.** Draft in `specs/mia/amendments/A-231/` in the layout of the repository; installed by `tools/apply_amendment_a231.sh` (look by default, `--report` runs the changed check and the planted defect on a scratch copy, `--do` installs). Written outside the implementing session.
 
 ## What
 - **REQ-GTB-072** (not protected, changed in place in `specs/mia/goals/G-V4.CONTEXT/requirements.md`): the acceptance criterion gets a `to`-end case: "`about` from `topic` to `topic` where `about` allows `from` `topic` and only `to` `claim` names `e1`". The text is unchanged. `Status: Draft (proposed change; in force until it is approved: <the approved criterion>)`, History line naming D-860.
