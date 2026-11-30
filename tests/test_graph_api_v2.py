@@ -587,14 +587,16 @@ class CopySet(unittest.TestCase):
         self.assertEqual(web.get("/api/v2/store").get_json(),
                          {"store": "files", "reachable": True, "shown": "copy", "live_reachable": True, "lag": {"graphs": 1, "since": since}})
 
-    @mark.req("REQ-API-060")
+    @mark.req("REQ-API-060", "REQ-API-102")
     def test_a_save_goes_to_the_live_store(self):
-        """Example: a save on live version 2 -> live version 3, the copy stays at 1 (writes go to the live store, D-544)."""
+        """Example: a save on live version 2 -> live version 3, then moved into the copy: the copy at 3 too, the answer says copy "moved"
+        (writes go to the live store, D-544; the copy follows by the move, D-787 changed REQ-API-066)."""
         graph = small("g.one")
         graph["nodes"][1]["data"]["toolbox_id"] = "tool.c"
         answer = self.web().put("/api/v2/graphs/g.one", json={"graph": sent(graph), "expected_version": 2}, headers={"Origin": ORIGIN})
         self.assertEqual(answer.status_code, 200, answer.get_json())
-        self.assertEqual((len(self.live.versions("graphs", "g.one")), len(self.copy.versions("graphs", "g.one"))), (3, 1))
+        self.assertEqual(answer.get_json()["copy"], "moved")
+        self.assertEqual((len(self.live.versions("graphs", "g.one")), len(self.copy.versions("graphs", "g.one"))), (3, 3))
 
     @mark.req("REQ-API-063", "REQ-API-064")
     def test_a_live_store_that_does_not_answer(self):

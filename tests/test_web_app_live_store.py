@@ -1,16 +1,24 @@
 """MIA's web_app with `store: database` while the database does not answer (V-3 of G-V4.VIEW's verification, handed to TRANSFER; REQ-API-021,
 REQ-API-050): the start goes on, the store answer says the store does not answer, the graph routes answer 503 `store_unreachable`.
 Runs MIA's real web_app from a copy of the checkout in a separate process (tests/helpers/web_app_probe.py).
+WritesWithACopy (G-V4.EDITPLUS T-02; REQ-API-102 to 104): the v2 provider graph_api_v2.create_app with a files copy and a files live store,
+the move into the copy replaced where a case needs it.
 Run with: /home/maldun/prog/Python/venvs/mia312/bin/python tests/test_web_app_live_store.py"""
 import os
 import socket
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))
 from markers import mark                                           # noqa: E402
 from web_app_probe import WebAppProbe, checkout_with, last_json    # noqa: E402
+import core_stores                                                 # noqa: E402
+import editplus_stores as es                                       # noqa: E402
+
+ORIGIN = "http://localhost"
+MULTI = "/api/v2/graphs/cp2.multi"
 
 ASK = """
 accounts.create(wa._account_store, "anna", "pw-anna-1", "tests")
@@ -51,6 +59,72 @@ class DatabaseDownAtStart(unittest.TestCase):
                                                       "lag": {"graphs": 0, "since": None}}])
         self.assertEqual(out["/api/v2/graphs"][0], 503)
         self.assertEqual(out["/api/v2/graphs"][1]["error"], "store_unreachable")
+
+
+class WritesWithACopy(unittest.TestCase):
+    """create_app on a files copy whose writes go to a files live store (AC-006 with plan.b: live cp2.multi at 6, copy at 4)"""
+
+    def provider(self, live_folder=None, log=None):
+        import accounts
+        import graph_api_v2
+        from storage import Storage
+        from storage_files import FileBackend
+        live, copy_folder = es.copy_store(self)
+        accounts_store = Storage(core_stores.fresh_backend("files", self))
+        accounts.create(accounts_store, "owner", "pw-owner", "tests")
+        folder = live if live_folder is None else live_folder
+        extra = {} if log is None else {"log": log}
+        app = graph_api_v2.create_app(FileBackend(copy_folder), accounts_store, "files", (ORIGIN,), live=lambda: FileBackend(folder), **extra)
+        client = app.test_client()
+        client.post("/api/login", json={"user": "owner", "password": "pw-owner"}, headers={"Origin": ORIGIN})
+        return client, live, copy_folder
+
+    def send(self, client, method, path, body=None):
+        answer = client.open(path, method=method, json=body, headers={"Origin": ORIGIN})
+        return answer.status_code, answer.get_json(silent=True)
+
+    @mark.req("REQ-API-102")
+    def test_a_refused_write_moves_nothing(self):
+        """Example: a save on version 5 while the live store is at 6 -> 409 conflict, no move called, no copy key."""
+        # Given: a copy set, the move replaced by a stand-in that records its calls
+        client, _, _ = self.provider()
+        with mock.patch("graph_store_transfer.move_graph") as move:
+            # When: the owner saves on an old version
+            status, answer = self.send(client, "PUT", MULTI, {"graph": {"nodes": [], "edges": []}, "expected_version": 5})
+        # Then: the refusal is answered as before, and nothing was moved
+        self.assertEqual((status, answer.get("error")), (409, "conflict"), answer)
+        self.assertNotIn("copy", answer)
+        move.assert_not_called()
+
+    @mark.req("REQ-API-103")
+    def test_a_move_refused_by_the_copy_is_behind_and_logged(self):
+        """Example: the move raises StorageError conflict -> 200 with copy "behind"; one log line names cp2.multi and the conflict."""
+        from storage import StorageError
+        # Given: a copy set, the move refused as for a copy with versions of its own
+        lines = []
+        client, _, _ = self.provider(log=lines.append)
+        with mock.patch("graph_store_transfer.move_graph", side_effect=StorageError("conflict", detail={"graph": "cp2.multi"})):
+            # When: the owner saves an arrangement
+            status, answer = self.send(client, "PUT", MULTI + "/arrangement", {"positions": {"var.in": {"x": 1, "y": 2}}})
+        # Then: the write is answered with copy "behind", and the log says which graph and why
+        self.assertEqual((status, answer.get("copy")), (200, "behind"), answer)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn("cp2.multi", lines[0])
+        self.assertIn("own versions", lines[0])
+
+    @mark.req("REQ-API-104")
+    def test_a_missing_live_folder_is_not_reachable(self):
+        """Example: the live store's folder does not exist -> route 2 live_reachable false; a save 503 store_unreachable, the folder not made."""
+        # Given: a copy set, the live store a folder that does not exist
+        missing = os.path.join(es.new_folder(self, "editplus-none-"), "gone")
+        client, _, _ = self.provider(live_folder=missing)
+        # When: the store is asked and an arrangement saved
+        store = self.send(client, "GET", "/api/v2/store")[1]
+        status, answer = self.send(client, "PUT", MULTI + "/arrangement", {"positions": {"var.in": {"x": 1, "y": 2}}})
+        # Then: the live store counts as not answering, and nothing is written
+        self.assertFalse(store["live_reachable"], store)
+        self.assertEqual((status, answer.get("error")), (503, "store_unreachable"), answer)
+        self.assertFalse(os.path.exists(missing))
 
 
 if __name__ == "__main__":

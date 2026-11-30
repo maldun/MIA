@@ -379,8 +379,10 @@ package MIA_Architecture {
                    and the next sync carrying it, one log line naming the graph and why; no key without a copy (REQ-API-102, 103; the key
                    by joint amendment of IF-104 v3, D-794); while the live store does not answer every write route answers 503
                    `store_unreachable` and neither store is written, reads go on from the copy (REQ-API-104). N-3.1's move and sync are
-                   used unchanged (TRANSFER). Behaviour: MIA_Behavior::LiveStoreWrite. */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+                   used unchanged (TRANSFER). Behaviour: MIA_Behavior::LiveStoreWrite. Built in T-02: `kept` and `_moved` of
+                   graph_api_v2.py (move_graph looked up in graph_store_transfer when called), a files live store whose folder is
+                   missing answered as not reachable in `_opened`; web_app.py hands MIA's log to the blueprint. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py", "web_app.py"); }
         }
         part variantStore {
             doc /* Target: character variants as data (shown or hidden parts, colours), stored like presets; a workflow names one, the chat has the default. */

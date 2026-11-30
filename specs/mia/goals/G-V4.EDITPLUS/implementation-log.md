@@ -5,7 +5,7 @@ Goal: G-V4.EDITPLUS   Line of work: goal/v4.editplus   Supervision: supervised (
 | Task | Status | Commit | Tests green (reported) | Notes |
 |---|---|---|---|---|
 | T-01 Route 14 `copy-step` | done | see `git log` ("feat(api): T-01 route 14 copy-step") | TC-API-096 (files, postgres), 097 to 100; TC-IF-104-33, 34 (mock, files, postgres); `tests/test_graph_api_v2.py` 35/35 | TR-EDITPLUS-011 run logged; open questions 1, 2 |
-| T-02 Writes to the live store, the move into the copy, the key `copy` | open | | | |
+| T-02 Writes to the live store, the move into the copy, the key `copy` | done | see `git log` ("feat(api): T-02 writes to the live store, the move into the copy") | TC-API-101 (files, postgres), 102, 103 (files, postgres); TC-API-066 (changed); `tests/test_web_app_live_store.py` 4/4 | TR-EDITPLUS-011 run logged; open questions 3, 4 |
 | T-03 The viewer fixes | open | | | closes after REPLAY's merge (D-808) |
 | T-04 Saving the arrangement | open | | | closes after REPLAY's merge (D-808) |
 | T-05 The copy form | open | | | closes after REPLAY's merge (D-808) |
@@ -38,3 +38,34 @@ The tool has no baseline on this branch (REPLAY's baseline comes with its merge,
 (1 and 2 answered by D-910, owner 2026-11-30: both (a), as built.)
 1. Route 14 with an unknown or non-integer `version` of the source: IF-104 v3 has no error row for it. Built: 404 `not_found` with `"detail": "version"` (as routes 4 and 10), checked with "the two graphs", before the kinds (as the v3 Python mock reads it). Options: (a) keep it and add the row to IF-104 v3 at a later joint amendment (recommended); (b) keep it unwritten (behaviour only in the code).
 2. Route 14 while a copy is set reads the source step from the live store (the writer's store), not from the copy the read routes show. Options: (a) the live store, the master, so the copied data is what is kept there (recommended; T-02's write path names it); (b) the copy, as the page shows it.
+
+## T-02: Writes to the live store, the move into the copy, the key `copy`
+
+**What was done**
+- `graph_api_v2.py`: the write routes 9, 10, 11 and 14 answer through `kept(action, graph_id)`: the write on the store the writes go to (as before: the live store while a copy is set); with a copy set the written graph (route 14: the target, the answer's `graph`) is then moved into the copy by `_moved`, which calls `graph_store_transfer.move_graph` looked up in the module when called (TR-EDITPLUS-005, page-interface note §3), and the answer gets `copy: "moved"`; a move that raises (the copy's lock, own versions in the copy, any other error) gives `copy: "behind"` and one log line naming the graph and why (REQ-API-103). A refusal raises before any move; without a copy no key. Route 13 `check` writes nothing and gets no key.
+- `_opened` (the live store if it answers): a backend with a `root` folder that does not exist answers as not reachable (REQ-API-104, note §3), so routes 9, 10, 11, 14 answer 503 `store_unreachable` and the folder is not made; route 2 then says `live_reachable: false` too. `storage.py` and `storage_files.py` untouched.
+- `create_graph_v2_blueprint` / `create_app`: keyword `log` (the line of a move that did not run; default the module's logger). `web_app.py` (one line, the copy branch of the blueprint) passes MIA's `logger.warning`, so the line lands in `mia.log` (TC-API-102); outside the "Touches" list by its letter, but it is the wiring of the copy's write path named there.
+- REQ-OPR-013: `deploy/setup_cfg.compose.json` sets `"copy": ""` (no copy) and the main checkout's `deploy/setup_cfg.local.json`, which `deploy/deploy-current.sh` copies in, has no `copy` key: the living MVP runs without a copy; no change to `deploy/`.
+- Reuse: no prototype code copied; the behaviour follows the requirements and A-270's checks, built on TRANSFER's `move_graph` unchanged.
+- Unit tests: `tests/test_web_app_live_store.py` class `WritesWithACopy` (3: a refused write moves nothing; a refused move answers `behind` with one log line; a missing live folder is not reachable, nothing written), written first: 2 of 3 red (the `log` keyword missing; `live_reachable` true), the refusal case green from the start (no move existed). `tests/test_graph_api_v2.py` `CopySet.test_a_save_goes_to_the_live_store` changed: it held the approved text of REQ-API-066 before A-270 ("the copy stays at 1"); now the copy follows (3, 3) and the answer says `moved` (REQ-API-066 changed, REQ-API-102). Unprotected unit test.
+- `specs/mia/architecture.sysml`: `liveStoreWrites` now `built`, modules `graph_api_v2.py`, `web_app.py`. `bash tools/check_sysml.sh`: 4 files, 0 errors, 0 warnings; `python3 -I tools/check_sysml_model.py .`: OK.
+
+**Tests green (my runs, feedback only, 2026-11-30, venv `mia312`, podman postgres:16 local):** `test_editplus_backend.py` 11/11 (both classes; the PostgreSQL cases ran); `test_transfer_backend.py` 8/8 (TC-API-066 changed among them); `contract/test_if_104_graph_api.py`, `_v2_`, `_v3_` OK (TC-IF-104-33's answer without `copy` green); `test_view_backend.py`, `test_edit_backend.py` OK; `test_graph_api_v2.py` 35/35; `test_web_app_live_store.py` 4/4; `node --test contract/test_if_104_v3_graph_api.test.mjs` 7 pass, 7 skipped (`[real]`), as before.
+Regression: unit suite `discover -s tests` 2720 tests, 1 failure: `test_checkout_untouched` saw `graph_api_v2.py` and `defects/T-02.json` change, because the defect run and the defects file were written while the suite ran (my overlap, not a product fault); re-run alone afterwards: OK. Otherwise green (5 skipped, 2 expected failures). `trace_check.py`: 594 ERROR lines, the same count as at T-01 (the known ones).
+Smoke: `tests/smoke/smoke_editplus.py` without a target: exit 2, "cannot run: no server URL: give --server, MIA_SMOKE_DATABASE_URL or MIA_DATABASE_URL"; `tests/smoke/smoke_editplus_mvp.py` without arguments: exit 2, argparse's "the following arguments are required: --image, --live-volume" (TR-EDITPLUS-008, 009). Neither run against a target.
+
+**Deliberate defects (TR-EDITPLUS-011), `python tools/plant_defects.py specs/mia/goals/G-V4.EDITPLUS/defects/T-02.json --python <venv python>`, every defect CAUGHT:**
+
+| Defect | Failing checks | Result |
+|---|---|---|
+| the move skipped | TC-API-101 (files, postgres), TC-API-102 | CAUGHT, TC-API-101 among them |
+| `copy: "moved"` without a move (a refused move answered `moved`) | TC-API-102 | CAUGHT |
+| a write to the copy while the live store is away | TC-API-103 (files, postgres) | CAUGHT, both cases |
+
+No baseline on this branch (REPLAY's comes with its merge, D-808); without a defect `test_editplus_backend.py` is all green, so no failure in the table fails without its defect.
+
+**Merge of `goal/v4`:** not needed for T-02.
+
+**Open questions for the owner (recommended option first)**
+3. A write that changes nothing (route 9 with the same content, `changed: false`; the same for 10) still runs the move and answers `copy: "moved"` (or `"behind"`). REQ-API-102 speaks of "a write that succeeds", REQ-API-103 of the key in every answer of the four routes while a copy is set. Options: (a) keep it: the answer always carries the key, and the move then also carries an earlier `behind` write of that graph (recommended); (b) no move and no key when nothing was written.
+4. With a copy set and a files live store whose folder is missing, route 2 now answers `live_reachable: false` (the same `_opened` serves route 2 and the writes), as REQ-API-104's case needs for the page (TC-GA-167). Options: (a) keep it, the same answer as for a database that does not answer (recommended); (b) route 2 unchanged (`true`) and only the writes refused.

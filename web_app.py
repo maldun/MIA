@@ -792,7 +792,7 @@ app.register_blueprint(create_graph_blueprint(_workflow_library))          # IF-
 if _graph_copy is None:
     app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(_live_store, _graph_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins))      # IF-104 v2 under the same session (REQ-API-030)
 else:          # the graphs are read from the copy, the writes go to the live store (REQ-API-060, D-544)
-    app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(_graph_copy, _graph_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins, live=_live_store))
+    app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(_graph_copy, _graph_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins, live=_live_store, log=logger.warning))
 app.register_blueprint(create_trust_persona_blueprint(os.path.join(FPATH, cfg.get("source_trust_file") or "data/source_trust.json"),      # the file build_trust reads
                                                       os.path.join(FPATH, cfg.get(CONST.PERSONA_FILE_KEY, "data/persona.json")), socketio.emit))
 _chat_token = cfg.get(CONST.CHAT_TOKEN_KEY, app.config["EDITOR_TOKEN_INFO"][0])
