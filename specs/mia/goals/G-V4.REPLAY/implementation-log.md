@@ -149,10 +149,11 @@ None.
 ## Decisions
 - No new decision taken (REPLAY's D-719 left untouched). T-02 applied D-719 (1) and (2).
 - T-03: none taken (next free D-842 left for the owner); D-697, D-701 and D-719 (2) applied.
+- D-842 (owner, 2026-11-30, finding 12): the boundary after a `mismatch` jump is identical; `playSpan`, its unit test, the note and the planted defect's old text in `defects/T-03.json` changed; JS unit suite 322 pass, page checks unchanged (18 pass, the 5 of later tasks fail), all 7 planted defects still caught.
 
 ## Open questions for Phase 4
 1. (Answered by D-719, built in T-02.) Should `plant_defects.py` subtract a run without the defect (or take a test name per check), so a check file that still holds red checks of later tasks gives a clean "caught"? T-01 did it by hand (finding 3). A tool change beyond T-01's Node runner, so not done here.
 2. The early greens of finding 2 (TC-GA-081, 083, 084, 086, 097, 102, 103): T-02 to T-05 to show each can fail (D-719 (2)). T-02 done: 081, 083, 084 (T-02 section); also 086 failed on a T-02 defect. T-03 done: 086, 089 (T-03 section). Open: 097, 102, 103 (T-05), 109 (T-07, finding 11).
 3. Shared modules with CONTEXT and EDITPLUS changed by T-02: `viewer.js` (`drawPlayed` and `drawPlayedGraph`), `drawing.js` (`visNode` marks, new `visEdge`), `app.js` (`graphReplayTest.marks`); `editor.js`, `edit-model.js`, `edit-panel.js` not touched. Changed by T-01: `viewer.js` (`areas().historyRow`, `onHistory`, one line in `showHistory`), `api.js` (`changes`), `app.js` (`createReplay`, `graphReplayTest`); whoever merges second resolves.
-4. (T-03, finding 12.) The boundary of a version with a mismatch: `identical` false (page-interface-note.md, built) or true after the jump (test-spec.md's edge row)? Proposal: keep the note's `false` (the record did not explain the version, as TC-GA-107 counts it) and amend the edge row's words to "one jump only; no second jump at that version".
+4. (Answered by D-842: identical after the jump, the edge row stands.) (T-03, finding 12.) The boundary of a version with a mismatch: `identical` false (page-interface-note.md, built) or true after the jump (test-spec.md's edge row)? Proposal: keep the note's `false` (the record did not explain the version, as TC-GA-107 counts it) and amend the edge row's words to "one jump only; no second jump at that version".
 5. (T-03, finding 10.) TC-GA-105 needs `comparison.js` (T-04) before it can run in the worktree; T-04 or T-06 runs it for real.

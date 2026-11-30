@@ -4,7 +4,7 @@
    "new": "\n",
    "checks": ["tests/acceptance/graph_replay_page.test.mjs"]},
   {"name": "the boundary check always saying identical (TR-REPLAY-013)", "file": "graph_app/playback.js",
-   "old": "const identical = !misfit && contentOf(graph) === contentOf(contents[v]);",
+   "old": "const identical = contentOf(graph) === contentOf(contents[v]);",
    "new": "const identical = true;",
    "checks": ["tests/acceptance/graph_replay_page.test.mjs"]},
   {"name": "the records of a span not chained: only the end version's record played (D-719, TC-GA-086)", "file": "graph_app/playback.js",

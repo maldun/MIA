@@ -97,13 +97,13 @@ test('a version kept before the record and a restore are one named jump each, to
 
 test('an entry that does not fit is a mismatch jump to its version, the rest of that record skipped, the span going on (REQ-GA-109, D-697)', () => {
   // Example: record 2 = [2.1 b t1 -> t2, 2.2 b from t7 (stale), 2.3 b t2 -> t4]: steps 2.1, jump 2 mismatch (n 2, change_step b), 3.1;
-  // boundary 2 not identical, 3 identical; no second jump at version 2
+  // boundary 2 identical after the jump (D-842), 3 identical; no second jump at version 2
   const records = [editor(2, [changeB(1, 't1', 't2'), changeB(2, 't7', 't8'), changeB(3, 't2', 't4')]), editor(3, [changeB(1, 't2', 't3')])];
   const { steps, boundaries } = playSpan({ records, contents: CONTENTS, from: 1, to: 3 });
   assert.deepEqual(show(steps), ['entry 2.1', 'jump 2 mismatch', 'entry 3.1']);
   assert.deepEqual([steps[1].n, steps[1].op, steps[1].target], [2, 'change_step', 'b']);
   assert.deepEqual(steps[1].graph, CONTENTS[2]);
-  assert.deepEqual(boundaries, [{ version: 2, identical: false }, { version: 3, identical: true }]);
+  assert.deepEqual(boundaries, [{ version: 2, identical: true }, { version: 3, identical: true }]);
 });
 
 test('a boundary that is not identical is a differs jump to the kept version, and the span goes on from it (REQ-GA-110, 111)', () => {

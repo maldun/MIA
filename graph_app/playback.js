@@ -98,10 +98,15 @@ export function playSpan({ records, contents, from, to }) {
       }
       steps.push({ kind: 'entry', version: v, n: e.n, op: e.op, target: e.target, jump: null, entry: e, graph });
     }
-    const identical = !misfit && contentOf(graph) === contentOf(contents[v]);
+    if (misfit) {
+      // the mismatch jump already brought the played graph to the kept version, so its boundary is identical (D-842)
+      jump(v, 'mismatch', { n: misfit.n, op: misfit.op, target: misfit.target, entry: misfit });
+      boundaries.push({ version: v, identical: true });
+      continue;
+    }
+    const identical = contentOf(graph) === contentOf(contents[v]);
     boundaries.push({ version: v, identical });
-    if (misfit) jump(v, 'mismatch', { n: misfit.n, op: misfit.op, target: misfit.target, entry: misfit });
-    else if (!identical) jump(v, 'differs');
+    if (!identical) jump(v, 'differs');
   }
   return { steps, boundaries };
 }
