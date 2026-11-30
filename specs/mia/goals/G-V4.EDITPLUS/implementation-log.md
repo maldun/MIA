@@ -35,5 +35,6 @@ The tool has no baseline on this branch (REPLAY's baseline comes with its merge,
 **Merge of `goal/v4`:** not needed for T-01.
 
 **Open questions for the owner (recommended option first)**
+(1 and 2 answered by D-910, owner 2026-11-30: both (a), as built.)
 1. Route 14 with an unknown or non-integer `version` of the source: IF-104 v3 has no error row for it. Built: 404 `not_found` with `"detail": "version"` (as routes 4 and 10), checked with "the two graphs", before the kinds (as the v3 Python mock reads it). Options: (a) keep it and add the row to IF-104 v3 at a later joint amendment (recommended); (b) keep it unwritten (behaviour only in the code).
 2. Route 14 while a copy is set reads the source step from the live store (the writer's store), not from the copy the read routes show. Options: (a) the live store, the master, so the copied data is what is kept there (recommended; T-02's write path names it); (b) the copy, as the page shows it.
