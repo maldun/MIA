@@ -5,7 +5,7 @@ import { storeEntry, graphStatus } from './store-note.js';
 import { filterGraphs, entryLabel } from './list-filter.js';
 import { pictureOf } from './adapter.js';
 import { problemText } from './problems.js';
-import { placed, layered } from './arrangement.js';
+import { placed, layered, freePlaces } from './arrangement.js';
 import { loadSettings, saveSettings, validSettings, drawingOptions } from './settings.js';
 import { kindOf, isWorkflow } from './step-marks.js';
 import { stepFields, connectionFields, storedText } from './panel.js';
@@ -80,8 +80,11 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   let storeAnswer = null;  // what the store route said at start (REQ-GA-018)
   let storeFailed = false; // a later route answered 503: the entry says so until a route answers again (V-10)
   let working = null;      // the editor's working copy, drawn in place of the shown version (G-V4.EDIT)
+  let selected = {};       // {step} or {connection} the owner selected, or {} (kept through a playback, G-V4.REPLAY REQ-GA-120)
+  let playPlaces = null;   // the places of the steps of a playback or comparison, null outside one (G-V4.REPLAY REQ-GA-121, 122, D-696)
+  let editState = null;    // the editor's last edit state word (REPLAY reads it, REQ-GA-127)
   // what an editor listens to or decides; with no editor nothing is called and the page stays VIEW's
-  const editor = { opened: [], selection: [], connect: [], decorate: [], history: [], guard: null };
+  const editor = { opened: [], selection: [], connect: [], decorate: [], history: [], editState: [], guard: null };
   const tell = (listeners, ...args) => listeners.forEach((fn) => fn(...args));
   const graphShown = () => working ?? shown?.graph;
 
@@ -163,6 +166,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   /** the picture of the shown version at its places; what cannot be drawn and the steps listed in the left column (REQ-GA-024 to 031) */
   function draw() {
     working = null;
+    playPlaces = null;
+    selected = {};
     picture = pictureOf(shown);
     theDrawing().show({ nodes: placed(picture.nodes, saved, moved), edges: picture.edges }, drawingOptions(settings));
     drawing.setConnecting?.(false);
@@ -176,6 +181,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
    *  solver; an end that is not there is drawn as a missing step; a drag between two steps is a connection (G-V4.EDIT section 2, 4) */
   function drawWorkingCopy(graph) {
     working = graph;
+    playPlaces = null;
+    selected = {};
     const ids = new Set(graph.nodes.map((n) => n.id));
     const problems = graph.edges.flatMap((e) => ['from', 'to'].filter((end) => !ids.has(e[end]))
       .map((end) => ({ problem: 'missing_step', connection: e.id, step: e[end], end })));
@@ -187,17 +194,39 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     selection.replaceChildren(hint);
   }
 
-  /** a played graph with the marks of its step (G-V4.REPLAY, REQ-GA-100): the left column reads the played graph, nothing is connected */
-  function drawPlayedGraph({ graph, marks }) {
+  /** a played graph with the marks of its step (G-V4.REPLAY, REQ-GA-100): the left column reads the played graph and keeps the selection
+   *  (REQ-GA-120), nothing is connected. Places (REQ-GA-121, 122, D-696): the first picture (`begin`) is laid out afresh with only the saved
+   *  arrangement held, so the steps stand where the start version's layout puts them; every later picture holds each step at the place it
+   *  got, and a step not placed yet starts in a free slot of its layer. Nothing is saved. */
+  function drawPlayedGraph({ graph, marks, begin }) {
     working = graph;
     picture = pictureOf({ graph: { ...shown.graph, ...graph }, steps: shown.steps, problems: [] });
     const nodes = picture.nodes.map((n) => (marks.nodes[n.id] ? { ...n, change: marks.nodes[n.id], label: `${n.label} · ${marks.nodes[n.id]}` } : n));
     const edges = picture.edges.map((e) => (marks.edges[e.id] ? { ...e, change: marks.edges[e.id], label: marks.edges[e.id] } : e));
-    const shownPlaces = theDrawing().positions();
-    drawing.show({ nodes: placed(nodes, { ...saved, ...shownPlaces }, moved), edges }, drawingOptions(settings));
+    const first = begin || playPlaces === null;
+    playPlaces = first ? {} : { ...playPlaces, ...theDrawing().positions() };
+    const held = placed(nodes, { ...playPlaces, ...saved }, {});
+    theDrawing().show({ nodes: first ? held : freePlaces(held, edges), edges }, drawingOptions(settings));
     drawing.setConnecting?.(false);
     stepList.replaceChildren(...picture.nodes.map((n) => stepEntry(n.id)));
-    selection.replaceChildren(hint);
+    showSelected();
+  }
+
+  /** the remembered selection as the picture now draws it, or "Nothing selected." while the picture does not have it (REQ-GA-044, 120) */
+  function showSelected() {
+    const edge = selected.connection && graphShown()?.edges.find((e) => e.id === selected.connection);
+    if (selected.step && picture?.nodes.some((n) => n.id === selected.step)) showStep(selected.step);
+    else if (edge) showSelection(`connection ${edge.id}`, connectionFields(edge), edge);
+    else selection.replaceChildren(hint);
+  }
+
+  /** a step's fields and stored text in the left column; a missing step names only its kind */
+  function showStep(id) {
+    const step = graphShown()?.nodes.find((n) => n.id === id);
+    const node = picture.nodes.find((n) => n.id === id);
+    const workflow = isWorkflow(graphShown());
+    const kind = step ? kindOf(step, workflow).kind : node.kind;
+    showSelection(`step ${id}`, stepFields(step ?? { id }, kind, workflow ? shown.steps?.[id] : null), step ?? { id, missing: true });
   }
 
   /** a step of the step list: the other way to a step besides the picture, by Tab, the arrow keys and Enter (REQ-GA-041) */
@@ -282,12 +311,9 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     },
     /** a step's fields and stored text in the left column (REQ-GA-036, 037); a missing step names only its kind */
     async selectStep(id) {
-      const step = graphShown()?.nodes.find((n) => n.id === id);
-      const node = picture?.nodes.find((n) => n.id === id);
-      if (!node) return controller.selectNothing();
-      const workflow = isWorkflow(graphShown());
-      const kind = step ? kindOf(step, workflow).kind : node.kind;
-      showSelection(`step ${id}`, stepFields(step ?? { id }, kind, workflow ? shown.steps?.[id] : null), step ?? { id, missing: true });
+      if (!picture?.nodes.some((n) => n.id === id)) return controller.selectNothing();
+      showStep(id);
+      selected = { step: id };
       tell(editor.selection, { step: id });
     },
     /** a connection's ends, role and stored text in the left column (REQ-GA-036) */
@@ -295,11 +321,13 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       const edge = graphShown()?.edges.find((e) => e.id === id);
       if (!edge) return controller.selectNothing();
       showSelection(`connection ${id}`, connectionFields(edge), edge);
+      selected = { connection: id };
       tell(editor.selection, { connection: id });
     },
     /** nothing selected leaves the left column without fields (REQ-GA-044) */
     async selectNothing() {
       selection.replaceChildren(hint);
+      selected = {};
       tell(editor.selection, {});
     },
     /** the versions of the open graph, newest first (REQ-GA-038) */
@@ -360,7 +388,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       else draw();
     },
     /** a played graph in place of the shown version (G-V4.REPLAY): `marks` {nodes, edges} by ID give a step or connection its `change` word,
-     *  also in its label (page-interface-note.md section 2); the steps keep the places they have; null draws the shown version again */
+     *  also in its label (page-interface-note.md section 2); `begin` starts a playback or comparison: its places are laid out afresh and then
+     *  kept (REQ-GA-121, 122); null draws the shown version again */
     drawPlayed(played) {
       if (!shown) return;
       if (played) drawPlayedGraph(played);
@@ -379,7 +408,13 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     /** the edit state `editing`, `editable` or `read-only` at the end of the status line, until another version is drawn (REQ-GA-017 changed) */
     showEditState(word) {
       if (shown) status.textContent = graphStatus(shown, word);
+      editState = word;
+      tell(editor.editState, word);
     },
+    /** fn(word) each time the editor says its edit state (G-V4.REPLAY reads whether an editing session runs, REQ-GA-127, D-705) */
+    onEditState(fn) { editor.editState.push(fn); },
+    /** the editor's last edit state word: `editing` while a session runs */
+    editState() { return editState; },
     /** the elements an editor or the replay part adds to */
     areas() { return { actionsRow: areaOf('actions-row'), leftColumn: areaOf('left-column'), picture: areaOf('picture'), historyRow: areaOf('history-row') }; },
     /** fn(answer) each time the history list is drawn, with the read answer of the version shown, or null while no history is open (G-V4.REPLAY,

@@ -92,3 +92,6 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .confirm { color: var(--text); background: var(--glass-solid); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow); padding: var(--space-4); }
 .confirm-question { margin: 0 0 var(--space-3); }
 .confirm-buttons { display: flex; gap: var(--space-2); justify-content: flex-end; }
+/* the replay part (G-V4.REPLAY): the list kept short and scrolled to its current entry (REQ-GA-118, 119) */
+.replay-list { max-height: 6rem; overflow: auto; }
+.replay-list [aria-current="step"] { background: var(--hover); font-weight: 600; }

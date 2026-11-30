@@ -2,7 +2,9 @@
 // changeList, REQ-GA-091 to 096) and the controls of a playback. Only reads (route 7); every text of a record goes in as text (REQ-GA-096).
 // T-01 built the list, T-02 the playback step by step: the played graph drawn with the mark of the changed part (REQ-GA-097 to 102); T-03 the
 // span From to To, its named jumps, the check at each boundary and the line of a failed route (REQ-GA-103 to 112); T-04 the comparison of
-// From and To: the net difference listed and both versions in one picture with three marks (REQ-GA-113 to 117); the layout comes with T-05.
+// From and To: the net difference listed and both versions in one picture with three marks (REQ-GA-113 to 117); T-05 the layout: the current
+// step highlighted and in view, the places kept (the viewer's `begin`), no playback or comparison while an editing session runs (REQ-GA-118
+// to 127). The part only reads; its only controls are Start, Back, Forward, End, Compare, From and To (REQ-GA-125, 126).
 import { entryText, reasonText, recordHead, recordKindWords, entriesInOrder } from './change-list.js';
 import { playSpan } from './playback.js';
 import { difference } from './comparison.js';
@@ -79,7 +81,8 @@ export function createReplay({ document, viewer, api }) {
 
   const recordOf = (v) => records.find((r) => r.version === v);
   const offer = (control, on) => (on ? control.removeAttribute('disabled') : control.setAttribute('disabled', ''));
-  const canStart = () => loaded && shownVersion !== null && from < to;
+  const editing = () => viewer.editState() === 'editing';      // read, never set (D-705)
+  const canStart = () => loaded && shownVersion !== null && from < to && !editing();
   /** the line of a failed route, or none (REQ-GA-112) */
   const sayFailure = (err) => errorSlot.replaceChildren(...(err ? [el('p', { 'data-replay-error': '', class: 'replay-error', role: 'alert' }, failureText(err))] : []));
 
@@ -132,8 +135,19 @@ export function createReplay({ document, viewer, api }) {
     select.value = String(chosen ?? '');
   }
 
+  /** the list item of the current step (an entry, or the jump of its version), marked `aria-current="step"` and scrolled into the list's view;
+   *  none at the start or outside a playback (REQ-GA-119) */
+  function highlight() {
+    const s = mode === 'playback' && step > 0 ? steps[step - 1] : null;
+    if (!s) return;
+    const item = list.querySelector(s.kind === 'jump' ? `[data-jump="${s.version}"]` : `[data-entry="${s.version}.${s.n}"]`);
+    item?.setAttribute('aria-current', 'step');
+    item?.scrollIntoView?.({ block: 'nearest' });
+  }
+
   function render() {
     list.replaceChildren(...listItems());
+    highlight();
     line.textContent = lineText();
     choices(fromChoice, from, (v) => v < to);
     choices(toChoice, to, (v) => v > from);
@@ -148,7 +162,7 @@ export function createReplay({ document, viewer, api }) {
   const playedGraph = (k) => (k === 0 ? start0 : steps[k - 1].graph);
 
   /** the picture of the current step: a removed step or connection stays drawn, marked, until the next step (D-702) */
-  function drawStep() {
+  function drawStep(begin = false) {
     const marks = { nodes: {}, edges: {} };
     let graph = playedGraph(step);
     if (step > 0 && steps[step - 1].kind === 'entry') {      // a jump marks nothing: the whole picture is the kept version
@@ -158,7 +172,7 @@ export function createReplay({ document, viewer, api }) {
       if (verb === 'remove') graph = playedGraph(step - 1);
     }
     shownMarks = { ...marks.nodes, ...marks.edges };
-    viewer.drawPlayed({ graph, marks });
+    viewer.drawPlayed({ graph, marks, begin });
   }
 
   /** back to the record of the version shown; its picture drawn again without a mark (REQ-GA-102) */
@@ -203,6 +217,11 @@ export function createReplay({ document, viewer, api }) {
   }
 
   viewer.onHistory((answer) => { follow(answer); });
+  // an editing session draws its working copy: a playback or comparison running then is left, and none is offered until Keep or Discard
+  viewer.onEditState(() => {
+    if (editing() && mode !== 'record') leave();
+    render();
+  });
   fromChoice.addEventListener('change', () => { from = Number(fromChoice.value); render(); });
   toChoice.addEventListener('change', () => { to = Number(toChoice.value); render(); });
   /** route 4's content of each version, or null when a read failed (said, REQ-GA-112) or another version was shown meanwhile */
@@ -229,7 +248,7 @@ export function createReplay({ document, viewer, api }) {
     ({ steps, boundaries } = playSpan({ records, contents, from, to }));
     mode = 'playback';
     step = 0;
-    drawStep();
+    drawStep(true);
     render();
   });
   const move = (by) => {
@@ -247,7 +266,7 @@ export function createReplay({ document, viewer, api }) {
     differences = difference(contents[from], contents[to]);
     const { graph, marks } = comparedPicture(contents[from], contents[to], differences);
     shownMarks = { ...marks.nodes, ...marks.edges };
-    viewer.drawPlayed({ graph, marks });
+    viewer.drawPlayed({ graph, marks, begin: true });
     render();
   });
   forward.addEventListener('click', () => move(1));
