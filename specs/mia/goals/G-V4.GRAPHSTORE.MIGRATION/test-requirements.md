@@ -1,6 +1,6 @@
 # Test requirements: G-V4.GRAPHSTORE.MIGRATION
 
-**Test spec:** `test-spec.md`   **Status:** Approved by the owner 2026-11-29 (each item signed); written by the agent by delegation (D-560). Staged copy of amendments A-242 and A-243 (D-574, D-575): TR-MIGRATION-001, 005, 009, 011 changed by A-243; TR-MIGRATION-003 by A-242; TR-MIGRATION-001, 009, 010 (Applies to) by A-244 (D-578)
+**Test spec:** `test-spec.md`   **Status:** Approved by the owner 2026-11-29 (each item signed); written by the agent by delegation (D-560). Staged copy of amendments A-242 and A-243 (D-574, D-575): TR-MIGRATION-001, 005, 009, 011 changed by A-243; TR-MIGRATION-003 by A-242; TR-MIGRATION-001, 009, 010 (Applies to) by A-244 (D-578); TR-MIGRATION-009 (defect list) by A-245 (D-580)
 
 At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/test-requirements.md` (new section at the end), through an owner's script as for RUN. TR-CORE-001 and 002 (the failing backend) and TR-TRANSFER-004 (interruptions counted by writes) are adopted where named.
 
@@ -111,11 +111,11 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Requirement: HR-002
 - Group: CR
 - Kind: setup
-- Text: In the task that turns a check green, a planted defect shall make it fail, logged in the implementation log: only the newest version moved; a note dropped; a derived document moved; one graph saved before the bad one is found; a version moved twice on a re-run; the trial writing to the live store; a fingerprint of other rows accepted; removal before the archive; a removed version left behind; a remove of `graphs`; an import that always adds a version; a changed import saved without the yes; chat imported; a Core without store in the app; no `graph_unused`; a store error raised; a run without its answer step started; a snapshot without graph items; a restore by pointer; a half restore; an old item not mapped; review seeded over an old row; a `workflows` write left in `sync_skills`; a moved graph saved into the library store instead of the graph store; a trial that copies only the library store; a removal that also removes from the graph store; a restore saved into the library store; review seeded into the library store (A-243).
+- Text: In the task that turns a check green, a planted defect shall make it fail, logged in the implementation log: only the newest version moved; a note dropped; a derived document moved; one graph saved before the bad one is found; a version moved twice on a re-run; the trial writing to the live store; a fingerprint of other rows accepted; removal before the archive; a removed version left behind; a remove of `graphs`; an import that always adds a version; a changed import saved without the yes; chat imported; a Core without store in the app; no `graph_unused`; a store error raised; a run without its answer step started; a snapshot without graph items; a restore by pointer; a half restore; an old item not mapped; review seeded over an old row; a `workflows` write left in `sync_skills`; a moved graph saved into the library store instead of the graph store; a trial that copies only the library store; a removal that also removes from the graph store; a restore saved into the library store; review seeded into the library store (A-243); "not kept" compared with the first old version instead of the one before it; `migrate` records checked for version 1 only; the smallest instead of the greatest earlier moved version restored; the catch of store errors moved around the library's lookup (A-245).
 - Rationale: a check that cannot fail proves nothing; the list names one defect per check, each the likeliest way the requirement is missed.
 - Credibility aspect: discriminating power
 - Verified by: inspection (the implementation log)
-- Status: Approved (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
+- Status: Approved
 
 ### TR-MIGRATION-010 – Protected checks stay unchanged
 - Applies to: TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-212

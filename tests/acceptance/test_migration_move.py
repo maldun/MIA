@@ -1,7 +1,9 @@
 """
 Acceptance tests of the move of the old graph documents and of the removal of the old rows (groups MV, TR, RM of G-V4.GRAPHSTORE.MIGRATION):
 TC-WFM-200 to TC-WFM-208, TC-SLY-042 and TC-WFM-217 (REQ-WFM-200 to 215, REQ-SLY-040, REQ-WFM-228); the cases of amendment A-244 (D-578,
-Verify findings V-1, V-2, V-4): TC-WFM-203 (c), TC-WFM-204 (equal versions), TC-WFM-206 (d).
+Verify findings V-1, V-2, V-4): TC-WFM-203 (c), TC-WFM-204 (equal versions), TC-WFM-206 (d); the cases of amendment A-245 (D-580, re-verify
+finding R-1): TC-WFM-203 (d), TC-WFM-204 (A, B, A). The A-245 cases are green on the code they were drafted against (the code was right, the checks
+had a gap); each is shown able to fail by its planted defect in fix-round/defects-a245.json (TR-MIGRATION-009).
 
 The old `review` is the extension's document, built at test time with its counts asserted (TR-MIGRATION-002); old rows are written straight
 through the backend with chosen authors and times (helpers/migration_stores.py). The fingerprint of the one-version `review` store is the
@@ -243,6 +245,27 @@ class AllOrNothing(unittest.TestCase):
         # And: the report names z9 with the record's refusal and says nothing was moved
         self.assertEqual((report["moved"], report["refused"]), (False, [{"graph": "z9", "rule": "schema", "detail": "source_author"}]))
 
+    @mark.req("REQ-WFM-206")
+    def test_a_refused_migrate_record_of_a_later_version_stops_the_whole_move(self):
+        """TC-WFM-203 (d) (A-245, R-1): old a1 by the owner and z9 whose version 1 is by the owner and whose version 2 (other content) has an empty
+        author: the record of z9 version 2 would be refused, so nothing is written and z9 is named with schema and source_author.
+
+        Example: report["refused"] == [{"graph": "z9", "rule": "schema", "detail": "source_author"}]; every table as before.
+        """
+        # Given: a1 by the owner; z9 in two versions of different content, the second with an empty author (written below the save path)
+        backend = files_store(self)
+        ms.write_old(backend, "workflows", "a1", ms.plain_document("a1"), "owner", ms.STAMPS[0])
+        ms.write_old(backend, "workflows", "z9", ms.plain_document("z9", "first"), "owner", ms.STAMPS[0])
+        ms.write_old(backend, "workflows", "z9", ms.plain_document("z9", "second"), "", ms.STAMPS[1])
+        before = entries(backend)
+        # When: the move runs
+        report = graph_migration.move_documents(Storage(backend))
+        # Then: nothing was written, a1 and z9 version 1 included
+        self.assertEqual(entries(backend), before)
+        self.assertEqual((backend.ids("graphs"), backend.ids("graph_changes")), ([], []))
+        # And: the report names z9 with the refusal of its version 2's record and says nothing was moved
+        self.assertEqual((report["moved"], report["refused"]), (False, [{"graph": "z9", "rule": "schema", "detail": "source_author"}]))
+
 
 class RunAgain(unittest.TestCase):
     @mark.req("REQ-WFM-207")
@@ -283,6 +306,33 @@ class RunAgain(unittest.TestCase):
         self.assertEqual([(r["entries"][0]["source_version"], r["version"]) for _, r in sorted(once[1].items())], [(1, 1), (3, 2)])
         # And: its report still says version 2 was not kept
         self.assertEqual((report["rows"][0]["versions"], report["rows"][0]["differences"]), ([3, 2], ["version 2: not kept, same content as version 1"]))
+
+    @mark.req("REQ-WFM-207")
+    def test_a_version_equal_to_an_older_one_but_not_to_the_one_before_is_kept(self):
+        """TC-WFM-204 (A, B, A) (A-245, R-1): old versions A, B, A; "not kept" compares with the version before it only, so version 3 (A again
+        after B) is kept; the move run twice gives stored A, B, A both times and the second run writes nothing.
+
+        Example: stored versions [1, 2, 3] with contents A, B, A after both runs; records g/1, g/2, g/3 naming old 1, 2, 3; second write log [].
+        """
+        # Given: the old graph g in versions A, B, A
+        backend = files_store(self)
+        a, b = ms.plain_document("g", "A"), ms.plain_document("g", "B")
+        for doc, time in zip((a, b, a), ms.STAMPS):
+            ms.write_old(backend, "workflows", "g", doc, "owner", time)
+        # When: the move runs once
+        graph_migration.move_documents(Storage(backend))
+        # Then: three stored versions, the third with the content of the first, one record per old version
+        model = GraphModel(Storage(backend))
+        once = (numbers(backend, "g"), changes(backend), [ms.content(model.read_graph("g", n)) for n in numbers(backend, "g")])
+        self.assertEqual(once[0], [1, 2, 3])
+        self.assertEqual((once[2][2], once[2][1] != once[2][0]), (once[2][0], True))
+        self.assertEqual([(r["entries"][0]["source_version"], r["version"]) for _, r in sorted(once[1].items())], [(1, 1), (2, 2), (3, 3)])
+        # When: the move runs again, every write logged
+        log = WriteLog(backend)
+        graph_migration.move_documents(Storage(log))
+        # Then: it wrote nothing; versions, records and contents are those of the first run
+        self.assertEqual(log.log, [])
+        self.assertEqual((numbers(backend, "g"), changes(backend), [ms.content(model.read_graph("g", n)) for n in numbers(backend, "g")]), once)
 
     @mark.req("REQ-WFM-207")
     def test_an_interrupted_move_finishes_on_the_next_run(self):

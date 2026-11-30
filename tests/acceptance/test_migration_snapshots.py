@@ -2,7 +2,9 @@
 Acceptance tests of stored graphs in snapshots and of the review seed (groups SN and DW of G-V4.GRAPHSTORE.MIGRATION): TC-WFM-212 to TC-WFM-215
 (REQ-WFM-222 to 226; OC-2), on the real WorkflowLibrary (IF-203 v4) over a new files store (TR-MIGRATION-011). Amendment A-244 (D-578, Verify
 finding V-6): an old item whose table and ID no `migrate` entry names (a derived document) is skipped with a note in the answer, and a version the
-move did not keep restores the stored version of the version before it (TC-WFM-214 (b)).
+move did not keep restores the stored version of the version before it (TC-WFM-214 (b)). Amendment A-245 (D-580, re-verify finding R-1): that
+version is the one made from the greatest moved old version up to the item's, not the smallest (TC-WFM-214 (c); green on the code it was drafted
+against, shown able to fail by its planted defect in fix-round/defects-a245.json, TR-MIGRATION-009).
 
 A version that breaks a rule of today is written below the save path, through the backend itself (TR-MIGRATION-006); a snapshot record with a
 chosen item order is written with Storage.put, as the library writes one. The old `review` is the extension's document (TR-MIGRATION-002).
@@ -182,6 +184,37 @@ class GraphItems(SnapshotCase):
         self.assertEqual(self.content("review", 3), self.content("review", 1))
         # And: verify_claim is skipped and named in the answer
         self.assertEqual(answer, {"kept_as": "before restore of mid", "skipped": [items[1]]})
+
+    @mark.req("REQ-WFM-225")
+    def test_a_version_not_kept_restores_the_greatest_earlier_moved_version(self):
+        """TC-WFM-214 (c) (A-245, R-1): old g in versions A, B, B; the move keeps old 1 and 2 (migrate entries for both) and not old 3; a snapshot
+        naming old g version 3 restores, after an edit and the removal, the content of the stored version made from old 2 (B), not from old 1 (A).
+
+        Example: g versions [1, 2, 3, 4]; content of 4 == content of 2 (B) != content of 1 (A).
+        """
+        # Given: old g in versions A, B, B; the snapshot `late` naming old version 3
+        a, b = ms.plain_document("g", "A"), ms.plain_document("g", "B")
+        for doc, time in zip((a, b, b), ms.STAMPS):
+            ms.write_old(self.backend, "workflows", "g", doc, "owner", time)
+        self.put_snapshot("late", [{"kind": "workflows", "id": "g", "version": 3}])
+        # And: the real move (old 3 not kept: entries for old 1 and 2 only), an edit of the stored g, the removal of the old rows
+        report = graph_migration.real_move(self.storage)
+        self.assertEqual(self.versions("g"), [1, 2])
+        self.assertEqual(sorted(r["entries"][0]["source_version"] for r in (self.storage.get("graph_changes", i)["doc"]
+                                                                            for i in self.backend.ids("graph_changes"))), [1, 2])
+        newest = self.model.read_graph("g")
+        self.assertEqual(ms.stored(self.backend, dict(newest, description=newest["description"] + "\nedited by the owner")), 3)
+        report_path, _ = graph_migration.write_report(report, temporary(self, "reports-"))
+        graph_migration.remove_old_rows(self.storage, report_path, temporary(self, "archive-"))
+        self.assertEqual(self.backend.ids("workflows"), [])
+        # When: the owner restores `late`
+        answer = self.lib.restore_snapshot("late", OWNER)
+        # Then: g gets version 4 with the content of stored version 2 (made from old 2, the greatest moved old version up to 3)
+        self.assertEqual(self.versions("g"), [1, 2, 3, 4])
+        self.assertEqual(self.content("g", 4), self.content("g", 2))
+        self.assertNotEqual(self.content("g", 4), self.content("g", 1))
+        # And: nothing was skipped
+        self.assertEqual(answer, {"kept_as": "before restore of late"})
 
 
 class ReviewSeed(unittest.TestCase):
