@@ -67,5 +67,6 @@ No baseline on this branch (REPLAY's comes with its merge, D-808); without a def
 **Merge of `goal/v4`:** not needed for T-02.
 
 **Open questions for the owner (recommended option first)**
+(3 and 4 answered by D-911, owner 2026-11-30: both (a), as built.)
 3. A write that changes nothing (route 9 with the same content, `changed: false`; the same for 10) still runs the move and answers `copy: "moved"` (or `"behind"`). REQ-API-102 speaks of "a write that succeeds", REQ-API-103 of the key in every answer of the four routes while a copy is set. Options: (a) keep it: the answer always carries the key, and the move then also carries an earlier `behind` write of that graph (recommended); (b) no move and no key when nothing was written.
 4. With a copy set and a files live store whose folder is missing, route 2 now answers `live_reachable: false` (the same `_opened` serves route 2 and the writes), as REQ-API-104's case needs for the page (TC-GA-167). Options: (a) keep it, the same answer as for a database that does not answer (recommended); (b) route 2 unchanged (`true`) and only the writes refused.
