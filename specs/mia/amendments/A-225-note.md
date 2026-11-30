@@ -1,6 +1,6 @@
 # A-225: IF-301 v6, the header of a context graph, the field language and the eight rules of the context kind (G-V4.CONTEXT Plan, 2026-11-28)
 
-Status: **draft, review points decided (D-641); agreed by VIEW (D-642), EDIT (D-643), the run (D-644) and CONTEXT (this goal's author); applied by the parent after RUN's merge; a joint amendment of IF-301, which is frozen at G-V4 (D-631).** Consumers to agree: VIEW, EDIT, CONTEXT, the run (G-V4.GRAPHAPI.RUN).
+Status: **installed by the owner (`d73f714f`, IF-301 v6 text `1dba330d`) and recorded applied at G-V4 (Joint amendments, CONTEXT's Commit `f1357d0d`); review points decided (D-641); agreed by VIEW (D-642), EDIT (D-643), the run (D-644) and CONTEXT (this goal's author); applied by the parent after RUN's merge; a joint amendment of IF-301, which is frozen at G-V4 (D-631).** Consumers to agree: VIEW, EDIT, CONTEXT, the run (G-V4.GRAPHAPI.RUN).
 
 - Text: `A-225/IF-301-graph-tables.md`, a full copy of IF-301 v5 as RUN's A-189 draft has it (`goal/v4.graphapi.run` at `362180c7`) with the v6 changes. v5 is not merged into `goal/v4` yet, so A-225 is applied after RUN's merge; if v5 changes before then, A-225 is rebased onto it.
 - From: prototype round 06 (`prototype/g-v4`, CP26 to CP29, findings 2, 3, 6, 8, 10), decisions D-632 to D-634, D-639 (F2, F6, F10) and the carry-over D-640.

@@ -1,6 +1,6 @@
 # A-228: a field list that contradicts itself is not in the field language (G-V4.CONTEXT T-01, 2026-11-29)
 
-Status: **drafted, for the owner's approval.** Staged in `specs/mia/amendments/A-228/`, installed by `bash tools/apply_amendment_a228.sh --do`.
+Status: **approved by the owner 2026-11-30 and installed (`59cb3dea`).** Staged in `specs/mia/amendments/A-228/`, installed by `bash tools/apply_amendment_a228.sh --do`.
 
 - [X] A-228 approved by the owner (maldun). Date: 2026-11-30
 - [X] Agreed for G-V4.EDIT (the field lists of the `kinds` answer use the field language; the editor's own lists are well formed). Date: 2026-11-30

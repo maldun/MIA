@@ -1,6 +1,6 @@
 # A-229: the graph tables join the module boundary of the graph run (G-V4.CONTEXT T-02, 2026-11-29)
 
-Status: **drafted, for the owner's approval.** Staged in `specs/mia/amendments/A-229/`, installed by `bash tools/apply_amendment_a229.sh --do`.
+Status: **approved by the owner 2026-11-30 and installed (`4d4b35af`).** Staged in `specs/mia/amendments/A-229/`, installed by `bash tools/apply_amendment_a229.sh --do`.
 
 - [X] A-229 approved by the owner (maldun). Date: 2026-11-30
 - [X] Agreed for G-V4.GRAPHAPI.RUN (merged; REQ-RUN-047 is its requirement, the owner speaks for it). Date: 2026-11-29

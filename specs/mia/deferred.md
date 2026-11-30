@@ -708,4 +708,5 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Target check: specified only until G-V4.CONTEXT's T-04 and T-05 build it; written as plain red checks by amendment A-230 (not as an xfail): TC-IF-104-35 (IF-104 v3 golden 17, both mocks, files and PostgreSQL), the record-check part of TC-API-070 and the TD-120 part of TC-GA-043
 - Decision: D-680, 2026-11-29; target built in G-V4.CONTEXT: D-656, 2026-11-29; Status becomes `done` at G-V4.CONTEXT's merge into `goal/v4`, with its target checks green
 - Sign-off: [X]
-- Status: open
+- Status: done
+- Closed: 2026-11-30, at G-V4.CONTEXT's Commit (staged by `tools/apply_merge_g_v4_context.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (route 8 answers the record check's refusal as `refused`, `GraphModel.record_refusal`, the page shows it in the rule report and withholds Keep; T-04, T-05, D-656) and its target checks are green on `goal/v4.context` after the update with `goal/v4`: TC-IF-104-35 (IF-104 v3 golden 17, both mocks, files and PostgreSQL), the record-check part of TC-API-070, the TD-120 part of TC-GA-043; Verify of G-V4.CONTEXT, 2026-11-30. `Relaxed: TD-120` removed from REQ-GA-073 (N-5) and HR-008 (`specs/mia/goals/G-V4.EDIT/high-level-spec.md`)

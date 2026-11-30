@@ -1681,8 +1681,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: saving `ctx.lookup` with a changed `budget` and no other change gives version 2 whose header holds the new budget, version 1 keeps the old one; saving it again unchanged gives no new version (exact)
 - Verified by: TC-WFM-189
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26, `ContextGraphModel._write`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26, `ContextGraphModel._write`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-WFM-170 – The header is read with every version
 - Level: low   Subject: TaskRuntime
@@ -1694,8 +1694,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: after the save of REQ-WFM-169, reading version 1 gives the old budget and reading version 2 the new one; a context graph saved without them reads without the three keys (exact)
 - Verified by: TC-WFM-190
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, `ContextGraphModel.read_graph`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, `ContextGraphModel.read_graph`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-WFM-171 – Each context step is checked against its own graph's categories
 - Level: low   Subject: TaskRuntime
@@ -1707,5 +1707,5 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: a step `{"type": "topic"}` without the required `title` is refused and no version is written; the same graph with `title` is saved (exact)
 - Verified by: TC-WFM-191
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30

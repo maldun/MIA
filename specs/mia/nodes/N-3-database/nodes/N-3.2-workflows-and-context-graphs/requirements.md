@@ -931,8 +931,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: golden 37 of IF-301 v6 gives `None`; the same header without `categories`, `relations` and `budget` gives `None` (exact)
 - Verified by: TC-IF-301-41, TC-GTB-055
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26, `header_problem`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26, `header_problem`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-062 – A malformed header is refused
 - Level: low   Subject: Persistence
@@ -944,8 +944,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: golden 37 with `"budget": 0` names `budget`, with `true` names `budget`; with the relation's `to` = `["claim"]` names `relations`; with a category without `id` names `categories`; with a field `input` = `"date"` names `categories.topic` (exact)
 - Verified by: TC-IF-301-41, TC-GTB-056
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-063 – The schema follows from the field list
 - Level: low   Subject: Persistence
@@ -957,8 +957,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: golden 38 of IF-301 v6; a field `stop.max_seconds` (`number`, `above` 0, `required`) makes `stop` a required object and refuses `{"stop": {}}` and `{"stop": {"max_seconds": 0}}` (exact)
 - Verified by: TC-IF-301-42, TC-GTB-057
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype rounds 05 CP21 and 06 CP26, `fields_to_schema`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype rounds 05 CP21 and 06 CP26, `fields_to_schema`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-064 – At least one of a group
 - Level: low   Subject: Persistence
@@ -970,8 +970,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: the field list of `master` with the group `stop.max_repetitions`, `stop.max_seconds` refuses `{"type": "master", "toolbox_id": "x", "stop": {}}` and accepts it with either limit (exact)
 - Verified by: TC-GTB-058
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-065 – Categories are open
 - Level: low   Subject: Persistence
@@ -983,8 +983,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: golden 38 (open and closed); a `transform` step with a field `note` is `schema_break` naming `note`, as in v5 (exact)
 - Verified by: TC-IF-301-42, TC-GTB-059
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 10); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 10); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-066 – The categories of a header as schemas
 - Level: low   Subject: Persistence
@@ -996,8 +996,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: for golden 37 the answer has the key `topic` with the schema of REQ-GTB-063; with a second category whose field has `input` `"date"` that category is not in the answer and nothing raises (exact)
 - Verified by: TC-GTB-060
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, `category_schemas`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, `category_schemas`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-067 – A processing step names a tool
 - Level: low   Subject: Persistence
@@ -1009,8 +1009,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: golden 42 of IF-301 v6, for `transform` and for `master`; `toolbox_id` `"x"` is accepted (exact)
 - Verified by: TC-IF-301-46, TC-GTB-061, TC-GTB-062, SMOKE-CONTEXT-001
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 2; checked against the v1 to v5 suites 2026-11-28, A-225 point 5); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 2; checked against the v1 to v5 suites 2026-11-28, A-225 point 5); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-068 – The header rule
 - Level: low   Subject: Persistence
@@ -1022,8 +1022,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: golden 40 of IF-301 v6; a header with both a malformed category `topic` and a relation to an unknown category names `categories.topic`, then `relations` (exact)
 - Verified by: TC-IF-301-44, TC-GTB-064, TC-GTB-069
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 6); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 6); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-069 – The category rule
 - Level: low   Subject: Persistence
@@ -1035,8 +1035,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: golden 39 (`c1` of the unknown category `claim`), golden 41 (`p1`), and golden 40 (`t1` not named while `categories.topic` is) of IF-301 v6 (exact)
 - Verified by: TC-IF-301-43, TC-IF-301-44, TC-IF-301-45, TC-GTB-065, TC-GTB-069, SMOKE-CONTEXT-001
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-070 – The budget rule
 - Level: low   Subject: Persistence
@@ -1048,8 +1048,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: budgets `-1`, `0`, `true`, `"5"` and NaN are each named; `2000`, `0.5` and no budget are not (exact)
 - Verified by: TC-IF-301-43, TC-GTB-066, TC-GTB-069
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-071 – The source note rule
 - Level: low   Subject: Persistence
@@ -1061,8 +1061,8 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: golden 39 (`c1` with `""`); a connection with `"source": "  "` and one without `source` are named after the steps (exact)
 - Verified by: TC-IF-301-43, TC-GTB-067, TC-GTB-069, SMOKE-CONTEXT-001
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
 
 ### REQ-GTB-072 – The relation rule
 - Level: low   Subject: Persistence
@@ -1074,5 +1074,5 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verification method: Test
 - Acceptance criterion: golden 39 with relation `knows` names `e1`; `about` from `topic` to `topic` where `about` allows only `from` `claim` names `e1`; `about` from `topic` to `topic` where `about` allows `from` `topic` and only `to` `claim` names `e1`; golden 40 and 41 do not name it (exact)
 - Verified by: TC-IF-301-43, TC-IF-301-44, TC-IF-301-45, TC-GTB-068, TC-GTB-069
-- Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27, finding 8); Approved in batch in Emacs on 2026-11-28; G-V4.CONTEXT Verify V-1, 2026-11-30, acceptance criterion extended by a case for the `to` end (amendment A-231, D-860; text unchanged), Draft for the owner's approval; the approved criterion stays in force until then; approved by the owner on 2026-11-30 (D-860, A-231 note signed, 6348fd38); verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27, finding 8); Approved in batch in Emacs on 2026-11-28; G-V4.CONTEXT Verify V-1, 2026-11-30, acceptance criterion extended by a case for the `to` end (amendment A-231, D-860; text unchanged), Draft for the owner's approval; the approved criterion stays in force until then; approved by the owner on 2026-11-30 (D-860, A-231 note signed, 6348fd38); verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
