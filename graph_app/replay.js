@@ -1,10 +1,11 @@
 // The replay part of the history row (N-5, G-V4.REPLAY, page-interface-note.md sections 1 and 3): the record of the version shown (part
 // changeList, REQ-GA-091 to 096) and the controls of a playback. Only reads (route 7); every text of a record goes in as text (REQ-GA-096).
 // T-01 built the list, T-02 the playback step by step: the played graph drawn with the mark of the changed part (REQ-GA-097 to 102); T-03 the
-// span From to To, its named jumps, the check at each boundary and the line of a failed route (REQ-GA-103 to 112); the comparison and the
-// layout come with T-04 and T-05.
+// span From to To, its named jumps, the check at each boundary and the line of a failed route (REQ-GA-103 to 112); T-04 the comparison of
+// From and To: the net difference listed and both versions in one picture with three marks (REQ-GA-113 to 117); the layout comes with T-05.
 import { entryText, reasonText, recordHead, recordKindWords, entriesInOrder } from './change-list.js';
 import { playSpan } from './playback.js';
+import { difference } from './comparison.js';
 
 /** the word of a change on a step or a connection (REQ-GA-100, the words of the comparison, REQ-GA-116); a header change marks nothing */
 const WORDS = { add: 'added', remove: 'removed', change: 'changed' };
@@ -17,6 +18,21 @@ function jumpText(s) {
     case 'mismatch': return `Jump: entry ${s.n} of version ${s.version} (${s.op} ${s.target}) does not fit; going on from version ${s.version} as kept`;
     default: return `Jump: version ${s.version} reached: not identical; going on from version ${s.version} as kept`;
   }
+}
+
+/** the picture of a comparison: the later version with the steps and connections only the earlier one has, and the marks of the
+ *  difference; a removed step's connections are removed too (REQ-GA-115, 116) */
+function comparedPicture(earlier, later, entries) {
+  const marks = { nodes: {}, edges: {} };
+  for (const { op, target, connections } of entries) {
+    const [verb, what] = op.split('_');
+    if (what === 'step') marks.nodes[target] = WORDS[verb];
+    if (what === 'connection') marks.edges[target] = WORDS[verb];
+    for (const c of connections ?? []) marks.edges[c.id] = WORDS.remove;
+  }
+  const graph = { ...later, nodes: [...later.nodes, ...earlier.nodes.filter((n) => marks.nodes[n.id] === WORDS.remove)],
+    edges: [...later.edges, ...earlier.edges.filter((e) => marks.edges[e.id] === WORDS.remove)] };
+  return { graph, marks };
 }
 
 /** a route's failure in words: the error code of an answer, the message of a request without one (REQ-GA-112, page-interface-note.md 3) */
@@ -57,6 +73,7 @@ export function createReplay({ document, viewer, api }) {
   let steps = [];
   let boundaries = [];     // {version, identical} of the span played
   let step = 0;
+  let differences = [];    // the entries of the comparison shown
   let from = null;
   let to = null;
 
@@ -85,6 +102,8 @@ export function createReplay({ document, viewer, api }) {
 
   /** the list: the version shown's record in record mode, every version of the span in a playback */
   function listItems() {
+    if (mode === 'comparison') return differences.map((e, i) => el('li', { 'data-difference': String(i), class: 'record-entry' },
+      el('span', { 'data-entry-text': '' }, entryText(e))));
     if (mode === 'playback') return records.filter((r) => r.version > from && r.version <= to).flatMap(versionItems);
     const shown = recordOf(shownVersion);
     return shown ? recordItems(shown) : [];
@@ -99,6 +118,7 @@ export function createReplay({ document, viewer, api }) {
   }
 
   function lineText() {
+    if (mode === 'comparison') return differences.length ? '' : `Version ${from} and version ${to} do not differ.`;
     if (mode !== 'playback') return '';
     if (step === 0) return `${steps.length} steps from version ${from} to version ${to}`;
     const s = steps[step - 1];
@@ -120,7 +140,8 @@ export function createReplay({ document, viewer, api }) {
     offer(start, canStart());
     offer(back, mode === 'playback' && step > 0);
     offer(forward, mode === 'playback' && step < steps.length);
-    offer(end, mode === 'playback');
+    offer(end, mode !== 'record');
+    offer(compare, canStart());
   }
 
   /** the played graph after the steps taken: the start version's content at step 0 */
@@ -147,6 +168,7 @@ export function createReplay({ document, viewer, api }) {
     boundaries = [];
     step = 0;
     start0 = null;
+    differences = [];
     shownMarks = {};
   }
 
@@ -183,22 +205,26 @@ export function createReplay({ document, viewer, api }) {
   viewer.onHistory((answer) => { follow(answer); });
   fromChoice.addEventListener('change', () => { from = Number(fromChoice.value); render(); });
   toChoice.addEventListener('change', () => { to = Number(toChoice.value); render(); });
+  /** route 4's content of each version, or null when a read failed (said, REQ-GA-112) or another version was shown meanwhile */
+  async function contentsOf(versions) {
+    const call = asked;
+    try {
+      const read = await Promise.all(versions.map((v) => api.readGraph(graphId, v)));
+      if (call !== asked) return null;
+      sayFailure(null);
+      return Object.fromEntries(read.map((answer, i) => [versions[i], answer.graph]));
+    } catch (err) {
+      if (call === asked) sayFailure(err);
+      return null;
+    }
+  }
   /** the playback of From to To begins at the start version's content; every version of the span is read for its jumps and boundaries
    *  (REQ-GA-097, 104 to 111); a version that cannot be read leaves the picture and offers no step (REQ-GA-112) */
   start.addEventListener('click', async () => {
     if (!canStart()) return;
-    const call = asked;
-    const versions = [from, ...records.map((r) => r.version).filter((v) => v > from && v <= to)];
-    let contents;
-    try {
-      const read = await Promise.all(versions.map((v) => api.readGraph(graphId, v)));
-      contents = Object.fromEntries(read.map((answer, i) => [versions[i], answer.graph]));
-    } catch (err) {
-      if (call === asked) sayFailure(err);
-      return;
-    }
-    if (call !== asked) return;      // another version was shown meanwhile
-    sayFailure(null);
+    const contents = await contentsOf([from, ...records.map((r) => r.version).filter((v) => v > from && v <= to)]);
+    if (!contents) return;
+    leave();
     start0 = contents[from];
     ({ steps, boundaries } = playSpan({ records, contents, from, to }));
     mode = 'playback';
@@ -211,6 +237,19 @@ export function createReplay({ document, viewer, api }) {
     drawStep();
     render();
   };
+  /** the comparison of From and To: their net difference listed and both drawn in one picture with its marks (REQ-GA-113 to 117) */
+  compare.addEventListener('click', async () => {
+    if (!canStart()) return;
+    const contents = await contentsOf([from, to]);
+    if (!contents) return;
+    leave();
+    mode = 'comparison';
+    differences = difference(contents[from], contents[to]);
+    const { graph, marks } = comparedPicture(contents[from], contents[to], differences);
+    shownMarks = { ...marks.nodes, ...marks.edges };
+    viewer.drawPlayed({ graph, marks });
+    render();
+  });
   forward.addEventListener('click', () => move(1));
   back.addEventListener('click', () => move(-1));
   end.addEventListener('click', () => {

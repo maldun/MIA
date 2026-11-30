@@ -7,6 +7,7 @@ Goal: G-V4.REPLAY   Line of work: goal/v4.replay   Supervision: supervised (plan
 | T-01 The change list, and the Node runner of `plant_defects.py` | done | see `git log` ("feat(graph-app): T-01 the change list; Node runner for plant_defects") | TC-GA-076, 077, 078 (page); TC-GA-079 (browser, Firefox headless 1280 x 800); `tests/test_plant_defects.py` 7/7; VIEW's and EDIT's page checks, browser checks 8/8 and 11/11; IF-104 v1 10/10, v2 33/33, v3 15/15; node suite 370 pass, 14 fail (REPLAY's later checks), 29 skipped; unit suite 2708 tests OK | TR-REPLAY-013 run for T-01 logged, each defect caught; shared page modules changed: `viewer.js`, `api.js`, `app.js` (small, listed below); early greens of later tasks' checks, see findings |
 | T-02 Playback step by step; the baseline of `plant_defects.py` (D-719) | done | see `git log` ("feat(graph-app): T-02 playback step by step; plant_defects baseline (D-719)") | TC-GA-080, 081, 082, 083, 084 (page); TC-GA-076 to 079 still green; `tests/test_plant_defects.py` 11/11; VIEW's and EDIT's page checks, browser checks 8/8 and 11/11; IF-104 v1 10/10, v2 33/33, v3 15/15; node suite 390 pass, 11 fail (REPLAY's checks of T-03 to T-05), 29 skipped; REPLAY browser file 2 pass, 7 fail (T-03 to T-07) as after T-01 | unit suite 2712 tests OK; TR-REPLAY-013 run for T-02 with the baseline, each defect caught; TC-GA-081, 083, 084 shown able to fail (D-719 (2)); shared modules changed: `viewer.js`, `drawing.js`, `app.js` (small, listed below) |
 | T-03 Span, jumps, the check at each boundary | done | see `git log` ("feat(graph-app): T-03 span, jumps and the check at each boundary") | TC-GA-085 to 092 (page); TC-GA-076 to 084 still green; VIEW's and EDIT's page checks, browser checks 8/8 and 11/11, `test_graph_view_files.py` 2/2; IF-104 v1 10/10, v2 33/33, v3 15/15; node suite 441 tests, 407 pass, 5 fail (REPLAY's page checks of T-04, T-05), 29 skipped; REPLAY browser file 3 pass, 6 fail (T-04, T-05, T-07) | unit suite 2708 tests OK (5 skipped, 2 expected failures); JS unit suite alone 322/322; TC-GA-105 run as feedback (scratch copy, finding 10); TR-REPLAY-013 run for T-03 with the baseline, each defect caught; TC-GA-086 and 089 shown able to fail (D-719 (2)); only `playback.js` and `replay.js` changed, no shared module |
+| T-04 The comparison | done | see `git log` ("feat(graph-app): T-04 the comparison") | TC-GA-093, 094, 096 (page); TC-GA-095 (browser, Firefox headless); TC-GA-076 to 092 still green; VIEW's and EDIT's page checks, browser checks 8/8 and 11/11, `test_graph_view_files.py` 2/2; IF-104 v1 10/10, v2 33/33, v3 15/15; node suite 452 tests, 421 pass, 2 fail (TC-GA-099, 104 of T-05), 29 skipped; REPLAY browser file 6 pass, 3 fail (TC-GA-098, 100 of T-05; 111 of T-07) | unit suite 2708 tests OK (5 skipped, 2 expected failures); TC-GA-105, 106, 107 run as feedback (OK); TR-REPLAY-013 run for T-04 with the baseline, each defect caught; `tokens.css` not changed (finding 13, owner question 6); shared modules changed: `drawing.js`, `app.js` (small, listed below) |
 
 ## T-01: The change list, and the Node runner of `plant_defects.py`
 
@@ -103,6 +104,37 @@ D-719 (2): the three checks of group PB that passed after T-01 (TC-GA-081, 083, 
 
 D-719 (2): the two checks of groups SJ and BC that passed before T-03, TC-GA-086 and TC-GA-089, each fail on a planted defect (rows 3 and 1). The plan's TC-GA-105 part of the two defects is T-06's.
 
+## T-04: The comparison
+
+**What was done**
+- `graph_app/comparison.js` (new, part `comparison`): `difference(before, after)`, the entries `derive` of `graph_api_v2.py` gives, in its order (connections removed, steps removed with their `connections`, steps added, steps changed, connections added and changed, then one `change_header` per changed description or header field), each `{op, target, before, after, reason: null}`; values compared as JSON with sorted keys, a missing `data` as `{}`, Maps so the graph's order holds for every ID; never changes its input. `headerOf` taken from `playback.js`; the three small value helpers (`sortedKeys`, `sameValue`, `dataOf`) are written again there, since `playback.js` is outside T-04's Touches (they could be exported from `playback.js` in a later tidy). Written test-first after the behaviour of round 02's `compare.js` (net difference, not the records in between).
+- `graph_app/replay.js`: Compare offered when Start is (route 7 loaded, From < To); it reads route 4 for From and To, lists the difference as `[data-difference=i]` with `[data-entry-text]` (the words of `entryText`, old and new content, REQ-GA-113, 114), the line `Version a and version b do not differ.` when the list is empty (REQ-GA-117), and hands the drawing To's content plus the steps and connections only From has, each part of the difference marked `added`, `removed` or `changed` (a removed step's connections marked `removed` too; a header change marks nothing) through the viewer's `drawPlayed` (REQ-GA-115, 116). Mode `comparison`; End leaves it as it leaves a playback; Start and Compare each leave the other; a failed route 4 at Compare says the error line and compares nothing (REQ-GA-112). Start and Compare share one reader `contentsOf` (Start's read moved there, no behaviour change).
+- `graph_app/drawing.js` (shared, small): the three mark colours from the main app's tokens: `added` `--ok`, `removed` `--danger`, `changed` `--warn` (`MARK_TOKENS`); a marked step's border and a marked connection's colour in its mark's colour (was the accent colour in T-02); a theme change re-colours marked connections too (the edge set is kept for that); the hook `graphViewTest.markColours()`.
+- `graph_app/app.js` (shared, one line): `window.graphReplayTest.markColours()` reads the drawing's `markColours()`.
+- `graph_app/tokens.css`: **not changed** (finding 13).
+- Unit tests (new, all seen red first): `tests/js/graph-comparison.test.mjs` (5), `tests/js/graph-replay-compare.test.mjs` (5); `tests/js/graph-drawing-marks.test.mjs` +1 (its stand-in now resolves each token to its name); `tests/js/graph-app-files.test.mjs`: `comparison.js` added to REQ-GA-010's file list.
+- `specs/mia/architecture.sysml`: `comparison` doc says what T-04 built and lists its modules; status stays `proposed` (T-07).
+
+**Tests green (my runs, feedback only; node 22.22.0, venv `mia312`, Firefox headless through Playwright):**
+- `tests/acceptance/graph_replay_page.test.mjs`: 23 tests, 21 pass, 2 fail (TC-GA-099, 104 of T-05).
+- `tests/acceptance/test_graph_replay_browser.py`: TC-GA-095 OK (alone and in the file); the file: 9 run, 6 pass, 3 fail (TC-GA-098, 100 of T-05; 111 of T-07). TC-GA-101 (T-05) and 110 (T-07) pass newly (finding 14).
+- TC-GA-105, 106, 107 (contract, feedback only, T-06's; open question 5): `test_replay_contract.py` 4/4 OK in the worktree; TC-GA-105 79 records, 313 entries; TC-GA-106 464 pairs compared, 0 differing; TC-GA-107 20 graphs, 132 versions played.
+- `test_graph_view_browser.py` 8/8 (VIEW's look checks in light and dark), `test_graph_edit_browser.py` 11/11, `test_graph_view_files.py` 2/2 (TC-GA-031: `tokens.css` still the main app's copy); IF-104 v1 10/10, v2 33/33, v3 15/15.
+- Node suite (`tests/js`, `tests/acceptance/*.test.mjs`, `tests/acceptance/contract/*.test.mjs`): 452 tests, 421 pass, 2 fail (above), 29 skipped. JS unit suite alone: 333 pass, 0 fail.
+- Unit suite alone at the end (`mia312`, `discover -s tests`): 2708 tests OK, 5 skipped, 2 expected failures, 733 s.
+
+**Deliberate defects (TR-REPLAY-013 for T-04, `defects/T-04.json`, `python tools/plant_defects.py specs/mia/goals/G-V4.REPLAY/defects/T-04.json --python <venv>`, exit 0, files restored).** Baseline printed by the tool: `graph_replay_page.test.mjs` 2 failing (TC-GA-099, 104); `test_graph_replay_browser.py` 3 failing (TC-GA-098, 100, 111); the table names only failures beyond it.
+
+| Defect | New failures (beyond the baseline) | Result |
+|---|---|---|
+| the comparison listing the records in between instead of the net difference (plan's defect) | TC-GA-093, 096 | CAUGHT |
+| two marks sharing a colour: changed drawn in the colour of added | TC-GA-095 | CAUGHT |
+| a removed connection left out of the picture | TC-GA-094 | CAUGHT |
+| no difference not said | TC-GA-096 | CAUGHT |
+| a changed step marked with the word added | TC-GA-094 | CAUGHT |
+
+The plan's defect's TC-GA-106 part is T-06's. No check of group CM passed before T-04, so D-719 (2) asks nothing more here.
+
 ## Findings
 | Finding | Task | Covered by test |
 |---|---|---|
@@ -118,6 +150,10 @@ D-719 (2): the two checks of groups SJ and BC that passed before T-03, TC-GA-086
 | 10. TC-GA-105 cannot run in the worktree before T-04: `replay_contract_runner.mjs` loads `comparison.js` with `playback.js` and answers "not written yet" for both. Run as feedback on a scratch copy of the tracked files with a stub `comparison.js` (worktree untouched): OK. | T-03 | TC-GA-105 (T-06 runs it for real) |
 | 11. TC-GA-109 (browser, AC1, T-07's) passes after T-03: the three changes with reasons played back need only the playback of T-02 and T-03. T-07 must show it can fail (D-719 (2)). | T-03 | TC-GA-109 |
 | 12. The boundary after a mismatch: page-interface-note.md section 1 says `identical` false for a version whose entries did not fit; test-spec.md's edge row (REQ-GA-109 with 110, TC-GA-090) says "one jump only; the boundary after the jump is identical". Built as the note: boundary `{6, identical: false}`, one `mismatch` jump, no `differs` jump after it, and the jump's line names the mismatch without the word identical (the played graph after the jump is version 6). No page check reads this boundary; TC-GA-107 counts a mismatch as a failure either way. | T-03 | `graph-playback.test.mjs` (an entry that does not fit); open question 4 |
+
+| 13. The plan's Touches name "three new mark tokens, light and dark" in `graph_app/tokens.css`, but REQ-GA-014 (TC-GA-031, VIEW's) holds `tokens.css` byte for byte identical to `templates/static/chat/tokens.css`; a new token there breaks TC-GA-031 or needs the main app's file changed (outside T-04's bounds). Built without new tokens: the marks use the main app's `--ok` (added), `--danger` (removed), `--warn` (changed), distinct in light and dark; TC-GA-095 accepts any three distinct token values. Side effect: an untrusted step is drawn with a dashed `--danger` border too (width 1); a removed one is dashed `--danger`, width 3, with the word. | T-04 | TC-GA-031, TC-GA-095; `graph-drawing-marks.test.mjs` (the mark colours); owner question 6 |
+| 14. TC-GA-101 (browser, T-05's: playback and comparison by keyboard) and TC-GA-110 (browser, AC-2, T-07's) pass after T-04: both need only the comparison. T-05 and T-07 must show they can fail (D-719 (2)). | T-04 | TC-GA-101, 110 |
+| 15. The comparison is drawn through the viewer's `drawPlayed`, with the places a playback uses (the saved arrangement, then the drawing's current places; D-696 "the same way"). Whether these are exactly the earlier version's places (REQ-GA-115's rationale, the `comparison` part's doc) is T-05's (REQ-GA-121, 122, TC-GA-100), which is red for the playback too. | T-04 | TC-GA-100 (T-05) |
 
 ## Plan amendments
 None.
@@ -143,12 +179,17 @@ None.
 | From and To each also offer their chosen version, so a version without a predecessor shows From = To = 1 | `replay.js` `choices` | none needed (REQ-GA-103's rationale) |
 | Start reads route 4 for From and every version of the span, in parallel, before the first step; one failure ends the Start with the error line | `replay.js` start | none needed (REQ-GA-112); a long span costs one read per version |
 | The error line goes when another version is shown or a Start succeeds; after a failed route 7, Start is not offered | `replay.js` `follow`, `sayFailure` | none needed (REQ-GA-112: no step offered) |
+| Compare is offered exactly when Start is (route 7 loaded, From < To); End leaves a comparison as it leaves a playback; Start and Compare each replace the other | `replay.js` `render`, compare handler | none needed (REQ-GA-099, 103 name the controls); Verify may confirm |
+| A removed step's connections are drawn and marked `removed`, though `derive` lists them inside the step's line only | `replay.js` `comparedPicture` | none needed (REQ-GA-115: every connection of both versions drawn; REQ-GA-116: each removed one marked) |
+| The mark colours: added `--ok`, removed `--danger`, changed `--warn` (the main app's tokens, not three new ones) | `drawing.js` `MARK_TOKENS` | owner question 6 (plan's Touches vs REQ-GA-014) |
+| The line in a comparison with a difference is empty (the list says it) | `replay.js` `lineText` | none needed (REQ-GA-117 names only the "do not differ" line) |
 | Route 5 is not called by the replay part: the versions offered are route 7's records (every version has one, `before_the_record` included) | `replay.js` `choices` | REQ-GA-112 names route 5; nothing of the replay part can fail on it. Verify may confirm |
 | Before the history is opened the list is empty; From defaults to the newest version before the one shown, To to the one shown (T-03 makes the choices exact, REQ-GA-103) | `replay.js` `follow` | REQ-GA-091 ("while the history is open"), REQ-GA-103 |
 
 ## Decisions
 - No new decision taken (REPLAY's D-719 left untouched). T-02 applied D-719 (1) and (2).
 - T-03: none taken (next free D-842 left for the owner); D-697, D-701 and D-719 (2) applied.
+- T-04: none taken (next free D-843 left for the owner); D-696 applied (the comparison drawn as the playback is), D-719 (2) (nothing to show: no CM check green before T-04).
 - D-842 (owner, 2026-11-30, finding 12): the boundary after a `mismatch` jump is identical; `playSpan`, its unit test, the note and the planted defect's old text in `defects/T-03.json` changed; JS unit suite 322 pass, page checks unchanged (18 pass, the 5 of later tasks fail), all 7 planted defects still caught.
 
 ## Open questions for Phase 4
@@ -156,4 +197,6 @@ None.
 2. The early greens of finding 2 (TC-GA-081, 083, 084, 086, 097, 102, 103): T-02 to T-05 to show each can fail (D-719 (2)). T-02 done: 081, 083, 084 (T-02 section); also 086 failed on a T-02 defect. T-03 done: 086, 089 (T-03 section). Open: 097, 102, 103 (T-05), 109 (T-07, finding 11).
 3. Shared modules with CONTEXT and EDITPLUS changed by T-02: `viewer.js` (`drawPlayed` and `drawPlayedGraph`), `drawing.js` (`visNode` marks, new `visEdge`), `app.js` (`graphReplayTest.marks`); `editor.js`, `edit-model.js`, `edit-panel.js` not touched. Changed by T-01: `viewer.js` (`areas().historyRow`, `onHistory`, one line in `showHistory`), `api.js` (`changes`), `app.js` (`createReplay`, `graphReplayTest`); whoever merges second resolves.
 4. (Answered by D-842: identical after the jump, the edge row stands.) (T-03, finding 12.) The boundary of a version with a mismatch: `identical` false (page-interface-note.md, built) or true after the jump (test-spec.md's edge row)? Proposal: keep the note's `false` (the record did not explain the version, as TC-GA-107 counts it) and amend the edge row's words to "one jump only; no second jump at that version".
-5. (T-03, finding 10.) TC-GA-105 needs `comparison.js` (T-04) before it can run in the worktree; T-04 or T-06 runs it for real.
+5. (Run in T-04: TC-GA-105, 106, 107 OK in the worktree, feedback only; T-06 records them.) (T-03, finding 10.) TC-GA-105 needs `comparison.js` (T-04) before it can run in the worktree; T-04 or T-06 runs it for real.
+6. (T-04, finding 13; for the owner.) The three mark colours: (a, recommended) keep the main app's `--ok`, `--danger`, `--warn` as built and amend T-04's Touches line (no new tokens; REQ-GA-014 and TC-GA-031 stay as they are); (b) add three mark tokens to `templates/static/chat/tokens.css` and copy it to `graph_app/tokens.css` (a change of the main app's file, outside REPLAY's node; VIEW's TC-GA-031 stays green); (c) define the three tokens in `graph.css` instead (then TC-GA-095's "token value of the theme", which reads only `tokens.css`, would fail: needs a protected-test amendment). For Verify: CONTEXT's category colours may use the same tokens; check that a category colour is not read as a mark after the merge into `goal/v4`.
+7. (T-04, finding 14.) Early greens TC-GA-101 (T-05) and 110 (T-07): to be shown able to fail (D-719 (2)).

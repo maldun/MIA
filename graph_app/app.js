@@ -23,5 +23,5 @@ const editor = createEditor({ document, viewer, api });
 globalThis.graphEditTest = { working: () => editor.state().working, entries: () => editor.state().entries };
 const replay = createReplay({ document, viewer, api });
 // the browser checks' read-only view of the replay part (G-V4.REPLAY page-interface-note.md section 3)
-globalThis.graphReplayTest = { state: () => replay.state(), marks: () => replay.marks() };
+globalThis.graphReplayTest = { state: () => replay.state(), marks: () => replay.marks(), markColours: () => globalThis.graphViewTest?.markColours() };
 viewer.start();

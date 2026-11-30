@@ -469,8 +469,11 @@ package MIA_Architecture {
                    picture with the places of the earlier one, each added, removed and changed step or connection marked with its own colour
                    from the tokens and its word; two identical versions said not to differ (REQ-GA-113 to 117). Works for versions kept before
                    the record (NFR-20). The contract check ReplayAgreesWithBackendCheck holds it to derive (REQ-GA-129). Rewritten test-first
-                   from round 02's compare.js (reuse map R4). */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+                   from round 02's compare.js (reuse map R4). Built so far (T-04): difference in comparison.js; Compare, the
+                   [data-difference] list, the "do not differ" line and the picture of both versions in replay.js, drawn through the viewer's
+                   drawPlayed as a playback is (places as there, D-696); the three mark colours in drawing.js from the main app's tokens
+                   --ok, --danger and --warn (tokens.css stays the byte-identical copy, REQ-GA-014). */
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_app/comparison.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/drawing.js"); }
         }
     }
 

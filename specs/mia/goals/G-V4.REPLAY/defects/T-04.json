@@ -1,0 +1,22 @@
+[
+  {"name": "the comparison listing the records in between instead of the net difference (plan's defect, TR-REPLAY-013)", "file": "graph_app/replay.js",
+   "old": "differences = difference(contents[from], contents[to]);",
+   "new": "differences = records.filter((r) => r.version > from && r.version <= to).flatMap((r) => r.entries);",
+   "checks": ["tests/acceptance/graph_replay_page.test.mjs"]},
+  {"name": "two marks sharing a colour: changed drawn in the colour of added (REQ-GA-116)", "file": "graph_app/drawing.js",
+   "old": "changed: '--warn'",
+   "new": "changed: '--ok'",
+   "checks": ["tests/acceptance/test_graph_replay_browser.py"]},
+  {"name": "a removed connection left out of the picture (REQ-GA-115)", "file": "graph_app/replay.js",
+   "old": "edges: [...later.edges, ...earlier.edges.filter((e) => marks.edges[e.id] === WORDS.remove)] };",
+   "new": "edges: [...later.edges] };",
+   "checks": ["tests/acceptance/graph_replay_page.test.mjs"]},
+  {"name": "no difference not said (REQ-GA-117)", "file": "graph_app/replay.js",
+   "old": "return differences.length ? '' : `Version ${from} and version ${to} do not differ.`;",
+   "new": "return '';",
+   "checks": ["tests/acceptance/graph_replay_page.test.mjs"]},
+  {"name": "a changed step marked with the word added (REQ-GA-116)", "file": "graph_app/replay.js",
+   "old": "if (what === 'step') marks.nodes[target] = WORDS[verb];",
+   "new": "if (what === 'step') marks.nodes[target] = verb === 'change' ? WORDS.add : WORDS[verb];",
+   "checks": ["tests/acceptance/graph_replay_page.test.mjs"]}
+]
