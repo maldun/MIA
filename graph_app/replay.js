@@ -1,12 +1,26 @@
 // The replay part of the history row (N-5, G-V4.REPLAY, page-interface-note.md sections 1 and 3): the record of the version shown (part
 // changeList, REQ-GA-091 to 096) and the controls of a playback. Only reads (route 7); every text of a record goes in as text (REQ-GA-096).
-// T-01 built the list, T-02 the playback step by step: the played graph drawn with the mark of the changed part (REQ-GA-097 to 102); the jumps
-// and boundary checks, the comparison and the layout come with T-03 to T-05.
+// T-01 built the list, T-02 the playback step by step: the played graph drawn with the mark of the changed part (REQ-GA-097 to 102); T-03 the
+// span From to To, its named jumps, the check at each boundary and the line of a failed route (REQ-GA-103 to 112); the comparison and the
+// layout come with T-04 and T-05.
 import { entryText, reasonText, recordHead, recordKindWords, entriesInOrder } from './change-list.js';
 import { playSpan } from './playback.js';
 
 /** the word of a change on a step or a connection (REQ-GA-100, the words of the comparison, REQ-GA-116); a header change marks nothing */
 const WORDS = { add: 'added', remove: 'removed', change: 'changed' };
+
+/** a jump in words: its version and why the played graph became that kept version (REQ-GA-106, 109, 111) */
+function jumpText(s) {
+  switch (s.jump) {
+    case 'before_the_record': return `Jump: version ${s.version} was kept before the record existed`;
+    case 'restore': return `Jump: version ${s.version} restores version ${s.restored}`;
+    case 'mismatch': return `Jump: entry ${s.n} of version ${s.version} (${s.op} ${s.target}) does not fit; going on from version ${s.version} as kept`;
+    default: return `Jump: version ${s.version} reached: not identical; going on from version ${s.version} as kept`;
+  }
+}
+
+/** a route's failure in words: the error code of an answer, the message of a request without one (REQ-GA-112, page-interface-note.md 3) */
+const failureText = (err) => `The record was not loaded: ${err?.code ?? err?.message ?? String(err)}`;
 
 export function createReplay({ document, viewer, api }) {
   const el = (tag, attrs = {}, ...children) => {
@@ -25,13 +39,15 @@ export function createReplay({ document, viewer, api }) {
   const compare = button('replay-compare', 'Compare');
   const line = el('p', { 'data-replay-line': '', class: 'replay-line', role: 'status' });
   const list = el('ul', { 'data-replay-list': '', class: 'replay-list', 'aria-label': 'record of changes' });
+  const errorSlot = el('div', { class: 'replay-error-slot' });
   const part = el('div', { 'data-replay': '', class: 'replay', role: 'group', 'aria-label': 'replay' },
     el('div', { class: 'replay-controls' }, el('label', {}, 'From ', fromChoice), el('label', {}, 'To ', toChoice), start, back, forward, end, compare),
-    line, list);
+    line, errorSlot, list);
   const { historyRow } = viewer.areas();
   historyRow.insertBefore(part, historyRow.querySelector('[data-later=REPLAY]').parentElement);      // before the later lines, which stay (D-695)
 
   let records = [];        // route 7's items of the open graph
+  let loaded = false;      // route 7 answered for the version shown
   let graphId = null;      // the open graph
   let start0 = null;       // the content of the span's start version (route 4) in a playback
   let shownVersion = null; // the version the history shows; its record is listed (D-700)
@@ -39,12 +55,16 @@ export function createReplay({ document, viewer, api }) {
   let mode = 'record';
   let shownMarks = {};     // {ID: word} of the picture the replay part handed to the drawing
   let steps = [];
+  let boundaries = [];     // {version, identical} of the span played
   let step = 0;
   let from = null;
   let to = null;
 
   const recordOf = (v) => records.find((r) => r.version === v);
   const offer = (control, on) => (on ? control.removeAttribute('disabled') : control.setAttribute('disabled', ''));
+  const canStart = () => loaded && shownVersion !== null && from < to;
+  /** the line of a failed route, or none (REQ-GA-112) */
+  const sayFailure = (err) => errorSlot.replaceChildren(...(err ? [el('p', { 'data-replay-error': '', class: 'replay-error', role: 'alert' }, failureText(err))] : []));
 
   /** a record as list items: its head (with the kind in words) and one item per entry (REQ-GA-091 to 095) */
   function recordItems(record) {
@@ -55,31 +75,49 @@ export function createReplay({ document, viewer, api }) {
       el('span', { 'data-entry-text': '' }, entryText(e)), ' · ', el('span', { 'data-reason': '' }, reasonText(e))))];
   }
 
-  /** the records listed: the version shown in record mode, every version of the span in a playback */
-  function listedRecords() {
-    if (mode === 'playback') return records.filter((r) => r.version > from && r.version <= to);
+  /** the list items of a version: its record's head and entries, or the jump of a record that has none to play, and a mismatch or a
+   *  boundary that differs after its entries (REQ-GA-105) */
+  function versionItems(record) {
+    const jumps = steps.filter((s) => s.kind === 'jump' && s.version === record.version)
+      .map((s) => el('li', { 'data-jump': String(s.version), class: 'record-jump' }, jumpText(s)));
+    return ['before_the_record', 'restore'].includes(record.kind) ? jumps : [...recordItems(record), ...jumps];
+  }
+
+  /** the list: the version shown's record in record mode, every version of the span in a playback */
+  function listItems() {
+    if (mode === 'playback') return records.filter((r) => r.version > from && r.version <= to).flatMap(versionItems);
     const shown = recordOf(shownVersion);
-    return shown ? [shown] : [];
+    return shown ? recordItems(shown) : [];
+  }
+
+  /** the words of a boundary reached by step k: its version and whether the played graph is identical to it (REQ-GA-105, 110) */
+  function boundaryText(k) {
+    const s = steps[k - 1];
+    if (steps[k]?.version === s.version || ['mismatch', 'differs'].includes(s.jump)) return '';
+    const b = boundaries.find((x) => x.version === s.version);
+    return b ? ` · version ${s.version} reached: ${b.identical ? 'identical' : 'not identical'}` : '';
   }
 
   function lineText() {
     if (mode !== 'playback') return '';
     if (step === 0) return `${steps.length} steps from version ${from} to version ${to}`;
     const s = steps[step - 1];
-    return `version ${s.version}, entry ${s.n}: ${entryText(s.entry)}`;
+    return (s.kind === 'jump' ? jumpText(s) : `version ${s.version}, entry ${s.n}: ${entryText(s.entry)}`) + boundaryText(step);
   }
 
-  function choices(select, chosen) {
-    select.replaceChildren(...records.map((r) => el('option', { value: String(r.version) }, `version ${r.version}`)));
+  /** a choice of From or To: the graph's versions that `fits` keeps, and the chosen one (From = To on a version without a predecessor) */
+  function choices(select, chosen, fits) {
+    const versions = records.map((r) => r.version).filter((v) => fits(v) || v === chosen);
+    select.replaceChildren(...versions.map((v) => el('option', { value: String(v) }, `version ${v}`)));
     select.value = String(chosen ?? '');
   }
 
   function render() {
-    list.replaceChildren(...listedRecords().flatMap(recordItems));
+    list.replaceChildren(...listItems());
     line.textContent = lineText();
-    choices(fromChoice, from);
-    choices(toChoice, to);
-    offer(start, shownVersion !== null && from < to);
+    choices(fromChoice, from, (v) => v < to);
+    choices(toChoice, to, (v) => v > from);
+    offer(start, canStart());
     offer(back, mode === 'playback' && step > 0);
     offer(forward, mode === 'playback' && step < steps.length);
     offer(end, mode === 'playback');
@@ -92,7 +130,7 @@ export function createReplay({ document, viewer, api }) {
   function drawStep() {
     const marks = { nodes: {}, edges: {} };
     let graph = playedGraph(step);
-    if (step > 0) {
+    if (step > 0 && steps[step - 1].kind === 'entry') {      // a jump marks nothing: the whole picture is the kept version
       const { op, target } = steps[step - 1];
       const [verb, what] = op.split('_');
       if (what === 'step' || what === 'connection') marks[what === 'step' ? 'nodes' : 'edges'][target] = WORDS[verb];
@@ -106,6 +144,7 @@ export function createReplay({ document, viewer, api }) {
   function leave() {
     mode = 'record';
     steps = [];
+    boundaries = [];
     step = 0;
     start0 = null;
     shownMarks = {};
@@ -117,17 +156,22 @@ export function createReplay({ document, viewer, api }) {
     leave();
     if (!answer) {
       records = [];
+      loaded = false;
       shownVersion = from = to = null;
+      sayFailure(null);
       return render();
     }
-    let got;
+    let got = [];
+    let failure = null;
     try {
       got = await api.changes(answer.graph.id);
-    } catch {
-      got = [];      // the error line of a failed route is T-03's (REQ-GA-112)
+    } catch (err) {
+      failure = err;
     }
     if (call !== asked) return;
     records = got;
+    loaded = !failure;
+    sayFailure(failure);
     graphId = answer.graph.id;
     shownVersion = answer.version;
     const earlier = records.map((r) => r.version).filter((v) => v < shownVersion);
@@ -139,18 +183,24 @@ export function createReplay({ document, viewer, api }) {
   viewer.onHistory((answer) => { follow(answer); });
   fromChoice.addEventListener('change', () => { from = Number(fromChoice.value); render(); });
   toChoice.addEventListener('change', () => { to = Number(toChoice.value); render(); });
-  /** the playback of From to To begins at the start version's content (REQ-GA-097) */
+  /** the playback of From to To begins at the start version's content; every version of the span is read for its jumps and boundaries
+   *  (REQ-GA-097, 104 to 111); a version that cannot be read leaves the picture and offers no step (REQ-GA-112) */
   start.addEventListener('click', async () => {
+    if (!canStart()) return;
     const call = asked;
-    let content;
+    const versions = [from, ...records.map((r) => r.version).filter((v) => v > from && v <= to)];
+    let contents;
     try {
-      content = (await api.readGraph(graphId, from)).graph;
-    } catch {
-      return;      // the error line of a failed route is T-03's (REQ-GA-112)
+      const read = await Promise.all(versions.map((v) => api.readGraph(graphId, v)));
+      contents = Object.fromEntries(read.map((answer, i) => [versions[i], answer.graph]));
+    } catch (err) {
+      if (call === asked) sayFailure(err);
+      return;
     }
     if (call !== asked) return;      // another version was shown meanwhile
-    start0 = content;
-    steps = playSpan({ records, contents: { [from]: content }, from, to }).steps;
+    sayFailure(null);
+    start0 = contents[from];
+    ({ steps, boundaries } = playSpan({ records, contents, from, to }));
     mode = 'playback';
     step = 0;
     drawStep();

@@ -139,11 +139,12 @@ test('Start plays the entries of the span one by one, Forward and Back step, End
   await settle();
   const press = async (id) => { root.querySelector(id).click(); await settle(); };
   assert.deepEqual([replay.state().from, replay.state().to], [1, 2]);
-  // When the owner starts, Then two steps are offered
+  // When the owner starts, Then two steps and the jump are offered
   await press('#replay-start');
   assert.equal(replay.state().mode, 'playback');
-  assert.deepEqual(replay.state().steps.map((s) => [s.kind, s.version, s.n]), [['entry', 2, 1], ['entry', 2, 2]]);
-  assert.ok(root.querySelector('[data-replay-line]').textContent.includes('2 steps'));
+  // (the stand-in reads one content for every version, so the record does not give version 2: T-03 names that as a jump, REQ-GA-111)
+  assert.deepEqual(replay.state().steps.map((s) => [s.kind, s.version, s.n]), [['entry', 2, 1], ['entry', 2, 2], ['jump', 2, undefined]]);
+  assert.ok(root.querySelector('[data-replay-line]').textContent.includes('3 steps'));
   // When the owner steps forward, Then the line names entry 2.1 with its words
   await press('#replay-forward');
   assert.equal(replay.state().step, 1);

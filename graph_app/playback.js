@@ -1,6 +1,6 @@
 // Playing a record back (part playback, G-V4.REPLAY, page-interface-note.md section 1). Pure: the page and the contract runner call the same
 // functions. An entry plays as `apply_change` of graph_api_v2.py plays it, `change_header` as A-213 (REQ-GA-108, 128); the graph given is
-// never changed. T-02 plays the entries of a span; the jumps of a span (before the record, restore, mismatch, differs) come with T-03.
+// never changed. A span chains the records of its versions; what a record cannot explain is a named jump to the kept version (T-03, D-697).
 
 /** the header fields a `change_header` may name, per kind of graph (graph_api_v2.py KIND_HEADER_FIELDS) */
 const HEADER_FIELDS = { context: ['categories', 'relations', 'budget'] };
@@ -62,22 +62,46 @@ export function applyEntry(graph, entry) {
   return g;
 }
 
-/** the steps of a span: `records` route 7's items, `contents[v]` route 4's graph of version v. Each step `{kind, version, n, op, target, jump,
- *  graph}` with the played graph after it; each boundary `{version, identical}` for a version of the span with a record (REQ-GA-097, 098) */
+/** the records whose versions lie after `from` up to `to`, in version order (REQ-GA-104) */
+const inSpan = (records, from, to) => records.filter((r) => r.version > from && r.version <= to).sort((a, b) => a.version - b.version);
+
+/** the kinds of record that are no entries `apply_change` plays: the version's content replaces the played graph (REQ-GA-106) */
+const JUMP_RECORDS = ['before_the_record', 'restore'];
+
+/** the steps of a span: `records` route 7's items, `contents[v]` route 4's graph of every version from `from` to `to`. Each step `{kind,
+ *  version, n, op, target, jump, graph}` with the played graph after it; `jump` names why the played graph became the kept content of
+ *  `version`: `before_the_record`, `restore` (with `restored`), `mismatch` (the entry `n` that does not fit, the rest of its record skipped,
+ *  REQ-GA-109) or `differs` (the record did not give the kept version, REQ-GA-111). Each boundary `{version, identical}`; after a jump the
+ *  span goes on from the kept version (D-697) */
 export function playSpan({ records, contents, from, to }) {
   const steps = [];
   const boundaries = [];
   let graph = clone(contents[from]);
-  for (const record of records.filter((r) => r.version > from && r.version <= to).sort((a, b) => a.version - b.version)) {
+  const jump = (version, kind, named = {}) => {
+    graph = clone(contents[version]);
+    steps.push({ kind: 'jump', version, jump: kind, ...named, graph });
+  };
+  for (const record of inSpan(records, from, to)) {
+    const v = record.version;
+    if (JUMP_RECORDS.includes(record.kind)) {
+      jump(v, record.kind, record.kind === 'restore' ? { restored: record.entries?.[0]?.target } : {});
+      boundaries.push({ version: v, identical: true });
+      continue;
+    }
+    let misfit = null;
     for (const e of [...record.entries].sort((a, b) => a.n - b.n)) {
       try {
         graph = applyEntry(graph, e);
       } catch {
-        return { steps, boundaries };      // the named jump of an entry that does not fit is T-03's (REQ-GA-106, 109)
+        misfit = e;
+        break;
       }
-      steps.push({ kind: 'entry', version: record.version, n: e.n, op: e.op, target: e.target, jump: null, entry: e, graph });
+      steps.push({ kind: 'entry', version: v, n: e.n, op: e.op, target: e.target, jump: null, entry: e, graph });
     }
-    if (contents[record.version]) boundaries.push({ version: record.version, identical: contentOf(graph) === contentOf(contents[record.version]) });
+    const identical = !misfit && contentOf(graph) === contentOf(contents[v]);
+    boundaries.push({ version: v, identical });
+    if (misfit) jump(v, 'mismatch', { n: misfit.n, op: misfit.op, target: misfit.target, entry: misfit });
+    else if (!identical) jump(v, 'differs');
   }
   return { steps, boundaries };
 }

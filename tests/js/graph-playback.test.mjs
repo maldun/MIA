@@ -67,8 +67,57 @@ test('playSpan over one version: the steps of its entries in the order of n, eac
   assert.deepEqual(v1, G(), 'the start content was changed');
 });
 
-test('until the jumps of T-03, a span ends at the first entry that does not fit, without an error', () => {
-  // Example: from 1 to 2 where version 2's first entry changes b from t9 (stale) -> no step, no boundary, nothing thrown
-  const records = [{ version: 2, kind: 'editor', from_version: 1, entries: [entry('change_step', 'b', { type: 'transform', toolbox_id: 't9' }, {})] }];
-  assert.deepEqual(playSpan({ records, contents: { 1: G() }, from: 1, to: 2 }), { steps: [], boundaries: [] });
+// ---- spans over several versions (T-03, REQ-GA-104 to 111, D-697)
+const T = (t) => ({ type: 'transform', toolbox_id: t });
+const withB = (g, t) => ({ ...g, nodes: [g.nodes[0], { id: 'b', data: T(t) }] });
+const changeB = (n, from, to) => ({ ...entry('change_step', 'b', T(from), T(to)), n });
+const editor = (version, entries) => ({ version, kind: 'editor', from_version: version - 1, entries });
+const show = (steps) => steps.map((s) => (s.kind === 'jump' ? `jump ${s.version} ${s.jump}` : `entry ${s.version}.${s.n}`));
+/** versions 1 to 5: b's tool t1 .. t3 by records 2 and 3; 4 kept before the record (tool t9); 5 restores version 1 */
+const CONTENTS = { 1: G(), 2: withB(G(), 't2'), 3: withB(G(), 't3'), 4: withB(G(), 't9'), 5: G() };
+const RECORDS = [{ version: 1, kind: 'before_the_record', entries: [] }, editor(2, [changeB(1, 't1', 't2')]), editor(3, [changeB(1, 't2', 't3')]),
+  { version: 4, kind: 'before_the_record', entries: [] }, { version: 5, kind: 'restore', entries: [{ n: 1, op: 'restore', target: 1, before: null, after: null }] }];
+
+test('a span chains the records of every version after From up to To, each boundary checked (REQ-GA-104, 110)', () => {
+  // Example: 1 -> 3 -> steps 2.1, 3.1; boundaries 2 and 3 identical; the last graph is version 3
+  const { steps, boundaries } = playSpan({ records: RECORDS, contents: CONTENTS, from: 1, to: 3 });
+  assert.deepEqual(show(steps), ['entry 2.1', 'entry 3.1']);
+  assert.deepEqual(boundaries, [{ version: 2, identical: true }, { version: 3, identical: true }]);
+  assert.deepEqual(steps[1].graph, CONTENTS[3]);
+});
+
+test('a version kept before the record and a restore are one named jump each, to the kept content (REQ-GA-106, 107)', () => {
+  // Example: 3 -> 5 -> jump 4 before_the_record (graph = version 4), jump 5 restore naming version 1 (graph = version 5); both boundaries identical
+  const { steps, boundaries } = playSpan({ records: RECORDS, contents: CONTENTS, from: 3, to: 5 });
+  assert.deepEqual(show(steps), ['jump 4 before_the_record', 'jump 5 restore']);
+  assert.deepEqual([steps[0].graph, steps[1].graph], [CONTENTS[4], CONTENTS[5]]);
+  assert.equal(steps[1].restored, 1);
+  assert.deepEqual(boundaries, [{ version: 4, identical: true }, { version: 5, identical: true }]);
+});
+
+test('an entry that does not fit is a mismatch jump to its version, the rest of that record skipped, the span going on (REQ-GA-109, D-697)', () => {
+  // Example: record 2 = [2.1 b t1 -> t2, 2.2 b from t7 (stale), 2.3 b t2 -> t4]: steps 2.1, jump 2 mismatch (n 2, change_step b), 3.1;
+  // boundary 2 not identical, 3 identical; no second jump at version 2
+  const records = [editor(2, [changeB(1, 't1', 't2'), changeB(2, 't7', 't8'), changeB(3, 't2', 't4')]), editor(3, [changeB(1, 't2', 't3')])];
+  const { steps, boundaries } = playSpan({ records, contents: CONTENTS, from: 1, to: 3 });
+  assert.deepEqual(show(steps), ['entry 2.1', 'jump 2 mismatch', 'entry 3.1']);
+  assert.deepEqual([steps[1].n, steps[1].op, steps[1].target], [2, 'change_step', 'b']);
+  assert.deepEqual(steps[1].graph, CONTENTS[2]);
+  assert.deepEqual(boundaries, [{ version: 2, identical: false }, { version: 3, identical: true }]);
+});
+
+test('a boundary that is not identical is a differs jump to the kept version, and the span goes on from it (REQ-GA-110, 111)', () => {
+  // Example: record 2 without entries though version 2 changed b: no entry step, jump 2 differs (graph = version 2), 3.1; boundary 2 false
+  const records = [editor(2, []), editor(3, [changeB(1, 't2', 't3')])];
+  const { steps, boundaries } = playSpan({ records, contents: CONTENTS, from: 1, to: 3 });
+  assert.deepEqual(show(steps), ['jump 2 differs', 'entry 3.1']);
+  assert.deepEqual(steps[0].graph, CONTENTS[2]);
+  assert.deepEqual(boundaries, [{ version: 2, identical: false }, { version: 3, identical: true }]);
+});
+
+test('a description left unchanged by the entries is a boundary that differs (REQ-GA-110: header fields included)', () => {
+  // Example: version 2 = version 1 with description "e", record 2 empty -> jump 2 differs
+  const contents = { 1: G(), 2: { ...G(), description: 'e' } };
+  const { steps, boundaries } = playSpan({ records: [editor(2, [])], contents, from: 1, to: 2 });
+  assert.deepEqual([show(steps), boundaries], [['jump 2 differs'], [{ version: 2, identical: false }]]);
 });
