@@ -515,5 +515,34 @@ FUNCTIONS = {"builder_read": node_read_document, "builder_flag": node_flag, "bui
              "builder_check": node_check_chunk, "builder_merge": node_merge, "builder_collect": node_collect}
 
 
-def read_context(*args, **kwargs):
-    raise NotImplementedError("G-V4.BUILDER T-05: the read stage is not built yet")
+# fields of an item that are no text for a step: `type` is a label, `source` and `proposed` are provenance (REQ-CGB-036, REQ-CGB-038)
+_NOT_TEXT = ("type", "name", "source", "proposed")
+
+
+def _item_text(data):
+    """the name, then the other text fields, joined by ' - '"""
+    return " - ".join([str(data.get("name", ""))] + [v for k, v in data.items() if k not in _NOT_TEXT and isinstance(v, str) and v.strip()])
+
+
+def _words(text):
+    return set(re.findall(r"[a-z0-9]{3,}", text.lower()))
+
+
+def read_context(store, descriptor, question):
+    """REQ-CGB-033 to 038: the confirmed items of the descriptor's context graph, best word overlap with the question first, as many as fit
+    the smaller of the descriptor's and the header's budget (tokens = characters / 4); the event is what the run record keeps (IF-401 unchanged)"""
+    found = store.read(descriptor["graph"], descriptor.get("version"))
+    wanted = _words(question)
+    items = [n["data"] for n in found.get("nodes", []) if "proposed" not in n["data"]]
+    # sorted() is stable: ties keep the order of the graph; the overlap is the number of the question's words in the item's text
+    items = sorted(items, key=lambda d: -len(wanted & _words(_item_text(d))))
+    budgets = [b for b in (descriptor.get("budget"), (found.get("header") or {}).get("budget")) if b is not None]
+    budget = min(budgets) if budgets else None
+    given, tokens = [], 0
+    for data in items:
+        cost = len(_item_text(data)) // 4
+        if budget is not None and tokens + cost > budget:
+            break
+        given.append(data)
+        tokens += cost
+    return {"items": given, "event": {"graph": descriptor["graph"], "version": found["version"], "items": len(given), "tokens": tokens}}
