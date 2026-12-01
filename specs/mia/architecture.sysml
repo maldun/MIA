@@ -6524,14 +6524,19 @@ package MIA_NodeRequirements {
         doc /* The Context-graph builder shall run with MP-light, or with MP-full when the owner chooses it for that run. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-CGB-044'> OneWarmUpRequestBeforeTheFirstChunk_Cgb044 {
+        subject s : ContextGraphBuilder;
+        doc /* Before it reads the first chunk, the builder shall send the model one fixed request, the definitions prompt on the text "A sample is a set of documents that the owner marks." with the options of REQ-CGB-012 and the pin of the run, drop its answer, and go on when the request fails. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-CGB-014'> AnItemSNameMustOccurInTheDocument_Cgb014 {
         subject s : ContextGraphBuilder;
-        doc /* The check step of the Context-graph builder shall refuse an item or relation whose name, or either end's name, does not occur in the document under the same-name comparison. */
+        doc /* The check step of the Context-graph builder shall refuse an item or relation whose name, or either end's name, does not occur in the document under the spike's name comparison. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CGB-015'> ADefinitionOrFactMustQuoteWordForWord_Cgb015 {
         subject s : ContextGraphBuilder;
-        doc /* The check step of the Context-graph builder shall refuse a definition or stated fact whose quoted passage does not occur word for word in the document, as `checks.py` of DEP-8 compares. */
+        doc /* The check step of the Context-graph builder shall refuse a definition or stated fact whose quoted passage does not occur in the document under the spike's quote comparison. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CGB-016'> AnItemSQuoteMustNameIt_Cgb016 {
@@ -6539,9 +6544,9 @@ package MIA_NodeRequirements {
         doc /* The check step of the Context-graph builder shall refuse an item whose quote is not a passage of the document or does not contain the item's name. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
-    requirement def <'REQ-CGB-017'> BothEndsOfARelationNearItsQuote_Cgb017 {
+    requirement def <'REQ-CGB-017'> BothEndsOfARelationInItsQuote_Cgb017 {
         subject s : ContextGraphBuilder;
-        doc /* The check step of the Context-graph builder shall refuse a relation unless both ends occur in its quote or in the sentence directly before or after it. */
+        doc /* The check step of the Context-graph builder shall refuse a relation unless both ends occur in its quote under the spike's name comparison. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CGB-018'> RefusedProposalsAreListedWithTheirReason_Cgb018 {
@@ -6591,7 +6596,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-CGB-027'> InstructionLikeTextIsFlagged_Cgb027 {
         subject s : ContextGraphBuilder;
-        doc /* The flag step of the Context-graph builder shall run `check.injection_signals` over the whole document and put every passage it finds into the run's result before any chunk is read. */
+        doc /* The flag step of the Context-graph builder shall run `check.injection_signals` over the whole document and put the sentence around every phrase it finds into the run's result before any chunk is read. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CGB-028'> TheWorkflowGivesOption1SProposals_Cgb028 {
@@ -7663,10 +7668,11 @@ package MIA_NodeRequirements {
     requirement r_req_cgb_011 : TheStepForDefinitionsAndFacts_Cgb011;
     requirement r_req_cgb_012 : TheModelOptionsOfOption1_Cgb012;
     requirement r_req_cgb_013 : TheModelOfARun_Cgb013;
+    requirement r_req_cgb_044 : OneWarmUpRequestBeforeTheFirstChunk_Cgb044;
     requirement r_req_cgb_014 : AnItemSNameMustOccurInTheDocument_Cgb014;
     requirement r_req_cgb_015 : ADefinitionOrFactMustQuoteWordForWord_Cgb015;
     requirement r_req_cgb_016 : AnItemSQuoteMustNameIt_Cgb016;
-    requirement r_req_cgb_017 : BothEndsOfARelationNearItsQuote_Cgb017;
+    requirement r_req_cgb_017 : BothEndsOfARelationInItsQuote_Cgb017;
     requirement r_req_cgb_018 : RefusedProposalsAreListedWithTheirReason_Cgb018;
     requirement r_req_cgb_019 : SameNamesAreOneProposal_Cgb019;
     requirement r_req_cgb_020 : MatchesWithTheChosenGraphAreMarked_Cgb020;
@@ -8514,6 +8520,7 @@ package MIA_NodeRequirements {
     satisfy r_req_cgb_011 by mia.contextGraphBuilder;
     satisfy r_req_cgb_012 by mia.contextGraphBuilder;
     satisfy r_req_cgb_013 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_044 by mia.contextGraphBuilder;
     satisfy r_req_cgb_014 by mia.contextGraphBuilder;
     satisfy r_req_cgb_015 by mia.contextGraphBuilder;
     satisfy r_req_cgb_016 by mia.contextGraphBuilder;
@@ -9364,6 +9371,7 @@ package MIA_NodeRequirements {
     allocate r_req_cgb_011 to mia.contextGraphBuilder;
     allocate r_req_cgb_012 to mia.contextGraphBuilder;
     allocate r_req_cgb_013 to mia.contextGraphBuilder;
+    allocate r_req_cgb_044 to mia.contextGraphBuilder;
     allocate r_req_cgb_014 to mia.contextGraphBuilder;
     allocate r_req_cgb_015 to mia.contextGraphBuilder;
     allocate r_req_cgb_016 to mia.contextGraphBuilder;

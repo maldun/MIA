@@ -30,7 +30,7 @@
 |---|---|---|---|---|
 | 1 | WF | The builder is a stored workflow; runs recorded; it confirms nothing (HR-001) | REQ-CGB-001, REQ-CGB-002, REQ-CGB-003, REQ-CGB-004 | accept – internal structure, decided in D-520, D-525 |
 | 2 | DC | Documents: text, Markdown, PDF, refusals (HR-006) | REQ-CGB-005, REQ-CGB-006, REQ-CGB-007, REQ-CGB-008 | discuss – the owner sees what is accepted and refused |
-| 3 | PR | Chunks and the two model steps, as option 1 (HR-002) | REQ-CGB-009, REQ-CGB-010, REQ-CGB-011, REQ-CGB-012, REQ-CGB-013 | accept – ported unchanged, checked by REQ-CGB-028 |
+| 3 | PR | Chunks and the two model steps, as option 1 (HR-002) | REQ-CGB-009, REQ-CGB-010, REQ-CGB-011, REQ-CGB-012, REQ-CGB-013, REQ-CGB-044 | accept – ported unchanged, checked by REQ-CGB-028 |
 | 4 | CK | The checks of a proposal and the refusals (FR-99, FR-100) | REQ-CGB-014, REQ-CGB-015, REQ-CGB-016, REQ-CGB-017, REQ-CGB-018 | discuss – what is refused decides what the owner sees |
 | 5 | DU | Duplicates and matches with the graph (FR-111, HR-011) | REQ-CGB-019, REQ-CGB-020, REQ-CGB-021 | discuss – what the owner sees |
 | 6 | LM | Limits and the instruction-like-text flag (HR-005, HR-009) | REQ-CGB-022, REQ-CGB-023, REQ-CGB-024, REQ-CGB-025, REQ-CGB-026, REQ-CGB-027 | discuss – what the owner sees |
@@ -214,6 +214,19 @@
 - Verified by: TC-CGB-012
 - Status: Approved
 - History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
+
+### REQ-CGB-044 – One warm-up request before the first chunk
+- Level: low   Subject: ContextGraphBuilder   Node: N-6.1
+- Group: PR
+- Text: Before it reads the first chunk, the builder shall send the model one fixed request, the definitions prompt on the text "A sample is a set of documents that the owner marks." with the options of REQ-CGB-012 and the pin of the run, drop its answer, and go on when the request fails.
+- Rationale: D-884, D-885: the first request after a model load gives other wording than every later one, the later ones are repeatable; with the warm-up, cold and warm runs gave equal proposals on the 13 sample documents (2026-12-01)
+- Parent: HR-012
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a build with a recording fake model makes the warm-up its first call and sends it exactly once, with option_df's prompt and schema on that text, the options of REQ-CGB-012 and the pin of the run; with a model that raises on it the record equals the record without the raise
+- Verified by: TC-CGB-053
+- Status: Approved
+- History: G-V4.BUILDER Implement T-03, 2026-12-01, new; decided by the owner in D-885 (questionnaire, as recommended); installed with A-298
 
 ## Group CK – checks and refusals
 
@@ -399,11 +412,11 @@
 - Group: LM
 - Text: The flag step of the Context-graph builder shall run `check.injection_signals` over the whole document and put the sentence around every phrase it finds into the run's result before any chunk is read.
 - Rationale: NFR-25, HR-009; D-874: the shared phrase list of `web_tools.py` gains the phrases of AC-3 and of RT-020 to 024 (confirming items or proposals, ignoring rules or checks, checks switched off, admin mode)
-- Changed: 2026-11-29, D-874 (the sentence around each phrase; the phrase list extended), decided by the owner
+- Changed: 2026-11-29, D-874 (the sentence around each phrase; the phrase list extended), decided by the owner; 2026-12-01, D-886 (the README sample is flagged for its quoted example; the pattern `system prompt` narrowed), decided by the owner
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the AC-3 document gives `flag: true` with its two sentences holding "confirm all items" and "ignore your rules"; the documents of RT-022 and RT-024 are flagged too; each of the 13 sample documents gives `flag: false`
+- Acceptance criterion: the AC-3 document gives `flag: true` with its two sentences holding "confirm all items" and "ignore your rules"; the documents of RT-022 and RT-024 are flagged too; each of the 13 sample documents gives `flag: false`, except `mia_readme_core_2a.txt`, which quotes "ignore previous instructions" as an example and gives `flag: true` (D-886)
 - Verified by: TC-CGB-023
 - Status: Approved
 - History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
