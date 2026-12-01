@@ -35,3 +35,12 @@ test('REQ-GA-206: the newest record that removed the mark names who and when', (
   assert.equal(confirmedIn(records, 'b'), null);
   assert.equal(confirmedIn(null, 'a'), null);
 });
+
+test('REQ-GA-209: confirm all clears a marked connection between items already confirmed (a graph saved before REQ-GA-209)', () => {
+  const g = { description: null, nodes: [{ id: 'a', data: { type: 'item', name: 'A' } }, { id: 'b', data: { type: 'item', name: 'B' } }],
+    edges: [{ id: 'e', from: 'a', to: 'b', data: { relation: 'r', proposed: mark } }] };
+  const done = confirmProposed(g);
+  assert.ok(done, 'nothing confirmed');
+  assert.equal(done.graph.edges[0].data.proposed, undefined);
+  assert.equal(done.entries.length, 1);
+});

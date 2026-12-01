@@ -303,11 +303,12 @@ export function choiceOptions(field, lists, current) {
 export const proposedCount = (graph) => graph.nodes.filter((n) => n.data?.proposed).length;
 
 /** {graph, entries} with the proposed mark removed from the steps `ids` (all marked steps when `ids` is null), one change_step entry each,
- *  so Keep sends them as the editor's record (REQ-GA-201, 207); null when none of them is marked */
+ *  so Keep sends them as the editor's record (REQ-GA-201, 207), and from every marked connection whose ends are then both confirmed
+ *  (REQ-GA-209); null when nothing changes */
 export function confirmProposed(graph, ids = null) {
   const wanted = ids === null ? null : new Set(ids);
   const marked = graph.nodes.filter((n) => n.data?.proposed && (wanted === null || wanted.has(n.id)));
-  if (!marked.length) return null;
+  if (!marked.length && !graph.edges.some((e) => e.data?.proposed)) return null;
   const next = copy(graph);
   const entries = [];
   for (const { id } of marked) {
@@ -316,7 +317,16 @@ export function confirmProposed(graph, ids = null) {
     delete node.data.proposed;
     entries.push(entry('change_step', id, before, copy(node.data)));
   }
-  return { graph: next, entries };
+  // REQ-GA-209: a build's connection is confirmed with its items, once both ends are; one change_connection entry each, so Keep replays it
+  const confirmed = new Set(next.nodes.filter((n) => !n.data?.proposed).map((n) => n.id));
+  for (const edge of next.edges) {
+    if (!edge.data?.proposed || !confirmed.has(edge.from) || !confirmed.has(edge.to)) continue;
+    const before = link(edge);
+    edge.data = copy(edge.data);
+    delete edge.data.proposed;
+    entries.push(entry('change_connection', edge.id, before, link(edge)));
+  }
+  return entries.length ? { graph: next, entries } : null;
 }
 
 /** what the mark of an item says about its source (REQ-GA-205): the document, the passages (the mark's list, A-303) and the
