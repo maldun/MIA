@@ -54,7 +54,7 @@ Inside the scope of G-V4 (`../G-V4/goal.md`). Items are the existing top-level i
 9 top-level items in scope (FR-41, FR-42 refined by FR-98 to FR-105 and FR-110; NFR-23 to NFR-25), one over the signal of about 8. Proposed cut: FR-104 with the pin as a sibling (reading touches the runner, not N-6). Decided **keep together** (D-522): one user task, one node, supervised; FR-104 is the goal's last task.
 
 ## Numbers
-Decisions D-522 to D-539, amendments A-290 to A-299, deferrals TD-150 to TD-159 (D-522).
+Decisions D-522 to D-539, amendments A-290 to A-300 (A-300: D-888), deferrals TD-150 to TD-159 (D-522).
 
 ## Agreement
 | Subgoal | Agreed by | Date |
