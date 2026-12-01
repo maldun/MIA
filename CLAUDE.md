@@ -41,6 +41,17 @@ Host: Fedora, Ryzen 9 5900X, RX 7800 XT with 16 GB, 62 GB RAM, podman. Models th
 - Merge through git only. Before a merge, `git status` must show no changes of another session.
 - Before a long real model run (`/review`, `/lookup`, evals), look at `ListAgents` and send a short message to a running session ("real run for about 20 minutes, please hold model tests"): the Ollama server is shared and has no queue between sessions.
 
+## Model use (cost)
+The main session (Opus) thinks and decides; work with a fixed brief goes to a cheaper subagent (`.claude/agents/`).
+- **Main session, Opus:** Explore and Plan (requirements, problem statements, scenarios, eval criteria), decisions, amendments, stop-and-report cases, judging findings, reviewing a subagent's diff, every commit and merge.
+- **`mia-implementer`, Sonnet:** one task of an approved plan, test first, until its named tests are green. The brief names the task, its worktree, its requirement IDs, the test files and the commands; the agent leaves the changes uncommitted and reports.
+- **`mia-drafter`, Sonnet:** text whose content is decided: handovers, log entries, docs, amendment drafts under `specs/mia/amendments/` (never installed).
+- **`mia-scout`, Haiku:** wide searches, big logs, test suites, `tools/plant_defects.py`, trace and model checks; it returns only the result.
+- Simple decided files (tests from a requirement, small scripts, Dockerfiles) stay with the local coder (`local-coder`).
+- Verify runs in a fresh session on Opus or Sonnet, never Haiku. Real model runs (Ollama, evals) are started only by the main session, after `ListAgents`.
+- Brief every subagent fully (it does not see this chat): absolute paths, IDs, commands, and what to report. A subagent that hits a stop condition reports it and stops; the main session decides.
+- Not worth a subagent: a change of a few lines, or work whose brief would be longer than the work.
+
 ## The app has an integrated agent (agent-app skills)
 
 You are the coding agent. The app agent (`skills/`, `library/` pipelines, model steps, tools) is the product. Load `dev-workflow`, `agent-app`, the phase skill and its `agent-app-<phase>` skill.
