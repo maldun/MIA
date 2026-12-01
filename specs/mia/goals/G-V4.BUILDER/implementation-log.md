@@ -22,6 +22,7 @@ Goal: G-V4.BUILDER   Line of work: goal/v4.builder   Supervision: supervised
 | The new skill makes three protected tests on goal/v4's skill set red (15 skills, oracle lists) | T-04 | A-300 |
 | No requirement says what the command prints when a file fails without an IF-106 code (server unreachable, an HTTP status without JSON): it prints `refused unreachable (<reason>)` or `refused http_<status>`, exit 1 | T-07 | `tests/test_build_context.py` covers the refused line; a requirement is for the owner to decide |
 | The command talks plain http to the web app's loopback port; for a remote or https address pass `--url` | T-07 | none (documented in the module docstring) |
+| `test_config.test_every_option_the_code_reads_is_in_the_example` went red with T-04: it took `settings.get("measured")` of `context_builder` for an option of `setup_cfg.json` (found by the full run at 9e4ab6b2) | T-04 | `tests/test_config.py` (NOT_OPTIONS lists `measured`: the settings dict of `build`, a test seam) |
 
 Planted defects of T-02 (`tools/plant_defects.py specs/mia/goals/G-V4.BUILDER/defects/t02-checks.json`, 2026-12-01): names compared by case
 and spaces only -> TC-CGB-013; quote without normalisation -> TC-CGB-014; item quote without its name -> TC-CGB-015; one relation end only ->
