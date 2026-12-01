@@ -13,7 +13,10 @@ export function pictureOf({ graph, steps = {}, problems = [], look = LOOK }) {
   const nodes = once.map((n) => {
     if (context) {
       const { shape, color, kind } = lookOf(n, graph, look);     // REQ-GA-052: the category's look and name
-      return { id: n.id, label: labelOf(n.id, kind, []), shape, color, kind, marks: [], missing: false };
+      // REQ-GA-200: an item marked proposed is drawn with a dashed outline and says so in its label (not by the outline alone)
+      const proposed = Boolean(n.data?.proposed);
+      return { id: n.id, label: labelOf(n.id, kind, proposed ? ['proposed'] : []), shape, color, kind, marks: [], missing: false,
+        ...(proposed ? { shapeProperties: { borderDashes: true } } : {}) };
     }
     const { shape, kind } = kindOf(n, workflow);
     const marks = workflow ? marksOf(steps[n.id]) : [];
