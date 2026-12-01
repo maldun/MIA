@@ -30,7 +30,10 @@ TEXT = {
 }
 WORKFLOW_RULES = ["step_identity", "step_kind", "connection_endpoints", "duplicate_connection", "adjacency", "single_writer", "stop_limit", "cycle"]
 CONTEXT_RULES = ["step_identity", "connection_endpoints", "duplicate_connection"]
-SKILL_COUNT = 15
+SKILL_COUNT = 16
+# Skills added after the oracle was recorded at goal/v4 (A-300, D-888): the oracle holds no answer for them, so the checks against it skip them.
+# G-V4.BUILDER adds context_build.md; a later skill is added here by an amendment of its own.
+ADDED_SINCE_ORACLE = ("context_build.md",)
 
 
 def step(step_id, step_type, **fields):
