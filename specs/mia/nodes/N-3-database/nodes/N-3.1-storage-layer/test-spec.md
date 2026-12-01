@@ -346,3 +346,18 @@ Unchanged from `specs/mia/goals/G-V4.GRAPHSTORE.TRANSFER/test-spec.md` (TC-SLY-0
 - ASM-N3-001: podman is installed on the development host and can pull `postgres:16`; the PostgreSQL tests are skipped, never weakened, where it is not.
 - ASM-N3-002: the standard library has `hashlib.scrypt`; no new dependency is needed for the password hash.
 - ASM-N3-003: the PostgreSQL driver is `psycopg` 3, kept in `requirements-db.txt` and imported only when the storage is `postgres` (design of `deploy/REQUIREMENTS_DB.md`); approved by the owner on 2026-10-25 (D-54).
+
+## Test cases of G-V4.GRAPHSTORE.MIGRATION (moved at the merge 2026-12-01)
+Unchanged from `specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/test-spec.md` (with A-240 to A-245); their test requirements TR-MIGRATION-001 to 012 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_migration.sh`. All checks are exact; no check needs a model.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-SLY-042 | REQ-SLY-040 | component | 1 | both backends with `workflows/review` (two versions) and `graphs/review` | after `remove("workflows", "review")`: `versions` empty, `ids("workflows")` without it; `graphs/review` keeps its versions; green from the start (it guards the existing `remove`) | exact |
+
+## Scenarios (G-V4.GRAPHSTORE.MIGRATION)
+### TC-SLY-042 – The backends remove every version of an old row
+- Verifies: REQ-SLY-040
+- Given: the files backend and the PostgreSQL backend, each with `workflows/review` in two versions and `graphs/review`
+- When: `workflows/review` is removed
+- Then: its versions are gone and it leaves the list of `workflows`
+- And: `graphs/review` keeps its versions

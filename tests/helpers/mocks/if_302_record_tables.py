@@ -1,4 +1,4 @@
-"""Mock of IF-302, record table definitions and validation (protected). Complexity 1: static definitions and a pure function.
+"""Mock of IF-302 v16, record table definitions and validation (protected; v16, A-241: `graph_changes` of kind `migrate`). Complexity 1: static definitions and a pure function.
 It stores nothing. The real schemas are written in N-3.3 and tested against the same suite."""
 
 DEFINITIONS = {
@@ -25,6 +25,18 @@ REQUIRED = {"skill_runs": ("run", "skill", "skill_version", "account", "started"
 CATEGORIES = ("answer_quality", "reactions", "character_behaviour", "service")
 MEMORY_FIELDS = {"kind": ("fact", "preference", "commitment"), "status": ("active", "replaced")}      # v2 (amendment A-10): optional, checked when present
 TRANSFORM_META_FIELDS = {"trust": ("untrusted", "trusted"), "lifecycle": ("draft", "tested", "retired")}      # v10 (amendment A-110): exact values, the optional fields are free
+
+
+def _migrate_entry(entry):
+    """v16 (A-241): {n, op: "migrate", source_table, source_id, source_version, source_author, source_time}; a missing or wrong field is named"""
+    text = lambda value: isinstance(value, str) and bool(value)      # noqa: E731
+    checks = (("n", lambda v: True), ("op", lambda v: v == "migrate"), ("source_table", lambda v: v in ("workflows", "context_graphs")),
+              ("source_id", text), ("source_version", lambda v: type(v) is int and v >= 1), ("source_author", text),
+              ("source_time", lambda v: isinstance(v, str)))
+    for field, ok in checks:
+        if field not in entry or not ok(entry[field]):
+            return {"rule": "schema", "detail": field}
+    return None
 
 
 class RecordTablesMock:
@@ -69,12 +81,17 @@ class RecordTablesMock:
             if not isinstance(doc["graph"], str) or not doc["graph"]:
                 return {"rule": "schema", "detail": "graph"}
             for field in ("version", "from_version"):
-                if type(doc[field]) is not int or doc[field] < 1:
+                lowest = 0 if field == "from_version" and type(doc["version"]) is int and doc["version"] == 1 else 1      # v16 (A-241): a moved version 1 has none before it
+                if type(doc[field]) is not int or doc[field] < lowest:
                     return {"rule": "schema", "detail": field}
-            if doc["kind"] not in ("editor", "derived", "restore"):
+            if doc["kind"] not in ("editor", "derived", "restore", "migrate"):
                 return {"rule": "schema", "detail": "kind"}
             if not isinstance(doc["entries"], list):
                 return {"rule": "schema", "detail": "entries"}
+            if doc["kind"] == "migrate":      # v16 (A-241): exactly one entry, naming the old record the version came from
+                if len(doc["entries"]) != 1 or not isinstance(doc["entries"][0], dict):
+                    return {"rule": "schema", "detail": "entries"}
+                return _migrate_entry(doc["entries"][0])
         if table == "current_versions" and (type(doc["version"]) is not int or doc["version"] < 1):      # v13 (A-121): a bool or a float is no version number; other fields are kept, never refused
             return {"rule": "schema", "detail": "version"}
         if table == "workflow_meta" and doc["status"] not in ("draft", "tested", "trusted", "retired"):

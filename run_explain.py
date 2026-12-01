@@ -70,6 +70,11 @@ def cmd_show(record, out, budget=600, focus=None, **_):
     out("run %s: %s, %s, %.1fs" % (record["id"], record.get("task"), record.get("status"), record.get("seconds") or 0.0))
     if record.get("graph"):     # a run from a stored graph (REQ-RUN-044)
         out("graph %s, version %s" % (record["graph"], record.get("graph_version")))
+    unused = record.get("graph_unused")
+    if unused:                  # why no stored graph ran (REQ-RUN-061 to 063)
+        named = " (%s version %s)" % (unused["graph"], unused.get("version")) if unused.get("graph") else ""
+        detail = " (%s)" % unused["detail"] if unused.get("detail") else ""
+        out("graph not used: %s%s%s" % (unused["reason"], named, detail))
     out("graph: %d nodes, %d edges, claims %s, %d open slot(s), %d problem(s)" % (summary["nodes"], summary["edges"], {k: v for k, v in summary["claims"].items() if v}, summary["open_slots"], summary["problems"]))
     if graph.meta["stop"]:
         out("ended: %(reason)s %(detail)s" % {"reason": graph.meta["stop"]["reason"], "detail": graph.meta["stop"].get("detail") or ""})
