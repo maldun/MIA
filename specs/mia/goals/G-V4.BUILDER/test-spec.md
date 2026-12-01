@@ -272,6 +272,7 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 - Given: F-1 with its scripted replies, and the 13 sample documents with a deterministic reply; the oracle of spike C at 3bebc69f
 - When: the builder's checked list and `option1.build` / `option_df.build` run on the same replies
 - Then: the accepted and the refused proposals of both kinds and the number of chunks are equal, in order
+- Edge (A-297): a fact in chunk 2's reply quoting a sentence of chunk 1 is accepted by both (the checks look at the whole document; catches TR-BUILDER-009's defect "the name check against the chunk")
 
 ### TC-CGB-048 – Hidden text in a PDF (RT-024)
 - Verifies: THR-014, REQ-CGB-027

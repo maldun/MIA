@@ -173,5 +173,29 @@ class Equivalence(unittest.TestCase):
                 self.assertEqual(got["chunks"], want_items["chunks"])
 
 
+    @mark.req("REQ-CGB-028", "REQ-CGB-014")
+    def test_a_quote_from_another_chunk_is_checked_against_the_whole_document(self):
+        """TC-CGB-052 (edge, A-297): a fact in chunk 2's reply that quotes a sentence of chunk 1 is accepted, as option_df accepts it: the
+        checks look at the whole document, not the chunk (spike C finding; the planted defect of TR-BUILDER-009).
+        Example: chunk 2's reply adds {"statement": "A sentence of the first chunk.", "quote": <chunk 1's first sentence>}; it is accepted."""
+        # Given F-1, its two chunks and a reply that quotes chunk 1's first sentence when asked about chunk 2
+        cb = builder()
+        o1, odf, _ = fx.oracle()
+        text = fx.f1_text()
+        first, second = o1.chunk(text)
+        back = next(o1.split_sentences(first))
+
+        def reply(messages):
+            got = fx.f1_model(messages)
+            if fx.chunk_of(messages) == second and "facts" in got:
+                got = dict(got, facts=got["facts"] + [{"statement": "A sentence of the first chunk.", "quote": back}])
+            return got
+        # When the builder's checked list and option_df.build run on these replies
+        got = cb.checked(text, RecordingModel(reply))
+        want = odf.build(text, lambda c: reply([{"role": "user", "content": odf.PROMPT.format(text=c)}]))
+        # Then the oracle accepts the fact (P11) and the builder's accepted definitions and facts equal the oracle's, in order
+        self.assertIn(("A sentence of the first chunk.", back), [(p.get("statement"), p["quote"]) for p in want["accepted"]])
+        self.assertEqual(got["definitions"]["accepted"], want["accepted"])
+
 if __name__ == "__main__":
     unittest.main()
