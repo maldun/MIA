@@ -5,17 +5,28 @@ Goal: G-V4.BUILDER   Line of work: goal/v4.builder   Supervision: supervised
 | Task | Status | Commit | Tests green (reported) | Notes |
 |---|---|---|---|---|
 | T-01 | done | e12db789 | REQ-CGB-029 run (D-882) | items and relations 13 of 13; definitions and facts not reproduced (D-882, D-884) |
-| T-02 | done | (this commit) | TC-CGB-005 to 011, 013 to 016, 052; `tests/test_context_builder.py` | TC-CGB-012 needs `build` (T-03); planted defects below; A-297 drafted |
+| T-02 | done | 7203e68a | TC-CGB-005 to 011, 013 to 016, 052; `tests/test_context_builder.py` | TC-CGB-012 needs `build` (T-03); planted defects below; A-297 installed (a6376982) |
+| T-03 | done (reds wait for T-04, T-05, A-298, A-299) | T-03 commit | TC-CGB-012, 017 to 019, 021 to 023 (not the README sample), 025, 026 (not with the warm-up), 046 to 048; `tests/test_context_builder.py`, `tests/test_web_tools.py` | `build`, `flag`, `saved_version`, limits with the time gate, MEASURED/DEFAULTS; `warm_up` (REQ-CGB-044) is in; TC-CGB-017 (edge) and TC-CGB-026 count it as a call and stay red until the owner installs A-298 (drafted); the harness accepts `expect: equal` (finding below); planted defects `defects/t03-record.json`: 9 of 9 caught on a scratch copy with A-298 installed |
 
 ## Findings
 | Finding | Task | Covered by test |
 |---|---|---|
-| The planted defect "the name check against the chunk instead of the document" (TR-BUILDER-009) is caught by no check: every scripted quote lies in its own chunk | T-02 | TC-CGB-052 edge, A-297 (drafted) |
+| The planted defect "the name check against the chunk instead of the document" (TR-BUILDER-009) is caught by no check: every scripted quote lies in its own chunk | T-02 | TC-CGB-052 edge, A-297 (installed) |
 | A reply whose proposal lacks a required field would crash option 1's checks (KeyError); the builder refuses the chunk as bad_reply | T-02 | `tests/test_context_builder.py` |
+| `harness.validate` rejected the shipped suite `builder_equiv` (`expect: equal` is no verifier status): `test_every_shipped_suite_is_valid` was red since A-295 | T-03 | `tests/test_harness.py` (existing test), fix: `harness.EXPECTATIONS` |
+| Two sample documents were flagged: `system prompt` (narrowed, D-886) and a README quoting an example (A-299) | T-03 | `test_a_text_about_system_prompts_is_not_a_signal`, TC-CGB-023 |
+| `_merge` had a branch for equal item names that can never run (`_step` drops them by the stricter `norm`); removed | T-03 | planted defect found it NOT CAUGHT |
 
 Planted defects of T-02 (`tools/plant_defects.py specs/mia/goals/G-V4.BUILDER/defects/t02-checks.json`, 2026-12-01): names compared by case
 and spaces only -> TC-CGB-013; quote without normalisation -> TC-CGB-014; item quote without its name -> TC-CGB-015; one relation end only ->
 TC-CGB-016; check against the chunk -> NOT CAUGHT before A-297, caught by the A-297 test on a scratch copy.
+
+## Decisions after T-02
+- D-884 cache experiment (2026-12-01): the first request after a model load gives a different output than every later one (cold 3 of 3 repeatable, warm 6 of 6); only the restated wording of 4 of 12 proposals differs, quotes and terms are equal.
+- D-885 (owner, 2026-12-01, questionnaire, as recommended): (1) a fixed warm-up request before a run's first chunk, proved first on the definitions part of T-01 (scratchpad warmup_proof.py, running); amendment A-298 (REQ-CGB-010/012, call-counting tests).
+- D-885 (2): marks of definitions and facts per proposal keyed by (kind, term, quote): amendment A-299 (REQ-CGB-028/029, HR-012, eval-spec, TR-BUILDER-004, TC-CGB-024 and its test).
+- Both amendments are drafted after the proof result; until installed, definitions and facts stay unmeasured (D-882).
+- T-03 is being built by a subagent without the warm-up call; it is added with A-298.
 
 ## Plan amendments
 ### A-297: TC-CGB-052 checks a quote from another chunk (REQ-CGB-028, REQ-CGB-014, TR-BUILDER-009)
@@ -25,7 +36,7 @@ TC-CGB-016; check against the chunk -> NOT CAUGHT before A-297, caught by the A-
 - Kind: amendment
 - Change of the fixed set (M52): tighten
 - Evidence: the plant report above; green on T-02's code, red with the defect (scratch copy)
-- Status: proposed
+- Status: installed (a6376982, owner, 2026-12-01)
 - Patch: `specs/mia/amendments/A-297/`, note `specs/mia/amendments/A-297-note.md`, install `bash tools/apply_amendment_a297.sh --do`
 
 ## LLS change log (open requirements, M52)
