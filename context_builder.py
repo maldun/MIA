@@ -309,6 +309,29 @@ def same(name):
     return " ".join(str(name).split()).casefold()
 
 
+# --- the app's model behind the builder's interface (the seam of the build route in web_app.py) ---
+
+PROFILES = {"MP-light": "light", "MP-full": "full"}      # the pins of the builder are the profiles of the app's model (communicator.py)
+
+
+class AppModel:
+    """The builder calls chat(messages, schema, model=<pin>, options) and reads reply["message"]; the app's model (pipeline_model.OllamaModel) takes
+    a profile, not a pin, and answers text. This adapter is the one place that knows both."""
+
+    def __init__(self, pipeline_model):
+        self.model = pipeline_model
+
+    def chat(self, messages, schema=None, model="MP-light", options=None):
+        options = {k: v for k, v in (options or {}).items() if k != "think"}      # the model's own switch (think=False) carries it
+        text = self.model.chat(messages, schema=schema, profile=PROFILES[model], options=options)
+        return {"message": text, "model": model}
+
+
+def model_for(pipeline_model):
+    """the object `build` takes as `chat`, over the app's model"""
+    return AppModel(pipeline_model)
+
+
 def build(name, data, chat, model="light", graph_items=None, settings=None, clock=None):
     """the IF-107 record of one document. Raises Refused for a document that cannot be read. Proposals only: nothing is confirmed here."""
     pin = PINS[model]
@@ -399,7 +422,8 @@ CATEGORY_FIELDS = {"item": ["name"], "definition": ["term", "definition"], "fact
 
 def saved_version(version, record, run):
     """the new version of a context graph: the record's proposals added as steps and connections marked proposed, and the categories and
-    relation types they need added to the header. An item whose name is already in the graph is not added again."""
+    relation types they need added to the header. An item whose name is already in the graph is not added again, nor a connection with the
+    same ends and relation type."""
     new = copy.deepcopy(version)
     new["version"] = version["version"] + 1
     header = new.setdefault("header", {})
@@ -435,6 +459,8 @@ def saved_version(version, record, run):
             a, b = item_step(p["source"], p), item_step(p["target"], p)
             if p["relation"] not in [r["name"] for r in relations]:
                 relations.append({"name": p["relation"], "from": ["item"], "to": ["item"]})
+            if any((e["from"], e["to"], (e.get("data") or {}).get("relation")) == (a, b, p["relation"]) for e in edges):
+                continue          # a rebuild finds its connection in the graph; a second one breaks the rule duplicate_connection
             edges.append({"id": "%s.e%d" % (run, len(edges) + 1), "from": a, "to": b,
                           "data": {"relation": p["relation"], "source": source(p), "proposed": mark(p)}})
         else:

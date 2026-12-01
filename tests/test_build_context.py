@@ -91,5 +91,49 @@ class Main(unittest.TestCase):
         self.assertNotIn("pw-owner", out + err)
 
 
+class Origin(unittest.TestCase):
+    def test_every_request_names_the_origin_of_the_address(self):
+        """The route refuses a write without an allowed Origin (403 bad_origin); a command is no browser, so it names its own address.
+        Example: --url http://127.0.0.1:PORT/ sends Origin: http://127.0.0.1:PORT with the login and with the post."""
+        # Given a server that records the Origin header of what it receives
+        import json
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        seen = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def _answer(self, status, body):
+                data = json.dumps(body).encode()
+                self.send_response(status)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                seen.append((self.path, self.headers.get("Origin")))
+                self._answer(200 if self.path == "/api/login" else 202, {"run": "r1"})
+
+            def do_GET(self):
+                seen.append((self.path, self.headers.get("Origin")))
+                self._answer(200, {"state": "done", "result": {}})
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = "http://127.0.0.1:%d" % server.server_port
+        d = tree("a.md")
+        try:
+            # When the command logs in and posts one file (the address given with a closing slash)
+            session = bc.Session(base + "/")
+            session.login("maldun", "pw")
+            session.build(os.path.join(d, "a.md"), "ctx.t", "light")
+        finally:
+            server.shutdown()
+        # Then both writes carried the Origin of the address
+        self.assertEqual([o for path, o in seen if path in ("/api/login", "/api/builder/runs")], [base, base])
+
+
 if __name__ == "__main__":
     unittest.main()

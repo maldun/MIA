@@ -16,6 +16,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -60,7 +61,11 @@ class Session:
         self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
     def call(self, path, data=None, content_type=None):
-        req = urllib.request.Request(self.url + path, data=data, headers={"Content-Type": content_type} if content_type else {})
+        parts = urllib.parse.urlsplit(self.url)
+        headers = {"Origin": "%s://%s" % (parts.scheme, parts.netloc)}      # the route refuses a write without an allowed Origin (403 bad_origin); the address is the web app's own
+        if content_type:
+            headers["Content-Type"] = content_type
+        req = urllib.request.Request(self.url + path, data=data, headers=headers)
         try:
             with self.opener.open(req, timeout=60) as r:
                 return json.load(r)

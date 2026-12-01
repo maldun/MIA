@@ -207,6 +207,75 @@ class Saved(unittest.TestCase):
         self.assertEqual(new["edges"][0]["from"], "n1")
 
 
+    def test_a_connection_the_graph_already_holds_is_not_added_again(self):
+        """A rebuild of the same document finds its items and its relation in the graph: the same ends and relation type are one connection
+        (the rule duplicate_connection refuses a second). Example: saving the record into its own result gives the same one connection."""
+        # Given a graph that holds the record already
+        first = cb.saved_version(self.VERSION, self.record(), "b1")
+        # When the same record is saved into it again
+        second = cb.saved_version(first, self.record(), "b2")
+        # Then the connection is not added again; the version is still a new one
+        self.assertEqual([(e["from"], e["to"], e["data"]["relation"]) for e in second["edges"]], [("b1.n1", "b1.n2", "checks")])
+        self.assertEqual(second["version"], first["version"] + 1)
+
+    def test_another_relation_type_between_the_same_ends_is_a_new_connection(self):
+        """Only the same ends with the same relation type are one connection. Example: "checks" and "cites" between the same two items are two."""
+        # Given a graph holding "checks"; When a record with "cites" between the same items is saved
+        first = cb.saved_version(self.VERSION, self.record(), "b1")
+        other = items_reply([{"name": "Peer review", "quote": "Peer review checks a paper."}],
+                            [{"source": "Peer review", "relation": "cites", "target": "paper", "quote": "Peer review checks a paper."}])
+        second = cb.saved_version(first, cb.build("a.md", DOC.encode(), other), "b2")
+        # Then both connections are there
+        self.assertEqual([e["data"]["relation"] for e in second["edges"]], ["checks", "cites"])
+
+
+class AppWiring(unittest.TestCase):
+    """the route's model seam in web_app.py: the builder's `chat.chat(...)` over the app's OllamaModel (pipeline_model), the pin as a profile"""
+
+    class Client:
+        """the ollama client of an OllamaModel: records the call, answers JSON text"""
+        def __init__(self, reply):
+            self.reply, self.calls = reply, []
+
+        def chat(self, **kwargs):
+            self.calls.append(kwargs)
+            return {"message": {"content": json.dumps(self.reply)}}
+
+    def app_model(self, client):
+        import pipeline_model
+        profiles = {"light": ("light-model", {"temperature": 1, "num_ctx": 4096}), "full": ("full-model", None)}
+        return pipeline_model.OllamaModel(client, profiles.get, lambda: ("chat-model", None))
+
+    def test_a_pin_goes_to_the_app_as_its_profile_and_the_reply_text_is_read(self):
+        """The builder calls chat.chat(messages, schema=, model="MP-light", options=); the app's model takes a profile, not a pin, and answers text.
+        Example: MP-light asks the model of the profile "light" with the schema as format; the JSON text comes back as the dict."""
+        # Given the app's model over a client and the adapter the route is wired through
+        reply = {"entities": [{"name": "A", "quote": "A b."}], "relations": []}
+        client = self.Client(reply)
+        chat = cb.model_for(self.app_model(client))
+        # When the items step asks on MP-light
+        got = cb.ask_items("A b.", chat, "MP-light")
+        # Then the call went to the light profile's model with the schema, the profile's options and the step's, and the reply is the dict
+        self.assertEqual(got, reply)
+        call = client.calls[0]
+        self.assertEqual((call["model"], call["format"]), ("light-model", cb.ITEMS_SCHEMA))
+        self.assertEqual((call["options"]["num_ctx"], call["options"]["temperature"]), (8192, 0))
+        self.assertNotIn("think", call["options"])           # the model's own switch carries it (think=False)
+
+    def test_mp_full_asks_the_full_profile(self):
+        """Example: MP-full asks the model of the profile "full"."""
+        client = self.Client({"definitions": [], "facts": []})
+        cb.ask_definitions("A b.", cb.model_for(self.app_model(client)), "MP-full")
+        self.assertEqual(client.calls[0]["model"], "full-model")
+
+    def test_a_whole_build_runs_through_the_adapter(self):
+        """build(...) with the adapter reaches a record: the wiring of web_app.py ends in a record, not in an AttributeError.
+        Example: one item in the reply gives one proposal."""
+        client = self.Client({"entities": [{"name": "Peer review", "quote": "Peer review checks a paper."}], "relations": [], "definitions": [], "facts": []})
+        record = cb.build("a.md", DOC.encode(), cb.model_for(self.app_model(client)), "light")
+        self.assertEqual([p["name"] for p in record["proposals"] if p["kind"] == "item"], ["Peer review"])
+
+
 class Flag(unittest.TestCase):
     def test_the_builders_phrases(self):
         """Each phrase of D-874 flags its sentence and only that one.
