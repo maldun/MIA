@@ -22,7 +22,11 @@ The module `context_builder` (repository root) is what these tests fix; its inte
       len(text) // 4, as MIA counts elsewhere (REQ-CGB-036)
   the skill of the builder is skills/context_build.md (pipeline context.build) with budget.seconds (REQ-CGB-026)
   saved_version(version, record, run) -> the new version   REQ-API-092, 093 (the saved form of IF-106 v0)
-  read_context(store, descriptor, question) -> {"items": the data of the items given, in order, "event": {"graph", "version", "items", "tokens"}}
+  read_context(store, descriptor, question) -> {"event": {"graph", "version", "items", "tokens"}, "text", "items": the data of the items given, in order}
+      the event first (the run log keeps the first 200 characters of a step's output); "text" is one line "[n] <text of the item>" per item given,
+      numbered from 1, "" for none; a model step names {{context.text}} (A-301)
+  StoredContexts(graph_model) -> a store for read_context over GraphModel.read_graph / graph_versions
+  build_read_context(graph_store) -> {"read_context": f(descriptor, question)}   the code function of `code.read_context` (an APP_BUILT name)
       REQ-CGB-033 to 038 (store: read(graph, version=None); descriptor: {"graph", "version"?, "budget"})
 """
 import os
