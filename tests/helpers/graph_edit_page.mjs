@@ -8,13 +8,16 @@ import { fixtureVersions, memoryStorage, recordingDrawing } from './graph_view_p
 export { flush };
 
 // The golden store additions of IF-104 v3 (A-210 golden examples, TR-EDIT-002) as JS mock seeds. ctx.one carries two categories and one
-// relation as plain lists (A-210 fixes their number, not their form); odd.plan is written as put_unknown of proto_checks/cp22_check_fixtures.py
+// relation in the form of IF-301 v6 and a source note on every item (A-230, D-655: CONTEXT's eight rules keep it); odd.plan is written as put_unknown of proto_checks/cp22_check_fixtures.py
 // at prototype/g-v4 commit 5106fd08 leaves it (local step IDs n1, n2; version 2 adds n2); plan.b is a second, small workflow graph.
 const CTX_ONE = {
   id: 'ctx.one', kind: 'context', context_graph_id: '', testbench_id: '', description: 'context graph of cp22',
-  categories: ['claim', 'source'], relations: ['supports'],
-  nodes: [{ id: 'claim', data: { type: 'claim', text: 'water boils at 100 C' } }, { id: 'source', data: { type: 'source', url: 'local:book-1' } }],
-  edges: [{ id: 'e1', from: 'source', to: 'claim', data: { relation: 'supports' } }],
+  categories: [{ id: 'claim', name: 'claim', fields: [{ name: 'text', label: 'the claim', input: 'text', required: true }] },
+    { id: 'source', name: 'source', fields: [{ name: 'url', label: 'where it is', input: 'text', required: true }] }],
+  relations: [{ name: 'supports', from: ['source'], to: ['claim'] }],
+  nodes: [{ id: 'claim', data: { type: 'claim', text: 'water boils at 100 C', source: 'edit fixture' } },
+    { id: 'source', data: { type: 'source', url: 'local:book-1', source: 'edit fixture' } }],
+  edges: [{ id: 'e1', from: 'source', to: 'claim', data: { relation: 'supports', source: 'edit fixture' } }],
 };
 const oddPlan = (version) => ({
   id: 'odd.plan', kind: 'plan', context_graph_id: '', testbench_id: '', description: 'a kind from a newer program',

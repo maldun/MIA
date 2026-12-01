@@ -4,6 +4,7 @@
 import { storeEntry, graphStatus } from './store-note.js';
 import { filterGraphs, entryLabel } from './list-filter.js';
 import { pictureOf } from './adapter.js';
+import { legendOf, showLegend } from './legend.js';
 import { problemText } from './problems.js';
 import { placed, layered, freePlaces } from './arrangement.js';
 import { loadSettings, saveSettings, validSettings, drawingOptions } from './settings.js';
@@ -35,6 +36,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   const status = el('p', { class: 'status-line', role: 'status' }, 'No graph open · read-only');
   const notice = el('p', { 'data-notice': 'store_unreachable', class: 'notice', role: 'alert' }, 'The store does not answer now; what is shown stays as it was.');
   const canvas = el('div', { class: 'drawing', 'data-drawing': '' });
+  const legend = el('ul', { class: 'legend', 'data-legend': '', 'aria-label': 'legend of the picture' });      // REQ-GA-053 (G-V4.CONTEXT)
+  legend.hidden = true;
   const problemList = el('ul', { class: 'problems', 'aria-label': 'what cannot be drawn' });
   const hint = el('p', { class: 'hint' }, 'Nothing selected.');
   const selection = el('div', { class: 'selection' }, hint);
@@ -60,7 +63,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       area('section', 'search-band', 'Search and chat', later('SEARCH')),
       el('section', { 'data-area': 'other-things', 'aria-label': 'Store', class: 'area other-things' }, store)),      // no visible heading (D-459)
     area('aside', 'left-column', 'Selection', problemList, selection, el('h3', {}, 'Steps'), stepList),
-    area('main', 'picture', 'Picture', el('div', { class: 'picture-tools' }, settingsOpen, settingsPlace), canvas),
+    area('main', 'picture', 'Picture', el('div', { class: 'picture-tools' }, settingsOpen, settingsPlace), canvas, legend),
     area('section', 'actions-row', 'Actions', later('EDIT')),
     area('section', 'history-row', 'History and replay',
       el('div', { class: 'history' }, el('div', { class: 'history-buttons' }, historyOpen, previousButton, nextButton), historyList),
@@ -121,6 +124,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       openId = null;
       shown = null;
       picture = null;
+      showLegend(legend, null);
       versions = null;
       problemList.replaceChildren();
       stepList.replaceChildren();
@@ -169,6 +173,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     playPlaces = null;
     selected = {};
     picture = pictureOf(shown);
+    showLegend(legend, legendOf(shown.graph));
     theDrawing().show({ nodes: placed(picture.nodes, saved, moved), edges: picture.edges }, drawingOptions(settings));
     drawing.setConnecting?.(false);
     problemList.replaceChildren(...(shown.problems ?? []).map((p) => el('li', { 'data-problem': p.problem }, problemText(p))));
@@ -187,6 +192,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     const problems = graph.edges.flatMap((e) => ['from', 'to'].filter((end) => !ids.has(e[end]))
       .map((end) => ({ problem: 'missing_step', connection: e.id, step: e[end], end })));
     picture = pictureOf({ graph: { ...shown.graph, ...graph }, steps: shown.steps, problems });
+    showLegend(legend, legendOf({ ...shown.graph, ...graph }));
     const shownPlaces = theDrawing().positions();
     drawing.show({ nodes: placed(picture.nodes, { ...saved, ...shownPlaces }, moved), edges: picture.edges }, drawingOptions(settings));
     drawing.setConnecting?.(true);

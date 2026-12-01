@@ -3,6 +3,7 @@ The log of the runs (ui/REQUIREMENTS_CORE.md 9, EL1): every run of a skill is st
 the result and (later) the feedback of the user. The file is append-only, one file per month (`runs-YYYY-MM.jsonl`); feedback is a separate line that refers to the
 run, read() joins both. This is the data for the evaluation harness and for everything that learns.
 """
+import contextlib
 import json
 import os
 import secrets
@@ -52,6 +53,17 @@ class RunLog:
         self.folder = folder
         self._clock = clock
         self._lock = threading.Lock()
+        self._next = threading.local()
+
+    @contextlib.contextmanager
+    def next_run_fields(self, **fields):
+        """fields for the record of the next run started in this thread inside the block, and only that one (a nested sub-run gets none):
+        how the Core names `graph_unused` on a run of the old runner, whose code does not know the field (REQ-RUN-061 to 063)"""
+        self._next.fields = fields
+        try:
+            yield
+        finally:
+            self._next.fields = None
 
     def _file(self, when=None):
         return os.path.join(self.folder, "runs-%s.jsonl" % time.strftime("%Y-%m", time.gmtime(when if when is not None else self._clock())))
@@ -67,6 +79,8 @@ class RunLog:
         record = {"kind": "run", "id": "r-%s-%s" % (time.strftime("%Y%m%d%H%M%S", time.gmtime(now)), secrets.token_hex(2)),
                   "created": utc_stamp(now), "task": task, "skill": skill, "skill_version": skill_version,
                   "pipeline": pipeline, "pipeline_version": pipeline_version, "uses": list(uses or []), "model": model, "input": _clip(input), "events": []}
+        record.update(getattr(self._next, "fields", None) or {})
+        self._next.fields = None
         return Run(self, record)
 
     def add_feedback(self, run_id, kind, value=None, note=""):

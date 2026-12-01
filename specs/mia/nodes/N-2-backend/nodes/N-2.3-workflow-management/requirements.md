@@ -1444,15 +1444,15 @@ Requirements of the subgoal G-V4.GRAPHSTORE.CORE (goal record `specs/mia/goals/G
 - Level: low   Subject: TaskRuntime
 - Group: CG
 - Text: When a context graph is saved, the Workflow management shall not apply the order, alternation, writer and stop-limit rules of workflow graphs.
-- Rationale: refines D-404: the rule set follows the kind of the graph; context steps are categories, not data and processing steps
+- Rationale: in force, text unchanged; the acceptance criterion changes because the graph of AC-CORE-16 has no categories and no source notes and is now refused by `category` and `source_note` (A-225)
 - Parent: FR-57
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: AC-CORE-16: a context graph with two connected steps of the same category and a cycle is accepted by this check (exact; CONTEXT may add rules)
+- Acceptance criterion: AC-CORE-16 with a header that lists the category and a relation allowing it, and a source note on every item: two connected steps of the same category and a cycle are accepted by this check (exact)
 - Binding: open
 - Verified by: TC-WFM-174
 - Status: Verified
-- History: G-V4.GRAPHSTORE.CORE Plan step 1b, 2026-11-21, new (basis: prototype round 03); verified (G-V4.GRAPHSTORE.CORE verification report, verdict ticked by the owner 2026-11-22) and moved here from `specs/mia/goals/G-V4.GRAPHSTORE.CORE/requirements.md` at the merge (D-408).
+- History: G-V4.GRAPHSTORE.CORE Plan step 1b, 2026-11-21, new (basis: prototype round 03); verified (G-V4.GRAPHSTORE.CORE verification report, verdict ticked by the owner 2026-11-22) and moved here from `specs/mia/goals/G-V4.GRAPHSTORE.CORE/requirements.md` at the merge (D-408); G-V4.CONTEXT Plan step 1b, 2026-11-28, acceptance criterion changed (A-225); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and the approved change written here at the merge (plan.md, "At the merge"); the Status stays Verified (the behaviour of the earlier text is kept or tightened, the checks are green).
 
 ### REQ-WFM-157 – Kind on reading
 - Level: low   Subject: TaskRuntime
@@ -1660,3 +1660,530 @@ Requirements of the subgoal G-V4.EDIT (goal record `specs/mia/goals/G-V4.EDIT/`:
 - Verified by: TC-IF-104-31, TC-WFM-192
 - Status: Approved
 - History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, finding 7); accepted by group RD (D-625), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+## Iteration 4 (goal G-V4.CONTEXT, context graphs in the graph app; moved at the merge 2026-11-30)
+Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONTEXT/`: plan, test requirements TR-CONTEXT-001 to 010, verification report). Verified 2026-11-30 (all boxes ticked by the owner, the first Verify and the re-verify after A-231); Verify findings decided in D-860 to D-864: V-1 closed by A-231, V-2, V-5, V-6 accepted (D-861 to D-863), V-9 accepted as a deviation (D-864), V-3 and V-7 done at the merge, V-4 and V-8 records for the owner. The header, the field language and the eight rules of the context kind are offered through IF-301 v6 (`contracts/IF-301-graph-tables.md`, A-225, A-228); the context profile and the header in the body through IF-104 v3 (A-226 in A-210, A-230). The texts are those of the goal file with the approved changes in force (A-225, A-227 to A-231, the plan gate); the Status lines stay Approved until the owner sets Verified. Terms (context graph, header, category, relation, budget, field list, source note, working copy, rule report): see the section "Terms of G-V4.CONTEXT" in `specs/mia/nodes/N-3-database/nodes/N-3.2-workflows-and-context-graphs/requirements.md`.
+
+## Groups of G-V4.CONTEXT (N-2.3)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 1 | HD | The header of a context graph: what it may hold, kept and versioned with the graph (HR-001) | REQ-WFM-169, REQ-WFM-170 |
+| 2 | FL | One description of a type of step: the schema derived from the field list (HR-002, HR-008) | REQ-WFM-171 |
+| 3 | RS | The eight rules of the context kind (HR-003) | changed in place above: REQ-WFM-156 (group CG of CORE) |
+
+### REQ-WFM-169 – The header is kept with the graph
+- Level: low   Subject: TaskRuntime
+- Group: HD
+- Text: When a context graph is saved, the Workflow management shall write its `categories`, `relations` and `budget` into the header of the new version.
+- Rationale: refines HR-001; the product's save path dropped them (prototype finding 3); a change of the header alone makes a new version, like a change of a step
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: saving `ctx.lookup` with a changed `budget` and no other change gives version 2 whose header holds the new budget, version 1 keeps the old one; saving it again unchanged gives no new version (exact)
+- Verified by: TC-WFM-189
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26, `ContextGraphModel._write`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-WFM-170 – The header is read with every version
+- Level: low   Subject: TaskRuntime
+- Group: HD
+- Text: When a version of a context graph is read, the Workflow management shall give its `categories`, `relations` and `budget` as stored with that version, at the top level of the graph.
+- Rationale: refines HR-001; the editor and the rules read them where `read_graph` gives them (A-225 item 3, D-642)
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after the save of REQ-WFM-169, reading version 1 gives the old budget and reading version 2 the new one; a context graph saved without them reads without the three keys (exact)
+- Verified by: TC-WFM-190
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, `ContextGraphModel.read_graph`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-WFM-171 – Each context step is checked against its own graph's categories
+- Level: low   Subject: TaskRuntime
+- Group: FL
+- Text: When a context graph is saved, the Workflow management shall check each of its steps against the categories of that graph's header and write nothing if a step is refused.
+- Rationale: refines HR-002; REQ-GTB-024 leaves this check to the caller; the categories now come from the header (A-225 item 2), the prototype fed them from the header (`ContextGraphModel._first_refusal`)
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a step `{"type": "topic"}` without the required `title` is refused and no version is written; the same graph with `title` is saved (exact)
+- Verified by: TC-WFM-191
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+## Iteration 4 (goal G-V4.GRAPHSTORE.MIGRATION, the move of today's graphs, skills run from their stored graph, snapshots of stored graphs; moved at the merge 2026-12-01)
+Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/`: plan, test requirements TR-MIGRATION-001 to 012, verification report). Verified by the first Verify and two re-verifies; the owner ticked the verdict 2026-12-01. The texts are those of the goal file with the approved changes in force (A-240 to A-245); the Status lines stay as the goal file had them until the owner sets Verified. The groups are MIGRATION's own (MV, TR, RM, IM, SN, DW, TS; the code SN is also used by an earlier group of this file, the section name tells which). The terms are below.
+
+## Terms of G-V4.GRAPHSTORE.MIGRATION
+| Term | Meaning |
+|---|---|
+| old graph | a record of the table `workflows` or `context_graphs` (the document form `{nodes, edges, ...}`), with all its versions |
+| old rows | every version of every record of `workflows` and `context_graphs` in one store |
+| derived document | an old graph whose newest version has a key `skill` (written by `run_workflow.sync_skills`, D-112) |
+| stored graph | a graph in CORE's stored form (header `graphs`, scoped steps and connections), read and saved through `GraphModel` |
+| the move | the conversion of every old graph that is not a derived document into versions of a stored graph with the same ID |
+| trial | the move run on a copy of the live store in a new throw-away files store |
+| real move | the move run on the live store |
+| report | the result of a trial or a real move: a JSON file and a readable text file of the same content (`<data>/reports/migration/<time>-<trial or real>.json` and `.txt`) |
+| fingerprint (of old rows) | the SHA-256 of the canonical JSON (sorted keys, no spaces) of the list of `[table, id, version, data, author, time]` of the old rows, sorted by table, id and version |
+| new names | what the move adds or moves by rule: connection IDs `e1`, `e2`, ... where a connection had none, `toolbox_id` on a transform step, the scope of step and connection IDs, the title and the notes moved into `description` |
+| `migrate` entry | the entry `{"n", "op": "migrate", "source_table", "source_id", "source_version", "source_author", "source_time"}` of a `graph_changes` record |
+| import | storing a skill's pipeline, converted and bound as RUN's checks convert it (`pipeline_graph.convert`, `bind_skill`, the latest library nodes), as the stored graph `<pipeline name>@<pipeline version>` |
+| the six skills | research, plan_question, verify_claim, verify_computable, extract_claims, extract_claims_rules (`SUITE_OF`) |
+| the nine user-interface skills | the skills `skill_converter` keeps on the old runner as part of the user interface (chat, check_speech, memory_write, review_abstract, review_full, review_keywords, review_section, review_summary, summarize) |
+| answer step | the data step the skill's pipeline names as the one that holds the skill's answer (`skill_converter`'s result node) |
+| graph item (of a snapshot) | an item `{"kind": "graphs", "id", "version"}` of a snapshot record |
+| library store | the store that holds the library: the old rows, the snapshots and the other tables of the library (`data/db`, `web_app._votes_store`) |
+| graph store | the store that holds the stored graphs and their `graph_changes` records (`web_app._live_store`): the library store on a files installation, the PostgreSQL database with `"store": "database"` (A-243, D-575) |
+
+## Groups of G-V4.GRAPHSTORE.MIGRATION (N-2.3)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 1 | MV | The move: every old version becomes a version of a stored graph (HR-004) | REQ-WFM-200, REQ-WFM-201, REQ-WFM-202, REQ-WFM-203, REQ-WFM-204, REQ-WFM-205, REQ-WFM-206, REQ-WFM-207 |
+| 2 | TR | Trial, real move and report (HR-001, HR-002) | REQ-WFM-208, REQ-WFM-209, REQ-WFM-210, REQ-WFM-211, REQ-WFM-212 |
+| 3 | RM | The old rows stay until the owner removes them (HR-003) | REQ-WFM-213, REQ-WFM-214, REQ-WFM-215, REQ-WFM-228 |
+| 4 | IM | A skill's pipeline is imported once (HR-005) | REQ-WFM-216, REQ-WFM-217, REQ-WFM-218, REQ-WFM-219, REQ-WFM-221 |
+| 5 | SN | Snapshots of stored graphs (HR-008, HR-009) | REQ-WFM-222, REQ-WFM-223, REQ-WFM-224, REQ-WFM-225 |
+| 6 | DW | The document form gets no new rows (HR-010) | REQ-WFM-226, REQ-WFM-227, REQ-WFM-234 (A-244 |
+| 7 | TS | The library and the stored graphs in two stores (HR-001, HR-003, HR-004, HR-008, HR-010; A-243, Draft) | REQ-WFM-229, REQ-WFM-230, REQ-WFM-231, REQ-WFM-232, REQ-WFM-233 |
+
+### REQ-WFM-200 – Every old version becomes a version
+- Level: low   Subject: TaskRuntime
+- Group: MV
+- Text: When the move runs, Workflow management shall save each version of each old graph that is not a derived document, oldest first, as the next version of the stored graph with the old graph's ID.
+- Rationale: refines HR-004; OC-1 ("reads back as before", with its versions)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a store with `review` in three versions and a context graph `ctx` in one gives stored graphs `review` with versions 1 to 3 and `ctx` with version 1 (exact); version n of `review` is made from old version n
+- Verified by: TC-WFM-200
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-201 – A process step becomes a transform with the graph's code
+- Level: low   Subject: TaskRuntime
+- Group: MV
+- Text: When the move converts a step of kind `process`, Workflow management shall make it a step of type `transform` whose `toolbox_id` is the old graph's `implemented_by`.
+- Rationale: refines HR-004; owner's choice for `review` (D-561 (3)): its steps are carried out by `review_chat.run_review`; a transform needs a `toolbox_id` (IF-301)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: `review` as the extension writes it gives 8 transform steps, each with `toolbox_id` `review_chat.run_review`, and its 9 data steps stay of type `data` with the same IDs (exact)
+- Verified by: TC-WFM-201
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-202 – Title and notes go into the description
+- Level: low   Subject: TaskRuntime
+- Group: MV
+- Text: When the move converts an old version, Workflow management shall write the old title and one line `<step ID>: <note>` per step note into the stored graph's `description`.
+- Rationale: refines HR-004 and HR-002; workflow steps are closed (IF-301), so the notes have no other place; owner's choice (D-561 (3))
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the description of `review` version 1 is `Literature review` followed by 17 lines, the first `<first step ID>: <its note>` as in `STAGES` (exact text); a version without title and notes gives an empty description
+- Verified by: TC-WFM-201
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-203 – Connections keep their order and get IDs
+- Level: low   Subject: TaskRuntime
+- Group: MV
+- Text: When the move converts a connection without an ID, Workflow management shall give it the ID `e<n>`, n being its position in the old list counted from 1.
+- Rationale: refines HR-004; as `graph_tables.from_document` does today; stored connections need IDs (IF-301)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the 16 connections of `review` become `e1` to `e16` in the old order with the same ends (exact); a connection that had an ID keeps it
+- Verified by: TC-WFM-201
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-204 – Derived documents are listed, not moved
+- Level: low   Subject: TaskRuntime
+- Group: MV
+- Text: When the move meets a derived document, Workflow management shall list it in the report with its skill and that skill's stored graph, or `not imported yet`, instead of converting it.
+- Rationale: refines HR-002; a derived document is a view of a skill's pipeline (D-112); the skill's import is its graph (D-562 (3))
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a store with derived documents of verify_claim (imported) and chat (not imported) gives no stored graph for either document and two report rows: `verify_claim → verify.single@1`, `chat → not imported yet` (exact)
+- Verified by: TC-WFM-202
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-205 – Each moved version names its origin
+- Level: low   Subject: TaskRuntime
+- Group: MV
+- Text: When the move saves a version, Workflow management shall write the `graph_changes` record of that version with kind `migrate` and one `migrate` entry naming the old table, ID, version, author and time.
+- Rationale: refines HR-004 and HR-009 (D-561 (2)); the old author and time stay readable after the old rows are removed
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the record `review/2` holds `kind` `migrate` and one entry with `source_table` `workflows`, `source_id` `review`, `source_version` 2 and the old author and time of that version (exact)
+- Verified by: TC-WFM-200
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-206 – All or nothing
+- Level: low   Subject: TaskRuntime
+- Group: MV
+- Text: If any old graph cannot be converted, breaks a rule of IF-301, or has a version whose `migrate` record the record tables would refuse (IF-302 v16), then Workflow management shall save no version of any graph, naming each such graph with its rule in the report.
+- Rationale: refines HR-002 and HR-004; the risk "an old document breaks today's rules" of the high-level spec; the owner decides before anything moves
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a store with `review` and a document `bad` with a step of kind `loop` saves nothing (no header, no step record, no `graph_changes` record) and its report names `bad` with `node_identity`; a store with `a1` by the owner and `z9` with an empty author saves nothing and names `z9` with `schema` and `source_author`; the same when `z9` version 1 is by the owner and only its version 2 (other content) has an empty author: nothing saved, `z9` named with `schema` and `source_author` (A-245) (exact)
+- Verified by: TC-WFM-203
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-2), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-207 – A move run again adds nothing, an interrupted one finishes
+- Level: low   Subject: TaskRuntime
+- Group: MV
+- Text: When the move runs on a store where versions were already moved, Workflow management shall skip each old version that a `migrate` entry names and each old version whose converted content equals that of the old version before it (not kept, REQ-WFM-211), and save only the others.
+- Rationale: refines HR-004; NFR-16 (an interrupted move can be run again to finish); a stored graph with the same ID whose versions have no `migrate` entry is refused instead (REQ-WFM-208)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: running the move twice gives the same stored versions and records as running it once, also for old versions A, A, B (stored 1 = A, 2 = B, no third version) and for old versions A, B, A (stored 1 = A, 2 = B, 3 = A: only the version before counts, A-245); a move stopped after `review` version 1 (failing backend) and run again ends with versions 1 to 3 and one `migrate` entry each (exact)
+- Verified by: TC-WFM-204
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-1), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-208 – A stored graph of the same name is not overwritten
+- Level: low   Subject: TaskRuntime
+- Group: TR
+- Text: If a stored graph has the ID of an old graph and a version that no `migrate` entry names, then Workflow management shall move nothing and name that graph in the report as `conflict`.
+- Rationale: refines HR-002 and HR-004; an imported or edited graph must never get old versions on top (D-374 (2))
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a store with the old graph `review` and a stored graph `review` saved by hand moves nothing and reports `review` with `conflict` (exact)
+- Verified by: TC-WFM-203
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-209 – The trial runs on a copy
+- Level: low   Subject: TaskRuntime
+- Group: TR
+- Text: When the owner runs the trial, Workflow management shall copy every record of the live store into a new throw-away files store, run the move there, and leave every record of the live store unchanged.
+- Rationale: refines HR-001; FR-61 ("nothing real changes"); the real save path and its refusals run in the trial (high-level spec)
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on a files store and on a PostgreSQL store, the list of `[table, id, version, data, author, time]` of every record is the same before and after the trial, and the throw-away store holds the moved graphs (exact)
+- Verified by: TC-WFM-205
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-210 – The report compares every old graph
+- Level: low   Subject: TaskRuntime
+- Group: TR
+- Text: When a trial or a real move ends, Workflow management shall write a report with one row per old graph comparing steps, connections and versions and listing the differences.
+- Rationale: refines HR-002; FR-61 ("compares each old graph with its new one (steps, connections, versions)")
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the report of the move of `review` has the row `review: steps 17/17, connections 16/16, versions 1/1, differences none` in the text file and the same numbers in the JSON file (exact)
+- Verified by: TC-WFM-206
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-211 – What counts as a difference
+- Level: low   Subject: TaskRuntime
+- Group: TR
+- Text: The Workflow management shall report a difference for every step, connection or field of an old version that differs from the stored version after the new names are taken out, and for every field of an old step, connection or document that the conversion of REQ-WFM-201 to 203 does not carry.
+- Rationale: refines HR-002; "no difference except the new names" (FR-61) must be checked, not assumed; a version the save path did not keep (same content as the one before) is a difference too (risk row of the high-level spec)
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: `review` reports none; an old graph with two equal consecutive versions reports `version 2: not kept, same content as version 1`; a fault that drops one note reports `description: note of <step> missing`; an old step `a` with `label` and `inputs`, a connection with `label` and a document field `kind` report `step a: inputs not moved`, `step a: label not moved`, `connection e2: label not moved`, `graph: kind not moved` in this order (exact)
+- Verified by: TC-WFM-206
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-4), 2026-11-29, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01; the Status said "Approved (changed by A-244; Approved before)")
+
+### REQ-WFM-212 – The report carries the fingerprint of the rows it compared
+- Level: low   Subject: TaskRuntime
+- Group: TR
+- Text: The Workflow management shall write into every report its kind (`trial` or `real`), its time and the fingerprint of the old rows it compared.
+- Rationale: refines HR-003; the removal accepts only a real-move report of unchanged rows (REQ-WFM-213)
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the fingerprint in the report equals the SHA-256 computed by hand for a store with `review` version 1 (value in the test, computed from the canonical JSON); the trial and the real move of the same rows give the same fingerprint (exact)
+- Verified by: TC-WFM-206
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-213 – Removal only with a matching real-move report
+- Level: low   Subject: TaskRuntime
+- Group: RM
+- Text: If the owner asks to remove the old rows with anything but a real-move report carrying the current fingerprint, then Workflow management shall remove nothing and say why.
+- Rationale: refines HR-003; FR-61 ("the old graphs remain until the owner confirms"); the owner removes only what he compared
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a trial report gives `refused: not a real-move report`; a real-move report followed by a new version of `review` gives `refused: the old rows changed since the report`; in both cases every old row is still there (exact)
+- Verified by: TC-WFM-207
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-214 – The archive comes first
+- Level: low   Subject: TaskRuntime
+- Group: RM
+- Text: When the owner removes the old rows, Workflow management shall write every old row with all its versions to a durable archive file before removing any row.
+- Rationale: refines HR-003; nothing is lost if the owner wants an old graph back (D-562 (7))
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the archive file `<data>/reports/migration/<time>-archive.json` holds every `[table, id, version, data, author, time]` of the old rows and its fingerprint equals the report's; with a failing archive write no row is removed (exact)
+- Verified by: TC-WFM-207
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-215 – A removal run again finishes
+- Level: low   Subject: TaskRuntime
+- Group: RM
+- Text: When a removal was interrupted after its archive was written, Workflow management shall accept the same report again and remove the old rows that are left.
+- Rationale: refines HR-003; NFR-16 (an interrupted step can be run again to finish)
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a removal stopped after one of two old rows (failing backend) and run again with the same report ends with no old row and one archive file holding both (exact)
+- Verified by: TC-WFM-208
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-228 – The removal touches only the old tables
+- Level: low   Subject: TaskRuntime
+- Group: RM
+- Text: When the owner removes the old rows, Workflow management shall remove records of `workflows` and `context_graphs` only.
+- Rationale: refines HR-003; the backends' `remove` is generic (TRANSFER's sync uses it on the copy), so the limit lives in the removal, not in the backends (D-569); FR-57: no version of a stored graph is deleted
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the log of every backend `remove` during the removal of TC-WFM-207 (d) names only `workflows/review` and `context_graphs/ctx`; every record of every other table keeps its versions (exact)
+- Verified by: TC-WFM-217
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 4, 2026-11-28, new (replaces REQ-SLY-041, D-569); Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-216 – The first import stores the converted pipeline
+- Level: low   Subject: TaskRuntime
+- Group: IM
+- Text: When the owner imports a skill that has no stored graph, Workflow management shall save its converted and bound pipeline as version 1 of the stored graph `<pipeline name>@<pipeline version>`.
+- Rationale: refines HR-005; FR-62 ("a stored graph is created from it once"); the same graph as RUN's checks ran (D-476)
+- Parent: HR-005
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: importing each of the six skills into an empty store gives version 1 of its graph, equal in steps and connections to its fixture in `tests/fixtures/graphs` (exact)
+- Verified by: TC-WFM-209
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-217 – Importing again without a change adds nothing
+- Level: low   Subject: TaskRuntime
+- Group: IM
+- Text: When the owner imports a skill whose converted pipeline equals the newest version of its stored graph, Workflow management shall save nothing and answer `unchanged`.
+- Rationale: refines HR-005; FR-62 ("importing it again does not create a second copy")
+- Parent: HR-005
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a second import of verify_claim answers `unchanged` and the graph keeps one version (exact)
+- Verified by: TC-WFM-209
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-218 – A changed import shows the differences first
+- Level: low   Subject: TaskRuntime
+- Group: IM
+- Text: When the owner imports a skill whose converted pipeline differs from the newest version of its stored graph, Workflow management shall list the steps and connections added, removed and changed and save nothing.
+- Rationale: refines HR-005; FR-62 ("the differences to the stored graph are shown first"); editor changes are never overwritten silently (D-374 (2))
+- Parent: HR-005
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after one prompt of the stored verify_claim graph is changed by hand (version 2), an import lists that step as changed with its field and keeps 2 versions (exact)
+- Verified by: TC-WFM-210
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-219 – With the owner's yes a changed import adds a version
+- Level: low   Subject: TaskRuntime
+- Group: IM
+- Text: When the owner imports a changed skill and agrees to the listed differences, Workflow management shall save the converted pipeline as the next version of the same stored graph.
+- Rationale: refines HR-005; FR-62 ("a new version of the same graph is added only after the owner agrees")
+- Parent: HR-005
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the import of TC-WFM-210 with the yes gives version 3 equal to the converted pipeline; versions 1 and 2 are unchanged (exact)
+- Verified by: TC-WFM-210
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-221 – What the import refuses
+- Level: low   Subject: TaskRuntime
+- Group: IM
+- Text: If the owner imports a skill whose pipeline cannot be converted or that is one of the nine user-interface skills, then Workflow management shall save nothing and name the reason.
+- Rationale: refines HR-005; the nine move onto the graph path with G-V4.GRAPHAPI.SWITCH (D-474, D-562 (2)); this refusal goes with SWITCH
+- Parent: HR-005
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: importing chat answers `refused: chat stays on the old runner until G-V4.GRAPHAPI.SWITCH`; importing a skill bound to `verify.number_gate@5` answers `refused:` with the converter's reason; the store is unchanged (exact)
+- Verified by: TC-WFM-211
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-222 – A snapshot names every stored graph
+- Level: low   Subject: TaskRuntime
+- Group: SN
+- Text: When the owner takes a snapshot, Workflow management shall add one graph item with the newest version for every stored graph to the snapshot record.
+- Rationale: refines HR-008; FR-47 on the stored form; IF-203 v4 (A-240, D-561 (1)); the items of the library kinds stay as in v3
+- Parent: HR-008
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a store with stored graphs `review` (version 3) and `verify.single@1` (version 1) gives a snapshot with the graph items `{graphs, review, 3}` and `{graphs, verify.single@1, 1}` beside its library items (exact)
+- Verified by: TC-WFM-212, TC-IF-203-18
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-223 – A restore saves the named content as a new version
+- Level: low   Subject: TaskRuntime
+- Group: SN
+- Text: When the owner restores a snapshot, Workflow management shall save the content of each graph item's version as a new version with a `restore` entry, unless the content is unchanged.
+- Rationale: refines HR-008; nothing is deleted (FR-57); the same keep path as the v2 restore route (REQ-API-041, D-561 (1)); the content is the whole stored form, for a context graph with its header's categories, relations and budget (IF-301 v6, CONTEXT's note, D-567)
+- Parent: HR-008
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a snapshot with `{graphs, review, 1}` restored while `review` is at version 3 gives version 4 equal in content to version 1 and its `graph_changes` record with one `restore` entry targeting 1; a graph already equal gets no version (exact)
+- Verified by: TC-WFM-212, TC-IF-203-18
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-224 – A restore that cannot save a graph changes nothing
+- Level: low   Subject: TaskRuntime
+- Group: SN
+- Text: If a graph item's named version breaks a rule of IF-301, then Workflow management shall put back every item the restore already changed and refuse the restore naming the graph and the rule.
+- Rationale: refines HR-008; as G-V2's restore rolls back (D-240); a put-back graph gets its content from before the restore as a new version, since no version is deleted; a context graph stored before IF-301 v6 (no categories, no source notes) is refused this way, which is expected (CONTEXT's note, D-567)
+- Parent: HR-008
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a snapshot whose first graph item restores and whose second names a version that breaks rule `cycle` is refused with that graph and rule; the first graph's newest content equals its content before the restore (exact)
+- Verified by: TC-WFM-213, TC-IF-203-19
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-225 – A snapshot from before the move still restores
+- Level: low   Subject: TaskRuntime
+- Group: SN
+- Text: When the owner restores a snapshot item of kind `workflows` or `context_graphs` whose old row was removed, Workflow management shall restore the stored version whose `migrate` entry names that table, ID and the greatest old version up to the item's version, and skip an item whose table and ID no `migrate` entry names, listing it under `skipped` in the restore's answer.
+- Rationale: refines HR-009; OC-2 ("restores either" snapshot); D-561 (2); A-244 (D-578, D-579): a version the move did not keep had the content of the version before it, and the only old graphs the move leaves without a `migrate` entry are derived documents (REQ-WFM-204), whose skill restores through its own item
+- Parent: HR-009
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: snapshot before the move (`{workflows, review, 1}`), move, a new stored version 2, removal of the old rows, restore: `review` gets version 3 equal in content to stored version 1; a snapshot naming old `review` version 2 (not kept, same content as version 1) and the derived document `verify_claim`: `review` gets the content of stored version 1 and the answer is `{kept_as, skipped: [{workflows, verify_claim, 1}]}`; an item `{workflows, gone, 1}` is skipped the same way and no graph changes; old `g` in versions A, B, B (moved: old 1 and 2), a snapshot naming old version 3: `g` gets the content of the stored version made from old 2 (B), not of old 1 (A-245) (exact)
+- Verified by: TC-WFM-214, TC-IF-203-20, TC-IF-203-22
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-6), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-226 – The review graph is seeded in the stored form
+- Level: low   Subject: TaskRuntime
+- Group: DW
+- Text: When the review extension starts on a store that has neither an old graph nor a stored graph `review`, Workflow management shall save `review` as a stored graph, converted as the move converts it.
+- Rationale: refines HR-010; a fresh install gets the stored form; a store with the old row keeps it for the move (REQ-WFM-208 would refuse a seeded stored graph over it)
+- Parent: HR-010
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: an empty store gets stored `review` version 1 equal to the move's result for the extension's document and no `workflows` row; a store with the old row gets no stored graph at start; a store with stored `review` gets no new version (exact)
+- Verified by: TC-WFM-215
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-227 – No writer of the document form is left
+- Level: low   Subject: TaskRuntime
+- Group: DW
+- Text: The Workflow management shall offer no operation outside the library and the IF-104 v1 routes that writes a row of `workflows` or `context_graphs`.
+- Rationale: refines HR-010; `sync_skills`, `tools/sync_workflows.py` and `tools/eval.py` stop writing derived documents (D-562 (4)); the v1 routes leave with their own amendment (D-368 (2)); a row written by them later makes the removal refuse (REQ-WFM-213)
+- Parent: HR-010
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a search of the production modules finds a write of kind `workflows` or `context_graphs` only in `workflow_library.py` and `graph_api.py`; `sync_skills` on a store with skills writes no `workflows` row (exact)
+- Verified by: TC-WFM-216
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-234 – A failed seed does not stop the review
+- Level: low   Subject: TaskRuntime
+- Group: DW
+- Text: If the seed of REQ-WFM-226 fails (an error of the store, or a save that is refused), then the review extension shall log the failure and run the review on.
+- Rationale: refines HR-010; the review never reads its stored graph, so a store that is down must not stop it (Verify finding V-9, D-578)
+- Parent: HR-010
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: a review run whose seed raises `ConnectionError` or `ValueError` calls the review with its question and logs one warning naming the error (exact)
+- Verified by: TC-WFM-220
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION fix round, amendment A-244 (D-578, Verify finding V-9), 2026-11-29, new; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-229 – The move reads the library store and saves into the graph store
+- Level: low   Subject: TaskRuntime
+- Group: TS
+- Text: When the owner runs the real move, Workflow management shall read the old rows from the library store, save the moved versions and their `migrate` records into the graph store, and compute the fingerprint from the old rows of the library store.
+- Rationale: refines HR-004; F-2: with `"store": "database"` the old rows stay on `data/db` while the app reads stored graphs from PostgreSQL (D-575); where both are one store (a files installation) the move is the one of REQ-WFM-200 to 208; a derived document names the stored graph found in the graph store (REQ-WFM-204)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: old `review` and `ctx` and a derived document of `verify_claim` in a files library store, `verify.single@1` in a PostgreSQL graph store: after the real move the graph store holds `ctx`, `review`, `verify.single@1` and the records `ctx/1`, `review/1`; the library store holds no record of the graph tables and its old rows are unchanged; the report's fingerprint is the one of the library store's old rows; the derived row names `verify.single@1` (exact)
+- Verified by: TC-WFM-218
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-230 – The trial copies both stores into one throw-away store
+- Level: low   Subject: TaskRuntime
+- Group: TS
+- Text: When the owner runs the trial on two stores, Workflow management shall copy every record of the library store and of the graph store into one new throw-away files store, run the move there, and leave every record of both stores unchanged.
+- Rationale: refines HR-001; REQ-WFM-209 for two stores; one throw-away store is enough because the move then runs as on a files installation, with the real save path and the refusal of a stored graph of the same name (REQ-WFM-208)
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the stores of TC-WFM-218: the list of entries of each store is the same before and after the trial; the report kind is `trial` with the library store's fingerprint; the throw-away store holds the graphs `ctx`, `review`, `verify.single@1` (exact)
+- Verified by: TC-WFM-218
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-231 – The removal works on the library store only
+- Level: low   Subject: TaskRuntime
+- Group: TS
+- Text: When the owner removes the old rows on two stores, Workflow management shall remove them from the library store and leave every record of the graph store unchanged.
+- Rationale: refines HR-003; REQ-WFM-213 to 215 and 228 apply to the library store, whose old rows the real-move report fingerprints; FR-57: no version of a stored graph is deleted
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after the real move of TC-WFM-218, the removal with its report removes `context_graphs/ctx`, `workflows/review` and `workflows/verify_claim` from the library store; the entries of the graph store are the same before and after (exact)
+- Verified by: TC-WFM-218
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-232 – Snapshots name and restore the stored graphs of the graph store
+- Level: low   Subject: TaskRuntime
+- Group: TS
+- Text: When the owner takes or restores a snapshot on two stores, Workflow management shall keep the snapshot record in the library store and take the graph items from, and save the restored versions with their `restore` records into, the graph store.
+- Rationale: refines HR-008; REQ-WFM-222 to 225 for two stores; the snapshot record stays with the library (IF-203 v4), the graphs it names are where the app reads them
+- Parent: HR-008
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a library on a files store and `g1` in two versions in a PostgreSQL graph store: the snapshot names `{graphs, g1, 2}`; after a version 3 and the restore, `g1` has version 4 in the graph store with the content of version 2 and a record `g1/4` of kind `restore`; the library store holds no record of the graph tables (exact)
+- Verified by: TC-WFM-219
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
+
+### REQ-WFM-233 – The review seed goes into the graph store
+- Level: low   Subject: TaskRuntime
+- Group: TS
+- Text: When the review extension seeds its graph on two stores, Workflow management shall look for the old `workflows/review` in the library store and the stored `review` in the graph store, and save the stored `review` into the graph store.
+- Rationale: refines HR-010; REQ-WFM-226 for two stores; the seed is written at the first `/review` run (D-576), so the start still writes nothing into the live store
+- Parent: HR-010
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: an empty files library store and an empty PostgreSQL graph store: the seed answers true, the graph store holds `review` version 1 and the library store no graph record; a library store with the old `review`: the seed answers false and the graph store stays empty (exact)
+- Verified by: TC-WFM-219
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)

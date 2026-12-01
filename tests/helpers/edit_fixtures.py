@@ -1,6 +1,8 @@
 """The golden store of IF-104 v3 and the data of G-V4.EDIT's backend checks (TR-EDIT-002, TR-EDIT-003; protected).
 
 - golden_store(backend): v2's store (the graphs of tests/fixtures/graph_view/, TR-VIEW-002) plus `ctx.one`, `plan.b` and `odd.plan`.
+  Since A-230 (D-655) `ctx.one` carries its header (two categories, one relation) and a source note on every item, as IF-301 v6 asks.
+- put_unknown(backend, gid, kind, versions) also gives a graph of a kind that is in the registry without a profile (`demo`, TC-API-075 since A-230).
 - ctx_one(version), plan_b(): the two graphs saved through the real Workflow management; put_unknown(): `odd.plan`, written around the Storage
   layer as a newer program would leave it (copied from prototype/g-v4 commit 5106fd08, proto_checks/cp22_check_fixtures.py).
 - TOOLBOX, put_toolbox(backend): the five toolbox entries of TC-API-074, stored through the product's Toolbox.
@@ -15,14 +17,20 @@ OWNER = "owner"
 ODD = "odd.plan"
 
 
+# the header of `ctx.one` (TR-EDIT-002: two categories and one relation; A-230, D-655): valid under IF-301 v6, so CONTEXT's eight rules keep it
+CTX_ONE_CATEGORIES = [{"id": "claim", "name": "claim", "fields": [{"name": "text", "label": "the claim", "input": "text", "required": True}]},
+                      {"id": "source", "name": "source", "fields": [{"name": "url", "label": "where it is", "input": "text", "required": True}]}]
+CTX_ONE_RELATIONS = [{"name": "supports", "from": ["source"], "to": ["claim"]}]
+
+
 def ctx_one(version=2):
-    """the context graph `ctx.one` as saved in its version 1 or 2 (two steps, one connection)"""
-    # TR-EDIT-002 wants two categories and one relation in its header: the Storage layer cannot keep them in a header until G-V4.CONTEXT
-    # (IF-301 v6), so they are left out here and come with CONTEXT's plan (golden 16)
+    """the context graph `ctx.one` as saved in its version 1 or 2 (two steps, one connection), with its header and a source note on every item"""
     claim = "water boils at 100 C" if version == 1 else "water boils at 100 C at sea level"
     return {"id": "ctx.one", "kind": "context", "context_graph_id": "", "testbench_id": "", "description": "context graph of the editor checks",
-            "nodes": [{"id": "claim", "data": {"type": "claim", "text": claim}}, {"id": "source", "data": {"type": "source", "url": "local:book-1"}}],
-            "edges": [{"id": "e1", "from": "source", "to": "claim", "data": {"relation": "supports"}}]}
+            "categories": copy.deepcopy(CTX_ONE_CATEGORIES), "relations": copy.deepcopy(CTX_ONE_RELATIONS),
+            "nodes": [{"id": "claim", "data": {"type": "claim", "text": claim, "source": "edit fixture"}},
+                      {"id": "source", "data": {"type": "source", "url": "local:book-1", "source": "edit fixture"}}],
+            "edges": [{"id": "e1", "from": "source", "to": "claim", "data": {"relation": "supports", "source": "edit fixture"}}]}
 
 
 def plan_b():

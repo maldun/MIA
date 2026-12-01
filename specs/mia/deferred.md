@@ -644,11 +644,14 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about an hour plus a check, once the target is decided
 - Risk of the gap: an eval or a run log shows the old runner where a stored graph was expected. Mitigation: the run record has no `graph` field then (REQ-RUN-044)
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Trigger: the Plan of G-V4.GRAPHSTORE.MIGRATION (moved from SWITCH, D-561 (4))
 - Target check: specified only
 - Decision: D-488, 2026-11-28
+- Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
-- Status: open
+- Closing sign-off: [X]
+- Status: done
+- Closed: 2026-12-01, at G-V4.GRAPHSTORE.MIGRATION's Commit (staged by `tools/apply_merge_g_v4_migration.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (T-04, REQ-RUN-062) and its target check is green on `goal/v4.graphstore.migration`: TC-RUN-062 (a stored graph that is not used is named: `graph_unused` with its reason); verified by the Verify of G-V4.GRAPHSTORE.MIGRATION, owner's verdict 2026-12-01 (D-561 (4), D-562 (5))
 
 ## TD-97 – A stored graph without its result step
 - Kind: defer
@@ -659,11 +662,14 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: under an hour plus a check
 - Risk of the gap: an edited graph answers nothing without saying why. Mitigation: no stored graph is edited before EDIT's merge
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Trigger: the Plan of G-V4.GRAPHSTORE.MIGRATION (moved from SWITCH, D-561 (4))
 - Target check: specified only
 - Decision: D-488, 2026-11-28
+- Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
-- Status: open
+- Closing sign-off: [X]
+- Status: done
+- Closed: 2026-12-01, at G-V4.GRAPHSTORE.MIGRATION's Commit (staged by `tools/apply_merge_g_v4_migration.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (T-04, REQ-RUN-064) and its target check is green on `goal/v4.graphstore.migration`: TC-RUN-064 (a stored graph without its answer step ends the run refused, naming the step, the graph and the version); verified by the Verify of G-V4.GRAPHSTORE.MIGRATION, owner's verdict 2026-12-01 (D-561 (4), D-562 (5))
 
 ## TD-98 – `tests/plain_modules.py` may no longer be needed
 - Kind: defer
@@ -689,11 +695,14 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about an hour plus a check, once the target is decided
 - Risk of the gap: a broken or unreachable store stops every skill run with a storage error instead of an answer. Mitigation: no Core in use gets `graph_store=` before SWITCH
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Trigger: the Plan of G-V4.GRAPHSTORE.MIGRATION (moved from SWITCH, D-561 (4))
 - Target check: specified only
 - Decision: D-493, 2026-11-28
+- Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [X]
-- Status: open
+- Closing sign-off: [X]
+- Status: done
+- Closed: 2026-12-01, at G-V4.GRAPHSTORE.MIGRATION's Commit (staged by `tools/apply_merge_g_v4_migration.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (T-04, REQ-RUN-063) and its target check is green on `goal/v4.graphstore.migration`: TC-RUN-063 (a store error does not stop the skill: the run goes on and records `store_error`); verified by the Verify of G-V4.GRAPHSTORE.MIGRATION, owner's verdict 2026-12-01 (D-561 (4), D-562 (5))
 
 ## TD-120 – A record check's refusal shows only on Keep, not in the rule report while editing
 - Kind: defer
@@ -704,8 +713,9 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about half a day (route 8 runs the record check of the sent graph and answers its refusal beside the rules; IF-104 v3 text, both mocks and a suite case; the page shows the refusal like a broken rule)
 - Risk of the gap: the owner is offered Keep for a change that Keep refuses, or keeps a processing step without a tool until REQ-GTB-067 is merged. Mitigation: the refusal is named on Keep and nothing of the working copy is lost; nothing is stored that the record check refuses
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.CONTEXT's T-04 (the API's context entries), or 2026-12-31, whichever first
-- Target check: specified only
-- Decision: D-680, 2026-11-29
+- Trigger: the Plan of G-V4.CONTEXT's T-04 (the API's context entries), or 2026-12-31, whichever first (met: G-V4.CONTEXT Plan step 4 part 2, 2026-11-29)
+- Target check: specified only until G-V4.CONTEXT's T-04 and T-05 build it; written as plain red checks by amendment A-230 (not as an xfail): TC-IF-104-35 (IF-104 v3 golden 17, both mocks, files and PostgreSQL), the record-check part of TC-API-070 and the TD-120 part of TC-GA-043
+- Decision: D-680, 2026-11-29; target built in G-V4.CONTEXT: D-656, 2026-11-29; Status becomes `done` at G-V4.CONTEXT's merge into `goal/v4`, with its target checks green
 - Sign-off: [X]
-- Status: open
+- Status: done
+- Closed: 2026-11-30, at G-V4.CONTEXT's Commit (staged by `tools/apply_merge_g_v4_context.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (route 8 answers the record check's refusal as `refused`, `GraphModel.record_refusal`, the page shows it in the rule report and withholds Keep; T-04, T-05, D-656) and its target checks are green on `goal/v4.context` after the update with `goal/v4`: TC-IF-104-35 (IF-104 v3 golden 17, both mocks, files and PostgreSQL), the record-check part of TC-API-070, the TD-120 part of TC-GA-043; Verify of G-V4.CONTEXT, 2026-11-30. `Relaxed: TD-120` removed from REQ-GA-073 (N-5) and HR-008 (`specs/mia/goals/G-V4.EDIT/high-level-spec.md`)

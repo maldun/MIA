@@ -851,8 +851,8 @@ Requirements of the subgoal G-V4.EDIT (goal record `specs/mia/goals/G-V4.EDIT/`:
 - Verification method: Test
 - Acceptance criterion: golden 9: `context` has `editable: false`, that reason, `node_types: []`, `connection_fields: []`, no `types_from` and no `node_fields` (exact)
 - Verified by: TC-IF-104-28, TC-API-073
-- Status: Approved
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: D-602, A-210); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+- Status: Superseded by REQ-API-067
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: D-602, A-210); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified; Commit of G-V4.CONTEXT, 2026-11-30: superseded by REQ-API-067 (Verify V-7 of G-V4.CONTEXT): its condition "while G-V4.CONTEXT's profile is not merged" ended with that merge; the kinds answer gives `context` the profile of REQ-API-067 (IF-104 v3 golden 9 and 16 since A-230).
 
 ### REQ-API-073 – The toolbox answer
 - Level: low   Subject: WebApplication
@@ -931,3 +931,37 @@ Requirements of the subgoal G-V4.EDIT (goal record `specs/mia/goals/G-V4.EDIT/`:
 - Verified by: TC-API-078
 - Status: Approved
 - History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 "Entries"); accepted by group CH (D-624), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+## Iteration 4 (goal G-V4.CONTEXT, context graphs in the graph app; moved at the merge 2026-11-30)
+Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONTEXT/`: plan, test requirements TR-CONTEXT-001 to 010, verification report). Verified 2026-11-30 (all boxes ticked by the owner, the first Verify and the re-verify after A-231); Verify findings decided in D-860 to D-864: V-1 closed by A-231, V-2, V-5, V-6 accepted (D-861 to D-863), V-9 accepted as a deviation (D-864), V-3 and V-7 done at the merge, V-4 and V-8 records for the owner. The header, the field language and the eight rules of the context kind are offered through IF-301 v6 (`contracts/IF-301-graph-tables.md`, A-225, A-228); the context profile and the header in the body through IF-104 v3 (A-226 in A-210, A-230). The texts are those of the goal file with the approved changes in force (A-225, A-227 to A-231, the plan gate); the Status lines stay Approved until the owner sets Verified. Terms (context graph, header, category, relation, budget, field list, source note, working copy, rule report): see the section "Terms of G-V4.CONTEXT" in `specs/mia/nodes/N-3-database/nodes/N-3.2-workflows-and-context-graphs/requirements.md`.
+
+## Groups of G-V4.CONTEXT (N-2.1)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 4 | ED | Editing a context graph: the context profile, the header in the body, types, source notes, relations, the header editor and the copy (HR-004, HR-005) | REQ-API-067, REQ-API-068; REQ-API-072 (EDIT) superseded by REQ-API-067 |
+
+### REQ-API-067 – The editor profile of the context kind
+- Level: low   Subject: WebApplication
+- Group: ED
+- Text: The API and accounts shall describe the kind `context` in the `kinds` answer as editable, with step types from the header, a required source note per item and a required relation from the header.
+- Rationale: refines HR-004; A-226 section 1, D-643; the route is EDIT's (D-646 (1)), the context entry is CONTEXT's
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the entry `context` has `editable` true, `types_from` `"header"`, `node_fields` with the required text field `source`, and `connection_fields` with the required choice `relation` (`list` `"relations"`) and the required text `source`; `rules` are those of REQ-GTB-035 (exact)
+- Verified by: TC-API-069
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `graph_profiles_proto._CONTEXT`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-API-068 – The header in the graph body
+- Level: low   Subject: WebApplication
+- Group: ED
+- Text: When the check or save route of IF-104 v3 receives a context graph, the backend shall take its `categories`, `relations` and `budget` when sent and keep the stored ones when not sent.
+- Rationale: refines HR-004 and HR-001; A-226 section 2; header fields sent for a workflow graph are refused (D-641 (6), EDIT's route)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a check of `ctx.lookup` with `"budget": 0` reports `budget`; a save with a new relation keeps it in the new version; a save without the three keys keeps the stored ones (exact)
+- Verified by: TC-API-070
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, CP29); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30

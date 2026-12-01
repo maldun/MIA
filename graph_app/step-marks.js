@@ -14,6 +14,16 @@ export function kindOf(step, workflow) {
   return known ? { shape: known[0], kind: known[1] } : { shape: 'box', kind: typeof type === 'string' && type ? type : 'unknown' };
 }
 
+/** {shape, color, kind} of a step of a context graph: the look the page-side table gives its category, or the table's default, and the
+ *  category's name from the graph's header (its ID when the header lacks it) (REQ-GA-052; read for the kind context only) */
+export function lookOf(step, graph, look) {
+  const type = step.data?.type;
+  const id = typeof type === 'string' && type ? type : 'unknown';
+  const category = (Array.isArray(graph.categories) ? graph.categories : []).find((c) => c?.id === id);
+  const { shape, color } = look.categories?.[id] ?? look.default;
+  return { shape, color, kind: typeof category?.name === 'string' && category.name ? category.name : id };
+}
+
 /** the marks of a step, one word each, only where attention is needed: untrusted, changed (since trusted), code (REQ-GA-027, D-426);
  *  a trusted step that holds no code and a data step carry none; `info` is the step's entry of IF-104 v2 `steps` */
 export function marksOf(info) {

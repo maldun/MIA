@@ -40,18 +40,27 @@ SAMPLE_CODE = {
 
 CONTEXT_CP13 = {
     "id": "context.cp13", "kind": "context", "context_graph_id": "", "testbench_id": "", "description": "context graph of prototype round 03",
-    "nodes": [{"id": "claim", "data": {"type": "claim", "text": "water boils at 100 C"}},
-              {"id": "source", "data": {"type": "source", "url": "local:book-1"}},
-              {"id": "note", "data": {"type": "note", "text": "ctx"}}],
-    "edges": [{"id": "e1", "from": "source", "to": "claim", "data": {"relation": "supports"}},
-              {"id": "e2", "from": "claim", "to": "note", "data": {}}]}
+    # A-227 (D-649): the header and the source notes IF-301 v6 asks of a context graph, so the graph keeps the eight rules of the context kind
+    "categories": [{"id": "claim", "fields": [{"name": "text", "input": "text", "required": True}]},
+                   {"id": "source", "fields": [{"name": "url", "input": "text", "required": True}]},
+                   {"id": "note", "fields": [{"name": "text", "input": "text", "required": True}]}],
+    "relations": [{"name": "supports", "from": ["source"], "to": ["claim"]},
+                  {"name": "refutes", "from": ["source"], "to": ["claim"]},
+                  {"name": "noted_in", "from": ["claim"], "to": ["note"]}],
+    "budget": 2000,
+    "nodes": [{"id": "claim", "data": {"type": "claim", "text": "water boils at 100 C", "source": "book-1 p. 12"}},
+              {"id": "source", "data": {"type": "source", "url": "local:book-1", "source": "library shelf 3"}},
+              {"id": "note", "data": {"type": "note", "text": "ctx", "source": "own note"}}],
+    "edges": [{"id": "e1", "from": "source", "to": "claim", "data": {"relation": "supports", "source": "book-1 p. 12"}},
+              {"id": "e2", "from": "claim", "to": "note", "data": {"relation": "noted_in", "source": "own note"}}]}
 
 
 def converted():
     nodes, lib, out = _latest_nodes("library/nodes"), Library("library"), []
     for path in sorted(glob.glob("skills/*.md")):
         skill = load_skill(path)
-        found = pipeline_graph.convert({k: v for k, v in lib.resolve(skill["pipeline"], "pipeline").items() if not k.startswith("_")}, nodes, 300)
+        found = pipeline_graph.convert({k: v for k, v in lib.resolve(skill["pipeline"], "pipeline").items() if not k.startswith("_")},
+                                        nodes, (skill.get("budget") or {}).get("seconds", 300))     # the skill's own budget, as tools/eval.py store_skill_graph converts (D-574)
         out.append(pipeline_graph.bind_skill(found["graph"], nodes, skill, None))
     return out
 

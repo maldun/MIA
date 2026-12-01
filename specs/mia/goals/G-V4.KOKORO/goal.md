@@ -1,0 +1,34 @@
+# Goal G-V4.KOKORO – MIA-kokoro: the agent core as a part of its own
+
+Proposed 2026-12-01 by the owner (D-756), during BUILDER's Implement. Explore has not started; the outcome criteria below are the owner's words, to be confirmed in Explore.
+
+- Kind: subgoal
+- Parent: G-V4
+- Statement: The core of MIA – the runner, the graph tools, the context graph and its builder (the harness), with its access to the database and the model – lives apart from the web interface as MIA-kokoro, so that other agents can be built on it; MIA behaves exactly as before.
+- Exit criterion: to be set in Plan; at least the equivalence of OC-1 on both stages
+- Subgoals: – (two stages, see below; Plan decides whether they become subgoals)
+- Supervision: to be decided in Plan
+- Accepted by: [ ] Stefan Reiterer (owner), at the merge into `goal/v4`
+- Line of work: to be cut from `goal/v4` when it starts
+- Worktree: –
+- Depends on: every other G-V4 subgoal merged into `goal/v4` (D-756 (2): done in one go after them)
+- Note: written by the agent 2026-12-01 from the owner's words; the read-only first look below is not Explore
+- Status: Proposed
+
+## Stages (owner, D-756 (3))
+1. MIA-kokoro is a folder of the MIA repository.
+2. MIA-kokoro moves to a repository of its own; MIA uses it from there.
+
+Repository of stage 2 (opened by the owner 2026-12-01): `https://github.com/maldun/MIA-Kokoro.git`, branch `main` (one commit at `d16365bf` on 2026-12-01). Nothing is pushed there before stage 2; only the owner pushes.
+
+## Outcome criteria (owner's words, to confirm in Explore)
+| ID | Expected outcome | Derived from |
+|---|---|---|
+| OC-1 | Given the same inputs, models and stored graphs, when MIA runs on the separated MIA-kokoro, then she behaves the same as before the separation (MIA and MIA-kokoro together are the same agent) – after stage 1 and again after stage 2 | D-756 (4) |
+| OC-2 | Given MIA-kokoro without the web interface, when another agent uses it, then it can run workflows, use the graph tools, the context graph and its builder, and reach the database and the model | D-756 (1) |
+
+## First look (2026-12-01, read only, for Explore)
+- Of 119 modules at the root, 10 import Flask (`web_app.py` and nine `*_api.py`). The closure of the core modules (runner, graph run, core, toolbox, graph model and tables, rule set, context builder, storage, model layer, harness) holds 45 modules and no Flask module; storage (files, PostgreSQL) and the model layer (Ollama) are inside it.
+- MIA-specific modules the core pulls in: `chat_log` (from `storage`), `persona` and `skill_digest` (from `harness`), `behaviour` (from `core`, `common_operations`, `harness`), `constants` (from `workflow_library`); each needs a cut, likely by handing it in from outside.
+- What assumes the flat layout: the import fallback in every module; about 359 test files that set `sys.path`; protected acceptance tests that find the repository by `storage.py`; `__file__` paths (e.g. `skill_converter.py`); the data folders `library/`, `skills/`, `eval/`; `tools/`, `deploy/` and the living MVP's post-merge hook. Protected tests that change need amendments.
+- RUN made the graph runner a module boundary without a package (A-190); this goal goes further.

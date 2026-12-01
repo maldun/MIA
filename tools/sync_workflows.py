@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-One workflow of the library (IF-203) per skill, so that the runner can run it by id and version (D-112, run_workflow.sync_skills).
+The skills and their stored graphs (run_workflow.sync_skills, REQ-WFM-227): which skill's pipeline is stored as its graph and which is not imported yet.
 
-  python3 tools/sync_workflows.py                 show what would be saved (changes nothing)
-  python3 tools/sync_workflows.py --do            save a new version of every workflow whose document changed
+  python3 tools/sync_workflows.py                 list the skills, their graph <pipeline>@<version> and whether it is stored
   options: --dir data/db   the folder of the file storage (config key accounts_dir)
 
-A workflow that was not made from a skill (the review draft) is kept as it is. No model is called.
+Writes nothing: a skill's graph is stored by the import (python -m MIA.migrate import SKILL...); the document form (D-112) gets no new rows since
+G-V4.GRAPHSTORE.MIGRATION. No model is called.
 """
 import argparse
 import os
@@ -23,29 +23,15 @@ from storage_files import FileBackend                  # noqa: E402
 from workflow_library import WorkflowLibrary           # noqa: E402
 
 
-class _DryRun:
-    """the library as it is, with save left out: what --do would save"""
-    def __init__(self, library):
-        self._library = library
-
-    def __getattr__(self, name):
-        return getattr(self._library, name)
-
-    def save(self, *args, **kwargs):
-        return {"version": None}
-
-
 def main(argv=None, show=print):
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--dir", default=os.path.join(REPO, "data", "db"))
-    parser.add_argument("--do", action="store_true")
     args = parser.parse_args(argv)
     library = WorkflowLibrary(Storage(FileBackend(args.dir)))
     core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library"), os.path.join(REPO, "data", "library")), os.path.join(REPO, "data", "runs"))
-    report = sync_skills(library if args.do else _DryRun(library), core)
-    show(("saved: " if args.do else "would save: ") + (", ".join(report["saved"]) or "nothing"))
-    show("unchanged: " + (", ".join(report["unchanged"]) or "none"))
-    show("kept (not made from a skill): " + (", ".join(report["kept"]) or "none"))
+    report = sync_skills(library, core)
+    for name in sorted(report["graphs"]):
+        show("%-22s %-28s %s" % (name, report["graphs"][name], "stored" if name in report["stored"] else "not imported yet"))
     for name, problem in sorted(report["problems"].items()):
         show("problem %s: %s" % (name, problem))
     return 0

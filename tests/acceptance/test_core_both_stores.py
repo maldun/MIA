@@ -46,11 +46,21 @@ def transform(step_id):
 
 
 def category(step_id, name="claim"):
-    return {"id": step_id, "data": {"type": name}}
+    return {"id": step_id, "data": {"type": name, "source": "the check"}}      # A-227: the source note of IF-301 v6 (rule source_note)
 
 
 def edge(edge_id, start, end):
     return {"id": edge_id, "from": start, "to": end, "data": {}}
+
+
+# A-227 (D-649): the header IF-301 v6 asks of a context graph (open categories claim and source, a relation `about` between them) and a
+# connection with its relation and source note, so the context graphs below keep the eight rules except the one each case breaks
+CONTEXT_HEADER = {"categories": [{"id": "claim", "fields": []}, {"id": "source", "fields": []}],
+                  "relations": [{"name": "about", "from": ["claim", "source"], "to": ["claim", "source"]}]}
+
+
+def context_edge(edge_id, start, end):
+    return {"id": edge_id, "from": start, "to": end, "data": {"relation": "about", "source": "the check"}}
 
 
 def header(graph_id, nodes=(), edges=()):
@@ -179,9 +189,10 @@ class BothStoresRefuseAlike(unittest.TestCase):
             model = graph_model.GraphModel(store, author=WHO)
             # Given: an empty store; When: three broken context graphs are saved
             out = [
-                save_outcome(model, graph("c1", [category("s1"), category("s1", "source")], [], kind="context")),
-                save_outcome(model, graph("c2", [category("s1"), category("s2")], [edge("e1", "s1", "s2"), edge("e1", "s2", "s1")], kind="context")),
-                save_outcome(model, graph("c3", [category("s1")], [edge("e1", "s1", "ghost")], kind="context")),
+                save_outcome(model, graph("c1", [category("s1"), category("s1", "source")], [], kind="context", **CONTEXT_HEADER)),
+                save_outcome(model, graph("c2", [category("s1"), category("s2")], [context_edge("e1", "s1", "s2"), context_edge("e1", "s2", "s1")],
+                                          kind="context", **CONTEXT_HEADER)),
+                save_outcome(model, graph("c3", [category("s1")], [context_edge("e1", "s1", "ghost")], kind="context", **CONTEXT_HEADER)),
             ]
             # And: nothing is written
             out.append(("stored", version_counts(store)))

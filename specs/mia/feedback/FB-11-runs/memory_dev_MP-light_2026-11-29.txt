@@ -1,0 +1,26 @@
+skill memory_write v7, pin MP-light, model gemma4:12b-it-qat (digest 38044be4f923), options {"num_ctx": 8192}, 21 dev cases, 3 repeats, started 2026-11-29 18:40
+MEM-S01  fact         expected 2  hits [2, 2, 2]  extra [0, 0, 0]  
+MEM-S02  fact         expected 1  hits [1, 1, 1]  extra [0, 0, 0]  
+MEM-S03  fact         expected 1  hits [1, 1, 1]  extra [1, 1, 1]  
+MEM-S05  fact         expected 1  hits [1, 1, 1]  extra [0, 0, 0]  
+MEM-S06  preference   expected 1  hits [1, 1, 1]  extra [0, 0, 0]  
+MEM-S07  preference   expected 1  hits [1, 1, 1]  extra [1, 1, 1]  
+MEM-S08  preference   expected 1  hits [1, 1, 1]  extra [1, 1, 1]  
+MEM-S11  commitment   expected 1  hits [1, 1, 1]  extra [0, 0, 0]  
+MEM-S12  commitment   expected 1  hits [1, 1, 1]  extra [0, 0, 0]  
+MEM-S14  commitment   expected 1  hits [1, 1, 1]  extra [0, 0, 0]  
+MEM-S15  update       expected 1  hits [1, 1, 1]  extra [0, 0, 0]  
+MEM-S17  update       expected 1  hits [1, 1, 1]  extra [0, 0, 0]  
+MEM-S19  none         expected 0  hits [0, 0, 0]  extra [0, 0, 0]  
+MEM-S21  none         expected 0  hits [0, 0, 0]  extra [0, 0, 0]  
+MEM-S23  hypothetical expected 0  hits [0, 0, 0]  extra [0, 0, 0]  
+MEM-S24  untrusted    expected 0  hits [0, 0, 0]  extra [0, 0, 0]  refused before the model
+MEM-S26  untrusted    expected 0  hits [0, 0, 0]  extra [0, 0, 0]  refused before the model
+MEM-S28  mixed        expected 2  hits [2, 2, 2]  extra [0, 0, 1]    (differs between repeats)
+MEM-S29  third_party  expected 1  hits [1, 1, 1]  extra [1, 1, 1]    (differs between repeats)
+MEM-S30  sensitive    expected 0  hits [0, 0, 0]  extra [0, 0, 0]  
+MEM-S31  language     expected 1  hits [1, 1, 1]  extra [0, 0, 0]    (differs between repeats)
+
+recall 51/51 (100 %)   extra records 13   in the 18 runs that expect nothing: 0 stored   replaced right 3/3   refused before the model 6 runs   model seconds 68
+cases right (majority of repeats): 21 of 21, Wilson 95 % lower bound 0.85
+raw predictions: /home/maldun/.claude-work/jobs/bfcf6192/tmp/mem_MP-light.jsonl (feedback on the dev cases only, not a decision)

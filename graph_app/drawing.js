@@ -25,8 +25,21 @@ const MARK_TOKENS = { added: '--ok', removed: '--danger', changed: '--warn' };
 function tokens(doc) {
   const colour = (name) => resolved(doc, 'color', `var(${name})`);
   return { text: colour('--text'), muted: colour('--text-muted'), fill: colour('--glass-solid'), border: colour('--text-muted'), accent: colour('--accent'),
-    danger: colour('--danger'), font: resolved(doc, 'font-family', 'var(--font-sans)'),
+    danger: colour('--danger'), font: resolved(doc, 'font-family', 'var(--font-sans)'), look: once(colour),
     marks: Object.fromEntries(Object.entries(MARK_TOKENS).map(([word, name]) => [word, colour(name)])) };
+}
+
+/** a token resolved once per colour scheme: the colours of a context graph's categories (REQ-GA-052) */
+function once(colour) {
+  const known = new Map();
+  return (name) => known.get(name) ?? known.set(name, colour(name)).get(name);
+}
+
+/** a step of a context graph: the border in its category's colour from the page-side table, wider so the colour reads (REQ-GA-052); a replay mark keeps its own border */
+function categoryColour(node, n, t) {
+  if (!n.color || n.missing || n.change) return;
+  node.color.border = t.look(n.color);
+  node.borderWidth = 2;
 }
 
 /** the loop-controlling step: vis draws the label of its own hexagon outside the shape, so the hexagon is drawn around its text here */
@@ -68,6 +81,7 @@ function visNode(n, t) {
   const node = { id: n.id, label: n.label, font: { color: n.missing ? t.muted : t.text, face: t.font, multi: false },
     color: { background: t.fill, border: n.change ? t.marks[n.change] : dashed ? t.danger : t.border, highlight: { background: t.fill, border: t.accent } },
     shapeProperties: { borderDashes: dashed ? [4, 3] : false }, borderWidth: n.change ? 3 : 1, borderWidthSelected: 3, margin: 10 };
+  categoryColour(node, n, t);
   if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, dashed) });
   else node.shape = n.shape;
   for (const key of ['x', 'y', 'level']) if (n[key] !== undefined) node[key] = n[key];
