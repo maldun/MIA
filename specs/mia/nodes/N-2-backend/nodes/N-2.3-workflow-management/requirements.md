@@ -865,10 +865,10 @@ Owned by this node as provider (or, for an external provider, as the consumer th
 - Verification method: Test
 - Acceptance criterion: AC-34: the record of every skill file in `skills/`, however many there are, names the form it runs on (`old` or `converted`) and either a verdict with suite, run and pins or a reason; a skill with neither is named by the check; a reason that names the user interface also says that it is revisited in another goal (exact, on a script; a person reads the reasons)
 - Verified by: TC-WFM-060
-- Status: Draft
+- Status: Approved
 - Relaxed: TD-86
 - Target: converted runs read the live toolbox store of the app, trust and lifecycle included (see TD-86)
-- History: G-V2 Plan step 1 (2026-11-07), new; Commit G-V2 (2026-11-20): Relaxed TD-86 (D-355); A-307 (D-945 (3), 2026-12-01): text and acceptance criterion made general (no count of 15, no list of six and nine), approved again by the owner 2026-12-02 (D-945)
+- History: G-V2 Plan step 1 (2026-11-07), new; Commit G-V2 (2026-11-20): Relaxed TD-86 (D-355); A-307 (D-945 (3), 2026-12-01): text and acceptance criterion made general (no count of 15, no list of six and nine), approved again by the owner 2026-12-02 (D-945); Approved confirmed in Emacs on 2026-12-01
 
 ### REQ-WFM-061 – Take a snapshot
 - Level: low   Subject: TaskRuntime
