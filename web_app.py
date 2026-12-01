@@ -54,6 +54,7 @@ from .chat_ops_api import create_chat_ops_blueprint
 from .items_api import create_items_blueprint
 from .graph_api import create_graph_blueprint
 from . import graph_api_v2
+from . import context_builder
 from .trust_persona_api import create_trust_persona_blueprint
 from .persona import read_persona
 from .skill_digest import LiveDigest
@@ -793,6 +794,8 @@ if _graph_copy is None:
     app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(_live_store, _graph_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins))      # IF-104 v2 under the same session (REQ-API-030)
 else:          # the graphs are read from the copy, the writes go to the live store (REQ-API-060, D-544)
     app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(_graph_copy, _graph_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins, live=_live_store))
+app.register_blueprint(graph_api_v2.create_builder_blueprint(_live_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins,          # IF-106: the build route, owner only; saves to the live store (graph copy not wired, T-06)
+                                                             lambda name, data, items, model: context_builder.build(name, data, pipeline_model.chat, model, items)))
 app.register_blueprint(create_trust_persona_blueprint(os.path.join(FPATH, cfg.get("source_trust_file") or "data/source_trust.json"),      # the file build_trust reads
                                                       os.path.join(FPATH, cfg.get(CONST.PERSONA_FILE_KEY, "data/persona.json")), socketio.emit))
 _chat_token = cfg.get(CONST.CHAT_TOKEN_KEY, app.config["EDITOR_TOKEN_INFO"][0])
