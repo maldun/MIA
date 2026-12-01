@@ -452,27 +452,27 @@
 - Level: low   Subject: GraphApp
 - Group: LY
 - Text: The Graph app shall keep every step at one place through a playback and a comparison, taken from the saved arrangement, otherwise from the layout of the span's start version.
-- Rationale: refines HR-009 (D-696); a picture that rearranges itself at every step is hard to follow; the comparison takes the earlier version as the start
+- Rationale: refines HR-009 (D-696); a picture that rearranges itself at every step is hard to follow; the comparison is laid out once, as one picture of both versions (D-844)
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: span 4 to 7 without a saved arrangement: every step present in version 4 has the same place (whole pixels) in every state of the playback; with a saved arrangement the places are those saved (exact)
 - Verified by: TC-GA-100
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-696); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-696); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); rationale reworded by D-844 (owner, 2026-12-01, T-05 finding 15; Text, criterion and check unchanged)
 
 ### REQ-GA-122 – An added step is placed without moving the others
 - Level: low   Subject: GraphApp
 - Group: LY
 - Text: When a playback or a comparison draws a step the start version does not have, the Graph app shall place it by the layout without moving any placed step.
-- Rationale: refines HR-009 (D-696); the place is the layout's (fixed solver and seed, REQ-GA-031), so it is the same every time; nothing is saved (REQ-GA-126)
+- Rationale: refines HR-009 (D-696); the place is the layout's start place in its layer (the first free slot, D-845), so it is the same every time; nothing is saved (REQ-GA-126)
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a span whose second entry adds step `n`: after it `n` has a place and every other step keeps its place (exact, whole pixels); the same span played twice gives `n` the same place (exact)
 - Verified by: TC-GA-100
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-696, REQ-GA-031); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, D-696, REQ-GA-031); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); rationale reworded by D-845 (owner, 2026-12-01, T-05 finding 17; Text, criterion and check unchanged)
 
 ### REQ-GA-123 – The data-later line stays
 - Level: low   Subject: GraphApp
