@@ -530,3 +530,24 @@ Requirements of the subgoal G-V4.GRAPHSTORE.TRANSFER (goal record `specs/mia/goa
 - Verified by: TC-SLY-039
 - Status: Verified
 - History: G-V4.GRAPHSTORE.TRANSFER Plan step 1b, 2026-11-22, new (owner D-467, finding in the AS review); verified (G-V4.GRAPHSTORE.TRANSFER verification report and re-verify of the fix commits, both boxes ticked by the owner 2026-11-27) and moved here from `specs/mia/goals/G-V4.GRAPHSTORE.TRANSFER/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-27
+
+## Iteration 4 (goal G-V4.GRAPHSTORE.MIGRATION, the removal of the old rows in the backends; moved at the merge 2026-12-01)
+Requirement of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/`; the rest of the subgoal is in N-2.3, N-3.3 and N-2.4.1). Terms: see the section "Terms of G-V4.GRAPHSTORE.MIGRATION" in `specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/requirements.md`. Status as in the goal file until the owner sets Verified.
+
+## Groups of G-V4.GRAPHSTORE.MIGRATION (N-3.1)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 1 | RM | The old rows stay until the owner removes them (HR-003) | REQ-SLY-040 |
+
+### REQ-SLY-040 – The backends remove every version of an old row
+- Level: low   Subject: Persistence
+- Group: RM
+- Text: When asked to remove a record of `workflows` or `context_graphs`, the Persistence backends shall remove every version of that record.
+- Rationale: refines HR-003; the removal uses the backends' existing `remove` (IF-102 has no delete for these tables); this check guards that it leaves no version behind on either backend (D-569)
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on both backends, after removing `workflows/review` (two versions) `versions` gives an empty list and `ids("workflows")` no longer has it, while `graphs/review` keeps its versions (exact)
+- Verified by: TC-SLY-042
+- Status: Approved
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; step 4, 2026-11-28: the refusal of other tables moved to REQ-WFM-228 (D-569); Approved in batch in Emacs on 2026-11-29

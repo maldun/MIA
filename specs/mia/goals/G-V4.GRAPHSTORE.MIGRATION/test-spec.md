@@ -6,6 +6,8 @@ Where they go at the merge: the TC-WFM rows and TC-IF-203-18 to 21 into the test
 
 Every check is exact: the expected values are IDs, versions, texts, record lists and counts. No check needs a model: runs use the fake model with scripted replies (TR-MIGRATION-007), and no prompt, schema or model step changes, so there is no eval criterion and no statistical check. The import is checked to give exactly the graphs RUN's equivalence runs used (TC-WFM-209), so RUN's decision on the six skills (D-495) carries over unchanged. Every store check runs on a throw-away files store, and the ones marked "both" also on a throw-away PostgreSQL 16 (TR-MIGRATION-005); no check reads or writes the owner's data (TR-MIGRATION-011).
 
+**Moved at the merge (2026-12-01, plan.md "At the merge"):** the test cases, edge inputs, smoke row and scenarios are now in the node test specs: `specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/test-spec.md` (the TC-WFM rows, TC-IF-203-18 to 22 and SMOKE-MIGRATION-001 with its scenario), `specs/mia/nodes/N-3-database/nodes/N-3.1-storage-layer/test-spec.md` (TC-SLY-042), `specs/mia/nodes/N-3-database/nodes/N-3.3-memories-history-feedback/test-spec.md` (TC-RTB-040, TC-IF-302-15), `specs/mia/nodes/N-2-backend/nodes/N-2.4-workflow-execution/nodes/N-2.4.1-pipeline-runner/test-spec.md` (TC-RUN-061 to 065), each in the section "Test cases of G-V4.GRAPHSTORE.MIGRATION". The test requirements TR-MIGRATION-001 to 012 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_migration.sh`. This file stays as the record of the goal.
+
 ## Test cases
 | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
 |---|---|---|---|---|---|---|

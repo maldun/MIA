@@ -10,6 +10,8 @@
      snapshot operations for the library kinds (REQ-WFM-061 to 066), TRANSFER's move, sync and format marker (REQ-SLY-016 to 039).
      Not here: retiring the IF-104 v1 routes and the document form's reading code (D-368 (2), D-562 (6)); the nine user-interface skills on the graph path (SWITCH). -->
 
+**Moved at the merge (2026-12-01, plan.md "At the merge"):** the requirements are now in the node files: REQ-WFM-200 to 219 and 221 to 234 in `specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/requirements.md` (with the terms of this file), REQ-SLY-040 in `specs/mia/nodes/N-3-database/nodes/N-3.1-storage-layer/requirements.md`, REQ-RTB-040 in `specs/mia/nodes/N-3-database/nodes/N-3.3-memories-history-feedback/requirements.md`, REQ-RUN-061 to 065 in `specs/mia/nodes/N-2-backend/nodes/N-2.4-workflow-execution/nodes/N-2.4.1-pipeline-runner/requirements.md` (REQ-RUN-065 renumbered from 060, D-582, A-246), each in the section "Iteration 4 (goal G-V4.GRAPHSTORE.MIGRATION ...)". HR-001 to HR-010 stay in `high-level-spec.md`. The node files are the source from now on (they win over this file for the same ID); this file stays as the record of the goal.
+
 ## Terms
 | Term | Meaning |
 |---|---|
