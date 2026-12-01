@@ -86,7 +86,7 @@ The code review found defects that the checks do not catch. None of them touches
 - **V-4 to V-6 (low, Phase 2 questions):** fields the conversion drops are not reported; the two-store trial counts old rows twice once the database holds them too; snapshots from before the move cannot be restored after the removal if they hold derived rows or not-kept versions.
 - **V-7, V-8 (low):** the fingerprint sort order differs from the interface text; a `migrate` entry without `n` is accepted, unlike the mock; a missing or broken `--report` file ends in a traceback.
 
-- [ ] Verified by the owner (verdict, and the answers to the questions in "Owner's decisions" below). Date:
+- [X] Verified by the owner (verdict, and the answers to the questions in "Owner's decisions" below). Date:
 
 ## Automated checks (all run by me, 2026-11-29, Python 3.12 venv `mia312`; clean detached checkout of f7b792a3 at `/home/maldun/.claude-work/jobs/0c1f13f9/tmp/verify/MIA`, scratch output beside it)
 | Check | Result |
