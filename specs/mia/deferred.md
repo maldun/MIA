@@ -650,7 +650,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
 - Closing sign-off: [X]
-- Status: open
+- Status: done
+- Closed: 2026-12-01, at G-V4.GRAPHSTORE.MIGRATION's Commit (staged by `tools/apply_merge_g_v4_migration.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (T-04, REQ-RUN-062) and its target check is green on `goal/v4.graphstore.migration`: TC-RUN-062 (a stored graph that is not used is named: `graph_unused` with its reason); verified by the Verify of G-V4.GRAPHSTORE.MIGRATION, owner's verdict 2026-12-01 (D-561 (4), D-562 (5))
 
 ## TD-97 – A stored graph without its result step
 - Kind: defer
@@ -667,7 +668,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
 - Closing sign-off: [X]
-- Status: open
+- Status: done
+- Closed: 2026-12-01, at G-V4.GRAPHSTORE.MIGRATION's Commit (staged by `tools/apply_merge_g_v4_migration.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (T-04, REQ-RUN-064) and its target check is green on `goal/v4.graphstore.migration`: TC-RUN-064 (a stored graph without its answer step ends the run refused, naming the step, the graph and the version); verified by the Verify of G-V4.GRAPHSTORE.MIGRATION, owner's verdict 2026-12-01 (D-561 (4), D-562 (5))
 
 ## TD-98 – `tests/plain_modules.py` may no longer be needed
 - Kind: defer
@@ -699,7 +701,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [X]
 - Closing sign-off: [X]
-- Status: open
+- Status: done
+- Closed: 2026-12-01, at G-V4.GRAPHSTORE.MIGRATION's Commit (staged by `tools/apply_merge_g_v4_migration.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (T-04, REQ-RUN-063) and its target check is green on `goal/v4.graphstore.migration`: TC-RUN-063 (a store error does not stop the skill: the run goes on and records `store_error`); verified by the Verify of G-V4.GRAPHSTORE.MIGRATION, owner's verdict 2026-12-01 (D-561 (4), D-562 (5))
 
 ## TD-120 – A record check's refusal shows only on Keep, not in the rule report while editing
 - Kind: defer
