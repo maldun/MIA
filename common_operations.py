@@ -80,7 +80,10 @@ def _late(name):
         bound = _state().bound
         if name not in bound:
             raise FunctionUnbound("%s is built by the app and has not been bound here" % name)
-        return bound[name](**args)
+        out = bound[name](**args)
+        if name == "read_context":      # REQ-CGB-037: the read stage's own event is one of the run's events (a step's output is cut in the run log)
+            _event(dict(out["event"], kind="context_read"))
+        return out
     return unbound
 
 

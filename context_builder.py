@@ -3,6 +3,7 @@ tests/acceptance/builder_common.py and is built by the tasks of plan.md.
 
 Reading, chunks, the two model steps and the checks are spike C's option 1 ported unchanged (D-525 (1), D-872): the owner's marks
 carry over only while the builder proposes and refuses exactly what the spike did (REQ-CGB-028). Only the reasons are IF-107's codes."""
+import contextvars
 import copy
 import hashlib
 import io
@@ -474,6 +475,28 @@ def saved_version(version, record, run):
 # Thin entries over the functions above: the library nodes (code.*) call these by name, so a run from the store and `build` give one record.
 # They write nothing into a context graph (REQ-CGB-004) and take no tool: the only model calls are the two view nodes of the map.
 
+# What the route's call gives the run besides the document: the model (its pin) and the items of the chosen graph. The workflow's inputs stay as stored
+# (name, text, sha256); the nodes read these two here. A run without a call is MP-light over no items. The map copies the context into its threads.
+_CALL = contextvars.ContextVar("context_builder_call", default={"model": "light", "items": None})
+SKILLS = {"light": "context_build", "full": "context_build_full"}      # one skill per profile, one pipeline (the profile is the skill's)
+
+
+def core_build(core):
+    """the seam of the build route over Core: the stored workflow runs as a skill, so the run is logged and can be replayed (REQ-CGB-003, OC-5).
+    `build(name, data, graph_items, model) -> IF-107 record`; a run that does not end done raises, as `build` raises for a document it cannot read."""
+    def build(name, data, graph_items, model="light"):
+        token = _CALL.set({"model": model, "items": graph_items})
+        try:
+            inputs = {"name": name, "text": data.decode("utf-8", "replace"), "sha256": hashlib.sha256(data).hexdigest()}
+            result = core.run(SKILLS[model], inputs, started_by="command")
+        finally:
+            _CALL.reset(token)
+        if result.status != "done":
+            raise RuntimeError(result.error or "the build ended %s" % result.status)
+        return result.answer
+    return build
+
+
 def node_read_document(name, text, sha256):
     """the text of the document as the route read it (PDF included, REQ-CGB-005 to 008); Refused for another format or no text"""
     fmt = name.rsplit(".", 1)[1].lower() if "." in name else ""
@@ -492,7 +515,7 @@ def node_chunk(text, settings=None, clock=None):
     """the tickets the map goes over: the warm-up first (REQ-CGB-044), then one per chunk with the start of the time gate and the steps to run
     (REQ-CGB-023, 032). The start is read here, once, before the first request."""
     settings = dict(DEFAULTS, **(settings or {}))
-    kinds = list(step_kinds(PINS["light"], set(settings.get("measured", MEASURED))))
+    kinds = list(step_kinds(PINS[_CALL.get()["model"]], set(settings.get("measured", MEASURED))))
     started = (clock or time.monotonic)()
     return [{"warmup": True, "text": WARMUP_TEXT, "kinds": ["definitions"]}] + [
         {"warmup": False, "text": c, "kinds": kinds, "started": started, "limit": settings["seconds_limit"]} for c in chunk(text)]
@@ -529,12 +552,12 @@ def node_merge(judgements, graph_items=None):
     got = {"chunks": len(real), "chunks_not_read": sum(1 for j in real if not j["read"])}
     for name in kinds:
         got[name] = fold([j[name] for j in real if name in j])
-    return merge_steps(got, kinds, graph_items)
+    return merge_steps(got, kinds, _CALL.get()["items"] if graph_items is None else graph_items)
 
 
 def node_collect(name, sha256, text, fmt, flagged, merged, settings=None):
-    """the IF-107 record (REQ-CGB-003, 022 to 025, 030, 031); MP-light is the skill's profile"""
-    return record_of(name, sha256, {"text": text, "format": fmt}, flagged, merged, PINS["light"], settings)
+    """the IF-107 record (REQ-CGB-003, 022 to 025, 030, 031); the pin is the call's model, MP-light without a call"""
+    return record_of(name, sha256, {"text": text, "format": fmt}, flagged, merged, PINS[_CALL.get()["model"]], settings)
 
 
 FUNCTIONS = {"builder_read": node_read_document, "builder_flag": node_flag, "builder_chunk": node_chunk, "builder_gate": node_gate,

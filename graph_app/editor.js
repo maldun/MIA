@@ -235,7 +235,6 @@ export function createEditor({ document, viewer, api }) {
       part('connect', el('h3', {}, 'Connect'), p.fromLabel, p.toLabel, ...p.fields.map((f) => f.label), ...p.connectNote,
         button('connect-add', 'Add connection'), button('connect-cancel', 'Cancel')),
       ...(p.header ? [p.header.part] : []),
-      p.proposedPart,
       p.form,
       part('changes', el('h3', {}, 'Changes'), p.changes),
       // Keep and Discard in one footer that stays in view at the panel's bottom (REQ-GA-082, F14)
@@ -245,8 +244,8 @@ export function createEditor({ document, viewer, api }) {
     on('add-step', () => controller.addStep(addType.value));
     on('connect-add', () => addTheConnection());
     on('connect-cancel', () => resetConnect());
-    on('confirm-selected', () => controller.confirmSelected());
-    on('confirm-all-proposed', () => controller.confirmAllProposed());
+    p.confirmSelected.addEventListener('click', () => controller.confirmSelected());      // the part is in the panel only while something is marked (renderProposed)
+    p.confirmAll.addEventListener('click', () => controller.confirmAllProposed());
     on('edit-keep', () => controller.keep());
     on('edit-discard', () => controller.discard());
     return p;
@@ -329,13 +328,18 @@ export function createEditor({ document, viewer, api }) {
 
   const selectedIds = () => session.selected.steps ?? (session.selected.step ? [session.selected.step] : []);
 
-  /** the proposed items' part shows while the working copy has marked items; 'confirm selected' needs a marked one among the selected (REQ-GA-201) */
+  /** the proposed part is in the panel only while the working copy has an item or a connection marked proposed, so the panel keeps its seven parts
+   *  at rest (REQ-GA-079); 'confirm selected' needs a marked item among the selected (REQ-GA-201); 'confirm all' also clears connections between
+   *  items that were confirmed before (REQ-GA-207, 209) */
   function renderProposed() {
     const { working } = present();
     const marked = new Set(working.nodes.filter((n) => n.data?.proposed).map((n) => n.id));
-    panel.proposedPart.hidden = marked.size === 0;
+    const needed = marked.size > 0 || working.edges.some((e) => e.data?.proposed);
+    if (needed && !panel.proposedShown) panel.aside.insertBefore(panel.proposedPart, panel.form);
+    if (!needed && panel.proposedShown) panel.proposedPart.remove();
+    panel.proposedShown = needed;
     offer(panel.confirmSelected, selectedIds().some((id) => marked.has(id)));
-    offer(panel.confirmAll, marked.size > 0);
+    offer(panel.confirmAll, needed);
   }
 
   /** Keep is offered once something changed, while the last check answered with no broken rule and no refusal of the record check
@@ -530,8 +534,11 @@ export function createEditor({ document, viewer, api }) {
     /** asks with the number first, then removes the mark of every item (REQ-GA-207) */
     async confirmAllProposed() {
       if (!session) return;
-      const n = proposedCount(present().working);
-      if (n > 0 && (await confirmAll(`Confirm all ${n} proposed items?`))) await apply(confirmProposed(present().working));
+      const { working } = present();
+      const n = proposedCount(working);
+      const links = working.edges.filter((e) => e.data?.proposed).length;      // only connections marked: between items confirmed before (REQ-GA-209)
+      const question = n > 0 ? `Confirm all ${n} proposed items?` : links > 0 ? `Confirm all ${links} proposed connections?` : null;
+      if (question && (await confirmAll(question))) await apply(confirmProposed(working));
     },
     /** the chosen file to the build route with the open graph and the model, the run asked for until it ends; then the warning if the text
      *  holds instruction-like passages, the summary, and the new version (REQ-GA-202 to 204, 208) */

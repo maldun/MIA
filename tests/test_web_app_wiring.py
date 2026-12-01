@@ -114,17 +114,16 @@ class ChatAgentWiringTests(unittest.TestCase):
         self.assertIn("guard_connect", names)
         self.assertLess(names.index("guard_connect"), names.index("greet"))
 
-    @mark.req("REQ-API-090")
-    def test_the_build_route_gets_the_builder_through_the_app_model_adapter(self):
-        """D-943 (3): the seam of the build route calls context_builder.build with context_builder.model_for(pipeline_model), not with the
-        method pipeline_model.chat (build calls chat.chat(...) and reads a dict, the app's model answers text for a profile).
-        Example: build(name, data, model_for(pipeline_model), model, items)."""
-        # Given: the calls of context_builder.build in web_app.py
-        builds = calls_to("context_builder.build")
-        # Then: one call, its third argument a call of context_builder.model_for(pipeline_model)
-        self.assertEqual(len(builds), 1)
-        chat = builds[0].args[2]
-        self.assertEqual(ast.unparse(chat), "context_builder.model_for(pipeline_model)")
+    @mark.req("REQ-API-090", "REQ-CGB-003")
+    def test_the_build_route_runs_the_stored_workflow_through_core(self):
+        """D-945 (2): the seam of the build route is context_builder.core_build(core), the app's Core, not a direct call of context_builder.build
+        (which leaves no run record); the model adapter is then the Core's own model.
+        Example: create_builder_blueprint(..., context_builder.core_build(core))."""
+        # Given: the calls of core_build and of build in web_app.py
+        # Then: one core_build over the name core, and no direct build
+        seams = calls_to("context_builder.core_build")
+        self.assertEqual([ast.unparse(a) for call in seams for a in call.args], ["core"])
+        self.assertEqual(calls_to("context_builder.build"), [])
 
 
 if __name__ == "__main__":
