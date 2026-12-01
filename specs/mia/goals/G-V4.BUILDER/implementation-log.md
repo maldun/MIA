@@ -7,6 +7,7 @@ Goal: G-V4.BUILDER   Line of work: goal/v4.builder   Supervision: supervised
 | T-01 | done | e12db789 | REQ-CGB-029 run (D-882) | items and relations 13 of 13; definitions and facts not reproduced (D-882, D-884) |
 | T-02 | done | 7203e68a | TC-CGB-005 to 011, 013 to 016, 052; `tests/test_context_builder.py` | TC-CGB-012 needs `build` (T-03); planted defects below; A-297 installed (a6376982) |
 | T-03 | done (reds wait for T-04, T-05, A-298, A-299) | T-03 commit | TC-CGB-012, 017 to 019, 021 to 023 (not the README sample), 025, 026 (not with the warm-up), 046 to 048; `tests/test_context_builder.py`, `tests/test_web_tools.py` | `build`, `flag`, `saved_version`, limits with the time gate, MEASURED/DEFAULTS; `warm_up` (REQ-CGB-044) is in; TC-CGB-017 (edge) and TC-CGB-026 count it as a call and stay red until the owner installs A-298 (drafted); the harness accepts `expect: equal` (finding below); planted defects `defects/t03-record.json`: 9 of 9 caught on a scratch copy with A-298 installed |
+| T-04 | done (3 protected tests wait for A-300) | T-04 commit | TC-CGB-001 to 004, TC-CGB-020; `tests/test_context_builder.py` | `skills/context_build.md` (v1, budget steps 4000, seconds 900, no tools), `library/pipelines/context.build/1.json`, 7 `code.*` and 2 `view.*` library nodes calling `context_builder` (`FUNCTIONS`, registered in `core.py` and `common_operations.py`); `build` split into `step_kinds`, `merge_steps`, `record_of`, `_step` into `judge`/`fold`, shared with the workflow. TC-RUN-040, TC-GTB-052 and TC-WFM-186 (the skill set of goal/v4: 15 skills) are red because of the 16th skill until A-300 is installed. No real-model run. |
 
 ## Findings
 | Finding | Task | Covered by test |
@@ -16,6 +17,8 @@ Goal: G-V4.BUILDER   Line of work: goal/v4.builder   Supervision: supervised
 | `harness.validate` rejected the shipped suite `builder_equiv` (`expect: equal` is no verifier status): `test_every_shipped_suite_is_valid` was red since A-295 | T-03 | `tests/test_harness.py` (existing test), fix: `harness.EXPECTATIONS` |
 | Two sample documents were flagged: `system prompt` (narrowed, D-886) and a README quoting an example (A-299) | T-03 | `test_a_text_about_system_prompts_is_not_a_signal`, TC-CGB-023 |
 | `_merge` had a branch for equal item names that can never run (`_step` drops them by the stricter `norm`); removed | T-03 | planted defect found it NOT CAUGHT |
+| The stored workflow differs from `build` in three ways no requirement covers: it alternates the two steps per chunk (build: all chunks for items, then all for definitions); its time window opens before the warm-up (build: after it) and once per chunk; the step budget 4000 (default 50 would end a long document early) | T-04 | the equivalence run on MP-light (owner's word) and VAL-014 will show if the order matters (D-884) |
+| The new skill makes three protected tests on goal/v4's skill set red (15 skills, oracle lists) | T-04 | A-300 |
 
 Planted defects of T-02 (`tools/plant_defects.py specs/mia/goals/G-V4.BUILDER/defects/t02-checks.json`, 2026-12-01): names compared by case
 and spaces only -> TC-CGB-013; quote without normalisation -> TC-CGB-014; item quote without its name -> TC-CGB-015; one relation end only ->

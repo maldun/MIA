@@ -18,7 +18,7 @@ import json
 import threading
 
 try:
-    from . import behaviour, checks, extraction, number_gate, research, verification, web_tools
+    from . import behaviour, checks, context_builder, extraction, number_gate, research, verification, web_tools
     from . import control_flow
     from .pipeline import BudgetExceeded, NodeError, NOT_COUNTED, render, _strip_fence
     from .schema_check import check as check_schema
@@ -26,6 +26,7 @@ except ImportError:
     import control_flow
     import behaviour
     import checks
+    import context_builder
     import extraction
     import number_gate
     import research
@@ -95,7 +96,7 @@ def pick_field(value, path=""):
 
 
 # The old registries are merged without copying a function; the rest are plain functions of web_tools or built by the app (core.py, web_app.py).
-FUNCTIONS = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS,
+FUNCTIONS = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS,
              "pick_field": pick_field, "chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals}
 APP_BUILT = ("citation_check", "web_confirm", "script_check", "script_check_web", "hard_checks_offline", "hard_checks_web", "converse")
 for _name in APP_BUILT:

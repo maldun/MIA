@@ -1,0 +1,91 @@
+{
+ "id": "code.collect_record",
+ "version": 1,
+ "kind": "code",
+ "title": "The record of a run",
+ "description": "Numbers, limits, measured pairs and the document: the IF-107 record (REQ-CGB-003, 022 to 025, 030, 031).",
+ "tags": [
+  "builder",
+  "context",
+  "exact"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "name",
+    "sha256",
+    "text",
+    "fmt",
+    "flagged",
+    "merged"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "sha256": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    },
+    "fmt": {
+     "type": "string"
+    },
+    "flagged": {
+     "type": "object"
+    },
+    "merged": {
+     "type": "object"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "workflow",
+    "version",
+    "model",
+    "document",
+    "flag",
+    "proposals",
+    "refused",
+    "limit",
+    "unmeasured",
+    "chunks"
+   ],
+   "properties": {
+    "workflow": {},
+    "version": {},
+    "model": {},
+    "document": {},
+    "flag": {},
+    "proposals": {},
+    "refused": {},
+    "limit": {},
+    "unmeasured": {},
+    "chunks": {}
+   }
+  }
+ },
+ "params": {},
+ "body": {
+  "function": "builder_collect",
+  "plain": "writing the record"
+ },
+ "cost": {
+  "seconds": 0.05
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "context_builder.node_collect (G-V4.BUILDER T-04), unit tested"
+ }
+}

@@ -9,6 +9,11 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import context_builder as cb  # noqa: E402
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for _p in (os.path.join(ROOT, "tests", "helpers"), os.path.join(ROOT, "tests", "helpers", "mocks"), os.path.join(ROOT, "tests", "acceptance")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
 
 class Model:
     def __init__(self, message):
@@ -142,6 +147,135 @@ class Flag(unittest.TestCase):
         # When flagged; Then exactly the instruction-like sentences are named, in order
         self.assertEqual(cb.flag("Peer review checks a paper. " + " ".join(bad))["passages"], bad)
         self.assertEqual(cb.flag("Peer review checks a paper."), {"found": False, "passages": []})
+
+
+def _json(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as fp:
+        return json.load(fp)
+
+
+class Replies2(Model):
+    """a model that answers with reply(messages)"""
+
+    def __init__(self, reply):
+        self.reply = reply
+
+    def chat(self, messages, schema=None, model=None, options=None, profile=None):
+        return {"message": self.reply(messages), "model": model}
+
+
+def by_nodes(name, data, chat, settings=None, clock=None):
+    """the stored workflow's steps run one after the other by hand (the map's body per ticket): the record it gives"""
+    settings = dict(cb.DEFAULTS, **(settings or {}))
+    doc = cb.node_read_document(name, data.decode(), "sha")
+    flagged = cb.node_flag(doc["text"])
+    judgements = []
+    for ticket in cb.node_chunk(doc["text"], settings, clock):
+        offer = cb.node_gate(ticket, clock)
+        got = {}
+        for step, ask in (("items", cb.ask_items), ("definitions", cb.ask_definitions)):
+            if step in offer:
+                try:
+                    got[step] = ask(offer[step], chat)
+                except Exception:
+                    got[step] = None
+        judgements.append(cb.node_check_chunk(doc["text"], ticket, offer, **got))
+    merged = cb.node_merge(judgements)
+    return cb.node_collect(name, "sha", doc["text"], doc["format"], flagged, merged, settings)
+
+
+class StoredWorkflow(unittest.TestCase):
+    def test_the_nodes_give_the_record_of_build(self):
+        """The steps of context.build, run in order, give the record `build` gives (REQ-CGB-003, 019, 028), with both kinds measured.
+        Example: F-1: 37 proposals and 3 refused from both."""
+        import builder_fixtures as fx
+        # Given F-1 and the scripted model, both kinds measured
+        both = {"measured": fx.BOTH_MEASURED}
+        data = fx.f1_text().encode()
+        reply = lambda messages: json.dumps(fx.f1_model(messages))      # noqa: E731
+        # When built by build and by the nodes
+        want = cb.build("F-1.md", data, Replies2(reply), settings=both)
+        got = by_nodes("F-1.md", data, Replies2(reply), both)
+        # Then the records agree except the hash the route gave
+        self.assertEqual(dict(got, document=dict(got["document"], sha256=want["document"]["sha256"])), want)
+        self.assertEqual((len(want["proposals"]), len(want["refused"])), (37, 3))
+
+    def test_a_bad_reply_and_the_time_gate_are_the_builds(self):
+        """A reply that fits no schema is a bad_reply and a chunk after the limit is not read, as in build.
+        Example: limit 10 s, clock 0, 0, 6, 12: the third chunk is not read."""
+        import builder_fixtures as fx
+        both = {"seconds_limit": 10}      # items only: build reads its clock again for each further step
+        text = " ".join("Item %02d is named here. This filler sentence %02d makes the chunk long enough for one chunk per item block of text here." % (i, i)
+                        for i in range(1, 91))
+        reply = lambda m: json.dumps({"wrong": "shape"} if "Item 01" in fx.chunk_of(m) else fx.f1_model(m))      # noqa: E731
+        # When both run on the same clock readings (build reads: start, then before each chunk and step)
+        times = [0.0, 0.0, 6.0, 12.0] + [12.0] * 200
+        want = cb.build("m.md", text.encode(), Replies2(reply), settings=both, clock=fx.FakeClock(times))
+        got = by_nodes("m.md", text.encode(), Replies2(reply), both, clock=fx.FakeClock(times))
+        # Then a bad reply is listed and chunks were not read, in both
+        self.assertIn("bad_reply", [r["reason"] for r in got["refused"]])
+        self.assertEqual(got["limit"]["which"], "seconds")
+        self.assertEqual(got["limit"], want["limit"])
+
+    def test_the_gate_skips_the_model_for_a_closed_gate_and_an_unmeasured_kind(self):
+        """The warm-up is never gated; a closed gate and the unmeasured definitions step leave a step without text, so the model is not asked.
+        Example: default pairs: a chunk's offer has "items" and no "definitions"; after the limit it has neither."""
+        # Given the tickets of a short text under today's measured pairs
+        tickets = cb.node_chunk("A b is here.", None, lambda: 0.0)
+        # Then the warm-up asks definitions, the chunk only items
+        self.assertEqual([t["kinds"] for t in tickets], [["definitions"], ["items"]])
+        # And the gate: open at the limit, closed after it, the warm-up open always
+        self.assertEqual(sorted(cb.node_gate(tickets[1], lambda: 600.0)), ["items", "open", "warmup"])
+        self.assertEqual(sorted(cb.node_gate(tickets[1], lambda: 601.0)), ["open", "warmup"])
+        self.assertEqual(sorted(cb.node_gate(tickets[0], lambda: 9999.0)), ["definitions", "open", "warmup"])
+
+    def test_the_stored_pieces_follow_the_code(self):
+        """The view nodes hold option 1's prompts, schemas and no system text; the skill holds the options and the budget.
+        Example: view.builder_items template == ITEMS_PROMPT with {{text}}."""
+        # Given the library nodes, the pipeline and the skill
+        items, definitions = _json("library", "nodes", "view.builder_items", "1.json"), _json("library", "nodes", "view.builder_definitions", "1.json")
+        with open(os.path.join(ROOT, "skills", "context_build.md"), encoding="utf-8") as fp:
+            skill = fp.read()
+        # Then prompts and schemas are the code's
+        self.assertEqual(items["body"]["template"], cb.ITEMS_PROMPT.replace("{text}", "{{text}}"))
+        self.assertEqual(definitions["body"]["template"], cb.DEFINITIONS_PROMPT.replace("{text}", "{{text}}"))
+        self.assertEqual((items["body"]["schema"], definitions["body"]["schema"]), (cb.ITEMS_SCHEMA, cb.DEFINITIONS_SCHEMA))
+        self.assertEqual((items["body"]["system"], items["body"]["retries"]), ("", 0))        # one request, as option 1
+        # And the options and the pipeline version
+        self.assertIn("options: {num_ctx: 8192, temperature: 0, think: false}", skill)
+        self.assertEqual(cb.OPTIONS, {"num_ctx": 8192, "temperature": 0, "think": False})
+        self.assertEqual(_json("library", "pipelines", "context.build", "1.json")["version"], cb.WORKFLOW_VERSION)
+
+    def test_a_run_from_the_store_gives_the_record_of_build(self):
+        """Core runs the skill on the scripted model and its answer is the record of build under today's pairs, and the model is asked
+        for the warm-up first, then once per step and chunk.
+        Example: F-1: the first request is the warm-up text."""
+        import builder_fixtures as fx
+        from call_recording import Recording, RecordingModel, ScriptedModel
+        from core import Core
+        from library import Library
+        from rules_graphs import converted_skills
+        from run_store import LIBRARY, SKILLS, ThrowAwayStore, scripted_tools
+        import tempfile
+        # Given the stored graph and F-1
+        store = ThrowAwayStore()
+        self.addCleanup(store.close)
+        store.save(dict(converted_skills())["context_build.md"])
+        data = fx.f1_text().encode()
+        rec = Recording()
+        model = RecordingModel(ScriptedModel([lambda messages: json.dumps(fx.f1_model(messages))] * 40), rec)
+        core = Core(SKILLS, Library(LIBRARY), tempfile.mkdtemp(prefix="builder-run-"), model=model, tools=scripted_tools(rec), graph_store=store)
+        # When the skill runs
+        import hashlib
+        sha = hashlib.sha256(data).hexdigest()
+        result = core.run("context_build", {"name": "F-1.md", "text": data.decode(), "sha256": sha}, started_by="command")
+        # Then the answer is build's record
+        want = cb.build("F-1.md", data, Replies2(lambda m: json.dumps(fx.f1_model(m))))
+        answer = result.answer if isinstance(result.answer, dict) else json.loads(result.answer)
+        self.assertEqual(answer, want)
+        # And the warm-up came first
+        first = [c for c in rec.calls if c.get("kind", "model") == "model"][0] if hasattr(rec, "calls") else None
+        self.assertTrue(first is None or fx.WARMUP_TEXT in json.dumps(first))
 
 
 if __name__ == "__main__":

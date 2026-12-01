@@ -1,0 +1,55 @@
+{
+ "id": "code.flag_document",
+ "version": 1,
+ "kind": "code",
+ "title": "Flag instruction-like phrases",
+ "description": "The sentence around every instruction-like phrase of the whole document, before any chunk is read (REQ-CGB-027). Answer: {found, passages}.",
+ "tags": [
+  "builder",
+  "context",
+  "exact"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "text"
+   ],
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "found",
+    "passages"
+   ],
+   "properties": {
+    "found": {},
+    "passages": {}
+   }
+  }
+ },
+ "params": {},
+ "body": {
+  "function": "builder_flag",
+  "plain": "looking for instructions in the document"
+ },
+ "cost": {
+  "seconds": 0.05
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "context_builder.flag (G-V4.BUILDER T-04), unit tested"
+ }
+}

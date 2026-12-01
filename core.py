@@ -6,7 +6,7 @@ expands it into the graph of the runner, checks that the skill may use what the 
 import time
 
 try:
-    from . import behaviour, checks, extraction, number_gate, research, verification
+    from . import behaviour, checks, context_builder, extraction, number_gate, research, verification
     from . import graph_rule_set, skill_converter
     from .library import LibraryError
     from .pipeline import PipelineError, RunResult, Runner, Tool, reaches_internet, validate_pipeline
@@ -19,6 +19,7 @@ except ImportError:  # used as plain script / in tests
     import checks
     import extraction
     import behaviour
+    import context_builder
     import number_gate
     import research
     import verification
@@ -43,7 +44,7 @@ class Core:
         tools.setdefault("library_select", Tool(self._select, None))
         tools.setdefault("library_describe", Tool(self._describe, None))
         self.sandbox = sandbox
-        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
+        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS, **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
         self.runner = Runner(model=model, tools=tools, functions=functions, run_log=self.run_log, rng=rng, sandbox=sandbox, broker_factory=broker_factory,
                              environment=environment, store=store,
                              store_texts=store_texts,

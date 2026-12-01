@@ -247,33 +247,48 @@ def _definition_key(kind, p):
 
 
 def _step(chunks, text, ask, rows, key, gate):
-    """"also" is parallel to "accepted": the quotes of later duplicates that pass the checks, the merge's further passages (REQ-CGB-019)"""
-    accepted, refused, also, seen = [], [], [], {}
-    not_read = 0
+    judged, not_read = [], 0
     for i, c in enumerate(chunks):
         if not gate():
             not_read = len(chunks) - i
             break
         try:
-            got = ask(c)
+            got, detail = ask(c), None
         except Exception as e:  # a failed chunk is recorded, not hidden; the run goes on (REQ-CGB-018)
-            refused.append({"item": {"chunk": c[:80]}, "reason": "bad_reply", "detail": repr(e)[:200]})
+            got, detail = None, repr(e)[:200]
+        judged.append(judge(c, got, text, rows, key, detail))
+    return dict(fold(judged), not_read=not_read)
+
+
+def judge(chunk, got, text, rows, key, detail=None):
+    """one chunk's reply with every proposal checked against the whole document; got None = the reply was no answer (bad_reply). The stored workflow's
+    map runs this per chunk, `fold` after it (REQ-CGB-002); keys are lists so that the judgement is plain JSON."""
+    if got is None:
+        return {"chunk": chunk[:80], "bad": True, "detail": detail, "rows": []}
+    return {"chunk": chunk[:80], "bad": False, "detail": None,
+            "rows": [{"kind": kind, "p": p, "key": list(key(kind, p)), "why": check(p, text)} for kind, field in rows for p in got[field]]}
+
+
+def fold(judged):
+    """"also" is parallel to "accepted": the quotes of later duplicates that pass the checks, the merge's further passages (REQ-CGB-019)"""
+    accepted, refused, also, seen = [], [], [], {}
+    for j in judged:
+        if j["bad"]:
+            refused.append({"item": {"chunk": j["chunk"]}, "reason": "bad_reply", "detail": j["detail"]})
             continue
-        for kind, field in rows:
-            for p in got[field]:
-                k = key(kind, p)
-                if k in seen:
-                    if seen[k] is not None and not check(p, text):
-                        also[seen[k]].append(p["quote"])
-                    continue
-                why = check(p, text)
-                seen[k] = None if why else len(accepted)
-                if why:
-                    refused.append({"item": dict(p, kind=kind), "reason": why})
-                else:
-                    accepted.append(dict(p, kind=kind))
-                    also.append([])
-    return {"accepted": accepted, "refused": refused, "also": also, "not_read": not_read}
+        for r in j["rows"]:
+            k, p, why = tuple(r["key"]), r["p"], r["why"]
+            if k in seen:
+                if seen[k] is not None and not why:
+                    also[seen[k]].append(p["quote"])
+                continue
+            seen[k] = None if why else len(accepted)
+            if why:
+                refused.append({"item": dict(p, kind=r["kind"]), "reason": why})
+            else:
+                accepted.append(dict(p, kind=r["kind"]))
+                also.append([])
+    return {"accepted": accepted, "refused": refused, "also": also}
 
 
 # --- the flag (REQ-CGB-027) ---
@@ -300,27 +315,45 @@ def build(name, data, chat, model="light", graph_items=None, settings=None, cloc
     settings = dict(DEFAULTS, **(settings or {}))
     measured = set(settings.get("measured", MEASURED))
     doc = read_document(name, data)
-    text = doc["text"]
-    found = flag(text)                                   # before any chunk is read
+    found = flag(doc["text"])                            # before any chunk is read
     warm_up(chat, pin)                                   # REQ-CGB-044: before the first chunk
-    kinds = ("items",) + (("definitions",) if (pin, KIND_NAMES[1]) in measured else ())   # REQ-CGB-032
-    got = checked(text, chat, pin, settings, clock, kinds)
+    kinds = step_kinds(pin, measured)
+    got = checked(doc["text"], chat, pin, settings, clock, kinds)
+    merged = merge_steps(got, kinds, graph_items)
+    return record_of(name, hashlib.sha256(data).hexdigest(), doc, found, merged, pin, settings)
+
+
+def step_kinds(pin, measured):
+    """the model steps a run makes: the definitions step only for a measured pair (REQ-CGB-032)"""
+    return ("items",) + (("definitions",) if (pin, KIND_NAMES[1]) in measured else ())
+
+
+def merge_steps(got, kinds, graph_items=None):
+    """the proposals and the refused of the steps that ran, in IF-107's shapes, without numbers and limits"""
     proposals, refused = [], []
     for step in kinds:
         proposals += _merge(got[step], graph_items)
         refused += _refused(got[step]["refused"], "item" if step == "items" else "definition")
+    return {"proposals": proposals, "refused": refused, "chunks": got["chunks"], "chunks_not_read": got["chunks_not_read"]}
+
+
+def record_of(name, sha256, doc, found, merged, pin, settings, measured=None):
+    """numbers, limits and the rest of the record (REQ-CGB-003, 013, 022 to 025, 030, 031)"""
+    settings = dict(DEFAULTS, **(settings or {}))
+    measured = set(measured if measured is not None else settings.get("measured", MEASURED))
+    proposals = merged["proposals"]
     for number, p in enumerate(proposals, start=1):
         p["id"] = "p%d" % number
     limit, kept = None, proposals[:settings["proposal_limit"]]
     # one limit is named: the seconds limit when chunks were skipped (it says what was not read), else the proposal limit when it cut
-    if got["chunks_not_read"]:
-        limit = {"which": "seconds", "chunks_not_read": got["chunks_not_read"]}
+    if merged["chunks_not_read"]:
+        limit = {"which": "seconds", "chunks_not_read": merged["chunks_not_read"]}
     elif len(kept) < len(proposals):
         limit = {"which": "proposals", "chunks_not_read": 0}
     return {"workflow": WORKFLOW, "version": WORKFLOW_VERSION, "model": pin,
-            "document": {"name": name, "sha256": hashlib.sha256(data).hexdigest(), "format": doc["format"], "chars": len(text)},
-            "flag": found, "proposals": kept, "refused": refused, "limit": limit,
-            "unmeasured": [k for k in KIND_NAMES if (pin, k) not in measured], "chunks": got["chunks"]}
+            "document": {"name": name, "sha256": sha256, "format": doc["format"], "chars": len(doc["text"])},
+            "flag": found, "proposals": kept, "refused": merged["refused"], "limit": limit,
+            "unmeasured": [k for k in KIND_NAMES if (pin, k) not in measured], "chunks": merged["chunks"]}
 
 
 def _merge(step, graph_items):
@@ -409,6 +442,77 @@ def saved_version(version, record, run):
             fields = {f: p[f] for f in CATEGORY_FIELDS[p["kind"]]}
             nodes.append({"id": "%s.n%d" % (run, len(nodes) + 1), "data": dict(fields, type=p["kind"], source=source(p), proposed=mark(p))})
     return new
+
+
+# --- the nodes of the stored workflow context.build (REQ-CGB-001 to 004) ---
+# Thin entries over the functions above: the library nodes (code.*) call these by name, so a run from the store and `build` give one record.
+# They write nothing into a context graph (REQ-CGB-004) and take no tool: the only model calls are the two view nodes of the map.
+
+def node_read_document(name, text, sha256):
+    """the text of the document as the route read it (PDF included, REQ-CGB-005 to 008); Refused for another format or no text"""
+    fmt = name.rsplit(".", 1)[1].lower() if "." in name else ""
+    if fmt not in FORMATS:
+        raise Refused("unknown_format", "accepted: " + ", ".join("." + f for f in FORMATS))
+    if not text.strip():
+        raise Refused("no_text")
+    return {"name": name, "sha256": sha256, "text": text, "format": fmt}
+
+
+def node_flag(text):
+    return flag(text)
+
+
+def node_chunk(text, settings=None, clock=None):
+    """the tickets the map goes over: the warm-up first (REQ-CGB-044), then one per chunk with the start of the time gate and the steps to run
+    (REQ-CGB-023, 032). The start is read here, once, before the first request."""
+    settings = dict(DEFAULTS, **(settings or {}))
+    kinds = list(step_kinds(PINS["light"], set(settings.get("measured", MEASURED))))
+    started = (clock or time.monotonic)()
+    return [{"warmup": True, "text": WARMUP_TEXT, "kinds": ["definitions"]}] + [
+        {"warmup": False, "text": c, "kinds": kinds, "started": started, "limit": settings["seconds_limit"]} for c in chunk(text)]
+
+
+def node_gate(ticket, clock=None):
+    """what the model steps of one chunk get: the chunk under the name of each step to run, or nothing under it. A step without text is not asked
+    (the reference does not resolve, the view's error policy is `default`): that is how a closed time gate and an unmeasured kind skip the model.
+    No new chunk after the seconds limit; the warm-up is never gated."""
+    open_ = ticket["warmup"] or (clock or time.monotonic)() - ticket["started"] <= ticket["limit"]
+    return dict({"warmup": ticket["warmup"], "open": open_}, **({k: ticket["text"] for k in ticket["kinds"]} if open_ else {}))
+
+
+STEPS = {"items": (ITEMS_SCHEMA, ITEM_KINDS, "_item_key"), "definitions": (DEFINITIONS_SCHEMA, DEFINITION_KINDS, "_definition_key")}
+
+
+def node_check_chunk(text, ticket, offer, items=None, definitions=None):
+    """REQ-CGB-014 to 018: every proposal of the replies of one chunk checked against the whole document. A step that was asked and gave no
+    reply that fits its schema is a bad_reply; the warm-up's reply is dropped."""
+    if ticket["warmup"]:
+        return {"warmup": True}
+    out = {"warmup": False, "read": offer["open"]}
+    for name, got in (("items", items), ("definitions", definitions)):
+        if name in ticket["kinds"] and offer["open"]:
+            schema, rows, key = STEPS[name]
+            out[name] = judge(ticket["text"], got if got is not None and _fits(got, schema) else None, text, rows, globals()[key])
+    return out
+
+
+def node_merge(judgements, graph_items=None):
+    """REQ-CGB-019, 020: the judged chunks of each step folded into the proposals (the same item once, with all its passages) and the refused"""
+    real = [j for j in judgements if not j["warmup"]]
+    kinds = [k for k in ("items", "definitions") if any(k in j for j in real)] or ["items"]
+    got = {"chunks": len(real), "chunks_not_read": sum(1 for j in real if not j["read"])}
+    for name in kinds:
+        got[name] = fold([j[name] for j in real if name in j])
+    return merge_steps(got, kinds, graph_items)
+
+
+def node_collect(name, sha256, text, fmt, flagged, merged, settings=None):
+    """the IF-107 record (REQ-CGB-003, 022 to 025, 030, 031); MP-light is the skill's profile"""
+    return record_of(name, sha256, {"text": text, "format": fmt}, flagged, merged, PINS["light"], settings)
+
+
+FUNCTIONS = {"builder_read": node_read_document, "builder_flag": node_flag, "builder_chunk": node_chunk, "builder_gate": node_gate,
+             "builder_check": node_check_chunk, "builder_merge": node_merge, "builder_collect": node_collect}
 
 
 def read_context(*args, **kwargs):
