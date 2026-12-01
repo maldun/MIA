@@ -589,7 +589,7 @@ def read_context(store, descriptor, question):
     budget = min(budgets) if budgets else None
     given, tokens = [], 0
     for data in items:
-        cost = len(_item_text(data)) // 4
+        cost = -(-len(_item_text(data)) // 4)       # rounded up (REQ-CGB-036)
         if budget is not None and tokens + cost > budget:
             break
         given.append(data)

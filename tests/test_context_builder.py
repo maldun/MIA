@@ -52,6 +52,25 @@ class Reading(unittest.TestCase):
         self.assertEqual(cb.read_document("NOTES.MD", b"x"), {"text": "x", "format": "md"})
 
 
+    def test_endings_of_any_case_and_a_refusal_for_another(self):
+        """TC-CGB-056 (REQ-CGB-007): NOTES.MD, notes.TXT and a.Pdf are accepted as md, txt and pdf; notes.DOCX is refused unknown_format naming
+        "accepted: .txt, .md, .pdf". Green at once: read_document already lowercases the ending (the route calls node_read_document, same check).
+        Example: node_read_document("notes.TXT", "x", "h")["format"] == "txt"."""
+        # Given the names; When read; Then the format, case ignored (the pdf bytes are no pdf, so only the check of the ending is shown by the refusal)
+        self.assertEqual(cb.read_document("NOTES.MD", b"x")["format"], "md")
+        self.assertEqual(cb.read_document("notes.TXT", b"x")["format"], "txt")
+        self.assertEqual(cb.node_read_document("a.Pdf", "x", "h")["format"], "pdf")
+        self.assertEqual(cb.node_read_document("notes.TXT", "x", "h")["format"], "txt")
+        for read in (lambda: cb.read_document("notes.DOCX", b"x"), lambda: cb.node_read_document("notes.DOCX", "x", "h")):
+            with self.assertRaises(cb.Refused) as caught:
+                read()
+            self.assertEqual((caught.exception.code, caught.exception.detail), ("unknown_format", "accepted: .txt, .md, .pdf"))
+        # and the PDF ending of any case goes to the PDF reader: a broken file has no text
+        with self.assertRaises(cb.Refused) as caught:
+            cb.read_document("a.Pdf", b"not a pdf")
+        self.assertEqual(caught.exception.code, "no_text")
+
+
 class Graphs:
     """a GraphModel's two reading calls over {graph id: [stored graphs]}, version numbers from 1"""
     def __init__(self, graphs):
@@ -73,6 +92,16 @@ def stored(names, budget=None):
 
 
 class ReadStage(unittest.TestCase):
+    def test_the_cost_of_an_item_is_rounded_up(self):
+        """TC-CGB-055 (REQ-CGB-036): tokens = characters / 4 rounded up. Budget 2, items of 3, 4 and 5 characters: the first two cost 1 each, the third 2 and is left out.
+        Example: abc, abcd, abcde with budget 2 give 2 items and 2 tokens."""
+        # Given three items and a budget of 2
+        store = cb.StoredContexts(Graphs({"ctx.t": [stored(["abc", "abcd", "abcde"])]}))
+        # When read; Then the first two are given, the event says 2 items and 2 tokens
+        got = cb.read_context(store, {"graph": "ctx.t", "budget": 2}, "zzz")
+        self.assertEqual([d["name"] for d in got["items"]], ["abc", "abcd"])
+        self.assertEqual((got["event"]["items"], got["event"]["tokens"]), (2, 2))
+
     def test_the_whole_event_is_in_the_run_log(self):
         """Finding of T-05: the run log keeps 200 characters of a step's output (pipeline._brief), so the event comes first and is never cut.
         Example: 60 long items; the brief starts with the whole event."""
