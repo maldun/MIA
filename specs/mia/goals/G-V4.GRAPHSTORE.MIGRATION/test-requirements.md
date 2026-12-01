@@ -16,7 +16,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 | 5 | SM | The smoke check on the owner's copy | TR-MIGRATION-012 |
 
 ### TR-MIGRATION-001 – Exact values
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-218, TC-WFM-219, TC-WFM-220
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-065, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-218, TC-WFM-219, TC-WFM-220
 - Requirement: REQ-WFM-200
 - Group: EX
 - Kind: unit
@@ -39,7 +39,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Status: Approved
 
 ### TR-MIGRATION-003 – The six graphs are RUN's graphs
-- Applies to: TC-WFM-209, TC-WFM-210, TC-RUN-060, TC-RUN-062, TC-RUN-064
+- Applies to: TC-WFM-209, TC-WFM-210, TC-RUN-065, TC-RUN-062, TC-RUN-064
 - Requirement: REQ-WFM-216
 - Group: DA
 - Kind: setup
@@ -84,7 +84,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Status: Approved
 
 ### TR-MIGRATION-007 – The fake model and counting tools
-- Applies to: TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064
+- Applies to: TC-RUN-065, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064
 - Requirement: REQ-RUN-064
 - Source: TR-RUN-005 (the fake model server with the scripted replies of REQ-WFM-058)
 - Group: EP
@@ -96,8 +96,8 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Status: Approved
 
 ### TR-MIGRATION-008 – The app's wiring is the app's
-- Applies to: TC-RUN-060
-- Requirement: REQ-RUN-060
+- Applies to: TC-RUN-065
+- Requirement: REQ-RUN-065
 - Group: EP
 - Kind: setup
 - Text: The check shall obtain the graph store through the one function that `web_app.py` calls to give its Core the live graph backend, called with a throw-away files configuration, and an inspection shall show that `web_app.py` builds its Core's graph store only through that function.
@@ -105,9 +105,10 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Credibility aspect: fidelity of stand-ins
 - Verified by: inspection (the call in `web_app.py`)
 - Status: Approved
+- History: Applies to and Requirement renumbered from TC-RUN-060 and REQ-RUN-060 (D-582, A-246); Text unchanged
 
 ### TR-MIGRATION-009 – Each check can fail
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-060, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216, TC-WFM-218, TC-WFM-219, TC-RTB-040, TC-IF-203-22, TC-IF-302-15, TC-WFM-220
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-065, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216, TC-WFM-218, TC-WFM-219, TC-RTB-040, TC-IF-203-22, TC-IF-302-15, TC-WFM-220
 - Requirement: HR-002
 - Group: CR
 - Kind: setup
@@ -129,7 +130,7 @@ At the merge TR-MIGRATION-001 to 012 go unchanged into the protected `specs/mia/
 - Status: Approved (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
 
 ### TR-MIGRATION-011 – No check touches the owner's data
-- Applies to: TC-WFM-200, TC-WFM-205, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-214, TC-RUN-060, TC-WFM-218, TC-WFM-219
+- Applies to: TC-WFM-200, TC-WFM-205, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-214, TC-RUN-065, TC-WFM-218, TC-WFM-219
 - Requirement: HR-001
 - Group: CR
 - Kind: setup

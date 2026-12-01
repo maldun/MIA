@@ -1,12 +1,12 @@
 """
-Acceptance tests of the run with the live store (group SW of G-V4.GRAPHSTORE.MIGRATION): TC-RUN-060 to TC-RUN-064 (REQ-RUN-060 to 064;
+Acceptance tests of the run with the live store (group SW of G-V4.GRAPHSTORE.MIGRATION): TC-RUN-061 to TC-RUN-065 (REQ-RUN-061 to 065;
 TD-96, TD-97, TD-99); TC-RUN-063 (driver error) of amendment A-244 (D-578, Verify finding V-3); TC-RUN-063 (library error) of amendment A-245
 (D-580, re-verify finding R-1: only errors of the store count as store_error, an error of the library's lookup still raises; green on the code it
 was drafted against, shown able to fail by its planted defect in fix-round/defects-a245.json, TR-MIGRATION-009).
 
 Runs use RUN's Core on the scripted replies of REQ-WFM-058 with a recording model and recording tools, so "0 model calls" is counted, never assumed
 (TR-MIGRATION-007). The stored verify_claim graph is the fixture verify.single@1, unchanged against 45260553, which TC-WFM-209 shows the import
-gives (TR-MIGRATION-003). TC-RUN-060 takes the graph store from graph_model.live_store, the one function web_app.py must call for its Core, and
+gives (TR-MIGRATION-003). TC-RUN-065 takes the graph store from graph_model.live_store, the one function web_app.py must call for its Core, and
 inspects web_app.py for that call (TR-MIGRATION-008). Every store is a new files store (TR-MIGRATION-011). Red until the runner task.
 RUN's pin of the old behaviour of TD-99 (tests/test_core_stored_graph.py, a storage error raised) is replaced by the implementing task.
 
@@ -102,9 +102,9 @@ def core_store_call(source):
 
 
 class TheAppsStore(unittest.TestCase):
-    @mark.req("REQ-RUN-060")
+    @mark.req("REQ-RUN-065")
     def test_the_app_runs_a_skill_from_its_stored_graph(self):
-        """TC-RUN-060: with the store of graph_model.live_store on a throw-away files store holding the imported verify_claim graph, verify_claim runs
+        """TC-RUN-065: with the store of graph_model.live_store on a throw-away files store holding the imported verify_claim graph, verify_claim runs
         from it; web_app.py gives its Core the graph store through that function only.
 
         Example: run record graph "verify.single@1", graph_version 1; web_app.py: Core(..., graph_store=live_store(...)).
