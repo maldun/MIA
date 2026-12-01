@@ -296,8 +296,23 @@ class BrowserCheck(unittest.TestCase):
 
     @mark.req("REQ-GA-042", "REQ-GA-043")
     def test_TC_GA_039_nothing_from_outside_nothing_written(self):
-        """TC-GA-039: a whole session sends every request to the page's own origin, and only GETs to /api/v2.
-        Example: no URL outside http://127.0.0.1:<port>; no PUT, POST or DELETE to /api/v2."""
+        """TC-GA-039 (changed by A-211, REQ-GA-043 changed): a whole session, with an editing session of ten changes, Undo, Redo and Discard, sends every
+        request to the page's own origin, and to /api/v2 only GETs and the check route's POSTs.
+        Example: no URL outside http://127.0.0.1:<port>; no PUT, DELETE or POST other than POST /api/v2/graphs/cp2.multi/check."""
+        def need(selector, state="attached"):
+            """an editor hook of G-V4.EDIT's page-interface-note.md, waited for 5 s; a missing hook fails the check with its name"""
+            try:
+                page.wait_for_selector(selector, state=state, timeout=5000)
+            except Exception:
+                self.fail("%s not found (G-V4.EDIT page-interface-note.md section 3)" % selector)
+            return page.locator(selector).first
+
+        def changed(n):
+            """waits until the editing session holds n entries (the change applied and checked)"""
+            page.wait_for_function("n => window.graphEditTest.entries().length === n", arg=n, timeout=STEP)
+
+        def steps():
+            return page.evaluate("() => window.graphEditTest.working().nodes.map(n => n.id)")
         # Given Firefox, every request recorded from the first navigation
         page = self.page()
         # When the owner opens sample.code and cp2.multi, selects steps, drags one, opens the history and an earlier version, changes the settings
@@ -315,13 +330,46 @@ class BrowserCheck(unittest.TestCase):
         self.settled(page)
         self.set_settings(page, "straight", "off")
         page.wait_for_timeout(500)
+        # And shows the current version 4 again and chooses Edit
+        page.click('[data-version="4"]')
+        self.settled(page)
+        need("#edit-start", "visible").click()
+        need("[data-area=side-panel]")
+        # And makes ten changes: six data steps added, two of them connected to step.write through the form, var.in's value changed twice
+        added = []
+        for n in range(1, 7):
+            before = steps()
+            need("select[data-add-type]").select_option("data")
+            need("#add-step").click()
+            changed(n)
+            added += [s for s in steps() if s not in before]
+        for n, source in ((7, added[0]), (8, added[1])):
+            need("select[data-connect=from]").select_option(source)
+            need("select[data-connect=to]").select_option("step.write")
+            need("#connect-add").click()
+            changed(n)
+        self.step_item(page, "var.in").click()
+        for n, value in ((9, '"y"'), (10, '"z"')):
+            field = need('[data-area=side-panel] [data-form-field="value"]')
+            field.fill(value)
+            field.dispatch_event("change")
+            changed(n)
+        # And undoes, redoes and discards, the confirmation answered Yes
+        need("#edit-undo").click()
+        changed(9)
+        need("#edit-redo").click()
+        changed(10)
+        need("#edit-discard").click()
+        need("dialog[data-confirm]", "visible").locator("[data-confirm-yes]").click()
+        page.wait_for_selector("[data-area=side-panel]", state="detached", timeout=STEP)
+        self.settled(page)
         # Then every request went to the page's own origin
         outside = [u for _, u in self.requests if not u.startswith(self.server.origin + "/") and not u.startswith(("data:", "blob:", "about:"))]
         self.assertEqual(outside, [])
-        # And every request to /api/v2 was a GET
+        # And every request to /api/v2 was a GET or a check (POST .../check); nothing was written
         api = [(m, u) for m, u in self.requests if u.startswith(self.server.origin + "/api/v2")]
         self.assertTrue(api, "the page read nothing from IF-104 v2")
-        self.assertEqual([r for r in api if r[0] != "GET"], [])
+        self.assertEqual([(m, u) for m, u in api if m != "GET" and not (m == "POST" and u.split("?")[0].endswith("/check"))], [])
 
 
 if __name__ == "__main__":

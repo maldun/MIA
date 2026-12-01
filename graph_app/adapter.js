@@ -1,14 +1,20 @@
 // The picture of a stored graph as the drawing gets it (R6, written again for REQ-GA-024 to 028; page-interface-note.md section 3). Pure.
-import { isWorkflow, kindOf, marksOf } from './step-marks.js';
+import { isWorkflow, kindOf, marksOf, lookOf } from './step-marks.js';
+import { LOOK } from './context-look.js';
 import { missingSteps } from './problems.js';
 
 /** {nodes, edges} for the drawing: every stored step and connection (REQ-GA-024), a marked missing step for each end that is not there,
  *  its connections dashed (REQ-GA-025); labels are plain text (REQ-GA-029) */
-export function pictureOf({ graph, steps = {}, problems = [] }) {
+export function pictureOf({ graph, steps = {}, problems = [], look = LOOK }) {
   const workflow = isWorkflow(graph);
+  const context = graph.kind === 'context';
   const missing = missingSteps(problems);
   const once = graph.nodes.filter((n, i) => graph.nodes.findIndex((m) => m.id === n.id) === i);      // a step ID used twice is drawn once; the problem names it
   const nodes = once.map((n) => {
+    if (context) {
+      const { shape, color, kind } = lookOf(n, graph, look);     // REQ-GA-052: the category's look and name
+      return { id: n.id, label: labelOf(n.id, kind, []), shape, color, kind, marks: [], missing: false };
+    }
     const { shape, kind } = kindOf(n, workflow);
     const marks = workflow ? marksOf(steps[n.id]) : [];
     return { id: n.id, label: labelOf(n.id, kind, marks), shape, kind, marks, missing: false };

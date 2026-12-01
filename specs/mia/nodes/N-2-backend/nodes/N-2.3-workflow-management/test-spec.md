@@ -617,7 +617,7 @@ TC-WFM-110 to 114 (the five eval criteria of the converted skills) are statistic
 | TC-WFM-171 | REQ-WFM-153 | component | a graph saved without a kind and the same graph with the kind `workflow` | both stored with the kind `workflow`; members in the workflow tables | exact |
 | TC-WFM-172 | REQ-WFM-154 | component | kinds `swarm`, the empty text and a number | each refused naming `kind`; nothing stored | exact |
 | TC-WFM-173 | REQ-WFM-155, REQ-WFM-161 | component | a context graph with a repeated step ID, one with a repeated connection ID, one with a connection to a missing step | each refused naming the ID; nothing written; an empty context graph accepted as one header version | exact |
-| TC-WFM-174 | REQ-WFM-156 | component | a context graph of two connected steps of the same category and a cycle | accepted (no order, alternation, writer or stop-limit rule applied) | exact |
+| TC-WFM-174 | REQ-WFM-156 (changed) | component | AC-CORE-16's graph with a header listing its category and a relation allowing it, and a source note on every item (changed by A-225 at the merge of G-V4.CONTEXT) | the save is accepted (no order, alternation, writer or stop-limit rule applied) | exact |
 | TC-WFM-175 | REQ-WFM-157 | component | a context graph and a workflow graph, each read at every version | the context graph carries the kind `context`; the workflow graph has the shape it had before the kind existed | exact |
 | TC-WFM-176 | REQ-WFM-158 | component | a graph saved by three accounts | versions 1 to 3, oldest first, with the three accounts and a time each | exact |
 | TC-WFM-177 | REQ-WFM-159 | component | three saved versions of a workflow graph (with a loop-controlling step) and of a context graph | each version reads back equal to what was saved at that version | exact equality |
@@ -719,10 +719,11 @@ TC-WFM-110 to 114 (the five eval criteria of the converted skills) are statistic
 - And: an empty context graph is accepted as one header version
 
 ### TC-WFM-174 – Workflow rules do not apply to a context graph
-- Verifies: REQ-WFM-156
-- Given: a context graph of two connected steps of the same category and a connection back, so that it has a cycle
+- Verifies: REQ-WFM-156 (changed)
+- Given: AC-CORE-16's graph (two connected steps of the same category and a connection back, so that it has a cycle), now with a header that lists the category and a relation allowing it, and a source note on every item
 - When: it is saved
 - Then: it is accepted: no order, alternation, writer or stop-limit rule of workflow graphs is applied
+- History: 2026-11-30, the approved change of G-V4.CONTEXT (A-225) written here at its merge
 
 ### TC-WFM-175 – A context graph is read with its kind
 - Verifies: REQ-WFM-157
@@ -848,3 +849,54 @@ Unchanged from `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-spec.md` (with A-188 to A
 - When: each skill runs its scripted input from the stored graph and on the old runner
 - Then: for each skill the lists of model calls (order, prompt text, options) are equal
 - And: with one option changed in the stored graph (temperature 0 to 0.2), the check fails and names the skill and its first differing call
+
+## Test cases of G-V4.EDIT (moved at the merge 2026-11-29)
+Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); their test requirements TR-EDIT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_edit.sh`. All checks are exact; no statistical check, no benchmark (no hard bound, D-614 (5)). VAL-EDIT-01 stays in the goal record.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-WFM-192 | REQ-WFM-172 | component | 1 | `odd.plan` (kind `plan`, two versions) written into a files store and into a throw-away PostgreSQL 16 store as a newer program would (TR-EDIT-002) | `list_graphs` names it with kind `plan`; `read_graph` of version 1 and 2 gives its steps and connections and `kind: "plan"`; no exception | exact |
+
+## Edge inputs of G-V4.EDIT
+| Input | Expected | Checked by |
+|---|---|---|
+| a stored graph of an unknown kind whose step record is in neither known member table | `read_graph` names the missing member as a drawable problem or refuses with a reason; no `KeyError`, no 500 | TC-WFM-192 |
+
+## Scenarios (G-V4.EDIT)
+
+### TC-WFM-192 – A graph of an unknown kind can be read
+- Verifies: REQ-WFM-172
+- Given: `odd.plan`, a graph of the kind `plan` with two versions, written into a files store and into a PostgreSQL store as a newer program would write it
+- When: the graphs are listed and each version of `odd.plan` is read
+- Then: the list names it with kind `plan`, and each version comes back with its steps, connections and kind `plan`
+- And: nothing fails
+
+## Test cases of G-V4.CONTEXT (moved at the merge 2026-11-30)
+Unchanged from `specs/mia/goals/G-V4.CONTEXT/test-spec.md` (with A-225, A-227 to A-231); their test requirements TR-CONTEXT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_context.sh`. All checks are exact; no statistical check, no benchmark (no hard bound, D-646 (3)). The fixtures `ctx.lookup` and `ctx.other` are those of prototype round 06, in `tests/helpers/context_graphs.py` (TR-CONTEXT-002). TC-WFM-174 (changed) replaces CORE's row and scenario in place.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-WFM-189 | REQ-WFM-169 | component | 1 | `ctx.lookup` saved in a throw-away files store (version 1); saved again with budget 1000; saved a third time unchanged | version 2 with budget 1000 in its header; version 1 keeps 2000; the third save makes no version | exact |
+| TC-WFM-190 | REQ-WFM-170 | component | 1 | the store of TC-WFM-189; a context graph saved without the three header fields | reading version 1 gives budget 2000, version 2 gives 1000, both with `categories` and `relations` at the top; the second graph reads without the three keys | exact |
+| TC-WFM-191 | REQ-WFM-171 | component | 1 | `ctx.lookup` with a step `{"type": "topic", "source": "x"}` without `title`; the same with `title` | the first save is refused naming the category rule and writes no version; the second is saved | exact |
+
+## Scenarios (G-V4.CONTEXT)
+### TC-WFM-189 – The header is kept with the graph
+- Verifies: REQ-WFM-169
+- Given: a throw-away files store with `ctx.lookup` saved once (version 1, budget 2000)
+- When: it is saved with budget 1000 and nothing else changed, then saved again unchanged
+- Then: version 2 holds budget 1000 in its header and version 1 still holds 2000
+- And: the unchanged save makes no new version
+
+### TC-WFM-190 – The header is read with every version
+- Verifies: REQ-WFM-170
+- Given: the store of TC-WFM-189, and a context graph saved without categories, relations and budget
+- When: versions 1 and 2 of `ctx.lookup` and the second graph are read
+- Then: version 1 has budget 2000 and version 2 has 1000, both with categories and relations at the top of the graph
+- And: the second graph has none of the three keys
+
+### TC-WFM-191 – Each step is checked against its own graph's categories
+- Verifies: REQ-WFM-171
+- Given: `ctx.lookup` with an added `topic` step that has a source note but no `title`
+- When: it is saved, then saved again with a `title`
+- Then: the first save is refused with the category rule and writes no version; the second save writes one

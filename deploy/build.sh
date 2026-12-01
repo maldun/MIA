@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 [ "$(git describe --tags --exact-match HEAD 2>/dev/null)" = "$TAG" ] || { echo "ERROR: HEAD is not the tag $TAG" >&2; exit 1; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "ERROR: tracked files differ from the tag $TAG" >&2; exit 1; }
 
-podman build --pull=never -f deploy/Containerfile -t "localhost/mia:$TAG" .
+podman build --pull=never --build-arg MIA_VERSION="$TAG" -f deploy/Containerfile -t "localhost/mia:$TAG" .
 podman tag "localhost/mia:$TAG" localhost/mia:latest
 
 echo "tag:       $TAG ($(git rev-parse --short HEAD))"

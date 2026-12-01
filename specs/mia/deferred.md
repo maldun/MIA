@@ -700,3 +700,19 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Sign-off: [X]
 - Closing sign-off: [X]
 - Status: open
+
+## TD-120 – A record check's refusal shows only on Keep, not in the rule report while editing
+- Kind: defer
+- Requirement: HR-008 ("every refused change shall be refused with the same rules while editing and on keep") and REQ-GA-073 (its rationale: the rule report names an unknown key of a closed type) of G-V4.EDIT (Verify V-1 and V-2 of G-V4.EDIT)
+- Interim criterion: route 8 `check` reports the workflow rules only; a change that a record check refuses (for example `schema_break` for the old type's keys after a type change) is offered for Keep and then refused on Keep with `refused`, its rule and detail, which the page names while keeping the working copy (REQ-GA-067, TC-GA-059); a step with an empty `toolbox_id` is kept until G-V4.CONTEXT's REQ-GTB-067 is merged, and after that refused on Keep the same way
+- Target: route 8 also reports the record check's refusal, so the page shows it in the rule report and withholds Keep before the owner tries (a contract case of IF-104 and a page check)
+- Reason: the owner accepted V-1 and V-2 as deviations for now, to be fixed after the merge of G-V4.EDIT (D-680); route 8 is also changed by G-V4.CONTEXT (T-04, the API's context entries), so the fix is planned together with it
+- Effort: about half a day (route 8 runs the record check of the sent graph and answers its refusal beside the rules; IF-104 v3 text, both mocks and a suite case; the page shows the refusal like a broken rule)
+- Risk of the gap: the owner is offered Keep for a change that Keep refuses, or keeps a processing step without a tool until REQ-GTB-067 is merged. Mitigation: the refusal is named on Keep and nothing of the working copy is lost; nothing is stored that the record check refuses
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.CONTEXT's T-04 (the API's context entries), or 2026-12-31, whichever first (met: G-V4.CONTEXT Plan step 4 part 2, 2026-11-29)
+- Target check: specified only until G-V4.CONTEXT's T-04 and T-05 build it; written as plain red checks by amendment A-230 (not as an xfail): TC-IF-104-35 (IF-104 v3 golden 17, both mocks, files and PostgreSQL), the record-check part of TC-API-070 and the TD-120 part of TC-GA-043
+- Decision: D-680, 2026-11-29; target built in G-V4.CONTEXT: D-656, 2026-11-29; Status becomes `done` at G-V4.CONTEXT's merge into `goal/v4`, with its target checks green
+- Sign-off: [X]
+- Status: done
+- Closed: 2026-11-30, at G-V4.CONTEXT's Commit (staged by `tools/apply_merge_g_v4_context.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (route 8 answers the record check's refusal as `refused`, `GraphModel.record_refusal`, the page shows it in the rule report and withholds Keep; T-04, T-05, D-656) and its target checks are green on `goal/v4.context` after the update with `goal/v4`: TC-IF-104-35 (IF-104 v3 golden 17, both mocks, files and PostgreSQL), the record-check part of TC-API-070, the TD-120 part of TC-GA-043; Verify of G-V4.CONTEXT, 2026-11-30. `Relaxed: TD-120` removed from REQ-GA-073 (N-5) and HR-008 (`specs/mia/goals/G-V4.EDIT/high-level-spec.md`)

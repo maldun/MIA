@@ -38,7 +38,7 @@ Nothing was installed: the live stack was not started and MIA's own database and
 None.
 
 ## Known issues
-- The live store switch (owner's volume `mia-data` to the database, MIA on "live database + files copy") is a separate later owner gate after `tools/backup.sh` (D-460 (1)); it needs a rebuilt image (see above).
+- The live store switch (owner's volume `mia-data` to the database, MIA on "live database + files copy") is a separate later owner gate after `tools/backup.sh` (D-460 (1)); it needs a rebuilt image (see above). Timing (D-553): after G-V4.GRAPHSTORE.MIGRATION is merged into `goal/v4`.
 - Accepted deviations of Verify: D-549's lock limit, R-1, R-2.
 - Questions for Validate (G-V5, parked, D-386): see "Notes for Deploy and Validate" in `merge-request.md`.
 

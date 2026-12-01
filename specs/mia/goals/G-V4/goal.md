@@ -5,11 +5,11 @@ Opened 2026-11-20 on the owner's request ("G-V4 starts a bigger rework"). Scope 
 - Kind: iteration
 - Parent: –
 - Statement: Every workflow and context graph has one stored truth in the live store or in a copy, runs as the graph the owner sees and edits, can be viewed, edited and replayed in the web app, and context graphs can be built from documents with items the owner confirms.
-- Exit criterion: OC-6 to OC-11 below (to confirm in Plan), checked by the exit criteria of the subgoals; the leftovers and the validation moved to G-V5 (D-385)
+- Exit criterion: OC-6 to OC-12 below (to confirm in Plan), checked by the exit criteria of the subgoals; the leftovers and the validation moved to G-V5 (D-385)
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4
-- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT, G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.BUILDER (after CONTEXT)
+- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own)
 - Status: Proposed
 
 ## Owner's scope of 2026-11-20 (D-360)
@@ -31,6 +31,7 @@ OC-1 to OC-5 of the earlier draft (live settings, holdout decisions, harmful imp
 | OC-9 | Given a workflow graph that the owner has changed in the web app, when the owner looks at it later, then the changes, their reasons, who made them and when are shown, so the owner can follow how a graph was improved | FR-6, FR-22 (owner 2026-11-20, item 4; the improvement during the validation runs is in G-V5) |
 | OC-10 | Given a snapshot of the skill set taken before the rework and one after, when the owner restores either, then every graph is as it was at that snapshot, and the state before a restore is kept | FR-47 |
 | OC-11 | Given a document the owner adds, when the owner builds a context graph from it, then items are proposed with their source, only confirmed items are read by skills, and the proposals meet the owner's quality bar | FR-41, FR-42 (owner 2026-11-20, D-380) |
+| OC-12 | Given MIA on her normal model, when the owner switches to a small model with one command and confirms, then the chat and the light tasks use it, every skill keeps its pinned model, and one command brings her back (G-V4.TINY, D-810) | FR-8 |
 
 ## Measure ideas for Plan step 1a (technology dependent second layer, not outcomes)
 Written here so they are not lost; Plan turns them into `Kind: measure` items (Method, Metric, Reference, Detail in).
@@ -59,6 +60,7 @@ Written here so they are not lost; Plan turns them into `Kind: measure` items (M
 | viewer stages | split: G-V4.VIEW, G-V4.EDIT, G-V4.REPLAY, each with all seven phases | owner 2026-11-20 (D-360) | 2026-11-20 |
 | size of GRAPHSTORE and GRAPHAPI by descendants (about 90 and 96 requirements, most of them verified in G-V1 and G-V2) | split by the owner on 2026-11-20 (D-392) into three parts each: GRAPHSTORE.CORE, .TRANSFER, .MIGRATION and GRAPHAPI.RULES, .RUN, .CODE (26 to 42 requirements each by descendants; the cut into tasks follows in step 5) | the number comes from the descendants of 5 and 6 top-level items, not from new work | 2026-11-20 |
 | editing context graphs | split: G-V4.CONTEXT | owner 2026-11-20 (D-369) | 2026-11-20 |
+| EDIT's tasks after the core (arrangement save, copy of a step, live store, TD-91 to TD-94) | split: G-V4.EDITPLUS beside G-V4.EDIT, so EDIT's core reaches `goal/v4` alone and CONTEXT's Implement can start | owner 2026-11-28 (D-608) | 2026-11-28 |
 | the context-graph builder (goal C) | split: G-V4.BUILDER, the largest and last graph subgoal; first slice documents only (proposed) | owner 2026-11-20 (D-380) | 2026-11-20 |
 
 ## Scope
@@ -68,6 +70,7 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 |---|---|---|
 | FR-6 | partly | skills run from their stored graph (G-V4.GRAPHSTORE, G-V4.GRAPHAPI); the live trust, lifecycle, budgets and stop (TD-86, TD-87) are in G-V5.LEFTOVER |
 | FR-7 | in | the graph rules become one set and apply to the stored graph (G-V4.GRAPHAPI) |
+| FR-8 | partly | a third, small model for chat and light tasks, `/tiny!` (G-V4.TINY, FB-10, D-810); the rest of model management as built |
 | FR-22 | in | the graph app: view, edit, edit log (G-V4.VIEW, G-V4.EDIT, G-V4.REPLAY); the old text of the requirement stays as legacy (D-362) |
 | FR-30 | partly | context graphs follow the same stored form (G-V4.GRAPHSTORE) and are edited in G-V4.CONTEXT; their content and the context-graph builder stay as they are |
 | FR-34, FR-35, FR-46 | out | the open items of G-V3 moved to G-V5.LEFTOVER (D-385) |
@@ -81,13 +84,13 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 | FR-21 | partly | the graph app needs login and attributes every edit to the account (G-V4.EDIT); no change to accounts |
 | NFR-3 | in | stored code and imported steps stay data until the toolbox runs them (G-V4.GRAPHAPI, THR-013); the refusal of harmful imports with a recorded case is in G-V5.LEFTOVER |
 | REQ-GA-010 | in | the viewer works inside the home network and loads nothing from outside (NFR-13 of G-V4.VIEW); the rest of NFR-5 is not changed |
-| REQ-GA-021, REQ-GA-027, REQ-GA-037, REQ-GA-045 | in | the Targets of TD-91 to TD-94, deferred from G-V4.VIEW to the Plan of G-V4.EDIT (D-502, D-600 (2)) |
+| REQ-GA-021, REQ-GA-027, REQ-GA-037, REQ-GA-045 | in | the Targets of TD-91 to TD-94, deferred from G-V4.VIEW to the Plan of G-V4.EDIT (D-502, D-600 (2)), carried by G-V4.EDITPLUS since the split (D-608) |
 | NFR-6 | partly | the graph app is reached only through the same authenticated access (G-V4.VIEW); no change to the access rules |
 | NFR-8 | in | files and database behave the same behind the storage interface (G-V4.GRAPHSTORE) |
 | NFR-9 | partly | the graph app runs as its own container (G-V4.VIEW); the other containers are unchanged |
 | FR-17 | out | the evaluation harness is used to decide OC-7 and OC-2, not changed |
 | FR-1, FR-2, FR-3, FR-4, FR-5, FR-23, FR-24, FR-25, FR-31, FR-32 | out | conversation, character, voice, transparency and persona are not touched by the graph rework |
-| FR-8, FR-14, FR-15, FR-18, FR-19, FR-27, FR-28, FR-29, FR-33 | out | model management, memory, rules, learning, operation, feedback, tasks and schedule are not touched |
+| FR-14, FR-15, FR-18, FR-19, FR-27, FR-28, FR-29, FR-33 | out | memory, rules, learning, operation, feedback, tasks and schedule are not touched |
 | FR-9, FR-10, FR-11, FR-12, FR-13 | out | the verification, lookup, literature, source and method skills only run on the new path; their behaviour is checked as equivalence under OC-7, not changed |
 | FR-20, FR-26 | out | the path to promotion and the specification and benchmark of a workflow stay as they are; improving graphs in the editor (OC-9) does not change them |
 | FR-41, FR-42 | in | the context-graph builder and the reading of the confirmed part (G-V4.BUILDER, D-380); was out as goal C |
@@ -115,7 +118,7 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 ## Frozen requirements
 | Requirement | Shared by | Reason |
 |---|---|---|
-| IF-102 | G-V4.GRAPHSTORE, G-V4.GRAPHAPI | the storage layer interface, read by both groups; changes only by a joint amendment (scoped record IDs, sync) |
+| IF-102 | G-V4.GRAPHSTORE, G-V4.GRAPHAPI | the storage layer interface, read by both groups; changes only by a joint amendment (TRANSFER, merged at `f6ccde75`, needed no IF-102 change, D-460, D-553) |
 | IF-104 | G-V4.GRAPHSTORE, G-V4.GRAPHAPI | the graph interface for the app; IF-104 v2 is written at G-V4 level (D-368) and shared with VIEW, EDIT, REPLAY and CONTEXT |
 | IF-203 | G-V4.GRAPHSTORE, G-V4.GRAPHAPI | the workflow library interface, used by storage and by the run |
 | IF-301 | G-V4.GRAPHSTORE, G-V4.GRAPHAPI | the graph tables; scoped record IDs and the rules refusal live here (D-368) |
@@ -127,16 +130,27 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 
 The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the scoped record IDs and their refusal (IF-301), the one rule set of eight rules, and the arrangement record. Until then they are named in `consistency-review.md` section 4.
 
+## Joint amendments
+| Amendment | Interface | Author | Agreed by | State |
+|---|---|---|---|---|
+| A-210 (with A-226) | IF-104 v3 | G-V4.EDIT | G-V4.VIEW, G-V4.REPLAY, G-V4.CONTEXT, G-V4.EDITPLUS (D-612) | agreed 2026-11-28; applied by the parent (owner-run) before EDIT's red tests; applied on `goal/v4.edit`, reaches `goal/v4` with EDIT's merge (Commit 2026-11-29) |
+| A-211 | VIEW's protected check TC-GA-039 (REQ-GA-043 changed) | G-V4.EDIT | the owner for VIEW (D-670) | approved 2026-11-28, installed `8a3c63b7`; applied on `goal/v4.edit`, reaches `goal/v4` with EDIT's merge (Commit 2026-11-29) |
+| A-213 | IF-104 v3 (`change_header` played back, the first header field named; golden 15 extended, both v3 mocks) | G-V4.EDIT | the owner (D-680 to D-682); CONTEXT's T-04 builds on it | approved 2026-11-29 (`6cab4776`), installed `20974169`; applied on `goal/v4.edit`, reaches `goal/v4` with EDIT's merge (Commit 2026-11-29) |
+| A-225 (with A-228) | IF-301 v6 (the header of a context graph, the field language, the eight rules of the context kind, `toolbox_id` not empty; golden 37 to 42; A-228: contradictory field lists not in the field language) | G-V4.CONTEXT | G-V4.VIEW (D-642), G-V4.EDIT (D-643), G-V4.GRAPHAPI.RUN (D-644); A-228 the owner (D-652) | agreed 2026-11-28; applied by the parent (owner-run) after RUN's merge: test material `d73f714f`, contract text `1dba330d`, A-228 `59cb3dea`; applied on `goal/v4.context`, reaches `goal/v4` with CONTEXT's merge (Commit 2026-11-30) |
+| A-230 | IF-104 v3 (the context entry of `kinds` editable, golden 16 for golden 13, golden 17: route 8 names the record check's refusal, TD-120's target; both v3 mocks and suites) and EDIT's and VIEW's checks that follow from it | G-V4.CONTEXT | the owner for EDIT and VIEW (D-655 to D-659) | approved 2026-11-29, installed `b4067cf0`; applied on `goal/v4.context`, reaches `goal/v4` with CONTEXT's merge (Commit 2026-11-30) |
+
 ## Agreement
-| Subgoal | Agreed by | Date |
-|---|---|---|
-| G-V4.GRAPHSTORE | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.GRAPHAPI | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.VIEW | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.EDIT | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.REPLAY | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.CONTEXT | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.BUILDER | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| Subgoal                                     | Agreed by                   |       Date |
+|---------------------------------------------|-----------------------------|------------|
+| G-V4.GRAPHSTORE                             | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.GRAPHAPI                               | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.VIEW                                   | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.EDIT                                   | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.REPLAY                                 | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.CONTEXT                                | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.BUILDER                                | [x] Stefan Reiterer (owner) | 2026-11-20 |
+| G-V4.EDITPLUS (split from G-V4.EDIT, D-608) | [X] Stefan Reiterer (owner) | 2026-11-28 |
+| G-V4.TINY                                   | [X] Stefan Reiterer (owner) | 2026-11-29 |
 
 ## Phases
 | Phase | State | Record or reason |

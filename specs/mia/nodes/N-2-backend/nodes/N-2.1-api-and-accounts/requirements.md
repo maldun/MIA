@@ -776,3 +776,192 @@ Requirements of the subgoal G-V4.GRAPHSTORE.TRANSFER (goal record `specs/mia/goa
 - Verified by: TC-API-066
 - Status: Verified
 - History: G-V4.GRAPHSTORE.TRANSFER Implement, 2026-11-27, new by A-195 (D-544); Approved confirmed in Emacs on 2026-11-27; verified (G-V4.GRAPHSTORE.TRANSFER verification report and re-verify of the fix commits, both boxes ticked by the owner 2026-11-27) and moved here from `specs/mia/goals/G-V4.GRAPHSTORE.TRANSFER/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-27
+
+## Iteration 4 (goal G-V4.EDIT, the graph editor and the IF-104 v3 backend; moved at the merge 2026-11-29)
+Requirements of the subgoal G-V4.EDIT (goal record `specs/mia/goals/G-V4.EDIT/`: plan, test requirements TR-EDIT-001 to 010, page interface note, verification report). Verified 2026-11-29 (both boxes ticked by the owner, the first Verify and the re-verify of T-08 and A-213); Verify findings decided in D-680 to D-685: V-1 and V-2 deferred as TD-120, V-3 closed by A-213 and T-08, V-4 to V-9 decided in D-683 and D-684, V-10 and V-11 written down at the merge (D-685), V-12 records for the owner. The routes are offered through IF-104 v3 (`contracts/`, A-210 with A-226, A-213). The texts are those of the goal file with the approved changes in force (A-210 to A-213, the plan gate); the Status lines stay Approved until the owner sets Verified.
+
+## Terms of G-V4.EDIT
+| Term | Meaning |
+|---|---|
+| editing session | the time from Edit to Keep or Discard on one graph in one page |
+| working copy | the editor's copy of the graph in an editing session; nothing of it is stored before Keep (HR-004) |
+| kinds answer | the answer of route 12 `kinds` of IF-104 v3: one entry per kind of graph |
+| profile | the entry of a kind in the kinds answer: `editable` (with `reason`), `node_types`, `connection_fields` (IF-104 v3 "Fields of `kinds`") |
+| field | one item of a type's field list: `name` (a path into the step's `data`, ASM-10), `input` (`text`, `json`, `number`, `choice`), `required`, `above`, `whole`, `options`, `list`, `filter`, `label`, `message` |
+| other fields | the keys of a step's `data` that its type's field list does not name, shown as one JSON text |
+| editable kind | a kind whose profile has `editable: true` |
+| rule report | the list `[{"rule", "parts", "text"}]` of route 8 `check` (IF-301 v4 `rule_report`); empty when every rule holds |
+| entry | one item of the record of changes: `{"n", "op", "target", "before", "after", "reason"}` (IF-104 v2, v3) |
+| side panel | the third column right of the picture that holds the editor in layout B (D-616) |
+| actions row | the row of buttons above the picture (VIEW, REQ-GA-012) |
+| edit state | the status bar's word for what the owner can do with the version shown (REQ-GA-017 changed, A-213): `editing` while an editing session runs on it; `editable` outside a session where the page offers Edit for it (the owner, the current version, an editable kind); `read-only` otherwise |
+
+## Groups of G-V4.EDIT (N-2.1)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 1 | BE | The backend routes of IF-104 v3 for the editor: `kinds`, `toolbox`, the guard of kinds the editor cannot change, header fields refused on a workflow graph (HR-001, HR-002) | REQ-API-069, REQ-API-070, REQ-API-071, REQ-API-072, REQ-API-073, REQ-API-074, REQ-API-075, REQ-API-076 |
+| 2 | CH | Every kept version explained: `change_header` (HR-005) | REQ-API-077, REQ-API-078 |
+
+### REQ-API-069 – The kinds answer
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: When a logged-in account asks route 12 `kinds` of IF-104 v3, the API and accounts shall answer one profile per kind of IF-301 `kinds()` with its `rules` and `runs`, and the `unknown_reason`.
+- Rationale: refines HR-001; the page builds its forms only from this answer (D-403, D-404, ASM-9); a read route, any session (D-611 (1))
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 9 of IF-104 v3: `guest` gets the keys `workflow` and `context`, each `rules` and `runs` equal to IF-301 `kinds()`, and a non-empty `unknown_reason`; without a session 401 `unauthenticated` (exact)
+- Verified by: TC-IF-104-28, TC-API-071
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 route 12; prototype round 05 CP21, `graph_profiles_proto.py`); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-API-070 – The profile of the workflow kind
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: The API and accounts shall describe the kind `workflow` in the kinds answer as editable, with the closed types `data`, `transform` and `master` described as in IF-104 v3 golden 9.
+- Rationale: refines HR-001 and FR-92; the field lists stay in EDIT's profile table until CONTEXT's IF-301 v6 gives them (D-614 (2)); round 05 finding 1: the forms of round 02 come out unchanged
+- Parent: HR-001, FR-92
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 9: three types, each `closed: true`; `transform`'s `toolbox_id` a `choice` with `list: "toolbox"` and `filter: {"controller": false}`; `master` has a `need_one_of` group of `stop.max_repetitions` and `stop.max_seconds`; the start content of each type gives an empty rule report for the type's own step rules (exact)
+- Verified by: TC-IF-104-28, TC-API-072
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, findings 1 and 3); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-API-071 – A kind without a description is not editable
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: Where a kind of IF-301 `kinds()` has no profile in the API and accounts, the kinds answer shall give it `editable: false` with the reason "The editor has no description of this kind of graph."
+- Rationale: refines HR-002; ASM-11: an editor without a description could write content its rules never saw; a new kind of the registry is safe before its profile exists
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with a registry that has a third kind `demo` and no profile for it, the answer has `demo` with `editable: false`, that reason, `node_types: []` and `connection_fields: []` (exact)
+- Verified by: TC-API-073
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21, ASM-11); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-API-072 – The context kind until CONTEXT's merge
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: While G-V4.CONTEXT's profile is not merged, the API and accounts shall give the kind `context` in the kinds answer `editable: false` with the reason "Editing context graphs comes with G-V4.CONTEXT."
+- Rationale: refines HR-002; D-602, D-611 (4); CONTEXT's REQ-API-067 replaces this entry without a new version of IF-104
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 9: `context` has `editable: false`, that reason, `node_types: []`, `connection_fields: []`, no `types_from` and no `node_fields` (exact)
+- Verified by: TC-IF-104-28, TC-API-073
+- Status: Superseded by REQ-API-067
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: D-602, A-210); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified; Commit of G-V4.CONTEXT, 2026-11-30: superseded by REQ-API-067 (Verify V-7 of G-V4.CONTEXT): its condition "while G-V4.CONTEXT's profile is not merged" ended with that merge; the kinds answer gives `context` the profile of REQ-API-067 (IF-104 v3 golden 9 and 16 since A-230).
+
+### REQ-API-073 – The toolbox answer
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: When a logged-in account asks route 13 `toolbox` of IF-104 v3, the API and accounts shall answer every toolbox entry not retired, sorted by ID, with trust, lifecycle and the controller flag.
+- Rationale: refines FR-92; the tool field of a processing or loop-controlling step is a choice from this list (round 05 CP21, finding 3: 74 processing tools, 3 controllers)
+- Parent: FR-92
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 10: the IDs in sorted order, `controller: true` exactly for the IDs starting with `control.`, no retired entry; without a session 401 (exact)
+- Verified by: TC-IF-104-29, TC-API-074
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 route 13); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-API-074 – A keep or restore of an unknown kind is refused
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: If a save or restore names a stored graph of a kind missing from the kinds answer, then the API and accounts shall refuse it with 422 `unknown_kind` naming the kind, before checking the body.
+- Rationale: refines HR-002 and FR-72, FR-73 ("refused with the reason unknown kind"); round 05 finding 8: one answer instead of two; ASM-12: the kind decides whether anything can be kept, so it comes first
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 14: saving `odd.plan` with a broken body and a wrong `expected_version`, and restoring its version 1, each give 422 `unknown_kind` with `kind: "plan"`; the version list is unchanged (exact)
+- Verified by: TC-IF-104-31, TC-API-075
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22, findings 6 and 8); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-API-075 – A keep or restore of a kind that is not editable is refused
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: If a save or restore names a stored graph whose kind is not editable, then the API and accounts shall refuse it with 422 `not_editable` naming the kind and reason, before checking the body.
+- Rationale: refines HR-002; round 05 finding 6: without the guard a context graph could be changed through the API although the page offers no editor; reading, check and the arrangement stay open (D-611 (2), (3))
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 13: saving and restoring `ctx.one` give 422 `not_editable` with `kind: "context"` and the reason of REQ-API-072; reading it, checking it and saving its arrangement answer 200; the version list is unchanged (exact)
+- Verified by: TC-IF-104-30, TC-API-075
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP22); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-API-076 – Header fields of a workflow graph are refused
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: If a check or save sends `categories`, `relations` or `budget` for a graph whose kind has no header fields, then the API and accounts shall refuse it with 400 `bad_request` naming the field.
+- Rationale: refines HR-002; A-210 "Graph body": only a context graph carries them; a workflow header stays as CORE stores it
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 15: sending `categories` for `cp2.multi` to save and to check gives 400 `bad_request` with `field: "categories"`; no version is written (exact)
+- Verified by: TC-IF-104-32, TC-API-076
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210, A-226 §2); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-API-077 – Header changes as entries
+- Level: low   Subject: WebApplication
+- Group: CH
+- Text: When a save without the editor's entries changes the description or a header field, the API and accounts shall derive one `change_header` entry per changed field, after the step and connection entries.
+- Rationale: refines HR-005; A-226 §3: a changed description made a version without an entry, which REPLAY cannot play back (NFR-20); applies to every kind
+- Parent: HR-005
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 15: saving `cp2.multi` with only a new description gives a new version whose record lists one entry `change_header` with `target: "description"`, `before` the old and `after` the new text; with a changed step too, the `change_step` entry has `n` 1 and the `change_header` entry `n` 2 (exact)
+- Verified by: TC-IF-104-32, TC-API-077
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-226 §3, round 06 finding 7); accepted by group CH (D-624), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+### REQ-API-078 – The editor's entries must cover the header
+- Level: low   Subject: WebApplication
+- Group: CH
+- Text: If the editor's entries of a save, played back on the current version, do not give the sent description and header fields, then the API and accounts shall refuse it with 422 `changes_do_not_match`.
+- Rationale: refines HR-005; v2's check compared steps and connections only; a description changed without its entry would make a version REPLAY cannot explain
+- Parent: HR-005
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: saving `cp2.multi` with a new description and an entry list without `change_header` gives 422 `changes_do_not_match` and no version; the same list with the `change_header` entry is kept with `logged: true` (exact)
+- Verified by: TC-API-078
+- Status: Approved
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: A-210 "Entries"); accepted by group CH (D-624), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+## Iteration 4 (goal G-V4.CONTEXT, context graphs in the graph app; moved at the merge 2026-11-30)
+Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONTEXT/`: plan, test requirements TR-CONTEXT-001 to 010, verification report). Verified 2026-11-30 (all boxes ticked by the owner, the first Verify and the re-verify after A-231); Verify findings decided in D-860 to D-864: V-1 closed by A-231, V-2, V-5, V-6 accepted (D-861 to D-863), V-9 accepted as a deviation (D-864), V-3 and V-7 done at the merge, V-4 and V-8 records for the owner. The header, the field language and the eight rules of the context kind are offered through IF-301 v6 (`contracts/IF-301-graph-tables.md`, A-225, A-228); the context profile and the header in the body through IF-104 v3 (A-226 in A-210, A-230). The texts are those of the goal file with the approved changes in force (A-225, A-227 to A-231, the plan gate); the Status lines stay Approved until the owner sets Verified. Terms (context graph, header, category, relation, budget, field list, source note, working copy, rule report): see the section "Terms of G-V4.CONTEXT" in `specs/mia/nodes/N-3-database/nodes/N-3.2-workflows-and-context-graphs/requirements.md`.
+
+## Groups of G-V4.CONTEXT (N-2.1)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 4 | ED | Editing a context graph: the context profile, the header in the body, types, source notes, relations, the header editor and the copy (HR-004, HR-005) | REQ-API-067, REQ-API-068; REQ-API-072 (EDIT) superseded by REQ-API-067 |
+
+### REQ-API-067 – The editor profile of the context kind
+- Level: low   Subject: WebApplication
+- Group: ED
+- Text: The API and accounts shall describe the kind `context` in the `kinds` answer as editable, with step types from the header, a required source note per item and a required relation from the header.
+- Rationale: refines HR-004; A-226 section 1, D-643; the route is EDIT's (D-646 (1)), the context entry is CONTEXT's
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the entry `context` has `editable` true, `types_from` `"header"`, `node_fields` with the required text field `source`, and `connection_fields` with the required choice `relation` (`list` `"relations"`) and the required text `source`; `rules` are those of REQ-GTB-035 (exact)
+- Verified by: TC-API-069
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `graph_profiles_proto._CONTEXT`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-API-068 – The header in the graph body
+- Level: low   Subject: WebApplication
+- Group: ED
+- Text: When the check or save route of IF-104 v3 receives a context graph, the backend shall take its `categories`, `relations` and `budget` when sent and keep the stored ones when not sent.
+- Rationale: refines HR-004 and HR-001; A-226 section 2; header fields sent for a workflow graph are refused (D-641 (6), EDIT's route)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a check of `ctx.lookup` with `"budget": 0` reports `budget`; a save with a new relation keeps it in the new version; a save without the three keys keeps the stored ones (exact)
+- Verified by: TC-API-070
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, CP29); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30

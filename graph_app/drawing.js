@@ -1,6 +1,9 @@
 // The drawing on the vendored vis-network (G-V4.VIEW, page-interface-note.md section 3) and the browser's read-only test hook
 // (`window.graphViewTest`, TR-VIEW-010, 013). Colours and the font come from the design tokens as the browser resolves them (REQ-GA-016);
 // one fixed seed and solver settle a graph the same way on every opening (REQ-GA-031); a dropped step is held where it was dropped (REQ-GA-032).
+// The solver is off once the picture has settled, so a step stays where it is without `fixed`: a step handed with `fixed` (a saved place) is
+// released then and a dropped step is never fixed, so both can be dragged again (REQ-GA-064, D-670). In edit mode a drag from one step to
+// another is a connection (G-V4.EDIT page-interface-note.md section 4).
 import { layered } from './arrangement.js';
 import { THEME_CHANGED } from './theme.js';
 
@@ -19,7 +22,20 @@ function resolved(doc, prop, value) {
 function tokens(doc) {
   const colour = (name) => resolved(doc, 'color', `var(${name})`);
   return { text: colour('--text'), muted: colour('--text-muted'), fill: colour('--glass-solid'), border: colour('--text-muted'), accent: colour('--accent'),
-    danger: colour('--danger'), font: resolved(doc, 'font-family', 'var(--font-sans)') };
+    danger: colour('--danger'), font: resolved(doc, 'font-family', 'var(--font-sans)'), look: once(colour) };
+}
+
+/** a token resolved once per colour scheme: the colours of a context graph's categories (REQ-GA-052) */
+function once(colour) {
+  const known = new Map();
+  return (name) => known.get(name) ?? known.set(name, colour(name)).get(name);
+}
+
+/** a step of a context graph: the border in its category's colour from the page-side table, wider so the colour reads (REQ-GA-052) */
+function categoryColour(node, n, t) {
+  if (!n.color || n.missing) return;
+  node.color.border = t.look(n.color);
+  node.borderWidth = 2;
 }
 
 /** the loop-controlling step: vis draws the label of its own hexagon outside the shape, so the hexagon is drawn around its text here */
@@ -59,6 +75,7 @@ function visNode(n, t) {
   const node = { id: n.id, label: n.label, font: { color: n.missing ? t.muted : t.text, face: t.font, multi: false },
     color: { background: t.fill, border: dashed ? t.danger : t.border, highlight: { background: t.fill, border: t.accent } },
     shapeProperties: { borderDashes: dashed ? [4, 3] : false }, borderWidth: 1, borderWidthSelected: 3, margin: 10 };
+  categoryColour(node, n, t);
   if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, dashed) });
   else node.shape = n.shape;
   for (const key of ['x', 'y', 'level']) if (n[key] !== undefined) node[key] = n[key];
@@ -99,18 +116,32 @@ export function visDrawing(container, vis, win = globalThis) {
   let dragEnd = () => {};
   let stabilized = () => {};
   let select = () => {};
+  let connect = () => {};
+  let connecting = false;
+  let connectFrom = null;
+  let held = new Set();     // the steps with a saved or dropped place: fixed only while the solver runs (REQ-GA-032, 064)
   const hook = { settled: false };
 
+  const hold = (on) => nodes.update([...held].filter((id) => nodes.get(id)).map((id) => ({ id, fixed: on })));
   const settle = () => {
     hook.settled = true;
     network.setOptions({ physics: { enabled: false } });      // still from here on: a settled graph keeps its places (REQ-GA-031, 032)
+    hold(false);
     stabilized();
   };
   network.on('stabilizationIterationsDone', settle);
-  network.on('dragEnd', ({ nodes: dragged }) => {
+  network.on('dragStart', ({ pointer }) => { connectFrom = connecting ? network.getNodeAt(pointer.DOM) ?? null : null; });
+  network.on('dragEnd', ({ nodes: dragged, pointer }) => {
+    if (connecting) {
+      const to = network.getNodeAt(pointer.DOM);
+      if (connectFrom !== null && to !== undefined && to !== connectFrom) connect({ from: connectFrom, to });
+      connectFrom = null;
+      return;
+    }
     for (const id of dragged) {
       const { x, y } = network.getPosition(id);
-      nodes.update({ id, x, y, fixed: true });
+      nodes.update({ id, x, y });
+      held.add(id);
       dragEnd({ id, x, y });
     }
   });
@@ -137,6 +168,7 @@ export function visDrawing(container, vis, win = globalThis) {
       network.setOptions(visOptions(options, colours));
       const settling = options.physics && options.layout !== 'layered';
       nodes = new vis.DataSet((settling ? startPlaces(data.nodes, data.edges) : data.nodes).map((n) => visNode(n, colours)));
+      held = new Set(data.nodes.filter((n) => n.fixed).map((n) => n.id));
       // setData stabilizes once when physics is on (and fires stabilizationIterationsDone); a second stabilize() here would move the steps
       // again after `settled` was reported, so a step read or dragged in between would jump (found by TC-GA-037)
       network.setData({ nodes, edges: new vis.DataSet(data.edges.map((e) => ({ id: e.id, from: e.from, to: e.to, dashes: Boolean(e.dashes) }))) });
@@ -149,6 +181,7 @@ export function visDrawing(container, vis, win = globalThis) {
       // settle again only when the arrangement is switched on, and without moving the view: the places the owner sees stay (REQ-GA-032, TC-GA-037)
       if (switchedOn && options.layout !== 'layered') {
         hook.settled = false;
+        hold(true);
         network.setOptions({ physics: { enabled: true, stabilization: { enabled: true, iterations: 400, fit: false } } });
         network.stabilize(400);
       }
@@ -160,6 +193,13 @@ export function visDrawing(container, vis, win = globalThis) {
     onStabilized(fn) { stabilized = fn; },
     /** the owner's click in the picture: {step}, {connection} or {} for empty space (added to section 3 in T-12, see the log) */
     onSelect(fn) { select = fn; },
+    /** edit mode: a drag from one step to another is a connection, not a move, and the view stays still (page-interface-note.md section 4) */
+    setConnecting(on) {
+      connecting = Boolean(on);
+      network.setOptions({ interaction: { dragNodes: !connecting, dragView: !connecting } });
+    },
+    /** fn({from, to}) when a connecting drag ends on another step; a drag onto its own step or onto empty space calls nothing */
+    onConnect(fn) { connect = fn; },
   };
 
   win.graphViewTest = Object.assign(hook, {

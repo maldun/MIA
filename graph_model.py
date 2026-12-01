@@ -5,7 +5,7 @@
   (graph_rule_set, REQ-WFM-162), then the record checks; a refusal for broken rules carries the report in `rules` and names the parts of every item
   in `named`, in order, repeats kept (REQ-WFM-150, REQ-WFM-163).
 - check_graph(graph) -> the same parts as a flat list (REQ-WFM-164).
-- read_graph(graph_id, version=None) -> the stored graph dict.
+- read_graph(graph_id, version=None) -> the stored graph dict; also of a kind the program does not know, its members from the known tables (REQ-WFM-172).
 - topological_order(graph_id) -> the node IDs of a stored graph in an order in which every edge points forward.
 
 Node fields are the proposal of goal.md: data nodes `value`, `parameters`; transform and master `toolbox_id`; master `stop`
@@ -28,6 +28,8 @@ SaveResult = namedtuple("SaveResult", "saved version named rule detail rules", d
 
 TABLE = "workflow_graphs"      # the table of the fake; the real Storage keeps the graph as records
 HEADER = ("context_graph_id", "testbench_id", "description")
+# a context graph's header also keeps its categories, relations and budget, each only when given (REQ-WFM-169, REQ-WFM-170, ASM-15)
+CONTEXT_HEADER = ("categories", "relations", "budget")
 MEMBER_TABLES = {"workflow": ("graph_nodes", "graph_edges"), "context": ("context_nodes", "context_edges")}     # the kind selects the tables (REQ-WFM-152)
 
 
@@ -37,9 +39,23 @@ def _kind(graph):
     return kind if isinstance(kind, str) and kind in MEMBER_TABLES else None
 
 
+def _member_tables(kind):
+    """(node tables, edge tables) a header of `kind` pins its members in: its own pair, or for a kind the program does not know every known pair,
+    since a newer program may keep such a graph's members in either (REQ-WFM-172, round 05 finding 7)"""
+    if kind in MEMBER_TABLES:
+        return tuple((table,) for table in MEMBER_TABLES[kind])
+    return tuple(tuple(pair[i] for pair in MEMBER_TABLES.values()) for i in (0, 1))
+
+
 def _parts(report):
     """The parts of every item of a rule report, in order, repeats kept (REQ-WFM-150, REQ-WFM-164)."""
     return [part for item in report for part in item["parts"]]
+
+
+def _header(graph, kind):
+    """The header fields of the graph as its kind stores them: the three of every graph, then those of a context graph it has."""
+    optional = CONTEXT_HEADER if kind == "context" else ()
+    return {**{key: graph[key] for key in HEADER}, **{key: graph[key] for key in optional if key in graph}}
 
 
 def check_graph(graph):
@@ -91,6 +107,15 @@ class GraphModel:
                 raise
             return SaveResult(False, None, [], refusal.rule, refusal.detail)
 
+    def record_refusal(self, graph):
+        """{"rule", "detail"} of the first record the Storage layer would refuse when the graph is saved, or None; nothing is written. A graph of a
+        kind without member tables gets None: its rules are all there is to check (TD-120's target, D-656: route 8 names it; REQ-WFM-171)."""
+        kind = _kind(graph)
+        if kind is None or not self.real:
+            return None
+        refused = self._first_refusal(graph, kind, *self._scoped(graph))
+        return {"rule": refused.rule, "detail": refused.detail} if refused else None
+
     def _scoped(self, graph):
         """The record form of the steps and connections: every ID, and the ends of a connection, as `<graph id>/<local id>` (REQ-WFM-144, REQ-GTB-029)."""
         scoped = lambda local: graph_tables.scoped(graph["id"], local)      # noqa: E731
@@ -103,12 +128,14 @@ class GraphModel:
         The header is tried with every member at version 1: that catches a graph ID with a slash through its steps (REQ-WFM-160)."""
         node_table, edge_table = MEMBER_TABLES[kind]
         stored = {("context_nodes" if kind == "context" else "nodes"): {n["id"]: [1] for n in nodes}}
+        # each context step against the categories of its own graph's header (REQ-WFM-171); the workflow types are fixed
+        categories = graph_tables.category_schemas(graph) if kind == "context" else None
         checks = [(node_table, n, None) for n in nodes] + [(edge_table, e, stored) for e in edges]
         trial = {"kind": kind, "nodes": [{"id": n["id"], "version": 1} for n in nodes], "edges": [{"id": e["id"], "version": 1} for e in edges],
-                 **{key: graph[key] for key in HEADER}}
+                 **_header(graph, kind)}
         checks.append(("graphs", {"id": graph["id"], "data": trial}, None))
         for table, record, known in checks:
-            broken = graph_tables.check_record(table, record, record_id=record["id"], stored=known)
+            broken = graph_tables.check_record(table, record, categories=categories, record_id=record["id"], stored=known)
             if broken:
                 return SaveResult(False, None, [], broken["rule"], broken["detail"])
         return None
@@ -123,7 +150,7 @@ class GraphModel:
                 latest = self._latest(table, record["id"])
                 same = latest is not None and latest["doc"] == record
                 pins[key].append({"id": record["id"], "version": latest["version"] if same else self.tables.put(table, record["id"], record, self.author)["version"]})
-        data = {"kind": kind, **pins, **{key: graph[key] for key in HEADER}}
+        data = {"kind": kind, **pins, **_header(graph, kind)}
         head = self._latest("graphs", graph["id"])
         if head is not None and head["doc"]["data"] == data:
             return SaveResult(True, head["version"], [])
@@ -146,14 +173,24 @@ class GraphModel:
         data = header["data"]
         local = lambda record_id: graph_tables.split_scoped(record_id)[1]      # noqa: E731
 
-        def member(table, pin):
-            doc = self.tables.get(table, pin["id"], pin["version"])["doc"]
+        def member(tables, pin):
+            doc = self._pinned(tables, pin)
             ends = {end: local(doc[end]) for end in ("from", "to") if end in doc}
             return {**doc, "id": local(doc["id"]), **ends}
-        node_table, edge_table = MEMBER_TABLES[data["kind"]]
-        kind = {"kind": "context"} if data["kind"] == "context" else {}        # a workflow graph keeps the shape it had before (REQ-WFM-157)
-        return {"id": header["id"], **kind, **{key: data[key] for key in HEADER},
-                "nodes": [member(node_table, pin) for pin in data["nodes"]], "edges": [member(edge_table, pin) for pin in data["edges"]]}
+        node_tables, edge_tables = _member_tables(data["kind"])
+        kind = {} if data["kind"] == "workflow" else {"kind": data["kind"]}        # a workflow graph keeps the shape it had before (REQ-WFM-157)
+        return {"id": header["id"], **kind, **_header(data, data["kind"]),
+                "nodes": [member(node_tables, pin) for pin in data["nodes"]], "edges": [member(edge_tables, pin) for pin in data["edges"]]}
+
+    def _pinned(self, tables, pin):
+        """The record a header pins, from the first of `tables` that holds it; StorageError not_found naming the record when none does."""
+        for table in tables:
+            try:
+                return self.tables.get(table, pin["id"], pin["version"])["doc"]
+            except StorageError as err:
+                if err.code != "not_found":
+                    raise
+        raise StorageError("not_found", detail=pin["id"])
 
     def graph_versions(self, graph_id):
         """The versions of a stored graph, oldest first: [{"version", "author", "time"}] (REQ-WFM-158)."""

@@ -1,8 +1,9 @@
 """Dev run of the skill memory_write on the DEV cases of the memory sample (T-04, D-78): feedback for the implementer, never a decision (the holdout decides, in Verify).
 
-  ~/prog/Python/venvs/mia312/bin/python tools/memory_dev_run.py [--repeats 3] [--log FILE]
+  ~/prog/Python/venvs/mia312/bin/python tools/memory_dev_run.py [--pin MP-light|MP-tiny] [--repeats 3] [--log FILE]
 
-Needs Ollama with the light model loaded. Lines of the sample whose split is not the chosen one are skipped before they are parsed: by default (dev) holdout content is never read or printed.
+--pin takes model name and digest from the pin table of specs/mia/eval-spec.md and the options from the configuration key of that profile (llm_options_light,
+llm_options_tiny); a server digest that differs from the pin stops the run (G-V4.TINY T-03: the informative run on MP-tiny, D-810 (5)). Needs Ollama with that model. Lines of the sample whose split is not the chosen one are skipped before they are parsed: by default (dev) holdout content is never read or printed.
   --split holdout --verifier   the decision run of AC-24 (A-12): ONLY for the independent verifier in a fresh session, never for the implementer; it needs the flag --verifier
                                and prints the verdict of the rule (at least 9 of 11 cases right and a Wilson 95 % lower bound of 0.5; a failing run is repeated once with fresh repeats)
 Per case and repeat a fresh store is used; update cases are seeded with the record they replace (named in the proposal after "replaces:"); cases whose source is not the
@@ -16,11 +17,13 @@ import re
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _LINK = tempfile.mkdtemp()
 os.symlink(REPO, os.path.join(_LINK, "MIA"))
 sys.path.insert(0, _LINK)
+sys.path.insert(0, os.path.join(REPO, "deploy"))
 
 from ollama import Client                                # noqa: E402
 from MIA.config import default_path                      # noqa: E402
@@ -30,8 +33,12 @@ from MIA.pipeline_model import OllamaModel              # noqa: E402
 from MIA.memory_records import MemoryRecords, MemoryRefused, _words    # noqa: E402
 from MIA.storage import Storage                          # noqa: E402
 from MIA.storage_files import FileBackend                # noqa: E402
+from MIA.ollama_remote import ollama_url                 # noqa: E402
+from preflight_agent import pins_from                    # noqa: E402  (the one parser of the pin table)
 
 SAMPLE = os.path.join(REPO, "specs", "mia", "eval-drafts", "memory_sample.jsonl")
+EVAL_SPEC = os.path.join(REPO, "specs", "mia", "eval-spec.md")
+PIN_OPTIONS = {"MP-light": "llm_options_light", "MP-tiny": "llm_options_tiny"}      # the configuration key of each pin's profile
 SPLITS = {"dev": re.compile(r'"split":\s*"dev"'), "holdout": re.compile(r'"split":\s*"holdout"')}
 REPLACES = re.compile(r"^(.*?)\s*\(replaces:\s*(.*?)\)\s*$")
 
@@ -39,6 +46,20 @@ REPLACES = re.compile(r"^(.*?)\s*\(replaces:\s*(.*?)\)\s*$")
 def dev_cases(sample=SAMPLE, split="dev"):
     with open(sample, encoding="utf-8") as fp:
         return [json.loads(line) for line in fp if SPLITS[split].search(line)]
+
+
+def pinned_model(spec, pin, cfg):
+    """(model name, digest, options) of `pin`: name and digest from the pin table of `spec`, the options from the configuration key of its profile"""
+    found = pins_from(Path(spec)).get(pin)
+    if pin not in PIN_OPTIONS or found is None:
+        raise ValueError("unknown pin %s (known: %s)" % (pin, ", ".join(sorted(PIN_OPTIONS))))
+    return found["model"], found["digest"], cfg.get(PIN_OPTIONS[pin])
+
+
+def digest_matches(pinned, served):
+    """the server's digest is the pin's (a prefix of either, without "sha256:")"""
+    pinned, served = (pinned or "").replace("sha256:", ""), (served or "").replace("sha256:", "")
+    return bool(pinned and served) and (pinned.startswith(served) or served.startswith(pinned))
 
 
 def case_right(runs):
@@ -102,6 +123,7 @@ def run_case(core, case, work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--pin", choices=sorted(PIN_OPTIONS), default="MP-light", help="the model pin of eval-spec.md (default MP-light)")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--split", choices=sorted(SPLITS), default="dev")
     parser.add_argument("--verifier", action="store_true", help="required for --split holdout: I am the independent verifier, not the implementer")
@@ -111,23 +133,25 @@ def main():
     args = parser.parse_args()
     with open(args.cfg) as fp:
         cfg = json.load(fp)
-    light = cfg.get("version_light")
-    client = Client(host="http://%s:%s" % (cfg.get("address", "localhost"), cfg.get("port", 11434)))
-    profiles = {"light": (light, cfg.get("llm_options_light"))}
-    model = OllamaModel(client, lambda p: profiles.get(p), lambda: profiles["light"], keep_alive=cfg.get("keep_alive"))
+    name, pinned_digest, options = pinned_model(EVAL_SPEC, args.pin, cfg)
+    client = Client(host=ollama_url(cfg))
+    chosen = (name, options)              # every profile of the skill resolves to the pinned model, as memory_write in tiny mode does (REQ-RUN-059)
+    model = OllamaModel(client, lambda p: chosen, lambda: chosen, keep_alive=cfg.get("keep_alive"))
     work = tempfile.mkdtemp()
     core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library"), os.path.join(work, "user"), os.path.join(work, "library.sqlite")), work, model=model)
     digest = None
     try:
-        digest = next((m.get("digest") for m in client.list().get("models", []) if light in (m.get("model"), m.get("name"))), None)
+        digest = next((m.get("digest") for m in client.list().get("models", []) if name in (m.get("model"), m.get("name"))), None)
     except Exception:
         pass
+    if not digest_matches(pinned_digest, digest):
+        sys.exit("%s: the server has %s with digest %s, the pin says %s: stop (agent-app-implement, a pin mismatch)" % (args.pin, name, digest, pinned_digest))
     if args.split == "holdout" and not args.verifier:
         parser.error("the holdout is run by the independent verifier only (add --verifier if that is you, in a fresh session)")
     cases = dev_cases(args.sample, args.split)
     version = re.search(r"^version:\s*(\d+)", open(os.path.join(REPO, "skills", "memory_write.md"), encoding="utf-8").read(), re.M).group(1)
-    print("skill memory_write v%s, model %s (digest %s), %d %s cases, %d repeats, started %s"
-          % (version, light, (digest or "?")[:12], len(cases), args.split, args.repeats, time.strftime("%Y-%m-%d %H:%M")))
+    print("skill memory_write v%s, pin %s, model %s (digest %s), options %s, %d %s cases, %d repeats, started %s"
+          % (version, args.pin, name, (digest or "?")[:12], json.dumps(options), len(cases), args.split, args.repeats, time.strftime("%Y-%m-%d %H:%M")))
     rows = []
     for case in cases:
         runs = [run_case(core, case, work) for _ in range(args.repeats)]

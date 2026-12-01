@@ -73,6 +73,7 @@
   "banner.reconnecting": "Reconnecting ...",
   "chip.light": "light",
   "chip.full": "full",
+  "chip.tiny": "tiny",
   "character.unavailable": "The 3D character could not be loaded. The chat works without it.",
   "menu.view": "Camera",
   "view.body": "Body",
