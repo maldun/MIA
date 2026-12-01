@@ -172,6 +172,20 @@ The plan's defect's TC-GA-106 part is T-06's. No check of group CM passed before
 
 D-719 (2): the checks of groups LY and RO that passed before T-05, TC-GA-097, 101, 102 and 103, each fail on a planted defect (rows 4, 5, 1, 2). D-841 (3): row 6.
 
+## T-06: The contract check, the seeded measure, the move
+
+**What was done.** No difference found: no product file changed, so no new unit test. Written: `defects/T-06.json` only.
+
+**Tests green (my runs, feedback only; venv `mia312`):** `tests/acceptance/test_replay_contract.py` 4/4 OK (TC-GA-105: 79 records, 313 entries; TC-GA-106: 464 pairs; TC-GA-107: 20 graphs, 132 versions, generator counts reached; golden store holds every kind); `tests/acceptance/test_replay_move.py` 1/1 OK (TC-GA-108: 20 graphs, 346 steps, postgres:16 started under podman, not skipped).
+
+**Deliberate defects (TR-REPLAY-013 for T-06, `defects/T-06.json`, `python tools/plant_defects.py specs/mia/goals/G-V4.REPLAY/defects/T-06.json --python <venv>`, files restored).** Baseline: `test_replay_contract.py` 0 failing.
+
+| Defect | New failures | Result |
+|---|---|---|
+| the fit check taken out of the page's playback | TC-GA-105 | CAUGHT |
+| the boundary check always saying identical | TC-GA-105 | CAUGHT |
+| the comparison listing more than the net difference (every step listed as changed; in `comparison.js`, since the contract op takes two contents and has no records to list; the plan's `replay.js` form is T-04's, caught by TC-GA-093) | TC-GA-106 | CAUGHT |
+
 ## Findings
 | Finding | Task | Covered by test |
 |---|---|---|
