@@ -133,7 +133,7 @@
 - Acceptance criterion: `notes.docx` gives the refusal `unknown_format` with the text "accepted: .txt, .md, .pdf"; no run record is written; `NOTES.MD` is accepted and `notes.DOCX` refused
 - Verified by: TC-CGB-007, TC-CGB-056
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-308 (D-945 (5), (6), 2026-12-01): ending compared without case (V-7); for the owner's approval again
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-308 (D-945 (5), (6), 2026-12-01): ending compared without case (V-7); approved again by the owner 2026-12-02 (D-945)
 
 ### REQ-CGB-008 – A document without text is refused
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -434,7 +434,7 @@
 - Acceptance criterion: with the scripted replies of the check, 0 differences between the two lists for each kind, in order (exact)
 - Verified by: TC-CGB-052
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-306 (D-945 (1), 2026-12-01): text, rationale and method changed (equality on the real model dropped), eval criterion removed; for the owner's approval again
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-306 (D-945 (1), 2026-12-01): text, rationale and method changed (equality on the real model dropped), eval criterion removed; approved again by the owner 2026-12-02 (D-945)
 
 ### REQ-CGB-029 – The quality of the shipped path is decided on its own sample
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -447,7 +447,7 @@
 - Acceptance criterion: a sample of at least 120 proposals per kind and pin, drawn with a seed fixed before any mark from a run of the shipped path whose pin, digest, commit and request fields are logged, is marked by the owner alone and scored by `score_marks.py`: met with at most 4 invented and at least 91 right (the limits of TR-BUILDER-005)
 - Verified by: TC-CGB-054
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-306 (D-945 (1), 2026-12-01): rewritten (the spike's runs reproduced -> a new sample from the shipped path), eval criterion removed; for the owner's approval again
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-306 (D-945 (1), 2026-12-01): rewritten (the spike's runs reproduced -> a new sample from the shipped path), eval criterion removed; approved again by the owner 2026-12-02 (D-945)
 
 ### REQ-CGB-030 – The measured pairs
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -540,7 +540,7 @@
 - Acceptance criterion: with budgets 100 (descriptor) and 60 (header) and items of 20, 30 and 25 tokens, the first two are given (50 ≤ 60, 75 > 60); with budget 2 and items whose text is 3, 4 and 5 characters (1, 1 and 2 tokens) the first two are given (2 ≤ 2, 4 > 2)
 - Verified by: TC-CGB-029, TC-CGB-055
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-308 (D-945 (5), (6), 2026-12-01): rounding rule (V-7); for the owner's approval again
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-308 (D-945 (5), (6), 2026-12-01): rounding rule (V-7); approved again by the owner 2026-12-02 (D-945)
 
 ### REQ-CGB-037 – The read stage records what it read
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -741,7 +741,7 @@
 - Acceptance criterion: with 37 proposed items the question says "Confirm all 37 proposed items?"; 'yes' leaves none marked in the working copy, 'no' changes nothing; with no item marked and one connection marked, the part and the control show
 - Verified by: TC-GA-207, TC-GA-210
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537); A-308 (D-945 (5), (6), 2026-12-01): Detail line and criterion for a marked connection (V-8); for the owner's approval again
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537); A-308 (D-945 (5), (6), 2026-12-01): Detail line and criterion for a marked connection (V-8); approved again by the owner 2026-12-02 (D-945)
 
 ### REQ-GA-208 – The refused proposals of a build
 - Level: low   Subject: GraphApp   Node: N-5
