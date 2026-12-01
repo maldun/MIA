@@ -100,21 +100,39 @@ test('Back draws the step before again, unmarked as before its entry; at step 0 
   assert.deepEqual([replay.state().step, marked(last()), ids(last())], [0, [], [['a', 'b'], ['e1']]]);
 });
 
-test('End draws the version shown before the playback, unmarked, and the graph of the state is null again (REQ-GA-102)', async () => {
-  // Example: Forward twice, End -> drawing = version 2 (a, c), no mark; state().graph null, mode record
-  const { replay, last, press } = await started();
-  await press('#replay-forward', 2);
+test('End goes to the last step and stays in the playback, drawn with its mark as by Forward (REQ-GA-102, D-848)', async () => {
+  // Example: Forward once, End -> mode playback, step = steps.length, the last step's graph and mark; Back on, Forward and End off
+  const { replay, root, last, press } = await started();
+  await press('#replay-forward');
+  assert.equal(root.querySelector('#replay-end').getAttribute('disabled'), null);
   await press('#replay-end');
-  assert.deepEqual([ids(last()), marked(last())], [[['a', 'c'], []], []]);
-  assert.deepEqual([replay.state().mode, replay.state().graph], ['record', null]);
+  const { mode, step, steps, graph } = replay.state();
+  assert.deepEqual([mode, step], ['playback', steps.length]);
+  assert.notEqual(graph, null);
+  assert.deepEqual(ids(last()), [graph.nodes.map((n) => n.id).sort(), graph.edges.map((e) => e.id).sort()]);
+  const off = (s) => root.querySelector(s).getAttribute('disabled') !== null;
+  assert.deepEqual([off('#replay-back'), off('#replay-forward'), off('#replay-end')], [false, true, true]);
+  // Then Forward reaches the same picture (same marks)
+  const marksAtEnd = replay.marks();
+  await press('#replay-start');
+  await press('#replay-forward', steps.length);
+  assert.deepEqual(replay.marks(), marksAtEnd);
+});
+
+test('a pressed End twice, or at the last step, at the last step changes nothing (REQ-GA-102)', async () => {
+  const { replay, root, press } = await started();
+  await press('#replay-end');
+  await press('#replay-end');
+  assert.deepEqual([replay.state().mode, replay.state().step], ['playback', replay.state().steps.length]);
+  assert.notEqual(root.querySelector('#replay-end').getAttribute('disabled'), null);
 });
 
 test('the marks of the shown picture are read through marks(): {id: word}, empty outside a playback', async () => {
-  // Example: after Forward -> {c: 'added'}; after End -> {}
+  // Example: after Forward -> {c: 'added'}; after a new Start -> {}
   const { replay, press } = await started();
   await press('#replay-forward');
   assert.deepEqual(replay.marks(), { c: 'added' });
-  await press('#replay-end');
+  await press('#replay-start');
   assert.deepEqual(replay.marks(), {});
 });
 

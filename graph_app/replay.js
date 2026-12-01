@@ -5,6 +5,7 @@
 // From and To: the net difference listed and both versions in one picture with three marks (REQ-GA-113 to 117); T-05 the layout: the current
 // step highlighted and in view, the places kept (the viewer's `begin`), no playback or comparison while an editing session runs (REQ-GA-118
 // to 127). The part only reads; its only controls are Start, Back, Forward, End, Compare, From and To (REQ-GA-125, 126).
+// A-252 (D-848): End goes to the last step and stays in the playback; offered only in a playback not at its last step (REQ-GA-102).
 import { entryText, reasonText, recordHead, recordKindWords, entriesInOrder } from './change-list.js';
 import { playSpan } from './playback.js';
 import { difference } from './comparison.js';
@@ -154,7 +155,7 @@ export function createReplay({ document, viewer, api }) {
     offer(start, canStart());
     offer(back, mode === 'playback' && step > 0);
     offer(forward, mode === 'playback' && step < steps.length);
-    offer(end, mode !== 'record');
+    offer(end, mode === 'playback' && step < steps.length);
     offer(compare, canStart());
   }
 
@@ -271,10 +272,9 @@ export function createReplay({ document, viewer, api }) {
   });
   forward.addEventListener('click', () => move(1));
   back.addEventListener('click', () => move(-1));
+  // End stays in the playback: it only jumps to its last step (REQ-GA-102, D-848/A-252); a new Start or Compare, or another version shown, ends it
   end.addEventListener('click', () => {
-    leave();
-    viewer.drawPlayed(null);
-    render();
+    if (mode === 'playback') move(steps.length - step);
   });
   render();
 

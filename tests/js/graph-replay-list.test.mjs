@@ -128,8 +128,8 @@ test('a refused route 7 lists nothing and leaves the page working', async () => 
   assert.deepEqual(items(root), []);
 });
 
-test('Start plays the entries of the span one by one, Forward and Back step, End goes back to the record (minimal, for TC-GA-079)', async () => {
-  // Example: From 1, To 2, Start -> mode playback, step 0, line "2 steps ..."; Forward -> step 1, the line holds entry 2.1's words; End -> record
+test('Start plays the entries of the span one by one, Forward and Back step, End goes to the last step (minimal, for TC-GA-079)', async () => {
+  // Example: From 1, To 2, Start -> mode playback, step 0, line "2 steps ..."; Forward -> step 1, the line holds entry 2.1's words; End -> the last step, still a playback
   // Given version 2 shown
   const { root, viewer, replay } = page();
   await viewer.start();
@@ -153,6 +153,6 @@ test('Start plays the entries of the span one by one, Forward and Back step, End
   await press('#replay-back');
   assert.equal(replay.state().step, 0);
   await press('#replay-end');
-  assert.equal(replay.state().mode, 'record');
+  assert.deepEqual([replay.state().mode, replay.state().step], ['playback', 3]);
   assert.deepEqual(items(root), ['head 2', 'entry 2.1', 'entry 2.2']);
 });

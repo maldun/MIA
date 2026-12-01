@@ -65,7 +65,7 @@ const current = (p) => p.$('[data-replay-list]').querySelectorAll('[aria-current
 const disabled = (p, sel) => p.$(sel).getAttribute('disabled') !== null;
 
 test('REQ-GA-119: the entry of the current step is the only one highlighted; none at the start', async () => {
-  // Example: span 1 to 3: Start -> none; Forward -> 2.1; Forward twice more -> 3.1; Back three times -> none; End -> none.
+  // Example: span 1 to 3: Start -> none; Forward -> 2.1; Forward twice more -> 3.1; Back three times -> none; End -> the last entry (D-848).
   // Given the span 1 to 3, started
   const p = await opened();
   await p.press('#replay-start');
@@ -80,7 +80,7 @@ test('REQ-GA-119: the entry of the current step is the only one highlighted; non
   await p.press('#replay-back', 3);
   assert.deepEqual(current(p), []);
   await p.press('#replay-end');
-  assert.deepEqual(current(p), []);
+  assert.equal(current(p).length, 1);
 });
 
 test('REQ-GA-120: the left column shows the selected step as the current step draws it, and "Nothing selected." while it is gone', async () => {

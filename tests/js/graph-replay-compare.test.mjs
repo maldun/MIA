@@ -96,8 +96,8 @@ test('two identical versions do not differ: the line says so, nothing is listed 
   assert.deepEqual([differences(p), marked(p.shows.at(-1))], [[], []]);
 });
 
-test('Compare is offered as Start is; End leaves the comparison and draws the shown version again', async () => {
-  // Example: version 1 shown -> Compare disabled; version 3 shown, 1 to 2 compared, End -> mode record, no mark, End disabled
+test('Compare is offered as Start is; End is disabled in a comparison', async () => {
+  // Example: version 1 shown -> Compare disabled; version 3 shown, 1 to 2 compared, End disabled, pressing it changes nothing (D-848)
   const p = await opened();
   await p.viewer.showVersion(1);
   await settle();
@@ -106,9 +106,9 @@ test('Compare is offered as Start is; End leaves the comparison and draws the sh
   await settle();
   await p.choose(1, 2);
   await p.press('#replay-compare');
-  assert.equal(disabled(p, '#replay-end'), false);
+  assert.equal(disabled(p, '#replay-end'), true);
   await p.press('#replay-end');
-  assert.deepEqual([p.replay.state().mode, marked(p.shows.at(-1)), disabled(p, '#replay-end')], ['record', [], true]);
+  assert.equal(p.replay.state().mode, 'comparison');
 });
 
 test('a version that cannot be read at Compare is said, and nothing is compared (REQ-GA-112)', async () => {
