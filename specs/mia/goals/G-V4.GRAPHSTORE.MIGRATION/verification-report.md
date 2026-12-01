@@ -52,6 +52,28 @@
 ### Owner's decisions (re-verify)
 **Answered 2026-11-29 (D-580):** R-1 by acceptance cases in amendment A-245, not by the unit cases I recommended. A-245 is drafted by a fresh Plan session and installed by the owner; its V-6 case touches IF-203 v4 only if it needs a golden. R-2 is fixed in the same round, as recommended. V-7a: the interface text follows the built order, as recommended. Next: `specs/mia/handover-2026-11-29-g-v4-migration-a245-next.md`.
 
+## Re-verify of the second fix round (A-245, R-2, V-7a), 2026-12-01
+
+Reviewer: AI reviewer (fresh session, Sonnet 5.5), no code or test changed. Scope: `d5cf563f` (drafts), `8aa288f5` (the owner's install), `ca8565bd` (R-2). Python 3.12 venv `mia312`; planted defects ran on a scratch copy of the tracked files, the worktree stayed clean.
+
+**Proposal: the second fix round is verified; no finding blocks.** R-3 (low, wording of the log) only. The goal's verdict box below stays open for the owner.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | Install equals drafts; no other protected change | pass | `cmp` of the three `red-tests/acceptance/*.py` against `tests/acceptance/*.py`: identical. `test-requirements.md` differs from `amendments/A-245/test-requirements.md` only in TR-MIGRATION-009's Status line (Draft text to `Approved`, the owner's sign-off). `git log 5dc60cc5..HEAD -- tests/acceptance tests/helpers tests/smoke benchmarks eval/suites eval/baselines`: only `8aa288f5`; `tests/helpers`, `tests/smoke`, `benchmarks`, `eval/*` show no diff. (`tests/test_migrate_documents.py` also changed since 5dc60cc5: R-2's unit case in `ca8565bd`, not a protected file) |
+| 2 | The four cases against D-580 (1), D-581 | pass | TC-WFM-203 (d): `z9` v1 owner, v2 other content and empty author, nothing written, `schema`/`source_author` (D-581 (3)). TC-WFM-204 (A, B, A): versions [1,2,3], third equals first, records (1,1),(2,2),(3,3), second run write log empty. TC-WFM-214 (c): real `WorkflowLibrary`, no golden (D-581 (1)), old A, B, B, entries old 1 and 2, item old 3 gives stored 2's content, not 1's. TC-RUN-063 (library error): the library breaks after `Core.graph`, error is neither `LibraryError` nor `StorageError` (D-581 (2)), run raises it, 0 model and 0 tool calls. The three acceptance scripts run OK (26, 8, 6 tests) |
+| 3 | `defects-a245.json` | pass | `tools/plant_defects.py` on the scratch copy: all five caught, none NOT CAUGHT. V-1: `test_a_version_equal_to_an_older_one_but_not_to_the_one_before_is_kept`; V-2: `test_a_refused_migrate_record_of_a_later_version_stops_the_whole_move`; V-6: `test_a_version_not_kept_restores_the_greatest_earlier_moved_version`; V-3: `test_an_error_of_the_library_lookup_is_not_taken_for_a_store_error`; R-2: `test_retire_with_a_report_without_fingerprint_says_so_in_one_line`. With the pre-A-245 acceptance files restored, V-1 and V-2 are NOT CAUGHT (R-1 confirmed). Extra probe: a finer V-3 defect (`_lookup` catches `Exception`) is also caught by the new library-error case |
+| 4 | R-2 refusal | pass | `python -m MIA.migrate retire --report r.json --data D` with `{"kind":"real"}`: `refused: cannot read the report <path>: no fingerprint`, exit 1. A JSON array gives `not a JSON object`, a missing file gives its OS error, both exit 1 |
+| 5 | V-7a text | pass | `interface.md` line 10: rows sorted by `json.dumps(row, sort_keys=True)` (default separators, `ensure_ascii`); `graph_migration.fingerprint` sorts with exactly that key, hashes with `sort_keys=True, separators=(",", ":"), ensure_ascii=False`. The claim that the two orders differ from version 10 on is right (`"g",10,` sorts before `"g",9,`). Code unchanged by the round |
+| 6 | Regression | pass | `python -m unittest discover -s tests` in the worktree: `Ran 2707 tests ... OK (skipped=4, expected failures=2)`, about 9 minutes. Same count as the handover |
+
+### Re-verify findings (second round)
+| ID | Severity | Finding | Destination |
+|---|---|---|---|
+| R-3 | low (info) | The implementation log says each planted defect of `defects-a245.json` is "caught by its new case only" and that all four R-1 defects were NOT CAUGHT before A-245. Measured: the V-6 and V-3 defects as written are also caught by tests that existed before A-245 (V-6 by `test_a_snapshot_names_the_stored_graphs_and_restores_them_as_new_versions`; V-3 by eight existing tests, because the planted text uses the raw pipeline name as graph ID and breaks every stored-graph run). Only V-1 and V-2 are NOT CAUGHT before A-245. The new cases are still discriminating (all four fail under their defect; a finer V-3 defect is caught too), so no test is missing | Correct the log wording; optionally a finer V-3 and V-6 defect in a later round. No code or test change |
+
+No stop condition applied: no protected test looks wrong, no requirement is ambiguous, nothing outside scope needed a change.
+
 ## Verdict (first Verify, 2026-11-29)
 **Proposal: verified with accepted deviations, after a small fix round (Phase 3) for V-1, V-2, V-3, V-7b and V-8, and the owner's answers on V-4 to V-6.**
 
