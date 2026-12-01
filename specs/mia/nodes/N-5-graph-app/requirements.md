@@ -387,15 +387,15 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 ### REQ-GA-028 – A graph of another kind
 - Level: low   Subject: GraphApp
 - Group: PI
-- Text: When a graph is not a workflow graph, the Graph app shall draw its steps in one neutral shape with their type in words, without trust marks, read-only.
+- Text: When a graph is neither a workflow graph nor a context graph, the Graph app shall draw its steps in one neutral shape with their type in words, without trust marks, read-only.
 - Rationale: D-425 C/D: context graphs drawn generically, an unknown kind plain; FR-48, FR-50
 - Parent: FR-50
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a context graph and a graph of kind `swarm` are drawn with boxes labelled by type, no marks, and their kind named in the status bar (exact)
+- Acceptance criterion: a graph of kind `swarm` is drawn with boxes labelled by type, no marks, and its kind named in the status bar (exact)
 - Verified by: TC-GA-025
-- Status: Verified
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+- Status: Approved
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge"); G-V4.CONTEXT Plan step 4 part 2, 2026-11-29: narrowed to kinds other than workflow and context by A-230 (D-657, Q-2: a context graph is drawn with the look of its categories, REQ-GA-052; TC-GA-025 on `swarm.one` only), Draft for the owner's re-approval.; Approved confirmed in Emacs on 2026-11-29
 
 ### REQ-GA-029 – Stored text stays text
 - Level: low   Subject: GraphApp
@@ -875,9 +875,7 @@ REQ-GA-043 (group EC, changed: the page writes only on Keep and Restore) and REQ
 - Acceptance criterion: a `data` step with `{"type": "data", "value": 1, "note": "x"}` shows `value` in the form and `{"type": "data", "note": "x"}` as the other-fields text; changing `note` to `"y"` there changes only `note` in the working copy; changing `type` to `"transform"` there shows the form of a processing step (exact)
 - Verified by: TC-GA-062
 - Status: Approved
-- Relaxed: TD-120
-- Target: the requirement as written, without the known gap (a record check's refusal, such as an unknown key of a closed type, shows only on Keep, not in the rule report while editing (Verify V-1, V-2); see TD-120)
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group FP (D-628), Status for the owner to set; criterion made explicit for `type` after the group review (D-662, Step 3), comes back for the owner's look; Approved confirmed in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified; D-684 (merge of G-V4.EDIT, 2026-11-29): Relaxed TD-120.
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: prototype round 02); accepted by group FP (D-628), Status for the owner to set; criterion made explicit for `type` after the group review (D-662, Step 3), comes back for the owner's look; Approved confirmed in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified; D-684 (merge of G-V4.EDIT, 2026-11-29): Relaxed TD-120; Commit of G-V4.CONTEXT, 2026-11-30: `Relaxed: TD-120` and its Target removed, TD-120 done (its target built in G-V4.CONTEXT, D-656; TC-IF-104-35, TC-API-070, TC-GA-043 green after the update with `goal/v4`).
 
 ### REQ-GA-074 – A value that does not fit is refused
 - Level: low   Subject: GraphApp
@@ -1086,3 +1084,144 @@ REQ-GA-043 (group EC, changed: the page writes only on Keep and Restore) and REQ
 - Verified by: TC-GA-073
 - Status: Approved
 - History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: HR-008); accepted by group AC (D-661), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; verified (G-V4.EDIT verification report and re-verify, both boxes ticked by the owner 2026-11-29) and moved here from `specs/mia/goals/G-V4.EDIT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+## Iteration 4 (goal G-V4.CONTEXT, context graphs in the graph app; moved at the merge 2026-11-30)
+Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONTEXT/`: plan, test requirements TR-CONTEXT-001 to 010, verification report). Verified 2026-11-30 (all boxes ticked by the owner, the first Verify and the re-verify after A-231); Verify findings decided in D-860 to D-864: V-1 closed by A-231, V-2, V-5, V-6 accepted (D-861 to D-863), V-9 accepted as a deviation (D-864), V-3 and V-7 done at the merge, V-4 and V-8 records for the owner. The header, the field language and the eight rules of the context kind are offered through IF-301 v6 (`contracts/IF-301-graph-tables.md`, A-225, A-228); the context profile and the header in the body through IF-104 v3 (A-226 in A-210, A-230). The texts are those of the goal file with the approved changes in force (A-225, A-227 to A-231, the plan gate); the Status lines stay Approved until the owner sets Verified. Terms (context graph, header, category, relation, budget, field list, source note, working copy, rule report): see the section "Terms of G-V4.CONTEXT" in `specs/mia/nodes/N-3-database/nodes/N-3.2-workflows-and-context-graphs/requirements.md`. REQ-GA-028 (VIEW) was narrowed in place by A-230 (D-657, approved 2026-11-29).
+
+## Groups of G-V4.CONTEXT (N-5)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 4 | ED | Editing a context graph: the context profile, the header in the body, types, source notes, relations, the header editor and the copy (HR-004, HR-005) | REQ-GA-046, REQ-GA-047, REQ-GA-048, REQ-GA-049, REQ-GA-050, REQ-GA-051 |
+| 5 | LK | The look per category in the picture (D-639 F9) | REQ-GA-052, REQ-GA-053 |
+| 6 | SC | Content is text (HR-006) | REQ-GA-054 |
+| 7 | AC | End to end (HR-007) | REQ-GA-055 |
+
+### REQ-GA-046 – The step types are the graph's categories
+- Level: low   Subject: GraphApp
+- Group: ED
+- Text: While the owner edits a context graph, the Graph app shall offer as the kinds of a new step exactly the categories of the working copy's header.
+- Rationale: refines HR-004; `types_from` `"header"` (REQ-API-067); a category added or copied in the working copy is offered at once
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: for `ctx.lookup` the choice lists its categories in header order; after copying `person` from `ctx.other` it lists `person` too; after undo it does not (exact)
+- Verified by: TC-GA-042
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `profileFor`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GA-047 – A source note on every item
+- Level: low   Subject: GraphApp
+- Group: ED
+- Text: While the owner edits a step or connection of a context graph, the Graph app shall show its source note as a required field.
+- Rationale: refines HR-004; `node_fields` and `connection_fields` of REQ-API-067; the rule `source_note` names an empty one (REQ-GTB-071)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the form of a step and of a connection of `ctx.lookup` has the required multi-line field "source note"; clearing an existing note shows the field's message and keeps the old value in the working copy; a new step and a new connection without a note are named by the rule `source_note` (exact)
+- Verified by: TC-GA-043
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28); Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: criterion changed by A-230 (D-657, Q-1: EDIT's form does not apply an empty required value, REQ-GA-074; D-659, Q-4: multi-line), Draft for the owner's re-approval; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GA-048 – Only relations the two ends allow
+- Level: low   Subject: GraphApp
+- Group: ED
+- Text: When the owner connects two steps of a context graph, the Graph app shall offer only the relations whose `from` lists the first step's category and whose `to` lists the second's.
+- Rationale: refines HR-004; D-634 (7); in AC-1 only `about` is offered between a claim and a topic
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in `ctx.lookup`, from a `claim` step to `t.water` only `about` is offered; between two steps no relation allows, the form says that no relation of the graph allows this connection and offers none (exact)
+- Verified by: TC-GA-044
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, `relationsBetween`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GA-049 – The header edited as JSON text
+- Level: low   Subject: GraphApp
+- Group: ED
+- Text: While the owner edits a context graph, the Graph app shall let the owner change its `categories`, `relations` and `budget` as JSON text in the working copy.
+- Rationale: refines HR-004; D-639 F11: JSON text plus copy now, the form per category with BUILDER; the change goes through undo and the live rule check like a step change (ASM-16, ASM-17)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: setting the budget to 0 in the text shows the rule `budget` and disables Keep; undo restores the budget and enables Keep (exact)
+- Verified by: TC-GA-045
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP29, `setHeader`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GA-050 – Header text that is not JSON
+- Level: low   Subject: GraphApp
+- Group: ED
+- Text: If the owner's header text is not valid JSON or not an object of the three fields, then the Graph app shall say so beside the text and leave the working copy unchanged.
+- Rationale: refines HR-004; an unhappy path of REQ-GA-049
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the text `{"budget": 5,` and the text `[1]` each give a message next to the text, and the working copy, the undo list and the rule report stay as before (exact)
+- Verified by: TC-GA-046
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP29); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GA-051 – Copy categories and relations from another graph
+- Level: low   Subject: GraphApp
+- Group: ED
+- Text: When the owner copies categories and relations from another context graph, the Graph app shall add each to the working copy's header, except one whose ID or name the header already has, which it names.
+- Rationale: refines HR-005; D-632: re-use by copy; ASM-16: in the working copy, so undo and the live rule check apply and no copy route is needed; kept with `change_header` entries (A-226)
+- Parent: HR-005
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: copying `person` and `knows_about` from `ctx.other` into `ctx.lookup` adds both; copying `topic` names `topic` as already present and adds nothing for it; undo removes the copy (exact)
+- Verified by: TC-GA-047
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP29, `copyDefinitions`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GA-052 – Shape, colour and words per category
+- Level: low   Subject: GraphApp
+- Group: LK
+- Text: The Graph app shall draw each step of a context graph with the shape and colour that its page-side table gives for the step's category, and with the category's name.
+- Rationale: D-639 F9, D-429 (6): CONTEXT's, from a page-side table; the prototype drew context steps with workflow shapes (finding 9); a category not in the table gets the table's default look
+- Parent: HR-004
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: with a table giving `topic` an ellipse and `claim` a box, the steps of `ctx.lookup` are drawn so; a step of the category `person`, not in the table, gets the default look and the label `person` (exact)
+- Verified by: TC-GA-048
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GA-053 – The legend of a context graph
+- Level: low   Subject: GraphApp
+- Group: LK
+- Text: While a graph is shown, the Graph app shall show a legend of what it draws: for a context graph its categories, for a workflow graph its step types.
+- Rationale: D-639 F9; the prototype said "ellipse: data step" for a context graph (finding 9)
+- Parent: HR-004
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: opening `ctx.lookup` shows in the legend each category of its steps (header order) with its name, shape and colour, and no "data step", "processing" or "loop-controlling"; opening `cp2.multi` shows each workflow step type its steps use, in the order data, transform, master, with the word and shape of VIEW's workflow look (`graph_app/step-marks.js` `kindOf`: data "data" ellipse, transform "processing" box, master "loop-controlling" hexagon) and no category; a graph of another kind shows no legend (exact)
+- Verified by: TC-GA-049
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: text and criterion changed by A-230 (D-658, Q-3, not the recommended option: a workflow legend is added; the product page had none, unlike the prototype), Draft for the owner's re-approval; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GA-054 – Context content is shown as text
+- Level: low   Subject: GraphApp
+- Group: SC
+- Text: The Graph app shall put every field, category name, relation name and source note of a context graph into the page and the picture as text, never as markup.
+- Rationale: refines HR-006; TLS 3.5: the content may come from documents and web text; BUILDER fills context graphs from such text later
+- Parent: HR-006
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a context graph whose category name, relation name, a field value and a source note are each `<img src=x onerror=alert(1)>` shows that text literally in the form, the step list, the legend and the picture labels, and no element `img` is created; the text fields of the form are multi-line, so a value with a new line is shown as typed (exact)
+- Verified by: TC-GA-050
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-28; Plan step 4 part 2, 2026-11-29: criterion changed by A-230 (D-659, Q-4, not the recommended option: the text fields of a context graph's form are multi-line), Draft for the owner's re-approval; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GA-055 – AC-1 in the browser
+- Level: low   Subject: GraphApp
+- Group: AC
+- Text: When the owner walks AC-1 on `ctx.lookup` in Firefox, the Graph app shall end with a kept version and a restored earlier version, each refusal naming the same rules in every entry point.
+- Rationale: refines HR-007 (OC-1); the entry points are editing, keep and restore; validated in the prototype (D-645); the walk of `cp28_browser.py`, adapted (D-640)
+- Parent: HR-007
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: AC-1 as in `rounds/06/validation.md` (add a `claim`, see the rules, fill it and its source note, connect it by `about`, keep, restore version 1) ends with versions 2 and 3; for one graph per context rule, the rule report of the check, the refused keep and the refused restore are equal (0 differences)
+- Verified by: TC-GA-051
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28 browser walk); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30

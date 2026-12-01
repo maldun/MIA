@@ -18,16 +18,18 @@ Requirements on the checks of `test-spec.md` (M41): under which conditions a ver
 | 4 | Conversion component checks | The unit and component checks of the converter, the toolbox entries and the descriptors | TR-CONVERT-008 |
 | 5 | FI | Fault injection: what makes the interruption checks credible | TR-CORE-001, TR-CORE-002, TR-TRANSFER-004, TR-TRANSFER-006 |
 | 6 | BK | Backends and data: the stores and the graphs the checks run on | TR-CORE-003, TR-CORE-004, TR-CORE-009, TR-TRANSFER-002, TR-TRANSFER-003, TR-TRANSFER-007 |
-| 7 | EX | Exact values: expected names, IDs and counts, signed off as a group | TR-CORE-005, TR-CORE-007, TR-CORE-008, TR-RULES-001, TR-VIEW-018, TR-VIEW-019, TR-VIEW-020, TR-TRANSFER-001, TR-TRANSFER-005, TR-RUN-001, TR-EDIT-001 |
-| 8 | CR | Ability to fail: the checks are shown able to fail; the older suites stay untouched (RULES) | TR-CORE-006, TR-RULES-008, TR-RULES-009, TR-VIEW-021, TR-TRANSFER-008, TR-RUN-007, TR-RUN-008, TR-RUN-010, TR-EDIT-006, TR-EDIT-007, TR-EDIT-008 |
-| 9 | DA | Data (RULES): the graphs, the corpus and the skills the checks run on | TR-RULES-002, TR-RULES-003, TR-RULES-004, TR-RUN-002, TR-RUN-003, TR-RUN-004, TR-EDIT-002, TR-EDIT-009 |
-| 10 | EP | Entry points and stand-ins (RULES): how the run, the save and the check route are driven, and what the mock proves | TR-RULES-005, TR-RULES-006, TR-RULES-007, TR-TRANSFER-009, TR-TRANSFER-010, TR-TRANSFER-011, TR-RUN-005, TR-RUN-006, TR-RUN-009, TR-RUN-012, TR-EDIT-003, TR-EDIT-004, TR-EDIT-005, TR-EDIT-010 |
+| 7 | EX | Exact values: expected names, IDs and counts, signed off as a group | TR-CORE-005, TR-CORE-007, TR-CORE-008, TR-RULES-001, TR-VIEW-018, TR-VIEW-019, TR-VIEW-020, TR-TRANSFER-001, TR-TRANSFER-005, TR-RUN-001, TR-EDIT-001, TR-CONTEXT-001 |
+| 8 | CR | Ability to fail: the checks are shown able to fail; the older suites stay untouched (RULES) | TR-CORE-006, TR-RULES-008, TR-RULES-009, TR-VIEW-021, TR-TRANSFER-008, TR-RUN-007, TR-RUN-008, TR-RUN-010, TR-EDIT-006, TR-EDIT-007, TR-EDIT-008, TR-CONTEXT-007, TR-CONTEXT-008, TR-CONTEXT-009 |
+| 9 | DA | Data (RULES): the graphs, the corpus and the skills the checks run on | TR-RULES-002, TR-RULES-003, TR-RULES-004, TR-RUN-002, TR-RUN-003, TR-RUN-004, TR-EDIT-002, TR-EDIT-009, TR-CONTEXT-002, TR-CONTEXT-003 |
+| 10 | EP | Entry points and stand-ins (RULES): how the run, the save and the check route are driven, and what the mock proves | TR-RULES-005, TR-RULES-006, TR-RULES-007, TR-TRANSFER-009, TR-TRANSFER-010, TR-TRANSFER-011, TR-RUN-005, TR-RUN-006, TR-RUN-009, TR-RUN-012, TR-EDIT-003, TR-EDIT-004, TR-EDIT-005, TR-EDIT-010, TR-CONTEXT-004, TR-CONTEXT-005, TR-CONTEXT-006, TR-CONTEXT-010 |
 | 11 | SD | Stores and data: the stores, the fixture graphs, the accounts the checks run on (VIEW) | TR-VIEW-001, TR-VIEW-002, TR-VIEW-003 |
 | 12 | SI | Stand-ins: what the mocks, the fake DOM and the fault wrappers prove (VIEW) | TR-VIEW-004, TR-VIEW-005, TR-VIEW-006, TR-VIEW-007 |
 | 13 | BR | Browser: Firefox, the test server, "settled", the request record, keyboard, colours (VIEW) | TR-VIEW-008, TR-VIEW-009, TR-VIEW-010, TR-VIEW-011, TR-VIEW-012, TR-VIEW-013 |
 | 14 | DP | Dependencies on other goals and on installed material (VIEW) | TR-VIEW-014, TR-VIEW-015 |
 | 15 | SM | Smoke checks on the owner's host (VIEW) | TR-VIEW-016, TR-VIEW-017 |
 | 16 | EV | The equivalence runs on the stored-graph path (RUN) | TR-RUN-011 |
+| 17 | Setup (TINY) | The fake model server, the isolated checkout and the smoke conditions of the tiny model (G-V4.TINY) | TR-TINY-001, TR-TINY-002, TR-TINY-004 |
+| 18 | Exact values (TINY) | Model names, notes, options and unloads (G-V4.TINY) | TR-TINY-003 |
 
 ### TR-CONVERT-001 – Equivalence runs use the pinned model
 - Applies to: EV-research, EV-plans, EV-verdicts, EV-computable, EV-extraction, TC-WFM-110, TC-WFM-111, TC-WFM-112, TC-WFM-113, TC-WFM-114
@@ -1370,3 +1372,180 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - Verified by: inspection (the smoke script sends GET only, the page's other requests aborted and listed; its run is recorded in the deployment record)
 - Status: Approved
 - History: moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge")
+
+## G-V4.TINY (Plan step 3, 2026-11-29, D-812; A-280; prefix TR-TINY-; moved at the merge 2026-11-29)
+
+Test requirements of the checks TC-RUN-052 to 060 and SMOKE-RUN-002, from `specs/mia/goals/G-V4.TINY/test-requirements.md` (staged in A-280); the checks moved into the test spec of N-2.4.1. Form only by D-815 (check IDs written out, `Requirement:` lines, groups `Setup (TINY)` and `Exact values (TINY)` as rows of the `## Groups` table); no Text, Kind or Rationale changed. TR-TINY-005 (the informative run INFO-MEM-TINY, no check ID, no requirement) stays in the goal record (D-815 (2)).
+
+### TR-TINY-001 – Fake model server
+- Applies to: TC-RUN-052, TC-RUN-053, TC-RUN-054, TC-RUN-055, TC-RUN-056, TC-RUN-057, TC-RUN-058, TC-RUN-059, TC-RUN-060
+- Requirement: REQ-RUN-050, REQ-RUN-051, REQ-RUN-052, REQ-RUN-053, REQ-RUN-054, REQ-RUN-055, REQ-RUN-056, REQ-RUN-057, REQ-RUN-058, REQ-RUN-059, REQ-RUN-060
+- Group: Setup (TINY)
+- Kind: setup
+- Text: The checks shall use a recording fake of the Ollama client (chat, generate, list, pull) and model names no real configuration uses (big:26b, small:12b, tiny:3b); no check shall reach a model server.
+- Rationale: the checks decide which model is named, not what it answers; invented names make a wrong lookup fail instead of hitting a real model
+- Credibility aspect: stand-in fidelity (the fake takes the same keyword arguments as `ollama.Client` (model, keep_alive, options, stream))
+- Verified by: inspection in Verify
+- Status: Approved
+- History: moved here at the merge 2026-11-29 (G-V4.TINY, commit phase); form only by D-815: check IDs written out, `Requirement:` added from the checks' Verifies, group renamed for the `## Groups` table; Text, Kind, Rationale unchanged
+
+### TR-TINY-002 – Isolated checkout
+- Applies to: TC-RUN-053, TC-RUN-054, TC-RUN-055, TC-RUN-056, TC-RUN-057, TC-RUN-058, TC-RUN-059, TC-RUN-060
+- Requirement: REQ-RUN-051, REQ-RUN-052, REQ-RUN-053, REQ-RUN-054, REQ-RUN-055, REQ-RUN-056, REQ-RUN-057, REQ-RUN-058, REQ-RUN-059, REQ-RUN-060
+- Group: Setup (TINY)
+- Kind: setup
+- Text: The checks that import web_app shall import it from a temporary copy of the checkout (`checkout_copy.use()`, D-169) and restore the shared communicator and model client after each check.
+- Rationale: web_app writes next to its own file; one check's switch must not leak into the next
+- Credibility aspect: measurement conditions (independence of checks)
+- Verified by: `tests/test_checkout_untouched.py`; inspection
+- Status: Approved
+- History: moved here at the merge 2026-11-29 (G-V4.TINY, commit phase); form only by D-815: check IDs written out, `Requirement:` added from the checks' Verifies, group renamed for the `## Groups` table; Text, Kind, Rationale unchanged
+
+### TR-TINY-003 – Exact values
+- Applies to: TC-RUN-052, TC-RUN-053, TC-RUN-054, TC-RUN-055, TC-RUN-056, TC-RUN-057, TC-RUN-058, TC-RUN-059, TC-RUN-060
+- Requirement: REQ-RUN-050, REQ-RUN-051, REQ-RUN-052, REQ-RUN-053, REQ-RUN-054, REQ-RUN-055, REQ-RUN-056, REQ-RUN-057, REQ-RUN-058, REQ-RUN-059, REQ-RUN-060
+- Group: Exact values (TINY)
+- Kind: unit
+- Text: The expected model names, notes, options and unload calls shall be compared exactly, as written in the scenarios.
+- Rationale: the notes are what users read; the names decide where a model runs
+- Credibility aspect: reference accuracy (known answers)
+- Verified by: review of the scenarios (signed off as a group)
+- Status: Approved
+- History: moved here at the merge 2026-11-29 (G-V4.TINY, commit phase); form only by D-815: check IDs written out, `Requirement:` added from the checks' Verifies, group renamed for the `## Groups` table; Text, Kind, Rationale unchanged
+
+### TR-TINY-004 – Smoke on the owner's host
+- Applies to: SMOKE-RUN-002
+- Requirement: REQ-RUN-050, REQ-RUN-051, REQ-RUN-058, REQ-RUN-059
+- Group: Setup (TINY)
+- Kind: setup
+- Text: The smoke check shall run on the owner's host (RX 7800 XT, Ollama 0.40.5 in podman) with MP-light and MP-tiny at their digests of `eval-spec.md`, after a `ListAgents` message to running sessions.
+- Rationale: only the real server shows that the model before is unloaded and the tiny one loaded
+- Credibility aspect: measurement conditions (reference environment)
+- Verified by: the smoke record in Deploy
+- Status: Approved
+- History: moved here at the merge 2026-11-29 (G-V4.TINY, commit phase); form only by D-815: check IDs written out, `Requirement:` added from the checks' Verifies, group renamed for the `## Groups` table; Text, Kind, Rationale unchanged
+
+## G-V4.CONTEXT (Plan step 3, 2026-11-28; A-227, A-230, A-231; prefix TR-CONTEXT-; moved at the merge 2026-11-30)
+
+Test requirements of the checks TC-IF-301-41 to 46, TC-IF-104-35, TC-GTB-055 to 069, TC-WFM-174 (changed), TC-WFM-189 to 191, TC-API-069, 070, TC-GA-042 to 051 and SMOKE-CONTEXT-001, from `specs/mia/goals/G-V4.CONTEXT/test-requirements.md` (A-227 and A-230 installed); the checks moved into the test specs of N-3.2, N-2.3, N-2.1 and N-5. Form only: the check IDs of `Applies to` written out (as D-687 for EDIT; `trace_check.py` does not expand ranges), a History line per item; no Text, Kind or Rationale changed. Their groups EX, DA, EP and CR are rows of the `## Groups` table above, shared with CORE, RULES, VIEW, TRANSFER, RUN and EDIT.
+
+### TR-CONTEXT-001 – Exact values
+- Applies to: TC-IF-301-41, TC-IF-301-42, TC-IF-301-43, TC-IF-301-44, TC-IF-301-45, TC-IF-301-46, TC-GTB-055, TC-GTB-056, TC-GTB-057, TC-GTB-058, TC-GTB-059, TC-GTB-060, TC-GTB-061, TC-GTB-062, TC-GTB-063, TC-GTB-064, TC-GTB-065, TC-GTB-066, TC-GTB-067, TC-GTB-068, TC-GTB-069, TC-WFM-174, TC-WFM-189, TC-WFM-190, TC-WFM-191, TC-API-069, TC-API-070, TC-GA-042, TC-GA-043, TC-GA-044, TC-GA-045, TC-GA-046, TC-GA-047, TC-GA-048, TC-GA-049; since A-230 also TC-IF-104-30 (golden 16) and TC-IF-104-35 (golden 17)
+- Requirement: REQ-GTB-061
+- Group: EX
+- Kind: unit
+- Text: The expected values of these checks shall be written as exact values: rule names, lists of parts in order, version numbers, header values, schema answers (accepted, or refused with its detail) and the options and messages the page shows, with no tolerance and no check by "contains" except for the free sentence of a message. For TC-GTB-057 the steps per input kind are: text required (`"a"` accepted; `""`, `5`, missing refused), json object (`{}` accepted; `[]` refused), number whole above 0 (`3` accepted; `0`, `2.5`, `"3"` refused), choice with options `a`, `b` (`"a"` accepted; `"c"` refused), choice with `keep_unknown` (`"c"` accepted).
+- Rationale: every outcome is a name, an order or an equality; a check that ignored the order of parts would hide a broken "one cause, one item" (D-641 (2)) or a rule in the wrong place (REQ-GTB-035).
+- Credibility aspect: reference accuracy
+- Verified by: known answer
+- Sign-off: skimmed as a group
+- Status: Approved
+- History: G-V4.CONTEXT Plan, 2026-11-28, new (approved); Plan step 4 part 2, 2026-11-29, `Applies to` widened by A-230 (D-655, D-656), Draft for the owner's re-approval; approved by the owner on 2026-11-30 (A-230); moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed)
+
+### TR-CONTEXT-002 – The two context graphs of round 06
+- Applies to: TC-GTB-055, TC-GTB-056, TC-WFM-189, TC-WFM-190, TC-WFM-191, TC-API-069, TC-API-070, TC-GA-042, TC-GA-043, TC-GA-044, TC-GA-045, TC-GA-046, TC-GA-047, TC-GA-048, TC-GA-049, TC-GA-050, TC-GA-051
+- Requirement: REQ-GA-055
+- Group: DA
+- Kind: setup
+- Text: The graphs `ctx.lookup` and `ctx.other` shall be those of `proto_checks/cp26_check_fixtures.py` at `prototype/g-v4` commit `079eb7e9` (the round the owner validated, D-645), copied into a test helper with that commit named; a change of either is a change of the test helper (protected) and is reviewed.
+- Rationale: the owner judged the design on these graphs; checks on other data would not show that the built thing is what was validated.
+- Credibility aspect: validity domain
+- Verified by: inspection (the helper's text equals the fixture at that commit)
+- Status: Approved
+- History: moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed)
+
+### TR-CONTEXT-003 – The generated steps
+- Applies to: TC-GTB-062
+- Requirement: REQ-GTB-067
+- Group: DA
+- Kind: setup
+- Text: The generated steps shall be 500 per workflow type, made by a generator with the fixed seeds 1 to 500, each step drawn from: every field of the type present, absent, empty (`""`, `{}`), of the wrong JSON kind, or a boundary number (`0`, `1`, `-1`, `0.5`); plus one extra field in one step of ten. The generator is written and its 1,500 steps are counted by answer (accepted, refused per detail) before the schemas are changed, and the counts are recorded in the check.
+- Rationale: the 20 samples of CP26 found the disagreement; a wider sample shows there is no other. Fixed seeds make the set the same on every run; the check is exact, not statistical.
+- Credibility aspect: repetitions and seeds
+- Verified by: inspection (the recorded counts show every detail of `schema_break` that `TYPE_SCHEMAS` can give, at least once)
+- Status: Approved
+- History: moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed)
+
+### TR-CONTEXT-004 – The throw-away store
+- Applies to: TC-WFM-174, TC-WFM-189, TC-WFM-190, TC-WFM-191, TC-API-069, TC-API-070, TC-GA-050, TC-GA-051
+- Requirement: REQ-WFM-169
+- Group: EP
+- Kind: setup
+- Text: These checks shall run on a files store in a new temporary folder, made by the check and deleted after it, through the real Storage layer and the real Workflow management; never on the live store or a shared one.
+- Rationale: the header is plain data in the `graphs` table, which IF-102 keeps the same on both backends (its contract suite); the files store needs no service. A shared store would let one check see another's versions.
+- Credibility aspect: stand-in fidelity
+- Verified by: inspection (no check opens a path outside its temporary folder)
+- Status: Approved
+- History: moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed)
+
+### TR-CONTEXT-005 – The page on the IF-104 v3 mock
+- Applies to: TC-GA-042, TC-GA-043, TC-GA-044, TC-GA-045, TC-GA-046, TC-GA-047, TC-GA-048, TC-GA-049
+- Requirement: REQ-GA-046
+- Group: EP
+- Kind: setup
+- Text: These checks shall run the real page modules of the Graph app under `node --test`, against the JavaScript mock of IF-104 v3 that G-V4.EDIT's contract suite checks against the real routes, with the `kinds` answer of TC-API-069.
+- Rationale: the mock is only as good as its contract suite (decomposition rule); taking the answer of TC-API-069 keeps the profile the page reads equal to the backend's.
+- Credibility aspect: stand-in fidelity
+- Verified by: the IF-104 v3 contract suite on both sides
+- Status: Approved
+- History: moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed)
+
+### TR-CONTEXT-006 – The real page in Firefox
+- Applies to: TC-GA-050, TC-GA-051
+- Requirement: REQ-GA-055
+- Group: EP
+- Kind: setup
+- Text: These checks shall run the product's page (`graph_app/`, never the prototype page) in headless Firefox through Playwright 1.64.1, against the real backend on the throw-away store of TR-CONTEXT-004, logged in as the owner; a check that cannot start Firefox is skipped with a message and does not count as passed.
+- Rationale: VIEW's browser checks work so (DEP-5, DEP-6); the prototype page differs from the product's (its own stylesheet, 2026-11-28), so only the product page counts.
+- Credibility aspect: measurement conditions
+- Verified by: inspection (the check opens `/` of the backend under test and reads the page's own title)
+- Status: Approved
+- History: moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed)
+
+### TR-CONTEXT-007 – Each rule check can fail
+- Applies to: TC-GTB-063, TC-GTB-064, TC-GTB-065, TC-GTB-066, TC-GTB-067, TC-GTB-068, TC-IF-301-43, TC-IF-301-44, TC-IF-301-45
+- Requirement: REQ-GTB-035
+- Group: CR
+- Kind: setup
+- Text: For each of the rules `header`, `category`, `budget`, `source_note` and `relation`, its checks shall be run once with that rule removed from the registry's context entry and once with the "one cause, one item" exception removed; every such run shall fail at least one of its checks.
+- Rationale: a rule check that stays green without its rule proves nothing; the exceptions of D-641 (2) are the subtle part.
+- Credibility aspect: power and false-alarm rate
+- Verified by: the ten runs, recorded in the implementation log of the task that builds the rules
+- Status: Approved
+- History: moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed); Verify V-5 (D-862): for `budget` and `source_note`, which have no "one cause, one item" exception, the second run removes the rule's subtle condition (a boolean is no number; white space is no note); accepted as the reading of this Text
+
+### TR-CONTEXT-008 – Protected material
+- Applies to: TC-GTB-063, TC-WFM-174, TC-IF-301-41, TC-IF-301-42, TC-IF-301-43, TC-IF-301-44, TC-IF-301-45, TC-IF-301-46; since A-230 also EDIT's checks it changes: TC-IF-104-28, TC-IF-104-30, TC-IF-104-35, TC-API-073, TC-API-075, TC-GA-065, TC-GA-075, SMOKE-EDIT-001 and VIEW's TC-GA-025; since A-227 also the checks that save or read the older context fixtures: TC-WFM-164, TC-WFM-165, TC-WFM-166, TC-WFM-167, TC-WFM-168, TC-WFM-169, TC-WFM-170, TC-WFM-173, TC-WFM-175, TC-WFM-177, TC-GTB-036, TC-WFM-184, the TRANSFER checks TC-SLY-009, TC-SLY-010, TC-SLY-011, TC-SLY-012, TC-SLY-013, TC-SLY-014, TC-SLY-016, TC-SLY-017, TC-SLY-018, TC-SLY-019, TC-SLY-020, TC-SLY-021, TC-SLY-022, TC-SLY-023, TC-SLY-024, TC-SLY-025, TC-SLY-026, TC-SLY-027, TC-SLY-028, TC-SLY-029, TC-SLY-030, TC-SLY-031, TC-SLY-032, TC-SLY-033, TC-SLY-034, TC-SLY-035, TC-SLY-036, TC-SLY-037, TC-SLY-038, TC-SLY-039, TC-SLY-040 and TC-API-060, TC-API-061, TC-API-062, TC-API-063, TC-API-064, TC-API-065, TC-API-066, TC-API-067 (the sample store with `context.cp13`), the VIEW checks that seed `ctx.small`
+- Requirement: REQ-GTB-035
+- Group: CR
+- Kind: setup
+- Text: The protected checks of v1 to v5 shall be unchanged except the files A-225's test amendment names (`tests/acceptance/test_rules_rule_set.py`, `tests/acceptance/contract/test_if_301_v4_rule_set.py`, `tests/helpers/mocks/if_301_graph_tables_v4.py`, `tests/helpers/rules_graphs.py`, the free `tests/test_graph_rule_set.py`, and TC-WFM-174's fixture) and the older context fixtures A-227 names (`tests/fixtures/graphs/context.cp13.json` with its generator `tools/make_core_fixtures.py`, the graph `ctx.small` of `tests/fixtures/graph_view/graphs.json`, and the context graphs written in `tests/acceptance/test_core_context_and_history.py`, `tests/acceptance/test_core_both_stores.py` and `tests/acceptance/test_rules_save.py`). A-227 adds to those context graphs only a header (categories, relations, budget), relations and source notes, and changes no expected value; all of them change only by these amendments, written outside the implementing session. Since A-230 the files A-230 names also: `tests/helpers/edit_fixtures.py` (`ctx.one` with a header and source notes), `tests/helpers/graph_edit_page.mjs` (the same for the JS seed), both v3 mocks `tests/helpers/mocks/if_104_v3_graph_api.py` and `.mjs` (the context entry, the context rules, route 8's `refused`), both v3 suites `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `.test.mjs` (golden 9's context entry, golden 16 for golden 13, golden 17), `tests/acceptance/test_edit_backend.py` (TC-API-073 without the context entry, TC-API-075 on `demo.one`), `tests/acceptance/graph_edit_page.test.mjs` (TC-GA-065 and TC-GA-075 on `demo.one`), `tests/smoke/smoke_edit.py` (`context` editable), VIEW's `tests/acceptance/graph_view_page.test.mjs` (TC-GA-025 without `ctx.small`, A-230 Q-2), `contracts/IF-104-graph-api.md` and TD-120 in `specs/mia/deferred.md`. A-230 changes in EDIT's checks only what follows from context graphs being editable and from TD-120's target (D-655, D-656), and no other expected value.
+- Rationale: the context rule list changes from three to eight (REQ-GTB-035), so the context graphs the older checks save must keep the eight rules; giving them a header and source notes keeps what each check is about, while a check that tested only its own rule would otherwise also meet the new ones (D-649: 68 failures on a scratch copy without A-227). Nothing else of v1 to v5 may change (checked 2026-11-28: 422 and 1141 tests pass with the tightened tool).
+- Credibility aspect: reviewer independence
+- Verified by: the diff of the protected folders and of the two fixture files against `plan-baseline-context` at Verify
+- Status: Approved
+- History: G-V4.CONTEXT Plan, 2026-11-28, new (approved); Plan step 4, 2026-11-29, changed by A-227 (D-649: the older context fixtures, the widened file list), Draft for the owner's re-approval; Plan step 4 part 2, 2026-11-29, widened by A-230 (D-655, D-656: EDIT's files that follow from editable context graphs and TD-120), Draft for the owner's approval; approved by the owner (A-227,A-230); moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed); Text tidied at the merge by the owner: the approved texts of A-227 and A-230 written as one, the text in force until A-227 dropped (no requirement changed)
+
+### TR-CONTEXT-009 – The injected text
+- Applies to: TC-GA-050
+- Requirement: REQ-GA-054
+- Group: CR
+- Kind: setup
+- Text: The payloads shall be `<img src=x onerror=alert(1)>`, `<script>alert(1)</script>`, `"><b>x</b>`, `&lt;i&gt;` and a label of 300 characters with a new line; the check counts `img`, `script` and `b` elements in the page and the picture's labels before and after, and listens for any dialog.
+- Rationale: covers element injection, script, attribute break-out, entity decoding and long text; counting elements and dialogs catches injection whichever part of the page or the picture does it.
+- Credibility aspect: validity domain
+- Verified by: inspection (the check fails on a page that sets `innerHTML` from one field, tried once at Implement)
+- Status: Approved
+- History: moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed)
+
+### TR-CONTEXT-010 – The smoke check reads the live store only
+- Applies to: SMOKE-CONTEXT-001
+- Requirement: REQ-GTB-067
+- Group: EP
+- Kind: setup
+- Text: SMOKE-CONTEXT-001 shall run on the target host before the release is started, reading every stored graph of the live store (the store setting of the deployment) through the Storage layer, read only, and shall list each graph it finds with what it breaks; it writes nothing and changes no version.
+- Rationale: D-639 F2 and F4 rest on "none exist in the live store"; only the live store can show it, and a smoke check must not change what it checks.
+- Credibility aspect: measurement conditions
+- Verified by: inspection (the smoke script opens the store read only; its run is recorded in the deployment record)
+- Status: Approved
+- History: moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed)

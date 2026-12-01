@@ -29,7 +29,8 @@ TEXT = {
     "unsupplied_input": "an input of the step has no writer, no start value in the graph and no value given with the run",
 }
 WORKFLOW_RULES = ["step_identity", "step_kind", "connection_endpoints", "duplicate_connection", "adjacency", "single_writer", "stop_limit", "cycle"]
-CONTEXT_RULES = ["step_identity", "connection_endpoints", "duplicate_connection"]
+# A-225 (IF-301 v6, REQ-GTB-035 changed): the eight rules of the context kind
+CONTEXT_RULES = ["header", "step_identity", "connection_endpoints", "duplicate_connection", "category", "budget", "source_note", "relation"]
 SKILL_COUNT = 16
 # Skills added after the oracle was recorded at goal/v4 (A-300, D-888): the oracle holds no answer for them, so the checks against it skip them.
 # G-V4.BUILDER adds context_build.md; a later skill is added here by an amendment of its own.
@@ -57,6 +58,18 @@ def master(step_id, stop=None):
 
 def connection(conn_id, start, end, **fields):
     return {"id": conn_id, "from": start, "to": end, "data": dict(fields)}
+
+
+def sound_context(graph_to_fill, category="entity", relation="linked"):
+    """A-225: the context graph with a header that lists `category` and a relation `relation` from it to it, a source note on every step and
+    connection and the relation on every connection, so that it keeps the rules header, category, budget, source_note and relation of IF-301 v6"""
+    graph_to_fill["categories"] = [{"id": category, "fields": []}]
+    graph_to_fill["relations"] = [{"name": relation, "from": [category], "to": [category]}]
+    for part in graph_to_fill["nodes"] + graph_to_fill["edges"]:
+        part["data"]["source"] = "the check"
+    for edge in graph_to_fill["edges"]:
+        edge["data"]["relation"] = relation
+    return graph_to_fill
 
 
 def graph(nodes, edges, kind=None, graph_id="g"):

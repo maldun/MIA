@@ -16,9 +16,10 @@ async function opened(ids, open) {
 const writes = (mock) => mock.requests.filter((r) => r.method !== 'GET' && r.path !== '/api/login' && !r.path.endsWith('/check'));
 
 test('REQ-GA-056: Edit is offered on the current version of an editable kind only', async () => {
-  // Example: cp2.multi version 4 -> Edit offered; version 2 -> not offered, edit() opens nothing; ctx.one (context) -> not offered.
+  // Example: cp2.multi version 4 -> Edit offered; version 2 -> not offered, edit() opens nothing; odd.plan (kind plan) -> not offered.
+  // (odd.plan, not ctx.one: context graphs are editable since G-V4.CONTEXT's A-230)
   // Given cp2.multi open at its current version
-  const { root, viewer, editor } = await opened(['cp2.multi', 'ctx.one'], 'cp2.multi');
+  const { root, viewer, editor } = await opened(['cp2.multi', 'odd.plan'], 'cp2.multi');
   // Then Edit is offered
   assert.equal(offered(root, '#edit-start'), true);
   // When an older version is shown
@@ -29,7 +30,7 @@ test('REQ-GA-056: Edit is offered on the current version of an editable kind onl
   await editor.edit();
   assert.equal(editor.state().editing, false);
   // When a graph of a kind that is not editable is opened
-  await viewer.open('ctx.one');
+  await viewer.open('odd.plan');
   await settle();
   // Then Edit is not offered
   assert.equal(offered(root, '#edit-start'), false);

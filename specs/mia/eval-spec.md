@@ -9,6 +9,7 @@ Why this file: the owner set four requirements out of G-V1 because no eval crite
 |---|---|---|---|---|---|
 | MP-light | gemma4:12b-it-qat | sha256:38044be4f923e5a55264ed7df4eaac2676651a905f735197c504045140c02bd3 | Q4_0 (QAT), 11.9B | num_ctx=8192, temperature=0, seed=7 (evaluation) | Ollama 0.40.5 in podman (container `ollama`), OLLAMA_MAX_LOADED_MODELS=1, OLLAMA_NUM_PARALLEL=1 |
 | MP-full | gemma4:26b | sha256:001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c | Q4_K_M, 25.2B | not used for criteria in G-V1 (18 GB, does not fit the 16 GB GPU alone) | the same |
+| MP-tiny | llama3.2:latest | sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72 | Q4_K_M, 3.2B | `llm_options_tiny` (num_ctx=8192 in the compose config); no criterion decided on it (D-810 (3)); informative memory_write run only (G-V4.TINY T-03) | the same (digest read 2026-11-29 from `/api/tags`, Ollama 0.40.5) |
 
 The pins are those of `specs/number-gate/eval-spec.md`. Checked on 2026-10-31 with `podman exec ollama ollama list`: the ids `38044be4f923` and `001e5dafc3c7` are unchanged, the server is Ollama 0.40.5 (the full digests were read on 2026-10-24; Verify compares them again with `ollama show`). A pin changes only by amendment, with a new baseline for every suite that uses it. The coder model of the local coder (`xentriom/gemma-4-12B-coder…`) is a development tool, never a pin.
 

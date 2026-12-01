@@ -113,10 +113,11 @@ class Communicator:
     memory_provider = None           # (message) -> the block of memory records that match the message, "" for none (web_app.py sets it with "structured_memory"); None = off
     FULL_PROFILE = "full"
     LIGHT_PROFILE = "light"
+    TINY_PROFILE = "tiny"            # a third, optional model for low load (REQ-RUN-050, FB-10)
     
     def __init__(self,port=11434,address="localhost",protocol="http",version="llama3.2",
                  history_file="memories.json",neutral_emotion="disagree",time_before="1 hour",task_key="TASK",summary_words=2000,calibration_file="calibration.txt",
-                 long_time_history_file="long_time_history.json",max_conversations=30,llm_options=None,think=None,version_light=None,llm_options_light=None,keep_alive=None,default_profile=None,cpu_threads=None,ollama_host=None,**_):
+                 long_time_history_file="long_time_history.json",max_conversations=30,llm_options=None,think=None,version_light=None,llm_options_light=None,version_tiny=None,llm_options_tiny=None,keep_alive=None,default_profile=None,cpu_threads=None,ollama_host=None,**_):
         self.port = port
         self.address = address
         self.protocol = protocol
@@ -130,12 +131,15 @@ class Communicator:
         self.cpu_threads = parse_cpu_threads(cpu_threads)
         llm_options = add_to_llm_options(llm_options, self.cpu_threads)
         llm_options_light = add_to_llm_options(llm_options_light, self.cpu_threads)
+        llm_options_tiny = add_to_llm_options(llm_options_tiny, self.cpu_threads)
         self.llm_options = llm_options
-        # model profiles: the full model and an optional light one,
+        # model profiles: the full model and an optional light and tiny one,
         # which can be switched at runtime (e.g. if the GPU is needed otherwise)
         self._profiles = {self.FULL_PROFILE:(version,llm_options)}
         if version_light is not None:
             self._profiles[self.LIGHT_PROFILE] = (version_light,llm_options_light)
+        if version_tiny is not None:
+            self._profiles[self.TINY_PROFILE] = (version_tiny,llm_options_tiny)
         self.profile = self.FULL_PROFILE
         # start with the configured profile (if available) without unloading anything
         if default_profile in self._profiles:
@@ -181,7 +185,7 @@ class Communicator:
     
     def set_profile(self,profile):
         """
-        Switches to the model profile (FULL_PROFILE or LIGHT_PROFILE)
+        Switches to the model profile (FULL_PROFILE, LIGHT_PROFILE or TINY_PROFILE)
         and unloads the previous model from the GPU if it is a different one.
         Returns True if the profile is available.
         """

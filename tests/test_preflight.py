@@ -21,6 +21,9 @@ import preflight_agent                            # noqa: E402
 SPEC = os.path.join(REPO, "specs", "mia", "eval-spec.md")
 LIGHT = "sha256:38044be4f923e5a55264ed7df4eaac2676651a905f735197c504045140c02bd3"
 FULL = "sha256:001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c"
+TINY = "sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+# a server with every pin of eval-spec.md; MP-tiny is checked as strictly as the others: llama3.2 is pulled on every host (D-813 (2))
+PINNED = [{"name": "gemma4:12b-it-qat", "digest": LIGHT}, {"name": "gemma4:26b", "digest": FULL}, {"name": "llama3.2:latest", "digest": TINY}]
 
 
 def fake_ollama(models):
@@ -49,7 +52,8 @@ class Pins(unittest.TestCase):
     def test_the_pins_of_the_eval_spec_equal_the_pins_of_the_tools_and_the_compose_config(self):
         """Given the pin table of eval-spec.md, When it is compared with tools/eval.py and deploy/setup_cfg.compose.json, Then the model and the digest agree"""
         pins = preflight_agent.pins_from(__import__("pathlib").Path(SPEC))
-        self.assertEqual(sorted(pins), ["MP-full", "MP-light"])
+        self.assertEqual(sorted(pins), ["MP-full", "MP-light", "MP-tiny"])
+        self.assertEqual(pins["MP-tiny"]["digest"], TINY)
         self.assertEqual(pins["MP-light"]["digest"], LIGHT)
         self.assertEqual(pins["MP-full"]["digest"], FULL)
         with open(os.path.join(REPO, "tools", "eval.py"), encoding="utf-8") as fp:
@@ -60,24 +64,25 @@ class Pins(unittest.TestCase):
             config = json.load(fp)
         self.assertEqual(config["version_light"], pins["MP-light"]["model"])
         self.assertEqual(config["version"], pins["MP-full"]["model"])
+        self.assertEqual(config["version_tiny"] + ("" if ":" in config["version_tiny"] else ":latest"), pins["MP-tiny"]["model"])     # Ollama reads a name without tag as :latest
 
 
 class Server(unittest.TestCase):
     @mark.req("REQ-OPR-006")
     def test_a_server_that_holds_both_pinned_models_passes(self):
-        """Given a server with both models at the pinned digests, When the preflight runs, Then it exits 0 and says PASS for both pins"""
-        url, stop = fake_ollama([{"name": "gemma4:12b-it-qat", "digest": LIGHT}, {"name": "gemma4:26b", "digest": FULL}])
+        """Given a server with every pinned model at its digest, When the preflight runs, Then it exits 0 and says PASS for the server and each pin"""
+        url, stop = fake_ollama(PINNED)
         try:
             out = run(url)
         finally:
             stop()
         self.assertEqual(out.returncode, 0, out.stdout)
-        self.assertEqual(out.stdout.count("| PASS |"), 3)
+        self.assertEqual(out.stdout.count("| PASS |"), 4)
 
     @mark.req("REQ-OPR-006")
     def test_a_changed_digest_stops_the_deployment(self):
         """Given the light model under another digest (a tag that moved), When the preflight runs, Then it exits 1 and names the model change"""
-        url, stop = fake_ollama([{"name": "gemma4:12b-it-qat", "digest": "sha256:" + "ab" * 32}, {"name": "gemma4:26b", "digest": FULL}])
+        url, stop = fake_ollama([{"name": "gemma4:12b-it-qat", "digest": "sha256:" + "ab" * 32}, {"name": "gemma4:26b", "digest": FULL}, {"name": "llama3.2:latest", "digest": TINY}])
         try:
             out = run(url)
         finally:
@@ -114,8 +119,8 @@ class HostScript(unittest.TestCase):
 
     @mark.req("REQ-OPR-001")
     def test_a_host_with_podman_and_the_pinned_models_passes_and_names_what_a_fresh_checkout_lacks(self):
-        """Given podman, a server with both pins and a checkout, When deploy/preflight.sh runs, Then it exits 0 and prints Preflight OK"""
-        url, stop = fake_ollama([{"name": "gemma4:12b-it-qat", "digest": LIGHT}, {"name": "gemma4:26b", "digest": FULL}])
+        """Given podman, a server with every pin and a checkout, When deploy/preflight.sh runs, Then it exits 0 and prints Preflight OK"""
+        url, stop = fake_ollama(PINNED)
         try:
             out = self.script(url)
         finally:
@@ -128,7 +133,7 @@ class HostScript(unittest.TestCase):
     def test_the_kokoro_check_follows_mia_kokoro_dir_and_wants_both_files(self):
         """Given MIA_KOKORO_DIR with no files, with one file, and with both, When deploy/preflight.sh runs, Then it warns naming the folder and the missing file, and is quiet with both"""
         import tempfile
-        url, stop = fake_ollama([{"name": "gemma4:12b-it-qat", "digest": LIGHT}, {"name": "gemma4:26b", "digest": FULL}])
+        url, stop = fake_ollama(PINNED)
         try:
             folder = tempfile.mkdtemp()
             empty = self.script(url, MIA_KOKORO_DIR=folder)
@@ -147,7 +152,7 @@ class HostScript(unittest.TestCase):
     @mark.req("REQ-OPR-001")
     def test_a_container_side_ollama_url_is_checked_through_the_host_loopback(self):
         """Given OLLAMA_URL names host.containers.internal (or host.docker.internal), which only containers resolve, When deploy/preflight.sh runs on the host, Then it checks 127.0.0.1 on the same port, says so, and passes (VIEW Deploy finding F-2)"""
-        url, stop = fake_ollama([{"name": "gemma4:12b-it-qat", "digest": LIGHT}, {"name": "gemma4:26b", "digest": FULL}])
+        url, stop = fake_ollama(PINNED)
         port = url.rsplit(":", 1)[1]
         try:
             outs = {name: self.script("http://%s:%s" % (name, port)) for name in ("host.containers.internal", "host.docker.internal")}
@@ -161,7 +166,7 @@ class HostScript(unittest.TestCase):
     @mark.req("REQ-OPR-001")
     def test_no_podman_and_a_moved_digest_each_stop_it(self):
         """Given no podman, and then a moved digest, When deploy/preflight.sh runs, Then it exits 1 and says which"""
-        url, stop = fake_ollama([{"name": "gemma4:12b-it-qat", "digest": LIGHT}, {"name": "gemma4:26b", "digest": FULL}])
+        url, stop = fake_ollama(PINNED)
         try:
             no_podman = self.script(url, with_podman=False)
         finally:

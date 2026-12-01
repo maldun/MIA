@@ -309,8 +309,12 @@ class GraphWriter:
         self.storage, self.reader = Storage(backend), reader
 
     def check(self, graph_id, body):
-        """the rule report of a working copy under the stored graph's kind; nothing is stored (REQ-API-031)"""
-        return {"rules": graph_rule_set.rule_report(self.reader.sent_graph(graph_id, body)[1])}
+        """the rule report of a working copy under the stored graph's kind; nothing is stored (REQ-API-031). With no rule broken also the record
+        check's refusal as `refused`, so the page withholds Keep before Keep refuses (TD-120's target, D-656; only then, D-657 Q-5)."""
+        graph = self.reader.sent_graph(graph_id, body)[1]
+        rules = graph_rule_set.rule_report(graph)
+        refused = None if rules else graph_model.GraphModel(self.storage).record_refusal(graph)
+        return {"rules": rules, **({"refused": refused} if refused else {})}
 
     def editable(self, graph_id):
         """the guard of save and restore, before the body (REQ-API-074, 075, ASM-12): the stored kind against the same answer as route 12"""

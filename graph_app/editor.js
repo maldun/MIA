@@ -5,17 +5,20 @@
 // Discard and leaving ask first (REQ-GA-068, 069); the status bar says the edit state (REQ-GA-017 changed). Outside a session it offers
 // Restore in the history and for an older version shown (REQ-GA-070, 071); a kind it cannot change is named with its reason (REQ-GA-078).
 // Forms come from the profile (edit-panel.js, HR-001). Every text from the store or the owner goes in as text, never as markup.
-import { profileOf, kindOf, workingCopy, addStep, removeStep, removeConnection, addConnection, changeData } from './edit-model.js';
-import { fieldControl, itemForm, option } from './edit-panel.js';
+import { profileOf, kindOf, workingCopy, addStep, removeStep, removeConnection, addConnection, changeData, profileFor, connectionFields,
+  headerText, setHeader, copyDefinitions } from './edit-model.js';
+import { fieldControl, itemForm, option, headerPart } from './edit-panel.js';
 import { start, push, undo as undone, redo as redone, canUndo, canRedo } from './undo-stack.js';
 
 const KEEP_NOTE = 'Fix the rules above to keep';
 const WORDS = { add_step: 'added step', remove_step: 'removed step', change_step: 'changed step', add_connection: 'added connection',
-  remove_connection: 'removed connection', change_connection: 'changed connection' };
+  remove_connection: 'removed connection', change_connection: 'changed connection', change_header: 'changed header field' };
 const changes = (n) => `${n} change${n === 1 ? '' : 's'}`;
 /** a connection's ends in the changes, so its steps are named (REQ-GA-087: as text) */
 const ends = (e) => { const link = e.after ?? e.before; return link?.from !== undefined ? ` from ${link.from} to ${link.to}` : ''; };
 const ruleText = (r) => `${r.rule}: ${r.text} (${(r.parts ?? []).join(', ')})`;
+const NO_RELATION = 'No relation of this graph allows this connection.';
+const fromHeader = (profile) => profile?.types_from === 'header';
 
 export function createEditor({ document, viewer, api }) {
   const el = (tag, attrs = {}, ...children) => {
@@ -67,6 +70,8 @@ export function createEditor({ document, viewer, api }) {
   let restoring = false;   // a restore is being written: the history entry's own click must not show another version meanwhile
   let historyItems = new Map();   // version -> history entry of the open graph, for its Restore button (REQ-GA-070)
   const present = () => session.history.present;
+  /** the profile for the working copy: for a graph whose step types come from its header, they follow every change of it (REQ-GA-046) */
+  const typed = () => profileFor(session.profile, present().working);
 
   function theKinds() {
     kinds ??= api.kinds().then((answer) => (kindsAnswer = answer), () => { kinds = null; return null; });
@@ -81,6 +86,13 @@ export function createEditor({ document, viewer, api }) {
     const lists = {};
     await Promise.all([...names].map(async (name) => { lists[name] = await LIST_SOURCES[name]().catch(() => []); }));
     return lists;
+  }
+
+  /** the other graphs of the opened graph's kind, to copy categories and relations from (REQ-GA-051) */
+  async function copySources(profile, graph) {
+    if (!fromHeader(profile)) return [];
+    const all = await api.listGraphs().catch(() => []);
+    return all.filter((g) => kindOf(g) === kindOf(graph) && g.id !== graph.id).map((g) => g.id);
   }
 
   /** Edit, Restore, the kind note and the status bar's edit state for the version shown (REQ-GA-056, 070, 071, 078, 017 changed); before
@@ -165,18 +177,25 @@ export function createEditor({ document, viewer, api }) {
     const choice = (attrs, label) => { const s = el('select', attrs); return [s, el('label', {}, `${label} `, s)]; };
     const p = { rules: el('ul', { class: 'rules' }), changes: el('ol', { class: 'changes' }), form: part('form'), message: el('p', { 'data-edit-message': '', role: 'alert' }) };
     const [addType, addLabel] = choice({ 'data-add-type': '' }, 'Type');
-    addType.append(...(profile.node_types ?? []).map((t) => option(el, t.type, t.name ?? t.type)));
-    addType.value = profile.node_types?.[0]?.type ?? '';
+    p.addType = addType;
     [p.from, p.fromLabel] = choice({ 'data-connect': 'from' }, 'From');
     [p.to, p.toLabel] = choice({ 'data-connect': 'to' }, 'To');
-    p.fields = (profile.connection_fields ?? []).map((f) => fieldControl(el, f, '', { 'data-connect-field': f.name }, session.lists));
+    p.fields = (profileFor(profile, present().working).connection_fields ?? [])
+      .map((f) => ({ ...fieldControl(el, f, '', { 'data-connect-field': f.name }, session.lists), field: f }));
+    for (const end of [p.from, p.to]) end.addEventListener('change', () => renderRelations());
+    const header = fromHeader(profile);
+    p.connectNote = header ? [el('p', { 'data-connect-note': '', class: 'hint' })] : [];
+    if (header) p.header = headerPart(el, { sources: session.copySources, setText: (text) => applyHeaderText(text),
+      copy: (from, categories, relations) => controller.copyDefinitions(from, categories, relations) });
     p.keep = button('edit-keep', 'Keep');
     p.keepPart = part('keep', p.keep);
     // tabindex -1: the panel scrolls, but Firefox would make the scrolling box itself a tab stop before its first control (REQ-GA-083)
     p.aside = el('aside', { 'data-area': 'side-panel', 'aria-label': 'Editing', class: 'area side-panel', tabindex: '-1' }, el('h2', {}, 'Editing'),
       part('rules', el('h3', {}, 'Rules'), p.rules),
       part('add-step', el('h3', {}, 'Add a step'), addLabel, button('add-step', 'Add step')),
-      part('connect', el('h3', {}, 'Connect'), p.fromLabel, p.toLabel, ...p.fields.map((f) => f.label), button('connect-add', 'Add connection'), button('connect-cancel', 'Cancel')),
+      part('connect', el('h3', {}, 'Connect'), p.fromLabel, p.toLabel, ...p.fields.map((f) => f.label), ...p.connectNote,
+        button('connect-add', 'Add connection'), button('connect-cancel', 'Cancel')),
+      ...(p.header ? [p.header.part] : []),
       p.form,
       part('changes', el('h3', {}, 'Changes'), p.changes),
       // Keep and Discard in one footer that stays in view at the panel's bottom (REQ-GA-082, F14)
@@ -203,6 +222,46 @@ export function createEditor({ document, viewer, api }) {
   function resetConnect() {
     for (const end of [panel.from, panel.to]) end.value = end.querySelector('option')?.value ?? '';
     for (const { input } of panel.fields) input.value = '';
+    renderRelations();
+  }
+
+  /** a choice of the list "relations" offers what the chosen ends allow, and the note says when nothing does (REQ-GA-048) */
+  function renderRelations() {
+    const fields = connectionFields(typed(), present().working, panel.from.value, panel.to.value);
+    for (const control of panel.fields) {
+      if (control.field.list !== 'relations') continue;
+      const options = fields.find((f) => f.name === control.field.name).options;
+      const kept = options.includes(control.input.value) ? control.input.value : '';
+      control.input.replaceChildren(...options.map((o) => option(el, o, o)));
+      control.input.value = kept;
+      for (const note of panel.connectNote) note.textContent = options.length > 1 || !panel.from.value || !panel.to.value ? '' : NO_RELATION;
+    }
+  }
+
+  /** typed header text: a text that is not a JSON object of the header fields is named beside it and changes nothing (REQ-GA-049, 050) */
+  async function applyHeaderText(text) {
+    if (!session) return;
+    const result = setHeader(present().working, text);
+    panel.header.error.textContent = result?.error ?? '';
+    if (result && !result.error) await apply(result);
+  }
+
+  /** the type choice of a new step: the profile's types, for a graph of header categories those of the working copy (REQ-GA-046, 057) */
+  function renderTypes() {
+    const types = typed().node_types ?? [];
+    const kept = types.some((t) => t.type === panel.addType.value) ? panel.addType.value : types[0]?.type ?? '';
+    panel.addType.replaceChildren(...types.map((t) => option(el, t.type, t.name ?? t.type)));
+    panel.addType.value = kept;
+  }
+
+  /** the header text follows the working copy (undo, copy); typed text that was refused stays until the header changes */
+  function renderHeader(working) {
+    if (!panel.header) return;
+    const text = headerText(working);
+    if (text === panel.headerShown) return;
+    panel.headerShown = text;
+    panel.header.text.value = text;
+    panel.header.error.textContent = '';
   }
 
   function render() {
@@ -210,19 +269,23 @@ export function createEditor({ document, viewer, api }) {
     const report = session.report;
     // before the first check answered the report is unknown, so the panel claims neither a rule nor that none is broken (REQ-GA-090)
     panel.rules.replaceChildren(...(report.length ? report.map((r) => el('li', { 'data-rule': r.rule }, ruleText(r)))
-      : [session.checked ? el('li', { 'data-rules-ok': '' }, 'No rule is broken.') : el('li', { 'data-rules-unchecked': '' }, 'Not checked yet.')]));
+      : [session.refused ? el('li', { 'data-refused': session.refused.rule }, `${session.refused.rule}: ${session.refused.detail ?? ''}`)
+        : session.checked ? el('li', { 'data-rules-ok': '' }, 'No rule is broken.') : el('li', { 'data-rules-unchecked': '' }, 'Not checked yet.')]));
+    renderTypes();
     renderEnds(working);
+    renderHeader(working);
     panel.changes.replaceChildren(...entries.map((e, i) => changeItem(e, i)));
     offer(panel.keep, keepOffered());
     panel.keepPart.querySelector('[data-keep-note]')?.remove();
-    if (report.length) panel.keepPart.insertBefore(el('p', { 'data-keep-note': '' }, KEEP_NOTE), panel.message);
+    if (report.length || session.refused) panel.keepPart.insertBefore(el('p', { 'data-keep-note': '' }, KEEP_NOTE), panel.message);
     panel.message.textContent = [session.message, session.checkProblem].filter(Boolean).join(' ');
     offer(undoButton, canUndo(session.history));
     offer(redoButton, canRedo(session.history));
   }
 
-  /** Keep is offered once something changed, while the last check answered with no broken rule (REQ-GA-062) */
-  const keepOffered = () => session.changedOnce && !session.pending && !session.checkProblem && session.report.length === 0;
+  /** Keep is offered once something changed, while the last check answered with no broken rule and no refusal of the record check
+   *  (REQ-GA-062; D-656) */
+  const keepOffered = () => session.changedOnce && !session.pending && !session.checkProblem && session.report.length === 0 && !session.refused;
 
   /** the connection form's ends: exactly the working copy's steps (REQ-GA-060), a chosen end kept while it is there */
   function renderEnds(working) {
@@ -232,6 +295,7 @@ export function createEditor({ document, viewer, api }) {
       end.replaceChildren(...ids.map((id) => option(el, id, id)));
       end.value = kept;
     }
+    renderRelations();
   }
 
   function changeItem(e, i) {
@@ -252,7 +316,8 @@ export function createEditor({ document, viewer, api }) {
       panel.form.replaceChildren(el('h3', {}, 'Form'), el('p', { class: 'hint' }, 'Select a step or a connection to change it.'));
       return;
     }
-    panel.form.replaceChildren(...itemForm(el, { what, item, profile: session.profile, lists: session.lists,
+    const profile = step ? typed() : { ...typed(), connection_fields: connectionFields(typed(), present().working, item.from, item.to) };
+    panel.form.replaceChildren(...itemForm(el, { what, item, profile, lists: session.lists,
       apply: (data) => apply(changeData(present().working, what, item.id, data)),
       remove: () => (step ? controller.removeStep(step) : controller.removeConnection(connection)) }));
   }
@@ -279,9 +344,10 @@ export function createEditor({ document, viewer, api }) {
     render();
     renderForm();
     let report = null;
+    let refused = null;
     let problem = '';
     try {
-      report = (await api.check(s.id, present().working)).rules;
+      ({ rules: report, refused = null } = await api.check(s.id, present().working));
     } catch (err) {
       problem = `The rules could not be checked (${err?.code ?? err?.status ?? 'no answer'}); Keep waits for a check.`;
     }
@@ -290,6 +356,7 @@ export function createEditor({ document, viewer, api }) {
     s.checkProblem = problem;
     if (report) {
       s.report = report;
+      s.refused = refused;
       s.checked = true;
     }
     render();
@@ -327,11 +394,13 @@ export function createEditor({ document, viewer, api }) {
       if (!owner || session || !opened || opened.version !== opened.current) return;
       const { editable, profile } = profileOf(await theKinds(), kindOf(opened.graph));
       if (!editable || session) return;
-      const lists = await theLists(profile);
+      const graph = opened.graph;
+      const [lists, sources] = await Promise.all([theLists(profile), copySources(profile, graph)]);
       if (session) return;
       watchUnload();
-      session = { id: opened.graph.id, version: opened.version, profile, lists, history: start({ working: workingCopy(opened.graph), entries: [] }),
-        reasons: [], report: [], checked: false, pending: false, checkProblem: '', message: '', changedOnce: false, seq: 0, selected: {} };
+      session = { id: graph.id, version: opened.version, profile, lists, copySources: sources,
+        history: start({ working: workingCopy(graph, profile), entries: [] }), reasons: [], report: [], refused: null, checked: false,
+        pending: false, checkProblem: '', message: '', changedOnce: false, seq: 0, selected: {} };
       panel = buildPanel(profile);
       root.insertBefore(panel.aside, picture.nextElementSibling);
       root.classList.add('editing');
@@ -343,7 +412,7 @@ export function createEditor({ document, viewer, api }) {
       await redrawAndCheck();
     },
     /** a step of a profile type with its start content and a free ID; resolves to the ID (REQ-GA-057) */
-    async addStep(type) { return session ? apply(addStep(present().working, type, session.profile)) : undefined; },
+    async addStep(type) { return session ? apply(addStep(present().working, type, typed())) : undefined; },
     /** REQ-GA-058 */
     async removeStep(id) { if (session) await apply(removeStep(present().working, id)); },
     async removeConnection(id) { if (session) await apply(removeConnection(present().working, id)); },
@@ -352,7 +421,28 @@ export function createEditor({ document, viewer, api }) {
       if (!session) return;
       panel.from.value = from;
       panel.to.value = to;
+      renderRelations();
       panel.from.focus?.();
+    },
+    /** copies categories (IDs or names) and relations (names) of another graph into the working copy's header as one change; what the
+     *  header already has is named (REQ-GA-051, A-230 note); resolves after the drawing and the check */
+    async copyDefinitions(fromGraphId, categoryIds, relationNames) {
+      if (!session || !fromHeader(session.profile)) return;
+      const s = session;
+      let source;
+      try {
+        source = (await api.readGraph(fromGraphId)).graph;
+      } catch (err) {
+        if (session === s) panel.header.message.textContent = `${fromGraphId} could not be read (${err?.code ?? err?.status ?? 'no answer'}).`;
+        return;
+      }
+      if (session !== s) return;
+      const copied = copyDefinitions(present().working, source, categoryIds, relationNames);
+      panel.header.message.textContent = [copied.present.length ? `Already in this graph: ${copied.present.join(', ')}.` : '',
+        copied.missing.length ? `Not in ${fromGraphId}: ${copied.missing.join(', ')}.` : '',
+        copied.brought.length ? `Brought along for the relations: ${copied.brought.join(', ')}.` : '',
+        ...copied.clashes.map((c) => `Not brought along: ${c.id}, this graph has the name ${c.name} as ${c.as}.`)].filter(Boolean).join(' ');
+      if (copied.entries.length) await apply(copied);
     },
     /** REQ-GA-063 */
     async undo() {

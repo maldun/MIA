@@ -19,16 +19,19 @@ from storage_files import FileBackend                                           
 TABLES = ("graph_nodes", "graph_edges", "context_nodes", "context_edges", "graphs")
 
 
+# Since IF-301 v6 (D-654) every context graph here lists its category and relation and every item has a source note, so the eight context rules
+# name only what a test breaks on purpose.
 def step(local_id, category="claim", **fields):
-    return {"id": local_id, "data": dict({"type": category}, **fields)}
+    return {"id": local_id, "data": dict({"type": category, "source": "owner"}, **fields)}
 
 
 def link(edge_id, start, end):
-    return {"id": edge_id, "from": start, "to": end, "data": {}}
+    return {"id": edge_id, "from": start, "to": end, "data": {"relation": "about", "source": "owner"}}
 
 
 def context(graph_id, nodes, edges, description="d"):
-    return {"id": graph_id, "kind": "context", "context_graph_id": "", "testbench_id": "", "description": description, "nodes": nodes, "edges": edges}
+    return {"id": graph_id, "kind": "context", "context_graph_id": "", "testbench_id": "", "description": description, "nodes": nodes, "edges": edges,
+            "categories": [{"id": "claim", "fields": []}], "relations": [{"name": "about", "from": ["claim"], "to": ["claim"]}]}
 
 
 def workflow(graph_id):
@@ -142,6 +145,53 @@ class ContextGraphs(unittest.TestCase):
         # Then
         self.assertEqual((result.saved, result.version), (True, 1))
         self.assertEqual(self.counts(), {"graph_nodes": 0, "graph_edges": 0, "context_nodes": 0, "context_edges": 0, "graphs": 1})
+
+    @mark.req("REQ-WFM-169", "REQ-WFM-170")
+    def test_a_changed_relation_alone_makes_a_new_header_version(self):
+        """A change of the relations only writes a new header and no member record; each version reads back with its own relations.
+
+        Example: c with relation about, then also cites -> header versions 1 and 2; context_nodes and context_edges one version each.
+        """
+        # Given
+        first = context("c", [step("a"), step("b")], [link("e1", "a", "b")])
+        second = context("c", [step("a"), step("b")], [link("e1", "a", "b")])
+        second["relations"].append({"name": "cites", "from": ["claim"], "to": ["claim"]})
+        # When
+        results = [self.model.save_graph(graph) for graph in (first, second)]
+        # Then
+        self.assertEqual([r.version for r in results], [1, 2])
+        self.assertEqual(self.counts(), {"graph_nodes": 0, "graph_edges": 0, "context_nodes": 2, "context_edges": 1, "graphs": 2})
+        self.assertEqual([self.model.read_graph("c", v)["relations"] for v in (1, 2)], [first["relations"], second["relations"]])
+
+    @mark.req("REQ-WFM-157")
+    def test_a_workflow_graph_keeps_only_its_three_header_fields(self):
+        """The header fields of a context graph are not stored for a workflow graph, so it reads back in the shape it had before.
+
+        Example: workflow w with a stray budget 5 -> header without budget; read_graph has no budget.
+        """
+        # Given
+        graph = dict(workflow("w"), budget=5)
+        # When
+        self.assertTrue(self.model.save_graph(graph).saved)
+        # Then
+        self.assertNotIn("budget", self.storage.get("graphs", "w")["doc"]["data"])
+        self.assertNotIn("budget", self.model.read_graph("w"))
+
+    @mark.req("REQ-WFM-171")
+    def test_the_step_check_reads_the_categories_of_the_graphs_own_header(self):
+        """The record check before writing gets the schemas of the graph's own categories: a step missing a required field is refused there too.
+
+        Example: category claim needs text; step a without text -> schema_break; with text -> no refusal.
+        """
+        # Given
+        def graph(**fields):
+            g = context("c", [step("a", **fields)], [])
+            g["categories"] = [{"id": "claim", "fields": [{"name": "text", "input": "text", "required": True}]}]
+            return g
+        # When: the model's own check runs, as it does after the rule report
+        refusals = [self.model._first_refusal(g, "context", *self.model._scoped(g)) for g in (graph(), graph(text="x"))]
+        # Then
+        self.assertEqual([(r.saved, r.rule) if r else None for r in refusals], [(False, "schema_break"), None])
 
 
 if __name__ == "__main__":

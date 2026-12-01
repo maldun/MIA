@@ -83,6 +83,8 @@ MIA with Ollama, SearXNG, the graph page, an HTTPS front and PostgreSQL as conta
     - "llm_options":{"num_ctx":8192}, (ollama model options, e.g. context size)
     - "version_light":"gemma4:12b-it-qat", (optional: smaller model; switch with /light! and back with /full!, e.g. if the GPU is needed for other programs)
     - "llm_options_light":{"num_ctx":8192}, (options of the light model)
+    - "version_tiny":null, (optional: a tiny model, e.g. "llama3.2", for times of low load; switch with /tiny! and back with /light! or /full!; null = none. Chat turns and memory_write then run on it, the other skills keep their pinned models)
+    - "llm_options_tiny":{"num_ctx":8192}, (options of the tiny model; `{"num_gpu": 0}` keeps it off the GPU, it then runs on the CPU)
     - "keep_alive":"30m", (how long the model stays loaded after a request; avoids cold starts, e.g. for the hourly time check)
     - "think":false, (thinking mode of the model; leave out for model default)
     - "mode":"rocm", (gpu of Ollama: "rocm" (AMD), "nvidia" (needs nvidia-container-toolkit with CDI, see deploy/compose.nvidia.yaml) or "cpu")
@@ -200,6 +202,7 @@ The 3D character only runs in a *secure context*: on `localhost` or over HTTPS. 
     - /break! : shuts down MIA (service). Re-Start where you left of, so itś like she is on break.
     - /light! : switches to the light model (`version_light`) and unloads the full one, to free GPU memory for other programs.
     - /full! : switches back to the full model.
+    - /tiny! : switches to the tiny model (`version_tiny`) and unloads the model before; /light! or /full! switch back.
 
 
 Programm Structure

@@ -519,16 +519,16 @@ Requirements of the subgoal G-V4.GRAPHAPI.RULES (goal record `specs/mia/goals/G-
 ### REQ-GTB-035 – The rules of a context graph
 - Level: low   Subject: Persistence
 - Group: RS
-- Text: The Graph tables shall list in the registry of kinds for the kind `context` the rules `step_identity`, `connection_endpoints` and `duplicate_connection`, in this order, with the definitions used for `workflow`.
-- Rationale: refines HR-001; one definition per rule keeps the context set from drifting (D-404); rule 4 in full, so two identical connections with different IDs are refused (Q-3); CONTEXT may add rules by amendment (FR-75, ASM-4)
-- Parent: HR-001
+- Text: The Graph tables shall list in the registry of kinds for the kind `context` the rules `header`, `step_identity`, `connection_endpoints`, `duplicate_connection`, `category`, `budget`, `source_note` and `relation`, in this order.
+- Rationale: in force: "…the rules `step_identity`, `connection_endpoints` and `duplicate_connection`, in this order, with the definitions used for `workflow`"; changed by D-634 and D-639 F6: the header first, then the shared structural rules with the workflow definitions, then the rules of categories, budget, source note and relations (A-225)
+- Parent: HR-003
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the rules of `context` are exactly these three names in this order; a context graph with two identical connections under different IDs is reported with `duplicate_connection` naming the second ID (exact)
+- Acceptance criterion: `kinds()["context"]["rules"]` is exactly these eight names in this order; `runs` is false; two identical connections under different IDs give `duplicate_connection` naming the second ID, as in force (exact)
 - Binding: fixed
-- Verified by: TC-GTB-037, TC-GTB-038
+- Verified by: TC-GTB-037, TC-GTB-038 (changed), TC-IF-301-43, TC-GTB-063
 - Status: Verified
-- History: G-V4.GRAPHAPI.RULES Plan step 1b, 2026-11-22, new (basis: prototype round 04, finding 7); verified (G-V4.GRAPHAPI.RULES verification report, verdict ticked by the owner 2026-11-22) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RULES/requirements.md` at the merge (plan.md, "At the merge").
+- History: G-V4.GRAPHAPI.RULES Plan step 1b, 2026-11-22, new (basis: prototype round 04, finding 7); verified (G-V4.GRAPHAPI.RULES verification report, verdict ticked by the owner 2026-11-22) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RULES/requirements.md` at the merge (plan.md, "At the merge"); G-V4.CONTEXT Plan step 1b, 2026-11-28, changed (A-225, D-634, D-639 F6: eight rules); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and the approved change written here at the merge (plan.md, "At the merge"); the Status stays Verified (the behaviour of the earlier text is kept or tightened, the checks are green).
 
 ### REQ-GTB-036 – Which kinds can run
 - Level: low   Subject: Persistence
@@ -897,3 +897,182 @@ REQ-GTB-043 (group RV, changed by A-189) is replaced in place above, in the sect
 - Verified by: TC-GTB-052, TC-GTB-053
 - Status: Approved
 - History: G-V4.GRAPHAPI.RUN Plan step 1b, 2026-11-24, new; Approved in batch in Emacs on 2026-11-24; Implement T-02, 2026-11-25, changed: unique text connection IDs (A-189, D-483); Approved confirmed in Emacs on 2026-11-27; verified (G-V4.GRAPHAPI.RUN verification report and re-verify, both boxes ticked by the owner 2026-11-28) and moved here from `specs/mia/goals/G-V4.GRAPHAPI.RUN/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.
+
+## Iteration 4 (goal G-V4.CONTEXT, context graphs in the graph app; moved at the merge 2026-11-30)
+Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONTEXT/`: plan, test requirements TR-CONTEXT-001 to 010, verification report). Verified 2026-11-30 (all boxes ticked by the owner, the first Verify and the re-verify after A-231); Verify findings decided in D-860 to D-864: V-1 closed by A-231, V-2, V-5, V-6 accepted (D-861 to D-863), V-9 accepted as a deviation (D-864), V-3 and V-7 done at the merge, V-4 and V-8 records for the owner. The header, the field language and the eight rules of the context kind are offered through IF-301 v6 (`contracts/IF-301-graph-tables.md`, A-225, A-228); the context profile and the header in the body through IF-104 v3 (A-226 in A-210, A-230). The texts are those of the goal file with the approved changes in force (A-225, A-227 to A-231, the plan gate); the Status lines stay Approved until the owner sets Verified.
+
+## Terms of G-V4.CONTEXT
+| Term | Meaning |
+|---|---|
+| context graph | a stored graph of the kind `context`: the confirmed knowledge a skill's steps may read, each item with its source (D-429 (1)) |
+| header | the graph's own record in the table `graphs`; for a context graph it may hold `categories`, `relations` and `budget` beside the fields every graph has |
+| category | a type of step of one context graph: `{id, name?, fields, need_one_of?}` in its header |
+| relation | a type of connection of one context graph: `{name, from: [category ID], to: [category ID]}` in its header |
+| budget | the number of tokens a skill may read from the graph; absent means no budget |
+| field list | the description of a type of step in the field language of IF-301 v6: fields `{name, input, required?, …}` with `input` one of `text`, `json`, `number`, `choice` |
+| source note | the text in `data.source` of a step or connection that says where the item comes from (ASM-13) |
+| working copy | the editor's unsaved copy of a graph (EDIT, D-631) |
+| rule report | the list of broken rules `[{"rule", "parts", "text"}]` of IF-301 `rule_report` |
+
+## Groups of G-V4.CONTEXT (N-3.2)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 1 | HD | The header of a context graph: what it may hold, kept and versioned with the graph (HR-001) | REQ-GTB-061, REQ-GTB-062 |
+| 2 | FL | One description of a type of step: the schema derived from the field list (HR-002, HR-008) | REQ-GTB-063, REQ-GTB-064, REQ-GTB-065, REQ-GTB-066, REQ-GTB-067 |
+| 3 | RS | The eight rules of the context kind (HR-003) | REQ-GTB-068, REQ-GTB-069, REQ-GTB-070, REQ-GTB-071, REQ-GTB-072; changed in place above: REQ-GTB-035 (group RS of RULES) |
+
+### REQ-GTB-061 – What the header of a context graph may hold
+- Level: low   Subject: Persistence
+- Group: HD
+- Text: The Graph tables shall accept a context graph's header that holds, beside the fields of every header, a well-formed `categories` list, a well-formed `relations` list and a `budget` above 0, each optional.
+- Rationale: refines HR-001; D-632 (applying D-429 (3), (4)); "well-formed" as rule C0 of IF-301 v6; a header without them reads as empty lists (ASM-15), so the context graphs of today keep their header
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 37 of IF-301 v6 gives `None`; the same header without `categories`, `relations` and `budget` gives `None` (exact)
+- Verified by: TC-IF-301-41, TC-GTB-055
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26, `header_problem`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-062 – A malformed header is refused
+- Level: low   Subject: Persistence
+- Group: HD
+- Text: If a context graph's header holds malformed `categories` or `relations`, or a `budget` that is not a finite number above 0, then the Graph tables shall refuse it as `schema_break` naming the first such part.
+- Rationale: refines HR-001; the Storage layer's guard (D-641 (4)): no malformed header is kept even if a caller skips the rule report; the rule report names every part (REQ-GTB-068)
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 37 with `"budget": 0` names `budget`, with `true` names `budget`; with the relation's `to` = `["claim"]` names `relations`; with a category without `id` names `categories`; with a field `input` = `"date"` names `categories.topic` (exact)
+- Verified by: TC-IF-301-41, TC-GTB-056
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP26); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-063 – The schema follows from the field list
+- Level: low   Subject: Persistence
+- Group: FL
+- Text: When `fields_to_schema` of IF-301 is given a type ID and a field list, the Graph tables shall return the JSON schema the field-language table of IF-301 v6 gives for each field.
+- Rationale: refines HR-002; D-633: the field list is the one description; the table fixes each input kind, `required`, paths and the keys that only the form reads
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 38 of IF-301 v6; a field `stop.max_seconds` (`number`, `above` 0, `required`) makes `stop` a required object and refuses `{"stop": {}}` and `{"stop": {"max_seconds": 0}}` (exact)
+- Verified by: TC-IF-301-42, TC-GTB-057
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype rounds 05 CP21 and 06 CP26, `fields_to_schema`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-064 – At least one of a group
+- Level: low   Subject: Persistence
+- Group: FL
+- Text: Where a type has a `need_one_of` group, the Graph tables shall refuse a step whose data holds none of the group's fields.
+- Rationale: refines HR-002; a loop-controlling step needs a stop limit (REQ-WFM-048); the fields of a group share one parent object (IF-301 v6)
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the field list of `master` with the group `stop.max_repetitions`, `stop.max_seconds` refuses `{"type": "master", "toolbox_id": "x", "stop": {}}` and accepts it with either limit (exact)
+- Verified by: TC-GTB-058
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 05 CP21); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-065 – Categories are open
+- Level: low   Subject: Persistence
+- Group: FL
+- Text: The Graph tables shall accept fields of a context step that its category does not list.
+- Rationale: refines HR-002; D-639 F10: knowledge items vary, the editor keeps such fields as "other" text (FR-92); the workflow types stay closed by REQ-GTB-022, in force (decision 13 of IF-301, `closed`)
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 38 (open and closed); a `transform` step with a field `note` is `schema_break` naming `note`, as in v5 (exact)
+- Verified by: TC-IF-301-42, TC-GTB-059
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 10); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-066 – The categories of a header as schemas
+- Level: low   Subject: Persistence
+- Group: FL
+- Text: When `category_schemas` of IF-301 is given the header of a context graph, the Graph tables shall return the schema of every category whose field list is in the field language, keyed by its ID.
+- Rationale: refines HR-002; the `categories` argument of `check_record` keeps its v2 form (A-225 item 2); a malformed category is left out and named by rule `header` (D-641 (2))
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: for golden 37 the answer has the key `topic` with the schema of REQ-GTB-063; with a second category whose field has `input` `"date"` that category is not in the answer and nothing raises (exact)
+- Verified by: TC-GTB-060
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, `category_schemas`); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-067 – A processing step names a tool
+- Level: low   Subject: Persistence
+- Group: FL
+- Text: If a `transform` or `master` step has a `toolbox_id` that is the empty text, then the Graph tables shall refuse it as `schema_break` naming `toolbox_id`.
+- Rationale: refines HR-002 and HR-008; D-639 F2: the stored schema and the field list agree (CP26: 2 of 20 samples differed only here); round 05 finding 11 asked the backend to refuse a step without a tool
+- Parent: HR-008
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 42 of IF-301 v6, for `transform` and for `master`; `toolbox_id` `"x"` is accepted (exact)
+- Verified by: TC-IF-301-46, TC-GTB-061, TC-GTB-062, SMOKE-CONTEXT-001
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 2; checked against the v1 to v5 suites 2026-11-28, A-225 point 5); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-068 – The header rule
+- Level: low   Subject: Persistence
+- Group: RS
+- Text: The Graph tables shall report the rule `header` for a context graph whose `categories` or `relations` are not well-formed, naming each malformed part once.
+- Rationale: refines HR-003; D-639 F6, D-641 (1), (3): a malformed header is named once, before its effects on the steps; the budget is rule `budget` (REQ-GTB-070)
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 40 of IF-301 v6; a header with both a malformed category `topic` and a relation to an unknown category names `categories.topic`, then `relations` (exact)
+- Verified by: TC-IF-301-44, TC-GTB-064, TC-GTB-069
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 6); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-069 – The category rule
+- Level: low   Subject: Persistence
+- Group: RS
+- Text: The Graph tables shall report the rule `category` for every context step whose category is not in the header or whose data does not fit it, unless the rule `header` names that category.
+- Rationale: refines HR-003; D-634 (4); one cause, one item (D-641 (2), as ASM-14)
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 39 (`c1` of the unknown category `claim`), golden 41 (`p1`), and golden 40 (`t1` not named while `categories.topic` is) of IF-301 v6 (exact)
+- Verified by: TC-IF-301-43, TC-IF-301-44, TC-IF-301-45, TC-GTB-065, TC-GTB-069, SMOKE-CONTEXT-001
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-070 – The budget rule
+- Level: low   Subject: Persistence
+- Group: RS
+- Text: The Graph tables shall report the rule `budget`, naming `budget`, for a context graph whose header holds a `budget` that is not a finite number above 0.
+- Rationale: refines HR-003; FR-75 "a budget that is not a positive number"; D-634 (5), D-641 (1); a boolean is not a number
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: budgets `-1`, `0`, `true`, `"5"` and NaN are each named; `2000`, `0.5` and no budget are not (exact)
+- Verified by: TC-IF-301-43, TC-GTB-066, TC-GTB-069
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-071 – The source note rule
+- Level: low   Subject: Persistence
+- Group: RS
+- Text: The Graph tables shall report the rule `source_note` for every step and connection of a context graph whose `data.source` is not a text with a character other than white space.
+- Rationale: refines HR-003; D-634 (6), FR-102: every item says where it comes from (ASM-13); steps are named first, then connections
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 39 (`c1` with `""`); a connection with `"source": "  "` and one without `source` are named after the steps (exact)
+- Verified by: TC-IF-301-43, TC-GTB-067, TC-GTB-069, SMOKE-CONTEXT-001
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+### REQ-GTB-072 – The relation rule
+- Level: low   Subject: Persistence
+- Group: RS
+- Text: The Graph tables shall report the rule `relation` for every context connection whose relation is not in the header or does not allow its ends' categories, unless the rule `category` or `header` names the cause.
+- Rationale: refines HR-003; D-634 (7) typed relations; one cause, one item (ASM-14, D-641 (2))
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 39 with relation `knows` names `e1`; `about` from `topic` to `topic` where `about` allows only `from` `claim` names `e1`; `about` from `topic` to `topic` where `about` allows `from` `topic` and only `to` `claim` names `e1`; golden 40 and 41 do not name it (exact)
+- Verified by: TC-IF-301-43, TC-IF-301-44, TC-IF-301-45, TC-GTB-068, TC-GTB-069
+- Status: Verified
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP27, finding 8); Approved in batch in Emacs on 2026-11-28; G-V4.CONTEXT Verify V-1, 2026-11-30, acceptance criterion extended by a case for the `to` end (amendment A-231, D-860; text unchanged), Draft for the owner's approval; the approved criterion stays in force until then; approved by the owner on 2026-11-30 (D-860, A-231 note signed, 6348fd38); verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
