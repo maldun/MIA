@@ -183,31 +183,49 @@ test('TC-GA-083 REQ-GA-101: a change of the description is named in the line', a
   assert.deepEqual(marks(drawing), []);
 });
 
-test('TC-GA-084 REQ-GA-102: leaving a playback draws the version shown before, or the one chosen', async () => {
-  // Example: version 5 shown, play 4 -> 5 to step 2, End -> picture = version 5 (e1 only), no mark; again to step 2, version 3 chosen -> version 3.
+test('TC-GA-084 REQ-GA-102: End goes to the last step and stays in the playback; another version leaves it', async () => {
+  // Example: version 5 shown, play 4 -> 5 to step 2, End -> mode playback, step 3 of 3, graph = version 5, Forward and End disabled, Back enabled;
+  // Back -> step 2 (End enabled); Start -> step 0; Forward x2, Compare -> End disabled, version 3 chosen -> version 3 (mode record, no mark).
   // Given sequence A; version 5 shown
   const mock = await replayMock();
   await keepSequence(mock, 'A');
-  const { root, viewer, drawing } = await openedAt(mock, 5);
+  const { root, replay, viewer, drawing } = await openedAt(mock, 5);
   const v5 = (await readVersion(mock, 5)).graph;
   const v3 = (await readVersion(mock, 3)).graph;
-  // When the owner plays 4 to 5 up to step 2 and ends
+  // When the owner plays 4 to 5 up to step 2 and presses End
   await choose(root, 4, 5);
   await press(root, '#replay-start');
   await press(root, '#replay-forward', 2);
   await press(root, '#replay-end');
-  // Then the picture is version 5 again, with no mark
+  // Then the playback is still running at its last step, the played graph and the picture are version 5's, Forward is off and Back on
+  assert.deepEqual([state(replay).mode, state(replay).step, state(replay).steps.length], ['playback', 3, 3]);
+  assert.ok(same(state(replay).graph, v5), 'the last step is not version 5');
   assert.deepEqual(drawnIds(drawing), idsOf(v5));
-  assert.deepEqual(marks(drawing), []);
-  // When the owner plays again to step 2 and then chooses version 3 in the history
-  await choose(root, 4, 5);
+  assert.deepEqual([enabled(root, '#replay-back'), enabled(root, '#replay-forward')], [true, false]);
+  // And End is disabled at the last step, like Forward (D-848)
+  assert.equal(enabled(root, '#replay-end'), false, 'End offered at the last step');
+  // When the owner steps back once
+  await press(root, '#replay-back');
+  // Then the playback is at step 2 and End is offered again
+  assert.deepEqual([state(replay).mode, state(replay).step], ['playback', 2]);
+  assert.equal(enabled(root, '#replay-end'), true, 'End not offered in a playback before its last step');
+  // When the owner starts again
   await press(root, '#replay-start');
+  // Then it begins at step 0
+  assert.deepEqual([state(replay).mode, state(replay).step], ['playback', 0]);
+  // When the owner steps forward twice
   await press(root, '#replay-forward', 2);
+  // And compares
+  await press(root, '#replay-compare');
+  // Then End is disabled in the comparison
+  assert.deepEqual([state(replay).mode, enabled(root, '#replay-end')], ['comparison', false]);
+  // When the owner shows version 3 in the history
   await viewer.showVersion(3);
   await settle();
-  // Then the picture is version 3, with no mark
+  // Then the picture is version 3, with no mark, and no playback is running
   assert.deepEqual(drawnIds(drawing), idsOf(v3));
   assert.deepEqual(marks(drawing), []);
+  assert.equal(state(replay).mode, 'record');
 });
 
 // ---- group SJ: span and jumps

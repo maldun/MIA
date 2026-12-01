@@ -171,8 +171,18 @@ class ReplayBrowserCheck(unittest.TestCase):
             self.wait_step(page, before, selector)
 
     def wait_step(self, page, before, selector):
-        modes = {"#replay-start": "playback", "#replay-compare": "comparison", "#replay-end": "record"}
-        if selector in modes:
+        modes = {"#replay-start": "playback", "#replay-compare": "comparison", "#replay-end": "playback"}
+        if selector == "#replay-start":      # a Start after End finds the mode already playback: wait for its step 0 (REQ-GA-102)
+            try:
+                page.wait_for_function("() => { const s = window.graphReplayTest.state(); return s.mode === 'playback' && s.step === 0; }", timeout=STEP)
+            except _timeout:
+                self.fail("#replay-start did not lead to a playback at step 0 (at %r)" % (self.replay_state(page),))
+        elif selector == "#replay-end":      # End goes to the last step and the playback stays (REQ-GA-102, D-848)
+            try:
+                page.wait_for_function("() => { const s = window.graphReplayTest.state(); return s.mode === 'playback' && s.step === s.steps.length && s.step > 0; }", timeout=STEP)
+            except _timeout:
+                self.fail("#replay-end did not reach the last step of a running playback (at %r)" % (self.replay_state(page),))
+        elif selector in modes:
             try:
                 page.wait_for_function("m => window.graphReplayTest.state().mode === m", arg=modes[selector], timeout=STEP)
             except _timeout:
@@ -359,8 +369,7 @@ class ReplayBrowserCheck(unittest.TestCase):
                 for _ in range(6):
                     self.press(page, "#replay-forward")
                     places.append(page.evaluate("() => window.graphViewTest.positions()"))
-                plays.append(places)
-                self.press(page, "#replay-end")
+                plays.append(places)      # the next Start begins a new playback; End is disabled at the last step (D-848)
             # Then every step of version 4 has one place in every state
             for step in ("var.in", "step.write", "var.out"):
                 seen = {(p[step]["x"], p[step]["y"]) for play in plays for p in play if step in p}
@@ -375,8 +384,8 @@ class ReplayBrowserCheck(unittest.TestCase):
     @mark.req("REQ-GA-124")
     def test_TC_GA_101_playback_and_comparison_by_keyboard(self):
         """TC-GA-101: with key presses only the owner opens the history of cp2.multi (sequence A kept), chooses From 4 and To 5, starts, steps
-        forward to the end and back once, ends and compares; each step does what it does by mouse.
-        Example: Enter on #replay-forward three times -> state().step 3; Back -> 2; End -> mode record; Compare -> 3 [data-difference]."""
+        forward to the end and back once, presses End and compares; each step does what it does by mouse.
+        Example: Enter on #replay-forward three times -> state().step 3; Back -> 2; End -> mode playback, step 3 of 3; Compare -> 3 [data-difference]."""
         # Given sequence A kept; the page, no mouse event sent from here on
         page = self.page()
         self.keep(page, "A")
@@ -404,15 +413,19 @@ class ReplayBrowserCheck(unittest.TestCase):
         self.reach(page, "#replay-back")
         page.keyboard.press("Enter")
         page.wait_for_function("() => window.graphReplayTest.state().step === 2", timeout=STEP)
-        # And ends and compares
+        # And presses End: the playback stays, at its last step (REQ-GA-102)
         self.reach(page, "#replay-end")
         page.keyboard.press("Enter")
-        page.wait_for_function("() => window.graphReplayTest.state().mode === 'record'", timeout=STEP)
+        page.wait_for_function("() => { const s = window.graphReplayTest.state(); return s.mode === 'playback' && s.step === 3 && s.steps.length === 3; }", timeout=STEP)
+        # And End is disabled at the last step
+        self.assertTrue(self.need(page, "[data-replay] #replay-end").is_disabled(), "End offered at the last step")
+        # And compares; End is disabled in the comparison
         self.reach(page, "#replay-compare")
         page.keyboard.press("Enter")
         # Then the comparison of 4 and 5 is shown, as by mouse: three differences
         page.wait_for_function("() => window.graphReplayTest.state().mode === 'comparison'", timeout=STEP)
         self.assertEqual(page.locator("[data-replay-list] [data-difference]").count(), 3)
+        self.assertTrue(self.need(page, "[data-replay] #replay-end").is_disabled(), "End offered in a comparison")
 
     def ac1_walk(self, page):
         """AC-1 (TR-REPLAY-006): in EDIT's editor the owner changes var.in's value x -> y ("new input"), adds a data step ("a note step") and gives e1

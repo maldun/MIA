@@ -21,7 +21,7 @@ Every check is exact: the expected value is a list of entries in order, a text t
 | TC-GA-081 | REQ-GA-099 | page | 1 | sequence A; From 4, To 5 | after Start: Back disabled, Forward enabled; after the third Forward: Forward disabled, Back enabled; both stay in the row | exact |
 | TC-GA-082 | REQ-GA-100 | page | 1 | sequence E (version 5: add `var.note`, change `e1`, remove `var.note`, change `step.write`); From 4, To 5 | after entry 1 `var.note` marked added; after 2 `e1` marked changed; after 3 `var.note` drawn and marked removed; after 4 `var.note` not drawn, `step.write` marked changed; at each step no other step or connection carries a mark; the words equal those of the comparison | exact |
 | TC-GA-083 | REQ-GA-101 | page | 1 | sequence A; From 4, To 5; Forward to the third step | the line names the description, `a small workflow` and `a checked workflow`; no step or connection carries a mark | exact |
-| TC-GA-084 | REQ-GA-102 | page | 1 | sequence A; version 5 shown; playback 4 to 5 run to step 2; End; again to step 2, then version 3 chosen in the history | after End the drawn graph is version 5's content, no mark; after the choice version 3's content, no mark | exact |
+| TC-GA-084 | REQ-GA-102 | page | 1 | sequence A; version 5 shown; playback 4 to 5 run to step 2; End; Back; Start again; Forward twice, then version 3 chosen in the history | after End the mode is playback at step 3, the played graph and the drawn graph are version 5's content, Forward and End disabled, Back enabled; Back gives step 2; Start gives step 0; after Compare End is disabled; after the choice version 3's content, no mark, mode record | exact |
 | TC-GA-085 | REQ-GA-103 | page | 1 | sequence B (versions 5, 6, 7); version 5 shown; then version 1 shown | From 4 and To 5 chosen; To offers 5, 6, 7 when From is 4; From offers 1 to 4 when To is 5; on version 1 From = To = 1 and Start disabled | exact |
 | TC-GA-086 | REQ-GA-104, REQ-GA-105 | page | 1 | sequence B (2, 1, 3 editor entries); From 4, To 7; Forward to the end | 6 steps: version 5's entries 1, 2, version 6's entry 1, version 7's entries 1, 2, 3; after steps 2, 3 and 6 the line names versions 5, 6 and 7; the list holds three version lines, each above its entries | exact |
 | TC-GA-087 | REQ-GA-106 | page | 1 | sequence C (versions 1 to 4 before the record, 5 sequence A's entries, 6 a restore of version 1); From 1, To 6 | 7 steps: jumps to versions 2, 3, 4 named "kept before the record existed", the three entries of version 5, a jump naming version 6 and version 1; after each jump the drawn graph is that version's content | exact |
@@ -38,7 +38,7 @@ Every check is exact: the expected value is a list of entries in order, a text t
 | TC-GA-098 | REQ-GA-119 | browser | 2 | Firefox 1280 × 800; sequence B; From 4, To 7 | after Forward twice exactly entry 2 of version 5 is highlighted and inside the list's visible box; after Back twice no entry is highlighted | exact |
 | TC-GA-099 | REQ-GA-120 | page | 1 | sequence A; From 4, To 5; Start, Forward; `step.write` selected; Back; then sequence E at step 3 with `var.note` selected, Forward | after Forward the left column shows `toolbox_id` `t5`; after Back `t4`; with `var.note` gone it shows "Nothing selected" | exact |
 | TC-GA-100 | REQ-GA-121, REQ-GA-122 | browser | 2 | Firefox; sequence B kept on a throw-away files store without a saved arrangement, then with one saved for `var.in`, `step.write`, `var.out`; From 4, To 7, Forward to the end; the same span played twice | every step of version 4 at the same place in every state; `var.note` placed after step 2 without moving another step, at the same place in both plays; with the arrangement the saved places | exact, whole pixels |
-| TC-GA-101 | REQ-GA-124 | browser | 2 | Firefox, key presses only | the owner opens the history of `cp2.multi` (sequence A kept), chooses From 4 and To 5, starts, steps forward to the end and back once, ends and compares; each step reached by keys alone | exact |
+| TC-GA-101 | REQ-GA-124 | browser | 2 | Firefox, key presses only | the owner opens the history of `cp2.multi` (sequence A kept), chooses From 4 and To 5, starts, steps forward to the end and back once, presses End (step 3 of 3, playback running, End then disabled) and compares (End disabled in the comparison); each step reached by keys alone | exact |
 | TC-GA-102 | REQ-GA-125 | page | 1 | sequence A: a record shown, a playback at step 2, a comparison shown | in each state the replay part holds no control other than Start, Back, Forward, End, Compare, From and To; no entry holds an input, a text area or an editable element | exact |
 | TC-GA-103 | REQ-GA-126 | page | 1 | sequence C; the mock's request list cleared after opening; records shown, span 1 to 6 played forward to the end and back to the start, End, Compare 1 and 6 | every request is a GET of route 4, 5, 6 or 7 | exact |
 | TC-GA-104 | REQ-GA-127 | page | 1 | `cp2.multi` version 4 on the JS mock, the owner; Edit; one change; Discard (Yes) | while editing Start and Compare are disabled; after Discard both are enabled | exact |
@@ -143,9 +143,13 @@ SMOKE-REPLAY-001 (above): a measured number for ASM-REPLAY-3, nothing judged, as
 ### TC-GA-084 – Leaving a playback
 - Verifies: REQ-GA-102
 - Given: sequence A; version 5 shown
-- When: the owner plays 4 to 5 up to step 2 and ends; plays again to step 2 and then chooses version 3 in the history
-- Then: after End the picture is version 5 again, with no mark
-- And: after the choice the picture is version 3, with no mark
+- When: the owner plays 4 to 5 up to step 2 and presses End
+- Then: the playback is still running, at its last step (step 3 of 3); the played graph and the picture are version 5's content; Forward and End are disabled and Back is enabled
+- When: the owner steps back once, then starts again
+- Then: the step is 2, and after Start it is 0
+- When: the owner steps forward twice and then chooses version 3 in the history
+- Then: the picture is version 3, with no mark, and no playback is running
+- And: after a Compare (in a playback at step 2) End is disabled
 
 ### TC-GA-085 – Choosing a span
 - Verifies: REQ-GA-103
@@ -259,7 +263,7 @@ SMOKE-REPLAY-001 (above): a measured number for ASM-REPLAY-3, nothing judged, as
 ### TC-GA-101 – Playback and comparison by keyboard
 - Verifies: REQ-GA-124
 - Given: Firefox; key presses only; `cp2.multi` with sequence A kept
-- When: the owner opens its history, chooses From 4 and To 5, starts, steps to the end and back once, ends and compares
+- When: the owner opens its history, chooses From 4 and To 5, starts, steps to the end and back once, presses End and compares
 - Then: each step is reached by keys alone and does what it does by mouse
 
 ### TC-GA-102 – No control alters a change
@@ -272,7 +276,7 @@ SMOKE-REPLAY-001 (above): a measured number for ASM-REPLAY-3, nothing judged, as
 ### TC-GA-103 – The replay part only reads
 - Verifies: REQ-GA-126
 - Given: sequence C; the mock's list of requests emptied after the graph is open
-- When: the owner shows the records, plays 1 to 6 to the end and back to the start, ends and compares 1 and 6
+- When: the owner shows the records, plays 1 to 6 to the end and back to the start, presses End and compares 1 and 6
 - Then: every request sent is a read of the graph, its versions, its arrangement or its record
 
 ### TC-GA-104 – No playback while editing

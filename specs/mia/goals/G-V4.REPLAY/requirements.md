@@ -193,18 +193,18 @@
 - Status: Approved
 - History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-001, A-210); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
 
-### REQ-GA-102 – Leaving a playback
+### REQ-GA-102 – The end of a playback, and leaving it
 - Level: low   Subject: GraphApp
 - Group: PB
-- Text: When the owner ends a playback or shows another version, the Graph app shall draw the version shown before the playback started, or the newly chosen one.
-- Rationale: refines HR-009; a playback is a look at the record and leaves nothing behind (HR-008); the status bar named the shown version throughout (REQ-GA-017)
+- Text: When the owner presses End in a playback, the Graph app shall go to the last step of the playback and keep the playback running, and shall offer End only while a playback runs and is not at its last step; when the owner shows another version, or starts another playback or a comparison, the Graph app shall end the playback and draw the version shown, or the new picture.
+- Rationale: refines HR-009; a playback is a look at the record and leaves nothing behind (HR-008); the status bar named the shown version throughout (REQ-GA-017); D-848 (FB-016): End is "go to the last step", so the owner can step back from it with Back (REQ-GA-099); at the last step End is disabled like Forward, and in a comparison or with no playback it is disabled (the owner's answer, D-848); there is no control to end a playback without showing another version (a Stop is noted for a later goal), and the seven controls stay
 - Parent: HR-009
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: version 5 shown, playback 4 to 5 run to step 2, End: the picture is identical to version 5 with no mark; a playback ended by choosing version 3 in the history draws version 3 (exact)
+- Acceptance criterion: version 5 shown, playback 4 to 5 (three steps) run to step 2, End: the mode stays playback at step 3, the played graph is identical to version 5, Forward and End are disabled and Back enabled; Back once gives step 2; Start again after End begins at step 0; in a comparison End is disabled; a playback ended by choosing version 3 in the history draws version 3 with no mark and no playback running (exact)
 - Verified by: TC-GA-084
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, HR-008); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, HR-008); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); A-252 (D-848, FB-016): End goes to the last step and stays in the playback (title, text, rationale and criterion changed; draft, Status unchanged)
 
 ## Group SJ – span and jumps
 
@@ -490,12 +490,12 @@
 ### REQ-GA-124 – Replay by keyboard
 - Level: low   Subject: GraphApp
 - Group: LY
-- Text: The Graph app shall let the owner choose From and To, start, step forward and back, end a playback and compare with the keyboard alone.
+- Text: The Graph app shall let the owner choose From and To, start, step forward and back, go to the end of a playback and compare with the keyboard alone.
 - Rationale: D-704: NFR-14 ("works by keyboard") holds for the viewer (REQ-GA-041) and the editor (REQ-GA-085); without it the replay part would be the one part a keyboard cannot reach. NFR-14 is in REPLAY's scope as "partly"
 - Parent: HR-009, NFR-14
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: in Firefox with key presses only, the owner opens the history of `cp2.multi`, chooses From 4 and To 5, starts, steps forward to the end and back once, ends, and compares (exact)
+- Acceptance criterion: in Firefox with key presses only, the owner opens the history of `cp2.multi`, chooses From 4 and To 5, starts, steps forward to the end and back once, presses End (the last step of the playback is reached, the playback still running) and compares (exact)
 - Verified by: TC-GA-101
 - Status: Approved
 - History: G-V4.REPLAY Plan step 1b, 2026-11-29, new as a suggestion (basis: NFR-14, REQ-GA-041, REQ-GA-085); kept by the owner's answer D-704; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
@@ -523,7 +523,7 @@
 - Parent: HR-008
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: on the JS mock during a session of showing records, playing a span with a jump forward and back, ending and comparing, every request is a GET of route 4, 5, 6 or 7 (exact)
+- Acceptance criterion: on the JS mock during a session of showing records, playing a span with a jump forward and back, pressing End and comparing, every request is a GET of route 4, 5, 6 or 7 (exact)
 - Verified by: TC-GA-103
 - Status: Approved
 - History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-008, D-696); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
