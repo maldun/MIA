@@ -31,7 +31,8 @@
 | Second fix round, A-245 (D-580, D-581), R-2, V-7a | `d5cf563f`, `ca8565bd`, `8aa288f5` (owner, install), `53cb830c`, `4b4fe26c` (owner, Status lines) | REQ-WFM-206, 207, 225, REQ-RUN-063 (criteria) |
 | Re-verify of the second round, verdict | `f9fbc2f5`, `5df439db` (owner) | – |
 | Commit phase: `goal/v4` merged in | `efdbb310` | – |
-| Commit phase: R-3 wording, this merge request | (this commit) | – |
+| Commit phase: R-3 wording, this merge request | `cd012b72` (with D-582, A-246 drafts), `ca39df6a` (A-246 installed) | REQ-RUN-065 |
+| Commit phase: requirements and checks moved into the node files, model, owner script | (this commit) | REQ-WFM-200 to 234 (without 220), REQ-SLY-040, REQ-RTB-040, REQ-RUN-061 to 065 |
 
 The other commits are handovers and decisions (`docs:`) and other lines' work that came in with the merge of `goal/v4`. One commit per task (T-01 to T-06); the history is kept as it is: no squash, no rebase (the branch is pushed).
 
@@ -76,12 +77,12 @@ None to a prompt, skill, pipeline, model call, tool or model pin. The import wri
 | JavaScript `node --test "tests/js/*.test.mjs" "tests/acceptance/*.test.mjs"` | 333 tests, 333 pass, 0 fail, 0 skipped |
 | PostgreSQL | `tests/test_storage_postgres.py`: 45 tests OK (throwaway postgres:16, not skipped); `contract_postgres.sh` (IF-102): 12 tests OK |
 | Model | `check_sysml.sh`: 4 files, 0 errors, 0 warnings; `check_sysml_model.py`: OK (notes only: parts without a requirement, among them `taskRuntime.graphMigration`; 40 acceptance criteria) |
-| Traceability | 613 ERROR lines against 582 on `goal/v4`; the 31 more are all MIGRATION's requirements (REQ-WFM-200 to 233, REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064) named in test markers but not yet in a node file; they go away when the requirements move (see "Owed after the merge"). Nothing else changed |
+| Traceability (at `efdbb310`; after the move 622 on the branch, 581 with the owner's drafts installed, simulated on a copy; 582 on `goal/v4`) | 613 ERROR lines against 582 on `goal/v4`; the 31 more are all MIGRATION's requirements (REQ-WFM-200 to 233, REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064) named in test markers but not yet in a node file; they go away when the requirements move (see "Done in Commit before the merge"). Nothing else changed |
 | `agent_check.py` | 6 ERROR lines (THR-009, THR-011 and others), the same 6 on `goal/v4`; none is MIGRATION's |
 | Eval subset | not run (see Agent changes) |
 
 ## What the owner does by hand
-**Before the merge, in this order:** (1) `bash tools/apply_amendment_a246.sh` (look first), then `--do`, and commit "test: MIGRATION A-246 installed" (the renumbering REQ-RUN-060 to 065, TC-RUN-060 to 065; the other IDs do not collide). (2) The node-file move and the owner script of the test requirements follow in the next Commit step (not done yet). Until then the requirements are not yet in the node files, the test requirements are not in `specs/mia/test-requirements.md` and TD-96, 97, 99 are still open in `specs/mia/deferred.md` (see "Owed after the merge"). Decide whether a session does that on this branch first (as CONTEXT's Commit did) or it follows after the merge. That is the one open item of the Commit phase.
+**Before the merge, in this order:** (0) `bash tools/apply_merge_g_v4_migration.sh` (look first), then `--do`: it installs TR-MIGRATION-001 to 012 into `specs/mia/test-requirements.md` and closes TD-96, 97, 99 in `specs/mia/deferred.md`, and prints the number of MIGRATION trace errors left (expected 0); commit the two files as "plan: MIGRATION test requirements installed, TD-96, 97, 99 done". A-246 is installed already (`ca39df6a`). If `goal/v4` changed either file since, merge `goal/v4` into this branch first and have the drafts made again.
 
 1. `git push -4 origin goal/v4.graphstore.migration` (the branch has an upstream).
 2. **Ask the other sessions first.** The merge triggers the post-merge hook in the `goal/v4` worktree: it refreshes the living MVP (new copy of the data, one full-model call at its start) and commits `current-state.md` on `goal/v4` by itself. Check that Ollama is up: `curl http://127.0.0.1:11434/api/tags` (the refresh of `04781d02` failed because it was not). Look at `ListAgents` and ask the sessions that use the living MVP or `goal/v4`: **TINY** (Validate on the living MVP: no `/review`, smoke check or validation task during the refresh), **BUILDER**, **REPLAY**, **EDITPLUS** (they merge `goal/v4` later; MIGRATION changes `core.py`, `web_app.py`, `record_tables.py`, `snapshot_store.py`, `graph_migration.py`, `migrate.py`, `extensions/review/`, `run_log.py`, `run_explain.py`, `skill_converter.py`, `graph_import.py`, `tools/eval.py`; no page modules).
@@ -91,13 +92,18 @@ None to a prompt, skill, pipeline, model call, tool or model pin. The import wri
 6. **D-863:** SMOKE-CONTEXT-001 is re-run after MIGRATION's import (it reads the release's live store read only; the import adds stored graphs for the six skills).
 7. **Deploy:** SMOKE-MIGRATION-001 stays the owner's first Deploy step (test stack `mia-migtest`, port 8595, is a copy for a look, not the deployment). Order with D-553: the real move, comparison report and `retire` on the files store first, then the switch to the database (`files-to-db`).
 
-## Owed after the merge (requirement status and records)
-Not done in this pass, as the brief limited it; each is the same kind of step CONTEXT's Commit took (`b75df827`, `f1357d0d`):
-- **Move the requirements into the node files:** REQ-WFM-200 to 233 (without 220) into N-2.3, REQ-SLY-040 into N-3.1, REQ-RTB-040 into N-3.3, REQ-RUN-060 to 064 into N-2.4.1; the checks, scenarios and the smoke row into the node test specs; regenerate the model block (`plan.md`, "At the merge"). This clears the 31 extra trace lines.
-- **Test requirements:** TR-MIGRATION-001 to 012 into `specs/mia/test-requirements.md` through an owner-run script (to be staged, like `tools/apply_merge_g_v4_context.sh`; none exists yet).
-- **Deferrals:** TD-96, 97, 99 `Status: open` to done in the protected `specs/mia/deferred.md` through the same script (their closing sign-offs are ticked).
-- **Verified status**, when the owner sets it (all items are Approved now): the 40 requirements above and TR-MIGRATION-001 to 012. Check Status and History lines afterwards (`requirement-approve-drafts` can leave an in-force bracket behind).
-- **Notes for SWITCH:** TD-96, 97, 99 closed; the import's refusal of the nine user-interface skills to lift (REQ-WFM-221); V-7c; the retirement of the document form (IF-104 v1, `graph_rules.py`, library kinds `workflows`, `context_graphs`) is its own amendment after the owner confirms the real move (D-368 (2)).
+## Done in Commit before the merge, and what stays owed
+Done on this branch (the same steps as CONTEXT's Commit, `b75df827`, `f1357d0d`):
+- **Requirements moved into the node files** (41, none changed): REQ-WFM-200 to 219 and 221 to 234 (34) into N-2.3, REQ-SLY-040 into N-3.1, REQ-RTB-040 into N-3.3, REQ-RUN-061 to 065 into N-2.4.1 (REQ-RUN-065 beside TINY's REQ-RUN-060), each in the section "Iteration 4 (goal G-V4.GRAPHSTORE.MIGRATION ...)"; the terms are in N-2.3. Status lines unchanged (Approved). The goal files keep their record with a "Moved at the merge" note.
+- **Checks moved into the node test specs:** 30 rows, 15 edge inputs, SMOKE-MIGRATION-001 and 31 scenarios; TC-IF-203-18 to 22 split into one row and scenario each (same text, as CONTEXT did for IF-301).
+- **TD-96, 97, 99:** `Relaxed: TD-96` and `Relaxed: TD-97` with their Target lines removed from REQ-RUN-042 and REQ-RUN-046 (N-2.4.1; Text and criterion unchanged; History lines), because the trace check refuses a done deferral on a still relaxed requirement.
+- **Model** regenerated (844 node requirements: 803 + 41; `check_sysml.sh` and `check_sysml_model.py` in the table above).
+- **Staged for the owner (protected files):** `tools/apply_merge_g_v4_migration.sh` with the drafts in `specs/mia/amendments/merge-g-v4-migration/specs/mia/`: TR-MIGRATION-001 to 012 into `specs/mia/test-requirements.md` (new section at the end; groups EX, DA, EP, CR, SM as rows of the shared table) and TD-96, 97, 99 `Status: done` with a Closed line in `specs/mia/deferred.md`.
+
+Owed:
+- **The owner's script step** (see "What the owner does by hand", step 0): the 31 trace lines about missing test requirements (613 before the move, 622 on the branch now, 581 simulated with the drafts, against 582 on `goal/v4`) go away only when the script has installed the drafts.
+- **Verified status**, when the owner sets it (all items are Approved): the 41 requirements above and TR-MIGRATION-001 to 012. Check Status and History lines afterwards (`requirement-approve-drafts` can leave an in-force bracket behind).
+- **Notes for SWITCH:** TD-96, 97, 99 are closed; the import's refusal of the nine user-interface skills is to lift (REQ-WFM-221); V-7c; the retirement of the document form (IF-104 v1, `graph_rules.py`, library kinds `workflows`, `context_graphs`) is its own amendment after the owner confirms the real move (D-368 (2)).
 
 ## Release and changelog notes
 A subgoal merge: no version, no tag, no `CHANGELOG.md` entry now (`[Unreleased]` stays). For the G-V4 release notes:
