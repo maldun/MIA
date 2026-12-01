@@ -68,7 +68,7 @@ Runs only the oracle (no product code) on MP-light over the 26 marked documents.
 - Demonstrator after this task: `context.build` is listed in the graph viewer with its steps (FR-110, AC-4).
 
 ### T-05: The read stage
-`code.read_context` as a library node and `context_builder.read_context`; a model node that wants the context names `{{context}}` (none does yet, D-530).
+`code.read_context` as a library node and `context_builder.read_context`; a model node that wants the context names `{{context.text}}` (none does yet, D-530; A-302, D-941).
 - Demonstrator after this task: unchanged for the owner; a test workflow reads a context graph.
 
 ### T-06: The build route

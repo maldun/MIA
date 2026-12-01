@@ -25,7 +25,7 @@ The builder is MIA's own: a **stored workflow** (kind `workflow`) that the pipel
 | A build writes its proposals into a new version of the chosen context graph, each item marked proposed with its source (document name and hash, passage, run, the original proposal); the read stage never gives a proposed item; the owner confirms in the editor | proposals only in the run's record with a page of their own (D-525 (3)); a separate proposals graph; a draft version confirmed as a whole | the owner edits generated graphs in the one editor (D-534); per item confirmation stays (FR-101); the mark keeps proposals from steps (TB-context) | D-534 |
 | "Best match" for FR-104 is word overlap computed in code | embeddings through the model server | deterministic and exactly testable; no new model, pin or VRAM | D-525 (4) |
 | The limits are kept inside the workflow: a time gate before each chunk (a `branch` in the `map` body) and a cut of the list at the proposal limit | a `map` that stops and keeps its results (a runner change) | no change of shared runner code; the seconds limit stops further chunks, the proposal limit keeps the first proposals (work on the chunk under way still finishes) | D-530 |
-| Text reaches a model step's prompt only through a slot of its own template (`{{context}}`, later `{{step_skill}}`) | a generic rule in `model_step` for reserved input names | no change of the shared model operation; no model node reads context today, so nothing is rebuilt | D-530 |
+| Text reaches a model step's prompt only through a slot of its own template (`{{context.text}}` of the read stage's output, A-302; later `{{step_skill}}`) | a generic rule in `model_step` for reserved input names | no change of the shared model operation; no model node reads context today, so nothing is rebuilt | D-530 |
 | The build route is a new interface IF-106, used by the command and the editor alike | IF-104 v4; a command that runs in-process | IF-104 stays frozen; one path to run and save (D-534 (3)) | D-525 (5), D-534 |
 | The pin is `context_graph_version` in the workflow header | the skill file | versioned with the workflow, shown in the viewer, set when the workflow becomes tested or trusted | D-525 (7) |
 | A context graph is linked per model step as a stage detail: a data node `descriptor.context` wired into an explicit read stage `code.read_context`, whose text output feeds the model step; a step without a read stage reads nothing; code steps read nothing | a field on the model step (IF-301 v7); the model operation reads the descriptor itself; one graph per workflow | different steps need different knowledge; uses the existing descriptor wiring (no IF-301 or IF-401 change); the reading is a visible, testable step that records graph and version in its own event; the model step stays generic | D-527, D-529 |
@@ -104,9 +104,9 @@ Hard bounds: **none** (D-525 (6)). The limits of FR-103 are settings with provis
 ### HR-007 – The link and the pin
 - Kind: rule
 - Parent: FR-41, FR-104
-- Text: A read stage `code.read_context` shall read the context graph named in the data node `descriptor.context` wired into it, at the version that node names, or else at the latest confirmed version.
+- Text: A read stage `code.read_context` shall read the context graph named in the data node `descriptor.context` wired into it, at the version that node names, or else at the newest version.
 - Rationale: D-522 (1), D-527, D-529: a context graph is a stage detail like the model; one descriptor wired to several read stages is the workflow's default; the version is set when the workflow becomes tested or trusted (the pin).
-- Changed: 2026-11-29, D-529 (a descriptor and a read stage instead of fields on the model step); approved by the owner 2026-11-29 (D-530)
+- Changed: 2026-11-29, D-529 (a descriptor and a read stage instead of fields on the model step); approved by the owner 2026-11-29 (D-530). 2026-12-01, A-302 (D-941): "the newest version" as REQ-CGB-034 says; only confirmed items are given at any version (REQ-CGB-038)
 - Depends on: DEP-6
 - Status: Approved
 
