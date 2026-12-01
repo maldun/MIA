@@ -18,3 +18,7 @@ Source: the owner's words after the three walks of `acceptance-walks.md`. IDs fr
 - **FB-016 reproduced.** Playback 4 to 5 started (3 steps); Forward: step 1; End: `mode: record`, `step: 0`, and `#replay-back` carries `disabled`. So after End no step can be taken back.
 - **FB-017 not reproduced.** In one editing session: add a step (entries 1, stored version still 4), add a second (entries 2, stored version 4), remove one (entries 3, stored version 4); Keep: stored version 5, one new version with all three entries. The editor does not save per change.
 - So what the owner saw as "a version per element" is not the editor's behaviour on this build, unless Keep was used after each change or another path was used. Open until the owner's steps are known.
+
+## Resolution (owner, 2026-12-02, D-848)
+- FB-016: End stays in the playback at its last step; amendment A-252 (REQ-GA-102, 118, 125, 126), then a fix, test first.
+- FB-017: closed. The owner retried: two added steps made one version holding both; the first reading was a misreading of the version number. No finding, no change.
