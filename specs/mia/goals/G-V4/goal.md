@@ -151,6 +151,7 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | G-V4.BUILDER                                | [x] Stefan Reiterer (owner) | 2026-11-20 |
 | G-V4.EDITPLUS (split from G-V4.EDIT, D-608) | [X] Stefan Reiterer (owner) | 2026-11-28 |
 | G-V4.TINY                                   | [X] Stefan Reiterer (owner) | 2026-11-29 |
+| G-V4.KOKORO (D-756, after all others)       | [X] Stefan Reiterer (owner) | 2026-12-01           |
 
 ## Phases
 | Phase | State | Record or reason |

@@ -16,7 +16,8 @@ MEMORY_STATUS = ("active", "replaced")
 WORKFLOW_STATUS = ("draft", "tested", "trusted", "retired")      # IF-302 v3 (REQ-WFM-002): the lifecycle of a workflow; its specification and benchmark are free
 TRANSFORM_TRUST = ("untrusted", "trusted")      # IF-302 v10 (A-110, REQ-RTB-008): trust and lifecycle of a transform; reason, evidence, baseline_allowed, shipped, changed_by are free
 TRANSFORM_LIFECYCLE = ("draft", "tested", "retired")
-CHANGE_KINDS = ("editor", "derived", "restore")      # IF-302 v15 (A-172, REQ-RTB-011): `before_the_record` is only an answer of the changes route, never stored
+CHANGE_KINDS = ("editor", "derived", "restore", "migrate")      # IF-302 v15 (A-172, REQ-RTB-011): `before_the_record` is only an answer of the changes route, never stored; v16 (A-241): `migrate`
+MIGRATE_SOURCES = ("workflows", "context_graphs")      # IF-302 v16 (A-241, REQ-RTB-040): the old tables a moved graph version comes from
 
 
 def _whole_number(value, least):
@@ -25,6 +26,21 @@ def _whole_number(value, least):
 
 def _is_place(place):
     return isinstance(place, dict) and set(place) == {"x", "y"} and all(type(place[k]) is int for k in ("x", "y"))
+
+
+def _migrate_entries(entries):
+    """IF-302 v16 (REQ-RTB-040): exactly one entry naming the old record a moved version came from; `n` must be there, its value is not checked
+    (golden 6 and the mock, A-244)"""
+    if len(entries) != 1 or not isinstance(entries[0], dict):
+        return {"rule": "schema", "detail": "entries"}
+    entry = entries[0]
+    checks = (("n", lambda v: True), ("op", lambda v: v == "migrate"), ("source_table", lambda v: v in MIGRATE_SOURCES),
+              ("source_id", lambda v: isinstance(v, str) and v != ""), ("source_version", lambda v: _whole_number(v, 1)),
+              ("source_author", lambda v: isinstance(v, str) and v != ""), ("source_time", lambda v: isinstance(v, str)))
+    for field, ok in checks:
+        if field not in entry or not ok(entry[field]):
+            return {"rule": "schema", "detail": field}
+    return None
 
 
 def definitions():
@@ -75,13 +91,16 @@ def validate(table, doc):
     if table == "graph_changes":      # IF-302 v15 (A-172, REQ-RTB-011): written once per kept graph version (checked by the graph API, D-435); entries are IF-104 v2's
         if not isinstance(doc["graph"], str) or not doc["graph"]:
             return {"rule": "schema", "detail": "graph"}
-        for field in ("version", "from_version"):
-            if not _whole_number(doc[field], 1):
-                return {"rule": "schema", "detail": field}
+        if not _whole_number(doc["version"], 1):
+            return {"rule": "schema", "detail": "version"}
+        if not _whole_number(doc["from_version"], 0 if doc["version"] == 1 else 1):      # v16: the first moved version has no version before it
+            return {"rule": "schema", "detail": "from_version"}
         if doc["kind"] not in CHANGE_KINDS:
             return {"rule": "schema", "detail": "kind"}
         if not isinstance(doc["entries"], list):
             return {"rule": "schema", "detail": "entries"}
+        if doc["kind"] == "migrate":
+            return _migrate_entries(doc["entries"])
     if table == "votes":
         if doc["category"] not in CATEGORIES:
             return {"rule": "category", "detail": doc["category"]}

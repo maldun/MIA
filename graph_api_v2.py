@@ -351,37 +351,11 @@ class GraphWriter:
         version = body.get("version") if isinstance(body, dict) else None
         if not isinstance(version, int) or isinstance(version, bool):
             raise NotFound("version")
-        old = self.reader.read_graph(graph_id, version)["graph"]
         reason = body.get("reason").strip() if isinstance(body.get("reason"), str) and body["reason"].strip() else None
-        entry = {"op": "restore", "target": version, "before": None, "after": None, "reason": reason}
-        stored = self.reader.read_graph(graph_id)
-        kept = self._keep(graph_id, stored, old, author, "restore", lambda: [entry])
-        return {"version": kept[0] if kept else stored["current"], "restored": version, "changed": kept is not None}
+        return restore_version(self.storage, graph_id, version, author, reason)
 
     def _keep(self, graph_id, stored, graph, author, kind, entries_of):
-        """`graph` as the version after `stored` with its record of changes (`entries_of()`, which may refuse); (new version, number of entries,
-        whether the record was written), or None when the content is the same. The rules come first: a graph that breaks one may not even have
-        steps that can be compared (REQ-API-033, 035, 036)."""
-        rules = graph_rule_set.rule_report(graph)
-        if rules:
-            raise Refused(422, "rules_broken", rules=rules)
-        entries = [{"n": n, **e} for n, e in enumerate(entries_of(), 1)]
-        if content(graph) == content(stored["graph"]):
-            return None
-        result = graph_model.GraphModel(self.storage, author=author).save_graph(graph)
-        if not result.saved:
-            raise Refused(422, "refused", rule=result.rule, detail=result.detail)
-        record = {"graph": graph_id, "version": result.version, "from_version": stored["current"], "kind": kind, "entries": entries}
-        return result.version, len(entries), self._log(graph_id, result.version, record, author)
-
-    def _log(self, graph_id, version, record, author):
-        """write the record of changes once (REQ-API-039): never over a record with its ID; a record that cannot be written leaves the version kept
-        and listed as made before the record (REQ-API-040)"""
-        try:
-            self.storage.put("graph_changes", "%s/%d" % (graph_id, version), record, author, expected_version=0)      # 0: only while no record has this ID
-            return True
-        except Exception:      # `conflict` (a record is there already), a lost connection or a failing disk: the version stays without this record
-            return False
+        return keep(self.storage, graph_id, stored, graph, author, kind, entries_of)
 
     def save_arrangement(self, graph_id, body, author):
         """the places of the graph's steps, rounded, as the one arrangement record of the graph; places of unknown steps ignored (REQ-API-044)"""
@@ -397,6 +371,47 @@ class GraphWriter:
                 kept[step] = {"x": round(xy["x"]), "y": round(xy["y"])}
         saved = self.storage.put("arrangements", graph_id, {"graph": graph_id, "positions": kept}, author)
         return {"version": saved["version"], "saved": len(kept)}
+
+
+def restore_version(storage, graph_id, version, author, reason):
+    """the restore route's work, also the restore of a graph item of a snapshot (IF-203 v4, REQ-WFM-223): the content of `version` as a new version
+    with one `restore` entry; {"version", "restored", "changed"}. A graph or version that is not stored is NotFound, a broken rule Refused."""
+    model = graph_model.GraphModel(storage)
+    current = len(_stored(storage.history, "graphs", graph_id))
+    if not 1 <= version <= current:
+        raise NotFound("version")
+    old = model.read_graph(graph_id, version)
+    stored = {"graph": model.read_graph(graph_id), "current": current}
+    entry = {"op": "restore", "target": version, "before": None, "after": None, "reason": reason}
+    kept = keep(storage, graph_id, stored, old, author, "restore", lambda: [entry])
+    return {"version": kept[0] if kept else current, "restored": version, "changed": kept is not None}
+
+
+def keep(storage, graph_id, stored, graph, author, kind, entries_of):
+    """`graph` as the version after `stored` with its record of changes (`entries_of()`, which may refuse); (new version, number of entries,
+    whether the record was written), or None when the content is the same. The rules come first: a graph that breaks one may not even have
+    steps that can be compared (REQ-API-033, 035, 036)."""
+    rules = graph_rule_set.rule_report(graph)
+    if rules:
+        raise Refused(422, "rules_broken", rules=rules)
+    entries = [{"n": n, **e} for n, e in enumerate(entries_of(), 1)]
+    if content(graph) == content(stored["graph"]):
+        return None
+    result = graph_model.GraphModel(storage, author=author).save_graph(graph)
+    if not result.saved:
+        raise Refused(422, "refused", rule=result.rule, detail=result.detail)
+    record = {"graph": graph_id, "version": result.version, "from_version": stored["current"], "kind": kind, "entries": entries}
+    return result.version, len(entries), _log(storage, graph_id, result.version, record, author)
+
+
+def _log(storage, graph_id, version, record, author):
+    """write the record of changes once (REQ-API-039): never over a record with its ID; a record that cannot be written leaves the version kept
+    and listed as made before the record (REQ-API-040)"""
+    try:
+        storage.put("graph_changes", "%s/%d" % (graph_id, version), record, author, expected_version=0)      # 0: only while no record has this ID
+        return True
+    except Exception:      # `conflict` (a record is there already), a lost connection or a failing disk: the version stays without this record
+        return False
 
 
 def _opened(live):

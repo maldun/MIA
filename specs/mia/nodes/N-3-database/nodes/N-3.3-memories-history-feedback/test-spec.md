@@ -68,3 +68,31 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 - When: `graph_changes` is defined and records of each kind and with each field missing or wrong are validated
 - Then: it is versioned and not deletable; kinds editor, derived and restore pass
 - And: a missing field or a bad value (version 0, 5.0, true, "5"; kind `before_the_record`) is rule `schema` naming the field
+
+## Test cases of G-V4.GRAPHSTORE.MIGRATION (moved at the merge 2026-12-01)
+Unchanged from `specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/test-spec.md` (with A-240 to A-245); their test requirements TR-MIGRATION-001 to 012 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_migration.sh`. All checks are exact; no check needs a model.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-RTB-040 | REQ-RTB-040 | unit | 0 | golden 6 of IF-302 v16 and its four broken variants (the one without `n` by A-244) | `None`; `{schema, source_version}`; `{schema, from_version}`; `{schema, entries}`; `{schema, n}` | exact |
+| TC-IF-302-15 | REQ-RTB-040 | contract | 0 | golden 6 of IF-302 v16 and (A-244) its variant without `n`, real side and mock side | as golden 6; the variant `{schema, n}` | exact |
+
+## Edge inputs of G-V4.GRAPHSTORE.MIGRATION
+| Requirement | Edge | Test ID | Expected result |
+|---|---|---|---|
+| REQ-RTB-040 | `from_version` 0 on a version other than 1; an entry without `n` (A-244) | TC-RTB-040 | `schema`, `from_version`; `schema`, `n` |
+
+## Scenarios (G-V4.GRAPHSTORE.MIGRATION)
+### TC-RTB-040 – The `migrate` record of changes
+- Verifies: REQ-RTB-040
+- Given: golden 6 of IF-302 v16 and four variants: without `source_version`, with `from_version` 0 on version 2, with two entries, without `n` (A-244)
+- When: each is validated
+- Then: golden 6 gives `None`
+- And: the variants give `schema` with `source_version`, `from_version`, `entries`, `n`
+
+### TC-IF-302-15 – Contract suite IF-302 v16
+- Verifies: REQ-RTB-040
+- Given: golden 6 of IF-302 v16 and its variant without `n` (A-244), real side and mock side
+- When: each is validated
+- Then: both answer as golden 6, and the variant as `{schema, n}`
+- And: TC-IF-302-01 to 14 stay green unchanged

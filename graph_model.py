@@ -64,6 +64,16 @@ def check_graph(graph):
     return _parts(graph_rule_set.rule_report(graph))
 
 
+def live_store(backend, author="mia"):
+    """the GraphModel on the live graph backend, the one function web_app.py calls for its Core's `graph_store=` (REQ-RUN-065, TR-MIGRATION-008);
+    nothing is opened here, so a store that is down at the start does not stop it (REQ-API-050)"""
+    try:
+        from .storage import Storage
+    except ImportError:
+        from storage import Storage
+    return GraphModel(Storage(backend), author)
+
+
 # REQ-RUN-047 (A-190): the order lives in the rule set, so the graph run imports nothing of MIA but it; the same function for the callers here
 order_of = graph_rule_set.order_of
 

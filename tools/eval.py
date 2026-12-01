@@ -31,7 +31,7 @@ os.symlink(REPO, os.path.join(_LINK_DIR, "MIA"))
 sys.path.insert(0, _LINK_DIR)
 from MIA.config import default_path as default_config  # noqa: E402
 
-from MIA import harness, pipeline_graph, skill_converter  # noqa: E402
+from MIA import graph_import, harness  # noqa: E402
 from MIA.core import Core  # noqa: E402
 from MIA.events import environment, model_digests  # noqa: E402
 from MIA.graph_model import GraphModel  # noqa: E402
@@ -98,22 +98,14 @@ def make_harness(cfg, core, stored=None):
 
 
 def store_skill_graph(core, skill_name, folder):
-    """saves the skill's graph, converted and bound as the graph path converts it in memory (skill_converter.run_converted), through CORE's save path
-    into a new files store in `folder`, and gives that store to the core (REQ-RUN-042, D-476); returns (graph ID, version)"""
-    skill = core.skills.get(skill_name)
-    if skill is None:
-        sys.exit("there is no skill '%s'" % skill_name)
-    pipeline = core.library.resolve(skill["pipeline"], "pipeline")
-    nodes = skill_converter._latest_nodes(os.path.join(core.library.shipped_dir, "nodes"))
-    found = pipeline_graph.convert({k: v for k, v in pipeline.items() if not k.startswith("_")}, nodes, (skill.get("budget") or {}).get("seconds", 300))
-    if found["graph"] is None:
-        sys.exit("%s cannot be converted, so it has no stored graph: %s" % (skill_name, found["refused"]))
+    """saves the skill's graph through the import (graph_import.import_skill, the conversion of the graph path) into a new files store in
+    `folder`, and gives that store to the core (REQ-RUN-042, D-476; REQ-WFM-216); returns (graph ID, version)"""
     store = GraphModel(Storage(FileBackend(folder)), "eval")
-    saved = store.save_graph(pipeline_graph.bind_skill(found["graph"], nodes, skill, None))
-    if not saved.saved:
-        sys.exit("the graph of %s was not saved: %s" % (skill_name, saved.rules or saved.rule))
+    answer = graph_import.import_skill(core, skill_name, store, author="eval")
+    if answer["status"] != "saved":
+        sys.exit("%s has no stored graph: %s" % (skill_name, answer["reason"] or answer["status"]))
     core.graph_store = store
-    return skill_converter.pipeline_ref(pipeline), saved.version
+    return answer["graph"], answer["version"]
 
 
 class StoredHarness(harness.Harness):

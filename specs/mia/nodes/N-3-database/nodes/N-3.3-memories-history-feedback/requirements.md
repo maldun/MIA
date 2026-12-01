@@ -168,3 +168,24 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Verified by: TC-IF-302-14
 - Status: Verified
 - History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track A; basis: IF-104 v2 A-171, IF-302 v15 A-172, prototype round 02 R5); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+## Iteration 4 (goal G-V4.GRAPHSTORE.MIGRATION, the `migrate` record of changes; moved at the merge 2026-12-01)
+Requirement of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/`; IF-302 v16, A-241, A-244). Terms: see the section "Terms of G-V4.GRAPHSTORE.MIGRATION" in `specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/requirements.md`. Status as in the goal file until the owner sets Verified.
+
+## Groups of G-V4.GRAPHSTORE.MIGRATION (N-3.3)
+| Order | Group | What it covers | Requirements |
+|---|---|---|---|
+| 1 | IF | The `migrate` entry in the record of changes (IF-302 v16, A-241) | REQ-RTB-040 |
+
+### REQ-RTB-040 – The record of changes accepts a `migrate` record
+- Level: low   Subject: Persistence
+- Group: IF
+- Text: The Record tables shall accept a `graph_changes` record of kind `migrate` with exactly one `migrate` entry, and refuse an entry missing one of its fields as `schema` naming that field.
+- Rationale: refines HR-004 and HR-009; IF-302 v16 (amendment A-241, D-561 (2)); the record stays write-once as A-172 made it; the first moved version has no version before it, so `from_version` is 0 there
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: `validate("graph_changes", ...)` gives `None` for the record of `review` version 1 with `from_version` 0 and one entry (golden 6 of IF-302 v16); without `source_version` it gives `{rule: schema, detail: source_version}`; without `n` it gives `{rule: schema, detail: n}`; `from_version` 0 with `version` 2 gives detail `from_version`; two entries give detail `entries` (exact)
+- Verified by: TC-RTB-040, TC-IF-302-15
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-7b), 2026-11-29, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01; the Status said "Approved (changed by A-244; Approved before)")

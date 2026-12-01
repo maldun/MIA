@@ -88,6 +88,18 @@ def _latest_nodes(nodes_dir):
     return latest
 
 
+def answer_step(name, skills_dir, library_dir):
+    """the ID of the data step that holds skill `name`'s answer: the result step of its converted pipeline, which a stored graph must contain
+    (REQ-RUN-064); a pipeline that cannot be converted raises ConversionError"""
+    skill = load_skill(os.path.join(skills_dir, name + ".md"))
+    pipeline = Library(library_dir).resolve(skill["pipeline"], "pipeline")
+    found = pipeline_graph.convert({k: v for k, v in pipeline.items() if not k.startswith("_")}, _latest_nodes(os.path.join(library_dir, "nodes")),
+                                   (skill.get("budget") or {}).get("seconds", 300))
+    if found["graph"] is None:
+        raise ConversionError("%s cannot be converted: %s" % (name, found["refused"]))
+    return found["result"]
+
+
 def run_converted(name, inputs, model=None, tools=None, skills_dir=None, library_dir=None, runs_dir=None, skill_changes=None, functions=None, sandbox=None, broker_factory=None, tool_calls=None, door_tools=None, should_stop=None, run_id=None, graph=None):
     """REQ-WFM-058, REQ-WFM-115 (A-125, D-253): runs skill `name` as a graph on the toolbox with the given model and tools. The pipeline is converted in memory at every call,
     bound to the skill and run by the GraphRunner; `graph` (REQ-RUN-042) is the stored graph of the skill, which then runs instead of the converted one (the conversion

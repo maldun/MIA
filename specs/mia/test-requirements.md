@@ -18,15 +18,15 @@ Requirements on the checks of `test-spec.md` (M41): under which conditions a ver
 | 4 | Conversion component checks | The unit and component checks of the converter, the toolbox entries and the descriptors | TR-CONVERT-008 |
 | 5 | FI | Fault injection: what makes the interruption checks credible | TR-CORE-001, TR-CORE-002, TR-TRANSFER-004, TR-TRANSFER-006 |
 | 6 | BK | Backends and data: the stores and the graphs the checks run on | TR-CORE-003, TR-CORE-004, TR-CORE-009, TR-TRANSFER-002, TR-TRANSFER-003, TR-TRANSFER-007 |
-| 7 | EX | Exact values: expected names, IDs and counts, signed off as a group | TR-CORE-005, TR-CORE-007, TR-CORE-008, TR-RULES-001, TR-VIEW-018, TR-VIEW-019, TR-VIEW-020, TR-TRANSFER-001, TR-TRANSFER-005, TR-RUN-001, TR-EDIT-001, TR-CONTEXT-001 |
-| 8 | CR | Ability to fail: the checks are shown able to fail; the older suites stay untouched (RULES) | TR-CORE-006, TR-RULES-008, TR-RULES-009, TR-VIEW-021, TR-TRANSFER-008, TR-RUN-007, TR-RUN-008, TR-RUN-010, TR-EDIT-006, TR-EDIT-007, TR-EDIT-008, TR-CONTEXT-007, TR-CONTEXT-008, TR-CONTEXT-009 |
-| 9 | DA | Data (RULES): the graphs, the corpus and the skills the checks run on | TR-RULES-002, TR-RULES-003, TR-RULES-004, TR-RUN-002, TR-RUN-003, TR-RUN-004, TR-EDIT-002, TR-EDIT-009, TR-CONTEXT-002, TR-CONTEXT-003 |
-| 10 | EP | Entry points and stand-ins (RULES): how the run, the save and the check route are driven, and what the mock proves | TR-RULES-005, TR-RULES-006, TR-RULES-007, TR-TRANSFER-009, TR-TRANSFER-010, TR-TRANSFER-011, TR-RUN-005, TR-RUN-006, TR-RUN-009, TR-RUN-012, TR-EDIT-003, TR-EDIT-004, TR-EDIT-005, TR-EDIT-010, TR-CONTEXT-004, TR-CONTEXT-005, TR-CONTEXT-006, TR-CONTEXT-010 |
+| 7 | EX | Exact values: expected names, IDs and counts, signed off as a group | TR-CORE-005, TR-CORE-007, TR-CORE-008, TR-RULES-001, TR-VIEW-018, TR-VIEW-019, TR-VIEW-020, TR-TRANSFER-001, TR-TRANSFER-005, TR-RUN-001, TR-EDIT-001, TR-CONTEXT-001, TR-MIGRATION-001 |
+| 8 | CR | Ability to fail: the checks are shown able to fail; the older suites stay untouched (RULES) | TR-CORE-006, TR-RULES-008, TR-RULES-009, TR-VIEW-021, TR-TRANSFER-008, TR-RUN-007, TR-RUN-008, TR-RUN-010, TR-EDIT-006, TR-EDIT-007, TR-EDIT-008, TR-CONTEXT-007, TR-CONTEXT-008, TR-CONTEXT-009, TR-MIGRATION-009, TR-MIGRATION-010, TR-MIGRATION-011 |
+| 9 | DA | Data (RULES): the graphs, the corpus and the skills the checks run on | TR-RULES-002, TR-RULES-003, TR-RULES-004, TR-RUN-002, TR-RUN-003, TR-RUN-004, TR-EDIT-002, TR-EDIT-009, TR-CONTEXT-002, TR-CONTEXT-003, TR-MIGRATION-002, TR-MIGRATION-003, TR-MIGRATION-004 |
+| 10 | EP | Entry points and stand-ins (RULES): how the run, the save and the check route are driven, and what the mock proves | TR-RULES-005, TR-RULES-006, TR-RULES-007, TR-TRANSFER-009, TR-TRANSFER-010, TR-TRANSFER-011, TR-RUN-005, TR-RUN-006, TR-RUN-009, TR-RUN-012, TR-EDIT-003, TR-EDIT-004, TR-EDIT-005, TR-EDIT-010, TR-CONTEXT-004, TR-CONTEXT-005, TR-CONTEXT-006, TR-CONTEXT-010, TR-MIGRATION-005, TR-MIGRATION-006, TR-MIGRATION-007, TR-MIGRATION-008 |
 | 11 | SD | Stores and data: the stores, the fixture graphs, the accounts the checks run on (VIEW) | TR-VIEW-001, TR-VIEW-002, TR-VIEW-003 |
 | 12 | SI | Stand-ins: what the mocks, the fake DOM and the fault wrappers prove (VIEW) | TR-VIEW-004, TR-VIEW-005, TR-VIEW-006, TR-VIEW-007 |
 | 13 | BR | Browser: Firefox, the test server, "settled", the request record, keyboard, colours (VIEW) | TR-VIEW-008, TR-VIEW-009, TR-VIEW-010, TR-VIEW-011, TR-VIEW-012, TR-VIEW-013 |
 | 14 | DP | Dependencies on other goals and on installed material (VIEW) | TR-VIEW-014, TR-VIEW-015 |
-| 15 | SM | Smoke checks on the owner's host (VIEW) | TR-VIEW-016, TR-VIEW-017 |
+| 15 | SM | Smoke checks on the owner's host (VIEW) | TR-VIEW-016, TR-VIEW-017, TR-MIGRATION-012 |
 | 16 | EV | The equivalence runs on the stored-graph path (RUN) | TR-RUN-011 |
 | 17 | Setup (TINY) | The fake model server, the isolated checkout and the smoke conditions of the tiny model (G-V4.TINY) | TR-TINY-001, TR-TINY-002, TR-TINY-004 |
 | 18 | Exact values (TINY) | Model names, notes, options and unloads (G-V4.TINY) | TR-TINY-003 |
@@ -1549,3 +1549,165 @@ Test requirements of the checks TC-IF-301-41 to 46, TC-IF-104-35, TC-GTB-055 to 
 - Verified by: inspection (the smoke script opens the store read only; its run is recorded in the deployment record)
 - Status: Approved
 - History: moved here at the merge 2026-11-30 (G-V4.CONTEXT, plan.md "At the merge"; check IDs written out, no Text changed)
+
+## G-V4.GRAPHSTORE.MIGRATION (Plan step 3, 2026-11-28; A-242 to A-245; A-246 renumbering; prefix TR-MIGRATION-; moved at the merge 2026-12-01)
+
+Test requirements of the checks TC-WFM-200 to 219 (TC-WFM-220 too), TC-SLY-042, TC-RTB-040, TC-RUN-061 to 065, TC-IF-203-18 to 22, TC-IF-302-15 and SMOKE-MIGRATION-001, from `specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/test-requirements.md` (A-242 to A-245 installed); the checks moved into the test specs of N-2.3, N-3.1, N-3.3 and N-2.4.1. Form only: a History line per item; no Text, Kind or Rationale changed. The groups EX, DA, EP, CR and SM are rows of the shared table above. TR-CORE-001, 002 and TR-TRANSFER-004 are adopted where the items name them.
+
+### TR-MIGRATION-001 – Exact values
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-065, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-218, TC-WFM-219, TC-WFM-220
+- Requirement: REQ-WFM-200
+- Group: EX
+- Kind: unit
+- Text: The expected values of these checks shall be written as exact values (IDs, versions, texts, record lists, counts, report rows), with no tolerance and no check by "contains", except that a refusal's free text is checked by its fixed first words given in the test spec.
+- Rationale: every outcome is an equality; a check by "contains" would let a report with an extra wrong row, or a move that adds a stray version, pass.
+- Credibility aspect: reference accuracy
+- Verified by: known answer
+- Sign-off: skimmed as a group
+- Status: Approved (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
+
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+
+### TR-MIGRATION-002 – The review document comes from the extension
+- Applies to: TC-WFM-201, TC-WFM-200, TC-WFM-206, TC-WFM-215
+- Requirement: REQ-WFM-201
+- Group: DA
+- Kind: setup
+- Text: The checks shall build the old `review` from `extensions/review/review_entry.review_workflow()` at test time and shall also assert the counts 17 steps (8 process, 9 data) and 16 connections, so that a changed extension fails the check instead of moving with it.
+- Rationale: the real old row is the extension's document of 2026-10-28 (survey, D-562); a copied fixture could drift from what the owner's store holds; the fixed counts tie the check to the shape the requirements name.
+- Credibility aspect: validity domain
+- Verified by: known answer (the counts)
+- Status: Approved
+
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+
+### TR-MIGRATION-003 – The six graphs are RUN's graphs
+- Applies to: TC-WFM-209, TC-WFM-210, TC-RUN-065, TC-RUN-062, TC-RUN-064
+- Requirement: REQ-WFM-216
+- Group: DA
+- Kind: setup
+- Text: The import checks shall compare with the fixture graphs in `tests/fixtures/graphs` as converted with each skill's own budget, as RUN's equivalence runs converted them (`tools/eval.py store_skill_graph`, D-495), unchanged against commit `45260553` (A-242, D-574), and fail when a fixture differs from that commit.
+- Rationale: the import must give exactly the graphs on which RUN decided the six skills (D-490, D-495), so no eval run is needed here; a fixture changed to match the import would hide a difference. Before A-242 the fixtures were converted with a fixed 300 s and differed from RUN's runs for research and verify_computable in `stop.max_seconds` (F-1).
+- Credibility aspect: reference accuracy
+- Verified by: inspection (git diff of the fixtures against `45260553`)
+- Status: Approved
+
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+
+### TR-MIGRATION-004 – The fingerprint is computed by hand
+- Applies to: TC-WFM-206, TC-WFM-207
+- Requirement: REQ-WFM-212
+- Group: DA
+- Kind: setup
+- Text: The expected fingerprint shall be a SHA-256 hex value written into the test, computed once outside the code under test from the canonical JSON (sorted keys, separators `,` and `:`) of the old rows of the check's store, with that JSON text written out beside it.
+- Rationale: a fingerprint computed by the same function it checks would confirm any canonical form; the written-out JSON lets a reader recompute it.
+- Credibility aspect: reference accuracy
+- Verified by: known answer
+- Status: Approved
+
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+
+### TR-MIGRATION-005 – Both backends, throw-away stores
+- Applies to: TC-WFM-200, TC-WFM-205, TC-SLY-042, TC-WFM-218, TC-WFM-219
+- Requirement: REQ-WFM-209
+- Group: EP
+- Kind: setup
+- Text: These checks shall run once on a files store in a new temporary folder and once on a throw-away PostgreSQL 16 under podman (data on tmpfs), started by the check; the PostgreSQL run may skip only when podman, the image or psycopg 3 is missing, and Verify runs it with the venv `mia312`, where it must not skip. TC-WFM-218 and TC-WFM-219 run once, with the library store on a files store in a new temporary folder and the graph store on that throw-away PostgreSQL 16 (the installation with `"store": "database"`, A-243); they skip under the same conditions.
+- Rationale: the move and the removal touch both backends (HR-001, HR-003); a skip on the host's Python 3.14 is expected, not on the venv (CLAUDE.md).
+- Credibility aspect: validity domain
+- Verified by: inspection (the Verify log names the PostgreSQL run)
+- Status: Approved
+
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+
+### TR-MIGRATION-006 – The failing backend
+- Applies to: TC-WFM-204, TC-WFM-207, TC-WFM-208, TC-WFM-213
+- Requirement: REQ-WFM-207
+- Source: TR-CORE-001, TR-CORE-002 (the failing backend counts writes and fails at a given one); TR-TRANSFER-004 (an interruption check fails on the write count first)
+- Group: EP
+- Kind: setup
+- Text: Interruptions shall be made by `tests/helpers/core_stores.FailingBackend` (it counts appends, removals, cut backs and plain file writes), failing at a named operation number; each check shall first assert that the faulty run did at least one write and stopped at the named one, and records that break a rule shall be written below the save path through the backend itself.
+- Rationale: an interruption check that writes nothing would pass with code that never writes. No extension was needed: `FailingBackend` already counts removals and file writes since TRANSFER. Exception (D-571): the archive of TC-WFM-207 (c) lies outside the store, so its failing write is made by an archive path below a plain file.
+- Credibility aspect: fidelity of stand-ins
+- Verified by: known answer (the write counts)
+- Status: Approved
+
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+
+### TR-MIGRATION-007 – The fake model and counting tools
+- Applies to: TC-RUN-065, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064
+- Requirement: REQ-RUN-064
+- Source: TR-RUN-005 (the fake model server with the scripted replies of REQ-WFM-058)
+- Group: EP
+- Kind: setup
+- Text: Runs shall use the fake model server with the scripted replies of REQ-WFM-058 and tools that count their calls; no check of this goal shall call a real model.
+- Rationale: MIGRATION changes no model behaviour; the checks are about which graph runs and what the record says; "0 model calls" (REQ-RUN-064) needs a model that counts.
+- Credibility aspect: fidelity of stand-ins
+- Verified by: inspection (no check imports the Ollama client)
+- Status: Approved
+
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+
+### TR-MIGRATION-008 – The app's wiring is the app's
+- Applies to: TC-RUN-065
+- Requirement: REQ-RUN-065
+- Group: EP
+- Kind: setup
+- Text: The check shall obtain the graph store through the one function that `web_app.py` calls to give its Core the live graph backend, called with a throw-away files configuration, and an inspection shall show that `web_app.py` builds its Core's graph store only through that function.
+- Rationale: `web_app.py` builds its Core at module level (line 635), so a check that wires its own Core would pass while the app still runs without a store.
+- Credibility aspect: fidelity of stand-ins
+- Verified by: inspection (the call in `web_app.py`)
+- Status: Approved
+- History: Applies to and Requirement renumbered from TC-RUN-060 and REQ-RUN-060 (D-582, A-246); Text unchanged; moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge")
+
+
+### TR-MIGRATION-009 – Each check can fail
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-065, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216, TC-WFM-218, TC-WFM-219, TC-RTB-040, TC-IF-203-22, TC-IF-302-15, TC-WFM-220
+- Requirement: HR-002
+- Group: CR
+- Kind: setup
+- Text: In the task that turns a check green, a planted defect shall make it fail, logged in the implementation log: only the newest version moved; a note dropped; a derived document moved; one graph saved before the bad one is found; a version moved twice on a re-run; the trial writing to the live store; a fingerprint of other rows accepted; removal before the archive; a removed version left behind; a remove of `graphs`; an import that always adds a version; a changed import saved without the yes; chat imported; a Core without store in the app; no `graph_unused`; a store error raised; a run without its answer step started; a snapshot without graph items; a restore by pointer; a half restore; an old item not mapped; review seeded over an old row; a `workflows` write left in `sync_skills`; a moved graph saved into the library store instead of the graph store; a trial that copies only the library store; a removal that also removes from the graph store; a restore saved into the library store; review seeded into the library store (A-243); "not kept" compared with the first old version instead of the one before it; `migrate` records checked for version 1 only; the smallest instead of the greatest earlier moved version restored; the catch of store errors moved around the library's lookup (A-245).
+- Rationale: a check that cannot fail proves nothing; the list names one defect per check, each the likeliest way the requirement is missed.
+- Credibility aspect: discriminating power
+- Verified by: inspection (the implementation log)
+- Status: Approved
+
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+
+### TR-MIGRATION-010 – Protected checks stay unchanged
+- Applies to: TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-212
+- Requirement: REQ-WFM-222
+- Group: CR
+- Kind: setup
+- Text: The IF-203 v2 and v3 rows, the IF-302 v15 rows and the G-V2.SNAPSHOT checks shall stay unchanged against `goal/v4` at `d3d449bb` and green after every task; the new suite rows come only through A-240 and A-241.
+- Rationale: v4 and v16 only add; a changed old row would hide a changed answer for the library kinds.
+- Credibility aspect: reference accuracy
+- Verified by: inspection (git diff of the suites against `d3d449bb`)
+- Status: Approved (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
+
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+
+### TR-MIGRATION-011 – No check touches the owner's data
+- Applies to: TC-WFM-200, TC-WFM-205, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-214, TC-RUN-065, TC-WFM-218, TC-WFM-219
+- Requirement: HR-001
+- Group: CR
+- Kind: setup
+- Text: Every check shall work in stores made in new temporary folders or throw-away databases, and shall fail when a configured path resolves inside the checkout's `data/` folder or a database URL other than the throw-away one is in the environment.
+- Rationale: the real move and the removal are the owner's (D-560); a check run in the main checkout must never change his data.
+- Credibility aspect: validity domain
+- Verified by: known answer (a guard asserted in each check)
+- Status: Approved
+
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+
+### TR-MIGRATION-012 – The smoke check on a copy
+- Applies to: SMOKE-MIGRATION-001
+- Requirement: REQ-WFM-209
+- Group: SM
+- Kind: setup
+- Text: The smoke check shall run only on a copy of the owner's live data made just before it, by the owner, with the installed build, and shall compare the live data before and after itself (fingerprint of every record) and fail on any difference.
+- Rationale: the trial must show on the real data that nothing real changes (FR-61) before the owner runs the real move.
+- Credibility aspect: validity domain
+- Verified by: known answer (the before and after fingerprints in its output)
+- Status: Approved
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
