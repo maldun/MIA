@@ -204,7 +204,7 @@
 - Acceptance criterion: version 5 shown, playback 4 to 5 (three steps) run to step 2, End: the mode stays playback at step 3, the played graph is identical to version 5, Forward and End are disabled and Back enabled; Back once gives step 2; Start again after End begins at step 0; in a comparison End is disabled; a playback ended by choosing version 3 in the history draws version 3 with no mark and no playback running (exact)
 - Verified by: TC-GA-084
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, HR-008); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); A-252 (D-848, FB-016): End goes to the last step and stays in the playback (title, text, rationale and criterion changed; draft, Status unchanged)
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-009, HR-008); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); A-252 (D-848, FB-016): End goes to the last step and stays in the playback (title, text, rationale and criterion changed); approved by the owner 2026-12-02 (D-848)
 
 ## Group SJ – span and jumps
 
