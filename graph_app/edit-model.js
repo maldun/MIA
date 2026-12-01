@@ -319,12 +319,12 @@ export function confirmProposed(graph, ids = null) {
   return { graph: next, entries };
 }
 
-/** what the mark of an item says about its source (REQ-GA-205): the document, the passages (the mark holds a list, or one `passage`) and the
+/** what the mark of an item says about its source (REQ-GA-205): the document, the passages (the mark's list, A-303) and the
  *  fields whose value differs from the original proposal, as {name, original}; only fields the item itself has are compared */
 export function sourceOf(data) {
   const mark = data?.proposed;
   if (!mark) return null;
-  const passages = Array.isArray(mark.passages) ? mark.passages : mark.passage !== undefined ? [mark.passage] : [];
+  const passages = Array.isArray(mark.passages) ? mark.passages : [];
   const original = isObject(mark.original) ? mark.original : {};
   const changed = Object.keys(original).filter((k) => !['type', 'source', 'proposed', 'passages'].includes(k) && k in data && !same(original[k], data[k]))
     .map((name) => ({ name, original: original[name] }));
