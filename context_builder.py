@@ -545,4 +545,32 @@ def read_context(store, descriptor, question):
             break
         given.append(data)
         tokens += cost
-    return {"items": given, "event": {"graph": descriptor["graph"], "version": found["version"], "items": len(given), "tokens": tokens}}
+    # the event first: the run log keeps only the first 200 characters of a step's output (pipeline._brief), and the items can be long;
+    # the records apart from the text, as GraphRAG's context builder does: the text is what a model step's {{context.text}} gets
+    return {"event": {"graph": descriptor["graph"], "version": found["version"], "items": len(given), "tokens": tokens},
+            "text": "\n".join("[%d] %s" % (n, _item_text(data)) for n, data in enumerate(given, 1)), "items": given}
+
+
+_CONTEXT_HEADER = ("categories", "relations", "budget")       # graph_model.CONTEXT_HEADER, not imported: this module needs no storage layer
+
+
+class StoredContexts:
+    """a GraphModel (graph_model.read_graph, graph_versions) as the store read_context reads: {version, header, nodes, edges}"""
+    def __init__(self, graphs):
+        self.graphs = graphs
+
+    def read(self, graph, version=None):
+        if version is None:      # the number first, then that version: a save in between does not mix two versions
+            version = self.graphs.graph_versions(graph)[-1]["version"]
+        found = self.graphs.read_graph(graph, version)
+        return {"version": version, "header": {k: found[k] for k in _CONTEXT_HEADER if k in found}, "nodes": found["nodes"], "edges": found["edges"]}
+
+
+def build_read_context(graph_store):
+    """the code function of `code.read_context`: the store is bound here (as checks.build_script_checks binds the sandbox), the descriptor and
+    the question come from the workflow"""
+    def read(descriptor, question):
+        if graph_store is None:
+            raise ValueError("no graph store: this MIA keeps no context graphs")
+        return read_context(StoredContexts(graph_store), descriptor, question)
+    return {"read_context": read}

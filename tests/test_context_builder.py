@@ -52,6 +52,76 @@ class Reading(unittest.TestCase):
         self.assertEqual(cb.read_document("NOTES.MD", b"x"), {"text": "x", "format": "md"})
 
 
+class Graphs:
+    """a GraphModel's two reading calls over {graph id: [stored graphs]}, version numbers from 1"""
+    def __init__(self, graphs):
+        self.graphs = graphs
+
+    def graph_versions(self, graph_id):
+        return [{"version": n + 1} for n in range(len(self.graphs[graph_id]))]
+
+    def read_graph(self, graph_id, version=None):
+        found = self.graphs[graph_id]
+        return found[-1] if version is None else found[version - 1]
+
+
+def stored(names, budget=None):
+    header = {"id": "ctx.t", "kind": "context", "title": "t", "categories": [], "relations": []}
+    if budget is not None:
+        header["budget"] = budget
+    return dict(header, nodes=[{"id": "n%d" % i, "data": {"type": "item", "name": n}} for i, n in enumerate(names)], edges=[])
+
+
+class ReadStage(unittest.TestCase):
+    def test_the_whole_event_is_in_the_run_log(self):
+        """Finding of T-05: the run log keeps 200 characters of a step's output (pipeline._brief), so the event comes first and is never cut.
+        Example: 60 long items; the brief starts with the whole event."""
+        import pipeline
+        import builder_fixtures as fx
+        # Given a graph whose items alone fill far more than 200 characters
+        store = fx.FakeContextStore({"ctx.t": [{"version": 1, "header": {}, "nodes": [fx.item("n%d" % i, "item number %d of many" % i) for i in range(60)], "edges": []}]})
+        # When it is read
+        got = cb.read_context(store, {"graph": "ctx.t", "budget": 10000}, "item")
+        # Then the brief the run log keeps starts with the whole event
+        self.assertTrue(pipeline._brief(got).startswith('{"event": ' + json.dumps(got["event"], ensure_ascii=False)))
+
+    def test_the_text_is_one_numbered_line_per_item(self):
+        """What a model step's {{context.text}} gets: one line per item given, numbered from 1, in the order given; nothing for no item.
+        Example: alpha, beta gives "[1] alpha\\n[2] beta"."""
+        import builder_fixtures as fx
+        # Given two items, one with a text field
+        store = fx.FakeContextStore({"ctx.t": [{"version": 1, "header": {}, "nodes": [fx.item("a", "alpha", text="first"), fx.item("b", "beta")], "edges": []}]})
+        # When read with and without room; Then the lines, or the empty text
+        self.assertEqual(cb.read_context(store, {"graph": "ctx.t", "budget": 100}, "alpha")["text"], "[1] alpha - first\n[2] beta")
+        self.assertEqual(cb.read_context(store, {"graph": "ctx.t", "budget": 0}, "alpha")["text"], "")
+
+    def test_a_stored_graph_is_read_at_the_named_or_newest_version(self):
+        """The GraphModel seen as the read stage's store: the version named, else the newest, with the header's budget.
+        Example: versions [alpha], [alpha, beta] with budget 1: version 1 gives version 1, none gives 2 and budget 1."""
+        # Given two stored versions
+        store = cb.StoredContexts(Graphs({"ctx.t": [stored(["alpha"]), stored(["alpha", "beta"], budget=1)]}))
+        # When read; Then the version and its members
+        first, newest = store.read("ctx.t", 1), store.read("ctx.t")
+        self.assertEqual((first["version"], [n["data"]["name"] for n in first["nodes"]]), (1, ["alpha"]))
+        self.assertEqual((newest["version"], newest["header"]["budget"], len(newest["nodes"])), (2, 1, 2))
+
+    def test_the_library_function_reads_from_the_graph_store(self):
+        """`read_context` as the code function of `code.read_context`: the store is bound when the functions are made, the descriptor and question
+        come from the workflow. Example: the stored graph gives the same answer as read_context over StoredContexts."""
+        # Given a graph store with one version
+        graphs = Graphs({"ctx.t": [stored(["alpha", "beta"])]})
+        function = cb.build_read_context(graphs)["read_context"]
+        # When the function reads; Then the same as the plain function
+        want = cb.read_context(cb.StoredContexts(graphs), {"graph": "ctx.t", "budget": 100}, "beta")
+        self.assertEqual(function(descriptor={"graph": "ctx.t", "budget": 100}, question="beta"), want)
+
+    def test_without_a_graph_store_the_step_says_so(self):
+        """A MIA without a graph store has no context graphs: the step fails with a plain reason, not an AttributeError.
+        Example: build_read_context(None)["read_context"](...) raises ValueError 'no graph store'."""
+        with self.assertRaisesRegex(ValueError, "no graph store"):
+            cb.build_read_context(None)["read_context"](descriptor={"graph": "ctx.t"}, question="q")
+
+
 DOC = "Peer review checks a paper. A paper cites a source. Peer review is slow."
 
 

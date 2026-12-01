@@ -44,7 +44,7 @@ class Core:
         tools.setdefault("library_select", Tool(self._select, None))
         tools.setdefault("library_describe", Tool(self._describe, None))
         self.sandbox = sandbox
-        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS, **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
+        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS, **context_builder.build_read_context(graph_store), **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
         self.runner = Runner(model=model, tools=tools, functions=functions, run_log=self.run_log, rng=rng, sandbox=sandbox, broker_factory=broker_factory,
                              environment=environment, store=store,
                              store_texts=store_texts,
@@ -155,7 +155,8 @@ class Core:
             try:
                 ended = skill_converter.run_converted(task, inputs, model=self.runner.model, tools=all_tools, skills_dir=self.skills.folder, library_dir=self.library.shipped_dir,
                                                       sandbox=self.sandbox, broker_factory=self.runner.broker_factory, tool_calls=self.runner.tool_calls,
-                                                      door_tools=self.runner.door_tools, should_stop=should_stop, run_id=record.id, graph=stored_graph)
+                                                      door_tools=self.runner.door_tools, should_stop=should_stop, run_id=record.id, graph=stored_graph,
+                                                      functions={"read_context": self.runner.functions["read_context"]})      # the app-built read stage (T-05)
             except skill_converter.ConversionError:
                 return None
         seconds = time.monotonic() - started
