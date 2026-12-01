@@ -455,7 +455,7 @@ package MIA_Architecture {
                    place in viewer.js; rewritten test-first from round 02's change-log.js (reuse map R6, D-691). Reads routes 5 and 7 only.
                    Built so far (T-01): the words of a record in change-list.js; the replay part with the list in replay.js, placed in the
                    history row through the viewer's areas() and onHistory (viewer.js); route 7 in api.js; created in app.js. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_app/change-list.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/app.js"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/change-list.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/app.js"); }
         }
         part playback {
             doc /* Target (G-V4.REPLAY, HR-001 to HR-003, HR-009): the states of a span From -> To computed in the page from routes 4, 5 and 7
@@ -475,7 +475,7 @@ package MIA_Architecture {
                    test-first from round 02's replay.js (reuse map R4, R6). Built so far (T-02): applyEntry and playSpan in playback.js
                    (entries only; a span ends at an entry that does not fit until T-03's jumps); Start, Forward, Back and End with the played
                    graph and its marks in replay.js; the viewer's drawPlayed (viewer.js); the `change` mark and its word in drawing.js. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_app/playback.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/drawing.js"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/playback.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/drawing.js"); }
         }
         part comparison {
             doc /* Target (G-V4.REPLAY, HR-004): the net difference of two kept versions (From and To of the playback's choice, D-701),
@@ -488,7 +488,7 @@ package MIA_Architecture {
                    [data-difference] list, the "do not differ" line and the picture of both versions in replay.js, drawn through the viewer's
                    drawPlayed as a playback is (places as there, D-696); the three mark colours in drawing.js from the main app's tokens
                    --ok, --danger and --warn (tokens.css stays the byte-identical copy, REQ-GA-014). */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_app/comparison.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/drawing.js"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/comparison.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/drawing.js"); }
         }
     }
 
