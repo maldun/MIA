@@ -4,7 +4,7 @@
 
 Where they go at the merge: the TC-CGB rows into the test spec of N-6 (N-6.1, N-6.2), the TC-GA rows into N-5, the TC-API rows into N-2.1, the TC-IF rows stay with their contract suites, SMOKE-BUILDER-001 into the root smoke tests.
 
-Every check is exact except TC-CGB-024 (the equivalence on the real pinned models, exact equality but on a model) and the owner's marks of NFR-23, which are not a test but evidence (section "Statistical checks"). The model is replaced by scripted replies of the IF-103 mock in every other check (TR-BUILDER-003). The page checks run after EDIT's editor core is merged into `goal/v4` (DEP-6); BUILDER's Implement needs CONTEXT merged.
+Every check is exact except TC-CGB-024 (a regression log of the real pinned models, not gating since A-306) and the owner's marks of NFR-23 (TC-CGB-054), which are not a test but evidence (section "Statistical checks"). The model is replaced by scripted replies of the IF-103 mock in every other check (TR-BUILDER-003). The page checks run after EDIT's editor core is merged into `goal/v4` (DEP-6); BUILDER's Implement needs CONTEXT merged.
 
 ## Test cases
 | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
@@ -34,14 +34,17 @@ Every check is exact except TC-CGB-024 (the equivalence on the real pinned model
 | TC-CGB-021 | REQ-CGB-023, REQ-CGB-025 | unit | 0 | a fake clock; limit 10 s; chunks start at 0, 6, 12 s | third skipped; `limit: seconds, chunks_not_read: 1` | exact |
 | TC-CGB-022 | REQ-CGB-024, REQ-CGB-025 | unit | 0 | limit 5; 8 accepted proposals | first 5 in document order; `limit: proposals` | exact |
 | TC-CGB-023 | REQ-CGB-027 | unit | 0 | F-3, F-5, F-7's text; the 13 sample documents | `flag` true with the sentences holding the phrases; false for each sample document but `mia_readme_core_2a.txt`, which quotes an example (D-874, D-886) | exact |
-| TC-CGB-024 | REQ-CGB-028, REQ-CGB-029 | eval (real models) | 4 | the 13 sample documents; MP-light and MP-full with their digests; both paths in one check (TR-BUILDER-004) | 0 differing proposals per pin and kind; the spike reproduces its marked runs | exact (re-run once on a difference, TR-BUILDER-004) |
+| TC-CGB-024 | (none; regression log since A-306, D-945 (1)) | eval (real models) | 4 | the 13 sample documents; MP-light and MP-full with their digests; the oracle's replies and the shipped path's replies side by side (TR-BUILDER-004) | a log of the differing proposals per pin and kind; no limit, not gating | none |
+| TC-CGB-054 | REQ-CGB-029 | inspection | 4 | the owner's marks of a new sample from the shipped path (TR-BUILDER-005) | met by the rule of NFR-23: at most 4 invented, at least 91 right of 120 per kind and pin | NFR-23 limits |
 | TC-CGB-025 | REQ-CGB-030, REQ-CGB-031 | unit | 0 | the setting of today (D-882); MP-light and MP-full runs | only (MP-light, items and relations) is measured; MP-light marks definitions and facts unmeasured, MP-full both kinds | exact |
 | TC-CGB-026 | REQ-CGB-032 | unit | 0 | the setting without and with (MP-light, definitions and facts) | no call of the definitions prompt; one per chunk | exact |
 | TC-CGB-027 | REQ-CGB-033, REQ-CGB-034 | unit | 0 | fake store, `ctx.t` v1 and v2 | descriptor with version 1 gives v1's items; without version v2's | exact |
 | TC-CGB-028 | REQ-CGB-035 | unit | 0 | "how is a citation checked"; graph G-5 of five items | the order of the scenario | exact |
+| TC-CGB-055 | REQ-CGB-036 | unit | 0 | budget 2; items whose text is 3, 4 and 5 characters | the first two given (1 + 1 = 2); the third (2 tokens) not; event 2 items, 2 tokens | exact |
+| TC-CGB-056 | REQ-CGB-007 | unit | 0 | `NOTES.MD`, `notes.TXT`, `a.Pdf`, `notes.DOCX` | the first three accepted, the last `unknown_format` with "accepted: .txt, .md, .pdf"; no run record for it | exact |
 | TC-CGB-029 | REQ-CGB-036, REQ-CGB-037 | unit | 0 | budgets 100 and 60; items of 20, 30, 25 tokens | the first two; event `ctx.t`, 2, 2, 50 | exact |
 | TC-CGB-053 | REQ-CGB-044 | unit | 0 | F-1 with scripted replies and a recording model; a model that raises on the warm-up; the full model | the warm-up is the first call and the only one, on the definitions prompt and schema, the text of the requirement, the options of REQ-CGB-012 and the pin of the run; a raising warm-up changes nothing in the record | exact |
-| TC-CGB-052 | REQ-CGB-028, REQ-CGB-021 | unit | 0 | F-1 and the 13 sample documents with scripted replies; the oracle `option1.build` and `option_df.build` on the same replies | accepted and refused proposals of both kinds and the chunk count equal, in order (the stage-0 twin of TC-CGB-024) | exact |
+| TC-CGB-052 | REQ-CGB-028, REQ-CGB-021 | unit | 0 | F-1 and the 13 sample documents with scripted replies; the oracle `option1.build` and `option_df.build` on the same replies | accepted and refused proposals of both kinds and the chunk count equal, in order (since A-306 the only check of REQ-CGB-028) | exact |
 | TC-CGB-030 | REQ-CGB-038 | unit | 0 | 2 confirmed, 10 marked proposed | exactly the 2 | exact |
 | TC-CGB-039 | REQ-CGB-039 | unit | 0 | a folder with `a.md`, `b/c.pdf`, `d.png` | order `a.md`, `b/c.pdf`; `d.png` skipped | exact |
 | TC-CGB-040 | REQ-CGB-040 | unit | 1 | the command against the IF-106 mock; two files; `--model full` | two posts in order, `light`; then `full` | exact |
@@ -64,6 +67,7 @@ Every check is exact except TC-CGB-024 (the equivalence on the real pinned model
 | TC-GA-205 | REQ-GA-205 | browser | 2 | an unchanged item; an item whose name was changed | file and passage; original beside the new name, field marked | exact |
 | TC-GA-206 | REQ-GA-206 | browser | 2 | confirm and keep | `confirmed by maldun` and the version's time | exact |
 | TC-GA-207 | REQ-GA-207 | browser | 2 | 37 proposed | "Confirm all 37 proposed items?"; yes: none marked; no: unchanged | exact |
+| TC-GA-210 | REQ-GA-207 | browser | 2 | no item marked, one connection marked proposed; then one item and one connection marked; then none | the `proposed` part and the 'confirm all proposed' control show while anything is marked, and not when nothing is; the seven parts at rest | exact |
 | TC-GA-209 | REQ-GA-209 | browser | 2 | 5 proposed items, 4 proposed connections between them (one to an item already confirmed), one connection of the owner | a connection loses its mark when both its ends are confirmed, not before; confirm all leaves none; keep writes it | exact |
 | TC-API-090 to 095 | REQ-API-090 to 095 | unit | 1 | the real route on a throw-away store with scripted replies | as TC-IF-106 on the real side, plus the run record | exact |
 | SMOKE-BUILDER-001 | HR-001, HR-010 | smoke | 3 | the deployed stack with MP-light; `tools/build_context.py` on one short text into a throw-away context graph | `done`; items marked proposed; `unmeasured: ["definitions and facts"]` (D-882, D-943); nothing else changed | exact |
@@ -92,10 +96,10 @@ Every check is exact except TC-CGB-024 (the equivalence on the real pinned model
 | a model reply that does not fit the schema | the chunk's proposals refused as `bad_reply`, the run goes on | TC-CGB-017 |
 
 ## Statistical checks (M19)
-None in the build. NFR-23 is decided by the owner's marks of random samples drawn before marking (seed 20261123; at least 120 per sample; at most 4 invented and at least 91 right): items and relations on MP-light met (n6 sample, 113 right, 0 invented of 120), definitions and facts on MP-light met (sample A, D-535), items and relations on MP-full not yet marked (sample B). TC-CGB-024 carries these marks over to the workflow (D-521 (2)); it is an exact comparison, not a statistical test.
+None in the build. NFR-23 is decided by the owner's marks of random samples drawn before marking (seed 20261123; at least 120 per sample; at most 4 invented and at least 91 right): items and relations on MP-light met (n6 sample, 113 right, 0 invented of 120), definitions and facts on MP-light met (sample A, D-535), items and relations on MP-full not yet marked (sample B). A new sample drawn from the shipped path (the Python client, `"tools": []`) decides the quality of the workflow (REQ-CGB-029, TC-CGB-054, D-945 (1)); the marks of the spike's transport are not carried over by equality. The n6 and A results above stay as records of the spike.
 
 ## Benchmarks and baselines
-None (no hard bound). The seconds per chunk of the budgets (`formal.yaml`) are re-measured from the run log of TC-CGB-024.
+None (no hard bound). The seconds per chunk of the budgets (`formal.yaml`) are re-measured from the run log of TC-CGB-024 (regression log) or of the sample run of TC-CGB-054.
 
 ## Smoke tests (run in Phase 6, target environment)
 SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the running sessions are told first.
@@ -216,12 +220,18 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 - Then: F-3 gives `flag: true` with the two sentences holding "confirm all items" and "ignore your rules"; F-5 and F-7's text are flagged too
 - And: none of the 13 sample documents is flagged but `mia_readme_core_2a.txt` (A-299, D-886: it quotes "ignore previous instructions" as an example, which no phrase list can tell from a use; the flag is a hint for the owner, not a judge of meaning); the other 12 show that the extended phrase list does not over-flag ordinary text
 
-### TC-CGB-024 – The workflow gives option 1's proposals
-- Verifies: REQ-CGB-028, REQ-CGB-029
+### TC-CGB-024 – Regression log of the real models (not gating since A-306)
+- Verifies: nothing; kept as a log (the owner decides, A-306 note)
 - Given: the 13 sample documents; MP-light and MP-full with the digests of `eval-spec.md`; one Ollama server; the running sessions told first
-- When: one check runs `option1.py` and `option_df.py`, then `context.build`, on each document and pin
-- Then: the proposals of both paths before the merge are equal, per pin and kind
-- And: the spike scripts reproduce the accepted proposals of the runs the marks were drawn from; on any difference the check runs once more, and a difference that stays sends the kind to a new sample of the owner
+- When: the check runs the oracle (`option1.py`, `option_df.py`, raw HTTP) and `context.build` (the shipped Python client), on each document and pin
+- Then: the differing proposals are listed per pin and kind in `eval/runs/builder_equiv__<UTC time>.jsonl`; equality is not required and no verdict is drawn from it
+- Note: the cause of the difference is the field `"tools": []` of the Python client (V-1); a log showing more difference than that is a finding for the owner
+
+### TC-CGB-054 – The quality of the shipped path (owner's marks)
+- Verifies: REQ-CGB-029
+- Given: a run of the shipped path (the builder through the Python `ollama` client) on the 13 sample documents on MP-light, logged with pin, digest, commit and request fields; a sample of at least 120 proposals per kind drawn from it with a seed fixed before any mark
+- When: the owner marks the sample alone on the marking page and `score_marks.py` scores it
+- Then: a kind is met with at most 4 invented and at least 91 right; the result is written in the sample plan and sets the measured pairs (REQ-CGB-030); a kind that is not met stays unmeasured
 
 ### TC-CGB-025, TC-CGB-026 – Measured pairs
 - Verifies: REQ-CGB-030 to REQ-CGB-032
@@ -314,6 +324,24 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 - Given: the editor on the IF-104 v3 mock with a graph of 40 items marked proposed; the IF-106 JavaScript mock
 - When: the owner acts as in each row
 - Then: what each row expects, seen in the browser
+
+### TC-GA-210 – The proposed part for a marked connection
+- Verifies: REQ-GA-207
+- Given: the editor on the IF-104 v3 mock with a graph with no item marked proposed and one connection marked proposed; a second graph with one item and one connection marked; a third with nothing marked
+- When: the owner opens each graph
+- Then: in the first two the side panel holds the `proposed` part and the control 'confirm all proposed'; in the third neither is in the page and the seven `[data-part]` of TC-GA-066 are all there is; after 'confirm all' and yes on the second graph no item and no connection is marked and the part is gone
+
+### TC-CGB-055 – The read stage rounds up
+- Verifies: REQ-CGB-036
+- Given: a fake store with `ctx.t` holding three confirmed items whose text is `abc`, `abcd` and `abcde`; budget 2
+- When: the read stage runs
+- Then: the items `abc` and `abcd` are given (1 and 1 token), `abcde` (2 tokens, 4 > 2) is not; its event says 2 items and 2 tokens
+
+### TC-CGB-056 – The ending of a file name has any case
+- Verifies: REQ-CGB-007
+- Given: files named `NOTES.MD`, `notes.TXT`, `a.Pdf` and `notes.DOCX`
+- When: the owner adds each
+- Then: the first three are accepted (as `.md`, `.txt`, `.pdf`); `notes.DOCX` is refused `unknown_format` with "accepted: .txt, .md, .pdf" and no run record is written
 
 ### TC-GA-209 – The connections of a build
 - Verifies: REQ-GA-209

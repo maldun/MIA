@@ -34,7 +34,7 @@
 | 4 | CK | The checks of a proposal and the refusals (FR-99, FR-100) | REQ-CGB-014, REQ-CGB-015, REQ-CGB-016, REQ-CGB-017, REQ-CGB-018 | discuss – what is refused decides what the owner sees |
 | 5 | DU | Duplicates and matches with the graph (FR-111, HR-011) | REQ-CGB-019, REQ-CGB-020, REQ-CGB-021 | discuss – what the owner sees |
 | 6 | LM | Limits and the instruction-like-text flag (HR-005, HR-009) | REQ-CGB-022, REQ-CGB-023, REQ-CGB-024, REQ-CGB-025, REQ-CGB-026, REQ-CGB-027 | discuss – what the owner sees |
-| 7 | QM | Quality: the equivalence with option 1, the measured pairs (NFR-23, NFR-24, HR-010, HR-012) | REQ-CGB-028, REQ-CGB-029, REQ-CGB-030, REQ-CGB-031, REQ-CGB-032 | discuss – it decides whether the marks carry over |
+| 7 | QM | Quality: the port equals option 1 on the same replies, the quality of the shipped path, the measured pairs (NFR-23, NFR-24, HR-010, HR-012) | REQ-CGB-028, REQ-CGB-029, REQ-CGB-030, REQ-CGB-031, REQ-CGB-032 | discuss – it decides whether the marks carry over |
 | 8 | RD | Reading: the read stage, its order, budget and record (FR-104, HR-007, HR-008) | REQ-CGB-033, REQ-CGB-034, REQ-CGB-035, REQ-CGB-036, REQ-CGB-037, REQ-CGB-038 | accept – internal, decided in D-529, D-530 |
 | 9 | CL | The command for files and folders (D-534) | REQ-CGB-039, REQ-CGB-040, REQ-CGB-041, REQ-CGB-042, REQ-CGB-043 | approved (D-536) |
 | 10 | ED | The editor: proposed items, confirm selected, build from file, source and original (D-534) | REQ-GA-200, REQ-GA-201, REQ-GA-202, REQ-GA-203, REQ-GA-204, REQ-GA-205, REQ-GA-206, REQ-GA-207, REQ-GA-208, REQ-GA-209 | REQ-GA-200 to 208 approved item by item (D-537); REQ-GA-209 approved 2026-12-01 (D-943) |
@@ -125,15 +125,15 @@
 ### REQ-CGB-007 – Other formats are refused
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: DC
-- Text: If the owner adds a document whose name ends neither in `.txt`, `.md` nor `.pdf`, then the builder shall refuse it with a message naming the accepted formats and start no run.
+- Text: If the owner adds a document whose name ends neither in `.txt`, `.md` nor `.pdf` (the ending compared without regard to case), then the builder shall refuse it with a message naming the accepted formats and start no run.
 - Rationale: HR-006
 - Parent: HR-006
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: `notes.docx` gives the refusal `unknown_format` with the text "accepted: .txt, .md, .pdf"; no run record is written
-- Verified by: TC-CGB-007
+- Acceptance criterion: `notes.docx` gives the refusal `unknown_format` with the text "accepted: .txt, .md, .pdf"; no run record is written; `NOTES.MD` is accepted and `notes.DOCX` refused
+- Verified by: TC-CGB-007, TC-CGB-056
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-308 (D-945 (5), (6), 2026-12-01): ending compared without case (V-7); for the owner's approval again
 
 ### REQ-CGB-008 – A document without text is refused
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -423,35 +423,31 @@
 
 ## Group QM – quality
 
-### REQ-CGB-028 – The workflow gives option 1's proposals
+### REQ-CGB-028 – On the same replies the workflow gives option 1's proposals
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: QM
-- Text: The checked proposals of the Context-graph builder before the merge shall equal the proposals of `option1.py` and `option_df.py` on the 13 sample documents, run in the same check.
-- Rationale: HR-012, D-521 (2): then the owner's marks carry over
+- Text: Given the same model replies, the checked proposals of the Context-graph builder before the merge shall equal the proposals of `option1.py` and `option_df.py` on the 13 sample documents, run in the same check.
+- Rationale: HR-012; the port of the checks and of the merge is the same code as the spike's (A-306, D-945 (1)); equality of the real model's replies is not required, because the shipped path (the Python `ollama` client, which sends `"tools": []`) gives other replies than the spike's raw HTTP request (V-1)
 - Parent: HR-012
 - Priority: Must
-- Verification method: Evaluation
-- Eval criterion: suite=EV-builder_equiv; select=req:REQ-CGB-028,pin:MP-light; metric=equal; min=1.0; n=26; repeats=1; pin=MP-light; rule=threshold; false_alarm=0.0; split=dev
-- Eval note: exact equality at temperature 0, a differing case re-run once in a fresh process (TR-BUILDER-004); the 13 MP-full cases count when sample B is marked (D-878)
-- Acceptance criterion: 0 differences for each pin and kind
-- Verified by: TC-CGB-024
+- Verification method: Test
+- Acceptance criterion: with the scripted replies of the check, 0 differences between the two lists for each kind, in order (exact)
+- Verified by: TC-CGB-052
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-306 (D-945 (1), 2026-12-01): text, rationale and method changed (equality on the real model dropped), eval criterion removed; for the owner's approval again
 
-### REQ-CGB-029 – The spike reproduces its marked runs
+### REQ-CGB-029 – The quality of the shipped path is decided on its own sample
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: QM
-- Text: The equivalence check of the Context-graph builder shall confirm that `option1.py` and `option_df.py` reproduce the accepted proposals of the runs the marked samples were drawn from.
-- Rationale: HR-012: if the server or model changed since the marks, the marks carry over for neither path
+- Text: The quality of the proposals that the builder gives through the shipped model path shall be decided on a new sample drawn from a recorded run of that path and marked by the owner (NFR-23).
+- Rationale: HR-012 and D-521 (2) assumed that the spike's marks carry over by equality; they do not (V-1, D-945 (1)), so the marks of the shipped path are the evidence; the sample, its seed and the run it is drawn from are as for any sample of NFR-23 (TR-BUILDER-005)
 - Parent: HR-012
 - Priority: Must
-- Verification method: Evaluation
-- Eval criterion: suite=EV-builder_equiv; select=req:REQ-CGB-029,pin:MP-light; metric=equal; min=1.0; n=26; repeats=1; pin=MP-light; rule=threshold; false_alarm=0.0; split=dev
-- Eval note: the marked runs `option1-run`, `option1-run-n6` (n6 sample) and `nfr23-a-light-df` (sample A); `nfr23-b-full-items` counts when sample B is marked; on a difference that stays, a new sample of at least 120 per kind is marked (D-878)
-- Acceptance criterion: 0 differences per run
-- Verified by: TC-CGB-024
+- Verification method: Inspection
+- Acceptance criterion: a sample of at least 120 proposals per kind and pin, drawn with a seed fixed before any mark from a run of the shipped path whose pin, digest, commit and request fields are logged, is marked by the owner alone and scored by `score_marks.py`: met with at most 4 invented and at least 91 right (the limits of TR-BUILDER-005)
+- Verified by: TC-CGB-054
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-306 (D-945 (1), 2026-12-01): rewritten (the spike's runs reproduced -> a new sample from the shipped path), eval criterion removed; for the owner's approval again
 
 ### REQ-CGB-030 – The measured pairs
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -536,15 +532,15 @@
 ### REQ-CGB-036 – No more than the budget
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: RD
-- Text: The read stage of the Context-graph builder shall give the items in that order while their text fits the smaller of the descriptor's budget and the graph's header budget, counted as characters / 4.
+- Text: The read stage of the Context-graph builder shall give the items in that order while their text fits the smaller of the descriptor's budget and the graph's header budget, counted as characters / 4 rounded up, so that an item of 1 to 3 characters costs 1.
 - Rationale: HR-008, D-429 (4), D-527
 - Parent: HR-008
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: with budgets 100 (descriptor) and 60 (header) and items of 20, 30 and 25 tokens, the first two are given (50 ≤ 60, 75 > 60)
-- Verified by: TC-CGB-029
+- Acceptance criterion: with budgets 100 (descriptor) and 60 (header) and items of 20, 30 and 25 tokens, the first two are given (50 ≤ 60, 75 > 60); with budget 2 and items whose text is 3, 4 and 5 characters (1, 1 and 2 tokens) the first two are given (2 ≤ 2, 4 > 2)
+- Verified by: TC-CGB-029, TC-CGB-055
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-308 (D-945 (5), (6), 2026-12-01): rounding rule (V-7); for the owner's approval again
 
 ### REQ-CGB-037 – The read stage records what it read
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -741,10 +737,11 @@
 - Parent: HR-003
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: with 37 proposed items the question says "Confirm all 37 proposed items?"; 'yes' leaves none marked in the working copy, 'no' changes nothing
-- Verified by: TC-GA-207
+- Detail: While an item or a connection of the working copy is marked proposed, the graph app shall show the `proposed` part of the side panel and the 'confirm all proposed' control (V-8; with none marked the part is not there, so the seven parts of REQ-GA-079 stay at rest).
+- Acceptance criterion: with 37 proposed items the question says "Confirm all 37 proposed items?"; 'yes' leaves none marked in the working copy, 'no' changes nothing; with no item marked and one connection marked, the part and the control show
+- Verified by: TC-GA-207, TC-GA-210
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537)
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29; approved by the owner, item by item for the editor (D-537); A-308 (D-945 (5), (6), 2026-12-01): Detail line and criterion for a marked connection (V-8); for the owner's approval again
 
 ### REQ-GA-208 – The refused proposals of a build
 - Level: low   Subject: GraphApp   Node: N-5

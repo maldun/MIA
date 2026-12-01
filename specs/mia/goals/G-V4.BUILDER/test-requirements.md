@@ -10,12 +10,12 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 | 1 | EX | Exact values, signed off as a group | TR-BUILDER-001 |
 | 2 | DA | Data: the fixtures and the sample documents | TR-BUILDER-002 |
 | 3 | ST | Stand-ins: scripted model replies, the mocks, the adversarial replies | TR-BUILDER-003, TR-BUILDER-008 |
-| 4 | EQ | The equivalence on the real models and the owner's marks | TR-BUILDER-004, TR-BUILDER-005 |
+| 4 | EQ | The regression run on the real models and the owner's marks | TR-BUILDER-004, TR-BUILDER-005 |
 | 5 | EP | Entry points: the browser walk, the command, the network check | TR-BUILDER-006, TR-BUILDER-007, TR-BUILDER-010 |
 | 6 | CR | Ability to fail | TR-BUILDER-009 |
 
 ### TR-BUILDER-001 – Exact values
-- Applies to: every check of `test-spec.md` except TC-CGB-024 and TC-CGB-051
+- Applies to: every check of `test-spec.md` except TC-CGB-024, TC-CGB-054 and TC-CGB-051
 - Requirement: REQ-CGB-001
 - Group: EX
 - Kind: unit
@@ -43,25 +43,25 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Group: ST
 - Kind: setup
 - Text: The model shall be replaced by the IF-103 mock with scripted replies per chunk, recording every request; the replies of F-1 shall be written so that the counts of AC-1 follow, and no check at stages 0 to 2 shall reach a real model.
-- Rationale: the deterministic parts must not depend on a model; the model's part is TC-CGB-024 and the owner's marks.
+- Rationale: the deterministic parts must not depend on a model; the model's part is the owner's marks (TC-CGB-054; TC-CGB-024 is a log).
 - Credibility aspect: fidelity of stand-ins
 - Verified by: inspection (the mock's fidelity statement in `decomposition.yaml`; a check fails when a request leaves the mock)
 - Status: Approved
 
-### TR-BUILDER-004 – The equivalence run
+### TR-BUILDER-004 – The regression run
 - Applies to: TC-CGB-024
-- Requirement: REQ-CGB-028
+- Requirement: REQ-CGB-029
 - Group: EQ
 - Kind: setup
-- Text: The equivalence shall run on the owner's host with MP-light and MP-full at the digests of `eval-spec.md`, `num_ctx` 8192, temperature 0, thinking off, both paths in one check on the same server, the 13 sample documents, each case after the fixed warm-up request of REQ-CGB-044 on its pin (the first request after a model load differs, D-884); the run shall be logged with versions and pins; a difference shall be re-run once in a fresh process, and only a difference that stays counts.
-- Rationale: D-521 (2): the marks carry over only for the same proposals on the same documents, model and settings; one re-run separates a server's noise from a real difference (CLAUDE.md: never decide on one run, never change seeds to pass).
+- Text: The regression run shall run on the owner's host with MP-light and MP-full at the digests of `eval-spec.md`, `num_ctx` 8192, temperature 0, thinking off, the oracle and the shipped path on the same server, the 13 sample documents, each case after the fixed warm-up request of REQ-CGB-044 on its pin (the first request after a model load differs, D-884); the run shall be logged with versions, pins and the request fields of both paths. It decides nothing: a difference is logged, not re-run and not counted as a failure (A-306, D-945 (1)).
+- Rationale: the shipped path sends `"tools": []` and the oracle does not, which changes the reply deterministically (V-1); the log keeps that visible. The quality is decided by the owner's marks on a sample of the shipped path (TR-BUILDER-005).
 - Credibility aspect: reproducibility
-- Verified by: the run log (pins, digests, server version, commit)
+- Verified by: the run log (pins, digests, server version, commit, request fields)
 - Status: Approved
 
 ### TR-BUILDER-005 – The owner's marks
-- Applies to: the evidence of NFR-23 (the n6 sample, samples A and B)
-- Requirement: REQ-CGB-030
+- Applies to: TC-CGB-054 and the evidence of NFR-23 (the n6 sample, samples A and B)
+- Requirement: REQ-CGB-029, REQ-CGB-030
 - Group: EQ
 - Kind: setup
 - Text: A sample shall hold at least 120 proposals of one kind and one pin, drawn at random with a seed fixed before any mark (20261123), marked by the owner alone on the marking page, and scored with `score_marks.py`: met with at most 4 invented and at least 91 right; agents never set a mark.
@@ -71,7 +71,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Status: Approved
 
 ### TR-BUILDER-006 – The browser walk
-- Applies to: TC-GA-200 to TC-GA-207, TC-GA-209, TC-CGB-049
+- Applies to: TC-GA-200 to TC-GA-207, TC-GA-209, TC-GA-210, TC-CGB-049
 - Requirement: REQ-GA-200
 - Group: EP
 - Kind: setup

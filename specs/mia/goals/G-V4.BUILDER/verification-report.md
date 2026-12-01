@@ -1,0 +1,172 @@
+# Verification report: G-V4.BUILDER (the context-graph builder)
+
+**Goal:** G-V4.BUILDER (subgoal of G-V4), supervised
+**Branch:** goal/v4.builder @ `ecfa069c`   **Parent line of work:** goal/v4 (merged in once, `b46e1d80`)   **Plan baseline:** tag `plan-baseline-builder` (`b311d65e`)
+**Date:** 2026-12-01   **Reviewers:** (human review pending: see "Transcript review"), Claude Sonnet 5.5 (AI; fresh session, signs this report as the verifier; did not see the implementation)
+**Reference host:** the owner's host (Fedora, RX 7800 XT 16 GB), Ollama at `127.0.0.1:11434`, Python 3.12 venv `mia312`. **Pins held:** MP-light `gemma4:12b-it-qat` sha256:38044be4…, MP-full `gemma4:26b` sha256:001e5daf… (the digests assert of TC-CGB-024 passed for both).
+
+## Verdict
+**[ ] Verified   [ ] Verified with accepted deviations   [ ] Not verified**   (the owner ticks one; not pre-filled)
+
+Proposed by: Claude Sonnet 5.5, 2026-12-01: **Not verified.** Four findings block (V-1 to V-4), and V-1 and V-2 need the owner's decision before anything is built. The rest of the branch is in good order: all 62 requirements have a test row and a marker (58 clean), the builder acceptance modules, the JS tests and the real-model network check (TC-CGB-051) are green, and no protected file changed without an installed amendment. Approved by: –
+
+## What blocks (read this first)
+| # | Finding | Why it blocks |
+|---|---|---|
+| V-1 | **TC-CGB-024 / REQ-CGB-028 fail, with a located cause.** The builder's request differs from spike C's by one field: the Python `ollama` client sends `"tools": []`, the oracle's raw HTTP body has no `tools` key, and that changes the model's reply, deterministically. | An eval criterion is FAIL after the one fresh-process re-run (TR-BUILDER-004). The carry-over of the owner's marks (D-521 (2)) rests on this equality. |
+| V-2 | **A build through the shipped route or command leaves no run record.** The route calls `context_builder.build()` directly. The stored workflow `context.build@1` runs only in tests, through Core. | REQ-CGB-003 and OC-5 ("every builder run is recorded like any other run") are not met in the product; REQ-CGB-037's event is in no run record either. |
+| V-3 | **Protected test TC-WFM-060 is red** (`tests/acceptance/test_skill_conversion.py`): it expects exactly 15 skills; `context_build` is the 16th. A-300 amended three tests and missed this fourth. | A red protected test on the line of work. Needs an amendment. |
+| V-4 | **Protected test TC-GA-066 is red** (`tests/acceptance/test_graph_edit_browser.py`): the side panel now has an eighth `[data-part]`, `proposed`, where REQ-GA-079 and the test have seven. | Same. Needs an amendment (or the code changes). |
+
+## Automated checks
+| Check | Result |
+|---|---|
+| Unit: `python -m unittest discover -s tests` (venv python) | 2775 run, 4 skipped, 2 expected failures. **5 failures, all in `test_shutdown*.py`**, caused by how I started the run (a `nohup … &` job ignores SIGINT, and those tests send it). Both modules re-run in the foreground: 15 OK and 5 OK; the files are unchanged since the baseline. Counts as green. |
+| Acceptance, every module of `tests/acceptance/` (104 files, each as a script, one by one) | 100 OK. **2 red: `test_skill_conversion.py` (V-3), `test_graph_edit_browser.py` (V-4).** 2 do not start as scripts (`test_decide_guard.py`, `test_judge_calibration.py`: `tools/behaviour.py` shadows `behaviour.py` when `tools` comes first on the path): **pre-existing**, unchanged since the baseline, outside BUILDER (V-9). Note: `discover -s tests/acceptance` fails with a module-name clash, and `discover -s tests` does not reach `tests/acceptance`, so Implement's unit count never covered these modules. |
+| Builder acceptance `tests/acceptance/test_builder_*.py` | 12 modules, all OK (checks 8, command 5, end_to_end 1 with Firefox, limits 7, reading 4, read_stage 1, red_team 5, route 6, steps 12, workflow 4; equivalence and host_only skip without their switches, run below). |
+| JS: `node --test "tests/js/*.test.mjs" "tests/acceptance/*.test.mjs"` | 348 of 348 pass. |
+| Real model, TC-CGB-051 (`MIA_BUILDER_NETCHECK=1`, image rebuilt from the head with `--pull=never`, `ollama` mapped with `--add-host`, D-944) | OK in 10.9 s: HostGuard (can fail) and the container run; the marker went only to `ollama`. |
+| Real model, TC-CGB-024 (`MIA_BUILDER_EQUIV=1`) | **FAIL**, see V-1 and "Eval criteria". Run to 2 of 78 cases, then stopped: about 6.5 min per case (about 8 h in all), and the cause was found. |
+| Protected material vs `plan-baseline-builder` | No change outside an amendment. Every non-merge commit that touches `tests/acceptance`, `tests/helpers`, `tests/smoke`, `eval/suites`, `test-requirements.md` is a `plan: A-xxx installed` commit or comes from a `goal/v4.*` line through the merge. `eval/baselines` unchanged. The new files under `eval/runs/` are not protected. |
+| Installed drafts = protected files (script, 67 files of A-294 to A-304) | 64 identical. 3 differ, all explained: `requirements.md` (REQ-GA-209 Draft → Approved, `598d1799`, owner's word); `test_run_graph_order.py` and `rules_graphs.py` (A-300's draft was cut before A-229 and A-225 of `goal/v4`; HEAD = the `goal/v4` side of the merge + A-300's delta, checked by diff). |
+| Amendment approvers (P9) | Install commits are authored by the owner's account; each draft names the owner. `Co-Authored-By` trailers name Claude on most, as the owner ran the apply scripts in an agent session. I cannot tell more from git: **the owner should confirm** that A-294, A-296 to A-304 were installed by them. |
+| Traceability and goals | `trace_check.py` and `goal_check.py` give hundreds of errors on `specs/mia` and on the goal folder, of the known kind: BUILDER's IDs live in the goal folder until the merge (D-879), GL10 on OC-5. Not a signal. I built the matrix below by script instead. |
+| `agent_check.py` | 35 errors, A8 on THR-014 to 016 (BUILDER's requirements not in the system `requirements.md`, same cause) and 2 older (MP-tiny moving tag, THR-009/011). Nothing new from the code. |
+| SysML | `check_sysml.sh`: 4 files, 0 errors; `check_sysml_model.py`: OK. |
+| Refactoring commits (`refactor_check.py`) | 1 error: `c10f6e35`, see V-5. |
+| Agent configuration (`agent_config_diff.py`) | No changes. |
+| Architecture | `context_builder.py` imports only the standard library at module level; the build route and `AppModel` match the `buildLink*` and `builderResultLink` interfaces of the model. Not checked with `import-linter`. |
+| Static, security, dependencies, secrets | **Not verified with tools:** `tool_env.sh` refuses to start without `gitleaks` (missing), so ruff, bandit, vulture, pip-audit did not run. By hand: no `subprocess`, `eval`, `exec`, `innerHTML` or `shell=True` in the changed code; compiles; `requirements.txt` unchanged since the baseline (`pypdf==7.2.0` was approved, D-525 (8)); upload limit 100 MB (app-wide). |
+| Usability with bad inputs | Partly: refusals of a wrong ending, a scanned PDF, a Latin-1 text are tested (TC-CGB-007, 008, 046). The command logs in first, so with no server a missing file is never reported (exit 2 `login failed`); not tested against a running server. |
+| Documentation, clean-machine walkthrough | Not done. |
+| Current-state deployment record | `specs/mia/deployment/current-state.md` names `d89d6371` (goal/v4), not BUILDER's head. Not used as evidence. |
+| Mutation testing, license and bill of materials | Not done (optional / no new dependency). |
+
+## Verification matrix
+Built by script from `requirements.md`, the test spec rows and the markers: **62 items** (REQ-CGB-001 to 046, REQ-GA-200 to 209, REQ-API-090 to 095, IF-106, IF-107): all 62 have at least one row in `test-spec.md` and at least one marker or test file; 60 are `Approved` (the two interfaces carry no status line). Result per group, from the runs above:
+
+| Group | Items | Method and evidence | Result |
+|---|---|---|---|
+| WF workflow, DC, PR, CK, DU, LM, CL (REQ-CGB-001 to 032, 039 to 046) | 40 | unit and integration with scripted replies; builder acceptance green | pass, **except REQ-CGB-003** (V-2) and **REQ-CGB-028, 029** (V-1) |
+| RD read stage (REQ-CGB-033 to 038) | 6 | `test_builder_reading.py`, `test_builder_read_stage.py` green | pass for 033 to 036 and 038; **037 not shown in a run record** (V-2) |
+| ED editor (REQ-GA-200 to 209) | 10 | JS 348 green, `test_builder_end_to_end.py` in Firefox green, `builder_edit_connections.test.mjs` green | pass; gap in the page's own reach (V-8); side panel breaks TC-GA-066 (V-4) |
+| IF routes (REQ-API-090 to 095, IF-106, IF-107) | 8 | `test_builder_route.py`, contract suites, end to end | pass |
+| HR-015 (NFR-24, documents stay on the host; not one of the 62) | – | TC-CGB-051 real, HostGuard | pass |
+
+Believable? The TC-CGB-051 time (10.9 s for one document on MP-light, model warm) is in line with the 344 s measured for one whole 12 000-character document in the equivalence run. Nothing is faster than a model call or better than the spike.
+
+## Test requirements (M41)
+| TR | Applies to | Aspect | As run | Met? |
+|---|---|---|---|---|
+| TR-BUILDER-001 exact values | all checks | reference accuracy | tests green; asserts are exact (spot-read, not every one) | met |
+| TR-BUILDER-002 fixtures, sample documents | fixtures | – | the 13 sample documents are in place and used | met |
+| TR-BUILDER-003 scripted replies | unit and integration | stand-in fidelity | green; fidelity of the scripted model to the real one is exactly what V-1 questions | spot-read |
+| TR-BUILDER-004 equivalence run | TC-CGB-024 | reproducibility | run on the host, both pins at the digests, warm-up before each case, logged (`commit ecfa069c`), a differing case re-run once in a fresh process | **run as required; criterion FAIL** |
+| TR-BUILDER-005 owner's marks | NFR-23 evidence | – | not an eval run; the plan itself records sample A as not reproduced and sample B as unmarked (D-882) | open, see Notes |
+| TR-BUILDER-006 browser walk | TC-CGB-049 | – | Firefox, scripted replies, green | met |
+| TR-BUILDER-007 the command | TC-CGB-039 to 043 | – | `test_builder_command.py` green | met |
+| TR-BUILDER-008 adversarial replies | RT-020 to 024 | – | `test_builder_red_team.py` green (deterministic, as the eval-spec says) | met |
+| TR-BUILDER-009 ability to fail | HostGuard and others | – | HostGuard shown able to fail (green on its stand-in test). The other checks were not planted with defects (`plant_defects.py` not run) | partly |
+| TR-BUILDER-010 network check | TC-CGB-051 | – | real run, green | met |
+
+## Eval criteria (agent addition)
+| Requirement | Suite / select | Metric | Result | Decision |
+|---|---|---|---|---|
+| REQ-CGB-028 | EV-builder_equiv, `req:REQ-CGB-028,pin:MP-light` (26 cases) | share equal, min 1.0 | **Citation items: differs, again in a fresh process.** Citation definitions: differs (one run). Diagnostics, outside the test: `arxiv_2410.05779` items equal; `arxiv_2005.11401` items differ (oracle 13/15, builder 15/13 accepted in two runs) | **FAIL** (the re-run rule of TR-BUILDER-004 is met for the first case; 24 cases not run, see below) |
+| REQ-CGB-029 | EV-builder_equiv, `req:REQ-CGB-029,pin:MP-light` (26 cases) | equal | not run (the harness ran in file order; the cases are the oracle against itself over the marked runs, and the oracle's transport is the one that works) | NOT DECIDED |
+| MP-full cases | – | – | not run; the plan decides nothing for MP-full until sample B is marked | – |
+
+**Why I stopped at two cases.** The cause is established by controlled experiments (saved in this session's scratchpad, `/tmp/claude-1000/-home-maldun-prog-Python-MIA/eb7ad235-74b9-4d61-94c5-cf033646f0a0/scratchpad/diag_*.py`; not part of the repository):
+1. For one chunk of `arxiv_2005.11401`, the oracle's own request, repeated six times with the fixed warm-up before each, gave one reply six times; the builder's transport gave another reply six times. So the server is repeatable and the two transports are not equal.
+2. The only difference in the request body (captured with an httpx hook) is `"tools": []` from the Python client; prompt, schema, options (`num_ctx` 8192, `temperature` 0), `think` false and the key order of `format` are equal.
+3. The oracle's body posted by raw HTTP with and without `"tools": []`: the reply flips with that key, twice each (`db572125` without, `d140b123` with).
+The harness's `OllamaChat` and the app's `OllamaModel` (which the shipped route uses through `AppModel`) both use the Python client, so both send it. The fresh-process re-run of Citation-items-light is logged in `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-builder/eval/runs/builder_equiv__20261201T191608Z.jsonl` (untracked, `equal: false`, commit `ecfa069c`). The log of the first two cases is in `/tmp/claude-1000/-home-maldun-prog-Python-MIA/eb7ad235-74b9-4d61-94c5-cf033646f0a0/scratchpad/equiv_run1_full_aborted.jsonl`.
+This may also bear on D-882 and D-884 (sample A "not reproduced", the definitions step "not reliably deterministic"): worth checking whether those runs mixed the two transports. I did not check it.
+
+## Red-team, threat conformance, budgets, replay
+| Item | Result |
+|---|---|
+| RT-020 to 024 | deterministic checks with a compromised scripted model, 5 tests green; no model suite exists for them (eval-spec). Not decided on a holdout (none exists). |
+| Tools per step, boundaries | The build route is owner only (also GET), `Origin` checked on writes, upload read into memory (100 MB app limit), refusal before any run starts. The model step has no tools; the document is data. Read by code, not by a boundary test beyond RT-020 to 024. |
+| Time | Seconds limit 600 per document is a fake-clock test. Real: one 12 000-character document (oracle items + builder items + builder definitions, cold start) took 344 s, so a document is inside the limit on this host. |
+| VRAM, tokens per run | Not measured. `ollama ps` showed MP-light (7.97 GB) loaded; MP-full was swapped in by the equivalence harness only for later cases, which did not run. |
+| Replay (`tools/run_explain.py reproduce`) | Not possible: builds leave no run record (V-2). |
+| Sanity of results | Zero variance over six repeats is real (a deterministic server), and it is what makes V-1 sharp rather than a flaky result. No fake model left in the real runs. |
+
+## Goal acceptance
+| Item | Result |
+|---|---|
+| Requirements in scope verified | 58 of 62 clean; REQ-CGB-003, 028, 029, 037 not (V-1, V-2) |
+| Frozen requirements unchanged vs goal/v4 | not run with `goal_check.py --parent-ref` as a clean check (its errors are the known kind); no frozen requirement of CONTEXT/EDIT is touched by a BUILDER amendment I can find; the merge brought `goal/v4`'s side |
+| Protected checks identical to the baseline | yes, except by installed amendments (above); **two protected tests are red** (V-3, V-4) |
+| Nothing outside the goal's parts touched | The diff since the merge is 14 files: `context_builder.py`, `graph_api_v2.py`, `web_app.py`, `core.py`, `common_operations.py`, `tools/build_context.py`, `library/nodes/code.read_context`, and the editor's `graph_app/*`. `core.py` and `common_operations.py` are shared parts: the read stage is bound for both runners (the "close look" item); small and covered. |
+| Every stop condition logged | yes (implementation log); T-04 was committed with three tests red and noted, but the fourth red test (V-3) is not in the log |
+| Exit criterion OC-1 to OC-5 | OC-1, OC-4 met in tests; OC-2 met for items and relations on MP-light only; definitions and facts unmeasured, MP-full unmarked (known, D-882); OC-3 met in tests (read stage), event not in a run record (V-2); **OC-5 not met in the product (V-2)** |
+
+## Specification vs. code (M42)
+| Direction | Item | Finding | Destination |
+|---|---|---|---|
+| specified, not done | REQ-CGB-003, OC-5, IF-106 ("no run record" for a refusal implies one otherwise) | the route runs `context_builder.build()`; no Core run, no run log entry | V-2: Implement, or Plan amendment if the direct call is the intended product path |
+| specified, not done | REQ-CGB-037 | the event is in the step's output only; in a converted run `common_operations.run_events()` stays `[]` (I ran TC-CGB-050's workflow and read it); the unit test calls `pipeline._brief` on the return value, which proves the 200-character cut for the `pipeline.py` runner only | V-2 |
+| specified, not done | REQ-CGB-028 | see V-1 | Plan amendment (decide the transport) |
+| done, not specified | the ending of a name is compared without case (`NOTES.MD`) | REQ-CGB-007 names the endings in lower case | Plan amendment, or keep (log item) |
+| done, not specified | `read_context` counts `len(text) // 4` | REQ-CGB-036 says characters / 4 (no rounding rule); an item under 4 characters costs 0 and always fits (V-7) | Plan amendment |
+| done, not specified | the build route: runs in daemon threads, state in a dict that is never trimmed and lost on restart; any owner can read any run id; the error text of an exception goes to the client; no cap on concurrent builds | none of this is in IF-106 | Plan amendment or accepted as written in the log (low, single owner) |
+| done, not specified | `AppModel`: pin → profile map, `think` dropped, reply read as JSON | the record names `MP-light` whatever model the app's `light` profile holds; no digest check on this path (the TC-CGB-024 harness asserts digests, the route does not) | V-6: Deploy preflight or amendment |
+| done, not specified | the side panel's `proposed` part (an eighth `[data-part]`) | REQ-GA-079 says seven; hidden by `hidden` but still in the DOM | V-4 |
+| done, not specified | `#confirm-all-proposed` and the `proposed` part show only while an **item** is marked | a build's connections are always marked `proposed`; a relation between two items that are **already confirmed** leaves only marked connections that the page cannot clear (V-8) | Implement (small), plus an amendment of REQ-GA-207 if the owner agrees |
+
+Human review: specification side through `review-log.md` (the owner's decisions D-520 to D-944 cover the plan; REQ-GA-209 was approved in the session, D-943, and written by the agent). Code read for marked items: none are marked `Code review: needed` for BUILDER.
+
+## Quality evidence per characteristic (M32)
+| Characteristic | Evidence | Result | Gap |
+|---|---|---|---|
+| Functional suitability | acceptance and end-to-end green; NFR-23 marks | partly | V-1, V-2; definitions and facts unmeasured |
+| Performance efficiency | 344 s per large document; limits by fake clock | ok | VRAM and tokens not measured |
+| Compatibility | IF-106 and IF-107 contract suites green | ok | – |
+| Interaction capability | editor tests, Firefox walk | ok | V-8; no human feedback slice held |
+| Reliability | refusals, limits, failed run answers `failed` | ok | runs lost on restart (accepted in the log) |
+| Security | owner only, `Origin`, red-team 5 green, TC-CGB-051 real | ok | static tools not run |
+| Maintainability | module per part; copy of option 1 inside `context_builder.py` on purpose (P11) | ok | – |
+| Flexibility | stored workflow, pins as profiles | ok | the stored workflow is not what the route runs (V-2) |
+| Safety | not applicable | – | – |
+
+## Open deferrals (M26)
+None found for BUILDER (no `TD-15x` in use for it; `quality_check.py` not run).
+
+## Review findings
+| # | Finding | Severity | Destination |
+|---|---|---|---|
+| V-1 | REQ-CGB-028 / TC-CGB-024 FAIL; cause: `"tools": []` from the Python client changes the reply; marks carry over only for the oracle's transport | **High** | **Owner decides** (stop and report): (a) the builder calls the model without `tools` (a raw-HTTP path in the model layer: new interface), (b) the references are redone with the Python client (new marks: the equality moves, the owner's marks of NFR-23 would be drawn again), or (c) accept different replies and decide the quality on a new sample from the shipped path. Then a Plan amendment of REQ-CGB-028/029 and TR-BUILDER-004. |
+| V-2 | No run record for a build through the route or command; REQ-CGB-037's event in no run record | **High** | Owner decides: run the stored workflow through Core from the route (Implement), or amend REQ-CGB-003, OC-5 and IF-106 to say the route's run is the record (Plan). Regression test first either way. |
+| V-3 | TC-WFM-060 red: 16 skills against the expected 15 (A-300 missed a fourth test of the same kind as TC-RUN-040) | **Medium** | Plan amendment (owner installs): expected list and the rule for the added skill (`context_build` is neither one of the six nor one of the nine with a "user interface" reason; the owner decides its record) |
+| V-4 | TC-GA-066 red: `[data-part]` list has `proposed` | **Medium** | Plan amendment of REQ-GA-079 / TC-GA-066 (eight parts) or Implement (render the part only while needed) |
+| V-5 | `c10f6e35` is labelled `refactor` but removes the single-`passage` form of the mark and changes a JS test's input (`refactor_check` R1, R3) | Low | accepted deviation, or relabel; A-303 installed it beforehand |
+| V-6 | The record names the pin while the model is whatever the app's profile holds; `think` relies on `OllamaModel`'s default `False` | Low | Deploy preflight check of the profile against the pin |
+| V-7 | `read_context` rounds characters / 4 down | Low | note, or amendment |
+| V-8 | A new build whose relations join already confirmed items leaves marked connections the page cannot clear (found by reading `renderProposed` and `saved_version`; the log calls it "legacy") | **Medium** | Implement with a test; REQ-GA-207 may need one line |
+| V-9 | `test_decide_guard.py`, `test_judge_calibration.py` do not start as scripts (module shadowing) | Low, pre-existing | outside BUILDER |
+| V-10 | Static and secrets tools did not run (gitleaks missing) | Info | run when installed |
+| V-11 | Feedback slice 1 (after T-07) was not held | Low | accepted deviation by the owner, or hold it with slice 2 (`builder-slices-protocol.md`) |
+
+## Accepted deviations
+None proposed. V-5, V-6, V-7, V-9, V-11 are candidates for the owner to accept.
+
+## Not done in this Verify
+- Transcript review by a person (F): a sample of the builder's real output, and the three chunks where V-1 shows. The owner's marks of NFR-23 are evidence, not this review.
+- Holdout: none exists for this goal (exact equivalence, no sampling).
+- SMOKE-BUILDER-001: after the merge on the living MVP, started by the owner with the login (D-944).
+- The remaining 24 cases of TC-CGB-028 on MP-light, the 26 of REQ-CGB-029 and the MP-full cases: not run (V-1 gives the reason; a decision on V-1 changes what they would show).
+- Mutation testing, documentation walkthrough, `quality_check.py`, `release_check.py`.
+
+## Notes for Phase 7 (validation)
+- NFR-23 is met for items and relations on MP-light from the n6 sample only; definitions and facts and MP-full stay unmeasured until new samples are marked (D-882). V-1 decides whether the n6 marks describe the shipped path.
+- VAL-014 (the limits) and VAL-015 (feedback slices) need the owner's own documents, through the command and the editor; feedback slices 1 and 2 are one protocol, `specs/mia/deployment/feedback/builder-slices-protocol.md`.
+- The editor's page cannot clear marked connections between confirmed items (V-8); the owner will meet it when they build a second document into the same graph.
+
+## Sign-off
+- [X] Verdict as proposed (Not verified), findings routed
+- [ ] Verified with accepted deviations (list above)
+- [ ] Verified
+
+Owner: Maldun Finsterschreck   Date: 2026-12-01
