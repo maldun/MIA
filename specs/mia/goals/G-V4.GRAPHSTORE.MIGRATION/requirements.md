@@ -39,7 +39,7 @@
 | 2 | TR | Trial, real move and report (HR-001, HR-002) | REQ-WFM-208, REQ-WFM-209, REQ-WFM-210, REQ-WFM-211, REQ-WFM-212 |
 | 3 | RM | The old rows stay until the owner removes them (HR-003) | REQ-WFM-213, REQ-WFM-214, REQ-WFM-215, REQ-WFM-228, REQ-SLY-040 |
 | 4 | IM | A skill's pipeline is imported once (HR-005) | REQ-WFM-216, REQ-WFM-217, REQ-WFM-218, REQ-WFM-219, REQ-WFM-221 |
-| 5 | SW | Skills run from their stored graph in the app, and the run says why not (HR-006, HR-007) | REQ-RUN-060, REQ-RUN-061, REQ-RUN-062, REQ-RUN-063, REQ-RUN-064 |
+| 5 | SW | Skills run from their stored graph in the app, and the run says why not (HR-006, HR-007) | REQ-RUN-065, REQ-RUN-061, REQ-RUN-062, REQ-RUN-063, REQ-RUN-064 |
 | 6 | SN | Snapshots of stored graphs (HR-008, HR-009) | REQ-WFM-222, REQ-WFM-223, REQ-WFM-224, REQ-WFM-225 |
 | 7 | DW | The document form gets no new rows (HR-010) | REQ-WFM-226, REQ-WFM-227, REQ-WFM-234 (A-244, Draft) |
 | 8 | IF | The `migrate` entry in the record of changes (IF-302 v16, A-241) | REQ-RTB-040 |
@@ -354,7 +354,7 @@
 
 ## Group SW – skills run from their stored graph in the app
 
-### REQ-RUN-060 – The app runs skills with the live store
+### REQ-RUN-065 – The app runs skills with the live store
 - Level: low-2   Subject: TaskRuntime
 - Group: SW
 - Text: When the app starts, the Pipeline runner shall look up the stored graphs of skills in the live graph backend.
@@ -363,9 +363,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the app built on a files store with the imported verify_claim graph runs verify_claim from it on scripted replies; its run record has `graph` `verify.single@1` and `graph_version` 1 (exact)
-- Verified by: TC-RUN-060
+- Verified by: TC-RUN-065
 - Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; renumbered from REQ-RUN-060 (D-582, A-246)
 
 ### REQ-RUN-061 – A run without a stored graph says so
 - Level: low-2   Subject: TaskRuntime
@@ -397,7 +397,7 @@
 - Level: low-2   Subject: TaskRuntime
 - Group: SW
 - Text: If the lookup of a skill's graph meets an error of the store other than `not_found` (a storage error, or any other error such as a lost database connection), then the Pipeline runner shall run the skill without its stored graph and record the reason `store_error`.
-- Rationale: refines HR-006; settles TD-99 (owner D-561 (4), direction D-562 (5)): an unreachable store must not stop every skill once the app has the live store (REQ-RUN-060)
+- Rationale: refines HR-006; settles TD-99 (owner D-561 (4), direction D-562 (5)): an unreachable store must not stop every skill once the app has the live store (REQ-RUN-065)
 - Parent: HR-006
 - Priority: Must
 - Verification method: Test

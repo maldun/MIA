@@ -24,7 +24,7 @@
 | T-06 the document form gets no new rows | `1736ea32` | REQ-WFM-226, 227 |
 | T-03 the import of a skill's pipeline | `483754ef` | REQ-WFM-216 to 219, 221 |
 | A-242 (fixtures with the skill's budget), A-243 (library store and graph store) | `45260553`, `bf59018d`, `c7b89a25` (owner), `66c1b6e1`, `84e8f6ed` | REQ-WFM-229 to 233 |
-| T-04 skills run from their stored graph in the app | `4190e499` | REQ-RUN-060 to 064 |
+| T-04 skills run from their stored graph in the app | `4190e499` | REQ-RUN-060 to 064 (REQ-RUN-060 renumbered REQ-RUN-065 by A-246, D-582) |
 | Verify (first round, V-1 to V-10) | `360b5589` | – |
 | Fix round, A-244 (D-578, D-579) | `0f97bc1c`, `a6846ed9` (owner), `b4a89111`, `e4b48926`, `18d02bc9`, `50d03186`, `8235ebbe` | REQ-WFM-206, 207, 211, 225, 226, REQ-RTB-040, REQ-RUN-063 (criteria; per the A-244 note) |
 | Re-verify of A-244 | `9feb7346`, `5dc60cc5` (accepted) | – |
@@ -36,10 +36,10 @@
 The other commits are handovers and decisions (`docs:`) and other lines' work that came in with the merge of `goal/v4`. One commit per task (T-01 to T-06); the history is kept as it is: no squash, no rebase (the branch is pushed).
 
 ## Plan amendments
-A-240 (IF-203 v4, joint at the parent; installed with the red tests `6a83c828`), A-241 (IF-302 v16, `migrate` entry in `graph_changes`), A-242 (graph fixtures with the skill's budget, F-1), A-243 (library store and graph store as two options of `migrate`, F-2), A-244 (fix round: V-1 to V-4, V-6, V-7b), A-245 (R-1: TC-WFM-203 (d), 204 (A, B, A), 214 (c), TC-RUN-063 library error). Next free amendment A-246 (none taken in Commit).
+A-240 (IF-203 v4, joint at the parent; installed with the red tests `6a83c828`), A-241 (IF-302 v16, `migrate` entry in `graph_changes`), A-242 (graph fixtures with the skill's budget, F-1), A-243 (library store and graph store as two options of `migrate`, F-2), A-244 (fix round: V-1 to V-4, V-6, V-7b), A-245 (R-1: TC-WFM-203 (d), 204 (A, B, A), 214 (c), TC-RUN-063 library error). A-246 (Commit: MIGRATION's REQ-RUN-060 and TC-RUN-060 collided with G-V4.TINY's, renumbered REQ-RUN-065 and TC-RUN-065, D-582; drafted, the owner installs it). Next free amendment A-247.
 
 ## Decisions
-D-561 to D-581 of MIGRATION's block (D-561 to D-599). Verify and fix rounds: D-578 (answers to V-1 to V-9, every group as recommended), D-579 (A-244, IF-203's change by the owner's install counts as the joint amendment), D-580 (R-1 by acceptance cases in A-245, R-2 fixed, V-7a text follows the built order), D-581 (exact cases of A-245). No decision taken in Commit; next free D-582.
+D-561 to D-581 of MIGRATION's block (D-561 to D-599). Verify and fix rounds: D-578 (answers to V-1 to V-9, every group as recommended), D-579 (A-244, IF-203's change by the owner's install counts as the joint amendment), D-580 (R-1 by acceptance cases in A-245, R-2 fixed, V-7a text follows the built order), D-581 (exact cases of A-245). D-582 in Commit (the renumbering above). Next free D-583.
 
 ## Verification
 **Result: verified with accepted deviations; the owner ticked the verdict (`5df439db`).**
@@ -81,7 +81,7 @@ None to a prompt, skill, pipeline, model call, tool or model pin. The import wri
 | Eval subset | not run (see Agent changes) |
 
 ## What the owner does by hand
-**Before the merge:** the requirements are not yet in the node files, the test requirements are not in `specs/mia/test-requirements.md` and TD-96, 97, 99 are still open in `specs/mia/deferred.md` (see "Owed after the merge"). Decide whether a session does that on this branch first (as CONTEXT's Commit did) or it follows after the merge. That is the one open item of the Commit phase.
+**Before the merge, in this order:** (1) `bash tools/apply_amendment_a246.sh` (look first), then `--do`, and commit "test: MIGRATION A-246 installed" (the renumbering REQ-RUN-060 to 065, TC-RUN-060 to 065; the other IDs do not collide). (2) The node-file move and the owner script of the test requirements follow in the next Commit step (not done yet). Until then the requirements are not yet in the node files, the test requirements are not in `specs/mia/test-requirements.md` and TD-96, 97, 99 are still open in `specs/mia/deferred.md` (see "Owed after the merge"). Decide whether a session does that on this branch first (as CONTEXT's Commit did) or it follows after the merge. That is the one open item of the Commit phase.
 
 1. `git push -4 origin goal/v4.graphstore.migration` (the branch has an upstream).
 2. **Ask the other sessions first.** The merge triggers the post-merge hook in the `goal/v4` worktree: it refreshes the living MVP (new copy of the data, one full-model call at its start) and commits `current-state.md` on `goal/v4` by itself. Check that Ollama is up: `curl http://127.0.0.1:11434/api/tags` (the refresh of `04781d02` failed because it was not). Look at `ListAgents` and ask the sessions that use the living MVP or `goal/v4`: **TINY** (Validate on the living MVP: no `/review`, smoke check or validation task during the refresh), **BUILDER**, **REPLAY**, **EDITPLUS** (they merge `goal/v4` later; MIGRATION changes `core.py`, `web_app.py`, `record_tables.py`, `snapshot_store.py`, `graph_migration.py`, `migrate.py`, `extensions/review/`, `run_log.py`, `run_explain.py`, `skill_converter.py`, `graph_import.py`, `tools/eval.py`; no page modules).

@@ -518,7 +518,7 @@ package MIA_Architecture {
                    tools/sync_workflows.py writes one library workflow per skill (D-112).
                    G-V4.GRAPHAPI.RUN (planned): graph_run.py reads the loaded graph of IF-301 v5 and runs one step at a time; a skill whose
                    graph is stored runs from its newest version, and the run record names graph and version (REQ-RUN-040 to 045).
-                   G-V4.GRAPHSTORE.MIGRATION (planned): the app gives Core the live graph backend as its store (REQ-RUN-060); a run that uses no
+                   G-V4.GRAPHSTORE.MIGRATION (planned): the app gives Core the live graph backend as its store (REQ-RUN-065); a run that uses no
                    stored graph writes `graph_unused` with its reason (none_stored, variant, ask_user, not_convertible, store_error; REQ-RUN-061 to
                    063, TD-96, TD-99); a stored graph without the skill's answer step is refused before any call (REQ-RUN-064, TD-97);
                    sync_skills and tools/sync_workflows.py write no derived document any more (REQ-WFM-227). */

@@ -23,7 +23,7 @@ The names the red tests import and the answers they check. Stubs with these name
 - `WorkflowLibrary(storage, ...).snapshot(name, account)` adds `{"kind": "graphs", "id", "version"}` per stored graph; `restore_snapshot(name, account)` restores graph items as new versions with a `restore` entry (`graph_changes` record `<graph>/<version>`, kind `restore`, one entry `{"n": 1, "op": "restore", "target": <version>, "before": None, "after": None, "reason": "restore of <name>"}`), old-kind items through the `migrate` entry, and raises `WorkflowLibraryError("invalid", rule=<rule>, detail={"graph", "version"})` on a broken rule after putting back. `snapshot_store.KINDS` keeps its four kinds; the graph items are added beside them.
 
 ## Run (N-2.4.1)
-- `graph_model.live_store(backend, author="mia") -> GraphModel`: the one function `web_app.py` calls for its Core's `graph_store=` (REQ-RUN-060, TR-MIGRATION-008).
+- `graph_model.live_store(backend, author="mia") -> GraphModel`: the one function `web_app.py` calls for its Core's `graph_store=` (REQ-RUN-065, TR-MIGRATION-008).
 - Run record field `graph_unused`: `{"reason": "none_stored"}`, `{"reason": "variant"}`, `{"reason": "ask_user" | "not_convertible", "graph", "version"}`, `{"reason": "store_error", "detail": <StorageError code, or "unavailable" for any other error of the store (A-244)>}`; absent on a run from a stored graph (REQ-RUN-061 to 063).
 - A stored graph without the answer step: `RunResult.status` `refused`, `error` containing the step ID, the graph ID and `version <n>` (REQ-RUN-064).
 

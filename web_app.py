@@ -698,7 +698,7 @@ def _open_copy():
 _live_store = _LiveStore(_graph_backend)
 
 
-# REQ-RUN-060: a skill whose graph is in the live graph backend runs from it; opened on the first run that looks, not at the start
+# REQ-RUN-065: a skill whose graph is in the live graph backend runs from it; opened on the first run that looks, not at the start
 _core_graphs = graph_model.live_store(_live_store)
 # the runner reaches the tools only through IF-402 and writes its events also through IF-401 (REQ-RUN-012, D-120, D-122)
 tool_calls = build_tool_calls(_web_tools, _scholar, _source_trust, sandbox_router)

@@ -1,6 +1,6 @@
 # Plan: G-V4.GRAPHSTORE.MIGRATION (today's graphs moved, skills imported and run from their stored graph, snapshots of stored graphs)
 
-**Goal:** `goal.md` of this folder   **Requirements:** `requirements.md` (35: REQ-WFM-200 to 219, 221 to 228, REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564; changed D-569, D-571)   **Test spec:** `test-spec.md`, `test-requirements.md` (D-566)   **Interface:** `interface.md` (D-570); IF-203 v4 (A-240), IF-302 v16 (A-241)   **Status:** Draft (2026-11-28, agent by delegation, D-560)
+**Goal:** `goal.md` of this folder   **Requirements:** `requirements.md` (35: REQ-WFM-200 to 219, 221 to 228, REQ-SLY-040, REQ-RTB-040, REQ-RUN-061 to 065; reviewed by group by delegation, D-564; changed D-569, D-571)   **Test spec:** `test-spec.md`, `test-requirements.md` (D-566)   **Interface:** `interface.md` (D-570); IF-203 v4 (A-240), IF-302 v16 (A-241)   **Status:** Draft (2026-11-28, agent by delegation, D-560)
 
 Line of work `goal/v4.graphstore.migration` (worktree `.claude/worktrees/goal-v4-migration`), merges into `goal/v4`; supervised, Plan and Implement by delegation (D-560). Six tasks. No new dependency, no new part (two new modules in N-2.3), no model step, no prompt, no eval suite: the six skills' stored-graph path was decided in RUN (D-495), and TC-WFM-209 shows the import gives those graphs.
 
@@ -35,7 +35,7 @@ Regression set: after every task the unit suite (`discover -s tests`, 2676 tests
 | T-01 The move and its report | REQ-WFM-200 to 208, 210 to 212; REQ-RTB-040 | TC-WFM-200 to 204, 206; TC-RTB-040; TC-IF-302-15 (real side) | red tests installed |
 | T-02 Trial, removal and the commands | REQ-WFM-209, 213 to 215, 228; REQ-SLY-040 | TC-WFM-205, 207, 208, 217; TC-SLY-042 (kept); SMOKE-MIGRATION-001 on a test copy | T-01 |
 | T-03 The import | REQ-WFM-216 to 219, 221 | TC-WFM-209 to 211 | red tests installed |
-| T-04 Skills run from their stored graph in the app | REQ-RUN-060 to 064 | TC-RUN-060 to 064 | T-03 |
+| T-04 Skills run from their stored graph in the app | REQ-RUN-061 to 065 | TC-RUN-061 to 065 | T-03 |
 | T-05 Snapshots of stored graphs | REQ-WFM-222 to 225 | TC-WFM-212 to 214; TC-IF-203-18 to 20 (real side); TC-IF-203-21 once IF-301 v6 is merged | T-01 |
 | T-06 The document form gets no new rows | REQ-WFM-226, 227 | TC-WFM-215, 216 | T-01 |
 
@@ -66,8 +66,8 @@ Regression set: after every task the unit suite (`discover -s tests`, 2676 tests
 - Done when: the listed tests green; the defects "an import that always adds a version", "a changed import saved without the yes", "chat imported" each make their check fail (logged)
 
 ### T-04: Skills run from their stored graph in the app
-- Implements: REQ-RUN-060 to 064 (settles TD-96, TD-97, TD-99)
-- Tests to turn green: TC-RUN-060 to 064 (`test_migration_run.py`)
+- Implements: REQ-RUN-061 to 065 (settles TD-96, TD-97, TD-99)
+- Tests to turn green: TC-RUN-061 to 065 (`test_migration_run.py`)
 - Touches: `graph_model.py` (`live_store`); `web_app.py` (its Core gets `graph_store=live_store(<the live graph backend>)`, the only place); `core.py` (`graph_unused` for none_stored, variant, ask_user, not_convertible, store_error; the store error runs the skill as without a stored graph); `skill_converter.py` (the answer step of a stored graph checked before the run, refused with step, graph and version); `run_log.py` only if the record needs the field in its shape; `tests/test_core_stored_graph.py` (RUN's TD-99 pin replaced by the new behaviour; not protected); `run_explain.py` (`show` prints `graph_unused`); unit tests
 - Must not touch: protected material; the old runner `pipeline.py`; RUN's REQ-RUN-042 lookup by `<pipeline>@<version>`
 - Depends on: T-03 (the check stores the graph through the import)
@@ -98,7 +98,7 @@ Regression set: after every task the unit suite (`discover -s tests`, 2676 tests
 - Numbers: decisions D-572 to D-599, amendments A-242 and up, deferrals TD-100 and up; requirement blocks of D-564.
 
 ## At the merge (Commit phase, not a task)
-- Move the requirements into the node files: REQ-WFM-200 to 228 (without 220) into N-2.3, REQ-SLY-040 into N-3.1, REQ-RTB-040 into N-3.3, REQ-RUN-060 to 064 into N-2.4.1; checks, scenarios and the smoke row into the node test specs; TR-MIGRATION-001 to 012 into `specs/mia/test-requirements.md` through an owner-run script; regenerate the model.
+- Move the requirements into the node files: REQ-WFM-200 to 228 (without 220) into N-2.3, REQ-SLY-040 into N-3.1, REQ-RTB-040 into N-3.3, REQ-RUN-061 to 065 into N-2.4.1; checks, scenarios and the smoke row into the node test specs; TR-MIGRATION-001 to 012 into `specs/mia/test-requirements.md` through an owner-run script; regenerate the model.
 - Notes for other subgoals: SWITCH finds TD-96, 97, 99 closed and the import's refusal of the nine user-interface skills to lift (REQ-WFM-221); the retirement of the document form (IF-104 v1, `graph_rules.py`, the library kinds `workflows`, `context_graphs`) is its own amendment after the owner confirms the real move (D-368 (2)).
 
 ## Plan gate

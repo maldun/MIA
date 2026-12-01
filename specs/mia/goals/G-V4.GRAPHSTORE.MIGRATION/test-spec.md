@@ -1,6 +1,6 @@
 # Test specification: G-V4.GRAPHSTORE.MIGRATION
 
-**Requirements:** `requirements.md` (REQ-WFM-200 to 228 without 220 (withdrawn, D-571), REQ-SLY-040, REQ-RTB-040, REQ-RUN-060 to 064; reviewed by group by delegation, D-564; REQ-WFM-229 to 233 Draft by amendment A-243, D-575; REQ-WFM-234 and the changes of A-244 approved 2026-11-30, D-578, D-579; the extended acceptance criteria of A-245 Draft, D-580, D-581)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Approved by the owner 2026-11-28 (box at the end); written by the agent by delegation (D-560)
+**Requirements:** `requirements.md` (REQ-WFM-200 to 228 without 220 (withdrawn, D-571), REQ-SLY-040, REQ-RTB-040, REQ-RUN-061 to 065; reviewed by group by delegation, D-564; REQ-WFM-229 to 233 Draft by amendment A-243, D-575; REQ-WFM-234 and the changes of A-244 approved 2026-11-30, D-578, D-579; the extended acceptance criteria of A-245 Draft, D-580, D-581)   **High-level spec:** HR-001 to HR-010 (no hard bound)   **Contracts:** IF-203 v4 (`specs/mia/amendments/A-240/IF-203-workflow-library.md`, golden 13 to 15), IF-302 v16 (`specs/mia/amendments/A-241/IF-302-record-tables.md`, golden 6)   **Test requirements:** `test-requirements.md` (TR-MIGRATION-001 to 012)   **Status:** Approved by the owner 2026-11-28 (box at the end); written by the agent by delegation (D-560)
 
 Where they go at the merge: the TC-WFM rows and TC-IF-203-18 to 21 into the test spec of N-2.3, TC-SLY-042 into N-3.1, TC-RTB-040 and TC-IF-302-15 into N-3.3, the TC-RUN rows into N-2.4.1, SMOKE-MIGRATION-001 into the root smoke table. This file stays as the record of the goal.
 
@@ -23,7 +23,7 @@ Every check is exact: the expected values are IDs, versions, texts, record lists
 | TC-WFM-209 | REQ-WFM-216, REQ-WFM-217 | component | 1 | an empty throw-away store; the six skills; their fixtures in `tests/fixtures/graphs` (TR-MIGRATION-003) | each first import gives version 1 of `<pipeline>@<version>` equal in steps and connections to its fixture; a second import of verify_claim answers `unchanged` and keeps one version | exact |
 | TC-WFM-210 | REQ-WFM-218, REQ-WFM-219 | component | 1 | the store of TC-WFM-209; one prompt of the stored verify_claim graph changed by hand (version 2) | the import without a yes lists that step as changed with the field and keeps 2 versions; with the yes version 3 equals the converted pipeline; versions 1 and 2 unchanged | exact |
 | TC-WFM-211 | REQ-WFM-221 | component | 0 | an empty store; chat; a test skill bound to `verify.number_gate@5` | chat: `refused: chat stays on the old runner until G-V4.GRAPHAPI.SWITCH`; the test skill: `refused:` with the converter's reason; the store unchanged | exact |
-| TC-RUN-060 | REQ-RUN-060 | component | 2 | the app's Core built by the app's own start function on a throw-away files store holding the imported verify_claim graph (TR-MIGRATION-008); scripted replies | verify_claim runs from the stored graph; its run record has `graph` `verify.single@1` and `graph_version` 1 | exact |
+| TC-RUN-065 | REQ-RUN-065 | component | 2 | the app's Core built by the app's own start function on a throw-away files store holding the imported verify_claim graph (TR-MIGRATION-008); scripted replies | verify_claim runs from the stored graph; its run record has `graph` `verify.single@1` and `graph_version` 1 | exact |
 | TC-RUN-061 | REQ-RUN-061 | component | 1 | an empty store; chat; a variant run of verify_claim with `verify.jury@1`; verify_claim with its stored graph | chat: `graph_unused` `{reason: none_stored}`, no `graph`; variant: `{reason: variant}`; stored: no `graph_unused` | exact |
 | TC-RUN-062 | REQ-RUN-062 | component | 1 | (a) a stored graph with an `ask_user` step, run with `ask`; (b) a stored verify_claim graph whose pipeline is made unconvertible in a test library copy | (a) `graph_unused` `{reason: ask_user, graph: <id>, version: 1}`; (b) `{reason: not_convertible, graph: verify.single@1, version: 1}`; both runs end as on the old path | exact |
 | TC-RUN-063 | REQ-RUN-063 | component | 1 | a store whose `graph_versions` raises `StorageError("unavailable")`; (A-244) one whose `graph_versions` raises `ConnectionError` (a driver error); (A-245) a sound store and a library whose lookup of the pipeline fails (an error that is no LibraryError) once the run's own pipeline lookup is done; verify_claim; scripted replies | each run ends `done` with the answer of the path without a stored graph; `graph_unused` `{reason: store_error, detail: unavailable}`; RUN's TD-99 pin in `tests/test_core_stored_graph.py` replaced; (A-245) the run raises the library's error, no `store_error` recorded, no model or tool call | exact |
@@ -181,8 +181,9 @@ None in this subgoal: MIGRATION's Validate is the first test run of G-V5 (parked
 - Then: chat answers `refused: chat stays on the old runner until G-V4.GRAPHAPI.SWITCH`
 - And: the test skill answers `refused:` with the converter's reason; the store is unchanged
 
-### TC-RUN-060 – The app runs a skill from its stored graph
-- Verifies: REQ-RUN-060
+### TC-RUN-065 – The app runs a skill from its stored graph
+- Renumbered from TC-RUN-060 (D-582, A-246: G-V4.TINY holds TC-RUN-060)
+- Verifies: REQ-RUN-065
 - Given: a throw-away files store with the imported verify_claim graph; the app's Core built by the app's own start function; scripted replies
 - When: verify_claim runs
 - Then: it runs from the stored graph

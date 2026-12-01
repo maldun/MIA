@@ -65,7 +65,7 @@ def check_graph(graph):
 
 
 def live_store(backend, author="mia"):
-    """the GraphModel on the live graph backend, the one function web_app.py calls for its Core's `graph_store=` (REQ-RUN-060, TR-MIGRATION-008);
+    """the GraphModel on the live graph backend, the one function web_app.py calls for its Core's `graph_store=` (REQ-RUN-065, TR-MIGRATION-008);
     nothing is opened here, so a store that is down at the start does not stop it (REQ-API-050)"""
     try:
         from .storage import Storage
