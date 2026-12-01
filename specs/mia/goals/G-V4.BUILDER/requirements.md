@@ -37,7 +37,7 @@
 | 7 | QM | Quality: the equivalence with option 1, the measured pairs (NFR-23, NFR-24, HR-010, HR-012) | REQ-CGB-028, REQ-CGB-029, REQ-CGB-030, REQ-CGB-031, REQ-CGB-032 | discuss – it decides whether the marks carry over |
 | 8 | RD | Reading: the read stage, its order, budget and record (FR-104, HR-007, HR-008) | REQ-CGB-033, REQ-CGB-034, REQ-CGB-035, REQ-CGB-036, REQ-CGB-037, REQ-CGB-038 | accept – internal, decided in D-529, D-530 |
 | 9 | CL | The command for files and folders (D-534) | REQ-CGB-039, REQ-CGB-040, REQ-CGB-041, REQ-CGB-042, REQ-CGB-043 | approved (D-536) |
-| 10 | ED | The editor: proposed items, confirm selected, build from file, source and original (D-534) | REQ-GA-200, REQ-GA-201, REQ-GA-202, REQ-GA-203, REQ-GA-204, REQ-GA-205, REQ-GA-206, REQ-GA-207, REQ-GA-208, REQ-GA-209 | REQ-GA-200 to 208 approved item by item (D-537); REQ-GA-209 draft (D-943) |
+| 10 | ED | The editor: proposed items, confirm selected, build from file, source and original (D-534) | REQ-GA-200, REQ-GA-201, REQ-GA-202, REQ-GA-203, REQ-GA-204, REQ-GA-205, REQ-GA-206, REQ-GA-207, REQ-GA-208, REQ-GA-209 | REQ-GA-200 to 208 approved item by item (D-537); REQ-GA-209 approved 2026-12-01 (D-943) |
 | 11 | IF | The build route and the record of a run (IF-106, IF-107) | IF-106, IF-107, REQ-API-090, REQ-API-091, REQ-API-092, REQ-API-093, REQ-API-094, REQ-API-095 | approved (D-537) |
 
 ## Group WF – the builder is a workflow
@@ -769,8 +769,8 @@
 - Verification method: Test
 - Acceptance criterion: with the proposed items i01 to i03, i06 confirmed, and the proposed connections i01 -> i02, i02 -> i03 and i03 -> i06: after confirming i01 and i02 the first connection is unmarked and the others are not; after confirming i03 the second and the third are unmarked; 'confirm all proposed' leaves no connection marked; a connection the owner made is not touched; keep writes the unmarked connections
 - Verified by: TC-GA-209
-- Status: Draft
-- History: G-V4.BUILDER T-09, 2026-12-01, owner's decision D-943 (found by TC-CGB-049: the 6 relations of a build stayed marked after every item was confirmed); for the owner's approval
+- Status: Approved
+- History: G-V4.BUILDER T-09, 2026-12-01, owner's decision D-943 (found by TC-CGB-049: the 6 relations of a build stayed marked after every item was confirmed); approved by the owner 2026-12-01 (in the session, written by the agent on the owner's word)
 
 ## Group IF – the build route and the record of a run
 
