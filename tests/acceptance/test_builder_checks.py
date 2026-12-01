@@ -95,6 +95,8 @@ class Record(unittest.TestCase):
         calls = []
 
         def reply(messages):
+            if fx.is_warmup(messages):                   # A-298: the warm-up request is not a chunk
+                return fx.f1_model(messages)
             calls.append(1)
             if len(calls) == 1:
                 return {"wrong": "shape"}

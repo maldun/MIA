@@ -1,5 +1,5 @@
 """Acceptance tests of the builder's reading, chunks and model steps (G-V4.BUILDER, A-292, protected after the plan gate):
-TC-CGB-005 to TC-CGB-012 and TC-CGB-052 (the stage-0 twin of the equivalence TC-CGB-024: both paths on scripted replies).
+TC-CGB-005 to TC-CGB-012, TC-CGB-052 and TC-CGB-053 (the warm-up, A-298) (the stage-0 twin of the equivalence TC-CGB-024: both paths on scripted replies).
 The model is scripted (TR-BUILDER-003); the oracle is spike C at 3bebc69f (TR-BUILDER-002). Red until the module `context_builder` exists.
 Run with: python tests/acceptance/test_builder_steps.py"""
 import io
@@ -196,6 +196,47 @@ class Equivalence(unittest.TestCase):
         # Then the oracle accepts the fact (P11) and the builder's accepted definitions and facts equal the oracle's, in order
         self.assertIn(("A sentence of the first chunk.", back), [(p.get("statement"), p["quote"]) for p in want["accepted"]])
         self.assertEqual(got["definitions"]["accepted"], want["accepted"])
+
+
+class WarmUp(unittest.TestCase):
+    """TC-CGB-053 (REQ-CGB-044, A-298): the first request after a model load gives other wording than every later one (D-884); one fixed
+    request before the first chunk puts every run into the repeatable state (D-885)."""
+
+    @mark.req("REQ-CGB-044")
+    def test_one_fixed_request_comes_before_the_first_chunk(self):
+        """TC-CGB-053: a build sends exactly one warm-up request, first, with the definitions prompt and schema, the sentence
+        "A sample is a set of documents that the owner marks." and the settings of REQ-CGB-012; every later call is a chunk.
+        Example: calls[0] has option_df's prompt on that sentence, calls[1] the items prompt on F-1's first chunk."""
+        # Given a recording model and F-1; When it is built
+        _, odf, _ = fx.oracle()
+        model = RecordingModel(fx.f1_model)
+        builder().build("F-1.md", fx.f1_text().encode(), model, settings={"measured": fx.BOTH_MEASURED})
+        # Then the first call is the warm-up, and no other call is
+        first = model.calls[0]
+        self.assertEqual(first["messages"], [{"role": "user", "content": odf.PROMPT.format(text=fx.WARMUP_TEXT)}])
+        self.assertEqual((first["schema"], first["options"], first["model"]), (odf.SCHEMA, OPTIONS, "MP-light"))
+        self.assertEqual([fx.is_warmup(c["messages"]) for c in model.calls].count(True), 1)
+
+    @mark.req("REQ-CGB-044")
+    def test_the_warm_up_runs_on_the_pin_of_the_run_and_a_failure_does_not_stop_it(self):
+        """TC-CGB-053 (edge): with the full model the warm-up asks MP-full; when it raises, the run goes on and gives the same proposals.
+        Example: a model that raises on the warm-up gives the record it gives without the raise."""
+        cb = builder()
+        data = fx.f1_text().encode()
+        # Given a model that raises on the warm-up request only
+        def broken(messages):
+            if fx.is_warmup(messages):
+                raise RuntimeError("model not ready")
+            return fx.f1_model(messages)
+        plain = cb.build("F-1.md", data, RecordingModel(fx.f1_model), settings={"measured": fx.BOTH_MEASURED})
+        full = RecordingModel(fx.f1_model)
+        # When F-1 is built on the full model, and on the broken one
+        cb.build("F-1.md", data, full, model="full")
+        failing = cb.build("F-1.md", data, RecordingModel(broken), settings={"measured": fx.BOTH_MEASURED})
+        # Then the warm-up asked MP-full, and the broken warm-up changed nothing in the record
+        self.assertEqual(full.calls[0]["model"], "MP-full")
+        self.assertEqual(failing, plain)
+
 
 if __name__ == "__main__":
     unittest.main()

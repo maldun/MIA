@@ -53,7 +53,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Requirement: REQ-CGB-028
 - Group: EQ
 - Kind: setup
-- Text: The equivalence shall run on the owner's host with MP-light and MP-full at the digests of `eval-spec.md`, `num_ctx` 8192, temperature 0, thinking off, both paths in one check on the same server, the 13 sample documents; the run shall be logged with versions and pins; a difference shall be re-run once in a fresh process, and only a difference that stays counts.
+- Text: The equivalence shall run on the owner's host with MP-light and MP-full at the digests of `eval-spec.md`, `num_ctx` 8192, temperature 0, thinking off, both paths in one check on the same server, the 13 sample documents, each case after the fixed warm-up request of REQ-CGB-044 on its pin (the first request after a model load differs, D-884); the run shall be logged with versions and pins; a difference shall be re-run once in a fresh process, and only a difference that stays counts.
 - Rationale: D-521 (2): the marks carry over only for the same proposals on the same documents, model and settings; one re-run separates a server's noise from a real difference (CLAUDE.md: never decide on one run, never change seeds to pass).
 - Credibility aspect: reproducibility
 - Verified by: the run log (pins, digests, server version, commit)

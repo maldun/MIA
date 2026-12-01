@@ -121,7 +121,8 @@ class Measured(unittest.TestCase):
         for measured, calls in (({("MP-light", "items and relations")}, 0), (fx.BOTH_MEASURED, 2)):
             model = RecordingModel(fx.f1_model)
             cb.build("F-1.md", fx.f1_text().encode(), model, settings={"measured": measured})
-            asked = [c for c in model.calls if c["messages"][-1]["content"].startswith(fx.DEFINITIONS_PROMPT_START)]
+            asked = [c for c in model.calls if c["messages"][-1]["content"].startswith(fx.DEFINITIONS_PROMPT_START)
+                     and not fx.is_warmup(c["messages"])]                      # A-298: the warm-up request is no step
             self.assertEqual(len(asked), calls)
 
 

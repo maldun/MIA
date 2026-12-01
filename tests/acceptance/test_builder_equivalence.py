@@ -78,7 +78,9 @@ class Equivalence(unittest.TestCase):
             inp = case["input"]
             text = docs[inp["document"]]
             with self.subTest(case=case["id"]):
-                # When the oracle (and, for REQ-CGB-028, the builder) run on the real model
+                # When the oracle (and, for REQ-CGB-028, the builder) run on the real model, warm (A-298: the first request after a model load
+                # gives other wording, D-884; a case may follow a case of the other pin, which reloads the model)
+                builder().warm_up(OllamaChat(self.client), inp["pin"])
                 want = self.oracle_build(text, inp["kind"], inp["pin"])
                 if "req:REQ-CGB-029" in case["tags"]:
                     marked = json.load(open(os.path.join(fx.ORACLE_DIR, inp["marked_run"]), encoding="utf-8"))

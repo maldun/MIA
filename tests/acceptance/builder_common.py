@@ -7,6 +7,7 @@ The module `context_builder` (repository root) is what these tests fix; its inte
   chunk(text) -> [str]                                     REQ-CGB-009
   ask_items(chunk, chat, model="MP-light") -> dict         REQ-CGB-010, 012 (chat: an IF-103 model, `chat(messages, schema, model, options)`)
   ask_definitions(chunk, chat, model="MP-light") -> dict   REQ-CGB-011, 012
+  warm_up(chat, model="MP-light")                          REQ-CGB-044 (A-298): one fixed definitions request, answer dropped, errors ignored
   check(proposal, text) -> None or a reason of IF-107      REQ-CGB-014 to 017 (proposal: the model's dict plus "kind")
   flag(text) -> {"found", "passages"}                      REQ-CGB-027
   checked(text, chat, model="MP-light", settings=None, clock=None)

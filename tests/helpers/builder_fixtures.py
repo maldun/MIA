@@ -36,6 +36,14 @@ def sample_documents():
     return {n: open(os.path.join(folder, n), encoding="utf-8").read() for n in sorted(os.listdir(folder))}
 
 
+WARMUP_TEXT = "A sample is a set of documents that the owner marks."       # REQ-CGB-044 (A-298): the text of the fixed warm-up request
+
+
+def is_warmup(messages):
+    """the call is the builder's warm-up request, not a chunk"""
+    return chunk_of(messages) == WARMUP_TEXT
+
+
 def chunk_of(messages):
     """the text a prompt of the builder asks about (after 'TEXT:')"""
     return messages[-1]["content"].split("TEXT:\n", 1)[1]

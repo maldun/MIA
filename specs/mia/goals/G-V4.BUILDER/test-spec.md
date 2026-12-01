@@ -40,6 +40,7 @@ Every check is exact except TC-CGB-024 (the equivalence on the real pinned model
 | TC-CGB-027 | REQ-CGB-033, REQ-CGB-034 | unit | 0 | fake store, `ctx.t` v1 and v2 | descriptor with version 1 gives v1's items; without version v2's | exact |
 | TC-CGB-028 | REQ-CGB-035 | unit | 0 | "how is a citation checked"; graph G-5 of five items | the order of the scenario | exact |
 | TC-CGB-029 | REQ-CGB-036, REQ-CGB-037 | unit | 0 | budgets 100 and 60; items of 20, 30, 25 tokens | the first two; event `ctx.t`, 2, 2, 50 | exact |
+| TC-CGB-053 | REQ-CGB-044 | unit | 0 | F-1 with scripted replies and a recording model; a model that raises on the warm-up; the full model | the warm-up is the first call and the only one, on the definitions prompt and schema, the text of the requirement, the options of REQ-CGB-012 and the pin of the run; a raising warm-up changes nothing in the record | exact |
 | TC-CGB-052 | REQ-CGB-028, REQ-CGB-021 | unit | 0 | F-1 and the 13 sample documents with scripted replies; the oracle `option1.build` and `option_df.build` on the same replies | accepted and refused proposals of both kinds and the chunk count equal, in order (the stage-0 twin of TC-CGB-024) | exact |
 | TC-CGB-030 | REQ-CGB-038 | unit | 0 | 2 confirmed, 10 marked proposed | exactly the 2 | exact |
 | TC-CGB-039 | REQ-CGB-039 | unit | 0 | a folder with `a.md`, `b/c.pdf`, `d.png` | order `a.md`, `b/c.pdf`; `d.png` skipped | exact |
@@ -266,6 +267,13 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 - Given: a 2 MB text (about 700 chunks) with a reply that floods every chunk; a clock that passes 600 s at the third chunk; a malformed PDF
 - When: each is built or read
 - Then: the build stops at the seconds limit and names it; the malformed PDF is refused `no_text` and no exception escapes
+
+### TC-CGB-053 – One warm-up request before the first chunk
+- Verifies: REQ-CGB-044
+- Given: F-1 with its scripted replies and a recording model; a model that raises on the warm-up request only; the full model
+- When: F-1 is built on each
+- Then: the first call is the warm-up and the only one, with option_df's prompt and schema on "A sample is a set of documents that the owner marks.", the options of REQ-CGB-012 and the pin of the run; the record of the raising model equals the record without the raise
+- Note (A-298): TC-CGB-017 (edge) and TC-CGB-026 do not count the warm-up as a chunk or as a definitions step (`builder_fixtures.is_warmup`); TC-CGB-024 warms the model before each case
 
 ### TC-CGB-052 – The list before the merge equals option 1's (stage-0 twin of TC-CGB-024)
 - Verifies: REQ-CGB-028, REQ-CGB-021
