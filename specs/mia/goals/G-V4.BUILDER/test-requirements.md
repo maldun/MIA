@@ -27,7 +27,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Status: Approved
 
 ### TR-BUILDER-002 – Fixtures and sample documents
-- Applies to: TC-CGB-001 to TC-CGB-050, TC-GA-200 to TC-GA-207
+- Applies to: TC-CGB-001 to TC-CGB-050, TC-GA-200 to TC-GA-207, TC-GA-209
 - Requirement: REQ-CGB-009
 - Group: DA
 - Kind: setup
@@ -71,7 +71,7 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Status: Approved
 
 ### TR-BUILDER-006 – The browser walk
-- Applies to: TC-GA-200 to TC-GA-207, TC-CGB-049
+- Applies to: TC-GA-200 to TC-GA-207, TC-GA-209, TC-CGB-049
 - Requirement: REQ-GA-200
 - Group: EP
 - Kind: setup
