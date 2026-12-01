@@ -22,3 +22,4 @@ Source: the owner's words after the three walks of `acceptance-walks.md`. IDs fr
 ## Resolution (owner, 2026-12-02, D-848)
 - FB-016: End stays in the playback at its last step; amendment A-252 (REQ-GA-102, 118, 125, 126), then a fix, test first.
 - FB-017: closed. The owner retried: two added steps made one version holding both; the first reading was a misreading of the version number. No finding, no change.
+- Leaving the playback: unchanged and no new control (owner: "leave it now as is, make a note for a later goal"). **Later goal:** a Stop control to leave a playback; needs a TD number from the owner's block.
