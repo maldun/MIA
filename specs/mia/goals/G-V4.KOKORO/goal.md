@@ -19,6 +19,8 @@ Proposed 2026-12-01 by the owner (D-756), during BUILDER's Implement. Explore ha
 1. MIA-kokoro is a folder of the MIA repository.
 2. MIA-kokoro moves to a repository of its own; MIA uses it from there.
 
+Repository of stage 2 (opened by the owner 2026-12-01): `https://github.com/maldun/MIA-Kokoro.git`, branch `main` (one commit at `d16365bf` on 2026-12-01). Nothing is pushed there before stage 2; only the owner pushes.
+
 ## Outcome criteria (owner's words, to confirm in Explore)
 | ID | Expected outcome | Derived from |
 |---|---|---|
