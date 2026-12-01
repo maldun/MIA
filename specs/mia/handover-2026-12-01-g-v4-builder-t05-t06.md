@@ -1,0 +1,33 @@
+# Handover: G-V4.BUILDER, T-05 half done, T-06 in review (2026-12-01, evening)
+
+Replaces `handover-2026-12-01-g-v4-builder-t03-next.md` (kept as history; its rules still hold). Read `CLAUDE.md` and `specs/mia/goals/G-V4.BUILDER/plan.md`.
+
+## Where
+- Line of work `goal/v4.builder`, worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-builder`. Nothing pushed (the owner pushes). Model: Sonnet.
+- Commits since the old handover: T-03 `67a818d0`, A-298/A-299 installed, T-04 `db22117c`, T-07 `1663841c`, A-300 installed `cc5d4550`, merge of `goal/v4` `b46e1d80`, **A-294 installed `a1413c8e`** (owner ran `--do`; the eight editor tests TC-GA-200 to 207 are red until T-08), **T-05 function `2f524b6f`**.
+- Done: T-01 to T-04, T-07; T-05 only the pure function.
+
+## T-05: half done
+- `context_builder.read_context(store, descriptor, question)` is built (REQ-CGB-033 to 038); TC-CGB-027 to 030 and all other builder tests green.
+- **Open, needs the owner's decision (new interface, CLAUDE.md "stop and report"):** the library node `code.read_context` and TC-CGB-050 (a workflow whose model step names `{{context}}`). Fixed by nothing yet: the node's inputs and outputs, how it reaches the store, how `{{context}}` is filled. Proposal: inputs `{descriptor, question}`, output `{items, event}`; store through `graph_model.read_graph` / `graph_versions` behind a small adapter with `read` and `versions`; `{{context}}` = one line per item, in the order given. If accepted: write the node file `library/nodes/code.read_context/1.json`, register it in `context_builder.FUNCTIONS`, then write TC-CGB-050 as an amendment (A-301) for the owner to install.
+
+## T-06: the build route (`POST /api/builder/runs`, `GET /api/builder/runs/<run>`)
+- Given to `mia-implementer` (brief: make `tests/acceptance/test_builder_route.py` green, 9 failures at the start, edits in `graph_api_v2.py`, uncommitted).
+- STATE AT WRITING: the agent had not reported. Check `git -C <worktree> status` and `git diff graph_api_v2.py`. If it reported, its report holds the decisions not covered by a requirement; log them under "Unspecified behavior" in `specs/mia/goals/G-V4.BUILDER/implementation-log.md`.
+- Review the diff, run `test_builder_route.py` and `python -m unittest discover -s tests -q` with the venv python, then commit with named paths: `feat(builder): T-06 the build route (REQ-API-090 to 095)`.
+
+## Next
+1. Finish T-06 (above). 2. Owner decision on the `code.read_context` node, then finish T-05. 3. T-08 (editor, `tests/acceptance/builder_edit_page.test.mjs`, run `node --test`). 4. T-09 (end to end, smoke; written first as an amendment). 5. Update `implementation-log.md` (T-03 to T-07 rows still say "this commit" or are missing) and `plan.md` status.
+
+## Rules
+- Protected files change only by an amendment the owner installs. Free numbers: A-301 on, decisions from D-889.
+- Name paths in every `git add`; no `git add -A`. Real model runs: `ListAgents` first. Do not push.
+
+## Start prompt
+```
+Continue Phase 3 (Implement) of G-V4.BUILDER on Sonnet. Read CLAUDE.md and
+/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-builder/specs/mia/handover-2026-12-01-g-v4-builder-t05-t06.md,
+then specs/mia/goals/G-V4.BUILDER/plan.md. Work only in .claude/worktrees/goal-v4-builder. Load dev-workflow,
+implement-phase, agent-app and agent-app-implement. First review and commit T-06, then put the code.read_context node
+design to the owner. Do not push.
+```
