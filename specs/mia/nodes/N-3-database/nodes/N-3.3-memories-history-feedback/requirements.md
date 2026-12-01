@@ -187,5 +187,5 @@ Requirement of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/goa
 - Verification method: Test
 - Acceptance criterion: `validate("graph_changes", ...)` gives `None` for the record of `review` version 1 with `from_version` 0 and one entry (golden 6 of IF-302 v16); without `source_version` it gives `{rule: schema, detail: source_version}`; without `n` it gives `{rule: schema, detail: n}`; `from_version` 0 with `version` 2 gives detail `from_version`; two entries give detail `entries` (exact)
 - Verified by: TC-RTB-040, TC-IF-302-15
-- Status: Approved (changed by A-244; Approved before)
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-7b), 2026-11-29, Draft until the owner approves
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-7b), 2026-11-29, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01; the Status said "Approved (changed by A-244; Approved before)")

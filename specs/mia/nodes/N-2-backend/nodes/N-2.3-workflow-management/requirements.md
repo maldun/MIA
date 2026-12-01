@@ -1756,8 +1756,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a store with `review` in three versions and a context graph `ctx` in one gives stored graphs `review` with versions 1 to 3 and `ctx` with version 1 (exact); version n of `review` is made from old version n
 - Verified by: TC-WFM-200
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-201 – A process step becomes a transform with the graph's code
 - Level: low   Subject: TaskRuntime
@@ -1769,8 +1769,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: `review` as the extension writes it gives 8 transform steps, each with `toolbox_id` `review_chat.run_review`, and its 9 data steps stay of type `data` with the same IDs (exact)
 - Verified by: TC-WFM-201
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-202 – Title and notes go into the description
 - Level: low   Subject: TaskRuntime
@@ -1782,8 +1782,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the description of `review` version 1 is `Literature review` followed by 17 lines, the first `<first step ID>: <its note>` as in `STAGES` (exact text); a version without title and notes gives an empty description
 - Verified by: TC-WFM-201
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-203 – Connections keep their order and get IDs
 - Level: low   Subject: TaskRuntime
@@ -1795,8 +1795,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the 16 connections of `review` become `e1` to `e16` in the old order with the same ends (exact); a connection that had an ID keeps it
 - Verified by: TC-WFM-201
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-204 – Derived documents are listed, not moved
 - Level: low   Subject: TaskRuntime
@@ -1808,8 +1808,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a store with derived documents of verify_claim (imported) and chat (not imported) gives no stored graph for either document and two report rows: `verify_claim → verify.single@1`, `chat → not imported yet` (exact)
 - Verified by: TC-WFM-202
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-205 – Each moved version names its origin
 - Level: low   Subject: TaskRuntime
@@ -1821,8 +1821,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the record `review/2` holds `kind` `migrate` and one entry with `source_table` `workflows`, `source_id` `review`, `source_version` 2 and the old author and time of that version (exact)
 - Verified by: TC-WFM-200
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-206 – All or nothing
 - Level: low   Subject: TaskRuntime
@@ -1834,8 +1834,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a store with `review` and a document `bad` with a step of kind `loop` saves nothing (no header, no step record, no `graph_changes` record) and its report names `bad` with `node_identity`; a store with `a1` by the owner and `z9` with an empty author saves nothing and names `z9` with `schema` and `source_author`; the same when `z9` version 1 is by the owner and only its version 2 (other content) has an empty author: nothing saved, `z9` named with `schema` and `source_author` (A-245) (exact)
 - Verified by: TC-WFM-203
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-2), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-2), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-207 – A move run again adds nothing, an interrupted one finishes
 - Level: low   Subject: TaskRuntime
@@ -1847,8 +1847,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: running the move twice gives the same stored versions and records as running it once, also for old versions A, A, B (stored 1 = A, 2 = B, no third version) and for old versions A, B, A (stored 1 = A, 2 = B, 3 = A: only the version before counts, A-245); a move stopped after `review` version 1 (failing backend) and run again ends with versions 1 to 3 and one `migrate` entry each (exact)
 - Verified by: TC-WFM-204
-- Status: Approved 
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-1), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-1), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-208 – A stored graph of the same name is not overwritten
 - Level: low   Subject: TaskRuntime
@@ -1860,8 +1860,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a store with the old graph `review` and a stored graph `review` saved by hand moves nothing and reports `review` with `conflict` (exact)
 - Verified by: TC-WFM-203
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-209 – The trial runs on a copy
 - Level: low   Subject: TaskRuntime
@@ -1873,8 +1873,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: on a files store and on a PostgreSQL store, the list of `[table, id, version, data, author, time]` of every record is the same before and after the trial, and the throw-away store holds the moved graphs (exact)
 - Verified by: TC-WFM-205
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-210 – The report compares every old graph
 - Level: low   Subject: TaskRuntime
@@ -1886,8 +1886,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the report of the move of `review` has the row `review: steps 17/17, connections 16/16, versions 1/1, differences none` in the text file and the same numbers in the JSON file (exact)
 - Verified by: TC-WFM-206
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-211 – What counts as a difference
 - Level: low   Subject: TaskRuntime
@@ -1899,8 +1899,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: `review` reports none; an old graph with two equal consecutive versions reports `version 2: not kept, same content as version 1`; a fault that drops one note reports `description: note of <step> missing`; an old step `a` with `label` and `inputs`, a connection with `label` and a document field `kind` report `step a: inputs not moved`, `step a: label not moved`, `connection e2: label not moved`, `graph: kind not moved` in this order (exact)
 - Verified by: TC-WFM-206
-- Status: Approved (changed by A-244; Approved before)
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-4), 2026-11-29, Draft until the owner approves
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-4), 2026-11-29, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01; the Status said "Approved (changed by A-244; Approved before)")
 
 ### REQ-WFM-212 – The report carries the fingerprint of the rows it compared
 - Level: low   Subject: TaskRuntime
@@ -1912,8 +1912,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the fingerprint in the report equals the SHA-256 computed by hand for a store with `review` version 1 (value in the test, computed from the canonical JSON); the trial and the real move of the same rows give the same fingerprint (exact)
 - Verified by: TC-WFM-206
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-213 – Removal only with a matching real-move report
 - Level: low   Subject: TaskRuntime
@@ -1925,8 +1925,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a trial report gives `refused: not a real-move report`; a real-move report followed by a new version of `review` gives `refused: the old rows changed since the report`; in both cases every old row is still there (exact)
 - Verified by: TC-WFM-207
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-214 – The archive comes first
 - Level: low   Subject: TaskRuntime
@@ -1938,8 +1938,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the archive file `<data>/reports/migration/<time>-archive.json` holds every `[table, id, version, data, author, time]` of the old rows and its fingerprint equals the report's; with a failing archive write no row is removed (exact)
 - Verified by: TC-WFM-207
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-215 – A removal run again finishes
 - Level: low   Subject: TaskRuntime
@@ -1951,8 +1951,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a removal stopped after one of two old rows (failing backend) and run again with the same report ends with no old row and one archive file holding both (exact)
 - Verified by: TC-WFM-208
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-228 – The removal touches only the old tables
 - Level: low   Subject: TaskRuntime
@@ -1964,8 +1964,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the log of every backend `remove` during the removal of TC-WFM-207 (d) names only `workflows/review` and `context_graphs/ctx`; every record of every other table keeps its versions (exact)
 - Verified by: TC-WFM-217
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 4, 2026-11-28, new (replaces REQ-SLY-041, D-569); Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 4, 2026-11-28, new (replaces REQ-SLY-041, D-569); Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-216 – The first import stores the converted pipeline
 - Level: low   Subject: TaskRuntime
@@ -1977,8 +1977,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: importing each of the six skills into an empty store gives version 1 of its graph, equal in steps and connections to its fixture in `tests/fixtures/graphs` (exact)
 - Verified by: TC-WFM-209
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-217 – Importing again without a change adds nothing
 - Level: low   Subject: TaskRuntime
@@ -1990,8 +1990,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a second import of verify_claim answers `unchanged` and the graph keeps one version (exact)
 - Verified by: TC-WFM-209
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-218 – A changed import shows the differences first
 - Level: low   Subject: TaskRuntime
@@ -2003,8 +2003,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: after one prompt of the stored verify_claim graph is changed by hand (version 2), an import lists that step as changed with its field and keeps 2 versions (exact)
 - Verified by: TC-WFM-210
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-219 – With the owner's yes a changed import adds a version
 - Level: low   Subject: TaskRuntime
@@ -2016,8 +2016,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the import of TC-WFM-210 with the yes gives version 3 equal to the converted pipeline; versions 1 and 2 are unchanged (exact)
 - Verified by: TC-WFM-210
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-221 – What the import refuses
 - Level: low   Subject: TaskRuntime
@@ -2029,8 +2029,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: importing chat answers `refused: chat stays on the old runner until G-V4.GRAPHAPI.SWITCH`; importing a skill bound to `verify.number_gate@5` answers `refused:` with the converter's reason; the store is unchanged (exact)
 - Verified by: TC-WFM-211
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-222 – A snapshot names every stored graph
 - Level: low   Subject: TaskRuntime
@@ -2042,8 +2042,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a store with stored graphs `review` (version 3) and `verify.single@1` (version 1) gives a snapshot with the graph items `{graphs, review, 3}` and `{graphs, verify.single@1, 1}` beside its library items (exact)
 - Verified by: TC-WFM-212, TC-IF-203-18
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-223 – A restore saves the named content as a new version
 - Level: low   Subject: TaskRuntime
@@ -2055,8 +2055,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a snapshot with `{graphs, review, 1}` restored while `review` is at version 3 gives version 4 equal in content to version 1 and its `graph_changes` record with one `restore` entry targeting 1; a graph already equal gets no version (exact)
 - Verified by: TC-WFM-212, TC-IF-203-18
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-224 – A restore that cannot save a graph changes nothing
 - Level: low   Subject: TaskRuntime
@@ -2068,8 +2068,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a snapshot whose first graph item restores and whose second names a version that breaks rule `cycle` is refused with that graph and rule; the first graph's newest content equals its content before the restore (exact)
 - Verified by: TC-WFM-213, TC-IF-203-19
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-225 – A snapshot from before the move still restores
 - Level: low   Subject: TaskRuntime
@@ -2081,8 +2081,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: snapshot before the move (`{workflows, review, 1}`), move, a new stored version 2, removal of the old rows, restore: `review` gets version 3 equal in content to stored version 1; a snapshot naming old `review` version 2 (not kept, same content as version 1) and the derived document `verify_claim`: `review` gets the content of stored version 1 and the answer is `{kept_as, skipped: [{workflows, verify_claim, 1}]}`; an item `{workflows, gone, 1}` is skipped the same way and no graph changes; old `g` in versions A, B, B (moved: old 1 and 2), a snapshot naming old version 3: `g` gets the content of the stored version made from old 2 (B), not of old 1 (A-245) (exact)
 - Verified by: TC-WFM-214, TC-IF-203-20, TC-IF-203-22
-- Status: Approved 
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-6), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-6), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-226 – The review graph is seeded in the stored form
 - Level: low   Subject: TaskRuntime
@@ -2094,8 +2094,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: an empty store gets stored `review` version 1 equal to the move's result for the extension's document and no `workflows` row; a store with the old row gets no stored graph at start; a store with stored `review` gets no new version (exact)
 - Verified by: TC-WFM-215
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-227 – No writer of the document form is left
 - Level: low   Subject: TaskRuntime
@@ -2107,8 +2107,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a search of the production modules finds a write of kind `workflows` or `context_graphs` only in `workflow_library.py` and `graph_api.py`; `sync_skills` on a store with skills writes no `workflows` row (exact)
 - Verified by: TC-WFM-216
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-234 – A failed seed does not stop the review
 - Level: low   Subject: TaskRuntime
@@ -2120,8 +2120,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a review run whose seed raises `ConnectionError` or `ValueError` calls the review with its question and logs one warning naming the error (exact)
 - Verified by: TC-WFM-220
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION fix round, amendment A-244 (D-578, Verify finding V-9), 2026-11-29, new
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION fix round, amendment A-244 (D-578, Verify finding V-9), 2026-11-29, new; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-229 – The move reads the library store and saves into the graph store
 - Level: low   Subject: TaskRuntime
@@ -2133,8 +2133,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: old `review` and `ctx` and a derived document of `verify_claim` in a files library store, `verify.single@1` in a PostgreSQL graph store: after the real move the graph store holds `ctx`, `review`, `verify.single@1` and the records `ctx/1`, `review/1`; the library store holds no record of the graph tables and its old rows are unchanged; the report's fingerprint is the one of the library store's old rows; the derived row names `verify.single@1` (exact)
 - Verified by: TC-WFM-218
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-230 – The trial copies both stores into one throw-away store
 - Level: low   Subject: TaskRuntime
@@ -2146,8 +2146,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the stores of TC-WFM-218: the list of entries of each store is the same before and after the trial; the report kind is `trial` with the library store's fingerprint; the throw-away store holds the graphs `ctx`, `review`, `verify.single@1` (exact)
 - Verified by: TC-WFM-218
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-231 – The removal works on the library store only
 - Level: low   Subject: TaskRuntime
@@ -2159,8 +2159,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: after the real move of TC-WFM-218, the removal with its report removes `context_graphs/ctx`, `workflows/review` and `workflows/verify_claim` from the library store; the entries of the graph store are the same before and after (exact)
 - Verified by: TC-WFM-218
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-232 – Snapshots name and restore the stored graphs of the graph store
 - Level: low   Subject: TaskRuntime
@@ -2172,8 +2172,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a library on a files store and `g1` in two versions in a PostgreSQL graph store: the snapshot names `{graphs, g1, 2}`; after a version 3 and the restore, `g1` has version 4 in the graph store with the content of version 2 and a record `g1/4` of kind `restore`; the library store holds no record of the graph tables (exact)
 - Verified by: TC-WFM-219
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-WFM-233 – The review seed goes into the graph store
 - Level: low   Subject: TaskRuntime
@@ -2185,5 +2185,5 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: an empty files library store and an empty PostgreSQL graph store: the seed answers true, the graph store holds `review` version 1 and the library store no graph record; a library store with the old `review`: the seed answers false and the graph store stays empty (exact)
 - Verified by: TC-WFM-219
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Implement, amendment A-243 (D-575, F-2), 2026-11-29, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)

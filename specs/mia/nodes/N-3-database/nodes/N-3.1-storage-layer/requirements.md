@@ -549,5 +549,5 @@ Requirement of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/goa
 - Verification method: Test
 - Acceptance criterion: on both backends, after removing `workflows/review` (two versions) `versions` gives an empty list and `ids("workflows")` no longer has it, while `graphs/review` keeps its versions (exact)
 - Verified by: TC-SLY-042
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; step 4, 2026-11-28: the refusal of other tables moved to REQ-WFM-228 (D-569); Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; step 4, 2026-11-28: the refusal of other tables moved to REQ-WFM-228 (D-569); Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)

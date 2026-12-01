@@ -699,8 +699,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the app built on a files store with the imported verify_claim graph runs verify_claim from it on scripted replies; its run record has `graph` `verify.single@1` and `graph_version` 1 (exact)
 - Verified by: TC-RUN-065
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; renumbered from REQ-RUN-060 (D-582, A-246)
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; renumbered from REQ-RUN-060 (D-582, A-246); Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-RUN-061 – A run without a stored graph says so
 - Level: low-2   Subject: TaskRuntime
@@ -712,8 +712,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a run of chat with an empty store has `graph_unused` `{"reason": "none_stored"}` and no `graph`; a variant run (REQ-RUN-048) has `{"reason": "variant"}`; a run from a stored graph has no `graph_unused` (exact)
 - Verified by: TC-RUN-061
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-RUN-062 – A stored graph that is not used is named (TD-96)
 - Level: low-2   Subject: TaskRuntime
@@ -725,8 +725,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a stored graph with an `ask_user` step run with `ask` (reasons `ask_user` while `ask` is given, `not_convertible` for a pipeline that no longer converts) gives `graph_unused` `{"reason": "ask_user", "graph": <id>, "version": 1}`; a skill whose pipeline no longer converts gives `{"reason": "not_convertible", ...}` (exact)
 - Verified by: TC-RUN-062
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-RUN-063 – A store error does not stop the skill (TD-99)
 - Level: low-2   Subject: TaskRuntime
@@ -738,8 +738,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: a store whose `graph_versions` raises `StorageError("unavailable")` gives a finished run of verify_claim on scripted replies with `graph_unused` `{"reason": "store_error", "detail": "unavailable"}` (the error's code); one that raises `ConnectionError` gives the same with `detail` `unavailable`; an error of the library's lookup of the skill's pipeline (not of the store) still raises and is not recorded as `store_error` (A-245); the TD-99 pin of RUN's unit test changes with it (exact)
 - Verified by: TC-RUN-063
-- Status: Approved 
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-3), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; changed by amendment A-244 (D-578, D-579, Verify finding V-3), 2026-11-29, approved by the owner 2026-11-30; changed by amendment A-245 (D-580, re-verify finding R-1), 2026-11-30, acceptance criterion extended, Draft until the owner approves; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
 
 ### REQ-RUN-064 – A stored graph without its answer step is refused (TD-97)
 - Level: low-2   Subject: TaskRuntime
@@ -751,5 +751,5 @@ Requirements of the subgoal G-V4.GRAPHSTORE.MIGRATION (goal record `specs/mia/go
 - Verification method: Test
 - Acceptance criterion: the stored verify_claim graph saved without its answer step gives status `refused`, an error naming the step ID, the graph `verify.single@1` and `version 2`, and zero model and tool calls on the scripted model (exact)
 - Verified by: TC-RUN-064
-- Status: Approved
-- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29
+- Status: Verified
+- History: G-V4.GRAPHSTORE.MIGRATION Plan step 1b, 2026-11-28, new; Approved in batch in Emacs on 2026-11-29; Verified set by the agent on the owner's word on 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION verification report, re-verify of the second fix round, verdict ticked by the owner 2026-12-01)
