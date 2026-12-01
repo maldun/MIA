@@ -12,6 +12,7 @@ Goal: G-V4.BUILDER   Line of work: goal/v4.builder   Supervision: supervised
 | T-06 | done | 38c526d4, a948bc86 | `test_builder_route.py` 6 of 6, `test_web_app_wiring.py`, `test_web_app_live_store.py` | `graph_api_v2.create_builder_blueprint`; wired in `web_app.py` on the live store with `context_builder.build` over `pipeline_model.chat` (owner, 2026-12-01) |
 | T-07 | done | 1663841c | TC-CGB-039 to 043; `tests/test_build_context.py` | `tools/build_context.py` (was a stub): stdlib only, default address `http://127.0.0.1:$MIA_PORT` (8585), result polled every second, login only to the login call; the password is never printed. Feedback slice 1 (owner builds from own files) comes after review. |
 | T-08 | done | 418d5744 | TC-GA-200 to 207 (8 of 8); all JS tests 345 of 345; `tests/js/graph-edit-proposed.test.mjs` (4) | `graph_app/` adapter, api, drawing, edit-model, editor, viewer, graph.css; no new page file (`graph-app-files.test.mjs` pins the list); mark shape and build part settled by D-942, A-303 drafted |
+| T-09 | done (SMOKE-BUILDER-001 after the merge, D-944; feedback slices open) | 4bc1a53d, 653336d0, ad55d795, 9ce88f74, 598d1799, e599d34a | TC-CGB-049 (Firefox, scripted replies) OK; TC-GA-209 2 of 2; TC-CGB-051 **on the real model** OK (2026-12-01 19:18, image `localhost/mia:g-v4-builder` at e599d34a, MP-light `gemma4:12b-it-qat` on the shared Ollama, `ollama` mapped to the host, D-944; 2 tests, 13 s; log in the session's scratchpad); JS 348 of 348; builder unit and acceptance suites OK | A-304 (the three checks, REQ-GA-209, TC-GA-209) drafted after D-943 and installed; three bugs the drafts found fixed test first; REQ-GA-209 built in `confirmProposed` and approved by the owner (598d1799) |
 
 ## Findings
 | Finding | Task | Covered by test |
@@ -30,6 +31,11 @@ Goal: G-V4.BUILDER   Line of work: goal/v4.builder   Supervision: supervised
 | HR-007 says "the latest confirmed version", REQ-CGB-034 "the newest version"; the HLS and plan name the slot `{{context}}` | T-05 | A-302 (wording only) |
 | The proposed mark differs: glossary and editor helper `{run, document, hash, passage, original}`, `saved_version` writes `{run, document, sha256, passages, original}` | T-08 | A-303 (the code's shape holds, D-942); the page reads both until A-303 is installed |
 
+| `tools/build_context.py` sent no `Origin`; the real route refused every write (403 `bad_origin`) | T-09 | `tests/test_build_context.py` Origin; TC-CGB-049 |
+| A second build of a document added its connections again; the save was refused (`duplicate_connection`) | T-09 | `tests/test_context_builder.py` Saved; TC-CGB-049 |
+| The build seam in `web_app.py` (a948bc86) passed the method `pipeline_model.chat` where `build` calls `chat.chat()`, and would have sent the pin `MP-light` as a model name; no test covered the app's wiring | T-06, found in T-09 | `tests/test_context_builder.py` AppWiring, `tests/test_web_app_wiring.py`; TC-CGB-051 builds through it |
+| After confirming every item, the connections of a build stayed marked proposed; nothing in the editor could confirm them | T-09 | REQ-GA-209 (D-943), TC-GA-209 |
+| The owner's stack reaches the model through `host.containers.internal`; the name `ollama` of TC-CGB-051 does not resolve on the stack network | T-09 | D-944 (podman wrapper), no test change |
 Planted defects of T-02 (`tools/plant_defects.py specs/mia/goals/G-V4.BUILDER/defects/t02-checks.json`, 2026-12-01): names compared by case
 and spaces only -> TC-CGB-013; quote without normalisation -> TC-CGB-014; item quote without its name -> TC-CGB-015; one relation end only ->
 TC-CGB-016; check against the chunk -> NOT CAUGHT before A-297, caught by the A-297 test on a scratch copy.
@@ -60,6 +66,11 @@ TC-CGB-016; check against the chunk -> NOT CAUGHT before A-297, caught by the A-
 | Date | Task | Condition | Escalated to | Outcome |
 |---|---|---|---|---|
 | 2026-12-01 | T-02 | a finding needs a changed protected test | owner | A-297 drafted |
+| 2026-12-01 | T-05 | a new interface (the read stage's node and its store) | owner | discussion, D-941; A-301, A-302 |
+| 2026-12-01 | T-05 | number blocks used up | owner | D-940 (D-940 to 959, A-300 to 309) |
+| 2026-12-01 | T-08 | the mark's shape and the build part differ from the glossary and the note | owner | D-942, A-303 |
+| 2026-12-01 | T-09 | checks need new protected tests; a new requirement (connections) | owner | D-943, A-304, REQ-GA-209 |
+| 2026-12-01 | T-09 | the stack's model host differs from the check's | owner | D-944 |
 
 ## Unspecified behavior (decisions no requirement covers)
 | Decision | Where in code | Proposed requirement or amendment |
@@ -76,6 +87,13 @@ TC-CGB-016; check against the chunk -> NOT CAUGHT before A-297, caught by the A-
 | A field counts as changed against the original only when the item has it and the value differs; `type`, `source`, `proposed`, `passages` are never compared | `graph_app/viewer.js` | log only |
 | "Proposed items" in the side panel is hidden while no item is marked; `#confirm-selected` only with a marked item selected, `#confirm-all-proposed` only with any marked item | `graph_app/editor.js` | log only |
 | "Confirmed by" is looked up once per opened graph from the record of changes (newest `change_step` whose before has the mark and after lacks it); nothing is shown when the route fails; several selected steps show "N steps" and their ids | `graph_app/viewer.js` | log only |
+
+| TC-CGB-051's real run maps the name `ollama` to the host's Ollama with a podman wrapper (`--add-host ollama:host-gateway`) | the run's command (session scratchpad `podman-ollama.sh`) | D-944; a stack with its own `ollama` service needs no wrapper |
+| A graph saved before REQ-GA-209 whose items are all confirmed but whose connections are still marked: `confirmProposed` clears them, but `#confirm-all-proposed` is enabled only while an item is marked | `graph_app/editor.js` | open for Verify (small; the page cannot clear such leftovers) |
+| The stored workflow is `context.build@1` in the checks' store, while the run record names `context.build` | A-304 note | open for Verify |
+
+## Feedback slices
+- Slice 1 (after T-07) was not held: its protocol `deployment/feedback/builder-slice-1-protocol.md` was never written. Slices 1 and 2 are now one protocol, `specs/mia/deployment/feedback/builder-slices-protocol.md` (2026-12-01), for the owner after Verify or after the merge.
 
 ## Decisions
 - Option 1's code is copied into `context_builder.py` (not imported from the oracle): the oracle is test material (P11); kind names stay `entity` before the merge so the list equals the oracle's (TC-CGB-052).

@@ -66,7 +66,7 @@ Decisions D-522 to D-539, amendments A-290 to A-300 (A-300: D-888), deferrals TD
 |---|---|---|
 | Explore | done | `top-level-spec.md` approved 2026-11-20 (D-389 to D-391) |
 | Plan | done | plan gate ticked by the owner 2026-11-29 (`plan.md`, D-880); condition: A-294 (editor checks TC-GA-200 to 208, TC-CGB-050) after CONTEXT's merge; tag `plan-baseline-builder` |
-| Implement | open | |
+| Implement | done | T-01 to T-09, `implementation-log.md` (2026-12-01); TC-CGB-051 green on the real model (D-944); open: SMOKE-BUILDER-001 after the merge (D-944), feedback slices 1 and 2 with the owner (`deployment/feedback/builder-slices-protocol.md`) |
 | Verify | open | |
 | Commit | open | |
 | Deploy | open | |
