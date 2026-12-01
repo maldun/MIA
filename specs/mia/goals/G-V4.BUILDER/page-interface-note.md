@@ -17,7 +17,7 @@ The node checks run the page on the fake DOM over the IF-104 v3 JS mock and the 
 ## 2. Build from file (REQ-GA-202, 203, 204, 208)
 | Hook | What it is |
 |---|---|
-| `#build-from-file` | the part of the editor's side panel, shown while a context graph is open |
+| `#build-from-file` | the build part in the editor's actions row, shown for the current version of a context graph, also without an open session, so its summary survives the reload that ends a session (A-303, D-942) |
 | `#build-file` (file input), `#build-model` (select, values `light` and `full`, default `light`), `#build-start` (button) | the field, the model and "build" |
 | `#build-start[disabled]` with `[data-build-hint]` "keep or discard first" | while the working copy has unkept changes |
 | `[data-build-warning]` with one `li` per passage, button `[data-build-warning-close]` | the instruction-like-text warning; the graph reloads only after it is closed |

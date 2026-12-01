@@ -12,7 +12,7 @@
 |---|---|
 | builder run | one run of the stored workflow `context.build` on one document |
 | proposal | an item, relation, definition or stated fact a builder run offers, with the passage it comes from; saved as an item marked proposed, never given to a step |
-| proposed mark | the field `proposed` in an item's data: `{run, document, hash, passage, original}`; removed when the owner confirms (D-534) |
+| proposed mark | the field `proposed` in an item's data: `{run, document, sha256, passages, original}` (A-303: `sha256` the document's hash, `passages` the quoted passages); removed when the owner confirms (D-534) |
 | refused proposal | a proposal a check rejected, listed with its reason |
 | item / relation | a named thing / a named connection between two items (FR-98) |
 | definition / stated fact | a sentence of the document that defines a term / states a fact, quoted word for word (FR-98, D-382) |

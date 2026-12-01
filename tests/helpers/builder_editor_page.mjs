@@ -3,7 +3,7 @@
 // if_106_builder_routes.mjs), each only through its routes; one fetch sends /api/builder/runs to the IF-106 mock and everything else to the
 // IF-104 mock. The hooks the checks read are those of specs/mia/goals/G-V4.BUILDER/page-interface-note.md.
 //
-// The graph is a context graph `ctx.t` of 40 items marked proposed. The mark is `data.proposed = {run, document, hash, passage, original}`
+// The graph is a context graph `ctx.t` of 40 items marked proposed. The mark is `data.proposed = {run, document, sha256, passages, original}` (A-303: as context_builder.saved_version writes it)
 // (requirements.md, "proposed mark"); item i01 is named "Item 01" as its original, i02 "Item 02", and so on. A change of the graph is a change of
 // this protected helper.
 import { GraphApiV3Mock } from './mocks/if_104_v3_graph_api.mjs';
@@ -24,7 +24,7 @@ const header = () => ({
 
 /** an item as a build saves it: marked proposed, with its source note and the source fields in the mark */
 const proposedItem = (id, name, run = 'b0') => ({
-  id, data: { type: 'item', name, source: 'doc.md', proposed: { run, document: 'doc.md', hash: HASH, passage: `${name} is named here.`, original: { name } } },
+  id, data: { type: 'item', name, source: 'doc.md', proposed: { run, document: 'doc.md', sha256: HASH, passages: [`${name} is named here.`], original: { name } } },
 });
 const confirmedItem = (id, name) => ({ id, data: { type: 'item', name, source: 'owner' } });
 
