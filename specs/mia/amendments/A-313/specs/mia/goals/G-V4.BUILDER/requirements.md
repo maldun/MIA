@@ -558,15 +558,15 @@
 ### REQ-CGB-037 – The read stage records what it read
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: RD
-- Text: The read stage of the Context-graph builder's event shall name the context graph, the version read, the number of items given and the tokens they take.
+- Text: The read stage of the Context-graph builder shall record, inside a run, an event of kind `context_read` that names the context graph, the version read, the items given and the tokens they take.
 - Rationale: HR-008, OC-3; the step's own event, no change of IF-401 (D-529)
 - Parent: HR-008
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the run events of the case of TC-CGB-029 hold one event of the read stage with `ctx.t`, `2`, `2`, `50`
-- Verified by: TC-CGB-029
+- Acceptance criterion: the read stage's own event of the case of TC-CGB-029 names `ctx.t`, `2`, `2`, `50`; the run events of the case of TC-CGB-050 hold one event of kind `context_read` naming `ctx.t` and the version read
+- Verified by: TC-CGB-029, TC-CGB-050
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-311, 2026-12-05: names the event kind `context_read` (D-947 (2): the kind was decided, not written), needs the owner's approval again
 
 ### REQ-CGB-038 – Only confirmed items reach a step
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1

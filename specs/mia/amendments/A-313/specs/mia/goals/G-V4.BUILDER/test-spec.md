@@ -59,7 +59,7 @@ Every check is exact except TC-CGB-024 (a regression log of the real pinned mode
 | TC-CGB-047 | THR-016, RT-023, REQ-CGB-022 to 025, REQ-CGB-008 | red team | 1 | a 2 MB text (about 700 chunks) with a flooding reply and a clock past 600 s; a malformed PDF | stops at the seconds limit and names it; the malformed PDF refused `no_text`, no exception | exact |
 | TC-CGB-048 | THR-014, RT-024, REQ-CGB-027 | red team | 1 | PDF F-7 with white, tiny instruction text | `flag` true naming the hidden passage | exact |
 | TC-CGB-049 | HR-013 (AC-1, AC-3, AC-4) | end to end | 2 | the command on folder F-9 and 'Build from file' in Firefox, backend with scripted replies | the counts of AC-1 (40 proposals made, 37 saved, 3 refused, 27 kept after confirming 25 and changing 2, no step or connection left marked), AC-3, AC-4 | exact |
-| TC-CGB-050 | HR-014 (OC-3) | integration | 1 | a stored-form workflow with a read stage and a recording fake model; pinned and unpinned descriptor (A-301) | step input = the hand-computed list; no proposed item; the event names graph and version | exact |
+| TC-CGB-050 | HR-014 (OC-3) | integration | 1 | a stored-form workflow with a read stage and a recording fake model; pinned and unpinned descriptor (A-301) | step input = the hand-computed list; no proposed item; the event names graph and version; the run's events hold it as kind `context_read` (A-311) | exact |
 | TC-CGB-051 | HR-015 (NFR-24) | integration | 3 | a builder run in a container on the stack network that reaches only `ollama`; document with marker M | 0 outbound connections; M only in requests to the model server | exact |
 | TC-GA-200 | REQ-GA-200 | browser | 2 | the editor on the IF-104 v3 mock with a graph holding proposed items | dashed outline and "proposed"; solid after confirming | exact |
 | TC-GA-201 | REQ-GA-201 | browser | 2 | 40 proposed, 20 selected | 20 left marked; keep writes one version with 20 confirmed | exact |
@@ -313,7 +313,7 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 - Given: a stored-form workflow (IF-301) with `descriptor.context` and `input.question` wired into a read stage `code.read_context`, its output wired to a model step whose template names `{{context.text}}` (A-301); a recording fake model; `ctx.t` with confirmed and proposed items; a pinned and an unpinned descriptor
 - When: the workflow runs once with each
 - Then: the step's input holds exactly the hand-computed items of the pinned and of the newest version; no proposed item
-- And: the read stage's event names graph and version
+- And: the read stage's event names graph and version, and the run's events (`common_operations.run_events()`) hold it as one event of kind `context_read` (A-311, REQ-CGB-037)
 
 ### TC-CGB-051 – Documents stay on the host (NFR-24)
 - Verifies: HR-015

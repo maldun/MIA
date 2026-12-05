@@ -49,7 +49,7 @@ Proposed verdict of round two: **Not verified yet, one blocking finding (V-12, a
 - **A-310** (V-12): `SKILL_COUNT` 17, `ADDED_SINCE_ORACLE` plus `context_build_full.md`, TC-WFM-216 counts the skills of the folder. The four tests are green with the drafts (run here as if installed).
 - **A-311**: REQ-CGB-037 names the event kind `context_read`; TC-CGB-050 asserts it (green at once with the drafts).
 - **A-313** (V-15): new REQ-CGB-050 (Draft), TC-CGB-059, TC-CGB-060; Implement afterwards (name the dropped connection in `pipeline_model._unreachable`).
-- A-312 (the quote check) is `follow-up-quote-check.md`, not yet drafted as an amendment.
+- **A-312** (the quote check, `follow-up-quote-check.md`): REQ-CGB-048 and 049 (Draft), IF-107 v1 `passage_match`, stub and contract suite (TC-IF-107-06), TC-CGB-057 and 058; Implement T-10 afterwards. The three spec-file amendments are stacked: **install A-311, then A-313, then A-312** (the scripts refuse otherwise; A-310 is independent). Replayed in that order on a scratch copy: final files equal A-312's drafts.
 
 ### Follow-up wanted by the owner (not blocking)
 `follow-up-quote-check.md` (same folder): the builder's check logs, per accepted passage, whether it is verbatim or changed (REQ-CGB-048, record field) and one `quote_check` event per run (REQ-CGB-049); words left out stay refused. Draft only; it needs an A-number and a task after V-12 and V-15.
