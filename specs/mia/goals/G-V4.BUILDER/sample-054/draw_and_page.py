@@ -3,6 +3,8 @@ before any mark. The seed and the rule of the draw are in sample-plan.md and wer
 usage: python3 -I draw_and_page.py RUNDIR DOCS_DIR OUT_SAMPLE.json OUT_PAGE.html"""
 import html, json, random, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from classify import auto_class
 
 SEED, TOTAL, ENTITIES_PER_DOC, RELATIONS_PER_DOC = 20261123, 120, 6, 3
 run, docs_dir, out_sample, out_page = (Path(a) for a in sys.argv[1:5])
@@ -12,7 +14,7 @@ spikes = here.parents[4] / "spikes" / "lightrag"
 PAGE = re.search(r'PAGE = """(.*?)"""\n', (spikes / "make_marking.py").read_text(), re.S).group(1)
 TALLY = """function tally(){const d=cards.map(c=>(c.querySelector('input[type=radio]:checked')||{}).value).filter(Boolean),n=d.length;
  const r=d.filter(x=>x==='right').length,k=d.filter(x=>x==='invented').length;
- document.getElementById('count').textContent=n+' of '+cards.length+' marked | right '+r+' (needs at least 91 of 120) | invented '+k+' (at most 4 of 120)';}
+ document.getElementById('count').textContent=n+' of '+cards.length+' marked | right '+r+' (draft rule: at least 28 of 40) | invented '+k+' (draft rule: at most 4)';}
 document.addEventListener('input',()=>{store();tally();});store();tally();"""
 PAGE = (PAGE.replace("Spike C: mark the extracted items", "TC-CGB-054: mark the proposals of the shipped path")
         .replace("(LightRAG, gemma4:12b-it-qat, num_ctx 8192)", "(the builder as the app runs it, MP-light gemma4:12b-it-qat; the passages the model gave are shown on each card)")
@@ -71,7 +73,11 @@ for n, (doc, p) in enumerate(taken, 1):
     head = p["name"] if p["kind"] == "item" else "%s  —  %s  [%s]" % (p["source"], p["target"], p["relation"])
     text = (docs_dir / (doc + ".txt")).read_text()
     around = context(text, p["passages"][0]) or p["passages"][0]
-    items.append(dict(id="T%03d" % n, doc=doc, kind=p["kind"], key=names, proposal=p["id"], head=head, passages=p["passages"]))
+    # owner's exemption (2026-12-05, option "relations only"): an item whose passages are verbatim or only shortened needs no mark; relations always do
+    auto = auto_class(p["passages"], text) if p["kind"] == "item" else None
+    items.append(dict(id="T%03d" % n, doc=doc, kind=p["kind"], key=names, proposal=p["id"], head=head, passages=p["passages"], auto=auto))
+    if auto:
+        continue
     cards.append("""<section class="card" data-id="T%03d">
 <h3>T%03d · %s · %s: %s</h3>
 <p class="desc">Passage(s) the model gave: %s</p>
@@ -84,9 +90,10 @@ for n, (doc, p) in enumerate(taken, 1):
         n, n, html.escape(doc), p["kind"], html.escape(head), " | ".join("“" + html.escape(q) + "”" for q in p["passages"]), mark(around, names), n, n, n, n))
 cards.insert(0, '<p class="miss"><label>Important things the text says that are missing (optional, name the document): '
                 '<input data-doc="all" class="missing" placeholder="short note or empty"></label></p>')
-meta = [{k: i[k] for k in ("id", "doc", "kind", "key")} for i in items]
+meta = [{k: i[k] for k in ("id", "doc", "kind", "key")} for i in items if not i["auto"]]
 out_sample.write_text(json.dumps({"seed": SEED, "total": TOTAL, "run": str(run), "items": items}, indent=1, ensure_ascii=False))
-out_page.write_text(PAGE.replace("__N__", str(len(items))).replace("__D__", str(len({i["doc"] for i in items})))
+manual = [i for i in items if not i["auto"]]
+out_page.write_text(PAGE.replace("__N__", str(len(manual))).replace("__D__", str(len({i["doc"] for i in manual})))
                     .replace("__CARDS__", "\n".join(cards)).replace("__META__", json.dumps(meta)))
 by_kind = {k: sum(i["kind"] == k for i in items) for k in ("item", "relation")}
-print(len(items), "proposals from", len({i["doc"] for i in items}), "documents", by_kind, "->", out_page)
+print(len(items), "proposals drawn", by_kind, "|", len(manual), "cards to mark,", len(items) - len(manual), "items exempt ->", out_page)

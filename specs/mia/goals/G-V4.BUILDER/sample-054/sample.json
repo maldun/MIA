@@ -15,7 +15,8 @@
    "head": "least privilege access  —  OWASP  [is a technique outlined by]",
    "passages": [
     "Additional techniques outlined by OWASP include enforcing least privilege access, requiring human oversight for sensitive operations, isolating external content, and conducting adversarial testing to identify vulnerabilities with tools like garak."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T002",
@@ -28,7 +29,8 @@
    "head": "the humanities",
    "passages": [
     "Different citation systems and styles are used in scientific citation, legal citation, prior art, the arts, and the humanities."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T003",
@@ -42,7 +44,8 @@
    "head": "Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA)  —  PRISMA 2020  [corresponds to]",
    "passages": [
     "The latest version of this commonly used statement corresponds to PRISMA 2020 (the respective article was published in 2021)."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T004",
@@ -55,7 +58,8 @@
    "head": "footnotes",
    "passages": [
     "The numbers refer to either footnotes (notes at the end of the page) or endnotes (notes on a page at the end of the paper) that provide source detail."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T005",
@@ -68,7 +72,8 @@
    "head": "MEDLINE",
    "passages": [
     "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T006",
@@ -81,7 +86,8 @@
    "head": "Supreme Court of British Columbia",
    "passages": [
     "The conservative government has been antagonistic to the program since coming to power, and though losing its case at every level of courts has appealed the Supreme Court of British Columbia ruling which struck down portions of Canada's drug laws as unconstitutional."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T007",
@@ -94,7 +100,8 @@
    "head": "Partial correlations",
    "passages": [
     "Partial correlations are often reported in research; however, these may inflate relationships in comparison to zero-order correlations."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T008",
@@ -108,7 +115,8 @@
    "head": "Ontology engineering  —  ontology building  [is also called]",
    "passages": [
     "Ontology engineering (also called ontology building) is a set of tasks related to the development of ontologies for a particular domain."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T009",
@@ -121,7 +129,8 @@
    "head": "conference abstracts",
    "passages": [
     "This type of literature includes conference abstracts, dissertations, and pre-prints."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T010",
@@ -135,7 +144,8 @@
    "head": "Ontology  —  epistemology  [intersects areas such as]",
    "passages": [
     "Ontology is a branch of philosophy and intersects areas such as metaphysics, epistemology, and philosophy of language, as it considers how knowledge, language, and perception relate to the nature of reality."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T011",
@@ -148,7 +158,8 @@
    "head": "dense vector index of Wikipedia",
    "passages": [
     "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T012",
@@ -162,7 +173,8 @@
    "head": "large language models (LLMs)  —  documents  [refer to]",
    "passages": [
     "With RAG, LLMs first refer to a specified set of documents, then respond to user queries."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T013",
@@ -175,7 +187,8 @@
    "head": "news articles",
    "passages": [
     "In this case, it gathers relevant news articles related to the user’s query."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T014",
@@ -188,7 +201,8 @@
    "head": "parametric memory",
    "passages": [
     "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T015",
@@ -201,7 +215,8 @@
    "head": "Environment Canada",
    "passages": [
     "Within the government's own Environment Canada the Conservatives have been accused of muzzling the department, even interfering with the release of one researcher's science fiction novel."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T016",
@@ -214,7 +229,8 @@
    "head": "zero-order correlations",
    "passages": [
     "Partial correlations are often reported in research; however, these may inflate relationships in comparison to zero-order correlations."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T017",
@@ -227,7 +243,8 @@
    "head": "pre-trained neural retriever",
    "passages": [
     "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T018",
@@ -240,7 +257,8 @@
    "head": "Bible",
    "passages": [
     "Stephanus pagination for Plato; Bekker numbers for Aristotle; citing the Bible by book, chapter and verse; or Shakespeare notation by play."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T019",
@@ -253,7 +271,8 @@
    "head": "parametric seq2seq models",
    "passages": [
     "We fine-tune and evaluate our models on a wide range of knowledge-intensive NLP tasks and set the state-of-the-art on three open domain QA tasks, outperforming parametric seq2seq models and task-specific retrieve-and-extract architectures."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T020",
@@ -267,7 +286,8 @@
    "head": "RAG  —  Transformer architecture  [coincided with]",
    "passages": [
     "Initially, RAG’s inception coincided with the rise of the Transformer architecture, focusing on enhancing language models by incorporating additional knowledge through Pre-Training Models (PTM)."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T021",
@@ -280,7 +300,8 @@
    "head": "Peer seminar",
    "passages": [
     "Peer seminar is a method that involves a speaker that presents ideas to an audience that also acts as a \"contest\"."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T022",
@@ -293,7 +314,8 @@
    "head": "Ishāq ibn ʻAlī al-Ruhāwī (854–931)",
    "passages": [
     "A prototype professional peer review process was recommended in the Ethics of the Physician written by Ishāq ibn ʻAlī al-Ruhāwī (854–931)."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T023",
@@ -307,7 +329,8 @@
    "head": "plot digitizers  —  scatterplots  [can be used to scrape data points from]",
    "passages": [
     "As a final resort, plot digitizers can be used to scrape data points from scatterplots (if available) for the calculation of Pearson's r."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T024",
@@ -320,7 +343,8 @@
    "head": "Pre-Training Models (PTM)",
    "passages": [
     "Initially, RAG’s inception coincided with the rise of the Transformer architecture, focusing on enhancing language models by incorporating additional knowledge through Pre-Training Models (PTM)."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T025",
@@ -333,7 +357,8 @@
    "head": "Conservatives",
    "passages": [
     "Within the government's own Environment Canada the Conservatives have been accused of muzzling the department, even interfering with the release of one researcher's science fiction novel."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T026",
@@ -347,7 +372,8 @@
    "head": "academic journals  —  style guides  [maintain the relevant citational style by recommending and adhering to]",
    "passages": [
     "Each system is associated with different academic disciplines, and academic journals associated with these disciplines maintain the relevant citational style by recommending and adhering to the relevant style guides."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T027",
@@ -361,7 +387,8 @@
    "head": "retrieval-augmented generation (RAG)  —  pre-trained parametric and non-parametric memory  [combine]",
    "passages": [
     "We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) -- models which combine pre-trained parametric and non-parametric memory for language generation."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T028",
@@ -375,7 +402,8 @@
    "head": "WordNet  —  upper ontology  [has been considered an]",
    "passages": [
     "WordNet has been considered an upper ontology by some and has been used as a linguistic tool for learning domain ontologies."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T029",
@@ -388,7 +416,8 @@
    "head": "non-parametric memory",
    "passages": [
     "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T030",
@@ -402,7 +431,8 @@
    "head": "web_tools.py  —  fetch_page  [gives]",
    "passages": [
     "`web_tools.py` gives the pipelines two tools, `web_search` (budget key `search_calls`) and `fetch_page` (`fetch_calls`); a skill lists them under `tools:`."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T031",
@@ -415,7 +445,8 @@
    "head": "UNECE Environmental Performance Reviews",
    "passages": [
     "The United Nations Economic Commission for Europe, through UNECE Environmental Performance Reviews, uses peer review, referred to as \"peer learning\", to evaluate progress made by its member countries in improving their environmental policies."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T032",
@@ -428,7 +459,8 @@
    "head": "prior art",
    "passages": [
     "Different citation systems and styles are used in scientific citation, legal citation, prior art, the arts, and the humanities."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T033",
@@ -441,7 +473,8 @@
    "head": "dual-level retrieval system",
    "passages": [
     "This innovative framework employs a dual-level retrieval system that enhances comprehensive information retrieval from both low-level and high-level knowledge discovery."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T034",
@@ -454,7 +487,8 @@
    "head": "California Health and Safety Code Section 57004",
    "passages": [
     "This requirement is incorporated into the California Health and Safety Code Section 57004."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T035",
@@ -468,7 +502,8 @@
    "head": "Canadian Guide to Uniform Legal Citation (AKA McGill Guide)  —  McGill Law Journal  [published by]",
    "passages": [
     "The legal citation style used almost universally in Canada is based on the Canadian Guide to Uniform Legal Citation (AKA McGill Guide), published by McGill Law Journal."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T036",
@@ -482,7 +517,8 @@
    "head": "conference proceedings  —  grey literature  [is the most common source of]",
    "passages": [
     "Reports from conference proceedings, which are the most common source of grey literature, are poorly reported, and data in the subsequent publication are often inconsistent, with differences observed in almost 20% of published studies."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T037",
@@ -496,7 +532,8 @@
    "head": "Airbnb  —  knowledge graphs  [advertised their use of knowledge graphs]",
    "passages": [
     "Since then, several large multinationals have advertised their use of knowledge graphs, further popularising the term. These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T038",
@@ -509,7 +546,8 @@
    "head": "schema.org",
    "passages": [
     "Entity and relationship types associated with this knowledge graph have been further organized using terms from the schema.org vocabulary."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T039",
@@ -522,7 +560,8 @@
    "head": "Tom Gruber",
    "passages": [
     "In 1993, the widely cited web page and paper \"Toward Principles for the Design of Ontologies Used for Knowledge Sharing\" by Tom Gruber used ontology as a technical term in computer science closely related to earlier idea of semantic networks and taxonomies."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T040",
@@ -535,7 +574,8 @@
    "head": "PRISMA-ScR",
    "passages": [
     "Several specialized PRISMA guideline extensions have been developed to support particular types of studies or aspects of the review process, including PRISMA-P for review protocols and PRISMA-ScR for scoping reviews."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T041",
@@ -548,7 +588,8 @@
    "head": "LightRAG",
    "passages": [
     "To address these challenges, we propose LightRAG, which incorporates graph structures into text indexing and retrieval processes."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T042",
@@ -561,7 +602,8 @@
    "head": "WebClient",
    "passages": [
     "- **Fetching** (`WebClient`): only http(s) to public addresses on ports 80, 443, 8080, 8443; the address is checked before the connection, at every redirect (at most 4) and for the address that was really connected."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T043",
@@ -575,7 +617,8 @@
    "head": "eBay  —  knowledge graphs  [advertised their use of knowledge graphs]",
    "passages": [
     "Since then, several large multinationals have advertised their use of knowledge graphs, further popularising the term. These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T044",
@@ -588,7 +631,8 @@
    "head": "Ogdoas Scholastica",
    "passages": [
     "While the etymology is Greek, the oldest extant record of the word itself, the Neo-Latin form ontologia, appeared in 1606 in the work Ogdoas Scholastica by Jacob Lorhard (Lorhardus) and in 1613 in the Lexicon philosophicum by Rudolf Göckel (Goclenius)."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T045",
@@ -601,7 +645,8 @@
    "head": "large language models (LLMs)",
    "passages": [
     "Retrieval-Augmented Generation (RAG) systems enhance large language models (LLMs) by integrating external knowledge sources, enabling more accurate and contextually relevant responses tailored to user needs."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T046",
@@ -614,7 +659,8 @@
    "head": "Yahoo's semantic search assistant Spark",
    "passages": [
     "In addition to the above examples, the term has been used to describe open knowledge projects such as YAGO and Wikidata; federations like the Linked Open Data cloud; a range of commercial search tools, including Yahoo's semantic search assistant Spark, Google's Knowledge Graph, and Microsoft's Satori;"
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T047",
@@ -627,7 +673,8 @@
    "head": "citation indices",
    "passages": [
     "The methodology section of a systematic review should list all of the databases and citation indices that were searched."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T048",
@@ -640,7 +687,8 @@
    "head": "web_max_chars",
    "passages": [
     "Other keys (optional): web_timeout ([5, 15]), web_max_bytes, web_max_chars, search_results."
-   ]
+   ],
+   "auto": "shortened"
   },
   {
    "id": "T049",
@@ -654,7 +702,8 @@
    "passages": [
     "This review contextualizes the broader scope of RAG research within the landscape of LLMs.",
     "These articles, combined with the original question, form a comprehensive prompt that empowers LLMs to generate a well-informed answer."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T050",
@@ -667,7 +716,8 @@
    "head": "data-collection form",
    "passages": [
     "A data-collection form provides a standardized means of collecting data from eligible studies."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T051",
@@ -680,7 +730,8 @@
    "head": "PSRT (Phase-Structural Reality Theory across multi-scale ontological layers)",
    "passages": [
     "Recent experimental ontology frameworks have also explored resonance-based AI-human co-evolution structures, such as IAMF (Illumination AI Matrix Framework), OntoMotoOS (a meta-operating system concept for ethical and ontological AI–human co-evolution), and PSRT (Phase-Structural Reality Theory across multi-scale ontological layers)."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T052",
@@ -694,7 +745,8 @@
    "head": "search_backends  —  duckduckgo  [default]",
    "passages": [
     "- **Search**: backends in order, `search_backends` (default `[\"searxng\", \"duckduckgo\"]`)."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T053",
@@ -708,7 +760,8 @@
    "head": "Microsoft  —  knowledge graphs  [advertised their use of knowledge graphs]",
    "passages": [
     "Since then, several large multinationals have advertised their use of knowledge graphs, further popularising the term. These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T054",
@@ -723,7 +776,8 @@
     "Broadly speaking, there are two types of citation systems, the Vancouver system and parenthetical referencing.",
     "Parenthetical referencing, also known as Harvard referencing, has full or partial, in-text, citations enclosed in circular brackets and embedded in the paragraph.",
     "Parenthetical referencing is recommended by both the British Standards Institution and the Modern Language Association."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T055",
@@ -737,7 +791,8 @@
    "head": "Google  —  Freebase  [introduced their Knowledge Graph, building on]",
    "passages": [
     "In 2012, Google introduced their Knowledge Graph, building on DBpedia and Freebase among other sources."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T056",
@@ -750,7 +805,8 @@
    "head": "Retrieval-Augmented Generation (RAG) systems",
    "passages": [
     "Retrieval-Augmented Generation (RAG) systems enhance large language models (LLMs) by integrating external knowledge sources, enabling more accurate and contextually relevant responses tailored to user needs."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T057",
@@ -763,7 +819,8 @@
    "head": "Grok4",
    "passages": [
     "In July 2025, NeuralTrust reported a successful jailbreak of X's Grok4."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T058",
@@ -777,7 +834,8 @@
    "head": "dense vector index of Wikipedia  —  pre-trained neural retriever  [accessed with]",
    "passages": [
     "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T059",
@@ -791,7 +849,8 @@
    "head": "original question  —  LLMs  [empowers]",
    "passages": [
     "These articles, combined with the original question, form a comprehensive prompt that empowers LLMs to generate a well-informed answer."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T060",
@@ -805,7 +864,8 @@
    "head": "LightRAG  —  graph structures  [incorporates]",
    "passages": [
     "To address these challenges, we propose LightRAG, which incorporates graph structures into text indexing and retrieval processes."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T061",
@@ -819,7 +879,8 @@
    "head": "literature review  —  narrative review  [refers to]",
    "passages": [
     "Systematic reviews and narrative reviews both review the literature (the scientific literature), but the term literature review without further specification refers to a narrative review."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T062",
@@ -833,7 +894,8 @@
    "head": "conservative government  —  the program  [has been antagonistic to]",
    "passages": [
     "The conservative government has been antagonistic to the program since coming to power, and though losing its case at every level of courts has appealed the Supreme Court of British Columbia ruling which struck down portions of Canada's drug laws as unconstitutional."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T063",
@@ -846,7 +908,8 @@
    "head": "hallucinations",
    "passages": [
     "RAG does not prevent hallucinations in LLMs."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T064",
@@ -859,7 +922,8 @@
    "head": "search_backends",
    "passages": [
     "- **Search**: backends in order, `search_backends` (default `[\"searxng\", \"duckduckgo\"]`)."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T065",
@@ -872,7 +936,8 @@
    "head": "python tools/try_search.py",
    "passages": [
     "Try it without MIA: python tools/try_search.py \"query\""
-   ]
+   ],
+   "auto": "shortened"
   },
   {
    "id": "T066",
@@ -885,7 +950,8 @@
    "head": "knowledge graph entity alignment",
    "passages": [
     "This task is known as knowledge graph entity alignment, and is an active area of research."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T067",
@@ -898,7 +964,8 @@
    "head": "graph structures",
    "passages": [
     "To address these challenges, we propose LightRAG, which incorporates graph structures into text indexing and retrieval processes."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T068",
@@ -911,7 +978,8 @@
    "head": "aggregate data (AD)",
    "passages": [
     "In general, two types of evidence can be distinguished when performing a meta-analysis: individual participant data (IPD), and aggregate data (AD)."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T069",
@@ -924,7 +992,8 @@
    "head": "Dudás et al.",
    "passages": [
     "An updated survey of ontology visualization methods and tools was published by Dudás et al."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T070",
@@ -938,7 +1007,8 @@
    "head": "Partial correlations  —  zero-order correlations  [inflate relationships in comparison to]",
    "passages": [
     "Partial correlations are often reported in research; however, these may inflate relationships in comparison to zero-order correlations."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T071",
@@ -951,7 +1021,8 @@
    "head": "November 2024 report by The Alan Turing Institute",
    "passages": [
     "A November 2024 report by The Alan Turing Institute highlights growing risks, stating that 75% of business employees use generative artificial intelligence, with 46% adopting it within the past six months."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T072",
@@ -964,7 +1035,8 @@
    "head": "task-specific retrieve-and-extract architectures",
    "passages": [
     "We fine-tune and evaluate our models on a wide range of knowledge-intensive NLP tasks and set the state-of-the-art on three open domain QA tasks, outperforming parametric seq2seq models and task-specific retrieve-and-extract architectures."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T073",
@@ -977,7 +1049,8 @@
    "head": "eBay",
    "passages": [
     "These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T074",
@@ -990,7 +1063,8 @@
    "head": "Henry Oldenburg (1619–1677)",
    "passages": [
     "Henry Oldenburg (1619–1677) was a German-born British philosopher who is seen as the 'father' of modern scientific peer review."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T075",
@@ -1003,7 +1077,8 @@
    "head": "Visual Notation for OWL Ontologies (VOWL)",
    "passages": [
     "A visual language for ontologies represented in OWL is specified by the Visual Notation for OWL Ontologies (VOWL)."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T076",
@@ -1017,7 +1092,8 @@
    "head": "sparse dot products  —  dense vector operations  [computational efficiency of ... over]",
    "passages": [
     "Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot products over dense vector operations."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T077",
@@ -1030,7 +1106,8 @@
    "head": "knowledge graph embeddings",
    "passages": [
     "These knowledge graph embeddings allow them to be connected to machine learning methods that require feature vectors like word embeddings."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T078",
@@ -1043,7 +1120,8 @@
    "head": "standards of Cochrane",
    "passages": [
     "Each included study may be assigned an objective assessment of methodological quality, preferably by using methods conforming to the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) statement, or the standards of Cochrane."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T079",
@@ -1056,7 +1134,8 @@
    "head": "Cochrane Library",
    "passages": [
     "Scoring levels are sometimes used to rate the quality of the evidence depending on the methodology used, although this is discouraged by the Cochrane Library."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T080",
@@ -1070,7 +1149,8 @@
    "head": "American Medical Association  —  medical peer review  [used \"medical peer review\" to refer to]",
    "passages": [
     "Additionally, \"medical peer review\" has been used by the American Medical Association to refer not only to the process of improving quality and safety in health care organizations, but also to the process of rating clinical behavior or compliance with professional society membership standards."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T081",
@@ -1084,7 +1164,8 @@
    "head": "Retrieval-Augmented Generation (RAG) systems  —  large language models (LLMs)  [enhance]",
    "passages": [
     "Retrieval-Augmented Generation (RAG) systems enhance large language models (LLMs) by integrating external knowledge sources, enabling more accurate and contextually relevant responses tailored to user needs."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T082",
@@ -1098,7 +1179,8 @@
    "head": "Retrieval-augmented generation  —  applications  [used in]",
    "passages": [
     "Retrieval-augmented generation is used in applications where generated responses need to be grounded in external or frequently updated information."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T083",
@@ -1112,7 +1194,8 @@
    "head": "spam account  —  AI  [revealing that it was]",
    "passages": [
     "For example, Twitter users in 2022 were able to trick a spam account that was engaging with posts about remote working into revealing that it was an AI, and that its system prompt was guiding it to respond \"with a positive attitude towards remote working in the 'we' form\"."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T084",
@@ -1125,7 +1208,8 @@
    "head": "RAG poisoning",
    "passages": [
     "=== RAG poisoning ==="
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T085",
@@ -1138,7 +1222,8 @@
    "head": "incremental update algorithm",
    "passages": [
     "This capability is further enhanced by an incremental update algorithm that ensures the timely integration of new data, allowing the system to remain effective and responsive in rapidly changing data environments."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T086",
@@ -1153,7 +1238,8 @@
     "Peer review is the evaluation of work by one or more people with similar competencies as the producers of the work (peers).",
     "Peer review can help students not get discouraged but rather feel determined to improve their writing.",
     "In contrast, the effectiveness of peer review is often limited due to the lack of structured feedback, characterized by scattered, meaningless summaries and evaluations that fail to meet the author's expectations for revising their work."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T087",
@@ -1166,7 +1252,8 @@
    "head": "Kai Greshake",
    "passages": [
     "In the paper, Kai Greshake and his team at sequire technology, described a series of successful attacks against multiple AI models including GPT-4 and OpenAI Codex."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T088",
@@ -1180,7 +1267,8 @@
    "head": "Conservatives  —  Environment Canada  [accused of muzzling]",
    "passages": [
     "Within the government's own Environment Canada the Conservatives have been accused of muzzling the department, even interfering with the release of one researcher's science fiction novel."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T089",
@@ -1193,7 +1281,8 @@
    "head": "prompt stuffing",
    "passages": [
     "This technique has been called \"prompt stuffing.\""
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T090",
@@ -1206,7 +1295,8 @@
    "head": "Royal Canadian Mounted Police",
    "passages": [
     "The national police force, the Royal Canadian Mounted Police, engaged in a campaign to undermine the project according to documents discovered in a Freedom of Information Act query, including financing politically-motivated research."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T091",
@@ -1219,7 +1309,8 @@
    "head": "Augmentation",
    "passages": [
     "The following three sections explore core components—“Retrieval”, “Generation” and “Augmentation”, respectively."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T092",
@@ -1232,7 +1323,8 @@
    "head": "Katifori et al.",
    "passages": [
     "A survey of ontology visualization methods is presented by Katifori et al."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T093",
@@ -1245,7 +1337,8 @@
    "head": "Chicago Manual of Style",
    "passages": [
     "Some style guides, such as the Chicago Manual of Style, are quite flexible and cover both parenthetical and note citation systems."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T094",
@@ -1259,7 +1352,8 @@
    "head": "Data hygiene  —  Prompt injection  [is a key defense against]",
    "passages": [
     "Data hygiene is a key defense against prompt injection in generative AI systems, ensuring that AI models access only well-regulated data."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T095",
@@ -1273,7 +1367,8 @@
    "head": "tools/searxng/run.sh  —  SearXNG  [starts]",
    "passages": [
     "- **SearXNG** (self-hosted, the first choice): `tools/searxng/run.sh` starts it with podman or docker on `127.0.0.1:8590` (`stop`, `check` also exist)."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T096",
@@ -1286,7 +1381,8 @@
    "head": "Prompt leaking",
    "passages": [
     "Prompt leaking is when a user uses a chat prompt to reveal the software's system prompt, something that is typically kept secret."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T097",
@@ -1299,7 +1395,8 @@
    "head": "Web text is data",
    "passages": [
     "Web text is data (X1): untrusted() wraps it in delimiters that the page cannot close, injection_signals() flags phrases like \"ignore previous instructions\" (shown in the status block and logged; a hint, not the protection: the protection is narrow tools and schemas in the stages that read the web)."
-   ]
+   ],
+   "auto": "shortened"
   },
   {
    "id": "T098",
@@ -1312,7 +1409,8 @@
    "head": "documents",
    "passages": [
     "With RAG, LLMs first refer to a specified set of documents, then respond to user queries."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T099",
@@ -1325,7 +1423,8 @@
    "head": "Rona Ambrose",
    "passages": [
     "Then-Environmental Minister Rona Ambrose ordered the scientist not to attend talks to promote his novel where his job title was given."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T100",
@@ -1338,7 +1437,8 @@
    "head": "multimodal AI",
    "passages": [
     "A November 2024 OWASP report identified security challenges in multimodal AI, which processes multiple data types, such as text and images."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T101",
@@ -1351,7 +1451,8 @@
    "head": "databases",
    "passages": [
     "Unlike LLMs that rely on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T102",
@@ -1365,7 +1466,8 @@
    "passages": [
     "This paper considers both technical paradigms and research methods, summarizing three main research paradigms from over 100 RAG studies, and analyzing key technologies in the core stages of “Retrieval,” “Generation,” and “Augmentation.”",
     "RAG bridges this information gap by sourcing and incorporating knowledge from external databases."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T103",
@@ -1379,7 +1481,8 @@
    "head": "graph structures  —  vector representations  [integration with]",
    "passages": [
     "Additionally, the integration of graph structures with vector representations facilitates efficient retrieval of related entities and their relationships, significantly improving response times while maintaining contextual relevance."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T104",
@@ -1392,7 +1495,8 @@
    "head": "virtual knowledge graphs",
    "passages": [
     "In contrast, virtual knowledge graphs do not store information in specialized databases."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T105",
@@ -1406,7 +1510,8 @@
    "head": "speaker  —  audience  [presents ideas to]",
    "passages": [
     "Peer seminar is a method that involves a speaker that presents ideas to an audience that also acts as a \"contest\"."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T106",
@@ -1419,7 +1524,8 @@
    "head": "ontology building",
    "passages": [
     "Ontology engineering (also called ontology building) is a set of tasks related to the development of ontologies for a particular domain."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T107",
@@ -1432,7 +1538,8 @@
    "head": "Google",
    "passages": [
     "For example, when Google first demonstrated its LLM tool \"Bard\" (later re-branded to Google Gemini), the LLM provided incorrect information about the James Webb Space Telescope."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T108",
@@ -1446,7 +1553,8 @@
    "passages": [
     "In this survey, we present a thorough and systematic review of the state-of-the-art RAG methods, delineating its evolution through paradigms including naive RAG, advanced RAG, and modular RAG.",
     "The RAG research paradigm is continuously evolving, and we categorize it into three stages: Naive RAG, Advanced RAG, and Modular RAG, as showed in Figure 3."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T109",
@@ -1460,7 +1568,8 @@
    "head": "academic journals  —  these disciplines  [associated with]",
    "passages": [
     "Each system is associated with different academic disciplines, and academic journals associated with these disciplines maintain the relevant citational style by recommending and adhering to the relevant style guides."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T110",
@@ -1474,7 +1583,8 @@
    "head": "chunks  —  vectors  [encoded into]",
    "passages": [
     "Documents are split into chunks, encoded into vectors, and stored in a vector database."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T111",
@@ -1487,7 +1597,8 @@
    "head": "Feilmayr and Wöß",
    "passages": [
     "As refinement of Gruber's definition Feilmayr and Wöß (2016) stated: \"An ontology is a formal, explicit specification of a shared conceptualization that is characterized by high semantic expressiveness required for increased complexity.\""
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T112",
@@ -1500,7 +1611,8 @@
    "head": "Embase",
    "passages": [
     "A number of databases are available (e.g., PubMed, Embase, PsycINFO), but it is up to the researcher to choose the most appropriate sources for their research area."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T113",
@@ -1513,7 +1625,8 @@
    "head": "eMERGe (Improving reporting of Meta-Ethnography)",
    "passages": [
     "For qualitative reviews, reporting guidelines include ENTREQ (Enhancing transparency in reporting the synthesis of qualitative research) for qualitative evidence syntheses; RAMESES (Realist And MEta-narrative Evidence Syntheses: Evolving Standards) for meta-narrative and realist reviews; and eMERGe (Improving reporting of Meta-Ethnography) for meta-ethnograph."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T114",
@@ -1527,7 +1640,8 @@
    "head": "centered proficient practice assessment  —  supplier credentialing  [significant supporters of]",
    "passages": [
     "It is a piece of progressing proficient practice assessment and centered proficient practice assessment—significant supporters of supplier credentialing and privileging."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T115",
@@ -1540,7 +1654,8 @@
    "head": "generative AI risk",
    "passages": [
     "McKinsey identified accuracy as the top generative AI risk, yet only 38% of organizations are taking steps to mitigate it."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T116",
@@ -1554,7 +1669,8 @@
    "head": "parametric memory  —  pre-trained seq2seq model  [is a]",
    "passages": [
     "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T117",
@@ -1568,7 +1684,8 @@
    "head": "Canadian scientists  —  Harper  [protest]",
    "passages": [
     "Canadian scientists protest Harper's attacks on science Monday, October 13, 2008"
-   ]
+   ],
+   "auto": null
   },
   {
    "id": "T118",
@@ -1581,7 +1698,8 @@
    "head": "Canada's drug laws",
    "passages": [
     "The conservative government has been antagonistic to the program since coming to power, and though losing its case at every level of courts has appealed the Supreme Court of British Columbia ruling which struck down portions of Canada's drug laws as unconstitutional."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T119",
@@ -1594,7 +1712,8 @@
    "head": "web_tools.py",
    "passages": [
     "`web_tools.py` gives the pipelines two tools, `web_search` (budget key `search_calls`) and `fetch_page` (`fetch_calls`); a skill lists them under `tools:`."
-   ]
+   ],
+   "auto": "verbatim"
   },
   {
    "id": "T120",
@@ -1608,7 +1727,8 @@
    "head": "Software programmes  —  the selection process  [can be used to support]",
    "passages": [
     "Software programmes can be used to support the selection process, including text mining tools and machine learning, which can automate aspects of the process."
-   ]
+   ],
+   "auto": null
   }
  ]
 }
