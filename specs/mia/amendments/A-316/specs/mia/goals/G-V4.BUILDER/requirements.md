@@ -104,7 +104,7 @@
 - Parent: HR-001
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: with each of three errors from the model client (connection refused, connection reset, the server drops the connection without an answer, the connection ends while the answer is read, a read timeout) a build through `Core` raises with the sentence of REQ-RUN-003 and the run log's status is `error` with that sentence; through the route the run's state is `failed` with that sentence as `error` and the chosen graph keeps its version; a reply that does not fit the schema still gives `bad_reply` and the run ends `done`
+- Acceptance criterion: with each of five errors from the model client (connection refused, connection reset, the server drops the connection without an answer, the connection ends while the answer is read, a read timeout) a build through `Core` raises with the sentence of REQ-RUN-003 and the run log's status is `error` with that sentence; through the route the run's state is `failed` with that sentence as `error` and the chosen graph keeps its version; a reply that does not fit the schema still gives `bad_reply` and the run ends `done`
 - Verified by: TC-CGB-059, TC-CGB-060
 - Status: Draft
 - History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-313, V-15), needs the owner's approval; A-316 (D-951): read timeout named, run log word `error` (V-18, V-20)
