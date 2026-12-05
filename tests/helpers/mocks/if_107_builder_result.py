@@ -1,4 +1,4 @@
-"""Stub of IF-107, the record of a builder run (protected, A-291). Complexity 1: fixed result records, built here so that the counts of the
+"""Stub of IF-107 v1, the record of a builder run (protected, A-291; v1: passage_match, A-312). Complexity 1: fixed result records, built here so that the counts of the
 golden examples hold by construction. `problems(record)` lists where a record breaks the shape and rules of IF-107; the contract suite runs it
 on every record a provider gives. Fidelity: the records do not come from a model; their texts are placeholders."""
 import copy
@@ -26,6 +26,9 @@ def _fixed(name="doc.md"):
     refused = [{"kind": "item", "text": "Zorblax", "passage": "Zorblax is mentioned.", "reason": "name_not_in_document"},
                {"kind": "relation", "text": "Quux leads to Item 01", "passage": "Quux leads to Item 01.", "reason": "name_not_in_document"},
                {"kind": "fact", "text": "Fact 9 holds.", "passage": "Fact nine holds.", "reason": "quote_not_in_document"}]
+    for p in items + relations + definitions + facts:
+        p["passage_match"] = [{"match": "verbatim", "changes": []} for _ in p["passages"]]
+    items[1]["passage_match"] = [{"match": "changed", "changes": [{"document": ".", "passage": ""}]}]      # A-312: one passage differs by its full stop
     return {"workflow": "context.build", "version": 1, "model": "MP-light",
             "document": {"name": name, "sha256": SHA, "format": name.rsplit(".", 1)[-1], "chars": 4200},
             "flag": {"found": False, "passages": []}, "proposals": items + relations + definitions + facts, "refused": refused,
@@ -53,8 +56,23 @@ def record(name):
 NAMES = ("fixed", "flagged", "limit_seconds", "limit_proposals", "empty")
 
 
+def _match_problem(p):
+    """rule 5 (A-312): one entry per passage; verbatim has no change, changed has at least one, each change a pair of texts"""
+    got = p["passage_match"]
+    if not isinstance(got, list) or len(got) != len(p["passages"]):
+        return True
+    for e in got:
+        if not isinstance(e, dict) or set(e) != {"match", "changes"} or e["match"] not in ("verbatim", "changed") or not isinstance(e["changes"], list):
+            return True
+        if (e["match"] == "verbatim") != (e["changes"] == []):
+            return True
+        if any(not isinstance(c, dict) or set(c) != {"document", "passage"} or not all(isinstance(v, str) for v in c.values()) for c in e["changes"]):
+            return True
+    return False
+
+
 def problems(r, proposal_limit=None, measured=(("MP-light", "items and relations"), ("MP-light", "definitions and facts"))):
-    """Where `r` breaks IF-107 v0: a list of short texts, empty when it fits."""
+    """Where `r` breaks IF-107 v1: a list of short texts, empty when it fits."""
     out = []
     need = {"workflow", "version", "model", "document", "flag", "proposals", "refused", "limit", "unmeasured", "chunks"}
     if not isinstance(r, dict) or set(r) != need:
@@ -71,7 +89,7 @@ def problems(r, proposal_limit=None, measured=(("MP-light", "items and relations
     ids, names = set(), set()
     for p in r["proposals"]:
         fields = {"item": {"name"}, "relation": {"source", "target", "relation"}, "definition": {"term", "definition"}, "fact": {"statement"}}.get(p.get("kind"))
-        if fields is None or set(p) != fields | {"id", "kind", "passages", "matches"} or not p["passages"] or p["id"] in ids:
+        if fields is None or set(p) != fields | {"id", "kind", "passages", "passage_match", "matches"} or not p["passages"] or p["id"] in ids or _match_problem(p):
             out.append("proposal %s" % p.get("id"))
             continue
         ids.add(p["id"])

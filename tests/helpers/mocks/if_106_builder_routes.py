@@ -97,7 +97,8 @@ class BuilderRoutesMock:
         by_name = {same(n.get("name", "")): n["id"] for n in new["nodes"] if n["data"].get("type") == "item"}
 
         def mark(p):
-            return {"run": run, "document": doc["name"], "sha256": doc["sha256"], "passages": list(p["passages"]), "original": copy.deepcopy(p)}
+            return {"run": run, "document": doc["name"], "sha256": doc["sha256"], "passages": list(p["passages"]), "passage_match": copy.deepcopy(p["passage_match"]),
+                    "original": copy.deepcopy(p)}
 
         def add_category(cid):
             if cid not in [c["id"] for c in new["header"]["categories"]]:

@@ -12,7 +12,7 @@
 |---|---|
 | builder run | one run of the stored workflow `context.build` on one document |
 | proposal | an item, relation, definition or stated fact a builder run offers, with the passage it comes from; saved as an item marked proposed, never given to a step |
-| proposed mark | the field `proposed` in an item's data: `{run, document, sha256, passages, original}` (A-303: `sha256` the document's hash, `passages` the quoted passages); removed when the owner confirms (D-534) |
+| proposed mark | the field `proposed` in an item's data: `{run, document, sha256, passages, passage_match, original}` (A-303: `sha256` the document's hash, `passages` the quoted passages; A-314: `passage_match` the proposal's list of IF-107 v1, absent in a mark written before A-312); removed when the owner confirms (D-534) |
 | refused proposal | a proposal a check rejected, listed with its reason |
 | item / relation | a named thing / a named connection between two items (FR-98) |
 | definition / stated fact | a sentence of the document that defines a term / states a fact, quoted word for word (FR-98, D-382) |
@@ -28,16 +28,16 @@
 ## Groups
 | Order | Group | What it covers | Requirements | Review |
 |---|---|---|---|---|
-| 1 | WF | The builder is a stored workflow; runs recorded; it confirms nothing (HR-001) | REQ-CGB-001, REQ-CGB-002, REQ-CGB-003, REQ-CGB-004 | accept – internal structure, decided in D-520, D-525 |
+| 1 | WF | The builder is a stored workflow; runs recorded; it confirms nothing; a failing model server ends the run (HR-001) | REQ-CGB-001, REQ-CGB-002, REQ-CGB-003, REQ-CGB-004, REQ-CGB-050 | accept – internal structure, decided in D-520, D-525 |
 | 2 | DC | Documents: text, Markdown, PDF, refusals (HR-006) | REQ-CGB-005, REQ-CGB-006, REQ-CGB-007, REQ-CGB-008 | discuss – the owner sees what is accepted and refused |
 | 3 | PR | Chunks and the two model steps, as option 1 (HR-002) | REQ-CGB-009, REQ-CGB-010, REQ-CGB-011, REQ-CGB-012, REQ-CGB-013, REQ-CGB-044 | accept – ported unchanged, checked by REQ-CGB-028 |
-| 4 | CK | The checks of a proposal and the refusals (FR-99, FR-100) | REQ-CGB-014, REQ-CGB-015, REQ-CGB-016, REQ-CGB-017, REQ-CGB-018 | discuss – what is refused decides what the owner sees |
+| 4 | CK | The checks of a proposal and the refusals (FR-99, FR-100) | REQ-CGB-014, REQ-CGB-015, REQ-CGB-016, REQ-CGB-017, REQ-CGB-018, REQ-CGB-048, REQ-CGB-049 | discuss – what is refused decides what the owner sees |
 | 5 | DU | Duplicates and matches with the graph (FR-111, HR-011) | REQ-CGB-019, REQ-CGB-020, REQ-CGB-021 | discuss – what the owner sees |
 | 6 | LM | Limits and the instruction-like-text flag (HR-005, HR-009) | REQ-CGB-022, REQ-CGB-023, REQ-CGB-024, REQ-CGB-025, REQ-CGB-026, REQ-CGB-027 | discuss – what the owner sees |
 | 7 | QM | Quality: the port equals option 1 on the same replies, the quality of the shipped path, the measured pairs (NFR-23, NFR-24, HR-010, HR-012) | REQ-CGB-028, REQ-CGB-029, REQ-CGB-030, REQ-CGB-031, REQ-CGB-032 | discuss – it decides whether the marks carry over |
 | 8 | RD | Reading: the read stage, its order, budget and record (FR-104, HR-007, HR-008) | REQ-CGB-033, REQ-CGB-034, REQ-CGB-035, REQ-CGB-036, REQ-CGB-037, REQ-CGB-038 | accept – internal, decided in D-529, D-530 |
 | 9 | CL | The command for files and folders (D-534) | REQ-CGB-039, REQ-CGB-040, REQ-CGB-041, REQ-CGB-042, REQ-CGB-043 | approved (D-536) |
-| 10 | ED | The editor: proposed items, confirm selected, build from file, source and original (D-534) | REQ-GA-200, REQ-GA-201, REQ-GA-202, REQ-GA-203, REQ-GA-204, REQ-GA-205, REQ-GA-206, REQ-GA-207, REQ-GA-208, REQ-GA-209 | REQ-GA-200 to 208 approved item by item (D-537); REQ-GA-209 approved 2026-12-01 (D-943) |
+| 10 | ED | The editor: proposed items, confirm selected, build from file, source and original (D-534) | REQ-GA-200, REQ-GA-201, REQ-GA-202, REQ-GA-203, REQ-GA-204, REQ-GA-205, REQ-GA-206, REQ-GA-207, REQ-GA-208, REQ-GA-209, REQ-GA-210, REQ-GA-211 | REQ-GA-200 to 208 approved item by item (D-537); REQ-GA-209 approved 2026-12-01 (D-943); REQ-GA-210 Draft (A-314) |
 | 11 | IF | The build route and the record of a run (IF-106, IF-107) | IF-106, IF-107, REQ-API-090, REQ-API-091, REQ-API-092, REQ-API-093, REQ-API-094, REQ-API-095 | approved (D-537) |
 
 ## Group WF – the builder is a workflow
@@ -95,6 +95,19 @@
 - History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ## Group DC – documents
+
+### REQ-CGB-050 – A model server that fails ends the run
+- Level: low   Subject: ContextGraphBuilder   Node: N-6.1
+- Group: WF
+- Text: When a request of a builder run to the model server ends in a connection error, the builder shall end the run as failed with the sentence of REQ-RUN-003 and save no version.
+- Rationale: a connection error is a server that cannot be reached, drops the connection or ends the request without an answer. V-15, found when Ollama was restarted during a run on 2026-12-05: the dropped connection ("Server disconnected without sending a response") became `bad_reply` for every chunk, the build ended `done` with no proposals and the route saved an empty version; `bad_reply` is a reply that does not fit the schema (REQ-CGB-018), not a server error. Refused or reset connections already end the run (`pipeline_model._unreachable`).
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with each of three errors from the model client (connection refused, connection reset, the server drops the connection without an answer) a build through `Core` raises with the sentence of REQ-RUN-003 and the run record is `failed`; through the route the run's state is `failed` with that sentence as `error` and the chosen graph keeps its version; a reply that does not fit the schema still gives `bad_reply` and the run ends `done`
+- Verified by: TC-CGB-059, TC-CGB-060
+- Status: Draft
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-313, V-15), needs the owner's approval
 
 ### REQ-CGB-005 – Text and Markdown are read as they are
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -299,6 +312,32 @@
 - History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
 
 ## Group DU – duplicates
+
+### REQ-CGB-048 – Each passage of an accepted proposal says whether it is verbatim
+- Level: low   Subject: ContextGraphBuilder   Node: N-6.1
+- Group: CK
+- Text: The check step of the Context-graph builder shall give every passage of an accepted proposal the match `verbatim` when it stands in the document as given (white space aside), otherwise `changed` with the differing characters.
+- Rationale: the comparison of REQ-CGB-014 to 017 is loose on purpose (case, punctuation and other characters are ignored); the record now says where it was used, so that the owner can skip verbatim passages and look at changed ones (marking of TC-CGB-054, 2026-12-05). A passage with words left out is still refused (owner, A-312). "Differ" is read against the first stretch of the document whose words (letters and digits, case ignored) equal the passage's words; `changes` lists, in order, each piece only the document or only the passage has, from a character comparison of the white-space-squashed texts (IF-107 v1).
+- Parent: HR-012
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: for the document sentences of TC-CGB-057 the passage "Peer review is the evaluation of work by experts." is `verbatim` with no change, "peer review is the evaluation of work by experts" is `changed` with the changes `P` to `p` and `.` to nothing, "Use web_timeout here." against "Use `web_timeout` here." is `changed` with two backticks to nothing; "evaluation by experts" against the same document is refused `quote_not_in_document`
+- Verified by: TC-CGB-057, TC-IF-107-06
+- Status: Draft
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-312, owner's wish; decisions of the questionnaire of that day), needs the owner's approval
+
+### REQ-CGB-049 – The run records how many passages deviate
+- Level: low   Subject: ContextGraphBuilder   Node: N-6.1
+- Group: CK
+- Text: The Context-graph builder shall record, when its check step ends, one event of kind `quote_check` with the number of passages per match and the ids of the proposals that have a changed passage.
+- Rationale: as the read stage's event (REQ-CGB-037): the run log and `run_explain.py` show a drift of the model's quoting over runs without reading the record
+- Parent: HR-012
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: after a build of the document of TC-CGB-058 the run's events hold one event `{"kind": "quote_check", "verbatim": 3, "changed": 1, "proposals": ["p2"]}`
+- Verified by: TC-CGB-058
+- Status: Draft
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-312), needs the owner's approval
 
 ### REQ-CGB-019 – Same names are one proposal
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -545,15 +584,15 @@
 ### REQ-CGB-037 – The read stage records what it read
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: RD
-- Text: The read stage of the Context-graph builder's event shall name the context graph, the version read, the number of items given and the tokens they take.
+- Text: The read stage of the Context-graph builder shall record, inside a run, an event of kind `context_read` that names the context graph, the version read, the items given and the tokens they take.
 - Rationale: HR-008, OC-3; the step's own event, no change of IF-401 (D-529)
 - Parent: HR-008
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the run events of the case of TC-CGB-029 hold one event of the read stage with `ctx.t`, `2`, `2`, `50`
-- Verified by: TC-CGB-029
+- Acceptance criterion: the read stage's own event of the case of TC-CGB-029 names `ctx.t`, `2`, `2`, `50`; the run events of the case of TC-CGB-050 hold one event of kind `context_read` naming `ctx.t` and the version read
+- Verified by: TC-CGB-029, TC-CGB-050
 - Status: Approved
-- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533)
+- History: G-V4.BUILDER Plan step 1b, 2026-11-29, new; approved by the owner in the group review (D-533); A-311, 2026-12-05: names the event kind `context_read` (D-947 (2): the kind was decided, not written), needs the owner's approval again
 
 ### REQ-CGB-038 – Only confirmed items reach a step
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -770,6 +809,32 @@
 - History: G-V4.BUILDER T-09, 2026-12-01, owner's decision D-943 (found by TC-CGB-049: the 6 relations of a build stayed marked after every item was confirmed); approved by the owner 2026-12-01 (in the session, written by the agent on the owner's word)
 
 ## Group IF – the build route and the record of a run
+
+### REQ-GA-210 – A changed passage is shown as changed
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: Where a passage of a built item is marked changed, the detail panel of the graph app shall show the word changed and the differing characters beside that passage.
+- Rationale: A-312 (REQ-CGB-048) records per passage whether it stands in the document as given; the owner wants the editor to show it (2026-12-05), so that a passage that deviates is easy to see. A mark written before A-312 has no `passage_match`: its panel shows no mark. Connections are covered by REQ-GA-211.
+- Parent: HR-003
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: for an item whose mark lists the passages "Item 01 is named here." (verbatim) and "item 01 is named here" (changed: `I` to `i`, `.` to nothing) the panel shows the first with no mark and the second with `changed: I → i, . → (nothing)`; for an item whose mark has no `passage_match` it shows no `changed`
+- Verified by: TC-GA-211
+- Status: Draft
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-314, the owner's decision "the editor shows changed passages too"), needs the owner's approval
+
+### REQ-GA-211 – The source of a connection and its changed passages
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: Where a connection came from a build, the detail panel of the graph app shall show its document and passages, its original relation when that differs, and changed beside a passage marked changed.
+- Rationale: A-315 (the owner, 2026-12-05: "extend A-314 for connections"). A build saves its relations as connections that carry the same mark as an item (IF-106), and TC-CGB-054 judges relations only, yet the panel of a selected connection showed nothing of it (REQ-GA-205 and REQ-GA-210 name items). Only the relation of a connection can differ from its original proposal: its ends are items, shown by their own panels.
+- Parent: HR-003
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: for a connection whose mark lists the passages "Item 01 leads to item 02." (verbatim) and "item 01 leads to item 02" (changed) and whose relation differs from the original, the panel shows `file`, both passages with `changed: I → i, . → (nothing)` after the second, and the original relation; for a connection without a mark it shows none of these
+- Verified by: TC-GA-212
+- Status: Draft
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-315, extends A-314), needs the owner's approval
 
 ### IF-106 – Context-graph build route
 - Level: high   Subject: WebApplication   Node: N-2 via N-2.1; consumers N-6 (command) and N-5 (editor)

@@ -115,6 +115,9 @@ class ReadStageInAWorkflow(unittest.TestCase):
         # And the read stage's event names graph and version
         self.assertEqual((read_1["event"]["graph"], read_1["event"]["version"]), ("ctx.t", 1))
         self.assertEqual((read_2["event"]["graph"], read_2["event"]["version"]), ("ctx.t", 2))
+        # And the run's events hold the second run's read as one event of kind context_read (REQ-CGB-037, A-311)
+        reads = [e for e in common_operations.run_events() if e.get("kind") == "context_read"]
+        self.assertEqual([(e["graph"], e["version"]) for e in reads], [("ctx.t", 2)])
 
 
 if __name__ == "__main__":

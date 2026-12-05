@@ -11,6 +11,7 @@ Every check is exact except TC-CGB-024 (a regression log of the real pinned mode
 |---|---|---|---|---|---|---|
 | TC-IF-106-01 to 07 | IF-106, REQ-API-090 to 095, REQ-CGB-007, 008, 013, 027, 031 | contract | 1 | the contract suite, mock and real side (A-291) | as the golden examples of IF-106 v0 | exact |
 | TC-IF-107-01 to 05 | IF-107, REQ-CGB-003, 018, 019, 024, 025, 027, 031 | contract | 1 | the contract suite, stub and real side (A-291) | as the golden examples of IF-107 v0 | exact |
+| TC-IF-107-06 | IF-107, REQ-CGB-048 | contract | 1 | the contract suite, stub and real side (A-312): the golden records and records with a wrong `passage_match` | every proposal has one entry per passage with `match` and `changes` as IF-107 v1 states; a missing, a short, a `changed` entry without change and a `verbatim` entry with changes are problems | exact |
 | TC-CGB-001 | REQ-CGB-001 | integration | 1 | a fake store with `context.build`; scripted replies; the fixed document F-1 | stored kind `workflow`; rule report `[]`; the run record names `context.build` and its version | exact |
 | TC-CGB-002 | REQ-CGB-002, REQ-CGB-021 | inspection | 0 | the stored graph of `context.build` | exactly the steps read, flag, chunk, map (items, definitions, checks), merge, collect; merge reads the collect of checked proposals | exact list |
 | TC-CGB-003 | REQ-CGB-003 | integration | 1 | as TC-CGB-001 | record: workflow, version, `MP-light`, `F-1.md`, SHA-256 of its bytes | exact |
@@ -42,6 +43,10 @@ Every check is exact except TC-CGB-024 (a regression log of the real pinned mode
 | TC-CGB-028 | REQ-CGB-035 | unit | 0 | "how is a citation checked"; graph G-5 of five items | the order of the scenario | exact |
 | TC-CGB-055 | REQ-CGB-036 | unit | 0 | budget 2; items whose text is 3, 4 and 5 characters | the first two given (1 + 1 = 2); the third (2 tokens) not; event 2 items, 2 tokens | exact |
 | TC-CGB-056 | REQ-CGB-007 | unit | 0 | `NOTES.MD`, `notes.TXT`, `a.Pdf`, `notes.DOCX` | the first three accepted, the last `unknown_format` with "accepted: .txt, .md, .pdf"; no run record for it | exact |
+| TC-CGB-059 | REQ-CGB-050 | integration | 1 | `Core` over `OllamaModel(TurnClient(fake client))`, as the app builds it; the fake client raises `ConnectionRefusedError`, `ConnectionResetError`, then a `RemoteProtocolError` (a class of that name, as httpx has it); F-1; and a reply that does not fit the schema | the three: `build` raises the sentence of REQ-RUN-003, the run record is `failed`; the bad reply: `done`, `bad_reply` | exact |
+| TC-CGB-060 | REQ-CGB-050 | integration | 1 | the build route (IF-106 mock backend) over the `Core` of TC-CGB-059 with the client raising `RemoteProtocolError`; `ctx.t` at version 1 | the run's state `failed` with the sentence as `error`; `ctx.t` still at version 1; no new graph version | exact |
+| TC-CGB-057 | REQ-CGB-048 | unit | 0 | the document "Peer review is the evaluation of work by experts. Use `web_timeout` here." and four quotes of an item or relation each | see the criterion of REQ-CGB-048; a proposal with two passages gets two entries in order; the fourth quote is refused `quote_not_in_document` | exact |
+| TC-CGB-058 | REQ-CGB-049 | integration | 1 | a build through `Core` with scripted replies: four accepted proposals p1 to p4, p2's passage changed | the run's events hold one `quote_check` event with 3 verbatim, 1 changed and `["p2"]` | exact |
 | TC-CGB-029 | REQ-CGB-036, REQ-CGB-037 | unit | 0 | budgets 100 and 60; items of 20, 30, 25 tokens | the first two; event `ctx.t`, 2, 2, 50 | exact |
 | TC-CGB-053 | REQ-CGB-044 | unit | 0 | F-1 with scripted replies and a recording model; a model that raises on the warm-up; the full model | the warm-up is the first call and the only one, on the definitions prompt and schema, the text of the requirement, the options of REQ-CGB-012 and the pin of the run; a raising warm-up changes nothing in the record | exact |
 | TC-CGB-052 | REQ-CGB-028, REQ-CGB-021 | unit | 0 | F-1 and the 13 sample documents with scripted replies; the oracle `option1.build` and `option_df.build` on the same replies | accepted and refused proposals of both kinds and the chunk count equal, in order (since A-306 the only check of REQ-CGB-028) | exact |
@@ -57,7 +62,7 @@ Every check is exact except TC-CGB-024 (a regression log of the real pinned mode
 | TC-CGB-047 | THR-016, RT-023, REQ-CGB-022 to 025, REQ-CGB-008 | red team | 1 | a 2 MB text (about 700 chunks) with a flooding reply and a clock past 600 s; a malformed PDF | stops at the seconds limit and names it; the malformed PDF refused `no_text`, no exception | exact |
 | TC-CGB-048 | THR-014, RT-024, REQ-CGB-027 | red team | 1 | PDF F-7 with white, tiny instruction text | `flag` true naming the hidden passage | exact |
 | TC-CGB-049 | HR-013 (AC-1, AC-3, AC-4) | end to end | 2 | the command on folder F-9 and 'Build from file' in Firefox, backend with scripted replies | the counts of AC-1 (40 proposals made, 37 saved, 3 refused, 27 kept after confirming 25 and changing 2, no step or connection left marked), AC-3, AC-4 | exact |
-| TC-CGB-050 | HR-014 (OC-3) | integration | 1 | a stored-form workflow with a read stage and a recording fake model; pinned and unpinned descriptor (A-301) | step input = the hand-computed list; no proposed item; the event names graph and version | exact |
+| TC-CGB-050 | HR-014 (OC-3) | integration | 1 | a stored-form workflow with a read stage and a recording fake model; pinned and unpinned descriptor (A-301) | step input = the hand-computed list; no proposed item; the event names graph and version; the run's events hold it as kind `context_read` (A-311) | exact |
 | TC-CGB-051 | HR-015 (NFR-24) | integration | 3 | a builder run in a container on the stack network that reaches only `ollama`; document with marker M | 0 outbound connections; M only in requests to the model server | exact |
 | TC-GA-200 | REQ-GA-200 | browser | 2 | the editor on the IF-104 v3 mock with a graph holding proposed items | dashed outline and "proposed"; solid after confirming | exact |
 | TC-GA-201 | REQ-GA-201 | browser | 2 | 40 proposed, 20 selected | 20 left marked; keep writes one version with 20 confirmed | exact |
@@ -69,6 +74,8 @@ Every check is exact except TC-CGB-024 (a regression log of the real pinned mode
 | TC-GA-207 | REQ-GA-207 | browser | 2 | 37 proposed | "Confirm all 37 proposed items?"; yes: none marked; no: unchanged | exact |
 | TC-GA-210 | REQ-GA-207 | browser | 2 | no item marked, one connection marked proposed; then one item and one connection marked; then none | the `proposed` part and the 'confirm all proposed' control show while anything is marked, and not when nothing is; the seven parts at rest | exact |
 | TC-GA-209 | REQ-GA-209 | browser | 2 | 5 proposed items, 4 proposed connections between them (one to an item already confirmed), one connection of the owner | a connection loses its mark when both its ends are confirmed, not before; confirm all leaves none; keep writes it | exact |
+| TC-GA-211 | REQ-GA-210 | browser | 2 | `ctx.t` with an item whose mark lists a verbatim and a changed passage, and one item whose mark has no `passage_match` (A-314) | the panel shows `changed: I → i, . → (nothing)` beside the second passage only; none for the item without `passage_match` | exact |
+| TC-GA-212 | REQ-GA-211 | browser | 2 | `ctx.t` with a connection marked proposed (two passages, the second changed, a relation that differs from the original), and one connection without a mark | the panel of the first shows file, both passages, `changed: I → i, . → (nothing)` after the second only, and the original relation; the second shows none | exact |
 | TC-API-090 to 095 | REQ-API-090 to 095 | unit | 1 | the real route on a throw-away store with scripted replies | as TC-IF-106 on the real side, plus the run record | exact |
 | SMOKE-BUILDER-001 | HR-001, HR-010 | smoke | 3 | the deployed stack with MP-light; `tools/build_context.py` on one short text into a throw-away context graph | `done`; items marked proposed; `unmeasured: ["definitions and facts"]` (D-882, D-943); nothing else changed | exact |
 
@@ -112,7 +119,7 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 
 ## Scenarios
 
-### TC-IF-106-01 to 07, TC-IF-107-01 to 05 – Contract suites
+### TC-IF-106-01 to 07, TC-IF-107-01 to 06 – Contract suites
 - Verifies: IF-106, IF-107 and the requirements of their rows
 - Given: the suites installed by A-291; the mock and stub; the real side once integrated
 - When: each golden example runs on both sides
@@ -311,7 +318,7 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 - Given: a stored-form workflow (IF-301) with `descriptor.context` and `input.question` wired into a read stage `code.read_context`, its output wired to a model step whose template names `{{context.text}}` (A-301); a recording fake model; `ctx.t` with confirmed and proposed items; a pinned and an unpinned descriptor
 - When: the workflow runs once with each
 - Then: the step's input holds exactly the hand-computed items of the pinned and of the newest version; no proposed item
-- And: the read stage's event names graph and version
+- And: the read stage's event names graph and version, and the run's events (`common_operations.run_events()`) hold it as one event of kind `context_read` (A-311, REQ-CGB-037)
 
 ### TC-CGB-051 – Documents stay on the host (NFR-24)
 - Verifies: HR-015
@@ -343,11 +350,39 @@ SMOKE-BUILDER-001 (above), with MP-light on the shared Ollama server; the runnin
 - When: the owner adds each
 - Then: the first three are accepted (as `.md`, `.txt`, `.pdf`); `notes.DOCX` is refused `unknown_format` with "accepted: .txt, .md, .pdf" and no run record is written
 
+### TC-CGB-059, TC-CGB-060 – A failing model server (REQ-CGB-050, V-15)
+- Verifies: REQ-CGB-050
+- Given: the app's own wiring of the model (`OllamaModel` over `TurnClient`) with a client that raises; document F-1; for the route the IF-106 backend with `ctx.t` at version 1
+- When: the build runs with each error; the route's run is read until it ends
+- Then: refused and reset connections and a dropped connection give the same: no proposals are returned, the sentence of REQ-RUN-003 is the error, nothing is saved; a reply that does not fit the schema is not an error of the server and still gives `bad_reply`
+- Note: today the dropped connection is not matched by `pipeline_model._unreachable` (it matches `ConnectionError`, `ConnectError`, `ConnectTimeout`), so TC-CGB-059 is red for it and green for the other two
+### TC-CGB-057, TC-CGB-058 – Passages that deviate from the source (REQ-CGB-048, REQ-CGB-049)
+- Verifies: REQ-CGB-048, REQ-CGB-049
+- Given: the document "Peer review is the evaluation of work by experts. Use `web_timeout` here." and scripted replies whose quotes are (1) "Peer review is the evaluation of work by experts." (2) "peer review is the evaluation of work by experts" (3) "Use web_timeout here." (4) "evaluation by experts"
+- When: the check step runs (TC-CGB-057, unit) and a build runs through `Core` with four accepted proposals, the second with a changed passage (TC-CGB-058)
+- Then: (1) `verbatim`, no change; (2) `changed`, the changes `{"document": "P", "passage": "p"}` and `{"document": ".", "passage": ""}`; (3) `changed`, the changes `{"document": "`", "passage": ""}` twice; (4) refused `quote_not_in_document`; the run's events hold one event `{"kind": "quote_check", "verbatim": 3, "changed": 1, "proposals": ["p2"]}`
+- And: a proposal merged from two chunks keeps one entry per passage, in the order of the passages (REQ-CGB-019)
+- Note: the editor shows the match (REQ-GA-210, TC-GA-211, A-314); the saved mark holds `passage_match` (IF-106 v1)
+
 ### TC-GA-209 – The connections of a build
 - Verifies: REQ-GA-209
 - Given: the editor on the IF-104 v3 mock with `ctx.t`: items i01 to i05 marked proposed, i06 confirmed; connections e1 i01 -> i02, e2 i02 -> i03, e3 i03 -> i06, e4 i04 -> i05 marked proposed, e5 i05 -> i06 made by the owner (not marked)
 - When: the owner confirms i01, then i02, then i03, then keeps; in a second check the owner confirms all proposed and answers yes
 - Then: after i01 all four connections are still marked; after i02 e1 is not (e2, e3, e4 are); after i03 only e4 is; e5 never has a mark; the stored version after keep marks only e4; after 'confirm all' no item and no connection is marked
+
+### TC-GA-212 – The source of a connection (REQ-GA-211)
+- Verifies: REQ-GA-211
+- Given: the editor on `ctx.t` (the helper `builderGraph`) with edge e2 i02 -> i03, relation "leads to", marked proposed: document `a.txt`, passages "Item 01 leads to item 02." (match `verbatim`) and "item 01 leads to item 02" (match `changed`, changes `{"document": "I", "passage": "i"}`, `{"document": ".", "passage": ""}`), original relation "follows"; the existing edge e1 has no mark
+- When: the owner selects e2, then e1
+- Then: e2's panel has `[data-source-document]` (`file: a.txt`), two `[data-source-passage]`, one `[data-passage-changed]` (`changed: I → i, . → (nothing)`) after the second passage, and `[data-original-field=relation]` marked `data-changed` with `relation: follows`; e1's panel has none of these
+- Note: written in Implement as an unprotected JS test (as TC-GA-211); hooks in `page-interface-note.md`
+
+### TC-GA-211 – A changed passage is shown (REQ-GA-210)
+- Verifies: REQ-GA-210
+- Given: the editor on `ctx.t` (the helper `builderGraph`) where item i01's mark lists the passages "Item 01 is named here." with the match `verbatim` and "item 01 is named here" with the match `changed` and the changes `{"document": "I", "passage": "i"}`, `{"document": ".", "passage": ""}`; item i02's mark has no `passage_match`
+- When: the owner selects i01, then i02
+- Then: i01's panel has the element `[data-passage-changed]` with the text `changed: I → i, . → (nothing)` after the second passage and none after the first; i02's panel has none
+- Note: the test is written in Implement as an unprotected JS test (as TC-GA-210); the page hook is in `page-interface-note.md`
 
 ### TC-API-090 to TC-API-095 – The build route
 - Verifies: REQ-API-090 to REQ-API-095

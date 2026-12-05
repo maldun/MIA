@@ -25,9 +25,12 @@ The node checks run the page on the fake DOM over the IF-104 v3 JS mock and the 
 | `[data-build-refused]` (a `details` element) with one `tr` per refused proposal: kind, text, passage, reason | the refused list, collapsed |
 | request | `POST /api/builder/runs` with FormData `file`, `graph`, `model`; then `GET /api/builder/runs/<run>` until `done` |
 
-## 3. Source, original and confirmation (REQ-GA-205, 206)
+## 3. Source, original and confirmation (REQ-GA-205, 206, 211)
+The hooks of the first three rows are shown in the panel of an item and, since A-315, in the panel of a connection (REQ-GA-211), in the same order before the stored text; for a connection `[data-original-field]` can only be `relation`.
+
 | Hook | What it is |
 |---|---|
 | `[data-source-document]`, `[data-source-passage]` | the document and passage of an item from a build |
+| `[data-passage-changed]` after its `[data-source-passage]`, text `changed: <document> → <passage>, …` (an empty side shown as `(nothing)`) | a passage whose mark entry is `changed` (REQ-GA-210, A-314); none for `verbatim` or when the mark has no `passage_match` |
 | `[data-original]` with `[data-original-field=<name>]` marked `data-changed` | the original proposal beside the item when a field differs |
 | `[data-confirmed-by]` with the text "confirmed by <user>" and `[data-confirmed-at]` | from the record of changes: who removed the mark, and when |

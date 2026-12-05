@@ -1,4 +1,4 @@
-# IF-106 – Context-graph build route, v0
+# IF-106 – Context-graph build route, v1
 
 Owner (provider): N-2 Backend (realised by N-2.1 API and accounts)   Consumers: N-6 Context-graph builder (the command, N-6.2) and N-5 Graph app ('Build from file' in the editor)   Decided by: N-0   Mock complexity: 3 (a stateful fake: runs that are running and then done, graphs whose versions grow)
 
@@ -18,7 +18,7 @@ For each accepted proposal of the run, the new version holds:
 - an `item` as a step `{"type": "item", "name", "source", "proposed"}`, a `definition` as `{"type": "definition", "term", "definition", …}`, a `fact` as `{"type": "fact", "statement", …}`;
 - a `relation` as a connection from the step of its `source` name to the step of its `target` name with `{"relation", "source", "proposed"}`; a missing end step is added as an `item` marked proposed;
 - `source` = `"<file name>: <first passage>"` (a source note, rule C6 of IF-301 v6);
-- `proposed` = `{"run", "document", "sha256", "passages", "original"}` with `original` the proposal as in the IF-107 record.
+- `proposed` = `{"run", "document", "sha256", "passages", "passage_match", "original"}` with `passage_match` the proposal's list of the IF-107 record (v1: one entry per passage, A-314) and `original` the proposal as in the IF-107 record.
 The header of the same version gains every category (`item` with field `name`; `definition` with `term`, `definition`; `fact` with `statement`; each with the optional field `proposed` of input `json`) and every relation (`{"name", "from": ["item"], "to": ["item"]}`) the proposals need and the header lacks. The new version passes the rules of the context kind (IF-301 v6).
 
 ## Errors
@@ -43,3 +43,4 @@ The header of the same version gains every category (`item` with field `name`; `
 | Version | Date | Change |
 |---|---|---|
 | v0 | 2026-11-29 (draft, A-291) | first version |
+| v1 | 2026-12-05 (A-314) | the saved mark `proposed` holds `passage_match` (REQ-GA-210); marks written before have none |

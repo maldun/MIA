@@ -65,6 +65,8 @@ class BuilderRoutesContract(unittest.TestCase):
             self.assertEqual((mark_["run"], mark_["document"], mark_["sha256"]), (run, "doc.md", sha))
             self.assertTrue(part["data"]["source"].startswith("doc.md: "))
             self.assertEqual(mark_["passages"], mark_["original"]["passages"])
+            self.assertEqual(mark_["passage_match"], mark_["original"]["passage_match"])      # A-314: the proposal's list, one entry per passage
+            self.assertEqual(len(mark_["passage_match"]), len(mark_["passages"]))
 
     @mark.req("IF-106", "REQ-API-093")
     @each_provider(IF)

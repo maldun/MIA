@@ -67,6 +67,23 @@ class BuilderResultContract(unittest.TestCase):
         r["unmeasured"] = ["items and relations", "definitions and facts"]
         self.assertEqual(problems(r), [])
 
+    @mark.req("IF-107", "REQ-CGB-048")
+    @each_provider(IF)
+    def test_every_passage_says_whether_it_is_verbatim(self, builder):
+        """TC-IF-107-06 rule 5 (A-312): one `passage_match` entry per passage; verbatim has no change, changed has one; a wrong entry is a problem.
+        Example: the fixed record's Item 02 has a changed passage with the change "." to nothing; dropping its entry gives the problem 'proposal p2'."""
+        # Given the fixed record
+        r = builder.run("fixed")
+        second = [p for p in r["proposals"] if p["id"] == "p2"][0]
+        self.assertEqual(second["passage_match"], [{"match": "changed", "changes": [{"document": ".", "passage": ""}]}])
+        # When an entry is missing, too many, a changed one has no change, or a verbatim one has a change; Then each is a problem of that proposal
+        wrong = {"missing": [], "too many": second["passage_match"] * 2, "changed without change": [{"match": "changed", "changes": []}],
+                 "verbatim with change": [{"match": "verbatim", "changes": [{"document": ".", "passage": ""}]}]}
+        for what, entries in wrong.items():
+            with self.subTest(what=what):
+                second["passage_match"] = entries
+                self.assertEqual(problems(r), ["proposal p2"])
+
 
 if __name__ == "__main__":
     unittest.main()
