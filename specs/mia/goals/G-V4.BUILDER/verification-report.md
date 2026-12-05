@@ -45,12 +45,14 @@ Proposed verdict of round two: **Not verified yet, one blocking finding (V-12, a
 | V-2, V-3, V-4, V-7, V-8 | fixed and re-checked above (V-3 TC-WFM-060 and V-4 TC-GA-066 green; but V-3's cause came back as V-12) |
 | V-5, V-6, V-9, V-10, V-11 | accepted or routed (D-946) |
 
-### Amendments drafted (2026-12-05, the owner installs; A-block A-310 to A-319, D-948)
+### Amendments A-310 to A-315 (2026-12-05; installed by the owner and committed as `fb607c5a`; A-block A-310 to A-319, D-948)
+**State:** all six installed in the order A-311, A-313, A-312, A-314, A-315 (A-310 independent). REQ-CGB-037 Approved; REQ-CGB-048, 049, 050 and REQ-GA-210, 211 still `Draft` in the files at this commit (the owner approves; REQ-GA-211 was reported approved by the owner in the session but the Status line was not yet saved). The real sides of TC-IF-107-06, TC-CGB-003/057/058/059/060 and the IF-106 contract are red until Implement T-10 (expected: the drafts precede the code). Decisions: D-949 (A-313: shared `_unreachable` fix naming `RemoteProtocolError` and `ReadError`, no retry), D-950 (connections show source and changed passages).
 - **A-310** (V-12): `SKILL_COUNT` 17, `ADDED_SINCE_ORACLE` plus `context_build_full.md`, TC-WFM-216 counts the skills of the folder. The four tests are green with the drafts (run here as if installed).
 - **A-311**: REQ-CGB-037 names the event kind `context_read`; TC-CGB-050 asserts it (green at once with the drafts).
 - **A-313** (V-15): new REQ-CGB-050 (Draft), TC-CGB-059, TC-CGB-060; Implement afterwards (name the dropped connection in `pipeline_model._unreachable`).
 - **A-312** (the quote check, `follow-up-quote-check.md`): REQ-CGB-048 and 049 (Draft), IF-107 v1 `passage_match`, stub and contract suite (TC-IF-107-06), TC-CGB-057 and 058; Implement T-10 afterwards. The spec-file amendments are stacked: **install A-311, then A-313, then A-312, then A-314** (the scripts refuse otherwise; A-310 is independent).
 - **A-314** (the editor shows changed passages): REQ-GA-210 (Draft), TC-GA-211, the saved mark holds `passage_match` (IF-106 v1, both IF-106 mocks and the contract suite), page hook `[data-passage-changed]`; Implement with T-10. Replayed in that order on a scratch copy: final files equal A-312's drafts.
+- **A-315** (connections, D-950): new REQ-GA-211 and TC-GA-212; the panel of a connection from a build shows document, passages, original relation and `changed`; Implement with T-10 (`selectConnection` shows `sourceParts(edge)`). Extends A-314 (open point 2 of its note, decided).
 
 ### Follow-up wanted by the owner (not blocking)
 `follow-up-quote-check.md` (same folder): the builder's check logs, per accepted passage, whether it is verbatim or changed (REQ-CGB-048, record field) and one `quote_check` event per run (REQ-CGB-049); words left out stay refused. Draft only; it needs an A-number and a task after V-12 and V-15.
