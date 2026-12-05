@@ -239,14 +239,16 @@ def _stretch(passage, text):
 
 def passage_match(passage, text):
     """IF-107 v1, REQ-CGB-048: {"match": "verbatim", "changes": []} when the passage stands in the document as given (white space aside), else
-    "changed" with `changes`, each piece only the document or only the passage has, from a character comparison of the squashed texts"""
+    "changed" with `changes`, each piece only the document or only the passage has, from a character comparison of the squashed texts.
+    `changes` is never empty: `raw` is a slice of the document cut at non-white-space, so squash(raw) stands in squash(text); equal to `given` it
+    would have made the passage verbatim above (or both empty, which is verbatim too), so some opcode is not "equal" """
     given = _squash(passage)
     if given in _squash(text):
         return {"match": "verbatim", "changes": []}
     raw = _squash(_stretch(passage, text))
     changes = [{"document": raw[a0:a1], "passage": given[b0:b1]}
                for op, a0, a1, b0, b1 in difflib.SequenceMatcher(None, raw, given, autojunk=False).get_opcodes() if op != "equal"]
-    return {"match": "changed", "changes": changes or [{"document": raw, "passage": given}]}
+    return {"match": "changed", "changes": changes}
 
 
 def quote_check_event(record):

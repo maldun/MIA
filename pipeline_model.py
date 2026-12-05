@@ -63,9 +63,9 @@ def _unreachable(exc):
     """whether an error of the ollama library means that the model server cannot be reached: a plain call raises ConnectionError, a stream lets
     httpx.ConnectError through (ollama 0.6.3, F1 of N-2.4.1), a server that does not accept the connection in time httpx.ConnectTimeout (N2, D-129);
     a server that drops the connection without an answer (httpx.RemoteProtocolError) or ends it while the answer is read (httpx.ReadError) is as
-    unreachable (V-15, A-313, D-949); no retry.
+    unreachable (V-15, A-313, D-949), a read that times out (httpx.ReadTimeout) too (A-316, D-951; the app's client has no read timeout, so only another client can raise it); no retry.
     httpx comes only with ollama, so it is matched by name, not imported"""
-    return isinstance(exc, ConnectionError) or type(exc).__name__ in ("ConnectError", "ConnectTimeout", "RemoteProtocolError", "ReadError")
+    return isinstance(exc, ConnectionError) or type(exc).__name__ in ("ConnectError", "ConnectTimeout", "RemoteProtocolError", "ReadError", "ReadTimeout")
 
 
 class TurnClient:

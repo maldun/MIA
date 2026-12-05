@@ -32,6 +32,10 @@ class ReadError(Exception):
     """httpx's class of this name: the connection ends while the answer is read"""
 
 
+class ReadTimeout(Exception):
+    """httpx's class of this name: no byte came within the read timeout (A-316, D-951)"""
+
+
 class Client:
     """a fake ollama client: raises `error` when given, else answers F-1's scripted reply, or `content` as the message when given"""
 
@@ -60,9 +64,9 @@ class Build(unittest.TestCase):
 
     @mark.req("REQ-CGB-050")
     def test_a_connection_error_ends_the_run_failed_with_the_sentence(self):
-        """TC-CGB-059: Example: refused, reset, dropped (RemoteProtocolError), the read ended (ReadError) -> build raises UNREACHABLE, run record status error with the sentence as its error."""
+        """TC-CGB-059: Example: refused, reset, dropped (RemoteProtocolError), the read ended (ReadError), the read timed out (ReadTimeout) -> build raises UNREACHABLE, run record status error with the sentence as its error."""
         for error in (ConnectionRefusedError("refused"), ConnectionResetError("reset"), RemoteProtocolError("Server disconnected without sending a response."),
-                      ReadError("the read ended")):
+                      ReadError("the read ended"), ReadTimeout("timed out")):
             with self.subTest(error=type(error).__name__):
                 core = core_over(Client(error))
                 with self.assertRaises(RuntimeError) as caught:

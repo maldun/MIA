@@ -59,6 +59,21 @@ class Match(unittest.TestCase):
         self.assertEqual(cb.passage_match("view is the evaluation, of work", DOC), {"match": "changed", "changes": [{"document": "", "passage": ","}]})
 
     @mark.req("REQ-CGB-048")
+    def test_a_changed_passage_always_names_a_change(self):
+        """TC-CGB-057: why `passage_match` has no fallback for an empty `changes` (A-316 task, D-951). Example: every contiguous word run of DOC, cased,
+        with a comma, with a word dropped or added, or not in DOC at all -> verbatim, or changed with at least one change."""
+        words = DOC.split()
+        passages = ["not here at all", "x", "review, is"]
+        for i in range(len(words)):
+            for j in range(i + 1, min(len(words), i + 6) + 1):
+                run = words[i:j]
+                passages += [" ".join(run), " ".join(run).upper(), " ".join(run) + ",", "`" + " ".join(run) + "`", " ".join(run[:-1] + ["zz"] + run[-1:]),
+                             " ".join(run[1:])]
+        for passage in passages:
+            got = cb.passage_match(passage, DOC)
+            self.assertTrue(got["match"] == "verbatim" and not got["changes"] or got["match"] == "changed" and got["changes"], passage)
+
+    @mark.req("REQ-CGB-048")
     def test_every_proposal_has_one_entry_per_passage_in_order(self):
         """TC-CGB-057: four quotes; the proposal with two passages gets two entries in order; the fourth is refused.
         Example: Peer review [Q1, Q2] -> [verbatim, changed]; web_timeout [Q3] -> [changed]; experts [Q4] refused."""
