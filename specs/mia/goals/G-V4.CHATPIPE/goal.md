@@ -64,7 +64,7 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 ## Open decisions
 | # | Question | Recommended |
 |---|---|---|
-| 1 | Internet setting: amendment of REQ-RUN-001 (draft in `specs/mia/amendments/draft-chatpipe-internet-setting/`) | default off, per session, set by the owner only |
+| 1 | Internet setting: amendment of REQ-RUN-001 (draft in `specs/mia/amendments/draft-chatpipe-internet-setting/`). **Owner 2026-12-05: decide later in Plan.** If it is approved then, the switch lasts one session and is off at the next start. Until then slice 1 has no internet skills from chat and the draft is not installed | default off, per session, set by the owner only |
 | 2 | Which context graph does the chat read, and does small-talk memory stay with the structured memory (REQ-CHA-011)? | the owner's documents graph; memory unchanged |
 | 3 | Token split for 8192 | answer 1000, persona 300 to 600, memory 400, context up to 600, sub-skill prompt up to 300, history the rest |
 | 4 | Sub-skill list for slice 1 | small talk, explain; add expression, run status and memory after the first labelled routing suite |
