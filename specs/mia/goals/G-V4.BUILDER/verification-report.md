@@ -6,9 +6,9 @@
 **Reference host:** the owner's host (Fedora, RX 7800 XT 16 GB), Ollama at `127.0.0.1:11434`, Python 3.12 venv `mia312`. **Pins held:** MP-light `gemma4:12b-it-qat` sha256:38044be4…, MP-full `gemma4:26b` sha256:001e5daf… (the digests assert of TC-CGB-024 passed for both).
 
 ## Verdict
-**[ ] Verified   [ ] Verified with accepted deviations   [ ] Not verified**   (the owner ticks one; not pre-filled)
+**[ ] Verified   [X] Verified with accepted deviations   [ ] Not verified**   (the owner ticks one; not pre-filled)
 
-**Round two (2026-12-05) proposes: Not verified yet** (V-12, four protected tests miss the second skill file; REQ-CGB-029 awaits the owner's marks); see "Round two" below. Round one, 2026-12-01: **Not verified.** Four findings block (V-1 to V-4), and V-1 and V-2 need the owner's decision before anything is built. The rest of the branch is in good order: all 62 requirements have a test row and a marker (58 clean), the builder acceptance modules, the JS tests and the real-model network check (TC-CGB-051) are green, and no protected file changed without an installed amendment. Approved by: –
+**Final state (2026-12-05): the owner ticked "Verified with accepted deviations"** after round two and two short re-Verifies (proposed: Verified, V-17 closed, V-18 to V-20 closed by A-316; TC-CGB-054 decided MET, 40 of 40 relations right); the accepted deviations are listed under "Accepted deviations". **Round two (2026-12-05) had proposed: Not verified yet** (V-12, four protected tests missed the second skill file; REQ-CGB-029 awaited the owner's marks); see "Round two" below. Round one, 2026-12-01: **Not verified.** Four findings block (V-1 to V-4), and V-1 and V-2 need the owner's decision before anything is built. The rest of the branch is in good order: all 62 requirements have a test row and a marker (58 clean), the builder acceptance modules, the JS tests and the real-model network check (TC-CGB-051) are green, and no protected file changed without an installed amendment. Approved by: –
 
 ## Round two (2026-12-05, Claude Sonnet 5.5, a fresh session that did not fix anything)
 Proposed verdict of round two: **Not verified yet, one blocking finding (V-12, a protected-test count) and one open piece of evidence (TC-CGB-054, the owner's marks).** Everything else of round one is fixed or accepted (D-945 to D-947).
@@ -201,7 +201,7 @@ None found for BUILDER (no `TD-15x` in use for it; `quality_check.py` not run).
 | V-11 | Feedback slice 1 (after T-07) was not held | Low | accepted deviation by the owner, or hold it with slice 2 (`builder-slices-protocol.md`) |
 
 ## Accepted deviations
-None accepted yet. Candidates for the owner: V-5, V-6, V-9, V-10, V-11, V-24, V-25 and the contract real sides that skip (7 in IF-106, 6 in IF-107). V-7 is closed by A-308. TC-CGB-054 is no longer a candidate: decided MET (40 of 40).
+Accepted by the owner's tick of "Verified with accepted deviations" (2026-12-05): V-5, V-6, V-9, V-10, V-11, V-24, V-25 and the contract real sides that skip (7 in IF-106, 6 in IF-107). V-7 is closed by A-308. TC-CGB-054 is no longer a candidate: decided MET (40 of 40).
 
 ## Not done in this Verify
 - Transcript review by a person (F): a sample of the builder's real output, and the three chunks where V-1 shows. The owner's marks of NFR-23 are evidence, not this review.
@@ -216,8 +216,8 @@ None accepted yet. Candidates for the owner: V-5, V-6, V-9, V-10, V-11, V-24, V-
 - The editor's page cannot clear marked connections between confirmed items (V-8); the owner will meet it when they build a second document into the same graph.
 
 ## Sign-off
-- [X] Verdict as proposed (Not verified), findings routed
-- [ ] Verified with accepted deviations (list above)
+- [ ] Verdict as proposed (Not verified), findings routed
+- [X] Verified with accepted deviations (list above)
 - [ ] Verified
 
 Owner: Maldun Finsterschreck   Date: 2026-12-01
