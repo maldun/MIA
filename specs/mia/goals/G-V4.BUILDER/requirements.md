@@ -106,8 +106,8 @@
 - Verification method: Test
 - Acceptance criterion: with each of five errors from the model client (connection refused, connection reset, the server drops the connection without an answer, the connection ends while the answer is read, a read timeout) a build through `Core` raises with the sentence of REQ-RUN-003 and the run log's status is `error` with that sentence; through the route the run's state is `failed` with that sentence as `error` and the chosen graph keeps its version; a reply that does not fit the schema still gives `bad_reply` and the run ends `done`
 - Verified by: TC-CGB-059, TC-CGB-060
-- Status: Draft
-- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-313, V-15), needs the owner's approval; A-316 (D-951): read timeout named, run log word `error` (V-18, V-20)
+- Status: Approved
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-313, V-15), needs the owner's approval; A-316 (D-951): read timeout named, run log word `error` (V-18, V-20); Approved confirmed in Emacs on 2026-12-05
 
 ### REQ-CGB-005 – Text and Markdown are read as they are
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -323,8 +323,8 @@
 - Verification method: Test
 - Acceptance criterion: for the document sentences of TC-CGB-057 the passage "Peer review is the evaluation of work by experts." is `verbatim` with no change, "peer review is the evaluation of work by experts" is `changed` with the changes `P` to `p` and `.` to nothing, "Use web_timeout here." against "Use `web_timeout` here." is `changed` with two backticks to nothing; "evaluation by experts" against the same document is refused `quote_not_in_document`
 - Verified by: TC-CGB-057, TC-IF-107-06
-- Status: Draft
-- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-312, owner's wish; decisions of the questionnaire of that day), needs the owner's approval
+- Status: Approved
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-312, owner's wish; decisions of the questionnaire of that day), needs the owner's approval; Approved confirmed in Emacs on 2026-12-05
 
 ### REQ-CGB-049 – The run records how many passages deviate
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -336,8 +336,8 @@
 - Verification method: Test
 - Acceptance criterion: after a build of the document of TC-CGB-058 the run's events hold one event `{"kind": "quote_check", "verbatim": 3, "changed": 1, "proposals": ["p2"]}`
 - Verified by: TC-CGB-058
-- Status: Draft
-- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-312), needs the owner's approval
+- Status: Approved
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-312), needs the owner's approval; Approved confirmed in Emacs on 2026-12-05
 
 ### REQ-CGB-019 – Same names are one proposal
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -820,8 +820,8 @@
 - Verification method: Test
 - Acceptance criterion: for an item whose mark lists the passages "Item 01 is named here." (verbatim) and "item 01 is named here" (changed: `I` to `i`, `.` to nothing) the panel shows the first with no mark and the second with `changed: I → i, . → (nothing)`; for an item whose mark has no `passage_match` it shows no `changed`
 - Verified by: TC-GA-211
-- Status: Draft
-- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-314, the owner's decision "the editor shows changed passages too"), needs the owner's approval
+- Status: Approved
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-314, the owner's decision "the editor shows changed passages too"), needs the owner's approval; Approved confirmed in Emacs on 2026-12-05
 
 ### REQ-GA-211 – The source of a connection and its changed passages
 - Level: low   Subject: GraphApp   Node: N-5
@@ -833,8 +833,8 @@
 - Verification method: Test
 - Acceptance criterion: for a connection whose mark lists the passages "Item 01 leads to item 02." (verbatim) and "item 01 leads to item 02" (changed) and whose relation differs from the original, the panel shows `file`, both passages with `changed: I → i, . → (nothing)` after the second, and the original relation; for a connection without a mark it shows none of these
 - Verified by: TC-GA-212
-- Status: Draft
-- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-315, extends A-314), needs the owner's approval
+- Status: Approved
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-315, extends A-314), needs the owner's approval; Approved confirmed in Emacs on 2026-12-05
 
 ### IF-106 – Context-graph build route
 - Level: high   Subject: WebApplication   Node: N-2 via N-2.1; consumers N-6 (command) and N-5 (editor)
