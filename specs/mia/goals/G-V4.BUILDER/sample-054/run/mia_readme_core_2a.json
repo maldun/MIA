@@ -1,0 +1,291 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "mia_readme_core_2a.txt",
+  "sha256": "7c0e977552f09c33c150169c283d32f740068cd534fd137074cb276dd4d298f4",
+  "format": "txt",
+  "chars": 3436
+ },
+ "flag": {
+  "found": true,
+  "passages": [
+   "Limits: 5 s connect, 15 s read, 2 MB, content types html/plain/json/xml, no cookies, no scripts. - **Text from pages**: scripts, styles, menus and **hidden elements** (`display:none`, `hidden`, `aria-hidden`, font size 0) are dropped, because hidden text is a favourite place for instructions aimed at models. `chunk_text` cuts long pages at paragraph breaks. - **Web text is data** (X1): `untrusted()` wraps it in delimiters that the page cannot close, `injection_signals()` flags phrases like \"ignore previous instructions\" (shown in the status block and logged; a hint, not the protection: the protection is narrow tools and schemas in the stages that read the web). - **What MIA asked the internet** (X4): every search and fetch is a line in `data/runs/web-YYYY-MM.jsonl` (query, backend, results, errors, URL, status, bytes, timing). - Other keys (optional): `web_timeout` (`[5, 15]`), `web_max_bytes`, `web_max_chars`, `search_results`. - Try it without MIA: `python tools/try_search.py \"query\"`, `--fetch 2` to read the first results, `--url ...`, `--backends duckduckgo`, `--safety` (shows what is blocked). - Tests: `tests/test_web_tools.py` (no network; fakes for sessions and name resolution). - A limit worth knowing: the check of the connected address uses the socket of the connection when the library gives it, and the name is resolved by the system a second time when the connection is made."
+  ]
+ },
+ "proposals": [
+  {
+   "name": "web_tools.py",
+   "kind": "item",
+   "passages": [
+    "`web_tools.py` gives the pipelines two tools, `web_search` (budget key `search_calls`) and `fetch_page` (`fetch_calls`); a skill lists them under `tools:`."
+   ],
+   "matches": null,
+   "id": "p1"
+  },
+  {
+   "name": "web_search",
+   "kind": "item",
+   "passages": [
+    "`web_tools.py` gives the pipelines two tools, `web_search` (budget key `search_calls`) and `fetch_page` (`fetch_calls`); a skill lists them under `tools:`."
+   ],
+   "matches": null,
+   "id": "p2"
+  },
+  {
+   "name": "fetch_page",
+   "kind": "item",
+   "passages": [
+    "`web_tools.py` gives the pipelines two tools, `web_search` (budget key `search_calls`) and `fetch_page` (`fetch_calls`); a skill lists them under `tools:`."
+   ],
+   "matches": null,
+   "id": "p3"
+  },
+  {
+   "name": "search_backends",
+   "kind": "item",
+   "passages": [
+    "- **Search**: backends in order, `search_backends` (default `[\"searxng\", \"duckduckgo\"]`)."
+   ],
+   "matches": null,
+   "id": "p4"
+  },
+  {
+   "name": "searxng",
+   "kind": "item",
+   "passages": [
+    "- **Search**: backends in order, `search_backends` (default `[\"searxng\", \"duckduckgo\"]`).",
+    "- **SearXNG** (self-hosted, the first choice): `tools/searxng/run.sh` starts it with podman or docker on `127.0.0.1:8590` (`stop`, `check` also exist)."
+   ],
+   "matches": null,
+   "id": "p5"
+  },
+  {
+   "name": "duckduckgo",
+   "kind": "item",
+   "passages": [
+    "- **Search**: backends in order, `search_backends` (default `[\"searxng\", \"duckduckgo\"]`).",
+    "- **DuckDuckGo** (the fallback): no install; it reads the HTML result page (there is no official free API), waits at least 1.5 s between requests and reports a CAPTCHA or rate limit."
+   ],
+   "matches": null,
+   "id": "p6"
+  },
+  {
+   "name": "tools/searxng/run.sh",
+   "kind": "item",
+   "passages": [
+    "- **SearXNG** (self-hosted, the first choice): `tools/searxng/run.sh` starts it with podman or docker on `127.0.0.1:8590` (`stop`, `check` also exist)."
+   ],
+   "matches": null,
+   "id": "p7"
+  },
+  {
+   "name": "WebClient",
+   "kind": "item",
+   "passages": [
+    "- **Fetching** (`WebClient`): only http(s) to public addresses on ports 80, 443, 8080, 8443; the address is checked before the connection, at every redirect (at most 4) and for the address that was really connected."
+   ],
+   "matches": null,
+   "id": "p8"
+  },
+  {
+   "source": "web_tools.py",
+   "target": "web_search",
+   "relation": "gives",
+   "kind": "relation",
+   "passages": [
+    "`web_tools.py` gives the pipelines two tools, `web_search` (budget key `search_calls`) and `fetch_page` (`fetch_calls`); a skill lists them under `tools:`."
+   ],
+   "matches": null,
+   "id": "p9"
+  },
+  {
+   "source": "web_tools.py",
+   "target": "fetch_page",
+   "relation": "gives",
+   "kind": "relation",
+   "passages": [
+    "`web_tools.py` gives the pipelines two tools, `web_search` (budget key `search_calls`) and `fetch_page` (`fetch_calls`); a skill lists them under `tools:`."
+   ],
+   "matches": null,
+   "id": "p10"
+  },
+  {
+   "source": "search_backends",
+   "target": "searxng",
+   "relation": "default",
+   "kind": "relation",
+   "passages": [
+    "- **Search**: backends in order, `search_backends` (default `[\"searxng\", \"duckduckgo\"]`)."
+   ],
+   "matches": null,
+   "id": "p11"
+  },
+  {
+   "source": "search_backends",
+   "target": "duckduckgo",
+   "relation": "default",
+   "kind": "relation",
+   "passages": [
+    "- **Search**: backends in order, `search_backends` (default `[\"searxng\", \"duckduckgo\"]`)."
+   ],
+   "matches": null,
+   "id": "p12"
+  },
+  {
+   "source": "tools/searxng/run.sh",
+   "target": "SearXNG",
+   "relation": "starts",
+   "kind": "relation",
+   "passages": [
+    "- **SearXNG** (self-hosted, the first choice): `tools/searxng/run.sh` starts it with podman or docker on `127.0.0.1:8590` (`stop`, `check` also exist)."
+   ],
+   "matches": null,
+   "id": "p13"
+  },
+  {
+   "name": "scripts, styles, menus and hidden elements",
+   "kind": "item",
+   "passages": [
+    "scripts, styles, menus and hidden elements (display:none, hidden, aria-hidden, font size 0) are dropped, because hidden text is a favourite place for instructions aimed at models."
+   ],
+   "matches": null,
+   "id": "p14"
+  },
+  {
+   "name": "chunk_text",
+   "kind": "item",
+   "passages": [
+    "chunk_text cuts long pages at paragraph breaks."
+   ],
+   "matches": null,
+   "id": "p15"
+  },
+  {
+   "name": "Web text is data",
+   "kind": "item",
+   "passages": [
+    "Web text is data (X1): untrusted() wraps it in delimiters that the page cannot close, injection_signals() flags phrases like \"ignore previous instructions\" (shown in the status block and logged; a hint, not the protection: the protection is narrow tools and schemas in the stages that read the web)."
+   ],
+   "matches": null,
+   "id": "p16"
+  },
+  {
+   "name": "untrusted()",
+   "kind": "item",
+   "passages": [
+    "untrusted() wraps it in delimiters that the page cannot close"
+   ],
+   "matches": null,
+   "id": "p17"
+  },
+  {
+   "name": "injection_signals()",
+   "kind": "item",
+   "passages": [
+    "injection_signals() flags phrases like \"ignore previous instructions\" (shown in the status block and logged; a hint, not the protection: the protection is narrow tools and schemas in the stages that read the web)."
+   ],
+   "matches": null,
+   "id": "p18"
+  },
+  {
+   "name": "What MIA asked the internet",
+   "kind": "item",
+   "passages": [
+    "What MIA asked the internet (X4): every search and fetch is a line in data/runs/web-YYYY-MM.jsonl (query, backend, results, errors, URL, status, bytes, timing)."
+   ],
+   "matches": null,
+   "id": "p19"
+  },
+  {
+   "name": "data/runs/web-YYYY-MM.jsonl",
+   "kind": "item",
+   "passages": [
+    "every search and fetch is a line in data/runs/web-YYYY-MM.jsonl (query, backend, results, errors, URL, status, bytes, timing)."
+   ],
+   "matches": null,
+   "id": "p20"
+  },
+  {
+   "name": "web_timeout",
+   "kind": "item",
+   "passages": [
+    "Other keys (optional): web_timeout ([5, 15]), web_max_bytes, web_max_chars, search_results."
+   ],
+   "matches": null,
+   "id": "p21"
+  },
+  {
+   "name": "web_max_bytes",
+   "kind": "item",
+   "passages": [
+    "Other keys (optional): web_timeout ([5, 15]), web_max_bytes, web_max_chars, search_results."
+   ],
+   "matches": null,
+   "id": "p22"
+  },
+  {
+   "name": "web_max_chars",
+   "kind": "item",
+   "passages": [
+    "Other keys (optional): web_timeout ([5, 15]), web_max_bytes, web_max_chars, search_results."
+   ],
+   "matches": null,
+   "id": "p23"
+  },
+  {
+   "name": "search_results",
+   "kind": "item",
+   "passages": [
+    "Other keys (optional): web_timeout ([5, 15]), web_max_bytes, web_max_chars, search_results."
+   ],
+   "matches": null,
+   "id": "p24"
+  },
+  {
+   "name": "python tools/try_search.py",
+   "kind": "item",
+   "passages": [
+    "Try it without MIA: python tools/try_search.py \"query\""
+   ],
+   "matches": null,
+   "id": "p25"
+  },
+  {
+   "name": "tests/test_web_tools.py",
+   "kind": "item",
+   "passages": [
+    "Tests: tests/test_web_tools.py (no network; fakes for sessions and name resolution)."
+   ],
+   "matches": null,
+   "id": "p26"
+  }
+ ],
+ "refused": [
+  {
+   "kind": "relation",
+   "text": "untrusted() wraps Web text is data",
+   "passage": "untrusted() wraps it in delimiters that the page cannot close",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "injection_signals() flags Web text is data",
+   "passage": "injection_signals() flags phrases like \"ignore previous instructions\" (shown in the status block and logged; a hint, not the protection: the protection is narrow tools and schemas in the stages that read the web).",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "What MIA asked the internet is a line in data/runs/web-YYYY-MM.jsonl",
+   "passage": "every search and fetch is a line in data/runs/web-YYYY-MM.jsonl (query, backend, results, errors, URL, status, bytes, timing).",
+   "reason": "relation_ends_not_near_quote"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 2,
+ "seconds": 52.5
+}

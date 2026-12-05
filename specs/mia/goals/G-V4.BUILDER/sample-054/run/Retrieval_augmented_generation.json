@@ -1,0 +1,998 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Retrieval_augmented_generation.txt",
+  "sha256": "8e419946e508a13451eb9711dfe36db96ba41f779c077d2c5636ae8eb6543e27",
+  "format": "txt",
+  "chars": 10648
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [
+  {
+   "name": "Retrieval-augmented generation (RAG)",
+   "kind": "item",
+   "passages": [
+    "Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources.",
+    "Retrieval-augmented generation (RAG) enhances large language models (LLMs) by incorporating an information-retrieval mechanism that allows models to access and utilize additional data beyond their original training set."
+   ],
+   "matches": null,
+   "id": "p1"
+  },
+  {
+   "name": "large language models (LLMs)",
+   "kind": "item",
+   "passages": [
+    "Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources.",
+    "Retrieval-augmented generation (RAG) enhances large language models (LLMs) by incorporating an information-retrieval mechanism that allows models to access and utilize additional data beyond their original training set."
+   ],
+   "matches": null,
+   "id": "p2"
+  },
+  {
+   "name": "external data sources",
+   "kind": "item",
+   "passages": [
+    "Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources."
+   ],
+   "matches": null,
+   "id": "p3"
+  },
+  {
+   "name": "documents",
+   "kind": "item",
+   "passages": [
+    "With RAG, LLMs first refer to a specified set of documents, then respond to user queries."
+   ],
+   "matches": null,
+   "id": "p4"
+  },
+  {
+   "name": "training data",
+   "kind": "item",
+   "passages": [
+    "These documents supplement information from the LLM's pre-existing training data."
+   ],
+   "matches": null,
+   "id": "p5"
+  },
+  {
+   "name": "LLM-based chatbots",
+   "kind": "item",
+   "passages": [
+    "For example, this enables LLM-based chatbots to access internal company data or generate responses based on authoritative sources."
+   ],
+   "matches": null,
+   "id": "p6"
+  },
+  {
+   "name": "internal company data",
+   "kind": "item",
+   "passages": [
+    "For example, this enables LLM-based chatbots to access internal company data or generate responses based on authoritative sources."
+   ],
+   "matches": null,
+   "id": "p7"
+  },
+  {
+   "name": "authoritative sources",
+   "kind": "item",
+   "passages": [
+    "For example, this enables LLM-based chatbots to access internal company data or generate responses based on authoritative sources."
+   ],
+   "matches": null,
+   "id": "p8"
+  },
+  {
+   "name": "databases",
+   "kind": "item",
+   "passages": [
+    "Unlike LLMs that rely on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources."
+   ],
+   "matches": null,
+   "id": "p9"
+  },
+  {
+   "name": "uploaded documents",
+   "kind": "item",
+   "passages": [
+    "Unlike LLMs that rely on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources."
+   ],
+   "matches": null,
+   "id": "p10"
+  },
+  {
+   "name": "web sources",
+   "kind": "item",
+   "passages": [
+    "Unlike LLMs that rely on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources."
+   ],
+   "matches": null,
+   "id": "p11"
+  },
+  {
+   "name": "Ars Technica",
+   "kind": "item",
+   "passages": [
+    "According to Ars Technica, \"RAG is a way of improving LLM performance, in essence by blending the LLM process with a web search or other document look-up process to help LLMs stick to the facts.\"",
+    "Ars Technica notes that \"when new information becomes available, rather than having to retrain the model, all that's needed is to augment the model's external knowledge base with the updated information (\"augmentation\").\"",
+    "According to Ars Technica, \"It is not a direct solution because the LLM can still hallucinate around the source material in its response.\""
+   ],
+   "matches": null,
+   "id": "p12"
+  },
+  {
+   "name": "AI hallucinations",
+   "kind": "item",
+   "passages": [
+    "This method helps reduce AI hallucinations, which have caused chatbots to describe policies that don't exist, or recommend nonexistent legal cases to lawyers that are looking for citations to support their arguments."
+   ],
+   "matches": null,
+   "id": "p13"
+  },
+  {
+   "name": "Google",
+   "kind": "item",
+   "passages": [
+    "For example, when Google first demonstrated its LLM tool \"Bard\" (later re-branded to Google Gemini), the LLM provided incorrect information about the James Webb Space Telescope."
+   ],
+   "matches": null,
+   "id": "p14"
+  },
+  {
+   "name": "Bard",
+   "kind": "item",
+   "passages": [
+    "For example, when Google first demonstrated its LLM tool \"Bard\" (later re-branded to Google Gemini), the LLM provided incorrect information about the James Webb Space Telescope."
+   ],
+   "matches": null,
+   "id": "p15"
+  },
+  {
+   "name": "Google Gemini",
+   "kind": "item",
+   "passages": [
+    "For example, when Google first demonstrated its LLM tool \"Bard\" (later re-branded to Google Gemini), the LLM provided incorrect information about the James Webb Space Telescope."
+   ],
+   "matches": null,
+   "id": "p16"
+  },
+  {
+   "name": "James Webb Space Telescope",
+   "kind": "item",
+   "passages": [
+    "For example, when Google first demonstrated its LLM tool \"Bard\" (later re-branded to Google Gemini), the LLM provided incorrect information about the James Webb Space Telescope."
+   ],
+   "matches": null,
+   "id": "p17"
+  },
+  {
+   "name": "MIT Technology Review",
+   "kind": "item",
+   "passages": [
+    "MIT Technology Review gives the example of an AI-generated response stating, \"The United States has had one Muslim president, Barack Hussein Obama.\"",
+    "According to the MIT Technology Review, these issues occur because RAG systems may misinterpret the data they retrieve."
+   ],
+   "matches": null,
+   "id": "p18"
+  },
+  {
+   "name": "Barack Hussein Obama",
+   "kind": "item",
+   "passages": [
+    "MIT Technology Review gives the example of an AI-generated response stating, \"The United States has had one Muslim president, Barack Hussein Obama.\""
+   ],
+   "matches": null,
+   "id": "p19"
+  },
+  {
+   "name": "Faith in the New Millennium: The Future of Religion and American Politics",
+   "kind": "item",
+   "passages": [
+    "The model retrieved this from the rhetorical chapter title \"Barack Hussein Obama: America's First Muslim President?\" in the book Faith in the New Millennium: The Future of Religion and American Politics."
+   ],
+   "matches": null,
+   "id": "p20"
+  },
+  {
+   "source": "Retrieval-augmented generation (RAG)",
+   "target": "large language models (LLMs)",
+   "relation": "enables",
+   "kind": "relation",
+   "passages": [
+    "Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources."
+   ],
+   "matches": null,
+   "id": "p21"
+  },
+  {
+   "source": "large language models (LLMs)",
+   "target": "external data sources",
+   "relation": "retrieve and incorporate new information from",
+   "kind": "relation",
+   "passages": [
+    "Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources."
+   ],
+   "matches": null,
+   "id": "p22"
+  },
+  {
+   "source": "large language models (LLMs)",
+   "target": "documents",
+   "relation": "refer to",
+   "kind": "relation",
+   "passages": [
+    "With RAG, LLMs first refer to a specified set of documents, then respond to user queries."
+   ],
+   "matches": null,
+   "id": "p23"
+  },
+  {
+   "source": "documents",
+   "target": "training data",
+   "relation": "supplement information from",
+   "kind": "relation",
+   "passages": [
+    "These documents supplement information from the LLM's pre-existing training data."
+   ],
+   "matches": null,
+   "id": "p24"
+  },
+  {
+   "source": "LLM-based chatbots",
+   "target": "internal company data",
+   "relation": "access",
+   "kind": "relation",
+   "passages": [
+    "For example, this enables LLM-based chatbots to access internal company data or generate responses based on authoritative sources."
+   ],
+   "matches": null,
+   "id": "p25"
+  },
+  {
+   "source": "LLM-based chatbots",
+   "target": "authoritative sources",
+   "relation": "generate responses based on",
+   "kind": "relation",
+   "passages": [
+    "For example, this enables LLM-based chatbots to access internal company data or generate responses based on authoritative sources."
+   ],
+   "matches": null,
+   "id": "p26"
+  },
+  {
+   "source": "RAG",
+   "target": "databases",
+   "relation": "pulls relevant text from",
+   "kind": "relation",
+   "passages": [
+    "Unlike LLMs that rely on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources."
+   ],
+   "matches": null,
+   "id": "p27"
+  },
+  {
+   "source": "RAG",
+   "target": "uploaded documents",
+   "relation": "pulls relevant text from",
+   "kind": "relation",
+   "passages": [
+    "Unlike LLMs that rely on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources."
+   ],
+   "matches": null,
+   "id": "p28"
+  },
+  {
+   "source": "RAG",
+   "target": "web sources",
+   "relation": "pulls relevant text from",
+   "kind": "relation",
+   "passages": [
+    "Unlike LLMs that rely on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources."
+   ],
+   "matches": null,
+   "id": "p29"
+  },
+  {
+   "source": "RAG",
+   "target": "large language models (LLMs)",
+   "relation": "improving LLM performance",
+   "kind": "relation",
+   "passages": [
+    "According to Ars Technica, \"RAG is a way of improving LLM performance, in essence by blending the LLM process with a web search or other document look-up process to help LLMs stick to the facts.\""
+   ],
+   "matches": null,
+   "id": "p30"
+  },
+  {
+   "source": "Google",
+   "target": "Bard",
+   "relation": "demonstrated its LLM tool",
+   "kind": "relation",
+   "passages": [
+    "For example, when Google first demonstrated its LLM tool \"Bard\" (later re-branded to Google Gemini), the LLM provided incorrect information about the James Webb Space Telescope."
+   ],
+   "matches": null,
+   "id": "p31"
+  },
+  {
+   "source": "Bard",
+   "target": "Google Gemini",
+   "relation": "later re-branded to",
+   "kind": "relation",
+   "passages": [
+    "For example, when Google first demonstrated its LLM tool \"Bard\" (later re-branded to Google Gemini), the LLM provided incorrect information about the James Webb Space Telescope."
+   ],
+   "matches": null,
+   "id": "p32"
+  },
+  {
+   "source": "the LLM",
+   "target": "James Webb Space Telescope",
+   "relation": "provided incorrect information about",
+   "kind": "relation",
+   "passages": [
+    "For example, when Google first demonstrated its LLM tool \"Bard\" (later re-branded to Google Gemini), the LLM provided incorrect information about the James Webb Space Telescope."
+   ],
+   "matches": null,
+   "id": "p33"
+  },
+  {
+   "source": "The model",
+   "target": "Faith in the New Millennium: The Future of Religion and American Politics",
+   "relation": "retrieved this from",
+   "kind": "relation",
+   "passages": [
+    "The model retrieved this from the rhetorical chapter title \"Barack Hussein Obama: America's First Muslim President?\" in the book Faith in the New Millennium: The Future of Religion and American Politics."
+   ],
+   "matches": null,
+   "id": "p34"
+  },
+  {
+   "name": "prompt stuffing",
+   "kind": "item",
+   "passages": [
+    "This technique has been called \"prompt stuffing.\""
+   ],
+   "matches": null,
+   "id": "p35"
+  },
+  {
+   "name": "LLM",
+   "kind": "item",
+   "passages": [
+    "Without prompt stuffing, the LLM's input is generated by a user; with prompt stuffing, additional relevant context is added to this input to guide the model's response."
+   ],
+   "matches": null,
+   "id": "p36"
+  },
+  {
+   "name": "IBM",
+   "kind": "item",
+   "passages": [
+    "IBM states that \"in the generative phase, the LLM draws from the augmented prompt and its internal representation of its training data to synthesize\" an answer.",
+    "According to IBM, this issue can arise when the model lacks the ability to assess its own knowledge limitations."
+   ],
+   "matches": null,
+   "id": "p37"
+  },
+  {
+   "name": "LLM embeddings",
+   "kind": "item",
+   "passages": [
+    "Typically, the data to be referenced is converted into LLM embeddings, numerical representations in the form of a large vector space."
+   ],
+   "matches": null,
+   "id": "p38"
+  },
+  {
+   "name": "vector database",
+   "kind": "item",
+   "passages": [
+    "These embeddings are then stored in a vector database to allow for document retrieval."
+   ],
+   "matches": null,
+   "id": "p39"
+  },
+  {
+   "name": "document retriever",
+   "kind": "item",
+   "passages": [
+    "Given a user query, a document retriever is first called to select the most relevant documents that will be used to augment the query."
+   ],
+   "matches": null,
+   "id": "p40"
+  },
+  {
+   "name": "augmentation modules",
+   "kind": "item",
+   "passages": [
+    "Newer implementations (as of 2023) can also incorporate specific augmentation modules with abilities such as expanding queries into multiple domains and using memory and self-improvement to learn from previous retrievals."
+   ],
+   "matches": null,
+   "id": "p41"
+  },
+  {
+   "name": "healthcare",
+   "kind": "item",
+   "passages": [
+    "In healthcare, RAG has been studied as a way to ground large language model outputs in external medical knowledge sources, although reviews have noted continuing challenges around evaluation, ethics, and clinical reliability."
+   ],
+   "matches": null,
+   "id": "p42"
+  },
+  {
+   "name": "Sparse vectors",
+   "kind": "item",
+   "passages": [
+    "Sparse vectors, which encode the identity of a word, are typically dictionary-length and contain mostly zeros."
+   ],
+   "matches": null,
+   "id": "p43"
+  },
+  {
+   "name": "Dense vectors",
+   "kind": "item",
+   "passages": [
+    "Dense vectors, which encode meaning, are more compact and contain fewer zeros."
+   ],
+   "matches": null,
+   "id": "p44"
+  },
+  {
+   "source": "Retrieval-augmented generation (RAG)",
+   "target": "large language models (LLMs)",
+   "relation": "enhances",
+   "kind": "relation",
+   "passages": [
+    "Retrieval-augmented generation (RAG) enhances large language models (LLMs) by incorporating an information-retrieval mechanism that allows models to access and utilize additional data beyond their original training set."
+   ],
+   "matches": null,
+   "id": "p45"
+  },
+  {
+   "source": "LLM",
+   "target": "augmented prompt",
+   "relation": "draws from",
+   "kind": "relation",
+   "passages": [
+    "IBM states that \"in the generative phase, the LLM draws from the augmented prompt and its internal representation of its training data to synthesize\" an answer."
+   ],
+   "matches": null,
+   "id": "p46"
+  },
+  {
+   "source": "LLM",
+   "target": "internal representation of its training data",
+   "relation": "draws from",
+   "kind": "relation",
+   "passages": [
+    "IBM states that \"in the generative phase, the LLM draws from the augmented prompt and its internal representation of its training data to synthesize\" an answer."
+   ],
+   "matches": null,
+   "id": "p47"
+  },
+  {
+   "source": "document retriever",
+   "target": "most relevant documents",
+   "relation": "select",
+   "kind": "relation",
+   "passages": [
+    "Given a user query, a document retriever is first called to select the most relevant documents that will be used to augment the query."
+   ],
+   "matches": null,
+   "id": "p48"
+  },
+  {
+   "source": "Retrieval-augmented generation",
+   "target": "applications",
+   "relation": "used in",
+   "kind": "relation",
+   "passages": [
+    "Retrieval-augmented generation is used in applications where generated responses need to be grounded in external or frequently updated information."
+   ],
+   "matches": null,
+   "id": "p49"
+  },
+  {
+   "source": "RAG",
+   "target": "large language model outputs",
+   "relation": "studied as a way to ground",
+   "kind": "relation",
+   "passages": [
+    "In healthcare, RAG has been studied as a way to ground large language model outputs in external medical knowledge sources, although reviews have noted continuing challenges around evaluation, ethics, and clinical reliability."
+   ],
+   "matches": null,
+   "id": "p50"
+  },
+  {
+   "name": "vector stores (databases)",
+   "kind": "item",
+   "passages": [
+    "Various enhancements can improve the way similarities are calculated in the vector stores (databases)."
+   ],
+   "matches": null,
+   "id": "p51"
+  },
+  {
+   "name": "Dot products",
+   "kind": "item",
+   "passages": [
+    "Dot products enhance similarity scoring, while approximate nearest neighbor (ANN) searches improve retrieval efficiency over K-nearest neighbors (KNN) searches."
+   ],
+   "matches": null,
+   "id": "p52"
+  },
+  {
+   "name": "approximate nearest neighbor (ANN) searches",
+   "kind": "item",
+   "passages": [
+    "Dot products enhance similarity scoring, while approximate nearest neighbor (ANN) searches improve retrieval efficiency over K-nearest neighbors (KNN) searches."
+   ],
+   "matches": null,
+   "id": "p53"
+  },
+  {
+   "name": "K-nearest neighbors (KNN) searches",
+   "kind": "item",
+   "passages": [
+    "Dot products enhance similarity scoring, while approximate nearest neighbor (ANN) searches improve retrieval efficiency over K-nearest neighbors (KNN) searches."
+   ],
+   "matches": null,
+   "id": "p54"
+  },
+  {
+   "name": "Late Interactions",
+   "kind": "item",
+   "passages": [
+    "Accuracy may be improved with Late Interactions, which allow the system to compare words more precisely after retrieval."
+   ],
+   "matches": null,
+   "id": "p55"
+  },
+  {
+   "name": "Hybrid vector approaches",
+   "kind": "item",
+   "passages": [
+    "Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot products over dense vector operations."
+   ],
+   "matches": null,
+   "id": "p56"
+  },
+  {
+   "name": "dense vector representations",
+   "kind": "item",
+   "passages": [
+    "Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot products over dense vector operations."
+   ],
+   "matches": null,
+   "id": "p57"
+  },
+  {
+   "name": "sparse one-hot vectors",
+   "kind": "item",
+   "passages": [
+    "Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot products over dense vector operations."
+   ],
+   "matches": null,
+   "id": "p58"
+  },
+  {
+   "name": "sparse dot products",
+   "kind": "item",
+   "passages": [
+    "Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot products over dense vector operations."
+   ],
+   "matches": null,
+   "id": "p59"
+  },
+  {
+   "name": "dense vector operations",
+   "kind": "item",
+   "passages": [
+    "Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot products over dense vector operations."
+   ],
+   "matches": null,
+   "id": "p60"
+  },
+  {
+   "name": "SPLADE",
+   "kind": "item",
+   "passages": [
+    "Some retrieval methods combine sparse representations, such as SPLADE, with query expansion strategies to improve search accuracy and recall."
+   ],
+   "matches": null,
+   "id": "p61"
+  },
+  {
+   "name": "query expansion strategies",
+   "kind": "item",
+   "passages": [
+    "Some retrieval methods combine sparse representations, such as SPLADE, with query expansion strategies to improve search accuracy and recall."
+   ],
+   "matches": null,
+   "id": "p62"
+  },
+  {
+   "name": "Inverse Cloze Task (ICT)",
+   "kind": "item",
+   "passages": [
+    "Pre-training the retriever using the Inverse Cloze Task (ICT), a technique that helps the model learn retrieval patterns by predicting masked text within documents."
+   ],
+   "matches": null,
+   "id": "p63"
+  },
+  {
+   "name": "Supervised retriever optimization",
+   "kind": "item",
+   "passages": [
+    "Supervised retriever optimization aligns retrieval probabilities with the generator model's likelihood distribution."
+   ],
+   "matches": null,
+   "id": "p64"
+  },
+  {
+   "name": "generator model",
+   "kind": "item",
+   "passages": [
+    "Supervised retriever optimization aligns retrieval probabilities with the generator model's likelihood distribution."
+   ],
+   "matches": null,
+   "id": "p65"
+  },
+  {
+   "name": "Reranking techniques",
+   "kind": "item",
+   "passages": [
+    "Reranking techniques can refine retriever performance by prioritizing the most relevant retrieved documents during training."
+   ],
+   "matches": null,
+   "id": "p66"
+  },
+  {
+   "name": "Language model",
+   "kind": "item",
+   "passages": [
+    "By redesigning the language model with the retriever in mind, a 25-time smaller network can get comparable perplexity as its much larger counterparts."
+   ],
+   "matches": null,
+   "id": "p67"
+  },
+  {
+   "name": "Retro",
+   "kind": "item",
+   "passages": [
+    "Because it is trained from scratch, this method (Retro) incurs the high cost of training runs that the original RAG scheme avoided.",
+    "The more reproducible version is called Retro++ and includes in-context RAG."
+   ],
+   "matches": null,
+   "id": "p68"
+  },
+  {
+   "name": "RAG scheme",
+   "kind": "item",
+   "passages": [
+    "Because it is trained from scratch, this method (Retro) incurs the high cost of training runs that the original RAG scheme avoided."
+   ],
+   "matches": null,
+   "id": "p69"
+  },
+  {
+   "name": "in-context RAG",
+   "kind": "item",
+   "passages": [
+    "The more reproducible version is called Retro++ and includes in-context RAG."
+   ],
+   "matches": null,
+   "id": "p70"
+  },
+  {
+   "name": "Chunking",
+   "kind": "item",
+   "passages": [
+    "Chunking involves various strategies for breaking up the data into vectors so the retriever can find details in it."
+   ],
+   "matches": null,
+   "id": "p71"
+  },
+  {
+   "name": "traditional text search (aka full text search)",
+   "kind": "item",
+   "passages": [
+    "One way to mitigate this is to do a traditional text search (aka full text search), combine those results to the text chunks linked to the retrieved vectors from the vector search, and feed the combined hybrid text (using effective scoring or reranking scoring) into the language model for generation."
+   ],
+   "matches": null,
+   "id": "p72"
+  },
+  {
+   "name": "vector search",
+   "kind": "item",
+   "passages": [
+    "One way to mitigate this is to do a traditional text search (aka full text search), combine those results to the text chunks linked to the retrieved vectors from the vector search, and feed the combined hybrid text (using effective scoring or reranking scoring) into the language model for generation."
+   ],
+   "matches": null,
+   "id": "p73"
+  },
+  {
+   "source": "Dot products",
+   "target": "similarity scoring",
+   "relation": "enhance similarity scoring",
+   "kind": "relation",
+   "passages": [
+    "Dot products enhance similarity scoring, while approximate nearest neighbor (ANN) searches improve retrieval efficiency over K-nearest neighbors (KNN) searches."
+   ],
+   "matches": null,
+   "id": "p74"
+  },
+  {
+   "source": "approximate nearest neighbor (ANN) searches",
+   "target": "K-nearest neighbors (KNN) searches",
+   "relation": "improve retrieval efficiency over",
+   "kind": "relation",
+   "passages": [
+    "Dot products enhance similarity scoring, while approximate nearest neighbor (ANN) searches improve retrieval efficiency over K-nearest neighbors (KNN) searches."
+   ],
+   "matches": null,
+   "id": "p75"
+  },
+  {
+   "source": "Late Interactions",
+   "target": "the system",
+   "relation": "allow the system to compare words more precisely after retrieval",
+   "kind": "relation",
+   "passages": [
+    "Accuracy may be improved with Late Interactions, which allow the system to compare words more precisely after retrieval."
+   ],
+   "matches": null,
+   "id": "p76"
+  },
+  {
+   "source": "Hybrid vector approaches",
+   "target": "dense vector representations with sparse one-hot vectors",
+   "relation": "combine",
+   "kind": "relation",
+   "passages": [
+    "Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot products over dense vector operations."
+   ],
+   "matches": null,
+   "id": "p77"
+  },
+  {
+   "source": "sparse dot products",
+   "target": "dense vector operations",
+   "relation": "computational efficiency of ... over",
+   "kind": "relation",
+   "passages": [
+    "Hybrid vector approaches may be used to combine dense vector representations with sparse one-hot vectors, taking advantage of the computational efficiency of sparse dot products over dense vector operations."
+   ],
+   "matches": null,
+   "id": "p78"
+  },
+  {
+   "source": "Some retrieval methods",
+   "target": "sparse representations, such as SPLADE, with query expansion strategies",
+   "relation": "combine",
+   "kind": "relation",
+   "passages": [
+    "Some retrieval methods combine sparse representations, such as SPLADE, with query expansion strategies to improve search accuracy and recall."
+   ],
+   "matches": null,
+   "id": "p79"
+  },
+  {
+   "source": "Pre-training the retriever",
+   "target": "the Inverse Cloze Task (ICT)",
+   "relation": "using",
+   "kind": "relation",
+   "passages": [
+    "Pre-training the retriever using the Inverse Cloze Task (ICT), a technique that helps the model learn retrieval patterns by predicting masked text within documents."
+   ],
+   "matches": null,
+   "id": "p80"
+  },
+  {
+   "source": "Supervised retriever optimization",
+   "target": "the generator model's likelihood distribution",
+   "relation": "aligns retrieval probabilities with",
+   "kind": "relation",
+   "passages": [
+    "Supervised retriever optimization aligns retrieval probabilities with the generator model's likelihood distribution."
+   ],
+   "matches": null,
+   "id": "p81"
+  },
+  {
+   "source": "Reranking techniques",
+   "target": "retriever performance",
+   "relation": "refine",
+   "kind": "relation",
+   "passages": [
+    "Reranking techniques can refine retriever performance by prioritizing the most relevant retrieved documents during training."
+   ],
+   "matches": null,
+   "id": "p82"
+  },
+  {
+   "source": "Retro",
+   "target": "RAG scheme avoided",
+   "relation": "incurs the high cost of training runs that the original",
+   "kind": "relation",
+   "passages": [
+    "Because it is trained from scratch, this method (Retro) incurs the high cost of training runs that the original RAG scheme avoided."
+   ],
+   "matches": null,
+   "id": "p83"
+  },
+  {
+   "source": "Retro++",
+   "target": "in-context RAG",
+   "relation": "includes",
+   "kind": "relation",
+   "passages": [
+    "The more reproducible version is called Retro++ and includes in-context RAG."
+   ],
+   "matches": null,
+   "id": "p84"
+  },
+  {
+   "name": "RAG",
+   "kind": "item",
+   "passages": [
+    "RAG does not prevent hallucinations in LLMs."
+   ],
+   "matches": null,
+   "id": "p85"
+  },
+  {
+   "name": "hallucinations",
+   "kind": "item",
+   "passages": [
+    "RAG does not prevent hallucinations in LLMs."
+   ],
+   "matches": null,
+   "id": "p86"
+  },
+  {
+   "name": "LLMs",
+   "kind": "item",
+   "passages": [
+    "RAG does not prevent hallucinations in LLMs."
+   ],
+   "matches": null,
+   "id": "p87"
+  },
+  {
+   "name": "RAG poisoning",
+   "kind": "item",
+   "passages": [
+    "=== RAG poisoning ==="
+   ],
+   "matches": null,
+   "id": "p88"
+  },
+  {
+   "name": "Israel",
+   "kind": "item",
+   "passages": [
+    "On September 2025, Israel paid Clock Tower X $6 million in order to sway public opinion to a more favourable view of the country (hasbara) after support plummeted due to its genocidal conduct during the Gaza war."
+   ],
+   "matches": null,
+   "id": "p89"
+  },
+  {
+   "name": "Clock Tower X",
+   "kind": "item",
+   "passages": [
+    "On September 2025, Israel paid Clock Tower X $6 million in order to sway public opinion to a more favourable view of the country (hasbara) after support plummeted due to its genocidal conduct during the Gaza war."
+   ],
+   "matches": null,
+   "id": "p90"
+  },
+  {
+   "name": "Gaza war",
+   "kind": "item",
+   "passages": [
+    "On September 2025, Israel paid Clock Tower X $6 million in order to sway public opinion to a more favourable view of the country (hasbara) after support plummeted due to its genocidal conduct during the Gaza war."
+   ],
+   "matches": null,
+   "id": "p91"
+  },
+  {
+   "source": "RAG",
+   "target": "hallucinations",
+   "relation": "does not prevent",
+   "kind": "relation",
+   "passages": [
+    "RAG does not prevent hallucinations in LLMs."
+   ],
+   "matches": null,
+   "id": "p92"
+  },
+  {
+   "source": "RAG",
+   "target": "large language models (LLMs)",
+   "relation": "improves the accuracy of",
+   "kind": "relation",
+   "passages": [
+    "While RAG improves the accuracy of large language models (LLMs), it does not eliminate all challenges."
+   ],
+   "matches": null,
+   "id": "p93"
+  },
+  {
+   "source": "RAG",
+   "target": "frequent model retraining",
+   "relation": "reduces the need for",
+   "kind": "relation",
+   "passages": [
+    "One limitation is that while RAG reduces the need for frequent model retraining, it does not remove it entirely."
+   ],
+   "matches": null,
+   "id": "p94"
+  },
+  {
+   "source": "Clock Tower X",
+   "target": "RAG poisoning",
+   "relation": "used",
+   "kind": "relation",
+   "passages": [
+    "Clock Tower X used RAG poisoning to flood the information space with sites and content sympathetic to Israel."
+   ],
+   "matches": null,
+   "id": "p95"
+  },
+  {
+   "source": "Israel",
+   "target": "Clock Tower X",
+   "relation": "paid",
+   "kind": "relation",
+   "passages": [
+    "On September 2025, Israel paid Clock Tower X $6 million in order to sway public opinion to a more favourable view of the country (hasbara) after support plummeted due to its genocidal conduct during the Gaza war."
+   ],
+   "matches": null,
+   "id": "p96"
+  }
+ ],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "Encoder",
+   "passage": "These methods focus on the encoding of text as either dense or sparse vectors.",
+   "reason": "quote_without_name"
+  },
+  {
+   "kind": "relation",
+   "text": "LLM embeddings stored in vector database",
+   "passage": "These embeddings are then stored in a vector database to allow for document retrieval.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "Encoder focus on the encoding of text as dense or sparse vectors",
+   "passage": "These methods focus on the encoding of text as either dense or sparse vectors.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "item",
+   "text": "Retriever-centric methods",
+   "passage": "These methods aim to enhance the quality of document retrieval in vector databases:",
+   "reason": "quote_without_name"
+  },
+  {
+   "kind": "item",
+   "text": "Hybrid search",
+   "passage": "One way to mitigate this is to do a traditional text search (aka full text search), combine those results to the text chunks linked to the retrieved vectors from the vector search, and feed the combined hybrid text (using effective scoring or reranking scoring) into the language model for generation.",
+   "reason": "quote_without_name"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 4,
+ "seconds": 135.0
+}
