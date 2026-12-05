@@ -99,7 +99,7 @@
 ### REQ-CGB-050 – A model server that fails ends the run
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: WF
-- Text: When a request of a builder run to the model server ends in a connection error or a read timeout, the builder shall end the run with the sentence of REQ-RUN-003 as its error and save no version.
+- Text: When a builder request to the model server ends in a connection error or a read timeout, the builder shall end the run with the sentence of REQ-RUN-003 as error and save no version.
 - Rationale: a connection error is a server that cannot be reached, drops the connection or ends the request without an answer. V-15, found when Ollama was restarted during a run on 2026-12-05: the dropped connection ("Server disconnected without sending a response") became `bad_reply` for every chunk, the build ended `done` with no proposals and the route saved an empty version; `bad_reply` is a reply that does not fit the schema (REQ-CGB-018), not a server error. Refused or reset connections already end the run (`pipeline_model._unreachable`). A read that times out is a server that does not answer, not a reply that fails the schema, so it ends the run too (D-951, V-20); no retry (D-949). The run log's status of such a run is `error` with the sentence as its error (REQ-RUN-003); `failed` is the state of the route (IF-106) (V-18).
 - Parent: HR-001
 - Priority: Must
