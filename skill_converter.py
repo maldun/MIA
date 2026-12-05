@@ -199,6 +199,11 @@ SUITE_OF = {"research": ("EV-research", "REQ-WFM-110"), "plan_question": ("EV-pl
             "extract_claims_rules": ("EV-extraction", "REQ-WFM-115")}
 # the owner's one reason for the nine skills without an equivalence requirement (2026-11-07)
 UI_REASON = "old runner: part of the user interface (owner 2026-11-07), revisited in another goal"
+# skills without an equivalence requirement: name -> record; a skill in no table gets no reason, so the record check names it (REQ-WFM-060, A-307)
+NEW_REASON = "new in G-V4.BUILDER, no earlier form to be equivalent to"
+REASON_OF = {**{name: {"form": "old", "reason": UI_REASON} for name in ("chat", "check_speech", "memory_write", "review_abstract", "review_full", "review_keywords",
+                                                                          "review_section", "review_summary", "summarize")},
+             "context_build": {"form": "converted", "reason": NEW_REASON}, "context_build_full": {"form": "converted", "reason": NEW_REASON}}
 
 
 def _record_file(folder, skill):
@@ -284,7 +289,7 @@ def conversion_records(skills_dir, checks=None):
         if ext != ".md":
             continue
         if name not in SUITE_OF:
-            records[name] = {"form": "old", "reason": UI_REASON}
+            records[name] = dict(REASON_OF.get(name, {"form": "old"}))
             continue
         suite, requirement = SUITE_OF[name]
         check = checks.get(name)

@@ -13,7 +13,8 @@ BEGIN = "// BEGIN GENERATED: node requirements (tools/gen_node_requirements_mode
 END = "// END GENERATED: node requirements"
 PART = {"MiaSystem": "mia", "WebFrontEnd": "mia.frontEnd", "WebApplication": "mia.webApp", "GraphApp": "mia.graphApp", "ConversationCore": "mia.conversation",
         "TaskRuntime": "mia.taskRuntime", "VerificationSuite": "mia.verifier", "VoiceSubsystem": "mia.voice", "Observability": "mia.observability",
-        "Evaluation": "mia.evaluation", "Persistence": "mia.persistence", "OperationLayer": "mia.operation"}
+        "Evaluation": "mia.evaluation", "Persistence": "mia.persistence", "OperationLayer": "mia.operation",
+        "ContextGraphBuilder": "mia.contextGraphBuilder"}
 HOW = {"test": "test", "measurement": "measurement", "inspection": "inspection", "demonstration": "demonstration"}
 
 

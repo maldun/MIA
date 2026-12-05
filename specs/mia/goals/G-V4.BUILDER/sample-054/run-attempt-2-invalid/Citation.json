@@ -1,0 +1,54 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Citation.txt",
+  "sha256": "6c1575c3dd5c2eabbd9ba39df8686ba31faa0f9132ec8061afcc1ee56b8d2223",
+  "format": "txt",
+  "chars": 12000
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "A citation is a reference to a source. More precisely, a citation is an abbrevia",
+   "passage": "A citation is a reference to a source. More precisely, a citation is an abbrevia",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "Play: inline citations offer part, scene, and line numbers, the latter separated",
+   "passage": "Play: inline citations offer part, scene, and line numbers, the latter separated",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "=== Parenthetical referencing === Parenthetical referencing, also known as Harva",
+   "passage": "=== Parenthetical referencing === Parenthetical referencing, also known as Harva",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "Evidence Explained: Citing History Sources from Artifacts to Cyberspace by Eliza",
+   "passage": "Evidence Explained: Citing History Sources from Artifacts to Cyberspace by Eliza",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "Inline citations allow readers to quickly determine the strength of a source bas",
+   "passage": "Inline citations allow readers to quickly determine the strength of a source bas",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 5,
+ "seconds": 227.0
+}

@@ -1,0 +1,149 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "arxiv_2005.11401.txt",
+  "sha256": "500b9a410008a49d72fa5f0624b4a04f56ba2ea73d80f0847ff7e16f699c77c0",
+  "format": "txt",
+  "chars": 1697
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [
+  {
+   "name": "Large pre-trained language models",
+   "kind": "item",
+   "passages": [
+    "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks."
+   ],
+   "matches": null,
+   "id": "p1"
+  },
+  {
+   "name": "retrieval-augmented generation (RAG)",
+   "kind": "item",
+   "passages": [
+    "We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) -- models which combine pre-trained parametric and non-parametric memory for language generation."
+   ],
+   "matches": null,
+   "id": "p2"
+  },
+  {
+   "name": "parametric memory",
+   "kind": "item",
+   "passages": [
+    "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
+   ],
+   "matches": null,
+   "id": "p3"
+  },
+  {
+   "name": "pre-trained seq2seq model",
+   "kind": "item",
+   "passages": [
+    "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
+   ],
+   "matches": null,
+   "id": "p4"
+  },
+  {
+   "name": "non-parametric memory",
+   "kind": "item",
+   "passages": [
+    "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
+   ],
+   "matches": null,
+   "id": "p5"
+  },
+  {
+   "name": "dense vector index of Wikipedia",
+   "kind": "item",
+   "passages": [
+    "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
+   ],
+   "matches": null,
+   "id": "p6"
+  },
+  {
+   "name": "pre-trained neural retriever",
+   "kind": "item",
+   "passages": [
+    "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
+   ],
+   "matches": null,
+   "id": "p7"
+  },
+  {
+   "name": "parametric seq2seq models",
+   "kind": "item",
+   "passages": [
+    "We fine-tune and evaluate our models on a wide range of knowledge-intensive NLP tasks and set the state-of-the-art on three open domain QA tasks, outperforming parametric seq2seq models and task-specific retrieve-and-extract architectures."
+   ],
+   "matches": null,
+   "id": "p8"
+  },
+  {
+   "name": "task-specific retrieve-and-extract architectures",
+   "kind": "item",
+   "passages": [
+    "We fine-tune and evaluate our models on a wide range of knowledge-intensive NLP tasks and set the state-of-the-art on three open domain QA tasks, outperforming parametric seq2seq models and task-specific retrieve-and-extract architectures."
+   ],
+   "matches": null,
+   "id": "p9"
+  },
+  {
+   "source": "retrieval-augmented generation (RAG)",
+   "target": "pre-trained parametric and non-parametric memory",
+   "relation": "combine",
+   "kind": "relation",
+   "passages": [
+    "We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) -- models which combine pre-trained parametric and non-parametric memory for language generation."
+   ],
+   "matches": null,
+   "id": "p10"
+  },
+  {
+   "source": "parametric memory",
+   "target": "pre-trained seq2seq model",
+   "relation": "is a",
+   "kind": "relation",
+   "passages": [
+    "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
+   ],
+   "matches": null,
+   "id": "p11"
+  },
+  {
+   "source": "non-parametric memory",
+   "target": "dense vector index of Wikipedia",
+   "relation": "is a",
+   "kind": "relation",
+   "passages": [
+    "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
+   ],
+   "matches": null,
+   "id": "p12"
+  },
+  {
+   "source": "dense vector index of Wikipedia",
+   "target": "pre-trained neural retriever",
+   "relation": "accessed with",
+   "kind": "relation",
+   "passages": [
+    "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
+   ],
+   "matches": null,
+   "id": "p13"
+  }
+ ],
+ "refused": [],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 1,
+ "seconds": 21.6
+}

@@ -1,0 +1,533 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "arxiv_2312.10997_intro.txt",
+  "sha256": "011c933792ddc0a858db36e22c46dc25ead4c683101a4b6ee3981fe0de44add2",
+  "format": "txt",
+  "chars": 7891
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [
+  {
+   "name": "Large language models (LLMs)",
+   "kind": "item",
+   "passages": [
+    "Large language models (LLMs) have achieved remarkable success, though they still face significant limitations, especially in domain-specific or knowledge-intensive tasks [1], notably producing \u201challucinations\u201d [2] when handling queries beyond their training data or requiring current information."
+   ],
+   "matches": null,
+   "id": "p1"
+  },
+  {
+   "name": "Retrieval-Augmented Generation (RAG)",
+   "kind": "item",
+   "passages": [
+    "To overcome challenges, Retrieval-Augmented Generation (RAG) enhances LLMs by retrieving relevant document chunks from external knowledge base through semantic similarity calculation."
+   ],
+   "matches": null,
+   "id": "p2"
+  },
+  {
+   "name": "Transformer architecture",
+   "kind": "item",
+   "passages": [
+    "Initially, RAG\u2019s inception coincided with the rise of the Transformer architecture, focusing on enhancing language models by incorporating additional knowledge through Pre-Training Models (PTM)."
+   ],
+   "matches": null,
+   "id": "p3"
+  },
+  {
+   "name": "Pre-Training Models (PTM)",
+   "kind": "item",
+   "passages": [
+    "Initially, RAG\u2019s inception coincided with the rise of the Transformer architecture, focusing on enhancing language models by incorporating additional knowledge through Pre-Training Models (PTM)."
+   ],
+   "matches": null,
+   "id": "p4"
+  },
+  {
+   "name": "ChatGPT",
+   "kind": "item",
+   "passages": [
+    "The subsequent arrival of ChatGPT [6] marked a pivotal moment, with LLM demonstrating powerful in context learning (ICL) capabilities.",
+    "Here, a user poses a question to ChatGPT about a recent, widely discussed news.",
+    "The Naive RAG research paradigm represents the earliest methodology, which gained prominence shortly after the widespread adoption of ChatGPT."
+   ],
+   "matches": null,
+   "id": "p5"
+  },
+  {
+   "name": "in context learning (ICL)",
+   "kind": "item",
+   "passages": [
+    "The subsequent arrival of ChatGPT [6] marked a pivotal moment, with LLM demonstrating powerful in context learning (ICL) capabilities."
+   ],
+   "matches": null,
+   "id": "p6"
+  },
+  {
+   "source": "Retrieval-Augmented Generation (RAG)",
+   "target": "Large language models (LLMs)",
+   "relation": "enhances",
+   "kind": "relation",
+   "passages": [
+    "To overcome challenges, Retrieval-Augmented Generation (RAG) enhances LLMs by retrieving relevant document chunks from external knowledge base through semantic similarity calculation."
+   ],
+   "matches": null,
+   "id": "p7"
+  },
+  {
+   "source": "RAG",
+   "target": "LLMs",
+   "relation": "integration into",
+   "kind": "relation",
+   "passages": [
+    "Its integration into LLMs has resulted in widespread adoption, establishing RAG as a key technology in advancing chatbots and enhancing the suitability of LLMs for real-world applications."
+   ],
+   "matches": null,
+   "id": "p8"
+  },
+  {
+   "source": "RAG",
+   "target": "Transformer architecture",
+   "relation": "coincided with",
+   "kind": "relation",
+   "passages": [
+    "Initially, RAG\u2019s inception coincided with the rise of the Transformer architecture, focusing on enhancing language models by incorporating additional knowledge through Pre-Training Models (PTM)."
+   ],
+   "matches": null,
+   "id": "p9"
+  },
+  {
+   "source": "ChatGPT",
+   "target": "LLM",
+   "relation": "marked a pivotal moment, with",
+   "kind": "relation",
+   "passages": [
+    "The subsequent arrival of ChatGPT [6] marked a pivotal moment, with LLM demonstrating powerful in context learning (ICL) capabilities."
+   ],
+   "matches": null,
+   "id": "p10"
+  },
+  {
+   "name": "RAG",
+   "kind": "item",
+   "passages": [
+    "This paper considers both technical paradigms and research methods, summarizing three main research paradigms from over 100 RAG studies, and analyzing key technologies in the core stages of \u201cRetrieval,\u201d \u201cGeneration,\u201d and \u201cAugmentation.\u201d",
+    "RAG bridges this information gap by sourcing and incorporating knowledge from external databases."
+   ],
+   "matches": null,
+   "id": "p11"
+  },
+  {
+   "name": "Retrieval",
+   "kind": "item",
+   "passages": [
+    "The following three sections explore core components\u2014\u201cRetrieval\u201d, \u201cGeneration\u201d and \u201cAugmentation\u201d, respectively.",
+    "2) Retrieval."
+   ],
+   "matches": null,
+   "id": "p12"
+  },
+  {
+   "name": "Generation",
+   "kind": "item",
+   "passages": [
+    "The following three sections explore core components\u2014\u201cRetrieval\u201d, \u201cGeneration\u201d and \u201cAugmentation\u201d, respectively.",
+    "3) Generation."
+   ],
+   "matches": null,
+   "id": "p13"
+  },
+  {
+   "name": "Augmentation",
+   "kind": "item",
+   "passages": [
+    "The following three sections explore core components\u2014\u201cRetrieval\u201d, \u201cGeneration\u201d and \u201cAugmentation\u201d, respectively."
+   ],
+   "matches": null,
+   "id": "p14"
+  },
+  {
+   "name": "naive RAG",
+   "kind": "item",
+   "passages": [
+    "In this survey, we present a thorough and systematic review of the state-of-the-art RAG methods, delineating its evolution through paradigms including naive RAG, advanced RAG, and modular RAG.",
+    "The RAG research paradigm is continuously evolving, and we categorize it into three stages: Naive RAG, Advanced RAG, and Modular RAG, as showed in Figure 3."
+   ],
+   "matches": null,
+   "id": "p15"
+  },
+  {
+   "name": "advanced RAG",
+   "kind": "item",
+   "passages": [
+    "In this survey, we present a thorough and systematic review of the state-of-the-art RAG methods, delineating its evolution through paradigms including naive RAG, advanced RAG, and modular RAG.",
+    "The RAG research paradigm is continuously evolving, and we categorize it into three stages: Naive RAG, Advanced RAG, and Modular RAG, as showed in Figure 3."
+   ],
+   "matches": null,
+   "id": "p16"
+  },
+  {
+   "name": "modular RAG",
+   "kind": "item",
+   "passages": [
+    "In this survey, we present a thorough and systematic review of the state-of-the-art RAG methods, delineating its evolution through paradigms including naive RAG, advanced RAG, and modular RAG.",
+    "The RAG research paradigm is continuously evolving, and we categorize it into three stages: Naive RAG, Advanced RAG, and Modular RAG, as showed in Figure 3."
+   ],
+   "matches": null,
+   "id": "p17"
+  },
+  {
+   "name": "LLMs",
+   "kind": "item",
+   "passages": [
+    "This review contextualizes the broader scope of RAG research within the landscape of LLMs.",
+    "These articles, combined with the original question, form a comprehensive prompt that empowers LLMs to generate a well-informed answer."
+   ],
+   "matches": null,
+   "id": "p18"
+  },
+  {
+   "source": "RAG",
+   "target": "Retrieval",
+   "relation": "consists of core stages",
+   "kind": "relation",
+   "passages": [
+    "This paper considers both technical paradigms and research methods, summarizing three main research paradigms from over 100 RAG studies, and analyzing key technologies in the core stages of \u201cRetrieval,\u201d \u201cGeneration,\u201d and \u201cAugmentation.\u201d"
+   ],
+   "matches": null,
+   "id": "p19"
+  },
+  {
+   "source": "RAG",
+   "target": "Generation",
+   "relation": "consists of core stages",
+   "kind": "relation",
+   "passages": [
+    "This paper considers both technical paradigms and research methods, summarizing three main research paradigms from over 100 RAG studies, and analyzing key technologies in the core stages of \u201cRetrieval,\u201d \u201cGeneration,\u201d and \u201cAugmentation.\u201d"
+   ],
+   "matches": null,
+   "id": "p20"
+  },
+  {
+   "source": "RAG",
+   "target": "Augmentation",
+   "relation": "consists of core stages",
+   "kind": "relation",
+   "passages": [
+    "This paper considers both technical paradigms and research methods, summarizing three main research paradigms from over 100 RAG studies, and analyzing key technologies in the core stages of \u201cRetrieval,\u201d \u201cGeneration,\u201d and \u201cAugmentation.\u201d"
+   ],
+   "matches": null,
+   "id": "p21"
+  },
+  {
+   "source": "RAG",
+   "target": "naive RAG",
+   "relation": "evolution through paradigms including",
+   "kind": "relation",
+   "passages": [
+    "In this survey, we present a thorough and systematic review of the state-of-the-art RAG methods, delineating its evolution through paradigms including naive RAG, advanced RAG, and modular RAG."
+   ],
+   "matches": null,
+   "id": "p22"
+  },
+  {
+   "source": "RAG",
+   "target": "advanced RAG",
+   "relation": "evolution through paradigms including",
+   "kind": "relation",
+   "passages": [
+    "In this survey, we present a thorough and systematic review of the state-of-the-art RAG methods, delineating its evolution through paradigms including naive RAG, advanced RAG, and modular RAG."
+   ],
+   "matches": null,
+   "id": "p23"
+  },
+  {
+   "source": "RAG",
+   "target": "modular RAG",
+   "relation": "evolution through paradigms including",
+   "kind": "relation",
+   "passages": [
+    "In this survey, we present a thorough and systematic review of the state-of-the-art RAG methods, delineating its evolution through paradigms including naive RAG, advanced RAG, and modular RAG."
+   ],
+   "matches": null,
+   "id": "p24"
+  },
+  {
+   "source": "RAG",
+   "target": "LLMs",
+   "relation": "contextualizes within the landscape of",
+   "kind": "relation",
+   "passages": [
+    "This review contextualizes the broader scope of RAG research within the landscape of LLMs."
+   ],
+   "matches": null,
+   "id": "p25"
+  },
+  {
+   "name": "external databases",
+   "kind": "item",
+   "passages": [
+    "RAG bridges this information gap by sourcing and incorporating knowledge from external databases."
+   ],
+   "matches": null,
+   "id": "p26"
+  },
+  {
+   "name": "news articles",
+   "kind": "item",
+   "passages": [
+    "In this case, it gathers relevant news articles related to the user\u2019s query."
+   ],
+   "matches": null,
+   "id": "p27"
+  },
+  {
+   "name": "user\u2019s query",
+   "kind": "item",
+   "passages": [
+    "In this case, it gathers relevant news articles related to the user\u2019s query."
+   ],
+   "matches": null,
+   "id": "p28"
+  },
+  {
+   "name": "original question",
+   "kind": "item",
+   "passages": [
+    "These articles, combined with the original question, form a comprehensive prompt that empowers LLMs to generate a well-informed answer."
+   ],
+   "matches": null,
+   "id": "p29"
+  },
+  {
+   "name": "Indexing",
+   "kind": "item",
+   "passages": [
+    "1) Indexing."
+   ],
+   "matches": null,
+   "id": "p30"
+  },
+  {
+   "name": "Documents",
+   "kind": "item",
+   "passages": [
+    "Documents are split into chunks, encoded into vectors, and stored in a vector database."
+   ],
+   "matches": null,
+   "id": "p31"
+  },
+  {
+   "name": "chunks",
+   "kind": "item",
+   "passages": [
+    "Documents are split into chunks, encoded into vectors, and stored in a vector database."
+   ],
+   "matches": null,
+   "id": "p32"
+  },
+  {
+   "name": "vectors",
+   "kind": "item",
+   "passages": [
+    "Documents are split into chunks, encoded into vectors, and stored in a vector database."
+   ],
+   "matches": null,
+   "id": "p33"
+  },
+  {
+   "name": "vector database",
+   "kind": "item",
+   "passages": [
+    "Documents are split into chunks, encoded into vectors, and stored in a vector database."
+   ],
+   "matches": null,
+   "id": "p34"
+  },
+  {
+   "name": "RAG research paradigm",
+   "kind": "item",
+   "passages": [
+    "The RAG research paradigm is continuously evolving, and we categorize it into three stages: Naive RAG, Advanced RAG, and Modular RAG, as showed in Figure 3."
+   ],
+   "matches": null,
+   "id": "p35"
+  },
+  {
+   "name": "Retrieve-Read framework",
+   "kind": "item",
+   "passages": [
+    "The Naive RAG follows a traditional process that includes indexing, retrieval, and generation, which is also characterized as a \u201cRetrieve-Read\u201d framework [7]."
+   ],
+   "matches": null,
+   "id": "p36"
+  },
+  {
+   "name": "embedding model",
+   "kind": "item",
+   "passages": [
+    "Chunks are then encoded into vector representations using an embedding model and stored in vector database."
+   ],
+   "matches": null,
+   "id": "p37"
+  },
+  {
+   "source": "RAG",
+   "target": "external databases",
+   "relation": "sources and incorporating knowledge from",
+   "kind": "relation",
+   "passages": [
+    "RAG bridges this information gap by sourcing and incorporating knowledge from external databases."
+   ],
+   "matches": null,
+   "id": "p38"
+  },
+  {
+   "source": "news articles",
+   "target": "user\u2019s query",
+   "relation": "related to",
+   "kind": "relation",
+   "passages": [
+    "In this case, it gathers relevant news articles related to the user\u2019s query."
+   ],
+   "matches": null,
+   "id": "p39"
+  },
+  {
+   "source": "original question",
+   "target": "LLMs",
+   "relation": "empowers",
+   "kind": "relation",
+   "passages": [
+    "These articles, combined with the original question, form a comprehensive prompt that empowers LLMs to generate a well-informed answer."
+   ],
+   "matches": null,
+   "id": "p40"
+  },
+  {
+   "source": "Documents",
+   "target": "chunks",
+   "relation": "split into",
+   "kind": "relation",
+   "passages": [
+    "Documents are split into chunks, encoded into vectors, and stored in a vector database."
+   ],
+   "matches": null,
+   "id": "p41"
+  },
+  {
+   "source": "chunks",
+   "target": "vectors",
+   "relation": "encoded into",
+   "kind": "relation",
+   "passages": [
+    "Documents are split into chunks, encoded into vectors, and stored in a vector database."
+   ],
+   "matches": null,
+   "id": "p42"
+  },
+  {
+   "source": "vectors",
+   "target": "vector database",
+   "relation": "stored in",
+   "kind": "relation",
+   "passages": [
+    "Documents are split into chunks, encoded into vectors, and stored in a vector database."
+   ],
+   "matches": null,
+   "id": "p43"
+  },
+  {
+   "source": "RAG research paradigm",
+   "target": "Naive RAG",
+   "relation": "categorize it into",
+   "kind": "relation",
+   "passages": [
+    "The RAG research paradigm is continuously evolving, and we categorize it into three stages: Naive RAG, Advanced RAG, and Modular RAG, as showed in Figure 3."
+   ],
+   "matches": null,
+   "id": "p44"
+  },
+  {
+   "source": "RAG research paradigm",
+   "target": "Advanced RAG",
+   "relation": "categorize it into",
+   "kind": "relation",
+   "passages": [
+    "The RAG research paradigm is continuously evolving, and we categorize it into three stages: Naive RAG, Advanced RAG, and Modular RAG, as showed in Figure 3."
+   ],
+   "matches": null,
+   "id": "p45"
+  },
+  {
+   "source": "RAG research paradigm",
+   "target": "Modular RAG",
+   "relation": "categorize it into",
+   "kind": "relation",
+   "passages": [
+    "The RAG research paradigm is continuously evolving, and we categorize it into three stages: Naive RAG, Advanced RAG, and Modular RAG, as showed in Figure 3."
+   ],
+   "matches": null,
+   "id": "p46"
+  },
+  {
+   "source": "Naive RAG",
+   "target": "ChatGPT",
+   "relation": "gained prominence shortly after the widespread adoption of",
+   "kind": "relation",
+   "passages": [
+    "The Naive RAG research paradigm represents the earliest methodology, which gained prominence shortly after the widespread adoption of ChatGPT."
+   ],
+   "matches": null,
+   "id": "p47"
+  },
+  {
+   "source": "Naive RAG",
+   "target": "Retrieve-Read framework",
+   "relation": "characterized as a",
+   "kind": "relation",
+   "passages": [
+    "The Naive RAG follows a traditional process that includes indexing, retrieval, and generation, which is also characterized as a \u201cRetrieve-Read\u201d framework [7]."
+   ],
+   "matches": null,
+   "id": "p48"
+  },
+  {
+   "source": "chunks",
+   "target": "embedding model",
+   "relation": "encoded into vector representations using",
+   "kind": "relation",
+   "passages": [
+    "Chunks are then encoded into vector representations using an embedding model and stored in vector database."
+   ],
+   "matches": null,
+   "id": "p49"
+  }
+ ],
+ "refused": [
+  {
+   "kind": "relation",
+   "text": "RAG gathers news articles",
+   "passage": "In this case, it gathers relevant news articles related to the user\u2019s query.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "news articles combined with original question",
+   "passage": "These articles, combined with the original question, form a comprehensive prompt that empowers LLMs to generate a well-informed answer.",
+   "reason": "relation_ends_not_near_quote"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 3,
+ "seconds": 76.0
+}

@@ -114,6 +114,17 @@ class ChatAgentWiringTests(unittest.TestCase):
         self.assertIn("guard_connect", names)
         self.assertLess(names.index("guard_connect"), names.index("greet"))
 
+    @mark.req("REQ-API-090", "REQ-CGB-003")
+    def test_the_build_route_runs_the_stored_workflow_through_core(self):
+        """D-945 (2): the seam of the build route is context_builder.core_build(core), the app's Core, not a direct call of context_builder.build
+        (which leaves no run record); the model adapter is then the Core's own model.
+        Example: create_builder_blueprint(..., context_builder.core_build(core))."""
+        # Given: the calls of core_build and of build in web_app.py
+        # Then: one core_build over the name core, and no direct build
+        seams = calls_to("context_builder.core_build")
+        self.assertEqual([ast.unparse(a) for call in seams for a in call.args], ["core"])
+        self.assertEqual(calls_to("context_builder.build"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

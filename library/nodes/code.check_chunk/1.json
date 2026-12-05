@@ -1,0 +1,60 @@
+{
+ "id": "code.check_chunk",
+ "version": 1,
+ "kind": "code",
+ "title": "Checks of one chunk",
+ "description": "Every proposal of the replies of one chunk checked against the whole document with the checks of spike C (REQ-CGB-014 to 018); a reply that does not fit the schema is a bad_reply; the warm-up's reply is dropped.",
+ "tags": [
+  "builder",
+  "context",
+  "exact"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "text",
+    "ticket",
+    "offer"
+   ],
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "ticket": {
+     "type": "object"
+    },
+    "offer": {
+     "type": "object"
+    },
+    "items": {},
+    "definitions": {}
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "warmup"
+   ]
+  }
+ },
+ "params": {},
+ "body": {
+  "function": "builder_check",
+  "plain": "checking the proposals against the document"
+ },
+ "cost": {
+  "seconds": 0.05
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "context_builder.node_check_chunk (G-V4.BUILDER T-04), unit tested"
+ }
+}

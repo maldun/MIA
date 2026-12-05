@@ -1,0 +1,826 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Citation.txt",
+  "sha256": "6c1575c3dd5c2eabbd9ba39df8686ba31faa0f9132ec8061afcc1ee56b8d2223",
+  "format": "txt",
+  "chars": 12000
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [
+  {
+   "name": "citation",
+   "kind": "item",
+   "passages": [
+    "A citation is a reference to a source."
+   ],
+   "matches": null,
+   "id": "p1"
+  },
+  {
+   "name": "source",
+   "kind": "item",
+   "passages": [
+    "A citation is a reference to a source."
+   ],
+   "matches": null,
+   "id": "p2"
+  },
+  {
+   "name": "in-body citation",
+   "kind": "item",
+   "passages": [
+    "Generally, the combination of both the in-body citation and the bibliographic entry constitutes what is commonly thought of as a citation (whereas bibliographic entries by themselves are not)."
+   ],
+   "matches": null,
+   "id": "p3"
+  },
+  {
+   "name": "bibliographic entry",
+   "kind": "item",
+   "passages": [
+    "Generally, the combination of both the in-body citation and the bibliographic entry constitutes what is commonly thought of as a citation (whereas bibliographic entries by themselves are not)."
+   ],
+   "matches": null,
+   "id": "p4"
+  },
+  {
+   "name": "citation system",
+   "kind": "item",
+   "passages": [
+    "Conventions of citation (e.g., placement of dates within parentheses, superscripted endnotes vs. footnotes, colons or commas for page numbers, etc.) vary by the citation system used (e.g., Oxford, Harvard, MLA, NLM, American Sociological Association (ASA), American Psychological Association (APA), etc.)."
+   ],
+   "matches": null,
+   "id": "p5"
+  },
+  {
+   "name": "Oxford",
+   "kind": "item",
+   "passages": [
+    "Conventions of citation (e.g., placement of dates within parentheses, superscripted endnotes vs. footnotes, colons or commas for page numbers, etc.) vary by the citation system used (e.g., Oxford, Harvard, MLA, NLM, American Sociological Association (ASA), American Psychological Association (APA), etc.).",
+    "British legal citation almost universally follows the Oxford"
+   ],
+   "matches": null,
+   "id": "p6"
+  },
+  {
+   "name": "Harvard",
+   "kind": "item",
+   "passages": [
+    "Conventions of citation (e.g., placement of dates within parentheses, superscripted endnotes vs. footnotes, colons or commas for page numbers, etc.) vary by the citation system used (e.g., Oxford, Harvard, MLA, NLM, American Sociological Association (ASA), American Psychological Association (APA), etc.)."
+   ],
+   "matches": null,
+   "id": "p7"
+  },
+  {
+   "name": "MLA",
+   "kind": "item",
+   "passages": [
+    "Conventions of citation (e.g., placement of dates within parentheses, superscripted endnotes vs. footnotes, colons or commas for page numbers, etc.) vary by the citation system used (e.g., Oxford, Harvard, MLA, NLM, American Sociological Association (ASA), American Psychological Association (APA), etc.).",
+    "Others, such as MLA and APA styles, specify formats within the context of a single citation system."
+   ],
+   "matches": null,
+   "id": "p8"
+  },
+  {
+   "name": "NLM",
+   "kind": "item",
+   "passages": [
+    "Conventions of citation (e.g., placement of dates within parentheses, superscripted endnotes vs. footnotes, colons or commas for page numbers, etc.) vary by the citation system used (e.g., Oxford, Harvard, MLA, NLM, American Sociological Association (ASA), American Psychological Association (APA), etc.)."
+   ],
+   "matches": null,
+   "id": "p9"
+  },
+  {
+   "name": "American Sociological Association (ASA)",
+   "kind": "item",
+   "passages": [
+    "Conventions of citation (e.g., placement of dates within parentheses, superscripted endnotes vs. footnotes, colons or commas for page numbers, etc.) vary by the citation system used (e.g., Oxford, Harvard, MLA, NLM, American Sociological Association (ASA), American Psychological Association (APA), etc.)."
+   ],
+   "matches": null,
+   "id": "p10"
+  },
+  {
+   "name": "American Psychological Association (APA)",
+   "kind": "item",
+   "passages": [
+    "Conventions of citation (e.g., placement of dates within parentheses, superscripted endnotes vs. footnotes, colons or commas for page numbers, etc.) vary by the citation system used (e.g., Oxford, Harvard, MLA, NLM, American Sociological Association (ASA), American Psychological Association (APA), etc.)."
+   ],
+   "matches": null,
+   "id": "p11"
+  },
+  {
+   "name": "academic disciplines",
+   "kind": "item",
+   "passages": [
+    "Each system is associated with different academic disciplines, and academic journals associated with these disciplines maintain the relevant citational style by recommending and adhering to the relevant style guides."
+   ],
+   "matches": null,
+   "id": "p12"
+  },
+  {
+   "name": "academic journals",
+   "kind": "item",
+   "passages": [
+    "Each system is associated with different academic disciplines, and academic journals associated with these disciplines maintain the relevant citational style by recommending and adhering to the relevant style guides."
+   ],
+   "matches": null,
+   "id": "p13"
+  },
+  {
+   "name": "style guides",
+   "kind": "item",
+   "passages": [
+    "Each system is associated with different academic disciplines, and academic journals associated with these disciplines maintain the relevant citational style by recommending and adhering to the relevant style guides."
+   ],
+   "matches": null,
+   "id": "p14"
+  },
+  {
+   "name": "bibliographic citation",
+   "kind": "item",
+   "passages": [
+    "A bibliographic citation is a reference to a book, article, web page, or other published item."
+   ],
+   "matches": null,
+   "id": "p15"
+  },
+  {
+   "name": "book",
+   "kind": "item",
+   "passages": [
+    "A bibliographic citation is a reference to a book, article, web page, or other published item."
+   ],
+   "matches": null,
+   "id": "p16"
+  },
+  {
+   "name": "article",
+   "kind": "item",
+   "passages": [
+    "A bibliographic citation is a reference to a book, article, web page, or other published item."
+   ],
+   "matches": null,
+   "id": "p17"
+  },
+  {
+   "name": "web page",
+   "kind": "item",
+   "passages": [
+    "A bibliographic citation is a reference to a book, article, web page, or other published item."
+   ],
+   "matches": null,
+   "id": "p18"
+  },
+  {
+   "name": "published item",
+   "kind": "item",
+   "passages": [
+    "A bibliographic citation is a reference to a book, article, web page, or other published item."
+   ],
+   "matches": null,
+   "id": "p19"
+  },
+  {
+   "name": "scientific citation",
+   "kind": "item",
+   "passages": [
+    "Different citation systems and styles are used in scientific citation, legal citation, prior art, the arts, and the humanities."
+   ],
+   "matches": null,
+   "id": "p20"
+  },
+  {
+   "name": "legal citation",
+   "kind": "item",
+   "passages": [
+    "Different citation systems and styles are used in scientific citation, legal citation, prior art, the arts, and the humanities."
+   ],
+   "matches": null,
+   "id": "p21"
+  },
+  {
+   "name": "prior art",
+   "kind": "item",
+   "passages": [
+    "Different citation systems and styles are used in scientific citation, legal citation, prior art, the arts, and the humanities."
+   ],
+   "matches": null,
+   "id": "p22"
+  },
+  {
+   "name": "the arts",
+   "kind": "item",
+   "passages": [
+    "Different citation systems and styles are used in scientific citation, legal citation, prior art, the arts, and the humanities."
+   ],
+   "matches": null,
+   "id": "p23"
+  },
+  {
+   "name": "the humanities",
+   "kind": "item",
+   "passages": [
+    "Different citation systems and styles are used in scientific citation, legal citation, prior art, the arts, and the humanities."
+   ],
+   "matches": null,
+   "id": "p24"
+  },
+  {
+   "source": "citation",
+   "target": "source",
+   "relation": "is a reference to",
+   "kind": "relation",
+   "passages": [
+    "A citation is a reference to a source."
+   ],
+   "matches": null,
+   "id": "p25"
+  },
+  {
+   "source": "citation",
+   "target": "in-body citation and the bibliographic entry",
+   "relation": "constitutes",
+   "kind": "relation",
+   "passages": [
+    "Generally, the combination of both the in-body citation and the bibliographic entry constitutes what is commonly thought of as a citation (whereas bibliographic entries by themselves are not)."
+   ],
+   "matches": null,
+   "id": "p26"
+  },
+  {
+   "source": "citation system",
+   "target": "Conventions of citation",
+   "relation": "vary by",
+   "kind": "relation",
+   "passages": [
+    "Conventions of citation (e.g., placement of dates within parentheses, superscripted endnotes vs. footnotes, colons or commas for page numbers, etc.) vary by the citation system used (e.g., Oxford, Harvard, MLA, NLM, American Sociological Association (ASA), American Psychological Association (APA), etc.)."
+   ],
+   "matches": null,
+   "id": "p27"
+  },
+  {
+   "source": "Each system",
+   "target": "academic disciplines",
+   "relation": "is associated with",
+   "kind": "relation",
+   "passages": [
+    "Each system is associated with different academic disciplines, and academic journals associated with these disciplines maintain the relevant citational style by recommending and adhering to the relevant style guides."
+   ],
+   "matches": null,
+   "id": "p28"
+  },
+  {
+   "source": "academic journals",
+   "target": "these disciplines",
+   "relation": "associated with",
+   "kind": "relation",
+   "passages": [
+    "Each system is associated with different academic disciplines, and academic journals associated with these disciplines maintain the relevant citational style by recommending and adhering to the relevant style guides."
+   ],
+   "matches": null,
+   "id": "p29"
+  },
+  {
+   "source": "academic journals",
+   "target": "style guides",
+   "relation": "maintain the relevant citational style by recommending and adhering to",
+   "kind": "relation",
+   "passages": [
+    "Each system is associated with different academic disciplines, and academic journals associated with these disciplines maintain the relevant citational style by recommending and adhering to the relevant style guides."
+   ],
+   "matches": null,
+   "id": "p30"
+  },
+  {
+   "source": "bibliographic citation",
+   "target": "book, article, web page, or other published item",
+   "relation": "is a reference to",
+   "kind": "relation",
+   "passages": [
+    "A bibliographic citation is a reference to a book, article, web page, or other published item."
+   ],
+   "matches": null,
+   "id": "p31"
+  },
+  {
+   "source": "citation systems and styles",
+   "target": "scientific citation, legal citation, prior art, the arts, and the humanities",
+   "relation": "are used in",
+   "kind": "relation",
+   "passages": [
+    "Different citation systems and styles are used in scientific citation, legal citation, prior art, the arts, and the humanities."
+   ],
+   "matches": null,
+   "id": "p32"
+  },
+  {
+   "name": "Vancouver system",
+   "kind": "item",
+   "passages": [
+    "Broadly speaking, there are two types of citation systems, the Vancouver system and parenthetical referencing."
+   ],
+   "matches": null,
+   "id": "p33"
+  },
+  {
+   "name": "parenthetical referencing",
+   "kind": "item",
+   "passages": [
+    "Broadly speaking, there are two types of citation systems, the Vancouver system and parenthetical referencing.",
+    "Parenthetical referencing, also known as Harvard referencing, has full or partial, in-text, citations enclosed in circular brackets and embedded in the paragraph.",
+    "Parenthetical referencing is recommended by both the British Standards Institution and the Modern Language Association."
+   ],
+   "matches": null,
+   "id": "p34"
+  },
+  {
+   "name": "Council of Science Editors (CSE)",
+   "kind": "item",
+   "passages": [
+    "However, the Council of Science Editors (CSE) adds a third, the citation-name system."
+   ],
+   "matches": null,
+   "id": "p35"
+  },
+  {
+   "name": "citation-name system",
+   "kind": "item",
+   "passages": [
+    "However, the Council of Science Editors (CSE) adds a third, the citation-name system."
+   ],
+   "matches": null,
+   "id": "p36"
+  },
+  {
+   "name": "footnotes",
+   "kind": "item",
+   "passages": [
+    "The numbers refer to either footnotes (notes at the end of the page) or endnotes (notes on a page at the end of the paper) that provide source detail."
+   ],
+   "matches": null,
+   "id": "p37"
+  },
+  {
+   "name": "endnotes",
+   "kind": "item",
+   "passages": [
+    "The numbers refer to either footnotes (notes at the end of the page) or endnotes (notes on a page at the end of the paper) that provide source detail."
+   ],
+   "matches": null,
+   "id": "p38"
+  },
+  {
+   "source": "Council of Science Editors (CSE)",
+   "target": "citation-name system",
+   "relation": "adds",
+   "kind": "relation",
+   "passages": [
+    "However, the Council of Science Editors (CSE) adds a third, the citation-name system."
+   ],
+   "matches": null,
+   "id": "p39"
+  },
+  {
+   "source": "Vancouver system",
+   "target": "sequential numbers",
+   "relation": "uses",
+   "kind": "relation",
+   "passages": [
+    "The Vancouver system uses sequential numbers in the text, either bracketed or superscript or both."
+   ],
+   "matches": null,
+   "id": "p40"
+  },
+  {
+   "name": "Harvard referencing",
+   "kind": "item",
+   "passages": [
+    "Parenthetical referencing, also known as Harvard referencing, has full or partial, in-text, citations enclosed in circular brackets and embedded in the paragraph."
+   ],
+   "matches": null,
+   "id": "p41"
+  },
+  {
+   "name": "Chicago Manual of Style",
+   "kind": "item",
+   "passages": [
+    "Some style guides, such as the Chicago Manual of Style, are quite flexible and cover both parenthetical and note citation systems."
+   ],
+   "matches": null,
+   "id": "p42"
+  },
+  {
+   "name": "APA",
+   "kind": "item",
+   "passages": [
+    "Others, such as MLA and APA styles, specify formats within the context of a single citation system."
+   ],
+   "matches": null,
+   "id": "p43"
+  },
+  {
+   "name": "Stephanus pagination",
+   "kind": "item",
+   "passages": [
+    "Stephanus pagination for Plato; Bekker numbers for Aristotle; citing the Bible by book, chapter and verse; or Shakespeare notation by play."
+   ],
+   "matches": null,
+   "id": "p44"
+  },
+  {
+   "name": "Plato",
+   "kind": "item",
+   "passages": [
+    "Stephanus pagination for Plato; Bekker numbers for Aristotle; citing the Bible by book, chapter and verse; or Shakespeare notation by play."
+   ],
+   "matches": null,
+   "id": "p45"
+  },
+  {
+   "name": "Bekker numbers",
+   "kind": "item",
+   "passages": [
+    "Stephanus pagination for Plato; Bekker numbers for Aristotle; citing the Bible by book, chapter and verse; or Shakespeare notation by play."
+   ],
+   "matches": null,
+   "id": "p46"
+  },
+  {
+   "name": "Aristotle",
+   "kind": "item",
+   "passages": [
+    "Stephanus pagination for Plato; Bekker numbers for Aristotle; citing the Bible by book, chapter and verse; or Shakespeare notation by play."
+   ],
+   "matches": null,
+   "id": "p47"
+  },
+  {
+   "name": "Bible",
+   "kind": "item",
+   "passages": [
+    "Stephanus pagination for Plato; Bekker numbers for Aristotle; citing the Bible by book, chapter and verse; or Shakespeare notation by play."
+   ],
+   "matches": null,
+   "id": "p48"
+  },
+  {
+   "name": "Shakespeare notation",
+   "kind": "item",
+   "passages": [
+    "Stephanus pagination for Plato; Bekker numbers for Aristotle; citing the Bible by book, chapter and verse; or Shakespeare notation by play."
+   ],
+   "matches": null,
+   "id": "p49"
+  },
+  {
+   "name": "Citation Style Language (CSL)",
+   "kind": "item",
+   "passages": [
+    "The Citation Style Language (CSL) is an open XML-based language to describe the formatting of citations and bibliographies."
+   ],
+   "matches": null,
+   "id": "p50"
+  },
+  {
+   "name": "Chicago style (CMOS)",
+   "kind": "item",
+   "passages": [
+    "The Chicago style (CMOS) was developed and its guide is The Chicago Manual of Style."
+   ],
+   "matches": null,
+   "id": "p51"
+  },
+  {
+   "name": "Turabian style",
+   "kind": "item",
+   "passages": [
+    "The closely related Turabian style\u2014which derives from it\u2014is for student references, and is distinguished from the CMOS by omission of quotation marks in reference lists, and mandatory access date citation."
+   ],
+   "matches": null,
+   "id": "p52"
+  },
+  {
+   "name": "Columbia style",
+   "kind": "item",
+   "passages": [
+    "The Columbia style was created by Janice R. Walker and Todd Taylor to give detailed guidelines for citing internet sources."
+   ],
+   "matches": null,
+   "id": "p53"
+  },
+  {
+   "name": "Janice R. Walker",
+   "kind": "item",
+   "passages": [
+    "The Columbia style was created by Janice R. Walker and Todd Taylor to give detailed guidelines for citing internet sources."
+   ],
+   "matches": null,
+   "id": "p54"
+  },
+  {
+   "name": "Todd Taylor",
+   "kind": "item",
+   "passages": [
+    "The Columbia style was created by Janice R. Walker and Todd Taylor to give detailed guidelines for citing internet sources."
+   ],
+   "matches": null,
+   "id": "p55"
+  },
+  {
+   "source": "Parenthetical referencing",
+   "target": "Harvard referencing",
+   "relation": "also known as",
+   "kind": "relation",
+   "passages": [
+    "Parenthetical referencing, also known as Harvard referencing, has full or partial, in-text, citations enclosed in circular brackets and embedded in the paragraph."
+   ],
+   "matches": null,
+   "id": "p56"
+  },
+  {
+   "source": "Chicago Manual of Style",
+   "target": "parenthetical and note citation systems",
+   "relation": "covers",
+   "kind": "relation",
+   "passages": [
+    "Some style guides, such as the Chicago Manual of Style, are quite flexible and cover both parenthetical and note citation systems."
+   ],
+   "matches": null,
+   "id": "p57"
+  },
+  {
+   "source": "MLA",
+   "target": "a single citation system",
+   "relation": "specify formats within",
+   "kind": "relation",
+   "passages": [
+    "Others, such as MLA and APA styles, specify formats within the context of a single citation system."
+   ],
+   "matches": null,
+   "id": "p58"
+  },
+  {
+   "source": "APA",
+   "target": "a single citation system",
+   "relation": "specify formats within",
+   "kind": "relation",
+   "passages": [
+    "Others, such as MLA and APA styles, specify formats within the context of a single citation system."
+   ],
+   "matches": null,
+   "id": "p59"
+  },
+  {
+   "source": "Stephanus pagination",
+   "target": "Plato",
+   "relation": "for",
+   "kind": "relation",
+   "passages": [
+    "Stephanus pagination for Plato; Bekker numbers for Aristotle; citing the Bible by book, chapter and verse; or Shakespeare notation by play."
+   ],
+   "matches": null,
+   "id": "p60"
+  },
+  {
+   "source": "Bekker numbers",
+   "target": "Aristotle",
+   "relation": "for",
+   "kind": "relation",
+   "passages": [
+    "Stephanus pagination for Plato; Bekker numbers for Aristotle; citing the Bible by book, chapter and verse; or Shakespeare notation by play."
+   ],
+   "matches": null,
+   "id": "p61"
+  },
+  {
+   "source": "Turabian style",
+   "target": "it",
+   "relation": "derives from",
+   "kind": "relation",
+   "passages": [
+    "The closely related Turabian style\u2014which derives from it\u2014is for student references, and is distinguished from the CMOS by omission of quotation marks in reference lists, and mandatory access date citation."
+   ],
+   "matches": null,
+   "id": "p62"
+  },
+  {
+   "source": "Columbia style",
+   "target": "Janice R. Walker and Todd Taylor",
+   "relation": "was created by",
+   "kind": "relation",
+   "passages": [
+    "The Columbia style was created by Janice R. Walker and Todd Taylor to give detailed guidelines for citing internet sources."
+   ],
+   "matches": null,
+   "id": "p63"
+  },
+  {
+   "name": "Evidence Explained: Citing History Sources from Artifacts to Cyberspace",
+   "kind": "item",
+   "passages": [
+    "Evidence Explained: Citing History Sources from Artifacts to Cyberspace by Elizabeth Shown Mills covers primary sources not included in CMOS, such as censuses, court, land, government, business, and church records."
+   ],
+   "matches": null,
+   "id": "p64"
+  },
+  {
+   "name": "Elizabeth Shown Mills",
+   "kind": "item",
+   "passages": [
+    "Evidence Explained: Citing History Sources from Artifacts to Cyberspace by Elizabeth Shown Mills covers primary sources not included in CMOS, such as censuses, court, land, government, business, and church records."
+   ],
+   "matches": null,
+   "id": "p65"
+  },
+  {
+   "name": "Harvard referencing (or author-date system)",
+   "kind": "item",
+   "passages": [
+    "Harvard referencing (or author-date system) is a specific kind of parenthetical referencing."
+   ],
+   "matches": null,
+   "id": "p66"
+  },
+  {
+   "name": "British Standards Institution",
+   "kind": "item",
+   "passages": [
+    "Parenthetical referencing is recommended by both the British Standards Institution and the Modern Language Association."
+   ],
+   "matches": null,
+   "id": "p67"
+  },
+  {
+   "name": "Modern Language Association",
+   "kind": "item",
+   "passages": [
+    "Parenthetical referencing is recommended by both the British Standards Institution and the Modern Language Association."
+   ],
+   "matches": null,
+   "id": "p68"
+  },
+  {
+   "name": "MLA style",
+   "kind": "item",
+   "passages": [
+    "MLA style was developed by the Modern Language Association and is most often used in the arts and the humanities, particularly in English studies, other literary studies, including comparative literature and literary criticism in languages other than English (\"foreign languages\"), and some interdisciplinary studies, such as cultural studies, drama and theatre, film, and other media, including television."
+   ],
+   "matches": null,
+   "id": "p69"
+  },
+  {
+   "name": "MHRA Style Guide",
+   "kind": "item",
+   "passages": [
+    "The MHRA Style Guide is published by the Modern Humanities Research Association (MHRA) and most widely used in the arts and humanities in the United Kingdom, where the MHRA is based."
+   ],
+   "matches": null,
+   "id": "p70"
+  },
+  {
+   "name": "Modern Humanities Research Association (MHRA)",
+   "kind": "item",
+   "passages": [
+    "The MHRA Style Guide is published by the Modern Humanities Research Association (MHRA) and most widely used in the arts and humanities in the United Kingdom, where the MHRA is based."
+   ],
+   "matches": null,
+   "id": "p71"
+  },
+  {
+   "name": "The Bluebook",
+   "kind": "item",
+   "passages": [
+    "The Bluebook is a citation system traditionally used in American academic legal writing, and the Bluebook (or similar systems derived from it) are used by many courts."
+   ],
+   "matches": null,
+   "id": "p72"
+  },
+  {
+   "source": "Harvard referencing (or author-date system)",
+   "target": "Parenthetical referencing",
+   "relation": "is a specific kind of",
+   "kind": "relation",
+   "passages": [
+    "Harvard referencing (or author-date system) is a specific kind of parenthetical referencing."
+   ],
+   "matches": null,
+   "id": "p73"
+  },
+  {
+   "source": "Parenthetical referencing",
+   "target": "British Standards Institution",
+   "relation": "is recommended by",
+   "kind": "relation",
+   "passages": [
+    "Parenthetical referencing is recommended by both the British Standards Institution and the Modern Language Association."
+   ],
+   "matches": null,
+   "id": "p74"
+  },
+  {
+   "source": "Parenthetical referencing",
+   "target": "Modern Language Association",
+   "relation": "is recommended by",
+   "kind": "relation",
+   "passages": [
+    "Parenthetical referencing is recommended by both the British Standards Institution and the Modern Language Association."
+   ],
+   "matches": null,
+   "id": "p75"
+  },
+  {
+   "source": "MLA style",
+   "target": "Modern Language Association",
+   "relation": "was developed by",
+   "kind": "relation",
+   "passages": [
+    "MLA style was developed by the Modern Language Association and is most often used in the arts and the humanities, particularly in English studies, other literary studies, including comparative literature and literary criticism in languages other than English (\"foreign languages\"), and some interdisciplinary studies, such as cultural studies, drama and theatre, film, and other media, including television."
+   ],
+   "matches": null,
+   "id": "p76"
+  },
+  {
+   "source": "MHRA Style Guide",
+   "target": "Modern Humanities Research Association (MHRA)",
+   "relation": "is published by",
+   "kind": "relation",
+   "passages": [
+    "The MHRA Style Guide is published by the Modern Humanities Research Association (MHRA) and most widely used in the arts and humanities in the United Kingdom, where the MHRA is based."
+   ],
+   "matches": null,
+   "id": "p77"
+  },
+  {
+   "source": "The Bluebook",
+   "target": "American academic legal writing",
+   "relation": "is a citation system traditionally used in",
+   "kind": "relation",
+   "passages": [
+    "The Bluebook is a citation system traditionally used in American academic legal writing, and the Bluebook (or similar systems derived from it) are used by many courts."
+   ],
+   "matches": null,
+   "id": "p78"
+  },
+  {
+   "name": "Canadian Guide to Uniform Legal Citation (AKA McGill Guide)",
+   "kind": "item",
+   "passages": [
+    "The legal citation style used almost universally in Canada is based on the Canadian Guide to Uniform Legal Citation (AKA McGill Guide), published by McGill Law Journal."
+   ],
+   "matches": null,
+   "id": "p79"
+  },
+  {
+   "name": "McGill Law Journal",
+   "kind": "item",
+   "passages": [
+    "The legal citation style used almost universally in Canada is based on the Canadian Guide to Uniform Legal Citation (AKA McGill Guide), published by McGill Law Journal."
+   ],
+   "matches": null,
+   "id": "p80"
+  },
+  {
+   "source": "Canadian Guide to Uniform Legal Citation (AKA McGill Guide)",
+   "target": "McGill Law Journal",
+   "relation": "published by",
+   "kind": "relation",
+   "passages": [
+    "The legal citation style used almost universally in Canada is based on the Canadian Guide to Uniform Legal Citation (AKA McGill Guide), published by McGill Law Journal."
+   ],
+   "matches": null,
+   "id": "p81"
+  }
+ ],
+ "refused": [
+  {
+   "kind": "relation",
+   "text": "sequential numbers refer to footnotes",
+   "passage": "The numbers refer to either footnotes (notes at the end of the page) or endnotes (notes on a page at the end of the paper) that provide source detail.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "sequential numbers refer to endnotes",
+   "passage": "The numbers refer to either footnotes (notes at the end of the page) or endnotes (notes on a page at the end of the paper) that provide source detail.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "MHRA Style Guide is similar to MLA style",
+   "passage": "It is similar to MLA style, but has some differences.",
+   "reason": "relation_ends_not_near_quote"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 5,
+ "seconds": 116.0
+}

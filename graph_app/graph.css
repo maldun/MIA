@@ -101,3 +101,13 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .legend [data-shape=ellipse] .legend-swatch, .legend [data-shape=circle] .legend-swatch { border-radius: 50%; }
 .legend [data-shape=database] .legend-swatch { border-radius: 40% / 30%; }
 .legend [data-shape=hexagon] .legend-swatch { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: var(--text-muted); }
+/* G-V4.BUILDER (REQ-GA-200 to 208): the build part under the picture and the original proposal beside a changed item */
+.build-part { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: var(--text-sm); }
+.build-part h3 { margin: 0; font-size: var(--text-sm); }
+.build-part[hidden], .build-part [hidden] { display: none; }
+.build-result { flex: 1 1 100%; overflow-wrap: anywhere; }
+.build-result p { margin: 0; }
+.build-warning { border: 1px solid var(--danger); border-radius: var(--radius-sm); padding: var(--space-2); }
+.build-result td { padding-right: var(--space-2); vertical-align: top; }
+[data-original] { border-left: 3px solid var(--warn); padding-left: var(--space-2); }
+[data-original-field][data-changed] { color: var(--warn); }

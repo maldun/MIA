@@ -98,7 +98,7 @@ Tests of this part alone against the mocks of its neighbours. Interfaces: IF-203
 | TC-WFM-057 | REQ-WFM-057 | Component | 2 | component test with the mocks of the neighbouring interfaces; one skill marked unconverted, one marked converted, each with an old and a converted version | AC-34: the unconverted skill runs its old skill file and pipeline and its converted version is never used; the converted skill runs the converted version | exact |
 | TC-WFM-058 | REQ-WFM-058 | Component | 2 | the fake model server of `pipeline.py` with scripted replies; old runner and converted skill run the same input for each of the 5 converted skills that call a model | AC-34: the recorded lists of model calls (order, prompt, options) are equal; one changed option or prompt makes the check fail and names the first differing call | exact |
 | TC-WFM-059 | REQ-WFM-059 | Component | 2 | scripted run files of `eval_decide.py` for three skills: 17 of 20 right, 15 of 20 right twice, and a run of another suite | AC-34: the first skill is accepted; the second stays unconverted after the re-run; the third is not decided and stays unconverted | exact |
-| TC-WFM-060 | REQ-WFM-060 | Inspection | 1 | the record of the 15 skills of v0.1.0 read by a script and by a person | AC-34: each skill names its form and either a verdict with suite, run and pins or a reason; the nine interface skills carry the reason of the owner of 2026-11-07 | exact |
+| TC-WFM-060 | REQ-WFM-060 | Inspection | 1 | the record of every skill file in `skills/` read by a script and by a person; a planted skill file with no record and no reason | AC-34: each skill names its form and either a verdict with suite, run and pins or a reason; the planted skill is named as lacking both; a reason that names the user interface says it is revisited in another goal | exact |
 | TC-WFM-061 | REQ-WFM-061 | Component | 2 | component test with the mocks of the neighbouring interfaces; a state of 2 skills, 2 workflow graphs, 1 context graph, 3 transforms (trusted tested, trusted draft, untrusted retired) and the pin MP-light | AC-40: the snapshot "before-rework" holds all 8 items with version, trust and lifecycle and the pin | exact |
 | TC-WFM-062 | REQ-WFM-062 | Component | 2 | component test with the mocks of the neighbouring interfaces; two snapshots taken at two different times by the owner | AC-40: both are listed with name, time and author | exact |
 | TC-WFM-063 | REQ-WFM-063 | Component | 2 | component test with the mocks of the neighbouring interfaces; state S2 differs from snapshot "a" | AC-40: restoring "a" first creates a snapshot named "before restore of a" with S2 and the owner as author; restoring that snapshot gives S2 back | exact |
@@ -148,9 +148,10 @@ TC-WFM-110 to 114 (the five eval criteria of the converted skills) are statistic
 
 ### TC-WFM-060 – Record of the check
 - Verifies: REQ-WFM-060
-- Given: the record of the 15 skills of v0.1.0: chat, check_speech, memory_write, summarize, research, plan_question, verify_claim, verify_computable, extract_claims, extract_claims_rules, review_abstract, review_full, review_keywords, review_section, review_summary
-- When: a script lists the record and a person reads it
-- Then: every skill names the form it runs on; the six skills with an equivalence requirement carry suite, run, pins and verdict (or the reason that it stays old); the nine others (chat, check_speech, memory_write, summarize and the five review skills) carry the reason "part of the user interface, stays on the old runner, revisited in a later goal" (owner, 2026-11-07)
+- Given: the skill files of `skills/` (every one, whatever their number); a copy of that folder with one more skill file that no table knows
+- When: a script lists the record of each folder and a person reads it
+- Then: every skill of `skills/` names the form it runs on (`old` or `converted`) and carries either suite, run, pins and verdict or a reason; the copy's extra skill is named as lacking both; a reason that names the user interface also says "another goal" or "later goal"
+- And: the check itself is shown able to fail on hand-made records (no form, neither verdict nor reason, a user-interface reason without the revisit)
 
 ### TC-WFM-061 – Take a snapshot
 - Verifies: REQ-WFM-061

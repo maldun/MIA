@@ -1,0 +1,30 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "arxiv_2410.05779.txt",
+  "sha256": "0ec97eee0077eebc3b3919d740568fd204dc317b21afa84fcd993a3be2d8c556",
+  "format": "txt",
+  "chars": 1487
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "LightRAG: Simple and Fast Retrieval-Augmented Generation Retrieval-Augmented Gen",
+   "passage": "LightRAG: Simple and Fast Retrieval-Augmented Generation Retrieval-Augmented Gen",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 1,
+ "seconds": 0.0
+}

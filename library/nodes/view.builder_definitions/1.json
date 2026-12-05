@@ -1,0 +1,144 @@
+{
+ "id": "view.builder_definitions",
+ "version": 1,
+ "kind": "model",
+ "title": "Definitions and facts of a chunk",
+ "description": "Option 1's step: the definitions and stated facts of a chunk, each with a quote. Code checks every quote and term against the document (code.check_chunk).",
+ "tags": [
+  "builder",
+  "context",
+  "view",
+  "structured"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "text"
+   ],
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "definitions",
+    "facts"
+   ],
+   "properties": {
+    "definitions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "term",
+       "definition",
+       "quote"
+      ],
+      "properties": {
+       "term": {
+        "type": "string"
+       },
+       "definition": {
+        "type": "string"
+       },
+       "quote": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "facts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "statement",
+       "quote"
+      ],
+      "properties": {
+       "statement": {
+        "type": "string"
+       },
+       "quote": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "body": {
+  "system": "",
+  "template": "Extract the definitions and the stated facts from the text.\nA definition says what a term means. A stated fact is something the text states as true: a number, a date, a cause,\na result or a property of a named thing.\nRules: use terms exactly as written in the text. Only state what the text says; do not infer and do not add knowledge.\nWrite each definition and each fact as one short sentence that restates its quote.\nEvery definition and every fact needs a quote: one sentence copied word for word from the text that states it.\nA definition's quote must contain its term. Skip examples, questions and opinions.\n\nTEXT:\n{{text}}",
+  "schema": {
+   "type": "object",
+   "required": [
+    "definitions",
+    "facts"
+   ],
+   "properties": {
+    "definitions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "term",
+       "definition",
+       "quote"
+      ],
+      "properties": {
+       "term": {
+        "type": "string"
+       },
+       "definition": {
+        "type": "string"
+       },
+       "quote": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "facts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "statement",
+       "quote"
+      ],
+      "properties": {
+       "statement": {
+        "type": "string"
+       },
+       "quote": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "retries": 0,
+  "plain": "reading definitions and facts"
+ },
+ "cost": {
+  "seconds": 30
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "spike C option 1's prompt, ported unchanged (D-525, D-872); no system text and one request, as the oracle"
+ }
+}

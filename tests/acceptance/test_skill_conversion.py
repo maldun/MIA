@@ -1,11 +1,12 @@
 """
-Acceptance tests of the conversion of the skills (G-V2.CONVERT): TC-WFM-057, 058, 059, 060, 069 and 115 (REQ-WFM-057, -058, -059, -060, -069, -115) against
+Acceptance tests of the conversion of the skills (G-V2.CONVERT): TC-WFM-057, 058, 059, 060 (general since A-307), 069 and 115 (REQ-WFM-057, -058, -059, -060, -069, -115) against
 skill_converter.py. RED until T-CV-02 to T-CV-08: the stubs return nothing. No model runs: the old runner is driven by scripted replies and recorded
 (tests/helpers/call_recording.py, T-CV-01); TC-WFM-110 to 114 are stage 4 eval runs and are not written here.
 Run with: python tests/acceptance/test_skill_conversion.py
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,9 +35,6 @@ INPUTS = {"research": {"question": "When did the Rivertown Bridge open to traffi
           "verify_computable": {"claim": "1628.89 euros is what 1000 euros grow to at 5 percent interest per year in 10 years", "data_description": "principal, rate, years, claimed",
                                 "data": {"principal": 1000, "rate": 5, "years": 10, "claimed": 1628.89}},
           "extract_claims": {"text": "Quick check of the budget: 12 * 1.5 + 3 = 21, so we stay within limits."}}
-ALL_SKILLS = ["chat", "check_speech", "extract_claims", "extract_claims_rules", "memory_write", "plan_question", "research", "review_abstract", "review_full",
-              "review_keywords", "review_section", "review_summary", "summarize", "verify_claim", "verify_computable"]
-SIX = ["research", "plan_question", "verify_claim", "verify_computable", "extract_claims", "extract_claims_rules"]
 
 
 def old_run(skill, folder):
@@ -153,20 +151,48 @@ class AcceptOnTheCriterion(unittest.TestCase):
         self.assertEqual((out["verdict"], out["accepted"]), ("NOT DECIDED", False))
 
 
+def record_problems(records):
+    """the names of the skills whose record has no form, or neither an equivalence record (suite, run, pins, verdict) nor a reason, or whose reason names
+    the user interface without saying that it is revisited in another goal (REQ-WFM-060); no list of skills, so a new skill is judged like the others"""
+    out = []
+    for name, rec in sorted(records.items()):
+        checked = all(rec.get(k) for k in ("suite", "run", "pins", "verdict"))
+        reason = str(rec.get("reason", "")).strip()
+        if rec.get("form") not in ("old", "converted") or not (checked or reason):
+            out.append(name)
+        elif "user interface" in reason and not ("later goal" in reason or "another goal" in reason):
+            out.append(name)
+    return out
+
+
 class RecordOfTheCheck(unittest.TestCase):
     @mark.req("REQ-WFM-060")
     def test_every_skill_names_its_form_and_a_verdict_or_a_reason(self):
-        """TC-WFM-060: the 15 skills of v0.1.0 each name the form; the six with an equivalence requirement carry suite, run, pins and verdict or a reason; the nine others the reason of the owner (part of the user interface, revisited in another goal)."""
+        """TC-WFM-060: every skill file of skills/, whatever their number, is in the record and names its form and either suite, run, pins and verdict or a reason."""
         records = C.conversion_records(SKILLS)
-        self.assertEqual(sorted(records), ALL_SKILLS)
-        for name, rec in records.items():
-            self.assertIn(rec.get("form"), ("old", "converted"), name)
-            if name in SIX:
-                self.assertTrue(all(rec.get(k) for k in ("suite", "run", "pins", "verdict")) or rec.get("reason"), name)
-            else:
-                self.assertEqual(rec["form"], "old", name)
-                self.assertIn("user interface", rec.get("reason", ""), name)
-                self.assertTrue("later goal" in rec["reason"] or "another goal" in rec["reason"], name)
+        self.assertEqual(sorted(records), sorted(f[:-3] for f in os.listdir(SKILLS) if f.endswith(".md")))
+        self.assertGreaterEqual(len(records), 1)
+        self.assertEqual(record_problems(records), [])
+
+    @mark.req("REQ-WFM-060")
+    def test_a_skill_with_neither_a_record_nor_a_reason_is_named(self):
+        """TC-WFM-060: a copy of skills/ with one more skill file that no table knows: its record has neither an equivalence record nor a reason, and the check names it."""
+        with tempfile.TemporaryDirectory() as folder:
+            for f in os.listdir(SKILLS):
+                if f.endswith(".md"):
+                    shutil.copy(os.path.join(SKILLS, f), folder)
+            shutil.copy(os.path.join(SKILLS, "chat.md"), os.path.join(folder, "planted_skill.md"))
+            self.assertEqual(record_problems(C.conversion_records(folder)), ["planted_skill"])
+
+    @mark.req("REQ-WFM-060")
+    def test_the_check_can_fail_on_hand_made_records(self):
+        """TC-WFM-060: no form; neither verdict nor reason; a verdict with a missing run; a user-interface reason without the revisit: each is named; a complete record and a plain reason are not."""
+        bad = {"no_form": {"reason": "r"}, "nothing": {"form": "old"}, "no_run": {"form": "converted", "suite": "S", "pins": "P", "verdict": "PASS"},
+               "ui": {"form": "old", "reason": "old runner: part of the user interface"}}
+        good = {"full": {"form": "converted", "suite": "S", "run": "r1", "pins": "P", "verdict": "PASS"}, "plain": {"form": "converted", "reason": "new, no earlier form"},
+                "ui": {"form": "old", "reason": "part of the user interface, revisited in another goal"}}
+        self.assertEqual(record_problems(bad), ["no_form", "no_run", "nothing", "ui"])
+        self.assertEqual(record_problems(good), [])
 
 
 class SettingsAreVersioned(unittest.TestCase):

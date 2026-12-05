@@ -1,0 +1,48 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Retrieval_augmented_generation.txt",
+  "sha256": "8e419946e508a13451eb9711dfe36db96ba41f779c077d2c5636ae8eb6543e27",
+  "format": "txt",
+  "chars": 10648
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "Retrieval-augmented generation (RAG) is a technique that enables large language ",
+   "passage": "Retrieval-augmented generation (RAG) is a technique that enables large language ",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "This technique has been called \"prompt stuffing.\" Without prompt stuffing, the L",
+   "passage": "This technique has been called \"prompt stuffing.\" Without prompt stuffing, the L",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "Various enhancements can improve the way similarities are calculated in the vect",
+   "passage": "Various enhancements can improve the way similarities are calculated in the vect",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "== Challenges == RAG does not prevent hallucinations in LLMs. According to Ars T",
+   "passage": "== Challenges == RAG does not prevent hallucinations in LLMs. According to Ars T",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 4,
+ "seconds": 0.0
+}
