@@ -22,3 +22,7 @@ REQ-CGB-029 (A-306): the quality of the proposals that the builder gives through
 - Rule (NFR-23, TC-CGB-054): of the 120 at most **4 invented** and at least **91 right**. `score_054.py` applies it; `spikes/lightrag/score_marks.py` gives the shares and the table per document (its 68 %/5 % bar is the older form of the same rule).
 - The result goes into the verification report (REQ-CGB-029 met or not met) and, if met, is the evidence for the measured pair MP-light with items and relations on the shipped path.
 - Limits to note: proposals of one document are not independent (the n6 plan's caveat); 13 documents, mostly general English prose; no neighbour-rule or definitions/facts evidence.
+
+## Attempt log
+- **Attempt 1, 2026-12-05 15:08 to 15:14 (invalid, kept in `run-attempt-1-invalid/`):** the Ollama container was restarted during the run (the run log of Core shows "Server disconnected without sending a response" and "Connection reset by peer"); 11 of the 13 documents gave 0 proposals, every chunk a `bad_reply`. The draw was run once on that record by mistake (a pool of 2 documents), looked at only by its counts (120 from 2 documents), never shown to the owner and never marked; `sample.json` and the page were deleted. The seed and the rule of the draw stay as written above; no individual proposal of attempt 1 was read.
+- Note for the report: a failing model server is turned into `bad_reply` per chunk and the build ends `done` with no proposals (on_error `default` of the two view nodes); see finding V-15.
