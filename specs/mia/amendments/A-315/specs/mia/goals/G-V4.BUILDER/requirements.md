@@ -826,7 +826,7 @@
 ### REQ-GA-211 – The source of a connection and its changed passages
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: ED
-- Text: Where a connection came from a build, the detail panel of the graph app shall show its document and passage, the original beside it when its relation differs, and the word changed with the differing characters beside a passage marked changed.
+- Text: Where a connection came from a build, the detail panel of the graph app shall show its document and passages, its original relation when that differs, and changed beside a passage marked changed.
 - Rationale: A-315 (the owner, 2026-12-05: "extend A-314 for connections"). A build saves its relations as connections that carry the same mark as an item (IF-106), and TC-CGB-054 judges relations only, yet the panel of a selected connection showed nothing of it (REQ-GA-205 and REQ-GA-210 name items). Only the relation of a connection can differ from its original proposal: its ends are items, shown by their own panels.
 - Parent: HR-003
 - Priority: Should
