@@ -1,0 +1,24 @@
+# Sample plan of TC-CGB-054 (REQ-CGB-029): the quality of the shipped path
+
+Written 2026-12-05 by the verifying session (Claude Sonnet 5.5) **before any result of the run was read**; the owner marks alone. Status: draft until the owner has marked.
+
+## What is decided
+REQ-CGB-029 (A-306): the quality of the proposals that the builder gives through the shipped model path, on a new sample drawn from a recorded run of that path and marked by the owner (NFR-23). The marks of the spike's transport (n6, sample A) are not carried over (V-1).
+
+## The run (step 1, `run_shipped_path.py`)
+- The shipped path as the app wires it: `Core` over `OllamaModel` with the Python `ollama` client, `context_builder.core_build(core)`, the stored workflow `context.build` through the skill `context_build` (MP-light, `gemma4:12b-it-qat`, digest in `run/run-info.json`), the options the skill sets (`num_ctx` 8192, `temperature` 0, `think` false). Commit of the code in `run/run-info.json`.
+- The 13 sample documents of `tests/helpers/builder_oracle/docs`, one build each, no graph chosen (no matches). Each record (IF-107) is in `run/<document>.json` with the seconds; nothing is tuned after the marking.
+- The measured pair today is MP-light with items and relations (D-882); the proposals of that pair are `item` and `relation`. Definitions and facts are not produced on MP-light and are not sampled.
+
+## The draw (step 2, `draw_and_page.py`)
+- **Seed 20261123** (the seed the test spec names for the samples of NFR-23), fixed here, before the draw and before any mark.
+- Pool: the accepted proposals (`proposals` of the records) of kind `item` and `relation`, sorted by document, kind, id before the draw.
+- Per document up to **6 items and 3 relations**, drawn at random; the shortfall of small documents and the rest up to **120** is drawn at random from what is left of all documents. Then all 120 in one random order across documents, ids `T001` to `T120`.
+- Total **120** proposals. Reading of "per kind": the measured pair "items and relations" is one kind of NFR-23, as in the n6 sample (120 marks, items and relations mixed). If the owner reads it as 120 items **and** 120 relations, the sample must be extended by a written decision with its seed before the new cards are looked at (n6-sample-plan.md section 5).
+- The draw is made once. The drawn list is `sample.json`, the page is `marking-page.html`.
+
+## The marks and the rule
+- The owner marks every card on the page: right / right but useless / wrong / invented, with an optional comment; the answers are saved from the page as `tc-cgb-054-marks.json`.
+- Rule (NFR-23, TC-CGB-054): of the 120 at most **4 invented** and at least **91 right**. `score_054.py` applies it; `spikes/lightrag/score_marks.py` gives the shares and the table per document (its 68 %/5 % bar is the older form of the same rule).
+- The result goes into the verification report (REQ-CGB-029 met or not met) and, if met, is the evidence for the measured pair MP-light with items and relations on the shipped path.
+- Limits to note: proposals of one document are not independent (the n6 plan's caveat); 13 documents, mostly general English prose; no neighbour-rule or definitions/facts evidence.
