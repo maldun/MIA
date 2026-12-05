@@ -99,15 +99,15 @@
 ### REQ-CGB-050 – A model server that fails ends the run
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: WF
-- Text: When a request of a builder run to the model server ends in a connection error, the builder shall end the run as failed with the sentence of REQ-RUN-003 and save no version.
-- Rationale: a connection error is a server that cannot be reached, drops the connection or ends the request without an answer. V-15, found when Ollama was restarted during a run on 2026-12-05: the dropped connection ("Server disconnected without sending a response") became `bad_reply` for every chunk, the build ended `done` with no proposals and the route saved an empty version; `bad_reply` is a reply that does not fit the schema (REQ-CGB-018), not a server error. Refused or reset connections already end the run (`pipeline_model._unreachable`).
+- Text: When a builder request to the model server ends in a connection error or a read timeout, the builder shall end the run with the sentence of REQ-RUN-003 as error and save no version.
+- Rationale: a connection error is a server that cannot be reached, drops the connection or ends the request without an answer. V-15, found when Ollama was restarted during a run on 2026-12-05: the dropped connection ("Server disconnected without sending a response") became `bad_reply` for every chunk, the build ended `done` with no proposals and the route saved an empty version; `bad_reply` is a reply that does not fit the schema (REQ-CGB-018), not a server error. Refused or reset connections already end the run (`pipeline_model._unreachable`). A read that times out is a server that does not answer, not a reply that fails the schema, so it ends the run too (D-951, V-20); no retry (D-949). The run log's status of such a run is `error` with the sentence as its error (REQ-RUN-003); `failed` is the state of the route (IF-106) (V-18).
 - Parent: HR-001
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: with each of three errors from the model client (connection refused, connection reset, the server drops the connection without an answer) a build through `Core` raises with the sentence of REQ-RUN-003 and the run record is `failed`; through the route the run's state is `failed` with that sentence as `error` and the chosen graph keeps its version; a reply that does not fit the schema still gives `bad_reply` and the run ends `done`
+- Acceptance criterion: with each of five errors from the model client (connection refused, connection reset, the server drops the connection without an answer, the connection ends while the answer is read, a read timeout) a build through `Core` raises with the sentence of REQ-RUN-003 and the run log's status is `error` with that sentence; through the route the run's state is `failed` with that sentence as `error` and the chosen graph keeps its version; a reply that does not fit the schema still gives `bad_reply` and the run ends `done`
 - Verified by: TC-CGB-059, TC-CGB-060
 - Status: Draft
-- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-313, V-15), needs the owner's approval
+- History: G-V4.BUILDER Verify round two, 2026-12-05, new (A-313, V-15), needs the owner's approval; A-316 (D-951): read timeout named, run log word `error` (V-18, V-20)
 
 ### REQ-CGB-005 – Text and Markdown are read as they are
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
@@ -317,7 +317,7 @@
 - Level: low   Subject: ContextGraphBuilder   Node: N-6.1
 - Group: CK
 - Text: The check step of the Context-graph builder shall give every passage of an accepted proposal the match `verbatim` when it stands in the document as given (white space aside), otherwise `changed` with the differing characters.
-- Rationale: the comparison of REQ-CGB-014 to 017 is loose on purpose (case, punctuation and other characters are ignored); the record now says where it was used, so that the owner can skip verbatim passages and look at changed ones (marking of TC-CGB-054, 2026-12-05). A passage with words left out is still refused (owner, A-312). "Differ" is read against the first stretch of the document whose words (letters and digits, case ignored) equal the passage's words; `changes` lists, in order, each piece only the document or only the passage has, from a character comparison of the white-space-squashed texts (IF-107 v1).
+- Rationale: the comparison of REQ-CGB-014 to 017 is loose on purpose (case, punctuation and other characters are ignored); the record now says where it was used, so that the owner can skip verbatim passages and look at changed ones (marking of TC-CGB-054, 2026-12-05). A passage with words left out is still refused (owner, A-312). "Differ" is read against the first stretch of the document whose words (letters and digits, case ignored) equal the passage's words, taken as whole words if there is one, else inside longer words, with the punctuation that sticks to its ends (A-316, V-20); `changes` lists, in order, each piece only the document or only the passage has, from a character comparison of the white-space-squashed texts (IF-107 v1).
 - Parent: HR-012
 - Priority: Should
 - Verification method: Test
