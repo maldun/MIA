@@ -45,6 +45,9 @@ Proposed verdict of round two: **Not verified yet, one blocking finding (V-12, a
 | V-2, V-3, V-4, V-7, V-8 | fixed and re-checked above (V-3 TC-WFM-060 and V-4 TC-GA-066 green; but V-3's cause came back as V-12) |
 | V-5, V-6, V-9, V-10, V-11 | accepted or routed (D-946) |
 
+### Follow-up wanted by the owner (not blocking)
+`follow-up-quote-check.md` (same folder): the builder's check logs, per accepted passage, whether it is verbatim or changed (REQ-CGB-048, record field) and one `quote_check` event per run (REQ-CGB-049); words left out stay refused. Draft only; it needs an A-number and a task after V-12 and V-15.
+
 ### Open: TC-CGB-054 (REQ-CGB-029)
 Prepared, not decided. The plan, the driver, the draw and the scorer are in `specs/mia/goals/G-V4.BUILDER/sample-054/` (`sample-plan.md`, seed 20261123 written before any result was read). **Two runs of the shipped path on the 13 documents failed** (2026-12-05: Ollama was restarted, then gone; both kept as `run-attempt-1-invalid/` and `run-attempt-2-invalid/`; V-15 is what the builder did with it). No valid run, no draw and no marking page exist yet; the plan's last lines name the two commands to run once Ollama is up. A new sample of at least 120 proposals per measured kind (items and relations, MP-light) has to be drawn with a seed fixed before any mark from a logged run of the shipped path (the 13 documents through `core_build`, the Python client). That is a long real-model run (the old figure was 344 s for one large document) and a new marking page for the owner (`spikes/lightrag/make_marking_n6.py` is the model for it). The marks are the owner's alone; `spikes/lightrag/score_marks.py` scores them (at most 4 invented, at least 91 right). Until then REQ-CGB-029 stays **open** and the n6 marks are not carried over (V-1).
 
