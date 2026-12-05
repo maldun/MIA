@@ -9,7 +9,7 @@ Status: **drafted; for the owner's install.**
   - TC-CGB-059 and TC-CGB-060 red for the dropped connection; then the fix: name `RemoteProtocolError` (and `ReadError`, the same class of failure) in `pipeline_model._unreachable` (one shared place; the chat and every skill then say "Can't reach my brain" for a dropped connection too), covered by a test of `_unreachable` in `tests/test_pipeline_model.py` style. The model nodes keep `on_error: default` for replies that do not fit.
   - Version bumps are not needed if only `pipeline_model.py` changes (no prompt, schema, node or pipeline change); say so in the implementation log.
 
-## Open points for the owner
+## Open points for the owner (1 and 2 decided by the owner, D-949, 2026-12-05: shared `_unreachable` fix, no retry)
 1. **Where to fix:** the shared `_unreachable` (recommended: one rule for every model call; side effect on the chat and the skills) or only for the builder (its model nodes `on_error: fail`, which would also fail a chunk whose reply does not fit the schema: that loses `bad_reply`). The draft states the requirement for the builder only; the shared fix satisfies it.
 2. **Retry:** the draft ends the run at the first dropped connection (the owner starts the build again; a second build of the same document adds its connections again and the save is refused, D-943, so a retry by hand is safe only after nothing was saved: it was not). Alternative: one retry of the request before failing.
 3. REQ-CGB-050 is `Draft`; the owner approves it.
