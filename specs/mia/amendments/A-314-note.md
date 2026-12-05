@@ -16,5 +16,5 @@ Status: **drafted; for the owner's install.**
 
 ## Open points for the owner
 1. The text of the line: `changed: I → i, . → (nothing)` lists every pair of the character comparison; with many small differences the line gets long. Alternative (with the same cut as open point 2 of A-312): only the count (`changed: 2 differences`).
-2. Connections carry the field in their mark but the panel shows no source for them (REQ-GA-205), so nothing is shown there; say so if connections should show their passage too (a larger change).
+2. (Decided, D-950: connections show it too, drafted as A-315.) Connections carry the field in their mark but the panel shows no source for them (REQ-GA-205), so nothing is shown there; say so if connections should show their passage too (a larger change).
 3. REQ-GA-210 is `Draft`; the owner approves it.
