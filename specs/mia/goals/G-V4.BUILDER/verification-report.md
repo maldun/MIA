@@ -1,16 +1,54 @@
 # Verification report: G-V4.BUILDER (the context-graph builder)
 
 **Goal:** G-V4.BUILDER (subgoal of G-V4), supervised
-**Branch:** goal/v4.builder @ `ecfa069c`   **Parent line of work:** goal/v4 (merged in once, `b46e1d80`)   **Plan baseline:** tag `plan-baseline-builder` (`b311d65e`)
-**Date:** 2026-12-01   **Reviewers:** (human review pending: see "Transcript review"), Claude Sonnet 5.5 (AI; fresh session, signs this report as the verifier; did not see the implementation)
+**Branch:** goal/v4.builder @ `01c14fa1` (round two; round one was `ecfa069c`)   **Parent line of work:** goal/v4 (merged in once, `b46e1d80`)   **Plan baseline:** tag `plan-baseline-builder` (`b311d65e`)
+**Date:** 2026-12-01 (round one), 2026-12-05 (round two)   **Reviewers:** (human review pending: see "Transcript review"), Claude Sonnet 5.5 (AI; fresh session, signs this report as the verifier; did not see the implementation)
 **Reference host:** the owner's host (Fedora, RX 7800 XT 16 GB), Ollama at `127.0.0.1:11434`, Python 3.12 venv `mia312`. **Pins held:** MP-light `gemma4:12b-it-qat` sha256:38044be4…, MP-full `gemma4:26b` sha256:001e5daf… (the digests assert of TC-CGB-024 passed for both).
 
 ## Verdict
 **[ ] Verified   [ ] Verified with accepted deviations   [ ] Not verified**   (the owner ticks one; not pre-filled)
 
-Proposed by: Claude Sonnet 5.5, 2026-12-01: **Not verified.** Four findings block (V-1 to V-4), and V-1 and V-2 need the owner's decision before anything is built. The rest of the branch is in good order: all 62 requirements have a test row and a marker (58 clean), the builder acceptance modules, the JS tests and the real-model network check (TC-CGB-051) are green, and no protected file changed without an installed amendment. Approved by: –
+**Round two (2026-12-05) proposes: Not verified yet** (V-12, four protected tests miss the second skill file; REQ-CGB-029 awaits the owner's marks); see "Round two" below. Round one, 2026-12-01: **Not verified.** Four findings block (V-1 to V-4), and V-1 and V-2 need the owner's decision before anything is built. The rest of the branch is in good order: all 62 requirements have a test row and a marker (58 clean), the builder acceptance modules, the JS tests and the real-model network check (TC-CGB-051) are green, and no protected file changed without an installed amendment. Approved by: –
 
-## What blocks (read this first)
+## Round two (2026-12-05, Claude Sonnet 5.5, a fresh session that did not fix anything)
+Proposed verdict of round two: **Not verified yet, one blocking finding (V-12, a protected-test count) and one open piece of evidence (TC-CGB-054, the owner's marks).** Everything else of round one is fixed or accepted (D-945 to D-947).
+
+| Check | Result |
+|---|---|
+| Protected files vs `plan-baseline-builder` | 20 files changed since the baseline that `goal/v4` did not also change; each appears in an installed amendment (A-294, A-296 to A-304, A-306 to A-308) and **18 equal the latest amendment copy byte for byte**. The other 2 (`test_run_graph_order.py`, `rules_graphs.py`) differ only by `goal/v4`'s A-225 and A-229 (CONTEXT), as in round one. `eval/baselines`, `benchmarks` unchanged. `eval/suites/builder_equiv` is the plan's. |
+| Unit suite (`unittest discover -s tests`, venv python, started with output to a file) | **2814 run, OK, 4 skipped, 2 expected failures** (878 s); the shutdown tests passed too. |
+| Acceptance, 112 modules one by one | 104 OK. **8 not OK:** `test_decide_guard.py`, `test_judge_calibration.py` (V-9, as before); **4 caused by this branch (V-12)**: `test_graph_loader.py` TC-GTB-052, `test_run_graph_order.py` TC-WFM-186, `test_rules_measures.py` TC-RUN-040, `test_migration_writers.py` TC-WFM-216 (all four are OK on `goal/v4` `fd38db20`); **2 red on `goal/v4` itself, not BUILDER's (V-13)**: `test_migration_move.py` (1 failure, 4 errors: TC-WFM-204, 208, 217 and 1 more) and `test_migration_two_stores.py` (TC-WFM-218). |
+| Round one's red protected tests | TC-WFM-060 (`test_skill_conversion.py`) and TC-GA-066 (`test_graph_edit_browser.py`): both OK. |
+| JS: `node --test "tests/js/*.test.mjs" tests/acceptance/*.test.mjs tests/acceptance/contract/*.test.mjs` | 423 run, 393 pass, 0 fail, 30 skipped (by design: the "real side" of contract suites runs elsewhere; none is a builder test). The builder page tests: 10 of 10. |
+| TC-CGB-051 on the real stack (image rebuilt from `01c14fa1`, `--add-host ollama:host-gateway`, D-944) | OK, 2 tests, 17 s (HostGuard and the container run). |
+| V-2 re-check | `tests/test_builder_run_record.py` (6 tests, in the green unit suite): a build leaves one run of workflow `context.build`, the event `context_read` is in the run's events, a refusal before the run leaves none, `model=full` names MP-full. `tests/test_web_app_wiring.py` checks that `web_app.py` uses `core_build(core)` and no direct `build`. I read `core_build`, `graph_api_v2.create_builder_blueprint` and the `common_operations._late` hook: they match. |
+| Model steps (RT-020 to 024, threat model) | `library/pipelines/context.build` and the two `view.builder_*` nodes name no tool; both skill files carry `tools: []`; `test_builder_red_team.py` green. |
+| Verification matrix | **54 items** (REQ-CGB-001 to 046 as numbered in the goal's `requirements.md`, REQ-GA-200 to 209): all have a test row in `test-spec.md`, and all but one a test file naming it. The one: **REQ-CGB-029 / TC-CGB-054 is inspection** (the owner's marks, A-306): **open**. |
+| Static | `bandit -ll` on `context_builder.py`, `graph_api_v2.py`, `tools/build_context.py`, `web_tools.py`, `common_operations.py`: nothing at medium or above (venv in the scratchpad, since `tool_env.sh` still refuses without gitleaks, V-10). `ruff` C901 (limit 10): `saved_version` 12, `create_builder_blueprint` 18 (the neighbouring `create_graph_v2_blueprint` is 27): noted, not a gap. Secrets scan not run. |
+| Dependency | `pypdf==7.2.0` is the only change of `requirements.txt` (D-525 (8)); not audited (dependency cleanup is its own goal). |
+| Shared code | `web_tools._INJECTION`: the builder phrases and the narrowed `system prompt` pattern (D-874, D-886; web skills get the same hints); `harness.EXPECTATIONS` adds `equal`; both are covered by tests and decisions. |
+| VRAM | `ollama ps` after the run: MP-light `gemma4:12b-it-qat` 7.97 GB fully in VRAM, context 8192, digest `38044be4…` as pinned. Tokens and seconds per run not measured (no model run of the shipped path in this round; see "Not done"). |
+| TC-CGB-024 (regression log) | not run (optional, not gating since A-306). |
+
+### New findings of round two
+| # | Finding | Severity | Destination |
+|---|---|---|---|
+| V-12 | **Four protected tests count skills and do not know the second skill file** `context_build_full.md` (D-947; 17 skills, `ls skills/*.md`). TC-RUN-040: `SKILL_COUNT = 16` (`tests/helpers/rules_graphs.py:34`), got 17. TC-GTB-052 and TC-WFM-186: `ADDED_SINCE_ORACLE = ("context_build.md",)` (line 37) lacks `context_build_full.md`, so the oracle comparison reads a skill the oracle never had. TC-WFM-216: expects 15 skills (`test_migration_writers.py:72`, MIGRATION's test merged in); it was already red with `context_build` alone, so round one's merge into `goal/v4` could have shown it. A-300 and A-307 covered only the first skill. The tests are green on `goal/v4`. | **Medium** (red protected tests on the line of work) | Plan amendment, the owner installs: `SKILL_COUNT` 17, `ADDED_SINCE_ORACLE` plus `context_build_full.md`, TC-WFM-216 to 17 (or "the skills of `goal/v4` plus the builder's two"). The implementer needs an A-number from the owner (BUILDER's block is used up). No code change. |
+| V-13 | `test_migration_move.py` and `test_migration_two_stores.py` fail on `goal/v4` `fd38db20` too (5 tests, e.g. TC-WFM-208 and 217 raise `MigrationRefused: not a real-move report (kind real, nothing moved)`, TC-WFM-218 finds only `verify.single@1` in the graph store). Not BUILDER's code. They were green in MIGRATION's Verify (per its report), so something changed since then, perhaps the date (today 2026-12-05) or the environment; I did not look further. | Medium for `goal/v4` | outside BUILDER: tell the MIGRATION line before its Deploy |
+| V-14 | Not a finding but a note: V-5 (`c10f6e35` labelled `refactor`, history pushed) stays a noted deviation as the owner decided; V-6 goes to the Deploy preflight (D-946). | Info | – |
+
+### Round one's findings now
+| # | State |
+|---|---|
+| V-1 | decided (c) (A-306); REQ-CGB-028 is equality on the same scripted replies only; REQ-CGB-029 needs the new sample (**open**, below) |
+| V-2, V-3, V-4, V-7, V-8 | fixed and re-checked above (V-3 TC-WFM-060 and V-4 TC-GA-066 green; but V-3's cause came back as V-12) |
+| V-5, V-6, V-9, V-10, V-11 | accepted or routed (D-946) |
+
+### Open: TC-CGB-054 (REQ-CGB-029)
+Not run by me. A new sample of at least 120 proposals per measured kind (items and relations, MP-light) has to be drawn with a seed fixed before any mark from a logged run of the shipped path (the 13 documents through `core_build`, the Python client). That is a long real-model run (the old figure was 344 s for one large document) and a new marking page for the owner (`spikes/lightrag/make_marking_n6.py` is the model for it). The marks are the owner's alone; `spikes/lightrag/score_marks.py` scores them (at most 4 invented, at least 91 right). Until then REQ-CGB-029 stays **open** and the n6 marks are not carried over (V-1).
+
+## Round one (2026-12-01, kept as history)
+### What blocks (read this first)
 | # | Finding | Why it blocks |
 |---|---|---|
 | V-1 | **TC-CGB-024 / REQ-CGB-028 fail, with a located cause.** The builder's request differs from spike C's by one field: the Python `ollama` client sends `"tools": []`, the oracle's raw HTTP body has no `tools` key, and that changes the model's reply, deterministically. | An eval criterion is FAIL after the one fresh-process re-run (TR-BUILDER-004). The carry-over of the owner's marks (D-521 (2)) rests on this equality. |
