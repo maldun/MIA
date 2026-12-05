@@ -14,7 +14,7 @@ Status: **drafted; for the owner's install.**
 - **Implement afterwards** (task T-10, test first; TC-CGB-057 and TC-CGB-058 are unprotected tests, e.g. in `tests/test_context_builder.py` and `tests/test_builder_run_record.py` style): a function next to `check` gives a passage's match; `judge`/`fold` carry it with the passage (a proposal merged from two chunks keeps the order, REQ-CGB-019); `record_of` writes `passage_match`; the `quote_check` event goes through `common_operations._event` as `context_read` does; skill and pipeline versions do not change if only Python code changes (no prompt, schema, node or pipeline change: check, and say so in the log). The two builder tests of the route and the command keep working: the route saves the proposals as before (the saved mark is not changed).
 
 ## Open points for the owner
-1. **The editor does not show the match** in this amendment: whether it should (TC-GA-211, reserved, unused) is still undecided; it would need one requirement of group ED, a change of the saved mark (`passage_match` next to `passages`, A-303's shape) and the source panel. Say so and it becomes A-314.
+1. **The editor** shows the match by **A-314** (the owner's decision, 2026-12-05); not in this amendment.
 2. `changes` is a list of pairs from a character comparison. It is exact but can be noisy for a passage that differs in many places (many small pairs). Alternative: only the number of changed characters, no pairs (simpler contract, less to look at).
 3. REQ-CGB-048 and 049 are `Draft`; the owner approves them.
 4. TC-CGB-054 does not depend on this: the sample uses `classify.py` of `sample-054/` (its notion of a shortened passage is wider than the product's `changed`, and is not part of the product).
