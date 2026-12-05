@@ -215,15 +215,22 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       el('pre', { 'data-stored-text': '', class: 'stored-text' }, storedText(stored)));
   }
 
-  /** the parts of a built item (REQ-GA-200, 205): the word proposed, its document and passages, and the original proposal beside the item
-   *  when a field differs, the field marked; all as text */
+  /** the parts of a built item or connection (REQ-GA-200, 205, 210, 211): the word proposed, its document and passages, `changed: <document> → <passage>, …`
+   *  after a passage whose mark entry is changed (an empty side as `(nothing)`), and the original proposal beside the item when a field differs,
+   *  the field marked; all as text */
+  function changedLine(entry) {
+    if (entry?.match !== 'changed') return [];
+    const side = (t) => (t === '' ? '(nothing)' : t);
+    return [el('p', { 'data-passage-changed': '', class: 'field' }, `changed: ${(entry.changes ?? []).map((c) => `${side(c.document)} → ${side(c.passage)}`).join(', ')}`)];
+  }
+
   function sourceParts(step) {
     const source = sourceOf(step?.data);
     if (!source) return [];
     const text = (v) => (typeof v === 'string' ? v : JSON.stringify(v));
     return [el('p', { 'data-proposed': '', class: 'field' }, 'proposed'),
       el('p', { 'data-source-document': '', class: 'field' }, `file: ${source.document}`),
-      ...source.passages.map((p) => el('p', { 'data-source-passage': '', class: 'field' }, `passage: ${p}`)),
+      ...source.passages.flatMap((p, i) => [el('p', { 'data-source-passage': '', class: 'field' }, `passage: ${p}`), ...changedLine(source.passageMatch[i])]),
       ...(source.changed.length ? [el('div', { 'data-original': '', class: 'original' }, el('h4', {}, 'original proposal'),
         ...source.changed.map((c) => el('p', { 'data-original-field': c.name, 'data-changed': '', class: 'field' }, `${c.name}: ${text(c.original)}`)))] : [])];
   }
@@ -330,6 +337,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       const edge = graphShown()?.edges.find((e) => e.id === id);
       if (!edge) return controller.selectNothing();
       showSelection(`connection ${id}`, connectionFields(edge), edge);
+      const text = selection.querySelector('[data-stored-text]');
+      for (const part of sourceParts(edge)) selection.insertBefore(part, text);
       tell(editor.selection, { connection: id });
     },
     /** nothing selected leaves the left column without fields (REQ-GA-044) */

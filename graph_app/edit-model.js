@@ -329,7 +329,8 @@ export function confirmProposed(graph, ids = null) {
   return entries.length ? { graph: next, entries } : null;
 }
 
-/** what the mark of an item says about its source (REQ-GA-205): the document, the passages (the mark's list, A-303) and the
+/** what the mark of an item or connection says about its source (REQ-GA-205, 210, 211): the document, the passages (the mark's list, A-303),
+ *  `passageMatch` (the mark's `passage_match`, IF-107 v1: {match, changes} per passage; [] for a mark written before A-312) and the
  *  fields whose value differs from the original proposal, as {name, original}; only fields the item itself has are compared */
 export function sourceOf(data) {
   const mark = data?.proposed;
@@ -338,7 +339,7 @@ export function sourceOf(data) {
   const original = isObject(mark.original) ? mark.original : {};
   const changed = Object.keys(original).filter((k) => !['type', 'source', 'proposed', 'passages'].includes(k) && k in data && !same(original[k], data[k]))
     .map((name) => ({ name, original: original[name] }));
-  return { document: mark.document, passages, changed };
+  return { document: mark.document, passages, passageMatch: Array.isArray(mark.passage_match) ? mark.passage_match : [], changed };
 }
 
 /** {by, at} of the newest change in `records` (route 5 of IF-104 v2, oldest first) that removed the proposed mark of step `id`, else null (REQ-GA-206) */

@@ -87,6 +87,15 @@ def _late(name):
     return unbound
 
 
+def _quote_checked(collect):
+    """REQ-CGB-049: the builder's collect node ends the check step; its record gives the run one `quote_check` event"""
+    def collected(**args):
+        record = collect(**args)
+        _event(context_builder.quote_check_event(record))
+        return record
+    return collected
+
+
 def pick_field(value, path=""):
     """the part of `value` at a dot-separated path (dict keys, list indexes as numbers); the pick transform of a field reference like `$raw.claims`"""
     here = value
@@ -105,6 +114,7 @@ APP_BUILT = ("citation_check", "web_confirm", "script_check", "script_check_web"
              "read_context")          # read_context: the store is the app's (context_builder.build_read_context, G-V4.BUILDER T-05)
 for _name in APP_BUILT:
     FUNCTIONS[_name] = _late(_name)
+FUNCTIONS["builder_collect"] = _quote_checked(context_builder.node_collect)
 
 
 def bind(name, function):

@@ -5,6 +5,7 @@ Reading, chunks, the two model steps and the checks are spike C's option 1 porte
 carry over only while the builder proposes and refuses exactly what the spike did (REQ-CGB-028). Only the reasons are IF-107's codes."""
 import contextvars
 import copy
+import difflib
 import hashlib
 import io
 import json
@@ -215,6 +216,46 @@ def check(proposal, text):
     return None if _occurs(ends[0], quote) else "quote_without_name"
 
 
+def _squash(s):
+    return " ".join(s.split())
+
+
+def _stretch(passage, text):
+    """the first stretch of the document whose words (letters and digits, case ignored) equal the passage's, with the punctuation that sticks to its
+    ends; whole words first, then inside longer words, because `check` compares normalised strings without word boundaries"""
+    words = re.findall(r"[^\W_]+", passage.casefold())
+    glue = r"[\W_]+"
+    for edge in (r"(?<![^\W_])", ""):
+        found = re.search(edge + glue.join(map(re.escape, words)) + (r"(?![^\W_])" if edge else ""), text, re.IGNORECASE)
+        if found:
+            start, end = found.span()
+            while start and not text[start - 1].isspace() and not text[start - 1].isalnum():
+                start -= 1
+            while end < len(text) and not text[end].isspace() and not text[end].isalnum():
+                end += 1
+            return text[start:end]
+    return ""
+
+
+def passage_match(passage, text):
+    """IF-107 v1, REQ-CGB-048: {"match": "verbatim", "changes": []} when the passage stands in the document as given (white space aside), else
+    "changed" with `changes`, each piece only the document or only the passage has, from a character comparison of the squashed texts"""
+    given = _squash(passage)
+    if given in _squash(text):
+        return {"match": "verbatim", "changes": []}
+    raw = _squash(_stretch(passage, text))
+    changes = [{"document": raw[a0:a1], "passage": given[b0:b1]}
+               for op, a0, a1, b0, b1 in difflib.SequenceMatcher(None, raw, given, autojunk=False).get_opcodes() if op != "equal"]
+    return {"match": "changed", "changes": changes or [{"document": raw, "passage": given}]}
+
+
+def quote_check_event(record):
+    """REQ-CGB-049: the run's one event of the check step: passages per match and the ids of the proposals with a changed passage"""
+    got = [(p["id"], e["match"]) for p in record["proposals"] for e in p["passage_match"]]
+    return {"kind": "quote_check", "verbatim": sum(1 for _, m in got if m == "verbatim"), "changed": sum(1 for _, m in got if m == "changed"),
+            "proposals": list(dict.fromkeys(i for i, m in got if m == "changed"))}
+
+
 # --- the list before the merge (REQ-CGB-018, 028) ---
 
 ITEM_KINDS = (("entity", "entities"), ("relation", "relations"))
@@ -267,12 +308,18 @@ def judge(chunk, got, text, rows, key, detail=None):
     if got is None:
         return {"chunk": chunk[:80], "bad": True, "detail": detail, "rows": []}
     return {"chunk": chunk[:80], "bad": False, "detail": None,
-            "rows": [{"kind": kind, "p": p, "key": list(key(kind, p)), "why": check(p, text)} for kind, field in rows for p in got[field]]}
+            "rows": [_row(kind, p, key, text) for kind, field in rows for p in got[field]]}
+
+
+def _row(kind, p, key, text):
+    why = check(p, text)
+    return {"kind": kind, "p": p, "key": list(key(kind, p)), "why": why, "match": None if why else passage_match(p["quote"], text)}
 
 
 def fold(judged):
-    """"also" is parallel to "accepted": the quotes of later duplicates that pass the checks, the merge's further passages (REQ-CGB-019)"""
-    accepted, refused, also, seen = [], [], [], {}
+    """"also" is parallel to "accepted": the quotes of later duplicates that pass the checks, the merge's further passages (REQ-CGB-019);
+    "match" and "also_match" are the matches of the first quote and of those (REQ-CGB-048)"""
+    accepted, refused, also, seen, match, also_match = [], [], [], {}, [], []
     for j in judged:
         if j["bad"]:
             refused.append({"item": {"chunk": j["chunk"]}, "reason": "bad_reply", "detail": j["detail"]})
@@ -282,6 +329,7 @@ def fold(judged):
             if k in seen:
                 if seen[k] is not None and not why:
                     also[seen[k]].append(p["quote"])
+                    also_match[seen[k]].append(r["match"])
                 continue
             seen[k] = None if why else len(accepted)
             if why:
@@ -289,7 +337,9 @@ def fold(judged):
             else:
                 accepted.append(dict(p, kind=r["kind"]))
                 also.append([])
-    return {"accepted": accepted, "refused": refused, "also": also}
+                match.append(r["match"])
+                also_match.append([])
+    return {"accepted": accepted, "refused": refused, "also": also, "match": match, "also_match": also_match}
 
 
 # --- the flag (REQ-CGB-027) ---
@@ -388,11 +438,14 @@ def _merge(step, graph_items):
     for item_id, item_name in graph_items or []:
         ids.setdefault(same(item_name), item_id)
     out = []
-    for p, more in zip(step["accepted"], step["also"]):
-        passages = list(dict.fromkeys([p["quote"]] + more))
+    for p, more, first, more_match in zip(step["accepted"], step["also"], step["match"], step["also_match"]):
+        pairs = {}
+        for quote, found in zip([p["quote"]] + more, [first] + more_match):
+            pairs.setdefault(quote, found)
+        passages, matches = list(pairs), list(pairs.values())
         kind = {"entity": "item"}.get(p["kind"], p["kind"])
         fields = {"item": ("name",), "relation": ("source", "target", "relation"), "definition": ("term", "definition"), "fact": ("statement",)}[kind]
-        proposal = dict({f: p[f] for f in fields}, kind=kind, passages=passages, matches=None)
+        proposal = dict({f: p[f] for f in fields}, kind=kind, passages=passages, passage_match=matches, matches=None)
         if kind == "item":
             proposal["matches"] = ids.get(same(p["name"]))
         out.append(proposal)
@@ -434,7 +487,8 @@ def saved_version(version, record, run):
     by_name = {same(n["data"].get("name", "")): n["id"] for n in nodes if n["data"].get("type") == "item"}
 
     def mark(p):
-        return {"run": run, "document": doc["name"], "sha256": doc["sha256"], "passages": list(p["passages"]), "original": copy.deepcopy(p)}
+        return {"run": run, "document": doc["name"], "sha256": doc["sha256"], "passages": list(p["passages"]),
+                "passage_match": copy.deepcopy(p["passage_match"]), "original": copy.deepcopy(p)}
 
     def add_category(cid):
         if cid not in [c["id"] for c in categories]:

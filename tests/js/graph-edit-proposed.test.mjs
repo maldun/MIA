@@ -23,7 +23,7 @@ test('REQ-GA-207: confirming all removes every mark', () => {
 
 test('REQ-GA-205: the source lists document and passages (the list of the mark, A-303); a changed field names its original', () => {
   const data = { type: 'item', name: 'A renamed', proposed: mark };
-  assert.deepEqual(sourceOf(data), { document: 'doc.md', passages: ['A is here.', 'A again.'], changed: [{ name: 'name', original: 'A' }] });
+  assert.deepEqual(sourceOf(data), { document: 'doc.md', passages: ['A is here.', 'A again.'], passageMatch: [], changed: [{ name: 'name', original: 'A' }] });
   assert.deepEqual(sourceOf({ name: 'A', proposed: { document: 'd', passages: ['p'], original: { name: 'A', kind: 'item' } } }).changed, []);
   assert.equal(sourceOf({ name: 'A' }), null);
 });
