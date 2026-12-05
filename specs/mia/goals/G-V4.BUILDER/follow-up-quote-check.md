@@ -1,6 +1,6 @@
 # Follow-up proposal: the builder logs how a passage deviates from the source (draft, 2026-12-05)
 
-Status: **proposal, nothing applied**. Source: the owner's wish while marking TC-CGB-054 ("add the verbatim check to the workflow the builder uses, to autocheck if a deviation from the source was identified and to log it"). Decisions (questionnaire, 2026-12-05, both as recommended): (1) a passage that leaves words out stays **refused**; the check only reports what it accepts; (2) a **record field and a run event**, as a **follow-up** after V-12 and V-15, so the Verify of BUILDER does not restart. Proposed by Claude Sonnet 5.5 (the verifying session); the numbers come from the shared register (`REQ-CGB-048`, `REQ-CGB-049`, `TC-CGB-057`, `TC-CGB-058`, `TC-GA-211`, reserved 2026-12-05). **Not allocated:** the amendment number (A-block of the owner, BUILDER's is used up) and the decision number.
+Status: **proposal, nothing applied**. Source: the owner's wish while marking TC-CGB-054 ("add the verbatim check to the workflow the builder uses, to autocheck if a deviation from the source was identified and to log it"). Decisions (questionnaire, 2026-12-05, both as recommended): (1) a passage that leaves words out stays **refused**; the check only reports what it accepts; (2) a **record field and a run event**, as a **follow-up** after V-12 and V-15, so the Verify of BUILDER does not restart. Proposed by Claude Sonnet 5.5 (the verifying session); the numbers come from the shared register (`REQ-CGB-048`, `REQ-CGB-049`, `TC-CGB-057`, `TC-CGB-058`, `TC-GA-211`, reserved 2026-12-05). The amendment is **A-312** (A-block A-310 to A-319 given by the owner, D-948; A-310 is V-12, A-311 the REQ-CGB-037 line, A-313 V-15).
 
 ## What the code does today (read, not changed)
 `context_builder.check` accepts a proposal when `norm(quote) in norm(text)` (`norm` lower-cases, turns `-`, `_` and every other non-word character into a space) and the name checks hold. So a passage that differs from the document only in case, punctuation or markdown characters is accepted, and **the record does not say so**; a passage with words left out is refused as `quote_not_in_document`. On the TC-CGB-054 sample: 117 of 120 passages are verbatim, 3 differ only in characters (`classify.py` of `sample-054/`).
@@ -28,5 +28,4 @@ Status: **proposal, nothing applied**. Source: the owner's wish while marking TC
 None now: the sample uses `classify.py` of `sample-054/`. Once the field exists, the exemption of items becomes the field (`verbatim` or `changed`) and `classify.py` goes.
 
 ## For the owner
-1. An amendment number and a decision number from your blocks (also needed for V-12 and the one-line REQ-CGB-037 amendment).
-2. Whether `changed` should also be marked in the editor beside the proposed mark (TC-GA-211) or only logged.
+1. Whether `changed` should also be marked in the editor beside the proposed mark (TC-GA-211) or only logged.

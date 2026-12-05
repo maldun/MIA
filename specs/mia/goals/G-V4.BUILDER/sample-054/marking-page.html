@@ -439,7 +439,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){s.items.forEach(
  s.missing.forEach(x=>{const m=miss.find(k=>k.dataset.doc===x.doc);if(m)m.value=x.note;});}}catch(e){}
 function tally(){const d=cards.map(c=>(c.querySelector('input[type=radio]:checked')||{}).value).filter(Boolean),n=d.length;
  const r=d.filter(x=>x==='right').length,k=d.filter(x=>x==='invented').length;
- document.getElementById('count').textContent=n+' of '+cards.length+' marked | right '+r+' (draft rule: at least 28 of 40) | invented '+k+' (draft rule: at most 4)';}
+ document.getElementById('count').textContent=n+' of '+cards.length+' marked | right '+r+' (rule D-948: at least 28 of 40) | invented '+k+' (rule D-948: at most 4)';}
 document.addEventListener('input',()=>{store();tally();});store();tally();
 document.getElementById('save').onclick=()=>{const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(collect(),null,1)],{type:'application/json'}));a.download='tc-cgb-054-marks.json';a.click();};

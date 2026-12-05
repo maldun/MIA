@@ -14,7 +14,7 @@ spikes = here.parents[4] / "spikes" / "lightrag"
 PAGE = re.search(r'PAGE = """(.*?)"""\n', (spikes / "make_marking.py").read_text(), re.S).group(1)
 TALLY = """function tally(){const d=cards.map(c=>(c.querySelector('input[type=radio]:checked')||{}).value).filter(Boolean),n=d.length;
  const r=d.filter(x=>x==='right').length,k=d.filter(x=>x==='invented').length;
- document.getElementById('count').textContent=n+' of '+cards.length+' marked | right '+r+' (draft rule: at least 28 of 40) | invented '+k+' (draft rule: at most 4)';}
+ document.getElementById('count').textContent=n+' of '+cards.length+' marked | right '+r+' (rule D-948: at least 28 of 40) | invented '+k+' (rule D-948: at most 4)';}
 document.addEventListener('input',()=>{store();tally();});store();tally();"""
 PAGE = PAGE.replace("</style>", ".chk{margin:4px 0;font-size:.85rem;padding:4px 8px;border-left:4px solid var(--line)}.chk.verbatim{border-color:#2a8a3a}.chk.shortened{border-color:#c98a00}.chk.other{border-color:#c0392b}del{background:#f4c7c3;color:inherit}ins{background:#c9ecd0;color:inherit;text-decoration:underline}.exempt{margin:16px 0}.exempt li{margin:8px 0}</style>")
 PAGE = (PAGE.replace("Spike C: mark the extracted items", "TC-CGB-054: mark the proposals of the shipped path")

@@ -1,6 +1,6 @@
 """TC-CGB-054: scores the owner's marks. The 80 item cards with a verbatim or shortened passage are exempt (owner, 2026-12-05) and counted as
 right by the machine for the "invented" question only; the owner marks the 40 relation cards.
-DRAFT rule (sample-plan.md, until the owner approves it): of the 40 relation cards at most 4 invented and at least 28 right (68 %, spike C's bar).
+Rule approved by the owner 2026-12-05, D-948 (sample-plan.md): of the 40 relation cards at most 4 invented and at least 28 right (68 %, spike C's bar).
 The old reading (120 cards, at most 4 invented, at least 91 right, exempt items counted right) is printed as well, for comparison.
 usage: python3 -I score_054.py tc-cgb-054-marks.json sample.json"""
 import json, sys
@@ -18,7 +18,7 @@ print("relations: right %d, useless %d, wrong %d, invented %d" % (c["right"], c[
 if n < len(manual):
     print("NOT DECIDED: %d cards unmarked" % (len(manual) - n))
 else:
-    print("DRAFT rule (relations: at most 4 invented, at least 28 right of 40): " + ("MET" if c["invented"] <= 4 and c["right"] >= 28 else "NOT MET"))
+    print("rule D-948 (relations: at most 4 invented, at least 28 right of 40): " + ("MET" if c["invented"] <= 4 and c["right"] >= 28 else "NOT MET"))
     print("old reading (120: at most 4 invented, at least 91 right, exempt items right): " + ("MET" if c["invented"] <= 4 and c["right"] + len(exempt) >= 91 else "NOT MET"))
 for doc in dict.fromkeys(i["doc"] for i in manual):
     k = Counter(marks.get(i["id"]) for i in manual if i["doc"] == doc)
