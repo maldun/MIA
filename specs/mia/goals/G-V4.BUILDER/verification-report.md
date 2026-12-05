@@ -58,7 +58,7 @@ Proposed verdict of round two: **Not verified yet, one blocking finding (V-12, a
 `follow-up-quote-check.md` (same folder): the builder's check logs, per accepted passage, whether it is verbatim or changed (REQ-CGB-048, record field) and one `quote_check` event per run (REQ-CGB-049); words left out stay refused. Draft only; it needs an A-number and a task after V-12 and V-15.
 
 ### Open: TC-CGB-054 (REQ-CGB-029)
-**Run valid, marking nearly done, formally not decided.** Plan, driver, draw and scorer: `specs/mia/goals/G-V4.BUILDER/sample-054/` (seed 20261123 before any result; run of 15:40 to 16:01 on 2026-12-05, MP-light digest `38044be4…`, 804 proposals; attempts 1 and 2 invalid, kept). By the owner's decisions the 80 item cards with a verbatim or shortened passage are exempt and the owner marks the 40 relation cards under the rule of D-948 (at most 4 invented, at least 28 right). **Marks received (`tc-cgb-054-marks.json`): 39 of 40 marked: 39 right, 0 useless, 0 wrong, 0 invented; card T028 (Ontology_information_science, "WordNet - upper ontology") is unmarked.** Whatever T028 gets, at least 39 are right and at most 1 is invented, so the rule is met; the score stays NOT DECIDED until the card is marked (`score_054.py`). The earlier plan (120 cards, at most 4 invented, at least 91 right) was replaced by the owner's exemption of items (D-948). The marks are the owner's alone. The n6 marks are not carried over (V-1).
+**Run valid, marks complete: rule of D-948 MET (40 of 40 relations right, 0 invented), decided on 2026-12-05.** Plan, driver, draw and scorer: `specs/mia/goals/G-V4.BUILDER/sample-054/` (seed 20261123 before any result; run of 15:40 to 16:01 on 2026-12-05, MP-light digest `38044be4…`, 804 proposals; attempts 1 and 2 invalid, kept). By the owner's decisions the 80 item cards with a verbatim or shortened passage are exempt and the owner marks the 40 relation cards under the rule of D-948 (at most 4 invented, at least 28 right). **Marks received (`tc-cgb-054-marks.json`, re-downloaded after T028 was marked): 40 of 40 marked: 40 right, 0 useless, 0 wrong, 0 invented (`score_054.py`: MET; the old 120-card reading is MET as well). Only T028 differs from the first download (it was unmarked, now right).** Scope as decided: relations only; the 80 item cards (77 verbatim, 3 shortened) are exempt by the machine check, so items are not judged by the owner's marks and definitions and facts stay unmeasured (D-882). The earlier plan (120 cards, at most 4 invented, at least 91 right) was replaced by the owner's exemption of items (D-948). The marks are the owner's alone. The n6 marks are not carried over (V-1).
 
 ## Round one (2026-12-01, kept as history)
 ### What blocks (read this first)
@@ -201,7 +201,7 @@ None found for BUILDER (no `TD-15x` in use for it; `quality_check.py` not run).
 | V-11 | Feedback slice 1 (after T-07) was not held | Low | accepted deviation by the owner, or hold it with slice 2 (`builder-slices-protocol.md`) |
 
 ## Accepted deviations
-None proposed. V-5, V-6, V-7, V-9, V-11 are candidates for the owner to accept.
+None accepted yet. Candidates for the owner: V-5, V-6, V-9, V-10, V-11, V-24, V-25 and the contract real sides that skip (7 in IF-106, 6 in IF-107). V-7 is closed by A-308. TC-CGB-054 is no longer a candidate: decided MET (40 of 40).
 
 ## Not done in this Verify
 - Transcript review by a person (F): a sample of the builder's real output, and the three chunks where V-1 shows. The owner's marks of NFR-23 are evidence, not this review.
