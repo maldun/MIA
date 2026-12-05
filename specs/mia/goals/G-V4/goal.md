@@ -9,7 +9,7 @@ Opened 2026-11-20 on the owner's request ("G-V4 starts a bigger rework"). Scope 
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4
-- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own); G-V4.KOKORO (the core apart from the web interface, after all other subgoals, D-756)
+- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own); G-V4.CHATPIPE (the chat answers through the pipeline runner and skill files, proposed 2026-12-05, after BUILDER and before KOKORO); G-V4.KOKORO (the core apart from the web interface, after all other subgoals, D-756)
 - Status: Proposed
 
 ## Owner's scope of 2026-11-20 (D-360)
