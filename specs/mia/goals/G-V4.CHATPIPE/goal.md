@@ -11,14 +11,14 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 - Line of work: goal/v4.chatpipe (to be cut from `goal/v4` after G-V4.BUILDER is merged)
 - Subgoals: G-V4.CHATPIPE.EMOTION, then G-V4.CHATPIPE.RECORD, then G-V4.CHATPIPE.LEARN (owner 2026-12-05: "four goals in this order"; this goal is the first of the four, slice 1)
 - Depends on: G-V4.BUILDER merged into `goal/v4` (`read_context`, owner decision 2026-12-05, D-TBD)
-- Order: after BUILDER, before KOKORO (owner 2026-12-05): KOKORO stage 2 must not move the router and call-node design twice
+- Order: **after G-V4.KOKORO, both stages** (owner 2026-12-05, later the same day; D-TBD; this replaces the earlier "after BUILDER, before KOKORO"): the router and call-node design is built once, against the final layout of MIA-kokoro
 - Status: Proposed
 
 ## Owner's decisions of 2026-12-05 (from the Explore questionnaire; record numbers D-TBD)
 1. First slice = rule router + sub-skill files; `Communicator` keeps persona, history, dreaming, emotion mapping and voice callbacks. A decision pipeline for emotions inside `Communicator` may be considered later (candidate slice 2, not in slice 1). The owner added: MIA keeps giving "emotion forgotten"; the pipeline could catch it so that the punishment and the apology are retired. That is slice 2's purpose (see scope and open decision 5).
 2. Router: rule router first. A model router is a later option, after a routing suite is labelled by the owner.
 3. Internet skills: a per-session setting allows or forbids them (default **off**, see "Open: internet setting"). This changes REQ-RUN-001 and needs an amendment; nothing is built on it before the owner approves it.
-4. Order: after BUILDER merge, before KOKORO.
+4. Order: after BUILDER merge (done) and **after KOKORO, both stages** (owner 2026-12-05, replacing the earlier "before KOKORO"). The tolerant reading of the emotion word is not done as a quick fix; it waits for EMOTION.
 5. The three larger directions the owner added are their own goals, in this order after slice 1: EMOTION (silent repair, new emotions that grow, auto-add after repeats with undo), RECORD (recorded sessions with the existing thumbs as feedback), LEARN (weights on the edges of the chat graph, debating nodes; starts with a spike). Their records are `../G-V4.CHATPIPE.EMOTION/goal.md`, `../G-V4.CHATPIPE.RECORD/goal.md`, `../G-V4.CHATPIPE.LEARN/goal.md`.
 6. TTS (speech) stays as it is.
 7. Consequence for slice 1: the chat must become a stored graph with real edges (router to sub-skills), because LEARN stores its weights on those edges; today the chat is one code node and not a converted skill.
@@ -35,14 +35,14 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 | Item | In/Out | Reason |
 |---|---|---|
 | Chat pipeline with rule router and 2 to 4 sub-skill files | in | the owner's wish |
-| Streaming through the existing `converse` code node (parametrised by the chosen sub-skill) | in | no runner change before KOKORO |
+| Streaming through the existing `converse` code node (parametrised by the chosen sub-skill) | in | keeps the runner unchanged in slice 1; reconsider streaming model nodes in Plan now that KOKORO comes first |
 | Token budget for history, memory, context block, sub-skill prompt | in | history is counted in messages today (`communicator.py:479`) and can pass `num_ctx` 8192 |
 | Read of the owner's context graph (`read_context`) | in | after BUILDER merge |
 | Router eval suite and answer-quality cases | in | labelled by the owner; agents never label |
 | Moving persona, history, dreaming, emotion, voice out of `Communicator` | out | stateful, protected by IF-101, IF-201 and `test_chat_skill_turns` |
 | Emotion catch in the pipeline: a step that finds a missing or unknown emotion keyword and repairs it silently, so that the "emotion forgotten" punishment and apology (`penalties.json`, `Communicator.penalize`, `web_app.penalize`) can be retired | out of slice 1, named slice 2 (owner 2026-12-05: "in the future"); the baseline already wants it (BF-2, baseline-requirements.md §173) | the penalty is not retired before the catch is measured on the owner's cases |
 | Model router | out (later option) | one more blocking call against the 10 s first-text target (REQ-RUN-007) |
-| Streaming model nodes | out | new runner capability, collides with KOKORO |
+| Streaming model nodes | out for now, open for Plan | new runner capability; the earlier reason (collision with KOKORO) is gone because KOKORO comes first |
 | Internet skills chosen from a chat message | out until the amendment is approved | REQ-RUN-001, D-133 |
 
 ## First requirement groups (IDs are reserved in Plan through `id_registry.py`)
