@@ -11,6 +11,7 @@ import { loadSettings, saveSettings, validSettings, drawingOptions } from './set
 import { kindOf, isWorkflow } from './step-marks.js';
 import { stepFields, connectionFields, storedText } from './panel.js';
 import { historyEntries, neighbour } from './history.js';
+import { sourceOf, confirmedIn } from './edit-model.js';
 
 /** the areas of a later subgoal: one line naming it, no control (REQ-GA-013) */
 const LATER = {
@@ -82,6 +83,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   let versions = null;     // the versions of the open graph, once its history is opened (REQ-GA-038)
   let storeAnswer = null;  // what the store route said at start (REQ-GA-018)
   let storeFailed = false; // a later route answered 503: the entry says so until a route answers again (V-10)
+  let records = null;      // the record of changes of the open graph, read once for who confirmed an item (REQ-GA-206)
   let working = null;      // the editor's working copy, drawn in place of the shown version (G-V4.EDIT)
   let selected = {};       // {step} or {connection} the owner selected, or {} (kept through a playback, G-V4.REPLAY REQ-GA-120)
   let playPlaces = null;   // the places of the steps of a playback or comparison, null outside one (G-V4.REPLAY REQ-GA-121, 122, D-696)
@@ -161,7 +163,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     if (!drawing) {
       drawing = makeDrawing(canvas);
       drawing.onDragEnd(({ id, x, y }) => { moved[id] = { x: Math.round(x), y: Math.round(y) }; });
-      drawing.onSelect?.(({ step, connection }) => (step ? controller.selectStep(step) : connection ? controller.selectConnection(connection) : controller.selectNothing()));
+      drawing.onSelect?.(({ step, steps, connection }) => (steps ? controller.selectSteps(steps) : step ? controller.selectStep(step)
+        : connection ? controller.selectConnection(connection) : controller.selectNothing()));
       drawing.onConnect?.((ends) => tell(editor.connect, ends));
     }
     return drawing;
@@ -222,7 +225,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   function showSelected() {
     const edge = selected.connection && graphShown()?.edges.find((e) => e.id === selected.connection);
     if (selected.step && picture?.nodes.some((n) => n.id === selected.step)) showStep(selected.step);
-    else if (edge) showSelection(`connection ${edge.id}`, connectionFields(edge), edge);
+    else if (edge) { showSelection(`connection ${edge.id}`, connectionFields(edge), edge); showSourceParts(edge); }
     else selection.replaceChildren(hint);
   }
 
@@ -233,6 +236,13 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     const workflow = isWorkflow(graphShown());
     const kind = step ? kindOf(step, workflow).kind : node.kind;
     showSelection(`step ${id}`, stepFields(step ?? { id }, kind, workflow ? shown.steps?.[id] : null), step ?? { id, missing: true });
+    showSourceParts(step);
+  }
+
+  /** the source passage of a step or connection, above its stored text in the left column (A-314, A-315; kept through a playback) */
+  function showSourceParts(item) {
+    const text = selection.querySelector('[data-stored-text]');
+    for (const part of sourceParts(item)) selection.insertBefore(part, text);
   }
 
   /** a step of the step list: the other way to a step besides the picture, by Tab, the arrow keys and Enter (REQ-GA-041) */
@@ -252,6 +262,38 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     selection.replaceChildren(el('h3', {}, heading),
       ...fields.map(([name, label, value]) => el('p', { 'data-field': name, class: 'field' }, `${label}: ${value}`)),
       el('pre', { 'data-stored-text': '', class: 'stored-text' }, storedText(stored)));
+  }
+
+  /** the parts of a built item or connection (REQ-GA-200, 205, 210, 211): the word proposed, its document and passages, `changed: <document> → <passage>, …`
+   *  after a passage whose mark entry is changed (an empty side as `(nothing)`), and the original proposal beside the item when a field differs,
+   *  the field marked; all as text */
+  function changedLine(entry) {
+    if (entry?.match !== 'changed') return [];
+    const side = (t) => (t === '' ? '(nothing)' : t);
+    return [el('p', { 'data-passage-changed': '', class: 'field' }, `changed: ${(entry.changes ?? []).map((c) => `${side(c.document)} → ${side(c.passage)}`).join(', ')}`)];
+  }
+
+  function sourceParts(step) {
+    const source = sourceOf(step?.data);
+    if (!source) return [];
+    const text = (v) => (typeof v === 'string' ? v : JSON.stringify(v));
+    return [el('p', { 'data-proposed': '', class: 'field' }, 'proposed'),
+      el('p', { 'data-source-document': '', class: 'field' }, `file: ${source.document}`),
+      ...source.passages.flatMap((p, i) => [el('p', { 'data-source-passage': '', class: 'field' }, `passage: ${p}`), ...changedLine(source.passageMatch[i])]),
+      ...(source.changed.length ? [el('div', { 'data-original': '', class: 'original' }, el('h4', {}, 'original proposal'),
+        ...source.changed.map((c) => el('p', { 'data-original-field': c.name, 'data-changed': '', class: 'field' }, `${c.name}: ${text(c.original)}`)))] : [])];
+  }
+
+  /** who removed the proposed mark of a step of the open context graph and when, from its record of changes, read once (REQ-GA-206);
+   *  a store that does not answer shows nothing */
+  async function confirmedLine(id) {
+    try {
+      records ??= await api.changes(openId);
+    } catch {
+      return [];
+    }
+    const found = confirmedIn(records, id);
+    return found ? [el('p', { 'data-confirmed-by': '', class: 'field' }, `confirmed by ${found.by}`), el('p', { 'data-confirmed-at': '', class: 'field' }, `at: ${found.at}`)] : [];
   }
 
   function showHistory() {
@@ -320,13 +362,29 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       if (!picture?.nodes.some((n) => n.id === id)) return controller.selectNothing();
       showStep(id);
       selected = { step: id };
+      const step = graphShown()?.nodes.find((n) => n.id === id);
+      const text = selection.querySelector('[data-stored-text]');
       tell(editor.selection, { step: id });
+      if (step && !step.data?.proposed && shown?.graph.kind === 'context') {
+        const lines = await confirmedLine(id);
+        if (selection.querySelector('h3')?.textContent === `step ${id}`) for (const line of lines) selection.insertBefore(line, text);
+      }
+    },
+    /** several steps selected at once, by the picture or the editor: the left column says how many (REQ-GA-201); one step is selectStep */
+    async selectSteps(ids) {
+      const found = ids.filter((id) => picture?.nodes.some((n) => n.id === id));
+      if (found.length === 1) return controller.selectStep(found[0]);
+      if (!found.length) return controller.selectNothing();
+      selection.replaceChildren(el('h3', {}, `${found.length} steps`), el('p', { 'data-field': 'selected', class: 'field' }, found.join(', ')));
+      drawing?.selectSteps?.(found);
+      tell(editor.selection, { steps: found });
     },
     /** a connection's ends, role and stored text in the left column (REQ-GA-036) */
     async selectConnection(id) {
       const edge = graphShown()?.edges.find((e) => e.id === id);
       if (!edge) return controller.selectNothing();
       showSelection(`connection ${id}`, connectionFields(edge), edge);
+      showSourceParts(edge);
       selected = { connection: id };
       tell(editor.selection, { connection: id });
     },
@@ -447,6 +505,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     shown = answer;
     saved = arrangement.positions;
     versions = null;
+    records = null;
     markOpen();
     draw();
     showHistory();

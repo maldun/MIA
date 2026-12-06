@@ -11,7 +11,7 @@ Proposed 2026-12-01 by the owner (D-756), during BUILDER's Implement. Explore ha
 - Accepted by: [ ] Stefan Reiterer (owner), at the merge into `goal/v4`
 - Line of work: to be cut from `goal/v4` when it starts
 - Worktree: –
-- Depends on: every other G-V4 subgoal merged into `goal/v4` (D-756 (2): done in one go after them)
+- Depends on: every other G-V4 subgoal merged into `goal/v4` (D-756 (2): done in one go after them), **except G-V4.CHATPIPE and its subgoals EMOTION, RECORD, LEARN, which come after KOKORO's two stages** (owner 2026-12-05, D-TBD; changes D-756 (2) for these four)
 - Note: written by the agent 2026-12-01 from the owner's words; the read-only first look below is not Explore
 - Status: Proposed
 

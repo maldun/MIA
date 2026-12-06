@@ -296,3 +296,55 @@ export function choiceOptions(field, lists, current) {
   if (!options.some((o) => o.value === current)) options.push({ value: current, text: current });
   return options;
 }
+
+// ---- the proposals of a build (G-V4.BUILDER REQ-GA-200 to 207): items carry `data.proposed`, the owner removes it by confirming
+
+/** how many items of a working copy still carry the proposed mark */
+export const proposedCount = (graph) => graph.nodes.filter((n) => n.data?.proposed).length;
+
+/** {graph, entries} with the proposed mark removed from the steps `ids` (all marked steps when `ids` is null), one change_step entry each,
+ *  so Keep sends them as the editor's record (REQ-GA-201, 207), and from every marked connection whose ends are then both confirmed
+ *  (REQ-GA-209); null when nothing changes */
+export function confirmProposed(graph, ids = null) {
+  const wanted = ids === null ? null : new Set(ids);
+  const marked = graph.nodes.filter((n) => n.data?.proposed && (wanted === null || wanted.has(n.id)));
+  if (!marked.length && !graph.edges.some((e) => e.data?.proposed)) return null;
+  const next = copy(graph);
+  const entries = [];
+  for (const { id } of marked) {
+    const node = next.nodes.find((n) => n.id === id);
+    const before = copy(node.data);
+    delete node.data.proposed;
+    entries.push(entry('change_step', id, before, copy(node.data)));
+  }
+  // REQ-GA-209: a build's connection is confirmed with its items, once both ends are; one change_connection entry each, so Keep replays it
+  const confirmed = new Set(next.nodes.filter((n) => !n.data?.proposed).map((n) => n.id));
+  for (const edge of next.edges) {
+    if (!edge.data?.proposed || !confirmed.has(edge.from) || !confirmed.has(edge.to)) continue;
+    const before = link(edge);
+    edge.data = copy(edge.data);
+    delete edge.data.proposed;
+    entries.push(entry('change_connection', edge.id, before, link(edge)));
+  }
+  return entries.length ? { graph: next, entries } : null;
+}
+
+/** what the mark of an item or connection says about its source (REQ-GA-205, 210, 211): the document, the passages (the mark's list, A-303),
+ *  `passageMatch` (the mark's `passage_match`, IF-107 v1: {match, changes} per passage; [] for a mark written before A-312) and the
+ *  fields whose value differs from the original proposal, as {name, original}; only fields the item itself has are compared */
+export function sourceOf(data) {
+  const mark = data?.proposed;
+  if (!mark) return null;
+  const passages = Array.isArray(mark.passages) ? mark.passages : [];
+  const original = isObject(mark.original) ? mark.original : {};
+  const changed = Object.keys(original).filter((k) => !['type', 'source', 'proposed', 'passages'].includes(k) && k in data && !same(original[k], data[k]))
+    .map((name) => ({ name, original: original[name] }));
+  return { document: mark.document, passages, passageMatch: Array.isArray(mark.passage_match) ? mark.passage_match : [], changed };
+}
+
+/** {by, at} of the newest change in `records` (route 5 of IF-104 v2, oldest first) that removed the proposed mark of step `id`, else null (REQ-GA-206) */
+export function confirmedIn(records, id) {
+  const found = [...(Array.isArray(records) ? records : [])].reverse().find((r) => (r.entries ?? [])
+    .some((e) => e.op === 'change_step' && e.target === id && e.before?.proposed && !e.after?.proposed));
+  return found ? { by: found.author, at: found.time } : null;
+}

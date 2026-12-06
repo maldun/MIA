@@ -1,6 +1,6 @@
 """
 Acceptance tests of the move, the trial, the removal, the snapshots and the review seed when the library and the stored graphs are kept in two
-stores (amendment A-243, D-575): TC-WFM-218 and TC-WFM-219 (REQ-WFM-229 to 233).
+stores (amendment A-243, D-575): TC-WFM-218 and TC-WFM-219 (REQ-WFM-229 to 233); A-247 (D-583): no old context graph in these stores, the move refuses it (TC-WFM-221).
 
 An installation with "store": "database" keeps the library (the old rows `workflows` and `context_graphs`, the snapshots) on the files store
 `data/db` and the stored graphs in PostgreSQL (web_app: `_votes_store` and `_live_store`). Here the library store is a new files store and the
@@ -64,15 +64,14 @@ class TwoStores(unittest.TestCase):
 class MoveAcrossStores(TwoStores):
     @mark.req("REQ-WFM-229", "REQ-WFM-230", "REQ-WFM-231")
     def test_the_move_reads_the_library_store_and_saves_into_the_graph_store(self):
-        """TC-WFM-218: old review and ctx and the derived document of verify_claim in the library store, verify.single@1 in the graph store: the
-        trial leaves both stores as they were; the real move saves review and ctx with their migrate records into the graph store only, with the
+        """TC-WFM-218: old review and the derived document of verify_claim in the library store, verify.single@1 in the graph store: the
+        trial leaves both stores as they were; the real move saves review with its migrate record into the graph store only, with the
         fingerprint of the library store's old rows; the removal then removes the old rows of the library store and leaves the graph store as it was.
 
-        Example: graphs of the graph store [ctx, review, verify.single@1]; graphs of the library store []; removed [[context_graphs, ctx], [workflows, review], [workflows, verify_claim]].
+        Example: graphs of the graph store [review, verify.single@1]; graphs of the library store []; removed [[workflows, review], [workflows, verify_claim]].
         """
         # Given: the old rows in the library store, the imported verify.single@1 in the graph store
         ms.review_store(self.library)
-        ms.write_old(self.library, "context_graphs", "ctx", ms.CTX_DOC, "owner", ms.STAMPS[1])
         ms.write_old(self.library, "workflows", "verify_claim", ms.derived_document("verify_claim", "verify.single@1"), "sync", ms.STAMPS[1])
         ms.stored(self.graphs, fixture_graph("verify.single@1"), "import")
         rows = ms.old_rows(self.library)
@@ -84,13 +83,13 @@ class MoveAcrossStores(TwoStores):
         ms.assert_throw_away(self, copy)
         # Then: both stores are as before; the throw-away store holds the moved review and the imported graph
         self.assertEqual((entries(self.library), entries(self.graphs)), before)
-        self.assertEqual((trial["kind"], trial["fingerprint"], sorted(FileBackend(copy).ids("graphs"))), ("trial", fingerprint, ["ctx", "review", "verify.single@1"]))
+        self.assertEqual((trial["kind"], trial["fingerprint"], sorted(FileBackend(copy).ids("graphs"))), ("trial", fingerprint, ["review", "verify.single@1"]))
         # When: the real move runs
         real = graph_migration.real_move(Storage(self.library), graphs=Storage(self.graphs))
-        # Then: review and ctx are stored graphs of the graph store with their migrate records; the library store holds no graph record
+        # Then: review is a stored graph of the graph store with its migrate record; the library store holds no graph record
         self.assertEqual((real["moved"], real["fingerprint"]), (True, fingerprint))
-        self.assertEqual(sorted(self.graphs.ids("graphs")), ["ctx", "review", "verify.single@1"])
-        self.assertEqual(sorted(self.graphs.ids("graph_changes")), ["ctx/1", "review/1"])
+        self.assertEqual(sorted(self.graphs.ids("graphs")), ["review", "verify.single@1"])
+        self.assertEqual(sorted(self.graphs.ids("graph_changes")), ["review/1"])
         self.assertEqual({t: self.library.ids(t) for t in GRAPH_GROUP}, {t: [] for t in GRAPH_GROUP})
         self.assertEqual(real["derived"], [{"document": "verify_claim", "skill": "verify_claim", "graph": "verify.single@1"}])
         # And: the old rows of the library store are unchanged
@@ -100,7 +99,7 @@ class MoveAcrossStores(TwoStores):
         report_path, _ = graph_migration.write_report(real, temporary(self, "reports-"))
         answer = graph_migration.remove_old_rows(Storage(self.library), report_path, temporary(self, "archive-"))
         # Then: the old rows of the library store are gone and the graph store is as it was
-        self.assertEqual(sorted(answer["removed"]), [["context_graphs", "ctx"], ["workflows", "review"], ["workflows", "verify_claim"]])
+        self.assertEqual(sorted(answer["removed"]), [["workflows", "review"], ["workflows", "verify_claim"]])
         self.assertEqual((self.library.ids("workflows"), self.library.ids("context_graphs")), ([], []))
         self.assertEqual(entries(self.graphs), stored)
 

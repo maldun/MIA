@@ -159,27 +159,49 @@ package MIA_Architecture {
         end serverSide : GraphApiPort;
         end pageSide : ~GraphApiPort;
     }
+    // IF-106 (A-291, contracts/IF-106-builder-routes.md): one build route for the builder's command and the editor's 'Build from file'
+    item def BuildRequest { attribute fileName : String; attribute graphId : String; attribute model : String; }
+    item def BuildAnswer { doc /* A run id, the state of a build, or its result (IF-107) with the new version of the context graph, or a refusal. */ }
+    port def BuildPort {                          // seen from the backend
+        in item request : BuildRequest;
+        out item answer : BuildAnswer;
+    }
+    interface def BuildRouteLink {
+        end serverSide : BuildPort;
+        end clientSide : ~BuildPort;
+    }
+    // IF-107 (A-291, contracts/IF-107-builder-result.md): the record of a builder run, from the builder's workflow to the build route
+    item def BuilderRunRecord { doc /* Proposals with passages, refused proposals with reasons, matches, limit, flag, unmeasured kinds, model and version. */ }
+    port def BuilderResultPort { out item record : BuilderRunRecord; }
+    interface def BuilderResultLink {
+        end builderSide : BuilderResultPort;
+        end serverSide : ~BuilderResultPort;
+    }
 
     // ---------------------------------------------------------------- the system
 
     part def ContextGraphBuilder {
-        doc /* Target (iteration 2, FR-41, FR-42; its own standalone node N-6, decided 2026-11-04): builds up context graphs from runs and
-               reviews, documents the owner adds, web research results and manual editing. Items derived by a model start as
-               proposals with source and quote; steps read only confirmed items (TB-context). */
-        part contextStore {
-            doc /* The context graphs as typed directed graphs (categories and edge types as JSON schemas); several workflows may share one. */
+        doc /* Target (iteration 2, FR-41, FR-42; node N-6, D-520, A-290, A-291): builds up context graphs from documents the owner
+               adds (runs, reviews and web results later, D-381). No container and no page of its own (D-520, D-534): its workflow
+               `context.build` and node types (N-6.1) run on the pipeline runner in the backend container; its command (N-6.2) posts files
+               to the build route of IF-106, which the editor's 'Build from file' uses too. A build saves the proposals as items marked
+               proposed in a new version of the chosen context graph; the owner confirms them in the editor; steps read only items without
+               the mark, through the read stage `code.read_context` (TB-context, D-529). */
+        port resultOut : BuilderResultPort;       // IF-107: the record of a builder run
+        port buildPort : ~BuildPort;              // IF-106: the command is a client of the build route
+        part workflow {
+            doc /* N-6.1: the stored workflow `context.build` and its node types: read, flag, chunk, a map with the two model steps and the
+                   checks, merge duplicates, collect (REQ-CGB-001 to 032; option 1 of spike C ported unchanged, D-525). */
             @Implementation { :>> status = ImplementationStatus::proposed; }
-            @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
-        part proposer {
-            doc /* Model step that proposes nodes and edges from untrusted text; it can only propose. */
+        part readStage {
+            doc /* N-6.1: the library node `code.read_context`: the confirmed items of the graph named in a step's `descriptor.context`,
+                   best word overlap first, within the budget, never an item marked proposed (REQ-CGB-033 to 038). */
             @Implementation { :>> status = ImplementationStatus::proposed; }
-            @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
-        part confirmation {
-            doc /* The owner confirms or rejects proposals before steps may read them. */
+        part command {
+            doc /* N-6.2: `tools/build_context.py <files or folder>` (REQ-CGB-039 to 043). */
             @Implementation { :>> status = ImplementationStatus::proposed; }
-            @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
     }
 
@@ -222,6 +244,9 @@ package MIA_Architecture {
         interface eventsFromRuntime : EventLink connect taskRuntime.events to observability.sink;
         interface eventsFromResearch : EventLink connect research.events to observability.sink;
         interface graphApiLink : GraphApiLink connect webApp.graphPort to graphApp.graphPort;   // IF-104 v2 (G-V4.VIEW)
+        interface buildLinkCommand : BuildRouteLink connect webApp.buildPort to contextGraphBuilder.buildPort;   // IF-106 (G-V4.BUILDER)
+        interface buildLinkEditor : BuildRouteLink connect webApp.buildPort to graphApp.buildPort;               // IF-106 (G-V4.BUILDER)
+        interface builderResultLink : BuilderResultLink connect contextGraphBuilder.resultOut to webApp.builderResultIn;   // IF-107 (G-V4.BUILDER)
         interface eventsFromVerification : EventLink connect verifier.events to observability.sink;
     }
 
@@ -297,6 +322,8 @@ package MIA_Architecture {
         port chat : ChatPort;
         port expression : ExpressionPort;
         port graphPort : GraphApiPort;
+        port buildPort : BuildPort;                // IF-106 (A-291)
+        port builderResultIn : ~BuilderResultPort; // IF-107 (A-291)
 
         part chatService {
             doc /* chat_send, stop, queue of one, background exchange, deltas, rate limit. */
@@ -368,6 +395,7 @@ package MIA_Architecture {
                and edits each node and edge as a JSON dictionary on the shared database. Text data only.
                G-V4.VIEW: the whole frame of the owner's layout (D-425) in the main app's look (D-431), read-only, through IF-104 v2 only (HR-002). */
         port graphPort : ~GraphApiPort;
+        port buildPort : ~BuildPort;               // IF-106: 'Build from file' in the editor (A-291, D-534)
         part pageFrame {
             doc /* Target (G-V4.VIEW): top band, left column, picture, actions, history and replay row, graph status; the areas of EDIT, REPLAY
                    and RUN present and empty, each with one quiet line; the main app's tokens.css copied unchanged and kept identical by a check,
@@ -971,6 +999,17 @@ package MIA_AgentView {
         @ChangeSource { feedbackId = "FB-01"; iteration = 1; }
         doc /* The digest of one piece of a long skill result, read by the chat step to write the summary (FB-01). */
     }
+    // G-V4.BUILDER (TB-context): a document the owner adds, what the model proposes from it, and the confirmed items a step reads
+    item def BuilderDocument { @Untrusted { origin = "file"; } doc /* The text of a .txt, .md or .pdf document the owner adds; it may hold instruction-like text (NFR-25). */ }
+    item def DocumentChunk { @Untrusted { origin = "file"; } doc /* A piece of a document cut at sentence borders, at most 3000 characters (REQ-CGB-009). */ }
+    item def BuilderProposals { @Untrusted { origin = "model"; } doc /* What a model step of the builder returns for one chunk: names, relations, definitions, facts and quotes, unchecked. */ }
+    item def ProposedContextItem { @Untrusted { origin = "model"; } doc /* A checked proposal saved in a context graph with the mark `proposed`; never given to a step (REQ-CGB-038). */ }
+    item def ConfirmedContextItems { @Untrusted { origin = "user"; } doc /* Items of a context graph without the mark, confirmed by the owner, as text within a step's budget (REQ-CGB-033 to 038). */ }
+    port def DocumentPort { out item document : BuilderDocument; }
+    port def ChunkPort { out item chunk : DocumentChunk; }
+    port def ProposalsPort { out item proposals : BuilderProposals; }
+    port def ProposedItemPort { out item proposed : ProposedContextItem; }
+    port def ConfirmedItemsPort { out item items : ConfirmedContextItems; }
     port def SkillResultPort { out item result : SkillResult; }
     port def SkillDigestPort { out item digest : SkillDigest; }
 
@@ -982,6 +1021,29 @@ package MIA_AgentView {
     part def GraphEditor { doc /* Code: the graph app; sends the edited node or graph as JSON (nodeEditor). */ port editOut : EditPort; }
     part def WorkflowValidator { doc /* Code, boundary TB-edit: checks graph rules and schemas, stores a new version, refuses a broken edit (pipeline_model.py, library.py). */ port editIn : ~EditPort; }
     part def ScriptSandbox { doc /* Code: runs a generated script isolated, no network (sandbox.py, broker.py). */ port scriptIn : ~ScriptPort; }
+    part def BuilderDocumentReader {
+        doc /* Code (N-6.1, G-V4.BUILDER): reads .txt and .md as UTF-8 and a PDF with pypdf; refuses other formats, empty text and non-UTF-8
+               before any model step (REQ-CGB-005 to 008); `check.injection_signals` flags instruction-like text first (REQ-CGB-027). */
+        port documentOut : DocumentPort;
+    }
+    part def BuilderChunker { doc /* Code (N-6.1): option 1's sentence chunker, at most 3000 characters, no overlap; a time gate before each chunk (REQ-CGB-009, 023). */ port documentIn : ~DocumentPort; port chunkOut : ChunkPort; }
+    part def ProposalChecker {
+        doc /* Code (N-6.1), the hard part of TB-context: every name must occur in the document, every quote word for word, both ends of a
+               relation near its quote; refused proposals are listed with the reason; duplicates merged; the proposal limit kept
+               (REQ-CGB-014 to 021, 024). Nothing it passes is confirmed. */
+        port proposalsIn : ~ProposalsPort;
+        port proposedOut : ProposedItemPort;
+    }
+    part def BuildRoute {
+        doc /* Code (N-2.1, IF-106): saves the checked proposals as items marked proposed in one new version of the chosen context graph
+               (REQ-API-092, 093); only the owner (REQ-API-095). The owner confirms in the editor (TB-edit). */
+        port proposedIn : ~ProposedItemPort;
+    }
+    part def ContextReadStage {
+        doc /* Code (N-6.1, `code.read_context`): gives a model step the items of its descriptor's context graph without the mark, best word
+               overlap first, within the budget; records graph and version in its event (REQ-CGB-033 to 038). */
+        port itemsOut : ConfirmedItemsPort;
+    }
     part def SkillRunSource {
         doc /* Code (FB-01): the skill-turn relay; reads the full result from the run store, cuts it into pieces of a share of
                the context, hands short results and the declared phases straight to the chat step. */
@@ -1012,6 +1074,23 @@ package MIA_AgentView {
         @ChangeSource { feedbackId = "FB-01"; iteration = 1; }
         port resultIn : ~SkillResultPort;
         port digestOut : SkillDigestPort;
+    }
+    part def ItemProposalStep {
+        doc /* G-V4.BUILDER, N-6.1: items and relations of one chunk with a quote each; option 1's prompt and schema, unchanged (REQ-CGB-010).
+               It proposes only: its answer passes ProposalChecker and becomes items marked proposed. secondBudget: about 27 s per chunk on
+               MP-light in spike C (18 min for 10 documents), rounded up; about 45 s on MP-full (sample B run). */
+        @ModelStep { schema = "option1.SCHEMA (entities, relations)"; tools = ""; tokenBudget = 8192; secondBudget = 30.0; pin = "MP-light"; criterion = "REQ-CGB-028, REQ-CGB-029 (equivalence); NFR-23 by the owner's marks"; }
+        @TrustBoundary { boundary = "TB-context"; threats = "THR-014, THR-015, THR-016"; }
+        port chunkIn : ~ChunkPort;
+        port proposalsOut : ProposalsPort;
+    }
+    part def DefinitionProposalStep {
+        doc /* G-V4.BUILDER, N-6.1: definitions and stated facts of one chunk, quoted word for word; option_df's prompt and schema (REQ-CGB-011).
+               Runs only while (model, definitions and facts) is a measured pair (REQ-CGB-032; MP-light since D-535). */
+        @ModelStep { schema = "option_df.SCHEMA (definitions, facts)"; tools = ""; tokenBudget = 8192; secondBudget = 30.0; pin = "MP-light"; criterion = "REQ-CGB-028, REQ-CGB-029 (equivalence); NFR-23 by the owner's marks"; }
+        @TrustBoundary { boundary = "TB-context"; threats = "THR-014, THR-015, THR-016"; }
+        port chunkIn : ~ChunkPort;
+        port proposalsOut : ProposalsPort;
     }
     part def PlanStep {
         doc /* Sub-questions or a typed plan for a compound question. Skill plan_question. */
@@ -1118,6 +1197,13 @@ package MIA_AgentView {
         part fullScreener : ReviewFullStep;
         part summariser : ReviewSummaryStep;
         part skillRuns : SkillRunSource;
+        part documentReader : BuilderDocumentReader;      // G-V4.BUILDER
+        part chunker : BuilderChunker;
+        part itemProposer : ItemProposalStep;
+        part definitionProposer : DefinitionProposalStep;
+        part proposalChecker : ProposalChecker;
+        part buildRoute : BuildRoute;
+        part contextReader : ContextReadStage;
         part digester : SkillDigestStep;
 
         flow of UserMessage from intake.messageOut to chat.userIn;
@@ -1140,6 +1226,13 @@ package MIA_AgentView {
         flow of SkillResult from skillRuns.resultOut to chat.resultIn;
         flow of SkillResult from skillRuns.resultOut to digester.resultIn;
         flow of SkillDigest from digester.digestOut to chat.digestIn;
+        flow of BuilderDocument from documentReader.documentOut to chunker.documentIn;              // TB-context
+        flow of DocumentChunk from chunker.chunkOut to itemProposer.chunkIn;
+        flow of DocumentChunk from chunker.chunkOut to definitionProposer.chunkIn;
+        flow of BuilderProposals from itemProposer.proposalsOut to proposalChecker.proposalsIn;
+        flow of BuilderProposals from definitionProposer.proposalsOut to proposalChecker.proposalsIn;
+        flow of ProposedContextItem from proposalChecker.proposedOut to buildRoute.proposedIn;
+        // contextReader.itemsOut feeds the model step of any workflow whose read stage is wired to it (the `{{context}}` slot, D-530); no step reads it yet
     }
 }
 
@@ -1507,6 +1600,16 @@ package MIA_Requirements {
     requirement def <'IF-104'> GraphApiInterface {
         subject mia : MiaSystem;
         doc /* Interface requirement: workflow and graph API of the backend for the graph app. Specified in contracts/IF-104-*.md, tested by its contract suite (specs/mia/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-106'> BuildRouteInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement: the build route of the backend for the builder's command and the editor (G-V4.BUILDER). Specified in contracts/IF-106-builder-routes.md, tested by its contract suite. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-107'> BuilderResultInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement: the record of a builder run, from the builder's workflow to the build route (G-V4.BUILDER). Specified in contracts/IF-107-builder-result.md, tested by its contract suite. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'IF-105'> EvaluationAccessInterface {
@@ -2176,6 +2279,8 @@ package MIA_Requirements {
     requirement if103 : ModelServerInterface;
     requirement if104 : GraphApiInterface;
     requirement if105 : EvaluationAccessInterface;
+    requirement if106 : BuildRouteInterface;
+    requirement if107 : BuilderResultInterface;
     requirement if111 : CharacterBridgeInterface;
     requirement if112 : VoicePlayerInterface;
     requirement if201 : ChatTurnInterface;
@@ -2296,6 +2401,8 @@ package MIA_Allocation {
     satisfy if102 by mia;
     satisfy if103 by mia;
     satisfy if104 by mia;
+    satisfy if106 by mia;
+    satisfy if107 by mia;
     satisfy if105 by mia;
     satisfy if111 by mia;
     satisfy if112 by mia;
@@ -2414,6 +2521,8 @@ package MIA_Allocation {
     allocate if102 to mia.persistence.storageLayer;
     allocate if103 to mia.taskRuntime.modelManager;
     allocate if104 to mia.webApp.presetsApi;
+    allocate if106 to mia.webApp.presetsApi;          // the graph API's blueprint also carries the build route (G-V4.BUILDER)
+    allocate if107 to mia.contextGraphBuilder.workflow;
     allocate if111 to mia.frontEnd.hostBridge;
     allocate if112 to mia.frontEnd.audioPlayer;
     allocate if201 to mia.conversation.communicator;
@@ -2478,9 +2587,9 @@ package MIA_Allocation {
     allocate fr40 to mia.persistence.graphRecords;
     allocate fr40 to mia.persistence.storageLayer;
     allocate fr41 to mia.persistence.graphRecords;
-    allocate fr41 to mia.contextGraphBuilder.contextStore;
-    allocate fr42 to mia.contextGraphBuilder.proposer;
-    allocate fr42 to mia.contextGraphBuilder.confirmation;
+    allocate fr41 to mia.contextGraphBuilder.readStage;
+    allocate fr42 to mia.contextGraphBuilder.workflow;
+    allocate fr42 to mia.contextGraphBuilder.command;
     allocate fr43 to mia.frontEnd.skillsWindow;
     allocate fr43 to mia.graphApp.graphView;
     allocate fr43 to mia.graphApp.nodeEditor;
@@ -7100,6 +7209,301 @@ package MIA_NodeRequirements {
         doc /* The Graph app shall offer the owner in Firefox no way to alter or delete an entry of the record, as AC-3 of the top-level spec walks it. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-CGB-001'> TheBuilderIsTheStoredWorkflowContextBuild_Cgb001 {
+        subject s : ContextGraphBuilder;
+        doc /* The Context-graph builder shall be the stored workflow `context.build` of the kind `workflow`, run by the Pipeline runner from its stored graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-002'> ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002 {
+        subject s : ContextGraphBuilder;
+        doc /* The workflow `context.build` shall consist of the steps read document, flag instruction-like text, cut into chunks, a `map` over the chunks with both model steps and the checks, merge duplicates, and collect. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-003'> ABuilderRunIsRecordedLikeAnyRun_Cgb003 {
+        subject s : ContextGraphBuilder;
+        doc /* When a builder run ends, the run record shall name the workflow `context.build`, its version, the model pin and the document's name and hash. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-004'> TheWorkflowWritesIntoNoContextGraph_Cgb004 {
+        subject s : ContextGraphBuilder;
+        doc /* The workflow `context.build` shall contain no step that writes into a context graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-005'> TextAndMarkdownAreReadAsTheyAre_Cgb005 {
+        subject s : ContextGraphBuilder;
+        doc /* When the owner adds a `.txt` or `.md` document in UTF-8, the read step of the Context-graph builder shall pass its text unchanged to the next step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-006'> TheTextOfAPDF_Cgb006 {
+        subject s : ContextGraphBuilder;
+        doc /* When the owner adds a `.pdf` document, the read step of the Context-graph builder shall pass the text pypdf extracts, page by page, joined by one empty line. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-007'> OtherFormatsAreRefused_Cgb007 {
+        subject s : ContextGraphBuilder;
+        doc /* If the owner adds a document whose name ends neither in `.txt`, `.md` nor `.pdf`, then the builder shall refuse it with a message naming the accepted formats and start no run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-008'> ADocumentWithoutTextIsRefused_Cgb008 {
+        subject s : ContextGraphBuilder;
+        doc /* If the text of an added document is empty after removing white space, or not UTF-8, then the builder shall refuse it with a message naming the reason and start no run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-009'> ChunksAtSentenceBorders_Cgb009 {
+        subject s : ContextGraphBuilder;
+        doc /* The chunk step of the Context-graph builder shall cut the text into the chunks that `option1.chunk` of DEP-8 gives: at sentence borders, at most 3000 characters each, without overlap. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-010'> TheStepForItemsAndRelations_Cgb010 {
+        subject s : ContextGraphBuilder;
+        doc /* The items step of the Context-graph builder shall ask the model once per chunk with the prompt and JSON schema of `option1.py` of DEP-8. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-011'> TheStepForDefinitionsAndFacts_Cgb011 {
+        subject s : ContextGraphBuilder;
+        doc /* The definitions step of the Context-graph builder shall ask the model once per chunk with the prompt and JSON schema of `option_df.py` of DEP-8. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-012'> TheModelOptionsOfOption1_Cgb012 {
+        subject s : ContextGraphBuilder;
+        doc /* The two model steps of the Context-graph builder shall call the model with `num_ctx` 8192, temperature 0 and thinking off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-013'> TheModelOfARun_Cgb013 {
+        subject s : ContextGraphBuilder;
+        doc /* The Context-graph builder shall run with MP-light, or with MP-full when the owner chooses it for that run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-044'> OneWarmUpRequestBeforeTheFirstChunk_Cgb044 {
+        subject s : ContextGraphBuilder;
+        doc /* Before it reads the first chunk, the builder shall send the model one fixed request, the definitions prompt on the text "A sample is a set of documents that the owner marks." with the options of REQ-CGB-012 and the pin of the run, drop its answer, and go on when the request fails. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-014'> AnItemSNameMustOccurInTheDocument_Cgb014 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse an item or relation whose name, or either end's name, does not occur in the document under the spike's name comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-015'> ADefinitionOrFactMustQuoteWordForWord_Cgb015 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse a definition or stated fact whose quoted passage does not occur in the document under the spike's quote comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-016'> AnItemSQuoteMustNameIt_Cgb016 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse an item whose quote is not a passage of the document or does not contain the item's name. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-017'> BothEndsOfARelationInItsQuote_Cgb017 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse a relation unless both ends occur in its quote under the spike's name comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-018'> RefusedProposalsAreListedWithTheirReason_Cgb018 {
+        subject s : ContextGraphBuilder;
+        doc /* The collect step of the Context-graph builder shall list every refused proposal with its kind, name or text, passage and one reason from the fixed list of IF-107. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-019'> SameNamesAreOneProposal_Cgb019 {
+        subject s : ContextGraphBuilder;
+        doc /* The merge step of the Context-graph builder shall show accepted items with the same name as one proposal that lists all their passages, the first one first. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-020'> MatchesWithTheChosenGraphAreMarked_Cgb020 {
+        subject s : ContextGraphBuilder;
+        doc /* Where the owner chose a context graph for the run, the merge step shall mark each proposal whose name is the same name as a confirmed item of that graph, naming the item. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-021'> TheComparisonRunsBeforeTheMerge_Cgb021 {
+        subject s : ContextGraphBuilder;
+        doc /* The workflow of the Context-graph builder shall pass the proposals to the merge step only after every check, so that the list before the merge is the one option 1 gives. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-022'> TheLimitsComeFromSettings_Cgb022 {
+        subject s : ContextGraphBuilder;
+        doc /* The builder of the Context-graph builder shall read its proposal limit and its seconds limit per document from the settings, 300 and 600 when not set. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-023'> NoNewChunkAfterTheSecondsLimit_Cgb023 {
+        subject s : ContextGraphBuilder;
+        doc /* When the seconds limit has passed since the run started, the time gate of the Context-graph builder shall skip every chunk not yet started. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-024'> AtMostTheProposalLimit_Cgb024 {
+        subject s : ContextGraphBuilder;
+        doc /* The collect step of the Context-graph builder shall keep at most the proposal limit of accepted proposals, in document order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-025'> TheLimitReachedIsNamed_Cgb025 {
+        subject s : ContextGraphBuilder;
+        doc /* When a builder run stops at a limit, the result of the Context-graph builder shall name the limit (`seconds` or `proposals`) and the number of chunks not read. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-026'> TheRunBudgetLetsTheGateAct_Cgb026 {
+        subject s : ContextGraphBuilder;
+        doc /* The skill of the builder shall have a run budget of at least the seconds limit plus 300 seconds. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-027'> InstructionLikeTextIsFlagged_Cgb027 {
+        subject s : ContextGraphBuilder;
+        doc /* The flag step of the Context-graph builder shall run `check.injection_signals` over the whole document and put the sentence around every phrase it finds into the run's result before any chunk is read. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-028'> TheWorkflowGivesOption1SProposals_Cgb028 {
+        subject s : ContextGraphBuilder;
+        doc /* The checked proposals of the Context-graph builder before the merge shall equal the proposals of `option1.py` and `option_df.py` on the 13 sample documents, run in the same check. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-029'> TheSpikeReproducesItsMarkedRuns_Cgb029 {
+        subject s : ContextGraphBuilder;
+        doc /* The equivalence check of the Context-graph builder shall confirm that `option1.py` and `option_df.py` reproduce the accepted proposals of the runs the marked samples were drawn from. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-030'> TheMeasuredPairs_Cgb030 {
+        subject s : ContextGraphBuilder;
+        doc /* The builder of the Context-graph builder shall keep the list of measured pairs as a setting, holding MP-light with items and relations, and a pair only when its sample met NFR-23. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-031'> ARunOutsideTheMeasuredPairsIsMarked_Cgb031 {
+        subject s : ContextGraphBuilder;
+        doc /* The result of a builder run shall mark each kind of proposal as unmeasured whose (model pin, kind) is not a measured pair. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-032'> DefinitionsAndFactsAreOfferedOnlyWhenMeasured_Cgb032 {
+        subject s : ContextGraphBuilder;
+        doc /* While (MP-light, definitions and facts) is not a measured pair, the builder shall not run the definitions step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-033'> TheReadStageReadsTheGraphOfItsDescriptor_Cgb033 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall read the context graph named in the `descriptor.context` wired into it, at the version the descriptor names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-034'> WithoutAVersionTheLatest_Cgb034 {
+        subject s : ContextGraphBuilder;
+        doc /* Where the descriptor names no version, the read stage shall read the newest version of the context graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-035'> BestWordOverlapFirst_Cgb035 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall order the items by word overlap with the step's question, highest first, items without overlap last, ties in the order of the graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-036'> NoMoreThanTheBudget_Cgb036 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall give the items in that order while their text fits the smaller of the descriptor's budget and the graph's header budget, counted as characters / 4. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-037'> TheReadStageRecordsWhatItRead_Cgb037 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder's event shall name the context graph, the version read, the number of items given and the tokens they take. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-038'> OnlyConfirmedItemsReachAStep_Cgb038 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall give no item marked proposed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-039'> FilesAndFolders_Cgb039 {
+        subject s : ContextGraphBuilder;
+        doc /* The command of the Context-graph builder shall take files and folders, and for a folder every `.txt`, `.md` and `.pdf` file in it and its sub folders, in name order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-040'> OneBuildPerFileThroughTheRoute_Cgb040 {
+        subject s : ContextGraphBuilder;
+        doc /* The command of the Context-graph builder shall post each file to the build route of IF-106 with the chosen context graph and model, light when not chosen, one file after the other. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-041'> WhatTheCommandPrints_Cgb041 {
+        subject s : ContextGraphBuilder;
+        doc /* When a build ends, the command of the Context-graph builder shall print the file's instruction-like passages first, then the numbers of proposals saved and refused, the refusal reasons and the limit reached. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-042'> AFailedFileDoesNotStopTheOthers_Cgb042 {
+        subject s : ContextGraphBuilder;
+        doc /* If the build of a file is refused or fails, then the command of the Context-graph builder shall print the reason, go on with the next file and end with exit code 1. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-043'> TheOwnerSSession_Cgb043 {
+        subject s : ContextGraphBuilder;
+        doc /* The command of the Context-graph builder shall log in as the owner with the name and password from `MIA_USER` and `MIA_PASSWORD` or, when unset, asked on the terminal. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-200'> ProposedItemsLookDifferent_Ga200 {
+        subject s : GraphApp;
+        doc /* The graph app shall draw an item marked proposed with a dashed outline and the word proposed in its detail panel. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-201'> ConfirmSelected_Ga201 {
+        subject s : GraphApp;
+        doc /* When the owner chooses 'confirm selected', the graph app shall remove the proposed mark of every selected item in the working copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-202'> BuildFromFile_Ga202 {
+        subject s : GraphApp;
+        doc /* While a context graph is open in the editor without unkept changes, the graph app shall offer 'Build from file' with a file field, the light or full model, and 'build'. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-203'> TheWarningBeforeTheProposals_Ga203 {
+        subject s : GraphApp;
+        doc /* When a build's result carries instruction-like text, the graph app shall show the warning with its passages before it loads the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-204'> TheSummaryOfABuild_Ga204 {
+        subject s : GraphApp;
+        doc /* When a build ends, the graph app shall show the numbers of proposals saved and refused, the refusal reasons, the limit reached and the unmeasured kinds, then load the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-205'> TheSourceOfAnItemAndItsOriginal_Ga205 {
+        subject s : GraphApp;
+        doc /* Where an item came from a build, the detail panel of the graph app shall show its document and passage, and, when the item differs from its original proposal, the original beside it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-206'> WhoConfirmedAndWhen_Ga206 {
+        subject s : GraphApp;
+        doc /* The detail panel of the graph app shall show who removed the proposed mark of an item and when, from the graph's record of changes. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-207'> ConfirmAllProposed_Ga207 {
+        subject s : GraphApp;
+        doc /* When the owner chooses 'confirm all proposed' and agrees to the question naming their number, the graph app shall remove the proposed mark of every item of the working copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-208'> TheRefusedProposalsOfABuild_Ga208 {
+        subject s : GraphApp;
+        doc /* The build summary of the graph app shall let the owner expand a list of the refused proposals, each with its passage and reason. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-090'> StartABuild_Api090 {
+        subject s : WebApplication;
+        doc /* When the owner posts a document with a context graph and a model choice, the API of the Web application shall start a builder run and answer its run id. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-091'> TheStateAndResultOfABuild_Api091 {
+        subject s : WebApplication;
+        doc /* The API of the Web application shall answer, for a build's run id, `running` or the run's result (IF-107) with the new version of the context graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-092'> ProposalsSavedAsMarkedItems_Api092 {
+        subject s : WebApplication;
+        doc /* When a builder run ends, the API of the Web application shall save its accepted proposals in one new version of the chosen context graph, each item marked proposed with its source fields. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-093'> CategoriesAndRelationTypesForTheProposals_Api093 {
+        subject s : WebApplication;
+        doc /* When the proposals of a build need a category or relation type the graph's header lacks, the API of the Web application shall add it to the header of the same new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-094'> WithdrawnManualEntryHappensInTheEditor_Api094 {
+        subject s : WebApplication;
+        doc /* The API of the Web application shall not offer a route of its own for manual items. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-API-095'> OnlyTheOwner_Api095 {
+        subject s : WebApplication;
+        doc /* If the build route is called without the owner's session, then the API of the Web application shall refuse it with 403, or 401 without a session, and start nothing. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
 
     requirement r_req_clv_001 : ChatViewWithSenderAndStreaming_Clv001;
     requirement r_req_clv_002 : StopAndQueuePosition_Clv002;
@@ -7989,6 +8393,65 @@ package MIA_NodeRequirements {
     requirement r_req_ga_132 : AC1InTheBrowser_Ga132;
     requirement r_req_ga_133 : AC2InTheBrowser_Ga133;
     requirement r_req_ga_134 : AC3InTheBrowser_Ga134;
+    requirement r_req_cgb_001 : TheBuilderIsTheStoredWorkflowContextBuild_Cgb001;
+    requirement r_req_cgb_002 : ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002;
+    requirement r_req_cgb_003 : ABuilderRunIsRecordedLikeAnyRun_Cgb003;
+    requirement r_req_cgb_004 : TheWorkflowWritesIntoNoContextGraph_Cgb004;
+    requirement r_req_cgb_005 : TextAndMarkdownAreReadAsTheyAre_Cgb005;
+    requirement r_req_cgb_006 : TheTextOfAPDF_Cgb006;
+    requirement r_req_cgb_007 : OtherFormatsAreRefused_Cgb007;
+    requirement r_req_cgb_008 : ADocumentWithoutTextIsRefused_Cgb008;
+    requirement r_req_cgb_009 : ChunksAtSentenceBorders_Cgb009;
+    requirement r_req_cgb_010 : TheStepForItemsAndRelations_Cgb010;
+    requirement r_req_cgb_011 : TheStepForDefinitionsAndFacts_Cgb011;
+    requirement r_req_cgb_012 : TheModelOptionsOfOption1_Cgb012;
+    requirement r_req_cgb_013 : TheModelOfARun_Cgb013;
+    requirement r_req_cgb_044 : OneWarmUpRequestBeforeTheFirstChunk_Cgb044;
+    requirement r_req_cgb_014 : AnItemSNameMustOccurInTheDocument_Cgb014;
+    requirement r_req_cgb_015 : ADefinitionOrFactMustQuoteWordForWord_Cgb015;
+    requirement r_req_cgb_016 : AnItemSQuoteMustNameIt_Cgb016;
+    requirement r_req_cgb_017 : BothEndsOfARelationInItsQuote_Cgb017;
+    requirement r_req_cgb_018 : RefusedProposalsAreListedWithTheirReason_Cgb018;
+    requirement r_req_cgb_019 : SameNamesAreOneProposal_Cgb019;
+    requirement r_req_cgb_020 : MatchesWithTheChosenGraphAreMarked_Cgb020;
+    requirement r_req_cgb_021 : TheComparisonRunsBeforeTheMerge_Cgb021;
+    requirement r_req_cgb_022 : TheLimitsComeFromSettings_Cgb022;
+    requirement r_req_cgb_023 : NoNewChunkAfterTheSecondsLimit_Cgb023;
+    requirement r_req_cgb_024 : AtMostTheProposalLimit_Cgb024;
+    requirement r_req_cgb_025 : TheLimitReachedIsNamed_Cgb025;
+    requirement r_req_cgb_026 : TheRunBudgetLetsTheGateAct_Cgb026;
+    requirement r_req_cgb_027 : InstructionLikeTextIsFlagged_Cgb027;
+    requirement r_req_cgb_028 : TheWorkflowGivesOption1SProposals_Cgb028;
+    requirement r_req_cgb_029 : TheSpikeReproducesItsMarkedRuns_Cgb029;
+    requirement r_req_cgb_030 : TheMeasuredPairs_Cgb030;
+    requirement r_req_cgb_031 : ARunOutsideTheMeasuredPairsIsMarked_Cgb031;
+    requirement r_req_cgb_032 : DefinitionsAndFactsAreOfferedOnlyWhenMeasured_Cgb032;
+    requirement r_req_cgb_033 : TheReadStageReadsTheGraphOfItsDescriptor_Cgb033;
+    requirement r_req_cgb_034 : WithoutAVersionTheLatest_Cgb034;
+    requirement r_req_cgb_035 : BestWordOverlapFirst_Cgb035;
+    requirement r_req_cgb_036 : NoMoreThanTheBudget_Cgb036;
+    requirement r_req_cgb_037 : TheReadStageRecordsWhatItRead_Cgb037;
+    requirement r_req_cgb_038 : OnlyConfirmedItemsReachAStep_Cgb038;
+    requirement r_req_cgb_039 : FilesAndFolders_Cgb039;
+    requirement r_req_cgb_040 : OneBuildPerFileThroughTheRoute_Cgb040;
+    requirement r_req_cgb_041 : WhatTheCommandPrints_Cgb041;
+    requirement r_req_cgb_042 : AFailedFileDoesNotStopTheOthers_Cgb042;
+    requirement r_req_cgb_043 : TheOwnerSSession_Cgb043;
+    requirement r_req_ga_200 : ProposedItemsLookDifferent_Ga200;
+    requirement r_req_ga_201 : ConfirmSelected_Ga201;
+    requirement r_req_ga_202 : BuildFromFile_Ga202;
+    requirement r_req_ga_203 : TheWarningBeforeTheProposals_Ga203;
+    requirement r_req_ga_204 : TheSummaryOfABuild_Ga204;
+    requirement r_req_ga_205 : TheSourceOfAnItemAndItsOriginal_Ga205;
+    requirement r_req_ga_206 : WhoConfirmedAndWhen_Ga206;
+    requirement r_req_ga_207 : ConfirmAllProposed_Ga207;
+    requirement r_req_ga_208 : TheRefusedProposalsOfABuild_Ga208;
+    requirement r_req_api_090 : StartABuild_Api090;
+    requirement r_req_api_091 : TheStateAndResultOfABuild_Api091;
+    requirement r_req_api_092 : ProposalsSavedAsMarkedItems_Api092;
+    requirement r_req_api_093 : CategoriesAndRelationTypesForTheProposals_Api093;
+    requirement r_req_api_094 : WithdrawnManualEntryHappensInTheEditor_Api094;
+    requirement r_req_api_095 : OnlyTheOwner_Api095;
 
     satisfy r_req_clv_001 by mia.frontEnd;
     satisfy r_req_clv_002 by mia.frontEnd;
@@ -8878,6 +9341,65 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_132 by mia.graphApp;
     satisfy r_req_ga_133 by mia.graphApp;
     satisfy r_req_ga_134 by mia.graphApp;
+    satisfy r_req_cgb_001 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_002 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_003 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_004 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_005 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_006 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_007 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_008 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_009 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_010 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_011 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_012 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_013 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_044 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_014 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_015 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_016 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_017 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_018 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_019 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_020 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_021 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_022 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_023 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_024 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_025 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_026 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_027 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_028 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_029 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_030 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_031 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_032 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_033 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_034 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_035 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_036 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_037 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_038 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_039 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_040 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_041 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_042 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_043 by mia.contextGraphBuilder;
+    satisfy r_req_ga_200 by mia.graphApp;
+    satisfy r_req_ga_201 by mia.graphApp;
+    satisfy r_req_ga_202 by mia.graphApp;
+    satisfy r_req_ga_203 by mia.graphApp;
+    satisfy r_req_ga_204 by mia.graphApp;
+    satisfy r_req_ga_205 by mia.graphApp;
+    satisfy r_req_ga_206 by mia.graphApp;
+    satisfy r_req_ga_207 by mia.graphApp;
+    satisfy r_req_ga_208 by mia.graphApp;
+    satisfy r_req_api_090 by mia.webApp;
+    satisfy r_req_api_091 by mia.webApp;
+    satisfy r_req_api_092 by mia.webApp;
+    satisfy r_req_api_093 by mia.webApp;
+    satisfy r_req_api_094 by mia.webApp;
+    satisfy r_req_api_095 by mia.webApp;
     allocate r_req_clv_001 to mia.frontEnd;
     allocate r_req_clv_002 to mia.frontEnd;
     allocate r_req_clv_003 to mia.frontEnd;
@@ -9766,6 +10288,65 @@ package MIA_NodeRequirements {
     allocate r_req_ga_132 to mia.graphApp;
     allocate r_req_ga_133 to mia.graphApp;
     allocate r_req_ga_134 to mia.graphApp;
+    allocate r_req_cgb_001 to mia.contextGraphBuilder;
+    allocate r_req_cgb_002 to mia.contextGraphBuilder;
+    allocate r_req_cgb_003 to mia.contextGraphBuilder;
+    allocate r_req_cgb_004 to mia.contextGraphBuilder;
+    allocate r_req_cgb_005 to mia.contextGraphBuilder;
+    allocate r_req_cgb_006 to mia.contextGraphBuilder;
+    allocate r_req_cgb_007 to mia.contextGraphBuilder;
+    allocate r_req_cgb_008 to mia.contextGraphBuilder;
+    allocate r_req_cgb_009 to mia.contextGraphBuilder;
+    allocate r_req_cgb_010 to mia.contextGraphBuilder;
+    allocate r_req_cgb_011 to mia.contextGraphBuilder;
+    allocate r_req_cgb_012 to mia.contextGraphBuilder;
+    allocate r_req_cgb_013 to mia.contextGraphBuilder;
+    allocate r_req_cgb_044 to mia.contextGraphBuilder;
+    allocate r_req_cgb_014 to mia.contextGraphBuilder;
+    allocate r_req_cgb_015 to mia.contextGraphBuilder;
+    allocate r_req_cgb_016 to mia.contextGraphBuilder;
+    allocate r_req_cgb_017 to mia.contextGraphBuilder;
+    allocate r_req_cgb_018 to mia.contextGraphBuilder;
+    allocate r_req_cgb_019 to mia.contextGraphBuilder;
+    allocate r_req_cgb_020 to mia.contextGraphBuilder;
+    allocate r_req_cgb_021 to mia.contextGraphBuilder;
+    allocate r_req_cgb_022 to mia.contextGraphBuilder;
+    allocate r_req_cgb_023 to mia.contextGraphBuilder;
+    allocate r_req_cgb_024 to mia.contextGraphBuilder;
+    allocate r_req_cgb_025 to mia.contextGraphBuilder;
+    allocate r_req_cgb_026 to mia.contextGraphBuilder;
+    allocate r_req_cgb_027 to mia.contextGraphBuilder;
+    allocate r_req_cgb_028 to mia.contextGraphBuilder;
+    allocate r_req_cgb_029 to mia.contextGraphBuilder;
+    allocate r_req_cgb_030 to mia.contextGraphBuilder;
+    allocate r_req_cgb_031 to mia.contextGraphBuilder;
+    allocate r_req_cgb_032 to mia.contextGraphBuilder;
+    allocate r_req_cgb_033 to mia.contextGraphBuilder;
+    allocate r_req_cgb_034 to mia.contextGraphBuilder;
+    allocate r_req_cgb_035 to mia.contextGraphBuilder;
+    allocate r_req_cgb_036 to mia.contextGraphBuilder;
+    allocate r_req_cgb_037 to mia.contextGraphBuilder;
+    allocate r_req_cgb_038 to mia.contextGraphBuilder;
+    allocate r_req_cgb_039 to mia.contextGraphBuilder;
+    allocate r_req_cgb_040 to mia.contextGraphBuilder;
+    allocate r_req_cgb_041 to mia.contextGraphBuilder;
+    allocate r_req_cgb_042 to mia.contextGraphBuilder;
+    allocate r_req_cgb_043 to mia.contextGraphBuilder;
+    allocate r_req_ga_200 to mia.graphApp;
+    allocate r_req_ga_201 to mia.graphApp;
+    allocate r_req_ga_202 to mia.graphApp;
+    allocate r_req_ga_203 to mia.graphApp;
+    allocate r_req_ga_204 to mia.graphApp;
+    allocate r_req_ga_205 to mia.graphApp;
+    allocate r_req_ga_206 to mia.graphApp;
+    allocate r_req_ga_207 to mia.graphApp;
+    allocate r_req_ga_208 to mia.graphApp;
+    allocate r_req_api_090 to mia.webApp;
+    allocate r_req_api_091 to mia.webApp;
+    allocate r_req_api_092 to mia.webApp;
+    allocate r_req_api_093 to mia.webApp;
+    allocate r_req_api_094 to mia.webApp;
+    allocate r_req_api_095 to mia.webApp;
 
     dependency from r_req_clv_001 to r_req_fe_001;
     dependency from r_req_clv_002 to r_req_fe_002;
@@ -10664,5 +11245,13 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_134 to fr78;
     dependency from r_req_ga_134 to fr79;
     dependency from r_req_ga_134 to fr80;
+    dependency from r_req_cgb_033 to fr41;
+    dependency from r_req_cgb_034 to fr41;
+    dependency from r_req_api_090 to if106;
+    dependency from r_req_api_091 to if106;
+    dependency from r_req_api_092 to if106;
+    dependency from r_req_api_093 to if106;
+    dependency from r_req_api_094 to if106;
+    dependency from r_req_api_095 to if106;
 }
 // END GENERATED: node requirements

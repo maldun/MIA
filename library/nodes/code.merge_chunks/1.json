@@ -1,0 +1,59 @@
+{
+ "id": "code.merge_chunks",
+ "version": 1,
+ "kind": "code",
+ "title": "Merge the checked chunks",
+ "description": "The checked chunks folded into the proposals: the same item once with all its passages (REQ-CGB-019), the refused with their reasons (REQ-CGB-018).",
+ "tags": [
+  "builder",
+  "context",
+  "exact"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "judgements"
+   ],
+   "properties": {
+    "judgements": {
+     "type": "array"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "proposals",
+    "refused",
+    "chunks",
+    "chunks_not_read"
+   ],
+   "properties": {
+    "proposals": {},
+    "refused": {},
+    "chunks": {},
+    "chunks_not_read": {}
+   }
+  }
+ },
+ "params": {},
+ "body": {
+  "function": "builder_merge",
+  "plain": "merging the checked proposals"
+ },
+ "cost": {
+  "seconds": 0.05
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "context_builder.node_merge (G-V4.BUILDER T-04), unit tested"
+ }
+}

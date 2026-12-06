@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(REPO, "tests", "helpers", "mocks"))
 
 from markers import mark                                                      # noqa: E402
 from graph_model_fakes import Script, data_node, make_edge, make_graph, transform_node   # noqa: E402
-from rules_graphs import connection, converted_skills, graph, transform       # noqa: E402
+from rules_graphs import ADDED_SINCE_ORACLE, connection, converted_skills, graph, transform       # noqa: E402
 from run_graphs import acyclic, random_graphs                                 # noqa: E402
 from run_store import git, oracle                                             # noqa: E402
 from graph_model import order_of                                              # noqa: E402
@@ -64,7 +64,7 @@ class OrderOfSteps(unittest.TestCase):
         self.assertEqual(order_of(steps("x", "y", "z", reads=[("x", "y")])), ["y", "z", "x"])
         # And: the order of every converted and every acyclic random graph equals the order recorded at goal/v4 (0 differences)
         recorded = oracle()
-        differences = [name for name, stored in converted_skills() if order_of(stored) != recorded["converted"][name]["order"]]
+        differences = [name for name, stored in converted_skills() if name not in ADDED_SINCE_ORACLE and order_of(stored) != recorded["converted"][name]["order"]]    # A-300
         differences += ["random-%03d" % i for i, (stored, was) in enumerate(zip(random_graphs(), recorded["random"])) if was["order"] is not None and order_of(stored) != was["order"]]
         self.assertEqual(differences, [])
 

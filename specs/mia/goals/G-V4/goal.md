@@ -9,7 +9,7 @@ Opened 2026-11-20 on the owner's request ("G-V4 starts a bigger rework"). Scope 
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4
-- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own)
+- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own); G-V4.KOKORO (the core apart from the web interface, after all other subgoals except CHATPIPE and its children, D-756); G-V4.CHATPIPE (the chat answers through the pipeline runner and skill files, proposed 2026-12-05, after KOKORO's two stages; children EMOTION, RECORD, LEARN)
 - Status: Proposed
 
 ## Owner's scope of 2026-11-20 (D-360)
@@ -111,7 +111,7 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 | N-3.3 Memories, history, feedback (record tables) | real | new tables for the edit log and the arrangement |
 | N-4.1 Evaluation (suites, harness) | real | the equivalence suites |
 | N-5 Graph app (page, vendored vis-network) | real |  |
-| N-6 Context-graph builder (new, own container) | real | new part |
+| N-6 Context-graph builder (new; a workflow on the runner, no container of its own, D-520) | real | new part |
 | local model server with the pinned models (Ollama) | real | the pinned models; scripted replies in the unit tests |
 | compose stack and web routing (Caddy) | real | one origin for page and backend |
 
@@ -151,7 +151,7 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | G-V4.BUILDER                                | [x] Stefan Reiterer (owner) | 2026-11-20 |
 | G-V4.EDITPLUS (split from G-V4.EDIT, D-608) | [X] Stefan Reiterer (owner) | 2026-11-28 |
 | G-V4.TINY                                   | [X] Stefan Reiterer (owner) | 2026-11-29 |
-| G-V4.KOKORO (D-756, after all others)       | [ ] Stefan Reiterer (owner) |            |
+| G-V4.KOKORO (D-756, after all others)       | [X] Stefan Reiterer (owner) | 2026-12-01           |
 
 ## Phases
 | Phase | State | Record or reason |

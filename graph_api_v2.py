@@ -8,13 +8,16 @@ while it does not answer, every graph route says store_unreachable and changes n
 create_app(backend, accounts_store, store, allowed_origins) is the same provider as a Flask app of its own, with the account routes and the guard: the
 entry point the contract suite and the page checks run on.
 """
+import hashlib
 import json
 import math
+import threading
+import uuid
 
 from flask import Blueprint, Flask, g, jsonify, request
 
 try:
-    from . import accounts, accounts_api, graph_model, graph_profiles, graph_rule_set
+    from . import accounts, accounts_api, context_builder, graph_model, graph_profiles, graph_rule_set
     from .graph_store_transfer import lag_summary
     from .storage import Storage, StorageError
     from .toolbox import Toolbox, ToolboxError
@@ -22,6 +25,7 @@ try:
 except ImportError:
     import accounts
     import accounts_api
+    import context_builder
     import graph_model
     import graph_profiles
     import graph_rule_set
@@ -534,9 +538,84 @@ def create_graph_v2_blueprint(backend, store, is_owner, allowed_origins, *, live
     return bp
 
 
-def create_app(backend, accounts_store, store, allowed_origins, *, live=None):
+def create_builder_blueprint(backend, is_owner, allowed_origins, build=None):
+    """the build route of IF-106 (G-V4.BUILDER): a document in, a run started in the background, its state and result out; on success one new version
+    of the chosen context graph holds the accepted proposals marked proposed. `build(name, data, graph_items, model) -> IF-107 record` is the run's
+    seam; without it a run fails (`no_builder`) because the model is wired by the app, not here."""
+    bp = Blueprint("builder", __name__, url_prefix="/api/builder")
+    runs, lock = {}, threading.Lock()      # the lock also keeps two runs on one graph from saving over each other's version
+
+    def error(status, code, **fields):
+        return jsonify({"error": code, **fields}), status
+
+    @bp.before_request
+    def guard():
+        if request.method in WRITES and request.headers.get("Origin") not in allowed_origins():
+            return error(403, "bad_origin")
+        if not getattr(g, "account", None):
+            return error(401, "unauthenticated")
+        if not is_owner(g.account):
+            return error(403, "forbidden")      # a guest neither starts nor reads a build (REQ-API-095)
+        return None
+
+    def run_build(run, name, data, graph_id, model, items, account):
+        try:
+            if build is None:
+                raise RuntimeError("no_builder")
+            record = build(name, data, items, model)
+            record["document"]["sha256"] = hashlib.sha256(data).hexdigest()      # the marks name the bytes this route received
+            with lock:
+                models = graph_model.GraphModel(Storage(backend), account)
+                graph = models.read_graph(graph_id)
+                number = models.graph_versions(graph_id)[-1]["version"]
+                before = {"version": number, "header": {"categories": graph.get("categories", []), "relations": graph.get("relations", [])},
+                          "nodes": graph["nodes"], "edges": graph["edges"]}
+                after = context_builder.saved_version(before, record, run)
+                saved = models.save_graph({**graph, **after["header"], "nodes": after["nodes"], "edges": after["edges"]})
+                if not saved.saved:
+                    raise RuntimeError("save refused: %s" % (saved.rule or saved.detail or "the rules of the context kind"))
+            result = {"state": "done", "result": record, "graph": graph_id, "version": saved.version}
+        except Exception as err:      # a failed run is its answer, never a crashed thread nobody sees (IF-106 `failed`)
+            result = {"state": "failed", "error": str(err) or type(err).__name__}
+        runs[run] = result
+
+    @bp.post("/runs", endpoint="start")
+    def start():
+        upload = request.files.get("file")
+        name, data = (upload.filename or "", upload.read()) if upload else ("", b"")
+        try:
+            context_builder.read_document(name, data)      # the refusals of REQ-CGB-007, 008 before anything starts
+        except context_builder.Refused as err:
+            return error(422, err.code, **({"detail": err.detail} if err.detail else {}))
+        graph_id, model = request.form.get("graph", ""), request.form.get("model", "light")
+        try:
+            graph = graph_model.GraphModel(Storage(backend), g.account).read_graph(graph_id)
+        except StorageError as err:
+            if err.code != "not_found":
+                raise
+            graph = None
+        if graph is None or graph.get("kind") != "context":
+            return error(404, "unknown_graph")
+        if model not in ("light", "full"):
+            return error(422, "bad_model")
+        items = [(n["id"], n["data"].get("name", "")) for n in graph["nodes"] if n["data"].get("type") == "item"]
+        run = uuid.uuid4().hex
+        runs[run] = {"state": "running"}
+        threading.Thread(target=run_build, args=(run, name, data, graph_id, model, items, g.account), daemon=True).start()
+        return jsonify({"run": run}), 202
+
+    @bp.get("/runs/<run>", endpoint="result")
+    def result(run):
+        if run not in runs:
+            return error(404, "unknown_run")
+        return jsonify(runs[run])
+    return bp
+
+
+def create_app(backend, accounts_store, store, allowed_origins, *, live=None, build=None):
     """IF-104 v2 as a Flask app of its own: the account routes of IF-101, the guard, and the v2 routes on `backend` (REQ-API-030); the owner is the first account.
-    `live`: see create_graph_v2_blueprint (keyword only, so the positional calls of VIEW cannot shift, D-470)"""
+    `live`: see create_graph_v2_blueprint (keyword only, so the positional calls of VIEW cannot shift, D-470).
+    `build`: the builder run of the build route (IF-106, G-V4.BUILDER); the seam of the build route (create_builder_blueprint); the tests give it a fixed record"""
     if store not in STORES:
         raise ValueError('the setting "store" must be "files" or "database", not %s' % (_shown(store),))
     origins = list(allowed_origins)
@@ -545,4 +624,5 @@ def create_app(backend, accounts_store, store, allowed_origins, *, live=None):
     app.register_blueprint(accounts_api.create_accounts_blueprint(service))
     accounts_api.install_guard(app, service, open_paths=(), open_prefixes=(), allowed_origins=lambda: origins)
     app.register_blueprint(create_graph_v2_blueprint(backend, store, accounts.owner_check({}, accounts_store), lambda: origins, live=live))
+    app.register_blueprint(create_builder_blueprint(backend, accounts.owner_check({}, accounts_store), lambda: origins, build))
     return app

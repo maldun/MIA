@@ -1,0 +1,30 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "arxiv_2005.11401.txt",
+  "sha256": "500b9a410008a49d72fa5f0624b4a04f56ba2ea73d80f0847ff7e16f699c77c0",
+  "format": "txt",
+  "chars": 1697
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks Large pre-train",
+   "passage": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks Large pre-train",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 1,
+ "seconds": 0.0
+}

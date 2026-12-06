@@ -5,7 +5,8 @@
 - write_old(backend, table, id, doc, author, time): one old version written straight through the backend, below the save path, with a chosen
   author and time (the move must carry both into its `migrate` entry; a rule-breaking document such as a `loop` step can only get in this way).
 - review_store(backend): `workflows/review` in one version by `library` at STAMPS[0]: the store whose fingerprint is computed by hand (FINGERPRINT,
-  CANONICAL; TR-MIGRATION-004). three_versions_store(backend): `review` in three versions (library, owner, owner) and the context graph `ctx` (TC-WFM-200).
+  CANONICAL; TR-MIGRATION-004). three_versions_store(backend): `review` in three versions (library, owner, owner) (TC-WFM-200; A-247: no context graph,
+  an old context graph is never moved and would stop the move, see context_store and TC-WFM-221).
 - old_rows(backend), canonical(rows): the rows of TR-MIGRATION-004 read straight from the backend and their canonical JSON (hashlib and json only).
 - derived_document(skill, pipeline): a document of the form sync_skills writes (a `skill` key): listed by the move, never moved (REQ-WFM-204).
 - stored(backend, graph, author): a graph saved through CORE's save path; simple_graph(graph_id, description): a sound graph data -> step -> data.
@@ -88,6 +89,7 @@ def review_versions():
     return [first, second, third]
 
 
+# an old context graph: its document form cannot meet the rules of the context kind (`category`, `source_note`), so the move refuses it (A-247, D-583)
 CTX_DOC = {"nodes": [{"id": "topic", "kind": "data", "note": "what the conversation is about"}], "edges": [], "title": "context of a chat"}
 
 
@@ -98,9 +100,15 @@ def review_store(backend):
 
 
 def three_versions_store(backend):
-    """`review` in three versions by library, owner, owner and the context graph `ctx` in one version by owner (TC-WFM-200)"""
+    """`review` in three versions by library, owner, owner (TC-WFM-200); no context graph, which the move refuses (A-247)"""
     for doc, author, time in zip(review_versions(), REVIEW_AUTHORS, STAMPS):
         write_old(backend, "workflows", "review", doc, author, time)
+    return backend
+
+
+def context_store(backend):
+    """`review` in one version by library and the old context graph `ctx` in one version by owner: the store the move refuses (TC-WFM-221, A-247)"""
+    review_store(backend)
     write_old(backend, "context_graphs", "ctx", CTX_DOC, "owner", STAMPS[1])
     return backend
 

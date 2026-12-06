@@ -1,0 +1,67 @@
+{
+ "id": "code.read_document",
+ "version": 1,
+ "kind": "code",
+ "title": "Read the document",
+ "description": "The document as the build route read it; refuses another format than .txt, .md, .pdf and a document without text (REQ-CGB-005 to 008). Answer: {name, sha256, text, format}.",
+ "tags": [
+  "builder",
+  "context",
+  "exact"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "name",
+    "text",
+    "sha256"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    },
+    "sha256": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "name",
+    "sha256",
+    "text",
+    "format"
+   ],
+   "properties": {
+    "name": {},
+    "sha256": {},
+    "text": {},
+    "format": {}
+   }
+  }
+ },
+ "params": {},
+ "body": {
+  "function": "builder_read",
+  "plain": "reading the document"
+ },
+ "cost": {
+  "seconds": 0.05
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "context_builder.node_read_document (G-V4.BUILDER T-04), unit tested"
+ }
+}

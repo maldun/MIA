@@ -1555,7 +1555,7 @@ Test requirements of the checks TC-IF-301-41 to 46, TC-IF-104-35, TC-GTB-055 to 
 Test requirements of the checks TC-WFM-200 to 219 (TC-WFM-220 too), TC-SLY-042, TC-RTB-040, TC-RUN-061 to 065, TC-IF-203-18 to 22, TC-IF-302-15 and SMOKE-MIGRATION-001, from `specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/test-requirements.md` (A-242 to A-245 installed); the checks moved into the test specs of N-2.3, N-3.1, N-3.3 and N-2.4.1. Form only: a History line per item; no Text, Kind or Rationale changed. The groups EX, DA, EP, CR and SM are rows of the shared table above. TR-CORE-001, 002 and TR-TRANSFER-004 are adopted where the items name them.
 
 ### TR-MIGRATION-001 – Exact values
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-065, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-218, TC-WFM-219, TC-WFM-220
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-065, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-RTB-040, TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-218, TC-WFM-219, TC-WFM-220, TC-WFM-221
 - Requirement: REQ-WFM-200
 - Group: EX
 - Kind: unit
@@ -1566,7 +1566,7 @@ Test requirements of the checks TC-WFM-200 to 219 (TC-WFM-220 too), TC-SLY-042, 
 - Sign-off: skimmed as a group
 - Status: Approved (Applies to extended by A-244, D-578; Approved before; the owner re-approves)
 
-- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed); Applies to extended by amendment A-247 (D-583, Verify finding V-13), 2026-12-05 (TC-WFM-221), Draft until the owner approves; no Text changed
 
 ### TR-MIGRATION-002 – The review document comes from the extension
 - Applies to: TC-WFM-201, TC-WFM-200, TC-WFM-206, TC-WFM-215
@@ -1662,7 +1662,7 @@ Test requirements of the checks TC-WFM-200 to 219 (TC-WFM-220 too), TC-SLY-042, 
 
 
 ### TR-MIGRATION-009 – Each check can fail
-- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-065, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216, TC-WFM-218, TC-WFM-219, TC-RTB-040, TC-IF-203-22, TC-IF-302-15, TC-WFM-220
+- Applies to: TC-WFM-200, TC-WFM-201, TC-WFM-202, TC-WFM-203, TC-WFM-204, TC-WFM-205, TC-WFM-206, TC-WFM-207, TC-WFM-208, TC-SLY-042, TC-WFM-217, TC-WFM-209, TC-WFM-210, TC-WFM-211, TC-RUN-065, TC-RUN-061, TC-RUN-062, TC-RUN-063, TC-RUN-064, TC-WFM-212, TC-WFM-213, TC-WFM-214, TC-WFM-215, TC-WFM-216, TC-WFM-218, TC-WFM-219, TC-RTB-040, TC-IF-203-22, TC-IF-302-15, TC-WFM-220, TC-WFM-221
 - Requirement: HR-002
 - Group: CR
 - Kind: setup
@@ -1672,7 +1672,7 @@ Test requirements of the checks TC-WFM-200 to 219 (TC-WFM-220 too), TC-SLY-042, 
 - Verified by: inspection (the implementation log)
 - Status: Approved
 
-- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed)
+- History: moved here at the merge 2026-12-01 (G-V4.GRAPHSTORE.MIGRATION, plan.md "At the merge"; no Text changed); Applies to extended by amendment A-247 (D-583, Verify finding V-13), 2026-12-05 (TC-WFM-221), Draft until the owner approves; no Text changed
 
 ### TR-MIGRATION-010 – Protected checks stay unchanged
 - Applies to: TC-IF-203-18, TC-IF-203-19, TC-IF-203-20, TC-IF-203-21, TC-IF-203-22, TC-IF-302-15, TC-WFM-212

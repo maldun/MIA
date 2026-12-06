@@ -18,7 +18,7 @@ import json
 import threading
 
 try:
-    from . import behaviour, checks, extraction, number_gate, research, verification, web_tools
+    from . import behaviour, checks, context_builder, extraction, number_gate, research, verification, web_tools
     from . import control_flow
     from .pipeline import BudgetExceeded, NodeError, NOT_COUNTED, render, _strip_fence
     from .schema_check import check as check_schema
@@ -26,6 +26,7 @@ except ImportError:
     import control_flow
     import behaviour
     import checks
+    import context_builder
     import extraction
     import number_gate
     import research
@@ -79,8 +80,20 @@ def _late(name):
         bound = _state().bound
         if name not in bound:
             raise FunctionUnbound("%s is built by the app and has not been bound here" % name)
-        return bound[name](**args)
+        out = bound[name](**args)
+        if name == "read_context":      # REQ-CGB-037: the read stage's own event is one of the run's events (a step's output is cut in the run log)
+            _event(dict(out["event"], kind="context_read"))
+        return out
     return unbound
+
+
+def _quote_checked(collect):
+    """REQ-CGB-049: the builder's collect node ends the check step; its record gives the run one `quote_check` event"""
+    def collected(**args):
+        record = collect(**args)
+        _event(context_builder.quote_check_event(record))
+        return record
+    return collected
 
 
 def pick_field(value, path=""):
@@ -95,11 +108,13 @@ def pick_field(value, path=""):
 
 
 # The old registries are merged without copying a function; the rest are plain functions of web_tools or built by the app (core.py, web_app.py).
-FUNCTIONS = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS,
+FUNCTIONS = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS,
              "pick_field": pick_field, "chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals}
-APP_BUILT = ("citation_check", "web_confirm", "script_check", "script_check_web", "hard_checks_offline", "hard_checks_web", "converse")
+APP_BUILT = ("citation_check", "web_confirm", "script_check", "script_check_web", "hard_checks_offline", "hard_checks_web", "converse",
+             "read_context")          # read_context: the store is the app's (context_builder.build_read_context, G-V4.BUILDER T-05)
 for _name in APP_BUILT:
     FUNCTIONS[_name] = _late(_name)
+FUNCTIONS["builder_collect"] = _quote_checked(context_builder.node_collect)
 
 
 def bind(name, function):

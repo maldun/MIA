@@ -1,0 +1,51 @@
+{
+ "id": "code.gate_chunk",
+ "version": 1,
+ "kind": "code",
+ "title": "Time gate of a chunk",
+ "description": "No new chunk after the seconds limit (REQ-CGB-023): gives the chunk under the name of each step to run, or nothing when the gate is closed or the kind is unmeasured. The warm-up is never gated.",
+ "tags": [
+  "builder",
+  "context",
+  "exact"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "ticket"
+   ],
+   "properties": {
+    "ticket": {
+     "type": "object"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "warmup",
+    "open"
+   ]
+  }
+ },
+ "params": {},
+ "body": {
+  "function": "builder_gate",
+  "plain": "checking the time limit"
+ },
+ "cost": {
+  "seconds": 0.05
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "context_builder.node_gate (G-V4.BUILDER T-04), unit tested"
+ }
+}

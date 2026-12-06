@@ -78,9 +78,10 @@ function hexagon(t, dashed) {
  *  (REQ-GA-100, 116) */
 function visNode(n, t) {
   const dashed = n.missing || n.marks.includes('untrusted') || n.change === 'removed';
+  const proposed = n.shapeProperties?.borderDashes === true;      // an item still to confirm (REQ-GA-200): dashed, but in its category's colour, not the danger colour
   const node = { id: n.id, label: n.label, font: { color: n.missing ? t.muted : t.text, face: t.font, multi: false },
     color: { background: t.fill, border: n.change ? t.marks[n.change] : dashed ? t.danger : t.border, highlight: { background: t.fill, border: t.accent } },
-    shapeProperties: { borderDashes: dashed ? [4, 3] : false }, borderWidth: n.change ? 3 : 1, borderWidthSelected: 3, margin: 10 };
+    shapeProperties: { borderDashes: dashed || proposed ? [4, 3] : false }, borderWidth: n.change ? 3 : 1, borderWidthSelected: 3, margin: 10 };
   categoryColour(node, n, t);
   if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, dashed) });
   else node.shape = n.shape;
@@ -117,7 +118,7 @@ function visOptions(o, t) {
     physics: { enabled: o.physics && !layered, solver: o.solver, stabilization: { enabled: true, iterations: 400, fit: true },
       barnesHut: { gravitationalConstant: -2500, springLength: 140, avoidOverlap: 0.6 } },
     edges: { arrows: { to: { enabled: true } }, smooth: SMOOTH[o.edges] ?? SMOOTH.rounded, color: { color: t.muted, highlight: t.accent }, font: { color: t.muted, face: t.font } },
-    interaction: { hover: true, keyboard: false, selectConnectedEdges: false },
+    interaction: { hover: true, keyboard: false, selectConnectedEdges: false, multiselect: true },
   };
 }
 
@@ -160,7 +161,11 @@ export function visDrawing(container, vis, win = globalThis) {
       dragEnd({ id, x, y });
     }
   });
-  network.on('click', ({ nodes: picked, edges: links }) => select(picked[0] ? { step: picked[0] } : links[0] ? { connection: links[0] } : {}));
+  // Ctrl or Cmd with a click adds to the selection (vis-network's multiselect); several steps are {steps} (REQ-GA-201)
+  network.on('click', ({ nodes: picked, edges: links }) => {
+    const steps = network.getSelectedNodes?.() ?? picked;
+    select(steps.length > 1 ? { steps } : picked[0] ? { step: picked[0] } : links[0] ? { connection: links[0] } : {});
+  });
   // a light/dark change (the system's scheme, or the main app's choice: theme.js) re-colours what is shown in place; a new show() would
   // settle the graph again and lose the dropped places (V-2, REQ-GA-032)
   const recolour = () => {
@@ -215,6 +220,8 @@ export function visDrawing(container, vis, win = globalThis) {
       connecting = Boolean(on);
       network.setOptions({ interaction: { dragNodes: !connecting, dragView: !connecting } });
     },
+    /** the steps selected in the picture, as the editor's selection (REQ-GA-201) */
+    selectSteps(ids) { network.selectNodes(ids.filter((id) => nodes.get(id))); },
     /** fn({from, to}) when a connecting drag ends on another step; a drag onto its own step or onto empty space calls nothing */
     onConnect(fn) { connect = fn; },
   };

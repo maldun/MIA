@@ -2,7 +2,8 @@
 Acceptance tests of the move of the old graph documents and of the removal of the old rows (groups MV, TR, RM of G-V4.GRAPHSTORE.MIGRATION):
 TC-WFM-200 to TC-WFM-208, TC-SLY-042 and TC-WFM-217 (REQ-WFM-200 to 215, REQ-SLY-040, REQ-WFM-228); the cases of amendment A-244 (D-578,
 Verify findings V-1, V-2, V-4): TC-WFM-203 (c), TC-WFM-204 (equal versions), TC-WFM-206 (d); the cases of amendment A-245 (D-580, re-verify
-finding R-1): TC-WFM-203 (d), TC-WFM-204 (A, B, A). The A-245 cases are green on the code they were drafted against (the code was right, the checks
+finding R-1): TC-WFM-203 (d), TC-WFM-204 (A, B, A); the case of amendment A-247 (D-583, finding V-13): TC-WFM-221 (an old context graph is refused by design,
+so no other check keeps a context graph in its store). The A-245 cases are green on the code they were drafted against (the code was right, the checks
 had a gap); each is shown able to fail by its planted defect in fix-round/defects-a245.json (TR-MIGRATION-009).
 
 The old `review` is the extension's document, built at test time with its counts asserted (TR-MIGRATION-002); old rows are written straight
@@ -98,25 +99,24 @@ def read_json(path):
 
 class EveryVersionMoves(unittest.TestCase):
     def check_on(self, kind):
-        # Given: a throw-away store with `review` in three versions (library, owner, owner) and the context graph `ctx` in one
+        # Given: a throw-away store with `review` in three versions (library, owner, owner)
         backend = ms.three_versions_store(fresh_backend(kind, self))
         ms.assert_throw_away(self, backend)
         docs = ms.review_versions()
         # When: the move runs
         graph_migration.move_documents(Storage(backend))
-        # Then: stored `review` has versions 1 to 3, version n made from old version n (its description), and stored `ctx` has version 1
+        # Then: stored `review` has versions 1 to 3, version n made from old version n (its description)
         model = GraphModel(Storage(backend))
-        self.assertEqual((numbers(backend, "review"), numbers(backend, "ctx")), ([1, 2, 3], [1]))
+        self.assertEqual(numbers(backend, "review"), [1, 2, 3])
         self.assertEqual([model.read_graph("review", n)["description"] for n in (1, 2, 3)], [description_of(doc) for doc in docs])
-        # And: review/1 to review/3 and ctx/1 are `migrate` records with one entry naming the old table, ID, version, author and time
-        self.assertEqual(sorted(backend.ids("graph_changes")), ["ctx/1", "review/1", "review/2", "review/3"])
+        # And: review/1 to review/3 are `migrate` records with one entry naming the old table, ID, version, author and time
+        self.assertEqual(sorted(backend.ids("graph_changes")), ["review/1", "review/2", "review/3"])
         for n, (author, time) in enumerate(zip(ms.REVIEW_AUTHORS, ms.STAMPS), start=1):
             self.assertEqual(change_record(backend, "review", n), migrate_record("review", n, "workflows", "review", author, time))
-        self.assertEqual(change_record(backend, "ctx", 1), migrate_record("ctx", 1, "context_graphs", "ctx", "owner", ms.STAMPS[1]))
 
     @mark.req("REQ-WFM-200", "REQ-WFM-205")
     def test_every_old_version_becomes_a_version_with_its_origin_on_files(self):
-        """TC-WFM-200 (files): review in three versions and ctx in one become stored versions 1 to 3 and 1, each with a `migrate` record.
+        """TC-WFM-200 (files): review in three versions becomes stored versions 1 to 3, each with a `migrate` record.
 
         Example: review/2 = {kind: migrate, from_version: 1, entries: [{op: migrate, source_table: workflows, source_version: 2, source_author: owner, ...}]}.
         """
@@ -126,7 +126,7 @@ class EveryVersionMoves(unittest.TestCase):
     def test_every_old_version_becomes_a_version_with_its_origin_on_postgres(self):
         """TC-WFM-200 (PostgreSQL 16): the same move on a throw-away database.
 
-        Example: ctx/1 = {kind: migrate, from_version: 0, entries: [{source_table: context_graphs, source_id: ctx, source_author: owner, ...}]}.
+        Example: review/1 = {kind: migrate, from_version: 0, entries: [{source_table: workflows, source_id: review, source_author: library, ...}]}.
         """
         self.check_on("postgres")
 
@@ -266,6 +266,28 @@ class AllOrNothing(unittest.TestCase):
         # And: the report names z9 with the refusal of its version 2's record and says nothing was moved
         self.assertEqual((report["moved"], report["refused"]), (False, [{"graph": "z9", "rule": "schema", "detail": "source_author"}]))
 
+    @mark.req("REQ-WFM-206")
+    def test_an_old_context_graph_is_refused_and_stops_the_whole_move(self):
+        """TC-WFM-221 (A-247, V-13): an old context graph in the store is refused with the rules of its kind, so nothing is moved and nothing is written.
+
+        Example: report == {kind: real, moved: False, refused: [{graph: ctx, rule: category, detail: topic}, {graph: ctx, rule: source_note, detail: topic}]}; review not moved.
+        """
+        # Given: old review (sound) and the old context graph `ctx` (its document form has no category, no source note and no relation)
+        backend = ms.context_store(files_store(self))
+        before = entries(backend)
+        # When: the real move runs
+        report = graph_migration.real_move(Storage(backend))
+        # Then: nothing was written, review included (all or nothing)
+        self.assertEqual(entries(backend), before)
+        self.assertEqual((backend.ids("graphs"), backend.ids("graph_nodes"), backend.ids("graph_edges"), backend.ids("graph_changes")), ([], [], [], []))
+        # And: the report is of kind real, says nothing was moved, and names ctx with the rules category and source_note
+        self.assertEqual((report["kind"], report["moved"]), ("real", False))
+        self.assertEqual(report["refused"], [{"graph": "ctx", "rule": "category", "detail": "topic"}, {"graph": "ctx", "rule": "source_note", "detail": "topic"}])
+        # And: the readable text of the report names ctx with both rules, so the owner can see which graph to rebuild with the builder
+        text = "\n".join(graph_migration.report_lines(report))
+        self.assertIn("refused ctx: category", text)
+        self.assertIn("refused ctx: source_note", text)
+
 
 class RunAgain(unittest.TestCase):
     @mark.req("REQ-WFM-207")
@@ -338,7 +360,7 @@ class RunAgain(unittest.TestCase):
     def test_an_interrupted_move_finishes_on_the_next_run(self):
         """TC-WFM-204 (interrupted): the move fails at the first write of review version 2; run again without the fault it ends like one uninterrupted run.
 
-        Example: versions 1 to 3 of review and 1 of ctx; the four migrate records equal those of the uninterrupted run.
+        Example: versions 1 to 3 of review; the three migrate records equal those of the uninterrupted run.
         """
         # Given: the store of TC-WFM-200 and, on a copy of it, an uninterrupted logged run that shows where review version 2 is first written
         start = ms.three_versions_store(files_store(self))
@@ -357,7 +379,7 @@ class RunAgain(unittest.TestCase):
         self.assertGreaterEqual(failing.writes, 1)
         graph_migration.move_documents(Storage(faulty))
         # Then: versions 1 to 3 and one migrate record each, as the uninterrupted run left them
-        self.assertEqual((numbers(faulty, "review"), numbers(faulty, "ctx")), ([1, 2, 3], [1]))
+        self.assertEqual(numbers(faulty, "review"), [1, 2, 3])
         done, after = GraphModel(Storage(clean.backend)), GraphModel(Storage(faulty))
         self.assertEqual([after.read_graph("review", n) for n in (1, 2, 3)], [done.read_graph("review", n) for n in (1, 2, 3)])
         self.assertEqual(changes(faulty), changes(clean.backend))
@@ -590,26 +612,26 @@ class Removal(unittest.TestCase):
 
     @mark.req("REQ-WFM-215")
     def test_an_interrupted_removal_finishes_with_the_same_report(self):
-        """TC-WFM-208: the removal fails at the remove of ctx after the archive; run again with the same report it ends with no old row and one archive.
+        """TC-WFM-208: the removal fails at the remove of scratch after the archive; run again with the same report it ends with no old row and one archive.
 
-        Example: first run: archive written, review gone, ctx left; second run: no old row, one archive file with both rows.
+        Example: first run: archive written, review gone, scratch left; second run: no old row, one archive file with both rows.
         """
-        # Given: old review and ctx, a real-move report; a logged run on a copy shows the write that removes ctx
-        add_ctx = lambda backend: ms.write_old(backend, "context_graphs", "ctx", ms.CTX_DOC, "owner", ms.STAMPS[1])     # noqa: E731
-        backend, storage, report = self.moved(add_ctx)
+        # Given: old review and scratch (a second workflow, removed after review), a real-move report; a logged run on a copy shows the write that removes scratch
+        add_scratch = lambda backend: ms.write_old(backend, "workflows", "scratch", ms.plain_document("Scratch"), "owner", ms.STAMPS[1])     # noqa: E731
+        backend, storage, report = self.moved(add_scratch)
         rows = ms.old_rows(backend)
         logged = WriteLog(clone_folder(backend, self))
         graph_migration.remove_old_rows(Storage(logged), report, folder(self, "archive-"))
-        position = logged.log.index(("remove", "context_graphs|ctx")) + 1
+        position = logged.log.index(("remove", "workflows|scratch")) + 1
         archive = folder(self, "archive-")
         # When: the owner removes behind a backend that fails at that write
         failing = FailingBackend(backend, fail_at=position)
         with self.assertRaises(Interrupted):
             graph_migration.remove_old_rows(Storage(failing), report, archive)
-        # Then: the injector fired at that write; the archive is written, review is gone, ctx is left
+        # Then: the injector fired at that write; the archive is written, review is gone, scratch is left
         self.assertEqual((failing.fired, failing.writes), (True, position - 1))
         self.assertGreaterEqual(failing.writes, 1)
-        self.assertEqual((len(os.listdir(archive)), backend.ids("workflows"), backend.ids("context_graphs")), (1, [], ["ctx"]))
+        self.assertEqual((len(os.listdir(archive)), backend.ids("workflows"), backend.ids("context_graphs")), (1, ["scratch"], []))
         # And: the same report again leaves no old row and one archive file holding both
         graph_migration.remove_old_rows(storage, report, archive)
         self.assertEqual((backend.ids("workflows"), backend.ids("context_graphs")), ([], []))
@@ -620,21 +642,20 @@ class Removal(unittest.TestCase):
 
     @mark.req("REQ-WFM-228")
     def test_the_removal_touches_only_the_old_tables(self):
-        """TC-WFM-217: after a real move with old review and ctx and stored graphs, the removes name only workflows/review and context_graphs/ctx.
+        """TC-WFM-217: after a real move with old review and stored graphs, the removes name only workflows/review.
 
-        Example: removes ["context_graphs|ctx", "workflows|review"]; graphs, graph_nodes, graph_edges, graph_changes keep every version.
+        Example: removes ["workflows|review"]; graphs, graph_nodes, graph_edges, graph_changes keep every version.
         """
-        # Given: old review and ctx, the stored graph verify.single@1 beside them, a real move and its report
+        # Given: old review, the stored graph verify.single@1 beside it, a real move and its report
         def extra(backend):
-            ms.write_old(backend, "context_graphs", "ctx", ms.CTX_DOC, "owner", ms.STAMPS[1])
             ms.stored(backend, fixture_graph("verify.single@1"), "import")
         backend, _, report = self.moved(extra)
         before = {t: v for t, v in entries(backend).items() if t not in ms.OLD_TABLES}
         # When: the owner removes the old rows, every backend write logged
         log = WriteLog(backend)
         graph_migration.remove_old_rows(Storage(log), report, folder(self, "archive-"))
-        # Then: the removes name only the two old records
-        self.assertEqual(sorted(name for kind, name in log.log if kind == "remove"), ["context_graphs|ctx", "workflows|review"])
+        # Then: the removes name only the old record
+        self.assertEqual(sorted(name for kind, name in log.log if kind == "remove"), ["workflows|review"])
         # And: every record of every other table keeps its versions
         self.assertEqual({t: v for t, v in entries(backend).items() if t not in ms.OLD_TABLES}, before)
 

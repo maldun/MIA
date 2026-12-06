@@ -1,0 +1,60 @@
+# Budgets of G-V4.BUILDER as Z3 constraints (agent-app-plan step 2; checked with plan-phase/scripts/req_formal.py).
+# Measured on the owner's host 2026-11-29 21:32 (machine facts, CLAUDE.md): /sys/class/drm/card1/device/mem_info_vram_total
+# 17163091968 B, mem_info_vram_used 11066290176 B with MP-light resident; `podman exec ollama ollama ps`: gemma4:12b-it-qat 8.0 GB,
+# 100 % GPU, context 8192; `ollama list`: gemma4:26b 18 GB. Prompt sizes from option1.py / option_df.py at 3bebc69f (382 and 626
+# characters); tokens counted as characters / 4 as elsewhere in MIA. A person confirms every back-translation before status: confirmed.
+
+variables:
+  vram_card:       {type: Real, unit: GB, doc: "GPU memory of the host (RX 7800 XT)"}
+  vram_light:      {type: Real, unit: GB, doc: "MP-light resident at num_ctx 8192 (ollama ps: weights and KV cache)"}
+  vram_full:       {type: Real, unit: GB, doc: "MP-full weights (ollama list)"}
+  vram_other:      {type: Real, unit: GB, doc: "other residents: desktop, browser"}
+  ctx:             {type: Int,  unit: tokens, doc: "num_ctx of both pins"}
+  prompt_tokens:   {type: Int,  unit: tokens, doc: "prompt of the larger builder step (option_df: 626 characters)"}
+  chunk_tokens:    {type: Int,  unit: tokens, doc: "largest chunk: 3000 characters (REQ-CGB-009)"}
+  answer_room:     {type: Int,  unit: tokens, doc: "what the context leaves for the model's answer"}
+  chunk_seconds:   {type: Real, unit: s, doc: "one chunk with both model steps on the chosen pin"}
+  limit_seconds:   {type: Real, unit: s, doc: "the builder's seconds limit per document (REQ-CGB-022, default)"}
+  run_budget:      {type: Real, unit: s, doc: "the skill's run budget (REQ-CGB-026)"}
+  descr_budget:    {type: Int,  unit: tokens, doc: "budget of a read stage's descriptor"}
+  header_budget:   {type: Int,  unit: tokens, doc: "budget of the context graph's header"}
+  given_tokens:    {type: Int,  unit: tokens, doc: "tokens of the items a read stage gives"}
+
+assumptions:
+  ASM-BLD-VRAM:
+    formal: "(and (= vram_card 17.16) (= vram_light 8.0) (= vram_full 18.0) (= vram_other 3.07))"
+    rationale: "measured 2026-11-29: total 17.16 GB; used 11.07 GB with MP-light (8.0 GB) resident, so the other residents take 3.07 GB"
+  ASM-BLD-CTX: "(and (= ctx 8192) (= prompt_tokens 157) (= chunk_tokens 750))"
+  ASM-BLD-TIME:
+    formal: "(and (<= chunk_seconds 45.0) (= limit_seconds 600.0) (= run_budget 900.0))"
+    rationale: "spike C: about 27 s per chunk on MP-light (18 min, 10 documents); sample B: about 170 s per document on MP-full, about 4 chunks, so about 45 s per chunk; both rounded up"
+
+requirements:
+  REQ-CGB-013:
+    formal: "(and (<= (+ vram_light vram_other) vram_card) (> vram_full vram_card))"
+    back_translation: "MP-light, the default, fits on the card at a context of 8192 tokens beside what else lives there; MP-full, the owner's choice per run, does not fit on the card alone and runs partly on the CPU"
+    status: confirmed
+    confirmed_by: "maldun (owner), executed by agent at their request (D-871)"
+    confirmed_on: "2026-11-29"
+    fingerprint: aba75c11b08f
+  REQ-CGB-009:
+    formal: "(and (= answer_room (- ctx (+ prompt_tokens chunk_tokens))) (>= answer_room 7000))"
+    back_translation: "The prompt and the largest chunk leave at least 7000 of the 8192 tokens for the model's answer"
+    status: confirmed
+    confirmed_by: "maldun (owner), executed by agent at their request (D-871)"
+    confirmed_on: "2026-11-29"
+    fingerprint: 32d1288d042c
+  REQ-CGB-026:
+    formal: "(>= run_budget (+ limit_seconds chunk_seconds))"
+    back_translation: "The run budget is at least the seconds limit plus the chunk still under way, so the runner never cuts the builder off"
+    status: confirmed
+    confirmed_by: "maldun (owner), executed by agent at their request (D-871)"
+    confirmed_on: "2026-11-29"
+    fingerprint: a9a0b7e75843
+  REQ-CGB-036:
+    formal: "(and (<= given_tokens descr_budget) (<= given_tokens header_budget) (> descr_budget 0) (> header_budget 0) (>= given_tokens 0))"
+    back_translation: "A read stage never gives more tokens than the smaller of its descriptor's budget and the graph's header budget"
+    status: confirmed
+    confirmed_by: "maldun (owner), executed by agent at their request (D-871)"
+    confirmed_on: "2026-11-29"
+    fingerprint: 548bcac22f0f

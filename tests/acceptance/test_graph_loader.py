@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(REPO, "tests", "helpers"))
 sys.path.insert(0, os.path.join(REPO, "tests", "helpers", "mocks"))
 
 from markers import mark                                                        # noqa: E402
-from rules_graphs import SKILL_COUNT, connection, converted_skills, data, graph, step, transform   # noqa: E402
+from rules_graphs import ADDED_SINCE_ORACLE, SKILL_COUNT, connection, converted_skills, data, graph, step, transform   # noqa: E402
 from run_graphs import random_graphs                                            # noqa: E402
 from run_store import oracle                                                    # noqa: E402
 import graph_rule_set as rules                                                  # noqa: E402
@@ -154,11 +154,13 @@ class AnswersAsBefore(unittest.TestCase):
         built = skills()
         randoms = random_graphs()
         self.assertEqual(len(randoms), recorded["header"]["random_graphs"])
-        self.assertEqual(sorted(built), recorded["header"]["converted_skills"])
+        self.assertEqual(sorted(n for n in built if n not in ADDED_SINCE_ORACLE), recorded["header"]["converted_skills"])
         # When: every graph is checked with the changed code
         # Then: no answer differs from the recorded one
         differences = []
         for name, stored in built.items():
+            if name in ADDED_SINCE_ORACLE:                  # A-300: the oracle was recorded before this skill existed
+                continue
             if (rules.rule_report(stored), rules.run_check(stored)) != (recorded["converted"][name]["rule_report"], recorded["converted"][name]["run_check"]):
                 differences.append(name)
         for index, (stored, was) in enumerate(zip(randoms, recorded["random"])):

@@ -1,0 +1,152 @@
+{
+ "id": "view.builder_items",
+ "version": 1,
+ "kind": "model",
+ "title": "Entities and relations of a chunk",
+ "description": "Option 1's step: the entities and relations a chunk states, each with a quote. Code checks every quote and name against the document (code.check_chunk).",
+ "tags": [
+  "builder",
+  "context",
+  "view",
+  "structured"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "text"
+   ],
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "entities",
+    "relations"
+   ],
+   "properties": {
+    "entities": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "quote"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "quote": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "relations": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "source",
+       "relation",
+       "target",
+       "quote"
+      ],
+      "properties": {
+       "source": {
+        "type": "string"
+       },
+       "relation": {
+        "type": "string"
+       },
+       "target": {
+        "type": "string"
+       },
+       "quote": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "body": {
+  "system": "",
+  "template": "Extract the important entities and the relations between them from the text.\nRules: use the names exactly as written in the text. Only state what the text says; do not infer.\nEvery entity and every relation needs a quote: one sentence copied word for word from the text that states it.\nA relation's quote must contain both ends. Skip generic nouns and example details.\n\nTEXT:\n{{text}}",
+  "schema": {
+   "type": "object",
+   "required": [
+    "entities",
+    "relations"
+   ],
+   "properties": {
+    "entities": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "quote"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "quote": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "relations": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "source",
+       "relation",
+       "target",
+       "quote"
+      ],
+      "properties": {
+       "source": {
+        "type": "string"
+       },
+       "relation": {
+        "type": "string"
+       },
+       "target": {
+        "type": "string"
+       },
+       "quote": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "retries": 0,
+  "plain": "reading entities and relations"
+ },
+ "cost": {
+  "seconds": 30
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "spike C option 1's prompt, ported unchanged (D-525, D-872); no system text and one request, as the oracle"
+ }
+}
