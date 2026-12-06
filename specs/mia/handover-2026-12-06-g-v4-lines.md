@@ -15,7 +15,7 @@ Ways of working (memory): decisions as a questionnaire, recommended option first
 | `goal/v4` | `8772aa75` | BUILDER and MIGRATION fix in; **not pushed** | owner: `git push -4 origin goal/v4` |
 | BUILDER | `goal/v4.builder` `fbfa8413` | merged, Commit done | **Deploy (owner):** SMOKE-BUILDER-001; feedback slices 1 and 2 (`specs/mia/deployment/feedback/builder-slices-protocol.md`); V-6 preflight (the record names the pin, not the profile's model); TC-CGB-051 on the real stack with the pinned model reloaded; TC-CGB-054 evidence is decided MET (40/40) |
 | MIGRATION | `goal/v4.graphstore.migration` `64d04d8a` | merged | **Deploy (owner):** SMOKE-MIGRATION-001 first; real move and `retire` on the files store, then `files-to-db` (runbook in `merge-request.md` step 7); SMOKE-CONTEXT-001 again after the import. The trial report names an old context graph before anything is written (the note says the real data has none; nobody checked the database) |
-| REPLAY | `goal/v4.replay` `2d79f4bf` | T-01 to T-05 done, REQ-GA-102 approved | owner's questions 8 to 11 (its `implementation-log.md`), then T-06, T-07, Verify; merge `goal/v4` in first |
+| REPLAY | `goal/v4.replay` `2d79f4bf` | **Implement done, T-01 to T-07** (owner's questions 8 to 11 answered: D-844 to D-847; FB-016 End stays in the playback, D-848, A-252 installed, REQ-GA-102 approved); goal.md phase rows for Implement/Verify not yet updated; untracked `specs/mia/brief-replay-t06.md` is stale; `goal/v4` is not in the branch (156 commits behind) | merge `goal/v4` into `goal/v4.replay` (shared page modules `viewer.js`, `api.js`, `app.js`, `drawing.js`, `arrangement.js`; run TC-GA-037 after), owner's three acceptance walks (`goals/G-V4.REPLAY/acceptance-walks.md`), then **Verify in a fresh Sonnet session**: start prompt in `specs/mia/handover-2026-12-02-g-v4-replay-verify.md` (in the replay worktree) |
 | EDITPLUS | `goal/v4.editplus` `8a1abc85` | T-01, T-02 done | merge `goal/v4` in (CONTEXT, MIGRATION, BUILDER), then T-03 (owner looks at REQ-GA-158 in Firefox); T-03 to T-06 close after REPLAY's merge (D-808) |
 | GRAPHAPI.CODE | `goal/v4.graphapi.code` `2c871790` | Plan step 0 answered (D-720 to D-732) | Plan step 1 |
 | KOKORO | – (record `specs/mia/goals/G-V4.KOKORO/goal.md`) | proposed, Explore on Opus not started | after REPLAY, EDITPLUS, GRAPHAPI.CODE; two stages (a folder of MIA, then `https://github.com/maldun/MIA-Kokoro.git`); agreement box in G-V4 still empty |
@@ -33,13 +33,13 @@ Ways of working (memory): decisions as a questionnaire, recommended option first
 ## Owner's open items
 1. `git push -4` for `goal/v4` (and the builder and migration branches if wanted, `-u` if no upstream).
 2. BUILDER Deploy and MIGRATION Deploy (above).
-3. REPLAY's questions 8 to 11; EDITPLUS T-03 look in Firefox; tick the KOKORO agreement row when it suits.
+3. REPLAY's three acceptance walks; EDITPLUS T-03 look in Firefox; tick the KOKORO agreement row when it suits.
 
 ## Start prompt (next coordinating session)
 ```
 Continue coordinating the G-V4 lines. Read CLAUDE.md and
 /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4/specs/mia/handover-2026-12-06-g-v4-lines.md.
 Check git status in the goal-v4, goal-v4-replay, goal-v4-editplus and goal-v4-code worktrees and ListAgents, then ask the
-owner which line comes first (REPLAY's questions 8 to 11, EDITPLUS, GRAPHAPI.CODE Plan step 1, or a Deploy). New IDs only through
+owner which line comes first (REPLAY's merge and Verify, EDITPLUS, GRAPHAPI.CODE Plan step 1, or a Deploy). New IDs only through
 /home/maldun/prog/Python/MIA/id_registry.py. Load dev-workflow. Do not push.
 ```
