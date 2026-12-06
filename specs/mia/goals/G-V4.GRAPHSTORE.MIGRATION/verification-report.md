@@ -287,3 +287,5 @@ Checks:
 | V-30 | info | open point 5: goal-folder requirements.md (line 285 still names `context_graphs/ctx`), test-spec.md, red-tests copies and this report are records of their day, not updated | accepted; V-13 recorded here |
 
 Real-data claim ("no old context graph in the owner's data"): evidenced only by the note's own statement (real data has no `context_graphs` table, only `workflows/review.json`); nothing in the repo shows it, and I did not open the database. Treat as unverified by me; the real-move trial report would show it before anything is written.
+
+Owner's decisions on the re-Verify of A-247, 2026-12-06 (D-583 follow-up): V-26, V-27, V-28 accepted (V-28 as untested, V-27 without the hint); V-29 and V-30 accepted as info. The six edited requirements (REQ-WFM-200, 206, 228 to 231) are Approved and Verified by the owner.
