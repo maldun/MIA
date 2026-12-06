@@ -41,7 +41,7 @@
 | 3 | SJ | Span and jumps: choosing a span, the records chained, each boundary marked, a restore or a version before the record as a named jump (HR-002, D-692, OC-1, OC-4) | discuss – how the owner chooses a span and what a jump looks like | REQ-GA-103, REQ-GA-104, REQ-GA-105, REQ-GA-106, REQ-GA-107 |
 | 4 | BC | The check against the kept versions: the fit of an entry, each boundary and the end compared, a mismatch named and the span continued, a route that fails (HR-001, HR-003, D-697, OC-1, OC-4) | discuss – the words the owner sees when the record and the version disagree | REQ-GA-108, REQ-GA-109, REQ-GA-110, REQ-GA-111, REQ-GA-112 |
 | 5 | CM | The comparison of two versions: the net difference listed with old and new content, both versions in one picture, three marks with words, no difference said (HR-004, OC-3) | discuss – list and marks are what the owner sees | REQ-GA-113, REQ-GA-114, REQ-GA-115, REQ-GA-116, REQ-GA-117 |
-| 6 | LY | Layout: the list and the controls in the replay part, the current entry highlighted, the left column, places of steps kept, the `data-later` line, keyboard (HR-009, D-695, D-696, D-698) | discuss – layout and interaction | REQ-GA-118, REQ-GA-119, REQ-GA-120, REQ-GA-121, REQ-GA-122, REQ-GA-123, REQ-GA-124 |
+| 6 | LY | Layout: the list and the controls in the replay part, the current entry highlighted, the left column, places of steps kept, the `data-later` line, keyboard (HR-009, D-695, D-696, D-698) | discuss – layout and interaction | REQ-GA-118, REQ-GA-119, REQ-GA-120, REQ-GA-121, REQ-GA-122, REQ-GA-123, REQ-GA-124, REQ-GA-135 |
 | 7 | RO | Nothing alters the record: no control that changes or deletes an entry, reads only, no playback while editing (HR-008, OC-5) | accept – the page offers less, nothing new to see | REQ-GA-125, REQ-GA-126, REQ-GA-127 |
 | 8 | CC | The contract check and the measures run under Node: playback and difference equal the backend on the golden store, the seeded sequences, playback after a move (HR-005, HR-010, HR-012) | accept – internal checks; their numbers are the approved HLS measures | REQ-GA-128, REQ-GA-129, REQ-GA-130, REQ-GA-131 |
 | 9 | AC | End to end in Firefox: AC-1 to AC-3 (HR-011) | accept – the approved acceptance scenarios, walked as the HLS says | REQ-GA-132, REQ-GA-133, REQ-GA-134 |
@@ -635,6 +635,19 @@
 - Verified by: TC-GA-111
 - Status: Approved
 - History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: HR-011, AC-3); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
+
+### REQ-GA-135 – The confirmed-by line stays in a playback
+- Level: low   Subject: GraphApp
+- Group: LY
+- Text: While a playback or a comparison is shown, when the selection is redrawn for a step of the picture, the Graph app shall show the "confirmed by" line of the step as REQ-GA-206 does outside a playback.
+- Rationale: Verify finding F-3 (D-849): the line REQ-GA-206 shows on a click of a step with a confirmed mark was dropped when a playback redrew the selection (REQ-GA-120), so one selected step looked different in two places; a step the picture does not have stays "Nothing selected" (REQ-GA-120, REQ-GA-044)
+- Parent: HR-009
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: a step with a confirmed line selected, a playback started and stepped until the step is in the picture: the line is shown (exact); a step without a confirmed line shows none; a step not in the picture shows "Nothing selected." (exact)
+- Verified by: TC-GA-112
+- Status: Approved
+- History: G-V4.REPLAY A-253 (D-849, Verify F-3), 2026-12-06, new (basis: HR-009, REQ-GA-120, REQ-GA-206); draft, Status unchanged; Approved in batch in Emacs on 2026-12-06
 
 ## Assumptions
 | ID | Assumption | Checked in |

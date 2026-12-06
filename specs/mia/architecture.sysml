@@ -7209,6 +7209,11 @@ package MIA_NodeRequirements {
         doc /* The Graph app shall offer the owner in Firefox no way to alter or delete an entry of the record, as AC-3 of the top-level spec walks it. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-GA-135'> TheConfirmedByLineStaysInAPlayback_Ga135 {
+        subject s : GraphApp;
+        doc /* While a playback or a comparison is shown, when the selection is redrawn for a step of the picture, the Graph app shall show the 'confirmed by' line of the step as REQ-GA-206 does outside a playback. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-CGB-001'> TheBuilderIsTheStoredWorkflowContextBuild_Cgb001 {
         subject s : ContextGraphBuilder;
         doc /* The Context-graph builder shall be the stored workflow `context.build` of the kind `workflow`, run by the Pipeline runner from its stored graph. */
@@ -8393,6 +8398,7 @@ package MIA_NodeRequirements {
     requirement r_req_ga_132 : AC1InTheBrowser_Ga132;
     requirement r_req_ga_133 : AC2InTheBrowser_Ga133;
     requirement r_req_ga_134 : AC3InTheBrowser_Ga134;
+    requirement r_req_ga_135 : TheConfirmedByLineStaysInAPlayback_Ga135;
     requirement r_req_cgb_001 : TheBuilderIsTheStoredWorkflowContextBuild_Cgb001;
     requirement r_req_cgb_002 : ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002;
     requirement r_req_cgb_003 : ABuilderRunIsRecordedLikeAnyRun_Cgb003;

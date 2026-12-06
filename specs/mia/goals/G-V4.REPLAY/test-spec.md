@@ -1,6 +1,6 @@
 # Test specification: G-V4.REPLAY
 
-**Requirements:** `requirements.md` (REQ-GA-091 to REQ-GA-134, approved by the owner, D-707, D-708)   **High-level spec:** HR-001 to HR-012 (no hard bound; measures HR-010 to HR-012), approved `c717dae4`   **Contract:** IF-104 v2 routes 4, 5, 7 with v3's entries (A-210, A-213), unchanged (D-691)   **Status:** Approved (2026-11-29, Plan step 3, written by the agent for the owner's review one check at a time)
+**Requirements:** `requirements.md` (REQ-GA-091 to REQ-GA-135, REQ-GA-135 a draft (A-253), the others approved by the owner, D-707, D-708)   **High-level spec:** HR-001 to HR-012 (no hard bound; measures HR-010 to HR-012), approved `c717dae4`   **Contract:** IF-104 v2 routes 4, 5, 7 with v3's entries (A-210, A-213), unchanged (D-691)   **Status:** Approved (2026-11-29, Plan step 3, written by the agent for the owner's review one check at a time)
 
 Where they go at the merge: every TC-GA row and its scenario into `specs/mia/nodes/N-5-graph-app/test-spec.md` (a section "Test cases of G-V4.REPLAY"), SMOKE-REPLAY-001 into the root smoke tests beside SMOKE-VIEW-002; the test requirements TR-REPLAY-001 to 014 into `specs/mia/test-requirements.md` by an owner's script, as for VIEW and EDIT.
 
@@ -49,6 +49,7 @@ Every check is exact: the expected value is a list of entries in order, a text t
 | TC-GA-109 | REQ-GA-132, REQ-GA-094 | browser | 2 | Firefox; a throw-away files store with `cp2.multi`; the owner makes the three changes of TR-REPLAY-006 with their reasons in EDIT's editor and keeps; opens the history; plays 4 to 5 forward to the end and back | 3 of 3 entries in order with `owner`, the time, before, after and reason; the end said identical | exact |
 | TC-GA-110 | REQ-GA-133 | browser | 2 | Firefox; sequence D' (sequence D without the description change) kept on a throw-away files store; From 3, To 6, Compare | 3 of 3 differences listed (removed `e2`, added `var.note`, changed `step.write`), each marked with its own word | exact |
 | TC-GA-111 | REQ-GA-134 | browser | 2 | Firefox; the store of TC-GA-109 after its walk; route 7 read before; every control of the replay part listed; on a highlighted entry Delete and Backspace pressed, a double click and the context menu tried | 0 controls other than the seven named; no field opens; route 7 gives the same records after (0 differing entries); no request other than GET | 0 |
+| TC-GA-112 | REQ-GA-135 | page | 1 | a context graph whose record confirms step `a` (a `confirmed by` line) and not step `b`; `a` selected, Start, Forward until `a` is in the picture; the same with `b`; then a step missing in the picture | `a`: the left column shows `confirmed by <who>` and `at: <when>`; `b`: no such line; the missing step: "Nothing selected." | exact |
 | TC-GA-033 | REQ-GA-123 (its own requirements are VIEW's, in N-5) | browser | 2 | VIEW's protected check, unchanged, run on the page with REPLAY's controls | as in N-5's test spec | exact |
 | SMOKE-REPLAY-001 | REQ-GA-104 (measured, no bound) | smoke | 1 | the owner's host, the installed release, Firefox, read only | the time to show the record of the graph with the most kept versions and to play its whole history, median of five, written to the deployment record | none (measured) |
 
@@ -332,6 +333,14 @@ SMOKE-REPLAY-001 (above): a measured number for ASM-REPLAY-3, nothing judged, as
 - When: every control of the replay part is listed, and on a highlighted change the owner presses Delete and Backspace, double-clicks and opens the context menu
 - Then: no control other than the seven of the replay part exists, and no field opens
 - And: the record reads the same afterwards and only reads were sent
+
+### TC-GA-112 – The confirmed-by line stays in a playback
+- Verifies: REQ-GA-135
+- Given: a context graph whose record of changes tells who removed the proposed mark of step `a` and when, and none for step `b`; step `a` selected, so the line is shown
+- When: the owner starts a playback and steps forward until `a` is in the picture; then the same for `b`; then a step that the picture does not have
+- Then: with `a` in the picture the left column shows the line "confirmed by" and the time, as before the playback
+- And: `b` shows no such line; the step missing in the picture shows "Nothing selected."
+- Level: a JS test in `tests/js/` (unprotected), `tests/js/replay_confirmed_line.test.mjs`; no protected acceptance test is proposed
 
 ### TC-GA-033 – The whole frame, later areas empty (VIEW's, unchanged)
 - Verifies: REQ-GA-123 (and, in N-5, its own requirements of VIEW)
