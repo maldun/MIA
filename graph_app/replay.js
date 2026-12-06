@@ -230,7 +230,7 @@ export function createReplay({ document, viewer, api }) {
     const call = asked;
     try {
       const read = await Promise.all(versions.map((v) => api.readGraph(graphId, v)));
-      if (call !== asked) return null;
+      if (call !== asked || editing()) return null;      // an editing session began while reading: the working copy is drawn, not the playback (REQ-GA-127)
       sayFailure(null);
       return Object.fromEntries(read.map((answer, i) => [versions[i], answer.graph]));
     } catch (err) {
