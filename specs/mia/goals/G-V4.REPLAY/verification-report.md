@@ -79,10 +79,10 @@ Each reproduction is a failing test to write first (a scratch run is in `/tmp/cl
 
 ## Sign-off (owner's, left empty)
 - [ ] Verdict: verified
-- [ ] Verdict: verified with accepted deviations (list: ...)
+- [X] Verdict: verified with accepted deviations (list: F-2's mark-over-accent colour, N-1 and N-2 (closed by A-254 and its correction)
 - [ ] Verdict: not verified, back to Phase 3 / 2 (findings: ...)
-- [ ] Acceptance walks confirmed after the End change
-- [ ] Reviewer's report read
+- [X] Acceptance walks confirmed after the End change
+- [X] Reviewer's report read
 
 ## Re-Verify 2026-12-06
 Reviewer: AI reviewer (Sonnet 5.5), fresh session, read-only apart from this section. Commits reviewed: 37341c22, ee83ccda, fb4e85dd, 6fdff95c, 0dd081b4 (A-253 is committed in 0dd081b4 and the tree is clean apart from the untracked files named above).
