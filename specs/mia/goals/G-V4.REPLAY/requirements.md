@@ -646,8 +646,8 @@
 - Verification method: Test
 - Acceptance criterion: a step with a confirmed line selected, a playback started and stepped until the step is in the picture: the line is shown (exact); a step without a confirmed line shows none; a step not in the picture shows "Nothing selected." (exact)
 - Verified by: TC-GA-112
-- Status: Approved
-- History: G-V4.REPLAY A-253 (D-849, Verify F-3), 2026-12-06, new (basis: HR-009, REQ-GA-120, REQ-GA-206); draft, Status unchanged; Approved in batch in Emacs on 2026-12-06
+- Status: Verified
+- History: G-V4.REPLAY A-253 (D-849, Verify F-3), 2026-12-06, new (basis: HR-009, REQ-GA-120, REQ-GA-206); draft, Status unchanged; Approved in batch in Emacs on 2026-12-06; Verified confirmed in Emacs on 2026-12-06
 
 ## Assumptions
 | ID | Assumption | Checked in |
