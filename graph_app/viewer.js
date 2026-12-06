@@ -225,7 +225,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   function showSelected() {
     const edge = selected.connection && graphShown()?.edges.find((e) => e.id === selected.connection);
     const several = (selected.steps ?? []).filter((id) => picture?.nodes.some((n) => n.id === id));
-    if (selected.step && picture?.nodes.some((n) => n.id === selected.step)) showStep(selected.step);
+    if (selected.step && picture?.nodes.some((n) => n.id === selected.step)) { showStep(selected.step); addConfirmedLine(selected.step); }
     else if (several.length > 1) showSeveral(several);
     else if (edge) { showSelection(`connection ${edge.id}`, connectionFields(edge), edge); showSourceParts(edge); }
     else selection.replaceChildren(hint);
@@ -303,6 +303,18 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     return found ? [el('p', { 'data-confirmed-by': '', class: 'field' }, `confirmed by ${found.by}`), el('p', { 'data-confirmed-at': '', class: 'field' }, `at: ${found.at}`)] : [];
   }
 
+  /** the "confirmed by" line under the step shown in the left column, for a confirmed step of a context graph (REQ-GA-206); a playback redraws it too (REQ-GA-135).
+   *  The line comes after the answer, so it is dropped when the left column shows something else by then */
+  async function addConfirmedLine(id) {
+    const step = graphShown()?.nodes.find((n) => n.id === id);
+    if (!step || step.data?.proposed || (graphShown()?.kind ?? shown?.graph.kind) !== 'context') return;
+    const lines = await confirmedLine(id);
+    // the column may have been redrawn for the same step meanwhile (a playback step): look the anchor up again, and add the line once
+    if (selection.querySelector('h3')?.textContent !== `step ${id}` || selection.querySelector('[data-confirmed-by]')) return;
+    const text = selection.querySelector('[data-stored-text]');
+    for (const line of lines) selection.insertBefore(line, text);
+  }
+
   function showHistory() {
     const number = shown?.version;
     historyList.replaceChildren(...(versions ? historyEntries(versions, shown.current) : []).map((v) => {
@@ -369,13 +381,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       if (!picture?.nodes.some((n) => n.id === id)) return controller.selectNothing();
       showStep(id);
       selected = { step: id };
-      const step = graphShown()?.nodes.find((n) => n.id === id);
-      const text = selection.querySelector('[data-stored-text]');
       tell(editor.selection, { step: id });
-      if (step && !step.data?.proposed && shown?.graph.kind === 'context') {
-        const lines = await confirmedLine(id);
-        if (selection.querySelector('h3')?.textContent === `step ${id}`) for (const line of lines) selection.insertBefore(line, text);
-      }
+      return addConfirmedLine(id);
     },
     /** several steps selected at once, by the picture or the editor: the left column says how many (REQ-GA-201); one step is selectStep */
     async selectSteps(ids) {
