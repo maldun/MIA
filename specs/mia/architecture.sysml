@@ -9347,6 +9347,7 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_132 by mia.graphApp;
     satisfy r_req_ga_133 by mia.graphApp;
     satisfy r_req_ga_134 by mia.graphApp;
+    satisfy r_req_ga_135 by mia.graphApp;
     satisfy r_req_cgb_001 by mia.contextGraphBuilder;
     satisfy r_req_cgb_002 by mia.contextGraphBuilder;
     satisfy r_req_cgb_003 by mia.contextGraphBuilder;
@@ -10294,6 +10295,7 @@ package MIA_NodeRequirements {
     allocate r_req_ga_132 to mia.graphApp;
     allocate r_req_ga_133 to mia.graphApp;
     allocate r_req_ga_134 to mia.graphApp;
+    allocate r_req_ga_135 to mia.graphApp;
     allocate r_req_cgb_001 to mia.contextGraphBuilder;
     allocate r_req_cgb_002 to mia.contextGraphBuilder;
     allocate r_req_cgb_003 to mia.contextGraphBuilder;
@@ -11251,6 +11253,9 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_134 to fr78;
     dependency from r_req_ga_134 to fr79;
     dependency from r_req_ga_134 to fr80;
+    dependency from r_req_ga_135 to fr76;
+    dependency from r_req_ga_135 to fr78;
+    dependency from r_req_ga_135 to fr79;
     dependency from r_req_cgb_033 to fr41;
     dependency from r_req_cgb_034 to fr41;
     dependency from r_req_api_090 to if106;
