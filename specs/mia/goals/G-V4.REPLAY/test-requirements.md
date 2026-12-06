@@ -85,7 +85,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Status: Approved
 
 ### TR-REPLAY-007 – The page on the IF-104 v3 mock
-- Applies to: TC-GA-076, TC-GA-077, TC-GA-078, TC-GA-080, TC-GA-081, TC-GA-082, TC-GA-083, TC-GA-084, TC-GA-085, TC-GA-086, TC-GA-087, TC-GA-088, TC-GA-089, TC-GA-090, TC-GA-091, TC-GA-092, TC-GA-093, TC-GA-094, TC-GA-096, TC-GA-099, TC-GA-102, TC-GA-103, TC-GA-104, TC-GA-112
+- Applies to: TC-GA-076, TC-GA-077, TC-GA-078, TC-GA-080, TC-GA-081, TC-GA-082, TC-GA-083, TC-GA-084, TC-GA-085, TC-GA-086, TC-GA-087, TC-GA-088, TC-GA-089, TC-GA-090, TC-GA-091, TC-GA-092, TC-GA-093, TC-GA-094, TC-GA-096, TC-GA-099, TC-GA-102, TC-GA-103, TC-GA-104
 - Requirement: REQ-GA-108
 - Group: EP
 - Kind: setup
@@ -94,7 +94,7 @@ At the merge TR-REPLAY-001 to 014 go unchanged into the protected `specs/mia/tes
 - Credibility aspect: stand-in fidelity
 - Verified by: the IF-104 v3 contract suite in the same run; inspection of the checks against the mock's fidelity list
 - Status: Approved
-- History: Approved with the test requirements (2026-11-29); changed by amendment A-254 (Re-Verify N-2, 2026-12-06): TC-GA-112 (REQ-GA-135, A-253) added to Applies to; Status unchanged
+- History: Approved with the test requirements (2026-11-29); changed by amendment A-254 (Re-Verify N-2, 2026-12-06): TC-GA-112 (REQ-GA-135, A-253) added to Applies to; Status unchanged; TC-GA-112 removed again (owner, 2026-12-06: runs on a stand-in api, not the IF-104 v3 mock
 
 ### TR-REPLAY-008 – The fault wrapper fires
 - Applies to: TC-GA-076, TC-GA-090, TC-GA-091, TC-GA-092, TC-GA-105
