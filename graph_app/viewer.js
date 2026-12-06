@@ -224,9 +224,16 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   /** the remembered selection as the picture now draws it, or "Nothing selected." while the picture does not have it (REQ-GA-044, 120) */
   function showSelected() {
     const edge = selected.connection && graphShown()?.edges.find((e) => e.id === selected.connection);
+    const several = (selected.steps ?? []).filter((id) => picture?.nodes.some((n) => n.id === id));
     if (selected.step && picture?.nodes.some((n) => n.id === selected.step)) showStep(selected.step);
+    else if (several.length > 1) showSeveral(several);
     else if (edge) { showSelection(`connection ${edge.id}`, connectionFields(edge), edge); showSourceParts(edge); }
     else selection.replaceChildren(hint);
+  }
+
+  /** the left column for several steps selected at once (REQ-GA-201) */
+  function showSeveral(ids) {
+    selection.replaceChildren(el('h3', {}, `${ids.length} steps`), el('p', { 'data-field': 'selected', class: 'field' }, ids.join(', ')));
   }
 
   /** a step's fields and stored text in the left column; a missing step names only its kind */
@@ -375,7 +382,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       const found = ids.filter((id) => picture?.nodes.some((n) => n.id === id));
       if (found.length === 1) return controller.selectStep(found[0]);
       if (!found.length) return controller.selectNothing();
-      selection.replaceChildren(el('h3', {}, `${found.length} steps`), el('p', { 'data-field': 'selected', class: 'field' }, found.join(', ')));
+      showSeveral(found);
+      selected = { steps: found };      // remembered like a single step, so a playback step does not bring back an older selection (REQ-GA-120)
       drawing?.selectSteps?.(found);
       tell(editor.selection, { steps: found });
     },
