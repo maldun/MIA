@@ -266,3 +266,24 @@ V-5 and V-6 if the owner keeps them as known limits (his installation is not aff
 - Commit: move the requirements into the node files, TR-MIGRATION-001 to 012 into `specs/mia/test-requirements.md` (owner's script), close TD-96, 97, 99 in `deferred.md`, regenerate the model (`plan.md`, "At the merge"). Add `verify-repro/` to the record.
 - Deploy: the test stack `mia-migtest` (port 8595, volume `mia-migtest_mia-data`, image `localhost/mia:g-v4-migration`) is a copy for the owner's look, not the deployment. SMOKE-MIGRATION-001 stays the owner's first Deploy step; run it after the fix round. Order with D-553: real move and `retire` on the files store first, then the switch to the database.
 - Validate: check the report texts with the owner (U-1, U-2, U-13), and whether a run record's `graph_unused` is clear in `run_explain show`.
+
+## Re-Verify of A-247 (V-13)
+
+Reviewer: fresh reviewer, Claude Sonnet 5.5, 2026-12-06. Scope: commits 13b4bb7c and ab414e61 on goal/v4.graphstore.migration against base 5b5496d6. **Verdict: PROPOSAL, pass** (no sign-off box touched, no Status edited).
+
+Checks:
+1. Diff touches only the named files (plus the amendment drafts under specs/mia/amendments/A-247/ and the review-log line D-583). `graph_migration.py` and all other code: unchanged. The six protected/spec files are byte-identical to the A-247 drafts (cmp). ID-REGISTRY is not tracked.
+2. No assertion loosened: removed `ctx` assertions are exactly those the note lists; TC-WFM-208 now interrupts the removal of `scratch` (still tests "interrupted removal ends with the same report, one archive"); TC-WFM-217 expects only `workflows|review` (still tests "removes name only old tables"). TC-WFM-221 is meaningful: in a COPY (scratchpad), `to_stored` no longer marking kind `context` makes it FAIL (27 tests, 1 failure); unmutated it passes.
+3. REQ-WFM-206 Text/Rationale/criterion changed (meaning: context graph refused by design); 200, 228, 229, 230, 231 only lose `ctx` in the criterion; each has an A-247 History line. No Status line edited. TC-WFM-221 is registered once (goal/v4.graphstore.migration); the stray `TC-WFM-221-001` line is gone.
+4. Runs (venv python, as scripts): test_migration_move 27 OK, two_stores 2 OK, import 3 OK, run 8 OK, snapshots 6 OK, writers 1 OK; tests/test_graph_migration.py 5, test_migrate_documents.py 7, test_snapshot_graphs.py 6, all OK. No migration JS test exists. check_sysml_model: OK, same as base. trace_check: 588 errors / 1065 warnings on base and on HEAD (no new). goal_check: 343 errors (GL2 188, GL3 96, GL10 35, GL6 7, GL9 6), all about G-V4 scope as a whole; base not measurable without git refs, none is specific to A-247.
+
+| id | severity | evidence | proposed destination |
+|----|----------|----------|----------------------|
+| V-25 | low | REQ-WFM-200, 206, 228 to 231 History say "Draft until the owner approves", but their Status lines still read `Verified` (the amendment left Status unedited by design) | owner approves (Status to Draft/Approved), agent sets Verified after re-run; check brackets (approve-drafts) |
+| V-26 | low (accepted cost) | note open point 1: one old context graph blocks all workflows (REQ-WFM-206 states it in the Rationale) | accepted; reported by the trial before anything is written |
+| V-27 | low (gap, optional) | open point 2: report text has no "rebuild with the builder" hint; no requirement demands it, TC-WFM-221 checks only the names | accepted unless owner wants the hint: then new requirement + code in Implement |
+| V-28 | low (real test gap) | open point 3: REQ-WFM-228's `context_graphs` half is not exercised by any real-move flow after the move | owner decision: accept as untested, or add a check that writes a `context_graphs` row after the move (the fingerprint refuses it, so needs design) |
+| V-29 | info | open point 4: TR-MIGRATION-009 defect list / fix-round defects file lacks TC-WFM-221 (my throwaway mutation shows it can fail) | next fix round: extend list, run plant_defects |
+| V-30 | info | open point 5: goal-folder requirements.md (line 285 still names `context_graphs/ctx`), test-spec.md, red-tests copies and this report are records of their day, not updated | accepted; V-13 recorded here |
+
+Real-data claim ("no old context graph in the owner's data"): evidenced only by the note's own statement (real data has no `context_graphs` table, only `workflows/review.json`); nothing in the repo shows it, and I did not open the database. Treat as unverified by me; the real-move trial report would show it before anything is written.
