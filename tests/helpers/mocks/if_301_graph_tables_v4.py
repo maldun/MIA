@@ -1,4 +1,5 @@
 """Mock of IF-301 v4, the rule set of graphs (A-170, D-417, D-419; protected; changes by amendment together with the suite).
+Since A-225 (IF-301 v6) the registry lists the eight rules of the context kind; the five new ones are checked by the v6 mock only.
 Complexity 1: a registry of two kinds and pure functions, nothing is stored. It does not import product code, so a consumer testing against it
 (the save path of N-2.3, the runner of N-2.4.1, later EDIT and CONTEXT) sees the contract, not the implementation.
 
@@ -16,7 +17,10 @@ import math
 KINDS = {
     "workflow": {"rules": ["step_identity", "step_kind", "connection_endpoints", "duplicate_connection", "adjacency", "single_writer", "stop_limit", "cycle"],
                  "runs": True},
-    "context": {"rules": ["step_identity", "connection_endpoints", "duplicate_connection"], "runs": False},
+    # A-225 (IF-301 v6, REQ-GTB-035): the context kind has eight rules; this mock knows rules 1, 3, 4 and reports the other five as kept,
+    # the mock of v6 (if_301_graph_tables_v6.RuleSetV6Mock) checks them
+    "context": {"rules": ["header", "step_identity", "connection_endpoints", "duplicate_connection", "category", "budget", "source_note", "relation"],
+                "runs": False},
 }
 TEXT = {
     "step_identity": "a step has an empty name or a name used twice",
@@ -118,7 +122,7 @@ class RuleSetV4Mock:
 
     def _broken(self, graph):
         nodes, edges = graph.get("nodes", []), graph.get("edges", [])
-        found = {rule: [] for rule in KINDS["workflow"]["rules"]}
+        found = {rule: [] for kind in KINDS.values() for rule in kind["rules"]}
         if not isinstance(nodes, list):
             found["step_identity"].append("nodes")
             nodes = []

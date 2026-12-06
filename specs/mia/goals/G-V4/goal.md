@@ -9,7 +9,7 @@ Opened 2026-11-20 on the owner's request ("G-V4 starts a bigger rework"). Scope 
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4
-- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own)
+- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own); G-V4.KOKORO (the core apart from the web interface, after all other subgoals except CHATPIPE and its children, D-756); G-V4.CHATPIPE (the chat answers through the pipeline runner and skill files, proposed 2026-12-05, after KOKORO's two stages; children EMOTION, RECORD, LEARN)
 - Status: Proposed
 
 ## Owner's scope of 2026-11-20 (D-360)
@@ -111,7 +111,7 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 | N-3.3 Memories, history, feedback (record tables) | real | new tables for the edit log and the arrangement |
 | N-4.1 Evaluation (suites, harness) | real | the equivalence suites |
 | N-5 Graph app (page, vendored vis-network) | real |  |
-| N-6 Context-graph builder (new, own container) | real | new part |
+| N-6 Context-graph builder (new; a workflow on the runner, no container of its own, D-520) | real | new part |
 | local model server with the pinned models (Ollama) | real | the pinned models; scripted replies in the unit tests |
 | compose stack and web routing (Caddy) | real | one origin for page and backend |
 
@@ -136,6 +136,8 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | A-210 (with A-226) | IF-104 v3 | G-V4.EDIT | G-V4.VIEW, G-V4.REPLAY, G-V4.CONTEXT, G-V4.EDITPLUS (D-612) | agreed 2026-11-28; applied by the parent (owner-run) before EDIT's red tests; applied on `goal/v4.edit`, reaches `goal/v4` with EDIT's merge (Commit 2026-11-29) |
 | A-211 | VIEW's protected check TC-GA-039 (REQ-GA-043 changed) | G-V4.EDIT | the owner for VIEW (D-670) | approved 2026-11-28, installed `8a3c63b7`; applied on `goal/v4.edit`, reaches `goal/v4` with EDIT's merge (Commit 2026-11-29) |
 | A-213 | IF-104 v3 (`change_header` played back, the first header field named; golden 15 extended, both v3 mocks) | G-V4.EDIT | the owner (D-680 to D-682); CONTEXT's T-04 builds on it | approved 2026-11-29 (`6cab4776`), installed `20974169`; applied on `goal/v4.edit`, reaches `goal/v4` with EDIT's merge (Commit 2026-11-29) |
+| A-225 (with A-228) | IF-301 v6 (the header of a context graph, the field language, the eight rules of the context kind, `toolbox_id` not empty; golden 37 to 42; A-228: contradictory field lists not in the field language) | G-V4.CONTEXT | G-V4.VIEW (D-642), G-V4.EDIT (D-643), G-V4.GRAPHAPI.RUN (D-644); A-228 the owner (D-652) | agreed 2026-11-28; applied by the parent (owner-run) after RUN's merge: test material `d73f714f`, contract text `1dba330d`, A-228 `59cb3dea`; applied on `goal/v4.context`, reaches `goal/v4` with CONTEXT's merge (Commit 2026-11-30) |
+| A-230 | IF-104 v3 (the context entry of `kinds` editable, golden 16 for golden 13, golden 17: route 8 names the record check's refusal, TD-120's target; both v3 mocks and suites) and EDIT's and VIEW's checks that follow from it | G-V4.CONTEXT | the owner for EDIT and VIEW (D-655 to D-659) | approved 2026-11-29, installed `b4067cf0`; applied on `goal/v4.context`, reaches `goal/v4` with CONTEXT's merge (Commit 2026-11-30) |
 | A-270 | IF-104 v3 (golden 11 and 12 copy `step.write`, the suites' `plan.b` with the one step `var.b`, the answer key `copy` of routes 9, 10, 11, 14 while a copy is set, route 14's refusal order in both v3 mocks); EDIT's TC-GA-057, 072, 075; TRANSFER's TC-API-066 (REQ-API-066 changed) | G-V4.EDITPLUS | G-V4.VIEW [ ], G-V4.EDIT [ ], G-V4.CONTEXT [ ], G-V4.REPLAY [ ], G-V4.GRAPHSTORE.TRANSFER [ ] (the owner ticks each, `specs/mia/amendments/A-270-note.md`) | proposed 2026-11-29 (Plan step 4 of EDITPLUS), staged under `specs/mia/amendments/A-270/`, not installed; applied on `goal/v4.editplus`, reaches `goal/v4` with EDITPLUS's merge |
 
 ## Agreement
@@ -150,6 +152,7 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | G-V4.BUILDER                                | [x] Stefan Reiterer (owner) | 2026-11-20 |
 | G-V4.EDITPLUS (split from G-V4.EDIT, D-608) | [X] Stefan Reiterer (owner) | 2026-11-28 |
 | G-V4.TINY                                   | [X] Stefan Reiterer (owner) | 2026-11-29 |
+| G-V4.KOKORO (D-756, after all others)       | [X] Stefan Reiterer (owner) | 2026-12-01           |
 
 ## Phases
 | Phase | State | Record or reason |

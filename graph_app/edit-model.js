@@ -21,8 +21,128 @@ export function profileOf(kindsAnswer, kind) {
   return profile.editable ? { editable: true, reason: null, profile } : { editable: false, reason: profile.reason ?? null, profile: null };
 }
 
-/** the working copy of a read graph: its description, steps and connections, as a copy (REQ-GA-056) */
-export const workingCopy = (graph) => ({ description: graph.description ?? null, nodes: copy(graph.nodes), edges: copy(graph.edges) });
+/** the header fields a profile with `types_from: "header"` edits in the working copy (REQ-GA-049, REQ-API-068) */
+const HEADER = ['categories', 'relations', 'budget'];
+const fromHeader = (profile) => profile?.types_from === 'header';
+
+/** the working copy of a read graph: its description, steps and connections, as a copy (REQ-GA-056); for a profile whose types come from the
+ *  header also the header fields the graph has (REQ-GA-049) */
+export function workingCopy(graph, profile) {
+  const working = { description: graph.description ?? null, nodes: copy(graph.nodes), edges: copy(graph.edges) };
+  if (fromHeader(profile)) for (const k of HEADER) if (k in graph) working[k] = copy(graph[k]);
+  return working;
+}
+
+const list = (x) => (Array.isArray(x) ? x : []);
+const isEntry = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+/** a text field of a graph whose types come from the header is multi-line (D-659) */
+const lines = (fields) => list(fields).map((f) => (f?.input === 'text' ? { ...f, multiline: true } : f));
+
+/** the profile for the working copy: for `types_from: "header"` the step types are the header's categories in header order, each with its
+ *  category's fields, then the profile's `node_fields` (REQ-GA-046, 047); any other profile is returned as it is */
+export function profileFor(profile, working) {
+  if (!fromHeader(profile)) return profile;
+  const node_types = list(working?.categories).filter((c) => isEntry(c) && typeof c.id === 'string').map((c) => ({
+    type: c.id, name: c.name || c.id, start: { type: c.id }, fields: lines([...list(c.fields), ...list(profile.node_fields)]),
+    ...(c.need_one_of ? { need_one_of: c.need_one_of } : {}) }));
+  return { ...profile, node_types, connection_fields: lines(profile.connection_fields) };
+}
+
+/** the names of the relations whose `from` lists the first step's category and whose `to` the second's (REQ-GA-048) */
+export function relationsBetween(working, from, to) {
+  const category = (id) => working.nodes.find((n) => n.id === id)?.data?.type;
+  const [a, b] = [category(from), category(to)];
+  if (a === undefined || b === undefined) return [];
+  return list(working.relations).filter((r) => isEntry(r) && list(r.from).includes(a) && list(r.to).includes(b)).map((r) => r.name);
+}
+
+/** the connection fields for the ends `from`, `to`: a choice of the list "relations" offers the relations those ends allow (REQ-GA-048) */
+export function connectionFields(profile, working, from, to) {
+  return list(profile.connection_fields).map((field) => {
+    if (field.list !== 'relations') return field;
+    const { list: _, ...choice } = field;
+    return { ...choice, options: ['', ...relationsBetween(working, from, to)] };
+  });
+}
+
+const headerOf = (working) => Object.fromEntries(HEADER.filter((k) => k in working).map((k) => [k, working[k]]));
+
+/** the header fields the working copy has, as JSON text (REQ-GA-049) */
+export const headerText = (working) => JSON.stringify(headerOf(working), null, 2);
+
+/** {graph, entries}: the working copy with the header fields of `header` (a field left out is removed), one `change_header` per changed field */
+function withHeader(working, header) {
+  const next = copy(working);
+  const entries = [];
+  for (const k of HEADER) {
+    if (same(working[k] ?? null, header[k] ?? null)) continue;
+    entries.push(entry('change_header', k, copy(working[k] ?? null), copy(header[k] ?? null)));
+    if (k in header) next[k] = copy(header[k]);
+    else delete next[k];
+  }
+  return { graph: next, entries };
+}
+
+/** {graph, entries} for typed header text, null when it changes nothing, or {error} when it is not a JSON object of the header fields
+ *  (REQ-GA-049, 050); what the fields hold is judged by the rule `header`, not here */
+export function setHeader(working, text) {
+  let value;
+  try { value = JSON.parse(text); } catch { return { error: 'This is not JSON.' }; }
+  if (!isEntry(value)) return { error: `The header must be a JSON object of ${HEADER.join(', ')}.` };
+  const other = Object.keys(value).filter((k) => !HEADER.includes(k));
+  if (other.length) return { error: `Only ${HEADER.join(', ')} can be set here, not ${other.join(', ')}.` };
+  const changed = withHeader(working, value);
+  return changed.entries.length ? changed : null;
+}
+
+/** {graph, entries, present, missing, brought, clashes}: the categories (asked by ID or name) and relations (by name) of `source` added at
+ *  the end of the working copy's header, except one whose ID or name the header already has, named in `present` (REQ-GA-051); one `source`
+ *  does not have is named in `missing`; `brought` and `clashes` see bringAlong */
+export function copyDefinitions(working, source, categoryIds, relationNames) {
+  const header = headerOf(working);
+  const categories = [...list(working.categories)];
+  const relations = [...list(working.relations)];
+  const present = [];
+  const missing = [];
+  const brought = [];
+  const clashes = [];
+  for (const asked of categoryIds) {
+    const found = list(source.categories).find((c) => isEntry(c) && (c.id === asked || c.name === asked));
+    if (!found) missing.push(asked);
+    else if (categories.some((c) => isEntry(c) && (c.id === found.id || (found.name && c.name === found.name)))) present.push(asked);
+    else categories.push(found);
+  }
+  for (const asked of relationNames) {
+    const found = list(source.relations).find((r) => isEntry(r) && r.name === asked);
+    if (!found) missing.push(asked);
+    else if (relations.some((r) => isEntry(r) && r.name === asked)) present.push(asked);
+    else {
+      relations.push(found);
+      bringAlong(found, source, categories, brought, clashes);
+    }
+  }
+  if (categories.length !== list(working.categories).length) header.categories = categories;
+  if (relations.length !== list(working.relations).length) header.relations = relations;
+  return { ...withHeader(working, header), present, missing, brought, clashes };
+}
+
+/** D-856: a copied relation brings the categories of its ends that the header lacks (by ID, as the relation names them), so the copy
+ *  breaks nothing; an end the other graph does not define either is left to the rules. D-858: one whose name the header already has under
+ *  another ID is not added (two categories of one name) but named in `clashes` as {id, name, as}; the relation then waits for the owner */
+function bringAlong(relation, source, categories, brought, clashes) {
+  for (const id of [...list(relation.from), ...list(relation.to)]) {
+    if (categories.some((c) => isEntry(c) && c.id === id)) continue;
+    const found = list(source.categories).find((c) => isEntry(c) && c.id === id);
+    if (!found) continue;
+    const same = found.name && categories.find((c) => isEntry(c) && c.name === found.name);
+    if (same) {
+      if (!clashes.some((c) => c.id === id)) clashes.push({ id, name: found.name, as: same.id });
+    } else {
+      categories.push(found);
+      brought.push(id);
+    }
+  }
+}
 
 /** the first `<prefix><n>` (n from 1) that no step or connection uses */
 function freeId(graph, prefix) {
@@ -175,4 +295,56 @@ export function choiceOptions(field, lists, current) {
     : (field.options ?? ['']).map((o) => ({ value: o, text: o }));
   if (!options.some((o) => o.value === current)) options.push({ value: current, text: current });
   return options;
+}
+
+// ---- the proposals of a build (G-V4.BUILDER REQ-GA-200 to 207): items carry `data.proposed`, the owner removes it by confirming
+
+/** how many items of a working copy still carry the proposed mark */
+export const proposedCount = (graph) => graph.nodes.filter((n) => n.data?.proposed).length;
+
+/** {graph, entries} with the proposed mark removed from the steps `ids` (all marked steps when `ids` is null), one change_step entry each,
+ *  so Keep sends them as the editor's record (REQ-GA-201, 207), and from every marked connection whose ends are then both confirmed
+ *  (REQ-GA-209); null when nothing changes */
+export function confirmProposed(graph, ids = null) {
+  const wanted = ids === null ? null : new Set(ids);
+  const marked = graph.nodes.filter((n) => n.data?.proposed && (wanted === null || wanted.has(n.id)));
+  if (!marked.length && !graph.edges.some((e) => e.data?.proposed)) return null;
+  const next = copy(graph);
+  const entries = [];
+  for (const { id } of marked) {
+    const node = next.nodes.find((n) => n.id === id);
+    const before = copy(node.data);
+    delete node.data.proposed;
+    entries.push(entry('change_step', id, before, copy(node.data)));
+  }
+  // REQ-GA-209: a build's connection is confirmed with its items, once both ends are; one change_connection entry each, so Keep replays it
+  const confirmed = new Set(next.nodes.filter((n) => !n.data?.proposed).map((n) => n.id));
+  for (const edge of next.edges) {
+    if (!edge.data?.proposed || !confirmed.has(edge.from) || !confirmed.has(edge.to)) continue;
+    const before = link(edge);
+    edge.data = copy(edge.data);
+    delete edge.data.proposed;
+    entries.push(entry('change_connection', edge.id, before, link(edge)));
+  }
+  return entries.length ? { graph: next, entries } : null;
+}
+
+/** what the mark of an item or connection says about its source (REQ-GA-205, 210, 211): the document, the passages (the mark's list, A-303),
+ *  `passageMatch` (the mark's `passage_match`, IF-107 v1: {match, changes} per passage; [] for a mark written before A-312) and the
+ *  fields whose value differs from the original proposal, as {name, original}; only fields the item itself has are compared */
+export function sourceOf(data) {
+  const mark = data?.proposed;
+  if (!mark) return null;
+  const passages = Array.isArray(mark.passages) ? mark.passages : [];
+  const original = isObject(mark.original) ? mark.original : {};
+  const changed = Object.keys(original).filter((k) => !['type', 'source', 'proposed', 'passages'].includes(k) && k in data && !same(original[k], data[k]))
+    .map((name) => ({ name, original: original[name] }));
+  return { document: mark.document, passages, passageMatch: Array.isArray(mark.passage_match) ? mark.passage_match : [], changed };
+}
+
+/** {by, at} of the newest change in `records` (route 5 of IF-104 v2, oldest first) that removed the proposed mark of step `id`, else null (REQ-GA-206) */
+export function confirmedIn(records, id) {
+  const found = [...(Array.isArray(records) ? records : [])].reverse().find((r) => (r.entries ?? [])
+    .some((e) => e.op === 'change_step' && e.target === id && e.before?.proposed && !e.after?.proposed));
+  return found ? { by: found.author, at: found.time } : null;
 }

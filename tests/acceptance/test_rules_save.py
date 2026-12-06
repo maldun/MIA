@@ -26,7 +26,7 @@ from storage import Storage, StorageError                                       
 from graph_model import GraphModel, check_graph                                                # noqa: E402
 from graph_rule_set import rule_report                                                         # noqa: E402
 from core_stores import fresh_backend, version_counts                                          # noqa: E402
-from rules_graphs import ac017, connection, data, graph, item, step, transform                 # noqa: E402
+from rules_graphs import ac017, connection, data, graph, item, sound_context, step, transform  # noqa: E402
 
 WHO = "ann"
 
@@ -135,10 +135,11 @@ class RulesSaveAcceptance(unittest.TestCase):
         Example: c1 -e1-> c2, c1 -e2-> c2 -> rules [duplicate_connection ["e2"]]; a step "" -> rules [step_identity [""]].
         """
         cases = [  # label, the context graph, the expected rule report
-            ("two identical connections", graph([step("c1", "entity"), step("c2", "entity")],
-                                                [connection("e1", "c1", "c2"), connection("e2", "c1", "c2")], kind="context", graph_id="cx1"),
+            # A-227 (D-649): sound_context gives each graph the header, relation and source notes of IF-301 v6, so only the case's rule breaks
+            ("two identical connections", sound_context(graph([step("c1", "entity"), step("c2", "entity")],
+                                                              [connection("e1", "c1", "c2"), connection("e2", "c1", "c2")], kind="context", graph_id="cx1")),
              [item("duplicate_connection", ["e2"])]),
-            ("an empty step ID", graph([step("c1", "entity"), step("", "entity")], [], kind="context", graph_id="cx2"),
+            ("an empty step ID", sound_context(graph([step("c1", "entity"), step("", "entity")], [], kind="context", graph_id="cx2")),
              [item("step_identity", [""])]),
         ]
         for label, g, expected in cases:

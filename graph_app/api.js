@@ -1,11 +1,13 @@
-// The page's client of IF-104 (G-V4.VIEW, page-interface-note.md section 1; G-V4.EDIT adds the v3 routes): a non-200 answer rejects with
-// {status, code, detail}.
+// The page's client of IF-104 (G-V4.VIEW, page-interface-note.md section 1; G-V4.EDIT adds the v3 routes, G-V4.REPLAY route 7): a non-200
+// answer rejects with {status, code, detail}.
+
+const BUILDER = '/api/builder';
 
 export function httpApi(fetchFn, base = '/api/v2') {
-  async function call(path, init) {
-    const answer = await (init ? fetchFn(base + path, init) : fetchFn(base + path));
+  async function call(path, init, root = base) {
+    const answer = await (init ? fetchFn(root + path, init) : fetchFn(root + path));
     const body = await answer.json().catch(() => ({}));
-    if (answer.status !== 200) {
+    if (answer.status !== 200 && answer.status !== 202) {      // 202: the build route has started a run (IF-106)
       const { error, ...detail } = body ?? {};
       throw { status: answer.status, code: error ?? null, detail };
     }
@@ -21,11 +23,23 @@ export function httpApi(fetchFn, base = '/api/v2') {
     listGraphs: () => get('/graphs'),
     readGraph: (id, version) => get(graph(id) + (version === undefined || version === null ? '' : `?version=${version}`)),
     versions: (id) => get(`${graph(id)}/versions`),
+    changes: (id) => get(`${graph(id)}/changes`),
     readArrangement: (id) => get(`${graph(id)}/arrangement`),
     kinds: () => get('/kinds'),
     toolbox: () => get('/toolbox'),
     check: (id, g) => send('POST', `${graph(id)}/check`, { graph: g }),
     save: (id, { graph: g, expected_version, changes }) => send('PUT', graph(id), { graph: g, expected_version, changes }),
     restore: (id, version, reason) => send('POST', `${graph(id)}/restore`, { version, reason }),
+    /** the record of changes of a graph, oldest first (who confirmed an item, REQ-GA-206) */
+    changes: (id) => get(`${graph(id)}/changes`),
+    /** the build route IF-106 (G-V4.BUILDER REQ-GA-202): the browser sets the multipart header; the run answers `{run}` */
+    buildStart: (file, graphId, model) => {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('graph', graphId);
+      form.append('model', model);
+      return call('/runs', { method: 'POST', credentials: 'same-origin', body: form }, BUILDER);
+    },
+    buildResult: (run) => call(`/runs/${encodeURIComponent(run)}`, undefined, BUILDER),
   };
 }

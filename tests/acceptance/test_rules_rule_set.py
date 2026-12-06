@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
 
 from markers import mark                                                                       # noqa: E402
 from graph_rule_set import kinds, rule_report, run_check                                       # noqa: E402
-from rules_graphs import (CONTEXT_RULES, WORKFLOW_RULES, connection, converted_skill, data, graph, item, master, step,  # noqa: E402
+from rules_graphs import (CONTEXT_RULES, WORKFLOW_RULES, connection, converted_skill, data, graph, item, master, sound_context, step,  # noqa: E402
                           transform)
 
 
@@ -35,7 +35,7 @@ class RuleSetAcceptance(unittest.TestCase):
 
     @mark.req("REQ-GTB-033", "REQ-GTB-034", "REQ-GTB-035", "REQ-GTB-036")
     def test_the_registry_names_two_kinds_with_their_rules_in_order(self):
-        """TC-GTB-037: the registry names exactly `workflow` (eight rules in order, can run) and `context` (three rules, cannot run); a caller's change does not reach it.
+        """TC-GTB-037: the registry names exactly `workflow` (eight rules in order, can run) and `context` (eight rules of A-225 in order, cannot run); a caller's change does not reach it.
 
         Example: kinds()["workflow"] == {"rules": [step_identity, ..., cycle], "runs": True}; kinds()["context"]["runs"] is False.
         """
@@ -47,7 +47,7 @@ class RuleSetAcceptance(unittest.TestCase):
         first["workflow"]["rules"] = list(first["workflow"]["rules"])[:1]
         first["swarm"] = {"rules": [], "runs": True}
         second = kinds()
-        # Then: exactly the two kinds, the eight workflow rules in the order of D-375, the three context rules; workflow runs, context does not
+        # Then: exactly the two kinds, the eight workflow rules in the order of D-375, the eight context rules of REQ-GTB-035 (A-225); workflow runs, context does not
         # And: the change of the first answer did not reach the second
         self.assertEqual({k: {"rules": list(v["rules"]), "runs": v["runs"]} for k, v in second.items()}, expected)
 
@@ -57,9 +57,10 @@ class RuleSetAcceptance(unittest.TestCase):
 
         Example: c1 -e1-> c2, c1 -e2-> c2 gives [duplicate_connection ["e2"]]; c1 -> c2 -> c1 gives [].
         """
-        # Given: a context graph with two connections e1, e2 from c1 to c2 without role or name, and a second one with a cycle c1 -> c2 -> c1
-        doubled = graph([step("c1", "entity"), step("c2", "entity")], [connection("e1", "c1", "c2"), connection("e2", "c1", "c2")], kind="context")
-        cycle = graph([step("c1", "entity"), step("c2", "entity")], [connection("e1", "c1", "c2"), connection("e2", "c2", "c1")], kind="context")
+        # Given: a context graph with two connections e1, e2 from c1 to c2 without role or name, and a second one with a cycle c1 -> c2 -> c1;
+        # since A-225 both list the category `entity` and a relation allowing it, with a source note on every item, so no other context rule breaks
+        doubled = sound_context(graph([step("c1", "entity"), step("c2", "entity")], [connection("e1", "c1", "c2"), connection("e2", "c1", "c2")], kind="context"))
+        cycle = sound_context(graph([step("c1", "entity"), step("c2", "entity")], [connection("e1", "c1", "c2"), connection("e2", "c2", "c1")], kind="context"))
         # When: each is checked
         # Then: the first gives exactly duplicate_connection naming e2 (Q-3: rule 4 in full)
         self.assertEqual(rule_report(doubled), [item("duplicate_connection", ["e2"])])

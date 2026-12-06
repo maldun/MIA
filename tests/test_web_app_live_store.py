@@ -127,5 +127,43 @@ class WritesWithACopy(unittest.TestCase):
         self.assertFalse(os.path.exists(missing))
 
 
+STORES = """
+lib = wa._workflow_library
+print(json.dumps({"graphs_in_live_store": lib.graph_storage.backend is wa._live_store, "library_on_files": lib.storage is wa._votes_store}))
+"""
+
+
+class LibraryAndGraphStores(unittest.TestCase):
+
+    @mark.req("REQ-WFM-232", "REQ-WFM-233")
+    def test_with_a_database_the_library_names_the_live_store_for_its_graphs(self):
+        """A-243: store database (nobody answers) -> the library stays on the files store, its graph store is the live store; nothing is opened at start.
+
+        Example: {"graphs_in_live_store": true, "library_on_files": true}
+        """
+        try:
+            import psycopg  # noqa: F401
+        except ImportError:
+            self.skipTest("psycopg 3 is missing (requirements-db.txt)")
+        # Given: MIA configured for a database nobody answers
+        folder = checkout_with({"accounts_enabled": True, "store": "database"}, drop=("store", "copy", "autosync"))
+        url = "postgresql://mia@127.0.0.1:%d/mia?connect_timeout=3" % free_port()
+        # When: web_app is imported and the library's stores are asked
+        done = WebAppProbe.run(folder, STORES, env={"MIA_DATABASE_URL": url})
+        # Then: the library is on files and names the live store for the stored graphs
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        self.assertEqual(last_json(done), {"graphs_in_live_store": True, "library_on_files": True})
+
+    def test_on_files_the_library_keeps_one_store(self):
+        """A-243: without a store setting the graph store is the library's own Storage. Example: graph_storage is storage -> true"""
+        # Given: MIA without a store setting
+        folder = checkout_with({"accounts_enabled": True}, drop=("store", "copy", "autosync"))
+        # When: web_app is imported
+        done = WebAppProbe.run(folder, "print(json.dumps({'one': wa._workflow_library.graph_storage is wa._workflow_library.storage}))")
+        # Then: one Storage for both
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        self.assertEqual(last_json(done), {"one": True})
+
+
 if __name__ == "__main__":
     unittest.main()

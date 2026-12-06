@@ -169,37 +169,19 @@ class WorkflowRuns:
         return {key: statistics.median(f[key] for f in found) for key in ("seconds", "calls", "tokens")}
 
 
-def workflow_of_skill(name, pipeline_ref, graph):
-    """the graph document of a skill (D-112): the input, then each top step of its pipeline as a process node with its output as a data node"""
-    nodes, edges = [{"id": "input", "kind": "data"}], []
-    for step in graph["nodes"]:
-        edges += [{"from": nodes[-1]["id"], "to": step["id"]}, {"from": step["id"], "to": step["id"] + "_out"}]
-        nodes += [{"id": step["id"], "kind": "process", "note": step.get("plain", "")}, {"id": step["id"] + "_out", "kind": "data"}]
-    return {"skill": name, "pipeline": pipeline_ref, "title": name, "nodes": nodes, "edges": edges}
-
-
 def sync_skills(library, core, author="sync"):
-    """one workflow per skill in the library (IF-203), a new version only when the document changed. A workflow that was not made from that skill
-    (no "skill" key, like the review draft) is kept as it is. Returns {"saved", "kept", "unchanged", "problems": {name: text}}."""
-    report = {"saved": [], "kept": [], "unchanged": [], "problems": {}}
-    existing = set(library.list_ids("workflows"))
+    """the skills and their stored graphs (REQ-WFM-227): the graph `<pipeline>@<version>` each skill's pipeline is imported as, and whether it is
+    stored. Writes nothing: the document form of D-112 gets no new rows, a skill's graph comes from the import (graph_import). `author` is kept for
+    its callers. Returns {"stored": [names], "not_imported": [names], "graphs": {name: graph ID}, "problems": {name: text}}."""
+    report = {"stored": [], "not_imported": [], "graphs": {}, "problems": {}}
+    stored = set(library.graph_ids())
     for name in core.skills.names():
         skill = core.skills.get(name)
         try:
             entry = core.library.resolve(skill["pipeline"], "pipeline")
-            doc = workflow_of_skill(name, "%s@%s" % (entry["id"], entry["version"]), core.graph(skill)[0])
-        except Exception as exc:                           # a skill whose pipeline does not resolve is reported, the others are synced
+        except Exception as exc:                           # a skill whose pipeline does not resolve is reported, the others are listed
             report["problems"][name] = str(exc)
             continue
-        if name in existing:
-            current = library.read("workflows", name)["doc"]
-            if current.get("skill") != name:
-                report["kept"].append(name)
-                continue
-            if current == doc:
-                report["unchanged"].append(name)
-                continue
-        library.save("workflows", name, doc, author)
-        report["saved"].append(name)
-    report["kept"] += sorted(existing - set(core.skills.names()))
+        report["graphs"][name] = "%s@%s" % (entry["id"], entry["version"])
+        report["stored" if report["graphs"][name] in stored else "not_imported"].append(name)
     return report

@@ -177,7 +177,7 @@ Unchanged from `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-spec.md` (with A-188 to A
 | TC-RUN-047 | REQ-RUN-045 | component | 1 | the store of TC-RUN-044 with a version 2 that has a cycle; a marker per step | the run ends `refused` naming `cycle`, `verify.single@1` and version 2; every marker was called 0 times; version 1 alone runs and calls the markers | exact counts |
 | TC-RUN-048 | REQ-RUN-046 | component | 2 | the six skills, each saved into a throw-away store; the scripted replies of REQ-WFM-058; the oracle of TR-RUN-002 | each run from the stored graph gives the answer the oracle recorded for the old runner (A-190) | 0 differences |
 | TC-RUN-050 | REQ-RUN-048 | component | 1 | verify_claim and research, each saved into a throw-away store together with its variant's graph (`verify.jury@1`, `research.baseline@1`); the scripted replies of REQ-WFM-058 | the variant run asks the store 0 times (`graph_versions` and `read_graph`), its record has no `graph`, its model calls and answer equal the same variant's without a store (A-191, A-192) | 0 differences |
-| TC-RUN-049 | REQ-RUN-047 | inspection | 0 | the import statements of `graph_run.py` and `graph_rule_set.py`, read with `ast` | only modules of the standard library, `networkx`, `graph_rule_set` and `graph_run` (A-190) | exact |
+| TC-RUN-049 | REQ-RUN-047 | inspection | 0 | the import statements of `graph_run.py`, `graph_rule_set.py`, `graph_tables.py` and `graph_rules.py`, read with `ast` | only modules of the standard library, `networkx`, `jsonschema`, `referencing` and these four (A-190, A-229) | exact |
 
 TC-RUN-016 (AC-31) stays as it is and verifies REQ-RUN-016 together with TC-RUN-041. TC-RUN-030 to 035 verify REQ-RUN-030 to 035 unchanged and are part of the regression of TC-RUN-043.
 
@@ -253,11 +253,11 @@ TC-RUN-016 (AC-31) stays as it is and verifies REQ-RUN-016 together with TC-RUN-
 - Then: each run read its stored graph once and gives the recorded answer
 - And: research, whose stored graph has 22 data steps that no step reads, answers with the value of its result step `var.answer#2`
 
-### TC-RUN-049 – The graph run stands on its own (inspection, A-190)
+### TC-RUN-049 – The graph run stands on its own (inspection, A-190, A-229)
 - Verifies: REQ-RUN-047
-- Given: the source of `graph_run.py` and `graph_rule_set.py`
+- Given: the source of `graph_run.py`, `graph_rule_set.py`, `graph_tables.py` and `graph_rules.py`
 - When: every import statement in them is read with Python's `ast` (also inside functions and `try` blocks)
-- Then: each imported module is in `sys.stdlib_module_names`, is `networkx`, or is `graph_rule_set` or `graph_run` (a relative import `from . import x` counts as `x`)
+- Then: each imported module is in `sys.stdlib_module_names`, is `networkx`, `jsonschema` or `referencing`, or is one of the four (a relative import `from . import x` counts as `x`)
 - And: a module that imports `graph_model` is reported (the sound twin of the check, TR-RUN-007)
 
 ### TC-RUN-050 – A variant run does not use the stored graph (A-191, A-192)
@@ -381,3 +381,57 @@ The check of A-282 (REQ-RUN-050, `default_profile` `tiny`) is the agent's unit t
 - Given: the 21 dev cases of `specs/mia/eval-drafts/memory_sample.jsonl` (owner-labelled, T-04), 3 repeats, MP-light and MP-tiny
 - When: `tools/memory_dev_run.py` runs once per pin
 - Then: both per-case tables and totals are written beside each other into the implementation log; the holdout is not read
+
+## Test cases of G-V4.GRAPHSTORE.MIGRATION (moved at the merge 2026-12-01)
+Unchanged from `specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/test-spec.md` (with A-240 to A-245); their test requirements TR-MIGRATION-001 to 012 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_migration.sh`. All checks are exact; no check needs a model. The numbering of the check of REQ-RUN-065 is TC-RUN-065 (renumbered, D-582, A-246).
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-RUN-065 | REQ-RUN-065 | component | 2 | the app's Core built by the app's own start function on a throw-away files store holding the imported verify_claim graph (TR-MIGRATION-008); scripted replies | verify_claim runs from the stored graph; its run record has `graph` `verify.single@1` and `graph_version` 1 | exact |
+| TC-RUN-061 | REQ-RUN-061 | component | 1 | an empty store; chat; a variant run of verify_claim with `verify.jury@1`; verify_claim with its stored graph | chat: `graph_unused` `{reason: none_stored}`, no `graph`; variant: `{reason: variant}`; stored: no `graph_unused` | exact |
+| TC-RUN-062 | REQ-RUN-062 | component | 1 | (a) a stored graph with an `ask_user` step, run with `ask`; (b) a stored verify_claim graph whose pipeline is made unconvertible in a test library copy | (a) `graph_unused` `{reason: ask_user, graph: <id>, version: 1}`; (b) `{reason: not_convertible, graph: verify.single@1, version: 1}`; both runs end as on the old path | exact |
+| TC-RUN-063 | REQ-RUN-063 | component | 1 | a store whose `graph_versions` raises `StorageError("unavailable")`; (A-244) one whose `graph_versions` raises `ConnectionError` (a driver error); (A-245) a sound store and a library whose lookup of the pipeline fails (an error that is no LibraryError) once the run's own pipeline lookup is done; verify_claim; scripted replies | each run ends `done` with the answer of the path without a stored graph; `graph_unused` `{reason: store_error, detail: unavailable}`; RUN's TD-99 pin in `tests/test_core_stored_graph.py` replaced; (A-245) the run raises the library's error, no `store_error` recorded, no model or tool call | exact |
+| TC-RUN-064 | REQ-RUN-064 | component | 1 | the stored verify_claim graph saved again without its answer step (version 2); a scripted model counting calls; tools counting calls | status `refused`; error names the step ID, `verify.single@1` and `version 2`; 0 model calls, 0 tool calls | exact counts |
+
+## Edge inputs of G-V4.GRAPHSTORE.MIGRATION
+| Requirement | Edge | Test ID | Expected result |
+|---|---|---|---|
+| REQ-RUN-063 | a store error other than `not_found`; a driver error that is no StorageError (A-244); an error of the library's lookup, not of the store (A-245) | TC-RUN-063 | the run goes on, the error recorded (`unavailable` for the driver error); the library's error raises |
+
+## Scenarios (G-V4.GRAPHSTORE.MIGRATION)
+### TC-RUN-065 – The app runs a skill from its stored graph
+- Renumbered from TC-RUN-060 (D-582, A-246: G-V4.TINY holds TC-RUN-060)
+- Verifies: REQ-RUN-065
+- Given: a throw-away files store with the imported verify_claim graph; the app's Core built by the app's own start function; scripted replies
+- When: verify_claim runs
+- Then: it runs from the stored graph
+- And: its run record has `graph` `verify.single@1` and `graph_version` 1
+
+### TC-RUN-061 – A run without a stored graph says so
+- Verifies: REQ-RUN-061
+- Given: an empty store; chat; a variant run of verify_claim with `verify.jury@1`; verify_claim with its stored graph
+- When: each runs
+- Then: chat's record has `graph_unused` `{reason: none_stored}` and no `graph`; the variant's has `{reason: variant}`
+- And: the run from the stored graph has no `graph_unused`
+
+### TC-RUN-062 – A stored graph that is not used is named
+- Verifies: REQ-RUN-062
+- Given: (a) a stored graph with an `ask_user` step; (b) a stored verify_claim graph whose pipeline no longer converts in a test copy of the library
+- When: (a) runs with `ask` given; (b) runs
+- Then: (a) records `graph_unused` `{reason: ask_user, graph: <id>, version: 1}`; (b) `{reason: not_convertible, graph: verify.single@1, version: 1}`
+- And: both runs end as on the path without a stored graph
+
+### TC-RUN-063 – A store error does not stop the skill
+- Verifies: REQ-RUN-063
+- Given: a store whose lookup of versions raises `StorageError("unavailable")`; verify_claim; scripted replies
+- When: verify_claim runs
+- Then: it ends `done` with the answer of the path without a stored graph
+- And: its record has `graph_unused` `{reason: store_error, detail: unavailable}`; the same holds when the lookup raises `ConnectionError`, as a database driver does (A-244)
+- And (A-245): when the store is sound but the library's lookup of the skill's pipeline fails during the stored-graph lookup (after the run's own pipeline lookup), the run raises the library's error, records no `store_error`, and makes no model or tool call
+
+### TC-RUN-064 – A stored graph without its answer step is refused
+- Verifies: REQ-RUN-064
+- Given: the stored verify_claim graph saved again without its answer step (version 2); a model and tools that count their calls
+- When: verify_claim runs
+- Then: the run ends `refused` with an error naming the step ID, `verify.single@1` and `version 2`
+- And: the model and the tools were called 0 times

@@ -39,6 +39,7 @@ except ImportError:  # used as plain script / in tests
 INPUT_KEY = {"workflow": "input", "checks": "claim", "pipeline": "input", "extraction": "input", "text_rules": "input", "research": "input", "plan": "input", "digest": "input"}
 CASE_KEYS = {"id", "tags", "claim", "input", "truth", "expect", "note", "gold"}
 STATUSES = ("pass", "fail", "open", "not_applicable")
+EXPECTATIONS = STATUSES + ("equal",)      # "equal": an equivalence suite (G-V4.BUILDER, EV-builder_equiv) compares two paths, no verifier status; its test runs the comparison itself
 MAX_OUTPUT_CHARS = 3000
 
 
@@ -134,8 +135,8 @@ def load_suite(folder):
                 problems.append("%s: every gold anchor must be a verbatim part of the input text" % label)
         if case.get("truth") is not None and not isinstance(case["truth"], bool):
             problems.append("%s: 'truth' must be true or false" % label)
-        if case.get("expect") is not None and metrics.normalize_status(case["expect"]) not in STATUSES:
-            problems.append("%s: 'expect' must be one of %s" % (label, ", ".join(STATUSES)))
+        if case.get("expect") is not None and metrics.normalize_status(case["expect"]) not in EXPECTATIONS:
+            problems.append("%s: 'expect' must be one of %s" % (label, ", ".join(EXPECTATIONS)))
         if not isinstance(case.get("tags", []), list):
             problems.append("%s: 'tags' must be a list" % label)
         cases.append(case)

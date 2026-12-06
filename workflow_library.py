@@ -77,16 +77,28 @@ def _storage_call(call, *args, **kw):
 
 
 class WorkflowLibrary:
-    def __init__(self, storage, costs=None, meta=None, is_owner=None, pins=None):
+    def __init__(self, storage, costs=None, meta=None, is_owner=None, pins=None, graphs=None):
         # costs: node id -> {"seconds", "calls", "tokens"} as measured by the runs (IF-202), or a function that gives them
         # is_owner: account -> bool, the account that creates accounts (REQ-WFM-066); without it nobody is the owner and every snapshot call is `forbidden`
         # pins: the model pins in force (eval-spec.md) as stored in a snapshot; a mapping or a function that gives it
+        # graphs: the Storage of the stored graphs and their records of changes; left out, the library's own (A-243, REQ-WFM-232)
         self._storage, self._meta = storage, meta or TableMeta(storage)
+        self._graphs = graphs or storage
         self._costs = costs if callable(costs) else (lambda: costs or {})
         self._is_owner = is_owner or (lambda account: False)
         self._pins = pins if callable(pins) else (lambda: dict(pins or {}))
         self.fail_set_current_version_at = None      # test seam (TC-IF-203-17): the n-th pointer move of a snapshot restore fails once with `unavailable`
         self._restore_moves = None
+
+    @property
+    def storage(self):
+        """the Storage of the library, where the review extension looks for the old review (REQ-WFM-226, 233)"""
+        return self._storage
+
+    @property
+    def graph_storage(self):
+        """the Storage of the stored graphs, where the review extension seeds its graph (REQ-WFM-233)"""
+        return self._graphs
 
     @staticmethod
     def _kind(kind):
@@ -190,6 +202,57 @@ class WorkflowLibrary:
             raise WorkflowLibraryError("invalid", rule="schema", detail="name") from err
         except snapshot_store.Malformed as err:
             raise WorkflowLibraryError("invalid", rule="schema", detail="snapshot") from err
+        except snapshot_store.ItemNotFound as err:
+            raise WorkflowLibraryError("not_found", detail=err.item) from err
+
+    # --- stored graphs in snapshots (IF-203 v4, A-240; REQ-WFM-222 to 225): the header table `graphs`, no pointer ---
+
+    def graph_ids(self):
+        return _storage_call(self._graphs.ids, "graphs")
+
+    def newest_graph_version(self, graph_id):
+        return len(_storage_call(self._graphs.history, "graphs", graph_id))
+
+    def has_record(self, kind, record_id):
+        """whether an item of a library kind still has a record (the old kinds lose theirs when the owner retires them, REQ-WFM-225)"""
+        self._kind(kind)
+        return self._newest(kind, record_id) > 0
+
+    def migrated_versions(self, table, record_id):
+        """{old version: stored version} of the `migrate` records of the stored graph `record_id` that name that old table and ID (IF-302 v16)"""
+        try:
+            stored = self.newest_graph_version(record_id)
+        except WorkflowLibraryError as err:
+            if err.code == "not_found":
+                return {}
+            raise
+        found = {}
+        for number in range(1, stored + 1):
+            try:
+                doc = self._graphs.get("graph_changes", "%s/%d" % (record_id, number))["doc"]
+            except StorageError as err:
+                if err.code == "not_found":
+                    continue
+                raise
+            entry = doc["entries"][0] if doc.get("kind") == "migrate" and doc.get("entries") else {}
+            if (entry.get("source_table"), entry.get("source_id")) == (table, record_id):
+                found[entry["source_version"]] = number
+        return found
+
+    def restore_graph(self, graph_id, version, author, reason):
+        """the content of a stored version as a new version with one `restore` entry, through the restore route's own path (REQ-WFM-223); a version
+        that breaks a rule of today is `invalid` naming the first rule, with detail {graph, version} (REQ-WFM-224)"""
+        try:
+            from . import graph_api_v2
+        except ImportError:
+            import graph_api_v2      # imported here: the graph API imports this module
+        try:
+            return graph_api_v2.restore_version(self._graphs, graph_id, version, author, reason)
+        except graph_api_v2.NotFound as err:
+            raise WorkflowLibraryError("not_found", detail={"kind": "graphs", "id": graph_id, "version": version}) from err
+        except graph_api_v2.Refused as err:
+            rule = err.fields["rules"][0]["rule"] if err.code == "rules_broken" else err.fields.get("rule")
+            raise WorkflowLibraryError("invalid", rule=rule, detail={"graph": graph_id, "version": version}) from err
 
     def snapshot(self, name, account):
         return self._snapshot_call(self._snapshots().snapshot, name, account)

@@ -92,3 +92,26 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .confirm { color: var(--text); background: var(--glass-solid); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow); padding: var(--space-4); }
 .confirm-question { margin: 0 0 var(--space-3); }
 .confirm-buttons { display: flex; gap: var(--space-2); justify-content: flex-end; }
+/* the replay part (G-V4.REPLAY): the list kept short and scrolled to its current entry (REQ-GA-118, 119) */
+.replay-list { max-height: 6rem; overflow: auto; }
+.replay-list [aria-current="step"] { background: var(--hover); font-weight: 600; }
+
+/* the legend of the picture (G-V4.CONTEXT, REQ-GA-053): over the picture's lower left corner, a swatch in the shape of each kind of step */
+.legend { position: absolute; left: var(--space-3); bottom: var(--space-2); max-width: 45%; max-height: 40%; overflow: auto; margin: 0; padding: var(--space-1) var(--space-2);
+  list-style: none; font-size: var(--text-sm); color: var(--text); background: var(--glass-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.legend[hidden] { display: none; }
+.legend li { display: flex; align-items: center; gap: var(--space-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.legend-swatch { flex: none; width: 14px; height: 10px; border: 2px solid var(--text-muted); border-radius: 20%; }
+.legend [data-shape=ellipse] .legend-swatch, .legend [data-shape=circle] .legend-swatch { border-radius: 50%; }
+.legend [data-shape=database] .legend-swatch { border-radius: 40% / 30%; }
+.legend [data-shape=hexagon] .legend-swatch { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: var(--text-muted); }
+/* G-V4.BUILDER (REQ-GA-200 to 208): the build part under the picture and the original proposal beside a changed item */
+.build-part { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: var(--text-sm); }
+.build-part h3 { margin: 0; font-size: var(--text-sm); }
+.build-part[hidden], .build-part [hidden] { display: none; }
+.build-result { flex: 1 1 100%; overflow-wrap: anywhere; }
+.build-result p { margin: 0; }
+.build-warning { border: 1px solid var(--danger); border-radius: var(--radius-sm); padding: var(--space-2); }
+.build-result td { padding-right: var(--space-2); vertical-align: top; }
+[data-original] { border-left: 3px solid var(--warn); padding-left: var(--space-2); }
+[data-original-field][data-changed] { color: var(--warn); }

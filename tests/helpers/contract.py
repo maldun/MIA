@@ -15,6 +15,8 @@ REAL_NOT_READY = {
     "IF-102": "N-3 Database not integrated yet",
     "IF-103": "the real model server is only used in stage 2",
     "IF-104": "N-2 Backend not integrated yet",       # real_subject since A-51: the routes of graph_api.py behind the guard of accounts_api
+    "IF-106": "N-2.1 build route not integrated yet (G-V4.BUILDER, A-291)",
+    "IF-107": "N-6 Context-graph builder not integrated yet (G-V4.BUILDER, A-291)",
     "IF-201": "N-2.2 Chat agent not integrated yet",       # real_subject since A-07 (ChatService); stop and the expression/audio events skip
     "IF-301": "unused: real_subject gives graph_tables",       # real_subject since A-02 (graph_tables); the reason fixed by A-60 (F9)
     "IF-302": "unused: real_subject gives record_tables",       # real_subject since A-02 (record_tables); the reason fixed by A-67 (R1)
@@ -66,6 +68,12 @@ def subject_for(interface, kind, **options):
         if interface == "IF-105":
             from if_105_evaluation_access import EvaluationAccessMock
             return EvaluationAccessMock()
+        if interface == "IF-106":
+            from if_106_builder_routes import BuilderRoutesMock
+            return BuilderRoutesMock()
+        if interface == "IF-107":
+            from if_107_builder_result import BuilderResultStub
+            return BuilderResultStub()
         if interface == "IF-201":
             from if_201_chat_turn import ChatTurnMock
             return ChatTurnMock()

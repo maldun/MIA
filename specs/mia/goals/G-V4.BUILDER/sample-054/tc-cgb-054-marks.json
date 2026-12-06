@@ -1,0 +1,450 @@
+{
+ "items": [
+  {
+   "id": "T001",
+   "doc": "Prompt_injection",
+   "kind": "relation",
+   "key": [
+    "least privilege access",
+    "OWASP"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T003",
+   "doc": "Systematic_review",
+   "kind": "relation",
+   "key": [
+    "Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA)",
+    "PRISMA 2020"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T008",
+   "doc": "Ontology_information_science",
+   "kind": "relation",
+   "key": [
+    "Ontology engineering",
+    "ontology building"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T010",
+   "doc": "Ontology_information_science",
+   "kind": "relation",
+   "key": [
+    "Ontology",
+    "epistemology"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T012",
+   "doc": "Retrieval_augmented_generation",
+   "kind": "relation",
+   "key": [
+    "large language models (LLMs)",
+    "documents"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T020",
+   "doc": "arxiv_2312.10997_intro",
+   "kind": "relation",
+   "key": [
+    "RAG",
+    "Transformer architecture"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T023",
+   "doc": "Meta_analysis",
+   "kind": "relation",
+   "key": [
+    "plot digitizers",
+    "scatterplots"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T026",
+   "doc": "Citation",
+   "kind": "relation",
+   "key": [
+    "academic journals",
+    "style guides"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T027",
+   "doc": "arxiv_2005.11401",
+   "kind": "relation",
+   "key": [
+    "retrieval-augmented generation (RAG)",
+    "pre-trained parametric and non-parametric memory"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T028",
+   "doc": "Ontology_information_science",
+   "kind": "relation",
+   "key": [
+    "WordNet",
+    "upper ontology"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T030",
+   "doc": "mia_readme_core_2a",
+   "kind": "relation",
+   "key": [
+    "web_tools.py",
+    "fetch_page"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T035",
+   "doc": "Citation",
+   "kind": "relation",
+   "key": [
+    "Canadian Guide to Uniform Legal Citation (AKA McGill Guide)",
+    "McGill Law Journal"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T036",
+   "doc": "Meta_analysis",
+   "kind": "relation",
+   "key": [
+    "conference proceedings",
+    "grey literature"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T037",
+   "doc": "Knowledge_graph",
+   "kind": "relation",
+   "key": [
+    "Airbnb",
+    "knowledge graphs"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T043",
+   "doc": "Knowledge_graph",
+   "kind": "relation",
+   "key": [
+    "eBay",
+    "knowledge graphs"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T052",
+   "doc": "mia_readme_core_2a",
+   "kind": "relation",
+   "key": [
+    "search_backends",
+    "duckduckgo"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T053",
+   "doc": "Knowledge_graph",
+   "kind": "relation",
+   "key": [
+    "Microsoft",
+    "knowledge graphs"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T055",
+   "doc": "Knowledge_graph",
+   "kind": "relation",
+   "key": [
+    "Google",
+    "Freebase"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T058",
+   "doc": "arxiv_2005.11401",
+   "kind": "relation",
+   "key": [
+    "dense vector index of Wikipedia",
+    "pre-trained neural retriever"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T059",
+   "doc": "arxiv_2312.10997_intro",
+   "kind": "relation",
+   "key": [
+    "original question",
+    "LLMs"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T060",
+   "doc": "arxiv_2410.05779",
+   "kind": "relation",
+   "key": [
+    "LightRAG",
+    "graph structures"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T061",
+   "doc": "Systematic_review",
+   "kind": "relation",
+   "key": [
+    "literature review",
+    "narrative review"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T062",
+   "doc": "wikinews",
+   "kind": "relation",
+   "key": [
+    "conservative government",
+    "the program"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T070",
+   "doc": "Meta_analysis",
+   "kind": "relation",
+   "key": [
+    "Partial correlations",
+    "zero-order correlations"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T076",
+   "doc": "Retrieval_augmented_generation",
+   "kind": "relation",
+   "key": [
+    "sparse dot products",
+    "dense vector operations"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T080",
+   "doc": "Peer_review",
+   "kind": "relation",
+   "key": [
+    "American Medical Association",
+    "medical peer review"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T081",
+   "doc": "arxiv_2410.05779",
+   "kind": "relation",
+   "key": [
+    "Retrieval-Augmented Generation (RAG) systems",
+    "large language models (LLMs)"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T082",
+   "doc": "Retrieval_augmented_generation",
+   "kind": "relation",
+   "key": [
+    "Retrieval-augmented generation",
+    "applications"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T083",
+   "doc": "Prompt_injection",
+   "kind": "relation",
+   "key": [
+    "spam account",
+    "AI"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T088",
+   "doc": "wikinews",
+   "kind": "relation",
+   "key": [
+    "Conservatives",
+    "Environment Canada"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T094",
+   "doc": "Prompt_injection",
+   "kind": "relation",
+   "key": [
+    "Data hygiene",
+    "Prompt injection"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T095",
+   "doc": "mia_readme_core_2a",
+   "kind": "relation",
+   "key": [
+    "tools/searxng/run.sh",
+    "SearXNG"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T103",
+   "doc": "arxiv_2410.05779",
+   "kind": "relation",
+   "key": [
+    "graph structures",
+    "vector representations"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T105",
+   "doc": "Peer_review",
+   "kind": "relation",
+   "key": [
+    "speaker",
+    "audience"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T109",
+   "doc": "Citation",
+   "kind": "relation",
+   "key": [
+    "academic journals",
+    "these disciplines"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T110",
+   "doc": "arxiv_2312.10997_intro",
+   "kind": "relation",
+   "key": [
+    "chunks",
+    "vectors"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T114",
+   "doc": "Peer_review",
+   "kind": "relation",
+   "key": [
+    "centered proficient practice assessment",
+    "supplier credentialing"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T116",
+   "doc": "arxiv_2005.11401",
+   "kind": "relation",
+   "key": [
+    "parametric memory",
+    "pre-trained seq2seq model"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T117",
+   "doc": "wikinews",
+   "kind": "relation",
+   "key": [
+    "Canadian scientists",
+    "Harper"
+   ],
+   "decision": "right",
+   "comment": ""
+  },
+  {
+   "id": "T120",
+   "doc": "Systematic_review",
+   "kind": "relation",
+   "key": [
+    "Software programmes",
+    "the selection process"
+   ],
+   "decision": "right",
+   "comment": ""
+  }
+ ],
+ "missing": [
+  {
+   "doc": "all",
+   "note": ""
+  }
+ ]
+}

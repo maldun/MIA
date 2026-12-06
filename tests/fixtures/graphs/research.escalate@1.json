@@ -550,7 +550,7 @@
   {
    "data": {
     "stop": {
-     "max_seconds": 300
+     "max_seconds": 600
     },
     "toolbox_id": "control.map",
     "type": "master"
@@ -722,7 +722,7 @@
   {
    "data": {
     "stop": {
-     "max_seconds": 300
+     "max_seconds": 600
     },
     "toolbox_id": "control.branch",
     "type": "master"

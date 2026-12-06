@@ -3,10 +3,11 @@ The core of MIA's tasks (ui/REQUIREMENTS_CORE.md): skills (skills/*.md), the lib
 `Core.run("research", {"text": ...})` loads the skill, takes its pipeline from the library (the highest tested or trusted version, or the one the skill pins as "id@version"),
 expands it into the graph of the runner, checks that the skill may use what the pipeline needs (web access, code), runs it and logs the run with the library entries it used.
 """
+import logging
 import time
 
 try:
-    from . import behaviour, checks, extraction, number_gate, research, verification
+    from . import behaviour, checks, context_builder, extraction, number_gate, research, verification
     from . import graph_rule_set, skill_converter
     from .library import LibraryError
     from .pipeline import PipelineError, RunResult, Runner, Tool, reaches_internet, validate_pipeline
@@ -19,6 +20,7 @@ except ImportError:  # used as plain script / in tests
     import checks
     import extraction
     import behaviour
+    import context_builder
     import number_gate
     import research
     import verification
@@ -27,6 +29,8 @@ except ImportError:  # used as plain script / in tests
     from run_log import RunLog
     from skill_store import SkillStore
     from storage import StorageError
+
+log = logging.getLogger("core")
 
 
 class Core:
@@ -43,7 +47,7 @@ class Core:
         tools.setdefault("library_select", Tool(self._select, None))
         tools.setdefault("library_describe", Tool(self._describe, None))
         self.sandbox = sandbox
-        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
+        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS, **context_builder.build_read_context(graph_store), **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
         self.runner = Runner(model=model, tools=tools, functions=functions, run_log=self.run_log, rng=rng, sandbox=sandbox, broker_factory=broker_factory,
                              environment=environment, store=store,
                              store_texts=store_texts,
@@ -101,32 +105,61 @@ class Core:
             skill = dict(skill, pipeline=pipeline)
         graph = self.graph(skill)[0]
         # REQ-RUN-042, 043: a skill whose graph is in the store runs from its newest version; a variant (`pipeline=`) is not the skill's graph, so it stays on the old runner
-        stored = self._stored_graph(skill) if self.graph_store is not None and not pipeline else None
+        stored, unused = self._lookup(skill, pipeline)
         if stored is not None:
             converted = self._run_converted(task, skill, graph, inputs, stored=stored, **kwargs)
             if converted is not None:
                 return converted
+            # REQ-RUN-062: the stored graph exists but this run takes another path; the record says why, with the graph and its version
+            asks = kwargs.get("ask") is not None and any(node.get("kind") == "ask_user" for node in graph["nodes"])
+            unused = {"reason": "ask_user" if asks else "not_convertible", "graph": stored[0], "version": stored[1]}
         # a skill with an acceptance record that still fits the skill file, the pipeline and the run file runs as a graph (D-257, F-02); a variant (`pipeline=`) is not the accepted skill, so it stays on the old runner
         if not pipeline and self.conversion_dir and task in skill_converter.bound_checks(self.conversion_dir, self.skills.folder, self.library.shipped_dir):
-            converted = self._run_converted(task, skill, graph, inputs, **kwargs)
+            converted = self._run_converted(task, skill, graph, inputs, unused=unused, **kwargs)
             if converted is not None:
                 return converted
-        return self.runner.run(skill, graph, inputs, task=task, **kwargs)
+        with self.run_log.next_run_fields(**({"graph_unused": unused} if unused else {})):
+            return self.runner.run(skill, graph, inputs, task=task, **kwargs)
+
+    def _lookup(self, skill, pipeline):
+        """(the stored graph or None, the `graph_unused` of a run without it or None): no store = neither (REQ-RUN-061, 063). A storage error
+        other than not_found runs the skill without its stored graph, so a store that is down does not stop every skill (TD-99)."""
+        if self.graph_store is None:
+            return None, None
+        if pipeline:
+            return None, {"reason": "variant"}
+        try:
+            stored = self._stored_graph(skill)
+        except StorageError as error:
+            return None, {"reason": "store_error", "detail": error.code}
+        return stored, None if stored is not None else {"reason": "none_stored"}
 
     def _stored_graph(self, skill):
         """(graph ID, newest version, stored form) of the skill's graph `<pipeline>@<version>` in the store, None when the store has none (REQ-RUN-042, 043)"""
         graph_id = skill_converter.pipeline_ref(self.library.resolve(skill["pipeline"], "pipeline"))
         try:
             versions = self.graph_store.graph_versions(graph_id)
+            if not versions:
+                return None
+            return graph_id, versions[-1]["version"], self.graph_store.read_graph(graph_id)
         except StorageError as error:
             if error.code != "not_found":
                 raise
             return None
-        if not versions:
-            return None
-        return graph_id, versions[-1]["version"], self.graph_store.read_graph(graph_id)
+        except Exception as error:      # a driver error (lost connection) is a store that is down too (REQ-RUN-063, A-244)
+            log.warning("graph store lookup of %s failed: %s: %s", graph_id, type(error).__name__, error)
+            raise StorageError("unavailable") from error
 
-    def _run_converted(self, task, skill, graph, inputs, on_event=None, should_stop=None, ask=None, functions=None, tools=None, started_by="message", user="mia", stored=None, **unused):
+    def _missing_answer(self, task, graph_id, version, stored_graph):
+        """REQ-RUN-064 (TD-97): the error when the stored graph lacks the step that holds the skill's answer, else None; a pipeline that no
+        longer converts is left to the run, which then falls back (REQ-RUN-062)"""
+        try:
+            step = skill_converter.answer_step(task, self.skills.folder, self.library.shipped_dir)
+        except skill_converter.ConversionError:
+            return None
+        return None if step in {node["id"] for node in stored_graph["nodes"]} else _missing_answer_text(step, graph_id, version)
+
+    def _run_converted(self, task, skill, graph, inputs, on_event=None, should_stop=None, ask=None, functions=None, tools=None, started_by="message", user="mia", stored=None, unused=None, **ignored):
         """the run of an accepted skill on the graph path with the guards and the record of the old runner: the trust rule of REQ-RUN-001, the validation of the pipeline, a run log record, a
         result of the old shape. What it lacks so far: the events of single nodes (only run_start, run_end and the tool events), a stop in the middle of a top-level step, the
         cost of tokens and steps. A pipeline that cannot be converted gives None: the old runner runs the skill. `stored` = (graph ID, version, stored form) runs that graph
@@ -142,9 +175,11 @@ class Core:
         started = time.monotonic()
         record = self.run_log.start(task, skill["name"], skill["version"], skill["pipeline"], None, (skill["model"] or {}).get("name") or (skill["model"] or {}).get("profile"), inputs)
         graph_id, version, stored_graph = stored or (None, None, None)
+        if unused:
+            record.record.update(graph_unused=unused)
         if stored:
             record.record.update(graph=graph_id, graph_version=version)
-            refused = _refusal(graph_id, version, stored_graph, inputs)
+            refused = _refusal(graph_id, version, stored_graph, inputs) or self._missing_answer(task, graph_id, version, stored_graph)
             if refused:
                 record.finish("refused", {"answer": None}, time.monotonic() - started, refused)
                 return RunResult(record.id, "refused", None, {"input": inputs}, 0.0, refused, [], [], {"seconds": 0.0, "converted": True})
@@ -154,7 +189,8 @@ class Core:
             try:
                 ended = skill_converter.run_converted(task, inputs, model=self.runner.model, tools=all_tools, skills_dir=self.skills.folder, library_dir=self.library.shipped_dir,
                                                       sandbox=self.sandbox, broker_factory=self.runner.broker_factory, tool_calls=self.runner.tool_calls,
-                                                      door_tools=self.runner.door_tools, should_stop=should_stop, run_id=record.id, graph=stored_graph)
+                                                      door_tools=self.runner.door_tools, should_stop=should_stop, run_id=record.id, graph=stored_graph,
+                                                      functions={"read_context": self.runner.functions["read_context"]})      # the app-built read stage (T-05)
             except skill_converter.ConversionError:
                 return None
         seconds = time.monotonic() - started
@@ -176,6 +212,10 @@ class Core:
                 on_event(dict(event, run=record.id))
         record.finish(status, {"answer": answer}, seconds, error)
         return RunResult(record.id, status, answer, {"input": inputs}, seconds, error, events, missing, {"seconds": round(seconds, 3), "converted": True})
+
+
+def _missing_answer_text(step, graph_id, version):
+    return "the stored graph %s version %s lacks the answer step %s" % (graph_id, version, step)
 
 
 def _refusal(graph_id, version, stored_graph, inputs):

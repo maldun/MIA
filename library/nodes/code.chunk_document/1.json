@@ -1,0 +1,50 @@
+{
+ "id": "code.chunk_document",
+ "version": 1,
+ "kind": "code",
+ "title": "Chunks and tickets",
+ "description": "The chunks of whole sentences (REQ-CGB-009) as tickets for the map: the fixed warm-up ticket first (REQ-CGB-044), then one per chunk with the start of the time gate and the steps to run (REQ-CGB-023, 032).",
+ "tags": [
+  "builder",
+  "context",
+  "exact"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "text"
+   ],
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  }
+ },
+ "params": {},
+ "body": {
+  "function": "builder_chunk",
+  "plain": "cutting the document into chunks"
+ },
+ "cost": {
+  "seconds": 0.05
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "context_builder.node_chunk (G-V4.BUILDER T-04), unit tested"
+ }
+}

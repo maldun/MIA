@@ -57,18 +57,19 @@ class ModelSettingOfTheStoredGraph(StoreCase):
 
 
 class WhichGraphRuns(StoreCase):
-    def test_a_storage_error_other_than_not_found_is_not_hidden(self):
-        """REQ-RUN-043 applies only to a graph that is not in the store; a broken store is no reason to run the old way.
+    def test_a_storage_error_other_than_not_found_runs_the_skill_without_its_graph(self):
+        """REQ-RUN-063 (TD-99, replaces RUN's pin that the run raises it): a broken store runs the skill as without a stored graph and names the error.
 
-        Example: graph_versions raises StorageError("invalid"): the run raises it.
+        Example: graph_versions raises StorageError("invalid"): status done, graph_unused {"reason": "store_error", "detail": "invalid"}.
         """
         # Given: a store whose version list fails with another code than not_found
         def broken(graph_id):
             raise StorageError("invalid")
         self.store.model.graph_versions = broken
-        # When / Then: the run raises that error
-        with self.assertRaises(StorageError):
-            stored_run("verify_claim", self.store, self.runs)
+        # When: the skill runs
+        result, _, ran = stored_run("verify_claim", self.store, self.runs)
+        # Then: it ran on, and its record names the store error
+        self.assertEqual((result.status, run_record(ran, result).get("graph_unused")), ("done", {"reason": "store_error", "detail": "invalid"}))
 
 
 class ShownByRunExplain(StoreCase):
@@ -92,6 +93,8 @@ class ShownByRunExplain(StoreCase):
         # Then: the first names graph and version, the second has no such line
         self.assertIn("graph verify.single@1, version 2", shown)
         self.assertFalse([line for line in plain if line.startswith("graph verify")])
+        # And: the run without a stored graph says why (REQ-RUN-061)
+        self.assertIn("graph not used: none_stored", plain)
 
 
 class RefusalText(unittest.TestCase):

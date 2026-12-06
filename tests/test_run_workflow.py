@@ -224,27 +224,21 @@ class CostTests(unittest.TestCase):
 
 
 class SyncTests(unittest.TestCase):
-    @mark.req("REQ-RUN-014")
-    def test_every_skill_gets_a_workflow_once(self):
-        """TC-RUN-014 (sync, D-112): each skill of the shipped folder gets a workflow that names it and its pipeline, with the top steps of the pipeline as
-        process nodes; a second sync saves nothing; a workflow that is not made from a skill (the review draft) is left alone.
-        Example: summarize -> {"skill": "summarize", "pipeline": "summarize@1"}, process nodes ["summarize"]; second sync -> saved []."""
-        # Given an empty library with the review draft in it
+    @mark.req("REQ-WFM-227")
+    def test_sync_lists_the_skills_and_their_graphs_and_writes_nothing(self):
+        """REQ-WFM-227 (G-V4.GRAPHSTORE.MIGRATION, replaces the sync of D-112): each skill is listed with the graph its pipeline is imported as;
+        nothing is written to the library.
+        Example: summarize -> graphs["summarize"] == "summarize@1", in not_imported; the workflows of the library stay as they were."""
+        # Given the library of the runner tests
         runs, _ = make()
-        runs.library.save("workflows", "review", {"nodes": [{"id": "q", "kind": "data"}], "edges": [], "implemented_by": "review_chat.run_review"}, "test")
-        # When the skills are synced twice
-        first = sync_skills(runs.library, runs.core)
-        second = sync_skills(runs.library, runs.core)
-        # Then the first sync saved summarize, the second nothing, and review is untouched
-        self.assertIn("summarize", first["saved"])
-        self.assertEqual(second["saved"], [])
-        doc = runs.library.read("workflows", "summarize")["doc"]
-        self.assertEqual((doc["skill"], doc["pipeline"]), ("summarize", "summarize@1"))
-        self.assertEqual([n["id"] for n in doc["nodes"] if n["kind"] == "process"], ["summarize"])
-        self.assertNotIn("skill", runs.library.read("workflows", "review")["doc"])
-        self.assertIn("review", first["kept"])
-        # And the synced workflow runs
-        self.assertEqual(runs.run("summarize", None, INPUT, {}, "anna")["status"], "done")
+        before = {i: runs.library.history("workflows", i) for i in runs.library.list_ids("workflows")}
+        # When the skills are synced
+        report = sync_skills(runs.library, runs.core)
+        # Then summarize is listed with its graph, not imported, and no workflow was written
+        self.assertEqual(report["graphs"]["summarize"], "summarize@1")
+        self.assertIn("summarize", report["not_imported"])
+        self.assertEqual(report["stored"], [])
+        self.assertEqual({i: runs.library.history("workflows", i) for i in runs.library.list_ids("workflows")}, before)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,15 @@
 """
-The library entry of the review workflow (REQ-WFM-018, A-18, A-20): a draft record in the workflow library that says which stages the review has and what runs each of them. The
-entry describes the process (data and process nodes, no cycle: the keyword extension that feeds a new round is named in its note); what runs is review_chat.run_review. It stays a draft
-until its specification and benchmark are attached (the gate of the library, REQ-WFM-006).
+The graph of the review workflow (REQ-WFM-018, A-18, A-20): which stages the review has and what runs each of them. The document describes the process (data and process
+nodes, no cycle: the keyword extension that feeds a new round is named in its note); what runs is review_chat.run_review. Since G-V4.GRAPHSTORE.MIGRATION it is seeded as a
+stored graph, converted as the move converts it (REQ-WFM-226); the document form gets no new row.
 """
+try:
+    from ... import graph_migration
+    from ...graph_model import GraphModel
+except ImportError:  # used as plain script / in tests
+    import graph_migration
+    from graph_model import GraphModel
+
 REVIEW_ID = "review"
 
 STAGES = (
@@ -32,9 +39,13 @@ def review_workflow():
     return {"nodes": nodes, "edges": edges, "implemented_by": "review_chat.run_review", "title": "Literature review"}
 
 
-def ensure_review_workflow(library, author="library"):
-    """saves the draft once; True if it was saved now"""
-    if REVIEW_ID in library.list_ids("workflows"):
+def ensure_review_graph(storage, author="library", graphs=None):
+    """REQ-WFM-226, 233: saves the stored `review` into the graph store `graphs` (the library store `storage` when left out) only when neither the
+    old `workflows/review` of the library store (the move takes it over) nor a stored `review` exists; True if it was saved now"""
+    graphs = graphs or storage
+    if storage.backend.versions("workflows", REVIEW_ID) or graphs.backend.versions("graphs", REVIEW_ID):
         return False
-    library.save("workflows", REVIEW_ID, review_workflow(), author)
+    result = GraphModel(graphs, author=author).save_graph(graph_migration.to_stored(REVIEW_ID, review_workflow())["graph"])
+    if not result.saved:
+        raise ValueError("the review graph was not saved: %s" % (result.rules or result.rule))
     return True

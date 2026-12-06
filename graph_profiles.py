@@ -12,7 +12,6 @@ except ImportError:
     import graph_rule_set
 
 NO_PROFILE = "The editor has no description of this kind of graph."      # REQ-API-071
-CONTEXT_LATER = "Editing context graphs comes with G-V4.CONTEXT."         # REQ-API-072
 UNKNOWN_REASON = "The program does not know this kind of graph."
 
 _TOOL = {"name": "toolbox_id", "label": "tool (toolbox entry)", "input": "choice", "list": "toolbox", "required": True, "keep_unknown": True}
@@ -36,8 +35,18 @@ _WORKFLOW = {
     "connection_fields": [{"name": "role", "label": "role", "input": "choice", "options": ["", "settings", "order", "code"]},
                           {"name": "as", "label": "name", "input": "text"}],
 }
-# REQ-API-072, D-602: fixed until G-V4.CONTEXT replaces it
-_CONTEXT = {"editable": False, "reason": CONTEXT_LATER, "node_types": [], "connection_fields": []}
+# REQ-API-067: the step types are the categories of the graph's own header; every step and connection needs a source note, a connection a relation
+# of the header (labels and messages of prototype round 06)
+_SOURCE = {"name": "source", "label": "source note (where this comes from)", "input": "text", "required": True,
+           "message": "Every item needs a source note."}
+_CONTEXT = {
+    "editable": True,
+    "types_from": "header",
+    "node_types": [],
+    "node_fields": [_SOURCE],
+    "connection_fields": [{"name": "relation", "label": "relation", "input": "choice", "list": "relations", "required": True,
+                           "message": "A connection needs a relation."}, _SOURCE],
+}
 PROFILES = {"workflow": _WORKFLOW, "context": _CONTEXT}
 # REQ-API-071, ASM-11: a new kind of the registry is safe before its profile exists
 _NOT_DESCRIBED = {"editable": False, "reason": NO_PROFILE, "node_types": [], "connection_fields": []}

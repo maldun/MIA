@@ -1,6 +1,6 @@
 # Plan: G-V4.CONTEXT (context graphs with their own categories, relations and budget, edited in the graph app)
 
-**Goal:** `specs/mia/goals/G-V4.CONTEXT/goal.md`   **Requirements:** `requirements.md` of this folder (REQ-GTB-061 to 072, REQ-WFM-169 to 171, REQ-API-067, 068, REQ-GA-046 to 055; changes of REQ-GTB-035 and REQ-WFM-156; approved by the owner 2026-11-28)   **Checks:** `test-spec.md` (37 checks, SMOKE-CONTEXT-001), `test-requirements.md` (TR-CONTEXT-001 to 010, approved)   **Contracts:** IF-301 v6 (A-225), IF-104 v3 with CONTEXT's part (A-226 inside EDIT's A-210)   **Status:** Draft (2026-11-28, written by the agent, for the owner's plan gate)
+**Goal:** `specs/mia/goals/G-V4.CONTEXT/goal.md`   **Requirements:** `requirements.md` of this folder (REQ-GTB-061 to 072, REQ-WFM-169 to 171, REQ-API-067, 068, REQ-GA-046 to 055; changes of REQ-GTB-035 and REQ-WFM-156; approved by the owner 2026-11-28)   **Checks:** `test-spec.md` (37 checks, SMOKE-CONTEXT-001), `test-requirements.md` (TR-CONTEXT-001 to 010, approved)   **Contracts:** IF-301 v6 (A-225), IF-104 v3 with CONTEXT's part (A-226 inside EDIT's A-210)   **Status:** Approved (written by the agent 2026-11-28; plan gate ticked by the owner 2026-11-28, D-648)
 
 Line of work `goal/v4.context` (worktree `.claude/worktrees/goal-v4-context`), merges into `goal/v4`; supervised; one line (D-646 (2)). Seven tasks. No new dependency, no new part: the graph tables, the rule set, the graph model and the API change; the page gets the part `contextEditing` on EDIT's editor core.
 
@@ -29,13 +29,27 @@ Line of work `goal/v4.context` (worktree `.claude/worktrees/goal-v4-context`), m
 ## State at the red commit
 To be filled at each install: which checks are red for the right reason (assertion, not import), which already pass (none expected), the counts of TR-CONTEXT-003 recorded before any schema change.
 
+Part 1 (backend), staged 2026-11-28 in `specs/mia/amendments/A-225/tests/`, shown on a scratch copy with `tools/apply_amendment_a225.sh --do` (venv mia312):
+- Red by assertion: TC-GTB-056, 061, 063 to 069; TC-WFM-174, 189 to 191; TC-IF-301-41, 43 to 46 (real side); TC-GTB-037 and TC-IF-301-27 (real side; the context list of eight).
+- Red by `NotImplementedError` of the stubs `graph_tables.fields_to_schema` and `category_schemas`: TC-GTB-057, 058, 059, 060, 062; TC-IF-301-42 (real side). No import or collection error.
+- Already green: TC-GTB-055 (today's header check accepts every header; it turns meaningful with TC-GTB-056); the mock side of TC-IF-301-41 to 46 and of the v4 suite; the v1, v2 and v5 suites.
+- The same tests with the v6 mock laid over `graph_tables` and `graph_rule_set` (scratch only): TC-GTB-055 to 069 and TC-GTB-037 to 045 green, so the expected values are reachable.
+- TR-CONTEXT-003: 1,500 steps; counts with TYPE_SCHEMAS of v5 recorded in TC-GTB-062 (`RECORDED_COUNTS`): data accepted 257, extra 50, parameters 193; transform accepted 181, extra 39, toolbox_id 280; master accepted 23, extra 39, stop 17, stop.max_repetitions 202, stop.max_seconds 70, task 24, toolbox_id 125.
+- Settled by D-649 (A-227 drafted 2026-11-29, `specs/mia/amendments/A-227-note.md`, installed with A-225 by the same script): the older context fixtures get the header, relations and source notes of IF-301 v6. After the install, besides the reds above: the exact read-backs of `context.cp13` (TC-WFM-165, 169: 28 subtests; TC-WFM-177: 2) stay red until T-03 keeps the header (the owner's point in the note). TC-GTB-056's relation case uses `ctx.lookup`'s header and the unknown category `person` (D-650).
+
+Part 2 (page and API), staged 2026-11-29 in `specs/mia/amendments/A-230/` (note `specs/mia/amendments/A-230-note.md`, D-655, D-656), shown on a scratch copy with `bash tools/apply_amendment_a230.sh --report` (venv mia312, node 22.22.0, Firefox 157 through Playwright):
+- Red by assertion or a missing hook named: TC-API-069 (the context entry is still `editable: false`); TC-API-070 (the save is `422 not_editable`; its first check of `budget` 0 already answers as expected); TC-GA-042 to 049 (8 of 8: no types from the header, no relation choice, no header part, no `copyDefinitions`, no look table, no legend); TC-GA-050 (no `[data-legend]`), TC-GA-051 ("Edit is not offered: Kind: context ..."). No import or collection error; the only stub is `graph_app/context-look.js` (`LOOK = null`).
+- EDIT's 12 checks (D-655) with the fixed fixture and golden: green on the mock side of every case, TC-API-075 green, and on files and PostgreSQL golden 10, 14, 15 green; red until T-04 on files and PostgreSQL: golden 9 (TC-IF-104-28, the context entry), golden 16 (TC-IF-104-30, `not_editable`) and the new golden 17 (TC-IF-104-35, no `refused` in route 8) — 6 cases. EDIT's 13 page checks, VIEW's 15, the JS unit tests (279), the IF-104 v1 and v2 suites: green.
+- Reachable (scratch only, stand-ins of T-04 to T-06 in a second copy): with `graph_profiles._CONTEXT` set to REQ-API-067's entry and route 8 naming `GraphModel._first_refusal`, TC-API-069, 070, the whole v3 suite (18 cases on mock, files, PostgreSQL) and EDIT's backend checks are green; with a rough page stand-in (types from the header, relation choice, header part, copy, refusal, look table, legend) TC-GA-042 to 049 are green, and TC-GA-050 and 051 are green in Firefox (AC-1 to versions 2 and 3; the eight rule graphs give equal reports from the check, the refused keep and the refused restore). The JS mock's context rules give the same report as the Python v6 mock and the real rule set on 14 graphs. SMOKE-CONTEXT-001 is green on VIEW's fixture store and red (2 graphs named) on a store with a bare context graph and an empty tool.
+- Free tests changed with it (not protected): `tests/js/graph-editor.test.mjs` (REQ-GA-056 on `odd.plan` instead of `ctx.one`), `tests/js/graph-app-files.test.mjs` (the file `context-look.js`).
+
 ## Tasks
 | Task | Implements | Green when | Depends on |
 |---|---|---|---|
 | T-01 IF-301 v6 in the graph tables: header, field language, no empty tool | REQ-GTB-061 to 067 | TC-GTB-055 to 062; TC-IF-301-41, 42, 46 (both sides) | A-225 installed |
-| T-02 The eight rules of the context kind | REQ-GTB-035, REQ-GTB-068 to 072 | TC-GTB-063 to 069; TC-IF-301-43 to 45; the ten runs of TR-CONTEXT-007 | T-01 |
-| T-03 The graph model keeps the header | REQ-WFM-169 to 171, REQ-WFM-156 | TC-WFM-189 to 191, TC-WFM-174 | T-02 |
-| T-04 The API's context entries | REQ-API-067, 068 | TC-API-069, 070 | T-03; EDIT's core merged |
+| T-02 The eight rules of the context kind | REQ-GTB-035, REQ-GTB-068 to 072 | TC-GTB-063 to 069; TC-IF-301-43 to 45; the ten runs of TR-CONTEXT-007; the check of `tests/test_graph_model_rule_set.py` red under the eight rules (D-651) | T-01 |
+| T-03 The graph model keeps the header | REQ-WFM-169 to 171, REQ-WFM-156 | TC-WFM-189 to 191, TC-WFM-174; TC-WFM-165, 169, 177 (red from A-227's install until the header is kept, D-651) | T-02 |
+| T-04 The API's context entries | REQ-API-067, 068; TD-120's target (D-656) | TC-API-069, 070; TC-IF-104-28, 30, 35 on files and PostgreSQL | T-03; EDIT's core merged; A-230 installed |
 | T-05 Editing a context graph in the page | REQ-GA-046 to 051 | TC-GA-042 to 047 | T-04; page red tests installed |
 | T-06 The look per category, content as text | REQ-GA-052 to 054 | TC-GA-048 to 050 | T-05 |
 | T-07 AC-1 end to end and the smoke check | REQ-GA-055 | TC-GA-051; SMOKE-CONTEXT-001 runs read only on a copy of a store | T-06 |
@@ -66,9 +80,9 @@ To be filled at each install: which checks are red for the right reason (asserti
 - Done when: the listed tests green; the CORE and RULES suites green
 
 ### T-04: The API's context entries
-- Implements: REQ-API-067, REQ-API-068
-- Tests to turn green: TC-API-069, 070
-- Touches: the profile table of the `kinds` answer (EDIT's module, the `context` entry only), `graph_api_v2.py` (the header fields of a context graph in the body of check and save)
+- Implements: REQ-API-067, REQ-API-068; TD-120's target (D-656: route 8 names the record check's refusal when no rule is broken)
+- Tests to turn green: TC-API-069, 070; TC-IF-104-28 (golden 9), 30 (golden 16) and 35 (golden 17) on files and PostgreSQL (A-230)
+- Touches: the profile table of the `kinds` answer (EDIT's module, the `context` entry only), `graph_api_v2.py` (the header fields of a context graph in the body of check and save; route 8's record check, which skips a kind without member tables: a stand-in that did not skip answered 500 for `demo.one` in TC-API-075)
 - Must not touch: protected material; EDIT's routes and the record of changes (`change_header` is EDIT's, D-646 (1))
 - Done when: the listed tests green; EDIT's IF-104 v3 contract suite green
 
@@ -103,4 +117,4 @@ To be filled at each install: which checks are red for the right reason (asserti
 - Notes for other subgoals: EDIT builds `change_header` and restore with the rule report (A-226); BUILDER decides the pinned context graph and stale testbenches (its goal record, Open points); a later VIEW slice takes FR-97.
 
 ## Plan gate
-- [ ] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (backend red tests staged in `specs/mia/amendments/A-225/tests/`, page red tests after EDIT's core). Date:
+- [X] Plan package approved by maldun (owner): goal, high-level spec, requirements, checks and test code (backend red tests staged in `specs/mia/amendments/A-225/tests/`, page red tests after EDIT's core). Date: 2026-11-28

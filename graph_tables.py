@@ -38,18 +38,198 @@ def validate(table, doc):
 # A-98: context_nodes and context_edges hold the nodes and edges of context graphs, so the check of a workflow node never sees a category.
 RECORD_TABLES = ("graph_nodes", "graph_edges", "graphs", "skills", "context_nodes", "context_edges")
 
-_STOP = {"type": "object",
-         "properties": {"max_repetitions": {"type": "integer", "minimum": 1}, "max_seconds": {"type": "number", "exclusiveMinimum": 0}},
-         "anyOf": [{"required": ["max_repetitions"]}, {"required": ["max_seconds"]}]}
 _MEMBERS = {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "version": {"type": "integer", "minimum": 1}},
                                        "required": ["id", "version"]}}
-# The fixed list of workflow node types (REQ-GTB-009, REQ-GTB-011); a new type is an amendment of IF-301. The JSON field of a node names its type.
-TYPE_SCHEMAS = {
-    "data": {"type": "object", "properties": {"type": {"const": "data"}, "value": {}, "parameters": {"type": "object"}}, "required": ["type"], "additionalProperties": False},
-    "master": {"type": "object", "properties": {"type": {"const": "master"}, "toolbox_id": {"type": "string"}, "stop": _STOP, "task": {"type": "object"}},
-               "required": ["type", "toolbox_id", "stop"], "additionalProperties": False},
-    "transform": {"type": "object", "properties": {"type": {"const": "transform"}, "toolbox_id": {"type": "string"}}, "required": ["type", "toolbox_id"], "additionalProperties": False},
-}
+
+
+# ---------------------------------------------------------------- the field language (IF-301 v6, D-633)
+# One description of a type of step: a field list. The schema follows from it, for the fixed list and for the categories of a context graph alike.
+INPUTS = ("text", "json", "number", "choice")
+
+
+def _number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _field_path(field):
+    """The parts of a field's name, or ValueError for a field that is not in the field language."""
+    if not isinstance(field, dict) or not isinstance(field.get("name"), str) or field.get("input") not in INPUTS:
+        raise ValueError("not a field of the field language: %r" % (field,))
+    parts = field["name"].split(".")
+    if not all(parts):
+        raise ValueError("an empty part in the path %r" % (field["name"],))
+    # options and above become schema keywords: a wrong value would make a schema that is no schema
+    if "options" in field and not isinstance(field["options"], list) or "above" in field and not _number(field["above"]):
+        raise ValueError("options must be a list and above a number: %r" % (field,))
+    return parts
+
+
+def _leaf(field):
+    """The schema of one field, by its input kind (the table of the field language)."""
+    kind = field["input"]
+    if kind == "json":
+        return {"type": "object"} if field.get("object") else {}
+    if kind == "number":
+        schema = {"type": "integer" if field.get("whole") else "number"}
+        if "above" in field:
+            schema["exclusiveMinimum"] = field["above"]
+        return schema
+    if kind == "choice" and "options" in field and not field.get("keep_unknown"):
+        return {"enum": list(field["options"])}
+    return dict({"type": "string"}, **({"minLength": 1} if field.get("required") else {}))
+
+
+def _object_at(schema, parts):
+    """The object schema at the path `parts`, made on the way; ValueError for a path through a field that is not such an object."""
+    for part in parts:
+        properties = schema.setdefault("properties", {})
+        schema = properties.setdefault(part, {"type": "object", "properties": {}})
+        if "properties" not in schema:
+            raise ValueError("the path goes through the field %r" % (part,))
+    return schema
+
+
+def _require(schema, parts):
+    """Every part of the path in the `required` of its object, so the objects on the way must be there too."""
+    for part in parts:
+        required = schema.setdefault("required", [])
+        if part not in required:
+            required.append(part)
+        schema = schema["properties"][part]
+
+
+def _add_group(schema, group):
+    """A need_one_of group: its fields share one parent object, which must be there and hold at least one of them (REQ-GTB-064)."""
+    names = group.get("fields") if isinstance(group, dict) else None
+    if not isinstance(names, list) or not names or not all(isinstance(name, str) and name for name in names):
+        raise ValueError("not a need_one_of group: %r" % (group,))
+    paths = [name.split(".") for name in names]
+    parent = paths[0][:-1]
+    if any(path[:-1] != parent for path in paths):
+        raise ValueError("the fields of a group share one parent: %r" % (names,))
+    _object_at(schema, parent)["anyOf"] = [{"required": [path[-1]]} for path in paths]
+    _require(schema, parent)
+
+
+def fields_to_schema(type_id, fields, need_one_of=None, closed=False):
+    """IF-301 v6 (REQ-GTB-063 to 065): the JSON schema of a node of `type_id` from its field list. Categories are open; `closed` (the fixed list)
+    refuses a key at the top that the list does not name. ValueError for a list that is not in the field language. Pure."""
+    if not isinstance(fields, list) or not isinstance(need_one_of, (list, type(None))):
+        raise ValueError("a field list and the need_one_of groups are lists")
+    schema = {"type": "object", "properties": {"type": {"const": type_id}}, "required": ["type"]}
+    for field in fields:
+        parts = _field_path(field)
+        parent = _object_at(schema, parts[:-1])
+        if parts[-1] in parent["properties"]:       # a name given twice, `type`, or a leaf where a path needs an object: the list contradicts itself
+            raise ValueError("the field %r is described twice" % (field["name"],))
+        parent["properties"][parts[-1]] = _leaf(field)
+        if field.get("required"):
+            _require(schema, parts)
+    for group in need_one_of or []:
+        _add_group(schema, group)
+    if closed:
+        schema["additionalProperties"] = False
+    return schema
+
+
+# The fixed list of workflow node types as field lists (REQ-GTB-009, REQ-GTB-011, IF-301 v6); a new type is an amendment of IF-301.
+# (type ID, fields, need_one_of); the order of the fields keeps the order of `required` of v5, so a step lacking two fields names the same one.
+TYPE_FIELDS = [
+    ("data", [{"name": "value", "input": "json"},
+              {"name": "parameters", "input": "json", "object": True}], None),
+    ("transform", [{"name": "toolbox_id", "input": "text", "required": True}], None),        # not empty since v6 (REQ-GTB-067)
+    ("master", [{"name": "toolbox_id", "input": "text", "required": True},
+                {"name": "stop.max_repetitions", "input": "number", "whole": True, "above": 0},
+                {"name": "stop.max_seconds", "input": "number", "above": 0},
+                {"name": "task", "input": "json", "object": True}],
+     [{"fields": ["stop.max_repetitions", "stop.max_seconds"]}]),
+]
+# The JSON field of a node names its type; the types are closed (REQ-GTB-022).
+TYPE_SCHEMAS = {type_id: fields_to_schema(type_id, fields, groups, closed=True) for type_id, fields, groups in TYPE_FIELDS}
+
+
+# ---------------------------------------------------------------- the header of a context graph (IF-301 v6, D-632)
+
+def _items(header, key):
+    found = header.get(key, []) if isinstance(header, dict) else []
+    return found if isinstance(found, list) else []
+
+
+def _category_id(category):
+    """The ID of a category item when it is a non-empty text, else None; such an ID counts for the ends of a relation (as the v6 mock)."""
+    ok = isinstance(category, dict) and isinstance(category.get("id"), str) and category["id"]
+    return category["id"] if ok else None
+
+
+def _category_schema(category):
+    """The schema of a category item with an ID, or ValueError; a category without `fields` has the empty field list (ASM-15)."""
+    return fields_to_schema(category["id"], category.get("fields", []), category.get("need_one_of"))
+
+
+def category_schemas(header):
+    """IF-301 v6 (REQ-GTB-066): {category ID: schema} of every well-formed category of a context graph's header (its `data`, or a stored form
+    with the header fields at the top); a malformed category is left out, rule `header` names it. Never raises."""
+    schemas = {}
+    for category in _items(header, "categories"):
+        if _category_id(category) is not None:
+            try:
+                schemas[category["id"]] = _category_schema(category)
+            except ValueError:
+                continue
+    return schemas
+
+
+def _categories_malformed(header):
+    categories = header.get("categories", [])
+    if not isinstance(categories, list):
+        return True
+    ids = [_category_id(category) for category in categories]
+    return None in ids or len(set(ids)) != len(ids) or any(not isinstance(c.get("fields", []), list) for c in categories)
+
+
+def _relations_malformed(header, ids):
+    relations = header.get("relations", [])
+    if not isinstance(relations, list):
+        return True
+    names = []
+    for relation in relations:
+        if not isinstance(relation, dict) or not isinstance(relation.get("name"), str) or not relation["name"] or relation["name"] in names:
+            return True
+        names.append(relation["name"])
+        if not all(isinstance(relation.get(end), list) and all(c in ids for c in relation[end]) for end in ("from", "to")):
+            return True
+    return False
+
+
+def header_parts(header):
+    """The parts of a context graph's header that rule C0 of IF-301 v6 names, each once, in the order `categories`, `categories.<id>`,
+    `relations` (REQ-GTB-062, REQ-GTB-068). A header without categories and relations has none (ASM-15)."""
+    parts = ["categories"] if _categories_malformed(header) else []
+    ids = [cid for cid in map(_category_id, _items(header, "categories")) if cid is not None]
+    for category in _items(header, "categories"):
+        # a `fields` that is no list is named by `categories` already (one cause, one item)
+        if _category_id(category) is not None and isinstance(category.get("fields", []), list):
+            try:
+                _category_schema(category)
+            except ValueError:
+                if "categories.%s" % category["id"] not in parts:
+                    parts.append("categories.%s" % category["id"])
+    return parts + (["relations"] if _relations_malformed(header, ids) else [])
+
+
+def budget_ok(header):
+    """True when the header has no budget or a finite number above 0 (rule C5 of IF-301 v6)."""
+    return "budget" not in header or _number(header["budget"]) and header["budget"] > 0
+
+
+def _header_refusal(data):
+    """The Storage layer's guard on a context header (REQ-GTB-062): the first part rule C0 names, then the budget."""
+    parts = header_parts(data)
+    if parts:
+        return _refusal("schema_break", parts[0])
+    return None if budget_ok(data) else _refusal("schema_break", "budget")
+
+
 _RECORD_SCHEMAS = {
     "graph_edges": {"type": "object"},
     "context_edges": {"type": "object"},
@@ -245,7 +425,10 @@ def _check(table, record, categories, stored, record_id=None):
         for end in (record["from"], record["to"]):
             if end not in nodes:
                 return _refusal("unknown_endpoint", end)
-    return _check_members(data, stored, record["id"]) if table == "graphs" else None
+    if table != "graphs":
+        return None
+    refused = _check_members(data, stored, record["id"])
+    return refused or (_header_refusal(data) if data["kind"] == "context" else None)
 
 
 def check_record(table, record, categories=None, stored=None, record_id=None):

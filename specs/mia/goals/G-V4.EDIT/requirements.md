@@ -96,8 +96,8 @@
 - Verification method: Test
 - Acceptance criterion: golden 9: `context` has `editable: false`, that reason, `node_types: []`, `connection_fields: []`, no `types_from` and no `node_fields` (exact)
 - Verified by: TC-IF-104-28, TC-API-073
-- Status: Approved
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: D-602, A-210); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
+- Status: Superseded by REQ-API-067
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (basis: D-602, A-210); accepted by group BE (D-623), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; Commit of G-V4.CONTEXT, 2026-11-30: superseded by REQ-API-067 (Verify V-7 of G-V4.CONTEXT): its condition "while G-V4.CONTEXT's profile is not merged" ended with that merge; the kinds answer gives `context` the profile of REQ-API-067 (IF-104 v3 golden 9 and 16 since A-230).
 
 ### REQ-API-073 – The toolbox answer
 - Level: low   Subject: WebApplication

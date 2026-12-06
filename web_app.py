@@ -53,7 +53,8 @@ from . import accounts, accounts_api
 from .chat_ops_api import create_chat_ops_blueprint
 from .items_api import create_items_blueprint
 from .graph_api import create_graph_blueprint
-from . import graph_api_v2
+from . import graph_api_v2, graph_model
+from . import context_builder
 from .trust_persona_api import create_trust_persona_blueprint
 from .persona import read_persona
 from .skill_digest import LiveDigest
@@ -639,35 +640,6 @@ def _run_environment():
     return _environment_cache["value"]
 
 
-# the runner reaches the tools only through IF-402 and writes its events also through IF-401 (REQ-RUN-012, D-120, D-122)
-tool_calls = build_tool_calls(_web_tools, _scholar, _source_trust, sandbox_router)
-run_events = RunEvents(os.path.join(_runs_dir, "events"))
-core = Core(_own_path(CONST.SKILLS_DIR_KEY, CONST.DEFAULT_SKILLS_DIR), library, _runs_dir, model=pipeline_model, sandbox=sandbox_router, environment=_run_environment,
-            store=content_store, store_texts=(lambda skill: True) if cfg.get("store_chat_texts") else None,
-            broker_factory=lambda: broker_module.WebBroker(broker_module.web_handlers(_web_search, _web_client)),
-            tool_calls=tool_calls, door_tools={name: budget_key for name, (_, budget_key) in _web_tools.items()}, run_events=run_events,
-            conversion_dir=_own_path(CONST.CONVERSION_DIR_KEY, CONST.DEFAULT_CONVERSION_DIR),
-            functions={"chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals,
-                       **checks.build_web_checks(_web_tools["web_search"][0], _web_tools["fetch_page"][0])})
-for _name, _problems in core.check(functions={"converse": None}).items():
-    logger.warning("skill %s: %s", _name, "; ".join(_problems))
-
-def run_chat_exchange(text, on_delta, on_emotion, should_stop):
-    """the answer of the chat skill: the pipeline runs `converse` (the exchange with MIA) and reports its steps to the page"""
-    result = core.run("chat", {"text": text}, started_by="message", user=chat_service.author(), on_event=lambda event: chat_service.pipeline_event(event), should_stop=should_stop,
-                      functions={"converse": lambda text: converse(text, on_delta, on_emotion, should_stop)})
-    if result.status == "error":
-        raise RuntimeError(result.error)
-    behaviour.record_signals(core.run_log, result.run_id, result.answer or "", node="converse")     # the violations of the text the model wrote are signals (BF2); the chat service repairs the text silently before the page sees it, and nobody is scolded
-    return result.answer
-
-def speak_answer(text, should_stop=None):
-    """MIA says the answer of a research (not its list of sources); should_stop() ends the wait and closes the connection, so the sound server speaks no more"""
-    spoken = speech_text(text)
-    if not spoken:
-        return
-    speak_text(get_websocket_url(address=ADDRESS, protocol=PROTOCOL), SOUND_PORT, spoken, should_stop)       # raises OSError without a sound server (REQ-CHA-033)
-
 _db_dir = os.path.join(FPATH, cfg.get(CONST.ACCOUNTS_DIR_KEY, "data/db"))
 _db_backend = FileBackend(_db_dir)
 _votes_store = Storage(_db_backend)                  # the votes table (REQ-CHA-015); the accounts use the same folder
@@ -725,6 +697,40 @@ def _open_copy():
 
 
 _live_store = _LiveStore(_graph_backend)
+
+
+# REQ-RUN-065: a skill whose graph is in the live graph backend runs from it; opened on the first run that looks, not at the start
+_core_graphs = graph_model.live_store(_live_store)
+# the runner reaches the tools only through IF-402 and writes its events also through IF-401 (REQ-RUN-012, D-120, D-122)
+tool_calls = build_tool_calls(_web_tools, _scholar, _source_trust, sandbox_router)
+run_events = RunEvents(os.path.join(_runs_dir, "events"))
+core = Core(_own_path(CONST.SKILLS_DIR_KEY, CONST.DEFAULT_SKILLS_DIR), library, _runs_dir, model=pipeline_model, sandbox=sandbox_router, environment=_run_environment,
+            store=content_store, store_texts=(lambda skill: True) if cfg.get("store_chat_texts") else None,
+            broker_factory=lambda: broker_module.WebBroker(broker_module.web_handlers(_web_search, _web_client)),
+            tool_calls=tool_calls, door_tools={name: budget_key for name, (_, budget_key) in _web_tools.items()}, run_events=run_events,
+            conversion_dir=_own_path(CONST.CONVERSION_DIR_KEY, CONST.DEFAULT_CONVERSION_DIR),
+            graph_store=_core_graphs,
+            functions={"chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals,
+                       **checks.build_web_checks(_web_tools["web_search"][0], _web_tools["fetch_page"][0])})
+for _name, _problems in core.check(functions={"converse": None}).items():
+    logger.warning("skill %s: %s", _name, "; ".join(_problems))
+
+def run_chat_exchange(text, on_delta, on_emotion, should_stop):
+    """the answer of the chat skill: the pipeline runs `converse` (the exchange with MIA) and reports its steps to the page"""
+    result = core.run("chat", {"text": text}, started_by="message", user=chat_service.author(), on_event=lambda event: chat_service.pipeline_event(event), should_stop=should_stop,
+                      functions={"converse": lambda text: converse(text, on_delta, on_emotion, should_stop)})
+    if result.status == "error":
+        raise RuntimeError(result.error)
+    behaviour.record_signals(core.run_log, result.run_id, result.answer or "", node="converse")     # the violations of the text the model wrote are signals (BF2); the chat service repairs the text silently before the page sees it, and nobody is scolded
+    return result.answer
+
+def speak_answer(text, should_stop=None):
+    """MIA says the answer of a research (not its list of sources); should_stop() ends the wait and closes the connection, so the sound server speaks no more"""
+    spoken = speech_text(text)
+    if not spoken:
+        return
+    speak_text(get_websocket_url(address=ADDRESS, protocol=PROTOCOL), SOUND_PORT, spoken, should_stop)       # raises OSError without a sound server (REQ-CHA-033)
+
 _graph_copy = _open_copy()
 _autosync = AutoSync(_live_store, _graph_copy, _live_name(), logger.info) if _graph_copy is not None and cfg.get("autosync", False) is True else None
 
@@ -734,7 +740,10 @@ def sync_copy(when):
     if _autosync is not None:
         _autosync.run(when)
 
-_workflow_library = WorkflowLibrary(_votes_store, is_owner=accounts.owner_check(cfg, _votes_store), pins=lambda: pins_from_config(cfg))             # IF-203 on the same storage; the review workflow is its first entry (a draft); the owner of the snapshots is `owner_account`, else the first account
+# IF-203 on the same storage; the owner of the snapshots is `owner_account`, else the first account. With "store": "database" the stored graphs
+# are in the database while the library stays on files: the library names them through `graphs` (A-243, REQ-WFM-232, 233)
+_library_graphs = Storage(_live_store) if _graph_store == "database" else None
+_workflow_library = WorkflowLibrary(_votes_store, is_owner=accounts.owner_check(cfg, _votes_store), pins=lambda: pins_from_config(cfg), graphs=_library_graphs)
 
 def run_memory_skill(inputs):
     """the skill memory_write: what to remember from one message of the user. In tiny mode it runs on the tiny model with its options: on its pinned light
@@ -793,6 +802,8 @@ if _graph_copy is None:
     app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(_live_store, _graph_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins))      # IF-104 v2 under the same session (REQ-API-030)
 else:          # the graphs are read from the copy, the writes go to the live store (REQ-API-060, D-544)
     app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(_graph_copy, _graph_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins, live=_live_store, log=logger.warning))
+app.register_blueprint(graph_api_v2.create_builder_blueprint(_live_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins,          # IF-106: the build route, owner only; saves to the live store (graph copy not wired, T-06)
+                                                             context_builder.core_build(core)))      # the stored workflow context.build runs through Core: the run is logged (REQ-CGB-003)
 app.register_blueprint(create_trust_persona_blueprint(os.path.join(FPATH, cfg.get("source_trust_file") or "data/source_trust.json"),      # the file build_trust reads
                                                       os.path.join(FPATH, cfg.get(CONST.PERSONA_FILE_KEY, "data/persona.json")), socketio.emit))
 _chat_token = cfg.get(CONST.CHAT_TOKEN_KEY, app.config["EDITOR_TOKEN_INFO"][0])

@@ -11,9 +11,10 @@ export function option(el, value, text) {
   return o;
 }
 
-/** a field of the profile as an input (text, number), a select (choice) or a textarea (json), inside a label with the field's label */
+/** a field of the profile as an input (text, number), a select (choice) or a textarea (json, or a text field marked `multiline`, D-659),
+ *  inside a label with the field's label */
 export function fieldControl(el, field, text, attrs, lists) {
-  const tag = field.input === 'json' ? 'textarea' : field.input === 'choice' ? 'select' : 'input';
+  const tag = field.input === 'json' || field.multiline ? 'textarea' : field.input === 'choice' ? 'select' : 'input';
   const input = el(tag, attrs);
   if (tag === 'input') input.setAttribute('type', 'text');
   if (tag === 'select') input.append(...choiceOptions(field, lists, text).map((o) => option(el, o.value, o.text)));
@@ -60,4 +61,28 @@ function otherFieldsRow(el, fields, data, apply, error) {
     if (!typed.error) apply(typed.data);
   });
   return el('div', { class: 'form-field other-fields' }, el('label', {}, 'other fields (JSON) ', text), error);
+}
+
+/**
+ * The header part of a graph whose step types come from its header (G-V4.CONTEXT, A-230 note "Header part"): the header as JSON text with
+ * the place of its message (REQ-GA-049, 050), and the copy of categories and relations from another graph of `sources` (REQ-GA-051).
+ * `setText(text)` gets the typed header text, `copy(from, categories, relations)` the chosen graph and the typed IDs and names.
+ */
+export function headerPart(el, { sources, setText, copy }) {
+  const text = el('textarea', { 'data-header-text': '', rows: '8' });
+  const error = el('span', { 'data-header-error': '', class: 'form-error', role: 'alert' });
+  const from = el('select', { 'data-copy-from': '' });
+  from.append(option(el, '', ''), ...sources.map((id) => option(el, id, id)));
+  const categories = el('input', { type: 'text', 'data-copy-categories': '', placeholder: 'IDs or names, separated by commas' });
+  const relations = el('input', { type: 'text', 'data-copy-relations': '', placeholder: 'names, separated by commas' });
+  const add = el('button', { id: 'copy-add', type: 'button' }, 'Copy');
+  const message = el('p', { 'data-copy-message': '', role: 'status' });
+  const words = (input) => String(input.value).split(',').map((w) => w.trim()).filter(Boolean);
+  text.addEventListener('change', () => setText(String(text.value)));
+  add.addEventListener('click', () => { if (from.value) copy(from.value, words(categories), words(relations)); });
+  const part = el('section', { 'data-part': 'header', class: 'edit-part header' }, el('h3', {}, 'Header'),
+    el('div', { class: 'form-field' }, el('label', {}, 'categories, relations, budget (JSON) ', text), error),
+    el('h4', {}, 'Copy from another graph'), el('label', {}, 'graph ', from), el('label', {}, 'categories ', categories),
+    el('label', {}, 'relations ', relations), add, message);
+  return { part, text, error, message };
 }

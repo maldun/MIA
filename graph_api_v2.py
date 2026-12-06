@@ -10,16 +10,19 @@ write the live store; after each write the written graph is moved into the copy 
 create_app(backend, accounts_store, store, allowed_origins) is the same provider as a Flask app of its own, with the account routes and the guard: the
 entry point the contract suite and the page checks run on.
 """
+import hashlib
 import json
 import logging
 import math
 import os
 from copy import deepcopy
+import threading
+import uuid
 
 from flask import Blueprint, Flask, g, jsonify, request
 
 try:
-    from . import accounts, accounts_api, graph_model, graph_profiles, graph_rule_set, graph_store_transfer
+    from . import accounts, accounts_api, context_builder, graph_model, graph_profiles, graph_rule_set, graph_store_transfer
     from .graph_store_transfer import lag_summary
     from .storage import Storage, StorageError
     from .toolbox import Toolbox, ToolboxError
@@ -27,6 +30,7 @@ try:
 except ImportError:
     import accounts
     import accounts_api
+    import context_builder
     import graph_model
     import graph_profiles
     import graph_rule_set
@@ -315,8 +319,12 @@ class GraphWriter:
         self.storage, self.reader = Storage(backend), reader
 
     def check(self, graph_id, body):
-        """the rule report of a working copy under the stored graph's kind; nothing is stored (REQ-API-031)"""
-        return {"rules": graph_rule_set.rule_report(self.reader.sent_graph(graph_id, body)[1])}
+        """the rule report of a working copy under the stored graph's kind; nothing is stored (REQ-API-031). With no rule broken also the record
+        check's refusal as `refused`, so the page withholds Keep before Keep refuses (TD-120's target, D-656; only then, D-657 Q-5)."""
+        graph = self.reader.sent_graph(graph_id, body)[1]
+        rules = graph_rule_set.rule_report(graph)
+        refused = None if rules else graph_model.GraphModel(self.storage).record_refusal(graph)
+        return {"rules": rules, **({"refused": refused} if refused else {})}
 
     def editable(self, graph_id):
         """the guard of save and restore, before the body (REQ-API-074, 075, ASM-12): the stored kind against the same answer as route 12"""
@@ -349,37 +357,11 @@ class GraphWriter:
         version = body.get("version") if isinstance(body, dict) else None
         if not isinstance(version, int) or isinstance(version, bool):
             raise NotFound("version")
-        old = self.reader.read_graph(graph_id, version)["graph"]
         reason = body.get("reason").strip() if isinstance(body.get("reason"), str) and body["reason"].strip() else None
-        entry = {"op": "restore", "target": version, "before": None, "after": None, "reason": reason}
-        stored = self.reader.read_graph(graph_id)
-        kept = self._keep(graph_id, stored, old, author, "restore", lambda: [entry])
-        return {"version": kept[0] if kept else stored["current"], "restored": version, "changed": kept is not None}
+        return restore_version(self.storage, graph_id, version, author, reason)
 
     def _keep(self, graph_id, stored, graph, author, kind, entries_of):
-        """`graph` as the version after `stored` with its record of changes (`entries_of()`, which may refuse); (new version, number of entries,
-        whether the record was written), or None when the content is the same. The rules come first: a graph that breaks one may not even have
-        steps that can be compared (REQ-API-033, 035, 036)."""
-        rules = graph_rule_set.rule_report(graph)
-        if rules:
-            raise Refused(422, "rules_broken", rules=rules)
-        entries = [{"n": n, **e} for n, e in enumerate(entries_of(), 1)]
-        if content(graph) == content(stored["graph"]):
-            return None
-        result = graph_model.GraphModel(self.storage, author=author).save_graph(graph)
-        if not result.saved:
-            raise Refused(422, "refused", rule=result.rule, detail=result.detail)
-        record = {"graph": graph_id, "version": result.version, "from_version": stored["current"], "kind": kind, "entries": entries}
-        return result.version, len(entries), self._log(graph_id, result.version, record, author)
-
-    def _log(self, graph_id, version, record, author):
-        """write the record of changes once (REQ-API-039): never over a record with its ID; a record that cannot be written leaves the version kept
-        and listed as made before the record (REQ-API-040)"""
-        try:
-            self.storage.put("graph_changes", "%s/%d" % (graph_id, version), record, author, expected_version=0)      # 0: only while no record has this ID
-            return True
-        except Exception:      # `conflict` (a record is there already), a lost connection or a failing disk: the version stays without this record
-            return False
+        return keep(self.storage, graph_id, stored, graph, author, kind, entries_of)
 
     def save_arrangement(self, graph_id, body, author):
         """the places of the graph's steps, rounded, as the one arrangement record of the graph; places of unknown steps ignored (REQ-API-044)"""
@@ -427,6 +409,47 @@ class GraphWriter:
         entry = {"op": "add_step", "target": name, "before": None, "after": deepcopy(data), "reason": None}
         kept = self._keep(target, stored, graph, author, "editor", lambda: [entry])
         return {"graph": target, "step": name, "version": kept[0], "changed": True}
+
+
+def restore_version(storage, graph_id, version, author, reason):
+    """the restore route's work, also the restore of a graph item of a snapshot (IF-203 v4, REQ-WFM-223): the content of `version` as a new version
+    with one `restore` entry; {"version", "restored", "changed"}. A graph or version that is not stored is NotFound, a broken rule Refused."""
+    model = graph_model.GraphModel(storage)
+    current = len(_stored(storage.history, "graphs", graph_id))
+    if not 1 <= version <= current:
+        raise NotFound("version")
+    old = model.read_graph(graph_id, version)
+    stored = {"graph": model.read_graph(graph_id), "current": current}
+    entry = {"op": "restore", "target": version, "before": None, "after": None, "reason": reason}
+    kept = keep(storage, graph_id, stored, old, author, "restore", lambda: [entry])
+    return {"version": kept[0] if kept else current, "restored": version, "changed": kept is not None}
+
+
+def keep(storage, graph_id, stored, graph, author, kind, entries_of):
+    """`graph` as the version after `stored` with its record of changes (`entries_of()`, which may refuse); (new version, number of entries,
+    whether the record was written), or None when the content is the same. The rules come first: a graph that breaks one may not even have
+    steps that can be compared (REQ-API-033, 035, 036)."""
+    rules = graph_rule_set.rule_report(graph)
+    if rules:
+        raise Refused(422, "rules_broken", rules=rules)
+    entries = [{"n": n, **e} for n, e in enumerate(entries_of(), 1)]
+    if content(graph) == content(stored["graph"]):
+        return None
+    result = graph_model.GraphModel(storage, author=author).save_graph(graph)
+    if not result.saved:
+        raise Refused(422, "refused", rule=result.rule, detail=result.detail)
+    record = {"graph": graph_id, "version": result.version, "from_version": stored["current"], "kind": kind, "entries": entries}
+    return result.version, len(entries), _log(storage, graph_id, result.version, record, author)
+
+
+def _log(storage, graph_id, version, record, author):
+    """write the record of changes once (REQ-API-039): never over a record with its ID; a record that cannot be written leaves the version kept
+    and listed as made before the record (REQ-API-040)"""
+    try:
+        storage.put("graph_changes", "%s/%d" % (graph_id, version), record, author, expected_version=0)      # 0: only while no record has this ID
+        return True
+    except Exception:      # `conflict` (a record is there already), a lost connection or a failing disk: the version stays without this record
+        return False
 
 
 def _opened(live):
@@ -587,9 +610,84 @@ def create_graph_v2_blueprint(backend, store, is_owner, allowed_origins, *, live
     return bp
 
 
-def create_app(backend, accounts_store, store, allowed_origins, *, live=None, log=None):
+def create_builder_blueprint(backend, is_owner, allowed_origins, build=None):
+    """the build route of IF-106 (G-V4.BUILDER): a document in, a run started in the background, its state and result out; on success one new version
+    of the chosen context graph holds the accepted proposals marked proposed. `build(name, data, graph_items, model) -> IF-107 record` is the run's
+    seam; without it a run fails (`no_builder`) because the model is wired by the app, not here."""
+    bp = Blueprint("builder", __name__, url_prefix="/api/builder")
+    runs, lock = {}, threading.Lock()      # the lock also keeps two runs on one graph from saving over each other's version
+
+    def error(status, code, **fields):
+        return jsonify({"error": code, **fields}), status
+
+    @bp.before_request
+    def guard():
+        if request.method in WRITES and request.headers.get("Origin") not in allowed_origins():
+            return error(403, "bad_origin")
+        if not getattr(g, "account", None):
+            return error(401, "unauthenticated")
+        if not is_owner(g.account):
+            return error(403, "forbidden")      # a guest neither starts nor reads a build (REQ-API-095)
+        return None
+
+    def run_build(run, name, data, graph_id, model, items, account):
+        try:
+            if build is None:
+                raise RuntimeError("no_builder")
+            record = build(name, data, items, model)
+            record["document"]["sha256"] = hashlib.sha256(data).hexdigest()      # the marks name the bytes this route received
+            with lock:
+                models = graph_model.GraphModel(Storage(backend), account)
+                graph = models.read_graph(graph_id)
+                number = models.graph_versions(graph_id)[-1]["version"]
+                before = {"version": number, "header": {"categories": graph.get("categories", []), "relations": graph.get("relations", [])},
+                          "nodes": graph["nodes"], "edges": graph["edges"]}
+                after = context_builder.saved_version(before, record, run)
+                saved = models.save_graph({**graph, **after["header"], "nodes": after["nodes"], "edges": after["edges"]})
+                if not saved.saved:
+                    raise RuntimeError("save refused: %s" % (saved.rule or saved.detail or "the rules of the context kind"))
+            result = {"state": "done", "result": record, "graph": graph_id, "version": saved.version}
+        except Exception as err:      # a failed run is its answer, never a crashed thread nobody sees (IF-106 `failed`)
+            result = {"state": "failed", "error": str(err) or type(err).__name__}
+        runs[run] = result
+
+    @bp.post("/runs", endpoint="start")
+    def start():
+        upload = request.files.get("file")
+        name, data = (upload.filename or "", upload.read()) if upload else ("", b"")
+        try:
+            context_builder.read_document(name, data)      # the refusals of REQ-CGB-007, 008 before anything starts
+        except context_builder.Refused as err:
+            return error(422, err.code, **({"detail": err.detail} if err.detail else {}))
+        graph_id, model = request.form.get("graph", ""), request.form.get("model", "light")
+        try:
+            graph = graph_model.GraphModel(Storage(backend), g.account).read_graph(graph_id)
+        except StorageError as err:
+            if err.code != "not_found":
+                raise
+            graph = None
+        if graph is None or graph.get("kind") != "context":
+            return error(404, "unknown_graph")
+        if model not in ("light", "full"):
+            return error(422, "bad_model")
+        items = [(n["id"], n["data"].get("name", "")) for n in graph["nodes"] if n["data"].get("type") == "item"]
+        run = uuid.uuid4().hex
+        runs[run] = {"state": "running"}
+        threading.Thread(target=run_build, args=(run, name, data, graph_id, model, items, g.account), daemon=True).start()
+        return jsonify({"run": run}), 202
+
+    @bp.get("/runs/<run>", endpoint="result")
+    def result(run):
+        if run not in runs:
+            return error(404, "unknown_run")
+        return jsonify(runs[run])
+    return bp
+
+
+def create_app(backend, accounts_store, store, allowed_origins, *, live=None, log=None, build=None):
     """IF-104 v2 as a Flask app of its own: the account routes of IF-101, the guard, and the v2 routes on `backend` (REQ-API-030); the owner is the first account.
-    `live`: see create_graph_v2_blueprint (keyword only, so the positional calls of VIEW cannot shift, D-470)"""
+    `live`: see create_graph_v2_blueprint (keyword only, so the positional calls of VIEW cannot shift, D-470).
+    `build`: the builder run of the build route (IF-106, G-V4.BUILDER); the seam of the build route (create_builder_blueprint); the tests give it a fixed record"""
     if store not in STORES:
         raise ValueError('the setting "store" must be "files" or "database", not %s' % (_shown(store),))
     origins = list(allowed_origins)
@@ -598,4 +696,5 @@ def create_app(backend, accounts_store, store, allowed_origins, *, live=None, lo
     app.register_blueprint(accounts_api.create_accounts_blueprint(service))
     accounts_api.install_guard(app, service, open_paths=(), open_prefixes=(), allowed_origins=lambda: origins)
     app.register_blueprint(create_graph_v2_blueprint(backend, store, accounts.owner_check({}, accounts_store), lambda: origins, live=live, log=log))
+    app.register_blueprint(create_builder_blueprint(backend, accounts.owner_check({}, accounts_store), lambda: origins, build))
     return app

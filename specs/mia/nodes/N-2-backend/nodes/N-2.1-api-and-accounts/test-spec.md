@@ -288,16 +288,16 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 
 | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
 |---|---|---|---|---|---|---|
-| TC-IF-104-28 | REQ-API-069, REQ-API-070, REQ-API-072 | contract | 1 | golden 9, real backend (files) and both mocks | as golden 9 | exact |
+| TC-IF-104-28 | REQ-API-069, REQ-API-070, REQ-API-067 | contract | 1 | golden 9, real backend (files) and both mocks | as golden 9, the context entry of REQ-API-067 (A-230) | exact |
 | TC-IF-104-29 | REQ-API-073 | contract | 1 | golden 10, real backend and both mocks | as golden 10 | exact |
-| TC-IF-104-30 | REQ-API-075 | contract | 1 | golden 13, real backend and both mocks | as golden 13 | exact |
+| TC-IF-104-30 | REQ-API-068 | contract | 1 | golden 16 (in place of golden 13 since CONTEXT's merge, A-230), real backend and both mocks | as golden 16 | exact |
 | TC-IF-104-31 | REQ-API-074, REQ-WFM-172 | contract | 1 | golden 14, real backend (files and PostgreSQL) and both mocks | as golden 14 | exact |
 | TC-IF-104-32 | REQ-API-076, REQ-API-077 | contract | 1 | golden 15 (extended by A-213), real backend and both mocks | as golden 15: also `budget` and `relations` sent give `field: "relations"`; on version 5 a `change_header` with a `before` that is not the stored text, or of `categories`, is 422 `changes_do_not_match` with no version; with the stored text version 6 of kind `editor` | exact |
 | TC-API-071 | REQ-API-069 | component | 1 | the v3 backend on a throw-away files store; sessions of `owner`, `guest`, none | `owner` and `guest` get the same answer: keys exactly `workflow`, `context`; `rules`, `runs` equal to IF-301 `kinds()`; `unknown_reason` not empty; no session 401 `unauthenticated` | exact |
 | TC-API-072 | REQ-API-070 | component | 1 | as TC-API-071; IF-301's `rule_report` on a one-step graph per start content | the workflow profile as golden 9 (TR-EDIT-001's table); each start content gives no item of `step_kind` or `stop_limit` | exact |
-| TC-API-073 | REQ-API-071, REQ-API-072 | component | 1 | as TC-API-071, once with the registry of IF-301, once with a registry that adds a kind `demo` | `context`: `editable: false`, the reason of REQ-API-072, `node_types: []`, `connection_fields: []`, no `types_from`, no `node_fields`; `demo`: `editable: false`, the reason of REQ-API-071, empty lists | exact |
+| TC-API-073 | REQ-API-071 | component | 1 | as TC-API-071, with a registry that adds a kind `demo` (the context entry is TC-API-069's since A-230) | `demo`: `editable: false`, the reason of REQ-API-071, empty lists | exact |
 | TC-API-074 | REQ-API-073 | component | 1 | the v3 backend on a store whose toolbox has five entries: `a.one`, `b.two` (retired), `control.loop`, `control.wait`, `z.last` | IDs `a.one`, `control.loop`, `control.wait`, `z.last` in this order; `controller` true for the two `control.` IDs only; each with trust and lifecycle as stored; no session 401 | exact |
-| TC-API-075 | REQ-API-074, REQ-API-075 | component | 1 | the golden store with `ctx.one` and `odd.plan`; `owner`; for each graph a save with a malformed body, a save with a wrong `expected_version`, a restore of version 1 | `odd.plan`: 422 `unknown_kind`, `kind: "plan"`, three times; `ctx.one`: 422 `not_editable`, `kind: "context"`, the reason, three times; reading, check and arrangement save of both answer 200; the version lists are unchanged | exact |
+| TC-API-075 | REQ-API-074, REQ-API-075 | component | 1 | the golden store with `odd.plan` and `demo.one` (kind `demo`, in the registry without a profile; A-230); `owner`; for each graph a save with a malformed body, a save with a wrong `expected_version`, a restore of version 1 | `odd.plan`: 422 `unknown_kind`, `kind: "plan"`, three times; `demo.one`: 422 `not_editable`, `kind: "demo"`, the reason of REQ-API-071, three times; reading, check and arrangement save of both answer 200; the version lists are unchanged | exact |
 | TC-API-076 | REQ-API-076 | component | 1 | `cp2.multi`; `owner`; check and save each with `categories`, then with `relations`, then with `budget` | 400 `bad_request` with the field named each time; no version written | exact |
 | TC-API-077 | REQ-API-077 | component | 1 | `cp2.multi` version 4; `owner`; a save with only a new description; a save with a changed step and a new description; no `changes` sent | first: one entry `change_header`, `target: "description"`, `before`/`after` the texts; second: `change_step` `n` 1, `change_header` `n` 2 | exact |
 | TC-API-078 | REQ-API-078 | component | 1 | `cp2.multi` version 4; `owner`; a save with a new description and `changes` without `change_header`; the same with it | first 422 `changes_do_not_match`, no version; second version 5, `logged: true`, `entries: 1` | exact |
@@ -328,11 +328,12 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 - And: no start content breaks the rules of a step on its own
 
 ### TC-API-073 – Kinds the editor cannot change are described as such
-- Verifies: REQ-API-071, REQ-API-072
-- Given: the v3 backend, once with today's rule registry and once with a registry that has a third kind `demo` without a description
+- Verifies: REQ-API-071
+- Given: the v3 backend with a registry that has a third kind `demo` without a description
 - When: the kinds are asked
-- Then: `context` is not editable, with the sentence "Editing context graphs comes with G-V4.CONTEXT." and no types
-- And: `demo` is not editable, with the sentence "The editor has no description of this kind of graph." and no types
+- Then: `demo` is not editable, with the sentence "The editor has no description of this kind of graph." and no types
+- And: a registry with no kind at all gives no kinds and the sentence for an unknown kind
+- History: 2026-11-29, changed by amendment A-230 (G-V4.CONTEXT, D-655: context graphs are editable after CONTEXT's merge); the context entry is checked by TC-API-069
 
 ### TC-API-074 – The toolbox answer
 - Verifies: REQ-API-073
@@ -343,10 +344,11 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 
 ### TC-API-075 – Kinds the editor cannot change cannot be kept or restored
 - Verifies: REQ-API-074, REQ-API-075
-- Given: the golden store with the context graph `ctx.one` and `odd.plan` of the unknown kind `plan`; the owner
+- Given: the golden store with `odd.plan` of the unknown kind `plan` and `demo.one` of the kind `demo`, which the registry knows without a description; the owner
 - When: the owner sends for each a save with a broken body, a save with a wrong expected version, and a restore of version 1
-- Then: every call on `odd.plan` is refused "unknown kind: plan", every call on `ctx.one` "not editable: context" with its reason, whatever else is wrong with the request
+- Then: every call on `odd.plan` is refused "unknown kind: plan", every call on `demo.one` "not editable: demo" with its reason, whatever else is wrong with the request
 - And: reading, checking and saving the arrangement of both still work, and no version is written
+- History: 2026-11-29, changed by amendment A-230 (G-V4.CONTEXT, D-655: context graphs are editable after CONTEXT's merge)
 
 ### TC-API-076 – Header fields of a workflow graph are refused
 - Verifies: REQ-API-076
@@ -395,11 +397,12 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 - When: golden 10 runs on each side
 - Then: every side gives exactly the answer the golden example states
 
-### TC-IF-104-30 – Contract suite IF-104 v3: kinds the editor cannot change are refused
-- Verifies: REQ-API-075
-- Given: the golden store of IF-104 v3 (v2's store plus `ctx.one`, `plan.b` and `odd.plan`); the real backend and the Python and JS mocks of v3
-- When: golden 13 runs on each side
+### TC-IF-104-30 – Contract suite IF-104 v3: a header change of a context graph
+- Verifies: REQ-API-068
+- Given: the golden store of IF-104 v3 (v2's store plus `ctx.one` with its header, `plan.b` and `odd.plan`); the real backend and the Python and JS mocks of v3
+- When: golden 16 runs on each side
 - Then: every side gives exactly the answer the golden example states
+- History: 2026-11-29, changed by amendment A-230 (G-V4.CONTEXT, D-655: context graphs are editable after CONTEXT's merge); golden 13 ("before CONTEXT's merge") gives way to golden 16
 
 ### TC-IF-104-31 – Contract suite IF-104 v3: a stored graph of an unknown kind
 - Verifies: REQ-API-074, REQ-WFM-172
@@ -415,3 +418,37 @@ Unchanged from `specs/mia/goals/G-V4.EDIT/test-spec.md` (with A-211 to A-213); t
 - Then: every side gives exactly the answer the golden example states
 - And: golden 15 includes IF-104 v3's interpretation (A-213): `budget` and `relations` sent for `cp2.multi` name `relations`; on version 5 an editor's `change_header` of `description` with version 4's text as `before`, or one of `categories`, is refused `changes_do_not_match` with no version written, and with the stored text as `before` it is version 6 of kind `editor`
 - History: 2026-11-29, golden 15's part extended by amendment A-213 (D-682, Verify V-9)
+
+## Test cases of G-V4.CONTEXT (moved at the merge 2026-11-30)
+Unchanged from `specs/mia/goals/G-V4.CONTEXT/test-spec.md` (with A-225, A-227 to A-231); their test requirements TR-CONTEXT-001 to 010 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_context.sh`. All checks are exact; no statistical check, no benchmark (no hard bound, D-646 (3)). The fixtures `ctx.lookup` and `ctx.other` are those of prototype round 06, in `tests/helpers/context_graphs.py` (TR-CONTEXT-002).
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-IF-104-35 | HR-008 (TD-120's target, D-656) | contract | 1 | IF-104 v3 golden 17 (A-230), the real backend (files and PostgreSQL) and both v3 mocks | `cp2.multi` with the tool of `step.write` `""`: check `{"rules": [], "refused": {"rule": "schema_break", "detail": "toolbox_id"}}`, save 422 `refused` with the same rule and detail; with a cycle as well only its rules; the stored graph `{"rules": []}`; no version written | exact |
+| TC-API-069 | REQ-API-067 | component | 1 | the `kinds` route of IF-104 v3 on a throw-away files store | the entry `context` as in REQ-API-067's acceptance criterion | exact |
+| TC-API-070 | REQ-API-068, HR-008 (TD-120) | component | 1 | `ctx.lookup` in a throw-away files store; the owner's session; `plan.b` (workflow) in the same store | check with `"budget": 0` reports `budget`; save with a new relation gives a version that holds it; save without the three keys keeps the stored ones; a topic step without `title` is named by `category` alone; `plan.b` with its tool `""`: check `{"rules": [], "refused": {"rule": "schema_break", "detail": "toolbox_id"}}`, save 422 `refused` with the same rule and detail (A-230, D-656) | exact |
+
+## Scenarios (G-V4.CONTEXT)
+### TC-IF-104-35 – Contract suite IF-104 v3: route 8 names the record check's refusal
+- Verifies: HR-008 (TD-120's target, D-656)
+- Given: the golden store of IF-104 v3 with `cp2.multi` at version 4; the real backend (files and PostgreSQL) and the Python and JS mocks of v3
+- When: the owner checks `cp2.multi` with its processing step's tool `""`, saves it, checks it with a cycle added, and checks it as stored
+- Then: the first check answers no rule and the refusal `schema_break` `toolbox_id`, the save is refused with that rule and detail
+- And: the body with a cycle gets its rule report only, the stored graph an empty report and no refusal, and no version is written
+- History: 2026-11-29, new by A-230 (Plan step 4 part 2, golden 17)
+
+### TC-API-069 – The editor profile of the context kind
+- Verifies: REQ-API-067
+- Given: the backend on a throw-away files store
+- When: the `kinds` route is asked
+- Then: the entry `context` is editable, takes its step types from the header, has the required text field `source` for steps, and for connections the required choice `relation` from the header's relations and the required text `source`
+- And: its rules are the eight of REQ-GTB-035
+
+### TC-API-070 – The header in the graph body
+- Verifies: REQ-API-068
+- Given: `ctx.lookup` in a throw-away files store, the owner logged in
+- When: the owner checks it with budget 0, saves it with a new relation, and saves it without the three header fields
+- Then: the check reports `budget`; the first save makes a version that holds the new relation; the second keeps the stored categories, relations and budget
+- And: a check with a topic step that has no `title` names it by the rule `category` only, with no refusal beside it (one cause, one item)
+- And (TD-120's target, D-656): a check of the workflow graph `plan.b` with its processing step's tool `""` reports no rule and the record check's refusal `schema_break` `toolbox_id`, the same rule and detail the save is refused with
+- History: 2026-11-29, Plan step 4 part 2: the last two And lines added by A-230 (D-656: TD-120 built in CONTEXT)

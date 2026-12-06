@@ -4,6 +4,8 @@ specs/mia/goals/G-V4.EDIT/test-spec.md, under TR-EDIT-001, 002, 003, 006.
 They run the real provider graph_api_v2.create_app(backend, accounts_store, store, allowed_origins) over the Flask test client, on a throw-away
 files store (TC-WFM-192 also on a throw-away PostgreSQL 16 store) and an accounts store with `owner` (made first, the owner) and `guest`
 (TR-EDIT-003). Until EDIT builds the v3 routes, the guard and `change_header`, the cases fail by assertion (red).
+Changed by A-230 (G-V4.CONTEXT, D-655): context graphs are editable after CONTEXT's merge, so TC-API-073 no longer fixes the context entry (that is
+CONTEXT's TC-API-069) and TC-API-075 shows `not_editable` on `demo.one`, a graph of a kind the registry has without a profile (REQ-API-071).
 Run with: /home/maldun/prog/Python/venvs/mia312/bin/python tests/acceptance/test_edit_backend.py
 """
 import copy
@@ -23,7 +25,6 @@ import edit_fixtures as fx        # noqa: E402
 import graph_view_data as data    # noqa: E402
 
 ORIGIN = "http://localhost"
-CONTEXT_LATER = "Editing context graphs comes with G-V4.CONTEXT."            # REQ-API-072
 NO_PROFILE = "The editor has no description of this kind of graph."          # REQ-API-071
 # the workflow entry of golden 9 as TR-EDIT-001 lists it (labels of graph_profiles_proto.py at prototype/g-v4 4e9b9777, the master tool message corrected)
 TOOL = {"name": "toolbox_id", "label": "tool (toolbox entry)", "input": "choice", "list": "toolbox", "required": True, "keep_unknown": True}
@@ -179,17 +180,12 @@ class Kinds(unittest.TestCase):
 
     @mark.req("REQ-API-071", "REQ-API-072")
     def test_TC_API_073_kinds_the_editor_cannot_change_are_described_as_such(self):
-        """TC-API-073: context is not editable with CONTEXT's sentence; a registry kind without a profile is not editable with the sentence of REQ-API-071.
+        """TC-API-073: a registry kind without a profile is not editable with the sentence of REQ-API-071 (the context entry is CONTEXT's TC-API-069, A-230).
         Example: a registry with demo added -> demo {editable false, reason "The editor has no description of this kind of graph.", node_types [], connection_fields []}."""
         import graph_rule_set
-        # Given the v3 backend, once with today's registry of IF-301
+        # Given the v3 backend with today's registry of IF-301
         api = Provider(self, core_stores.fresh_backend("files", self))
         guest = api.login("guest")
-        status, answer = call(guest, "GET", "/api/v2/kinds")
-        self.assertEqual(status, 200, answer)
-        # Then context is not editable, with the reason of REQ-API-072, no types, no types_from and no node_fields (exact entry)
-        self.assertEqual(answer["kinds"]["context"], {"rules": graph_rule_set.kinds()["context"]["rules"], "runs": False, "editable": False,
-                                                      "reason": CONTEXT_LATER, "node_types": [], "connection_fields": []})
         # When the registry has a third kind demo without a profile
         demo = {"rules": ["step_identity", "connection_endpoints"], "runs": False}
         with mock.patch.dict(graph_rule_set.KINDS, {"demo": demo}):
@@ -244,15 +240,23 @@ class KindGuard(unittest.TestCase):
 
     @mark.req("REQ-API-074", "REQ-API-075")
     def test_TC_API_075_kinds_the_editor_cannot_change_cannot_be_kept_or_restored(self):
-        """TC-API-075: save and restore of ctx.one are 422 not_editable, of odd.plan 422 unknown_kind, whatever else is wrong; read, check, arrangement stay open.
-        Example: odd.plan with expected_version 99 -> 422 {"error": "unknown_kind", "kind": "plan"}; ctx.one restore of 1 -> 422 not_editable, kind context, the reason."""
-        # Given the golden store with ctx.one (context, two versions) and odd.plan (kind plan, two versions); the owner
+        """TC-API-075: save and restore of demo.one (kind demo, in the registry without a profile) are 422 not_editable, of odd.plan 422 unknown_kind,
+        whatever else is wrong; read, check, arrangement stay open (A-230: context graphs are editable after CONTEXT's merge, so demo.one stands for a
+        kind the editor cannot change).
+        Example: odd.plan with expected_version 99 -> 422 {"error": "unknown_kind", "kind": "plan"}; demo.one restore of 1 -> 422 not_editable, kind demo, the reason."""
+        import graph_rule_set
+        # Given the golden store with odd.plan (kind plan, two versions) and demo.one (kind demo, two versions, written as put_unknown writes),
+        # the registry with demo added without a profile (as TC-API-073), and the owner
         backend = golden(self)
+        fx.put_unknown(backend, "demo.one", "demo", 2)
+        self.enterContext(mock.patch.dict(graph_rule_set.KINDS, {"demo": {"rules": ["step_identity", "connection_endpoints"], "runs": False}}))
         api = Provider(self, backend)
         owner = api.login("owner")
         refusals = {"odd.plan": {"error": "unknown_kind", "kind": "plan"},
-                    "ctx.one": {"error": "not_editable", "kind": "context", "reason": CONTEXT_LATER}}
-        stored = {"odd.plan": fx.odd_plan(2), "ctx.one": fx.ctx_one(2)}      # the bodies are built from the fixtures: a read may fail before EDIT
+                    "demo.one": {"error": "not_editable", "kind": "demo", "reason": NO_PROFILE}}
+        demo = fx.odd_plan(2)
+        demo.update(id="demo.one", kind="demo")
+        stored = {"odd.plan": fx.odd_plan(2), "demo.one": demo}      # the bodies are built from the fixtures: a read may fail before EDIT
         for gid, refusal in refusals.items():
             with self.subTest(graph=gid):
                 before = (graph_versions(backend, gid), change_records(backend))
@@ -262,7 +266,7 @@ class KindGuard(unittest.TestCase):
                 answers = [call(owner, "PUT", "/api/v2/graphs/%s" % gid, {"graph": "not a graph"}),
                            call(owner, "PUT", "/api/v2/graphs/%s" % gid, {"graph": changed, "expected_version": 99}),
                            call(owner, "POST", "/api/v2/graphs/%s/restore" % gid, {"version": 1})]
-                # Then each is refused with the kind named (and for ctx.one its reason), three times
+                # Then each is refused with the kind named (and for demo.one its reason), three times
                 self.assertEqual(answers, [(422, refusal)] * 3)
                 # And reading, checking and saving the arrangement still answer 200
                 self.assertEqual(call(owner, "GET", "/api/v2/graphs/%s" % gid)[0], 200, "read")

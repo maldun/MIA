@@ -1,0 +1,151 @@
+{
+ "id": "context.build",
+ "version": 1,
+ "title": "Context proposals from a document",
+ "description": "Reads a document, flags instruction-like phrases, cuts it into chunks, asks the two model steps per chunk (items and relations, definitions and facts), checks every proposal against the whole document, merges and gives the IF-107 record. Proposals only; it writes into no context graph.",
+ "goal": "proposals for a context graph, each with a passage of the document",
+ "tags": [
+  "builder",
+  "context"
+ ],
+ "applies_to": {
+  "tasks": [
+   "context_build"
+  ]
+ },
+ "cost_class": "expensive",
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "name",
+    "text",
+    "sha256"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    },
+    "sha256": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "result": "record",
+ "nodes": [
+  {
+   "id": "read",
+   "use": "code.read_document@1",
+   "wire": {
+    "name": "$input.name",
+    "text": "$input.text",
+    "sha256": "$input.sha256"
+   },
+   "output": "doc",
+   "plain": "reading the document"
+  },
+  {
+   "id": "flag",
+   "use": "code.flag_document@1",
+   "wire": {
+    "text": "$doc.text"
+   },
+   "output": "flagged",
+   "plain": "looking for instructions in the document"
+  },
+  {
+   "id": "chunk",
+   "use": "code.chunk_document@1",
+   "wire": {
+    "text": "$doc.text"
+   },
+   "output": "tickets",
+   "plain": "cutting the document into chunks"
+  },
+  {
+   "id": "map",
+   "kind": "map",
+   "over": "$tickets",
+   "as": "chunk",
+   "collect": "judged",
+   "output": "judgements",
+   "plain": "reading the chunks",
+   "body": [
+    {
+     "id": "gate",
+     "use": "code.gate_chunk@1",
+     "wire": {
+      "ticket": "$chunk"
+     },
+     "output": "offer"
+    },
+    {
+     "id": "items",
+     "use": "view.builder_items@1",
+     "wire": {
+      "text": "$offer.items"
+     },
+     "on_error": "default",
+     "default": null,
+     "output": "items",
+     "plain": "reading entities and relations"
+    },
+    {
+     "id": "definitions",
+     "use": "view.builder_definitions@1",
+     "wire": {
+      "text": "$offer.definitions"
+     },
+     "on_error": "default",
+     "default": null,
+     "output": "definitions",
+     "plain": "reading definitions and facts"
+    },
+    {
+     "id": "checks",
+     "use": "code.check_chunk@1",
+     "wire": {
+      "text": "$doc.text",
+      "ticket": "$chunk",
+      "offer": "$offer",
+      "items": "$items",
+      "definitions": "$definitions"
+     },
+     "output": "judged"
+    }
+   ]
+  },
+  {
+   "id": "merge",
+   "use": "code.merge_chunks@1",
+   "wire": {
+    "judgements": "$judgements"
+   },
+   "output": "merged",
+   "plain": "merging the checked proposals"
+  },
+  {
+   "id": "collect",
+   "use": "code.collect_record@1",
+   "wire": {
+    "name": "$doc.name",
+    "sha256": "$doc.sha256",
+    "text": "$doc.text",
+    "fmt": "$doc.format",
+    "flagged": "$flagged",
+    "merged": "$merged"
+   },
+   "output": "record",
+   "plain": "writing the record"
+  }
+ ],
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "G-V4.BUILDER T-04; wiring tested with scripted replies, equivalence with the spike not measured yet (TC-CGB-024)"
+ }
+}
