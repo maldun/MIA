@@ -43,7 +43,7 @@ function categoryColour(node, n, t) {
 }
 
 /** the loop-controlling step: vis draws the label of its own hexagon outside the shape, so the hexagon is drawn around its text here */
-function hexagon(t, dashed) {
+function hexagon(t, dashed, change) {
   return ({ ctx, x, y, state, label }) => {
     const lines = String(label ?? '').split('\n');
     ctx.font = `14px ${t.font}`;
@@ -57,8 +57,9 @@ function hexagon(t, dashed) {
         ctx.closePath();
         ctx.fillStyle = t.fill;
         ctx.fill();
-        ctx.lineWidth = state?.selected ? 3 : 1;
-        ctx.strokeStyle = dashed ? t.danger : state?.selected ? t.accent : t.border;
+        ctx.lineWidth = state?.selected || change ? 3 : 1;
+        // a marked step is stroked in its mark colour like visNode's border (REQ-GA-100, 116); selection stays visible only without a mark, as there
+        ctx.strokeStyle = change ? t.marks[change] : dashed ? t.danger : state?.selected ? t.accent : t.border;
         if (dashed) ctx.setLineDash([4, 3]);
         ctx.stroke();
         ctx.setLineDash([]);
@@ -83,7 +84,7 @@ function visNode(n, t) {
     color: { background: t.fill, border: n.change ? t.marks[n.change] : dashed ? t.danger : t.border, highlight: { background: t.fill, border: t.accent } },
     shapeProperties: { borderDashes: dashed || proposed ? [4, 3] : false }, borderWidth: n.change ? 3 : 1, borderWidthSelected: 3, margin: 10 };
   categoryColour(node, n, t);
-  if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, dashed) });
+  if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, dashed, n.change) });
   else node.shape = n.shape;
   for (const key of ['x', 'y', 'level']) if (n[key] !== undefined) node[key] = n[key];
   if (n.fixed) node.fixed = true;
