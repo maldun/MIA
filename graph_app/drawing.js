@@ -19,10 +19,14 @@ function resolved(doc, prop, value) {
   return out;
 }
 
+/** the tokens of the replay part's three marks (G-V4.REPLAY, REQ-GA-116): the main app's tokens, which tokens.css must not extend (REQ-GA-014) */
+const MARK_TOKENS = { added: '--ok', removed: '--danger', changed: '--warn' };
+
 function tokens(doc) {
   const colour = (name) => resolved(doc, 'color', `var(${name})`);
   return { text: colour('--text'), muted: colour('--text-muted'), fill: colour('--glass-solid'), border: colour('--text-muted'), accent: colour('--accent'),
-    danger: colour('--danger'), font: resolved(doc, 'font-family', 'var(--font-sans)'), look: once(colour) };
+    danger: colour('--danger'), font: resolved(doc, 'font-family', 'var(--font-sans)'), look: once(colour),
+    marks: Object.fromEntries(Object.entries(MARK_TOKENS).map(([word, name]) => [word, colour(name)])) };
 }
 
 /** a token resolved once per colour scheme: the colours of a context graph's categories (REQ-GA-052) */
@@ -31,15 +35,15 @@ function once(colour) {
   return (name) => known.get(name) ?? known.set(name, colour(name)).get(name);
 }
 
-/** a step of a context graph: the border in its category's colour from the page-side table, wider so the colour reads (REQ-GA-052) */
+/** a step of a context graph: the border in its category's colour from the page-side table, wider so the colour reads (REQ-GA-052); a replay mark keeps its own border */
 function categoryColour(node, n, t) {
-  if (!n.color || n.missing) return;
+  if (!n.color || n.missing || n.change) return;
   node.color.border = t.look(n.color);
   node.borderWidth = 2;
 }
 
 /** the loop-controlling step: vis draws the label of its own hexagon outside the shape, so the hexagon is drawn around its text here */
-function hexagon(t, dashed) {
+function hexagon(t, dashed, change) {
   return ({ ctx, x, y, state, label }) => {
     const lines = String(label ?? '').split('\n');
     ctx.font = `14px ${t.font}`;
@@ -53,8 +57,9 @@ function hexagon(t, dashed) {
         ctx.closePath();
         ctx.fillStyle = t.fill;
         ctx.fill();
-        ctx.lineWidth = state?.selected ? 3 : 1;
-        ctx.strokeStyle = dashed ? t.danger : state?.selected ? t.accent : t.border;
+        ctx.lineWidth = state?.selected || change ? 3 : 1;
+        // a marked step is stroked in its mark colour like visNode's border (REQ-GA-100, 116); selection stays visible only without a mark, as there
+        ctx.strokeStyle = change ? t.marks[change] : dashed ? t.danger : state?.selected ? t.accent : t.border;
         if (dashed) ctx.setLineDash([4, 3]);
         ctx.stroke();
         ctx.setLineDash([]);
@@ -69,15 +74,17 @@ function hexagon(t, dashed) {
   };
 }
 
-/** a node of the page (section 3) as vis-network takes it; untrusted and missing steps get a dashed border */
+/** a node of the page (section 3) as vis-network takes it; untrusted and missing steps get a dashed border. A step marked by the replay part
+ *  (`change`, G-V4.REPLAY section 2) gets a wide border in its mark's colour, a removed one dashed; its word is in the label it is handed
+ *  (REQ-GA-100, 116) */
 function visNode(n, t) {
-  const dashed = n.missing || n.marks.includes('untrusted');
+  const dashed = n.missing || n.marks.includes('untrusted') || n.change === 'removed';
   const proposed = n.shapeProperties?.borderDashes === true;      // an item still to confirm (REQ-GA-200): dashed, but in its category's colour, not the danger colour
   const node = { id: n.id, label: n.label, font: { color: n.missing ? t.muted : t.text, face: t.font, multi: false },
-    color: { background: t.fill, border: dashed ? t.danger : t.border, highlight: { background: t.fill, border: t.accent } },
-    shapeProperties: { borderDashes: dashed || proposed ? [4, 3] : false }, borderWidth: 1, borderWidthSelected: 3, margin: 10 };
+    color: { background: t.fill, border: n.change ? t.marks[n.change] : dashed ? t.danger : t.border, highlight: { background: t.fill, border: t.accent } },
+    shapeProperties: { borderDashes: dashed || proposed ? [4, 3] : false }, borderWidth: n.change ? 3 : 1, borderWidthSelected: 3, margin: 10 };
   categoryColour(node, n, t);
-  if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, dashed) });
+  if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, dashed, n.change) });
   else node.shape = n.shape;
   for (const key of ['x', 'y', 'level']) if (n[key] !== undefined) node[key] = n[key];
   if (n.fixed) node.fixed = true;
@@ -97,6 +104,14 @@ function startPlaces(nodes, edges) {
   });
 }
 
+/** a connection as vis-network takes it; one marked by the replay part is wide, in its mark's colour, and carries its word as label
+ *  (G-V4.REPLAY section 2, REQ-GA-116) */
+function visEdge(e, t) {
+  const edge = { id: e.id, from: e.from, to: e.to, dashes: Boolean(e.dashes) || e.change === 'removed', width: e.change ? 3 : 1 };
+  if (e.change) Object.assign(edge, { label: e.label, color: { color: t.marks[e.change], highlight: t.marks[e.change] } });
+  return edge;
+}
+
 function visOptions(o, t) {
   const layered = o.layout === 'layered';
   return {
@@ -111,7 +126,8 @@ function visOptions(o, t) {
 export function visDrawing(container, vis, win = globalThis) {
   const doc = container.ownerDocument;
   let nodes = new vis.DataSet();
-  const network = new vis.Network(container, { nodes, edges: new vis.DataSet() }, {});
+  let edges = new vis.DataSet();
+  const network = new vis.Network(container, { nodes, edges }, {});
   let options = {};
   let colours = tokens(doc);
   let dragEnd = () => {};
@@ -159,6 +175,7 @@ export function visDrawing(container, vis, win = globalThis) {
       const { id, font, color, ctxRenderer } = visNode(n, colours);
       return ctxRenderer ? { id, font, color, ctxRenderer } : { id, font, color };
     }));
+    edges.update(drawing.data.edges.filter((e) => e.change).map((e) => ({ id: e.id, color: visEdge(e, colours).color })));
     network.setOptions({ edges: visOptions(options, colours).edges });
   };
   win.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', recolour);
@@ -176,7 +193,8 @@ export function visDrawing(container, vis, win = globalThis) {
       held = new Set(data.nodes.filter((n) => n.fixed).map((n) => n.id));
       // setData stabilizes once when physics is on (and fires stabilizationIterationsDone); a second stabilize() here would move the steps
       // again after `settled` was reported, so a step read or dragged in between would jump (found by TC-GA-037)
-      network.setData({ nodes, edges: new vis.DataSet(data.edges.map((e) => ({ id: e.id, from: e.from, to: e.to, dashes: Boolean(e.dashes) }))) });
+      edges = new vis.DataSet(data.edges.map((e) => visEdge(e, colours)));
+      network.setData({ nodes, edges });
       if (!settling) win.setTimeout(settle, 0);
     },
     setOptions(o) {
@@ -218,6 +236,8 @@ export function visDrawing(container, vis, win = globalThis) {
     },
     labels: () => Object.fromEntries(nodes.get().map((n) => [n.id, n.label])),
     labelColour: () => colours.text,
+    /** the colours of the replay part's three marks as the browser resolves them (G-V4.REPLAY page-interface-note.md section 3) */
+    markColours: () => ({ ...colours.marks }),
   });
   return drawing;
 }

@@ -47,3 +47,25 @@ test('REQ-GA-033: a cycle still gives every step a whole-number layer, and no pl
   const level = Object.fromEntries(out.map((n) => [n.id, n.level]));
   assert.ok(level.b < level.c);
 });
+
+test('REQ-GA-122: a step without a place starts in the first free slot of its layer; placed steps keep theirs', async () => {
+  // Example: a (0, 0) and b (0, -110) placed, n without connections -> n at (0, 110), held; a and b unchanged.
+  const { freePlaces } = await import('../../graph_app/arrangement.js');
+  // Given two placed steps in layer 0 at y 0 and -110 and a new step n in the same layer
+  const ns = [{ id: 'a', x: 0, y: 0, fixed: true }, { id: 'b', x: 0, y: -110, fixed: true }, { id: 'n' }];
+  // When the free places are given
+  const out = freePlaces(ns, []);
+  // Then n takes the slot y 110 of layer 0 and is held there, and a and b are as they were
+  assert.deepEqual(out, [ns[0], ns[1], { id: 'n', x: 0, y: 110, fixed: true }]);
+  // And the same input gives the same place again
+  assert.deepEqual(freePlaces(ns, []), out);
+});
+
+test('REQ-GA-122: two new steps of one layer take two different slots; a later layer starts at x 220 per layer', async () => {
+  // Example: a placed at (0, 0), a -> m, a -> k both new -> m (220, 0), k (220, 110).
+  const { freePlaces } = await import('../../graph_app/arrangement.js');
+  // Given a placed step a and two new steps after it
+  const out = freePlaces([{ id: 'a', x: 0, y: 0, fixed: true }, { id: 'm' }, { id: 'k' }], [edge('e1', 'a', 'm'), edge('e2', 'a', 'k')]);
+  // When placed, Then they stand in layer 1 in two slots
+  assert.deepEqual(out.slice(1).map((n) => [n.id, n.x, n.y]), [['m', 220, 0], ['k', 220, 110]]);
+});

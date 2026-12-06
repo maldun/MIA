@@ -475,6 +475,49 @@ package MIA_Architecture {
             doc /* The rules of the process graph model (identity, data nodes only connected through processes, cycles only inside a session) and the pipeline validation. */
             @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("pipeline_model.py", "context_graph.py"); }
         }
+        part changeList {
+            doc /* Target (G-V4.REPLAY, HR-006, HR-007): the record of the shown version in the replay part of the history row: one line with
+                   the version's account, time and start version, the kind of record in words when it is not `editor`; every entry in the order
+                   of its n with its operation in words, its target, the fields that differ as "field: before -> after", and its reason or
+                   "no reason given"; everything as text, never markup (REQ-GA-091 to 096). A pure module (record in, lines out) plus its
+                   place in viewer.js; rewritten test-first from round 02's change-log.js (reuse map R6, D-691). Reads routes 5 and 7 only.
+                   Built so far (T-01): the words of a record in change-list.js; the replay part with the list in replay.js, placed in the
+                   history row through the viewer's areas() and onHistory (viewer.js); route 7 in api.js; created in app.js. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/change-list.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/app.js"); }
+        }
+        part playback {
+            doc /* Target (G-V4.REPLAY, HR-001 to HR-003, HR-009): the states of a span From -> To computed in the page from routes 4, 5 and 7
+                   (D-691): the records of every version after From up to To chained in version order (D-692), an entry applied only where it
+                   fits as apply_change of graph_api_v2.py decides (change_header as A-213), a record of kind restore or before_the_record a named
+                   jump to the kept content; at each version boundary the played graph compared with the kept version (content as the backend
+                   compares) and said identical or not; an entry that does not fit or a boundary that differs is named and the span goes on
+                   from the kept version as a named jump (D-697); a failing route said, no step offered. Forward and Back one step (an entry
+                   or a jump), no step beyond the ends, the changed step or connection marked added, removed or changed (a removed one drawn
+                   until the next step, D-702), a header change named in the playback line; leaving restores the version shown before
+                   (REQ-GA-097 to 112). The controls Start, Back, Forward, End, Compare and the choice of From and To sit with the list in the
+                   replay part beside the unchanged [data-later=REPLAY] line, the current step highlighted, the left column keeps the
+                   selection, places kept from the saved arrangement or the start version's layout, an added step placed without moving the
+                   others, keyboard reach (REQ-GA-118 to 124, D-695, D-696, D-698). Only reads (routes 4 to 7), no playback or comparison
+                   while an editing session runs (REQ-GA-125 to 127, D-705). The playback rule exists twice (Python and JavaScript); the
+                   contract check ReplayAgreesWithBackendCheck holds this module to apply_change (REQ-GA-128, 130, 131). Rewritten
+                   test-first from round 02's replay.js (reuse map R4, R6). Built so far (T-02): applyEntry and playSpan in playback.js
+                   (entries only; a span ends at an entry that does not fit until T-03's jumps); Start, Forward, Back and End with the played
+                   graph and its marks in replay.js; the viewer's drawPlayed (viewer.js); the `change` mark and its word in drawing.js. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/playback.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/drawing.js"); }
+        }
+        part comparison {
+            doc /* Target (G-V4.REPLAY, HR-004): the net difference of two kept versions (From and To of the playback's choice, D-701),
+                   computed in the page from route 4 as derive of graph_api_v2.py gives it and in its order: steps, connections, the
+                   description and header fields added, removed or changed, each line with old and new content; both versions drawn in one
+                   picture with the places of the earlier one, each added, removed and changed step or connection marked with its own colour
+                   from the tokens and its word; two identical versions said not to differ (REQ-GA-113 to 117). Works for versions kept before
+                   the record (NFR-20). The contract check ReplayAgreesWithBackendCheck holds it to derive (REQ-GA-129). Rewritten test-first
+                   from round 02's compare.js (reuse map R4). Built so far (T-04): difference in comparison.js; Compare, the
+                   [data-difference] list, the "do not differ" line and the picture of both versions in replay.js, drawn through the viewer's
+                   drawPlayed as a playback is (places as there, D-696); the three mark colours in drawing.js from the main app's tokens
+                   --ok, --danger and --warn (tokens.css stays the byte-identical copy, REQ-GA-014). */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/comparison.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/drawing.js"); }
+        }
     }
 
     part def ConversationCore {
@@ -2089,6 +2132,23 @@ package MIA_Requirements {
         doc /* The system shall keep the recorded changes with the graph when graphs move between places. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    /* G-V4.REPLAY: the items of specs/mia/goals/G-V4.REPLAY/top-level-spec.md that only REPLAY refines (FR-76, FR-77, FR-80, FR-81 above
+       came with VIEW); REPLAY's HR-001 to HR-012 appear as their parents (tools/gen_node_requirements_model.py). */
+    requirement def <'FR-78'> PlayRecordedChangesBack {
+        subject mia : MiaSystem;
+        doc /* The system shall play recorded changes back on a version and give the saved version again. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-79'> DifferenceOfTwoVersions {
+        subject mia : MiaSystem;
+        doc /* The system shall show what differs between two versions of a graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'NFR-20'> EveryKeptVersionExplained {
+        subject mia : MiaSystem;
+        doc /* Every kept version can be explained. */
+        @Trace { :>> verifiedBy = (HowVerified::test, HowVerified::measurement); }
+    }
     requirement def <'FR-95'> KeptChangesToTheLiveStore {
         subject mia : MiaSystem;
         doc /* The system shall write every kept change to the live store, and make the editor read-only when the live store cannot be reached. */
@@ -2203,6 +2263,9 @@ package MIA_Requirements {
     requirement fr77 : ReasonForAChange;
     requirement fr80 : RecordedChangesNeverAltered;
     requirement fr81 : RecordedChangesMoveWithTheGraph;
+    requirement fr78 : PlayRecordedChangesBack;
+    requirement fr79 : DifferenceOfTwoVersions;
+    requirement nfr20 : EveryKeptVersionExplained;
     requirement fr95 : KeptChangesToTheLiveStore;
     requirement nfr12 : OnlyLoggedInUsersSeeGraphs;
     requirement nfr13 : ViewerInsideTheHomeNetwork;
@@ -2323,6 +2386,9 @@ package MIA_Allocation {
     satisfy fr77 by mia;
     satisfy fr80 by mia;
     satisfy fr81 by mia;
+    satisfy fr78 by mia;
+    satisfy fr79 by mia;
+    satisfy nfr20 by mia;
     satisfy fr95 by mia;
     satisfy nfr12 by mia;
     satisfy nfr13 by mia;
@@ -2574,6 +2640,15 @@ package MIA_Allocation {
     allocate fr80 to mia.webApp.graphApiV2;
     allocate fr80 to mia.persistence.graphRecords;
     allocate fr81 to mia.persistence.graphRecords;
+    // G-V4.REPLAY (D-691: the page side only, no backend part): FR-76, FR-77 shown by the change list, FR-80 offered nowhere in the page
+    allocate fr76 to mia.graphApp.changeList;
+    allocate fr77 to mia.graphApp.changeList;
+    allocate fr78 to mia.graphApp.playback;
+    allocate fr79 to mia.graphApp.comparison;
+    allocate fr80 to mia.graphApp.playback;
+    allocate fr81 to mia.graphApp.playback;
+    allocate nfr20 to mia.graphApp.playback;
+    allocate nfr20 to mia.graphApp.comparison;
     allocate fr95 to mia.webApp.graphApiV2;
     allocate nfr12 to mia.webApp.accessControl;
     allocate nfr12 to mia.graphApp.pageFrame;
@@ -2665,6 +2740,17 @@ package MIA_Allocation {
                none outside the host; the web log lists every query that left the machine. */
         subject mia : MiaSystem;
         objective { verify nfr5; }
+        return verdict : VerdictKind;
+    }
+
+    verification def ReplayAgreesWithBackendCheck {
+        doc /* G-V4.REPLAY (D-691, HR-005, HR-010, HR-012): the page's playback and difference modules run under Node against apply_change
+               and derive of graph_api_v2.py on every record and every ordered pair of versions of IF-104 v3's golden store, and on the 20
+               seeded graphs (seeds 1 to 20, D-699) kept through route 9 on the files store; every version boundary and end identical, every
+               version explained by a chained record or a named jump; the same playback after a move to PostgreSQL and back. Exact, no
+               statistical rule. */
+        subject mia : MiaSystem;
+        objective { verify fr78; verify fr79; verify nfr20; verify fr81; }
         return verdict : VerdictKind;
     }
 
@@ -6903,6 +6989,231 @@ package MIA_NodeRequirements {
         doc /* When the owner walks AC-1 on `ctx.lookup` in Firefox, the Graph app shall end with a kept version and a restored earlier version, each refusal naming the same rules in every entry point. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-GA-091'> TheEntriesOfTheShownVersion_Ga091 {
+        subject s : GraphApp;
+        doc /* While the history of a graph is open, the Graph app shall list in the replay part every entry of the shown version's record, in the order of its `n`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-092'> WhoWhenAndFromWhichVersion_Ga092 {
+        subject s : GraphApp;
+        doc /* The Graph app shall show above a record's entries the account and time of its version and the version it started from. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-093'> WhatAnEntryDid_Ga093 {
+        subject s : GraphApp;
+        doc /* The Graph app shall show each entry with its operation in words, its target, and its value before and after. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-094'> TheReasonOrThatThereIsNone_Ga094 {
+        subject s : GraphApp;
+        doc /* The Graph app shall show each entry's reason with it, or the words "no reason given" when its reason is empty. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-095'> TheKindOfRecordInWords_Ga095 {
+        subject s : GraphApp;
+        doc /* The Graph app shall name in the line above a record's entries how the version came about when the record is not of kind `editor`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-096'> TheRecordIsText_Ga096 {
+        subject s : GraphApp;
+        doc /* The Graph app shall show every reason, value, name and field of a record as plain text and never as markup, a link or code it runs. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-097'> APlaybackStartsAtTheStartVersion_Ga097 {
+        subject s : GraphApp;
+        doc /* When the owner starts a playback of a span, the Graph app shall draw the content of its start version and say how many steps lead to its end version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-098'> ForwardAndBackOneStep_Ga098 {
+        subject s : GraphApp;
+        doc /* When the owner chooses Forward or Back during a playback, the Graph app shall draw the played graph one step later or earlier. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-099'> NoStepBeyondTheEnds_Ga099 {
+        subject s : GraphApp;
+        doc /* The Graph app shall offer no Back at the start of a playback and no Forward at its end. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-100'> TheChangedPartIsMarked_Ga100 {
+        subject s : GraphApp;
+        doc /* When a playback step applies an entry to a step or a connection, the Graph app shall mark that step or connection in the picture with the kind of change. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-101'> AHeaderChangeIsNamed_Ga101 {
+        subject s : GraphApp;
+        doc /* When a playback step applies a `change_header` entry, the Graph app shall name its field with the value before and after in the playback line. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-102'> LeavingAPlayback_Ga102 {
+        subject s : GraphApp;
+        doc /* When the owner ends a playback or shows another version, the Graph app shall draw the version shown before the playback started, or the newly chosen one. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-103'> ChoosingASpan_Ga103 {
+        subject s : GraphApp;
+        doc /* The Graph app shall let the owner choose a span's start version and a later end version among the graph's versions, starting with the shown version's own record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-104'> TheRecordsOfASpanChained_Ga104 {
+        subject s : GraphApp;
+        doc /* The Graph app shall play back a span as the records of every version after its start version up to its end version, in version order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-105'> EachVersionBoundaryMarked_Ga105 {
+        subject s : GraphApp;
+        doc /* When a playback reaches a version boundary, the Graph app shall name that version in the playback line and in the list of entries. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-106'> ARestoreOrAVersionBeforeTheRecordIsANamedJump_Ga106 {
+        subject s : GraphApp;
+        doc /* When a playback reaches a record of kind `restore` or `before_the_record`, the Graph app shall replace the played graph by that version's content as one jump named with its kind and versions. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-107'> AJumpIsOneStep_Ga107 {
+        subject s : GraphApp;
+        doc /* The Graph app shall treat a jump as one step of the playback, forward and back. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-108'> AnEntryIsAppliedOnlyWhereItFits_Ga108 {
+        subject s : GraphApp;
+        doc /* The Graph app shall apply an entry in a playback only when it fits the played graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-109'> AnEntryThatDoesNotFitIsNamed_Ga109 {
+        subject s : GraphApp;
+        doc /* If an entry does not fit the played graph, then the Graph app shall name the version and the entry, and continue from that version's content as a named jump. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-110'> EachBoundaryAndTheEndChecked_Ga110 {
+        subject s : GraphApp;
+        doc /* When a playback reaches a version boundary, the Graph app shall say whether the played graph is identical to that kept version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-111'> ABoundaryThatDiffersIsNamedAndTheSpanGoesOn_Ga111 {
+        subject s : GraphApp;
+        doc /* If the played graph at a version boundary is not identical to that kept version, then the Graph app shall continue from that version's content as a jump named with the version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-112'> ARouteThatFails_Ga112 {
+        subject s : GraphApp;
+        doc /* If route 4, 5 or 7 fails during a playback or comparison, then the Graph app shall say in the replay part that the record was not loaded, with the reason. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-113'> TheNetDifferenceListed_Ga113 {
+        subject s : GraphApp;
+        doc /* When the owner compares two versions, the Graph app shall list the difference from the earlier version's content to the later one's. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-114'> OldAndNewContent_Ga114 {
+        subject s : GraphApp;
+        doc /* The Graph app shall show each line of a comparison with the old and the new content of the step, connection or field it names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-115'> BothVersionsInOnePicture_Ga115 {
+        subject s : GraphApp;
+        doc /* While a comparison is shown, the Graph app shall draw every step and connection of both versions in one picture. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-116'> ThreeMarksEachWithItsWord_Ga116 {
+        subject s : GraphApp;
+        doc /* While a comparison is shown, the Graph app shall mark each added, removed and changed step or connection with its own colour and its word. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-117'> NoDifferenceIsSaid_Ga117 {
+        subject s : GraphApp;
+        doc /* When the owner compares two identical versions, the Graph app shall say that they do not differ. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-118'> TheListAndTheControlsInTheReplayPart_Ga118 {
+        subject s : GraphApp;
+        doc /* The Graph app shall place the list of entries, the playback controls and the choice of From and To in the replay part of the history and replay row. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-119'> TheCurrentEntryHighlighted_Ga119 {
+        subject s : GraphApp;
+        doc /* While a playback runs, the Graph app shall highlight the entry or jump of its current step in the list. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-120'> TheLeftColumnKeepsTheSelection_Ga120 {
+        subject s : GraphApp;
+        doc /* While a playback or a comparison is shown, the Graph app shall show in the left column the selected step of the picture as it is drawn. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-121'> PlacesKeptThroughAPlaybackAndAComparison_Ga121 {
+        subject s : GraphApp;
+        doc /* The Graph app shall keep every step at one place through a playback and a comparison, taken from the saved arrangement, otherwise from the layout of the span's start version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-122'> AnAddedStepIsPlacedWithoutMovingTheOthers_Ga122 {
+        subject s : GraphApp;
+        doc /* When a playback or a comparison draws a step the start version does not have, the Graph app shall place it by the layout without moving any placed step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-123'> TheDataLaterLineStays_Ga123 {
+        subject s : GraphApp;
+        doc /* The Graph app shall keep the `[data-later=REPLAY]` line beside the replay controls as one line with no control in it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-124'> ReplayByKeyboard_Ga124 {
+        subject s : GraphApp;
+        doc /* The Graph app shall let the owner choose From and To, start, step forward and back, end a playback and compare with the keyboard alone. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-125'> NoControlAltersAnEntry_Ga125 {
+        subject s : GraphApp;
+        doc /* The Graph app shall offer no control that changes or deletes an entry of the record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-126'> TheReplayPartOnlyReads_Ga126 {
+        subject s : GraphApp;
+        doc /* The Graph app shall send only reading requests of routes 4, 5, 6 and 7 for a record, a playback or a comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-127'> NoPlaybackWhileEditing_Ga127 {
+        subject s : GraphApp;
+        doc /* While an editing session runs, the Graph app shall offer no playback and no comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-128'> PlaybackAsTheBackendPlaysIt_Ga128 {
+        subject s : GraphApp;
+        doc /* The Graph app's playback module shall give, for every entry of every record of IF-104 v3's golden store, the graph content or the refusal that `apply_change` gives. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-129'> DifferenceAsTheBackendDerivesIt_Ga129 {
+        subject s : GraphApp;
+        doc /* The Graph app's difference module shall give, for every pair of versions of each graph of IF-104 v3's golden store, the entries `derive` gives, in the same order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-130'> EveryVersionExplainedSeededSequences_Ga130 {
+        subject s : GraphApp;
+        doc /* The Graph app's playback module shall reach every version identical when it plays each seeded graph of HR-010 from its first version to its last. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-131'> TheSamePlaybackAfterAMove_Ga131 {
+        subject s : GraphApp;
+        doc /* The Graph app's playback module shall give the same steps at the destination as at the source for every graph of REQ-GA-130 moved to PostgreSQL and back. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-132'> AC1InTheBrowser_Ga132 {
+        subject s : GraphApp;
+        doc /* The Graph app shall let the owner carry out AC-1 of the top-level spec in Firefox on the files backend, ending the playback identical to the kept version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-133'> AC2InTheBrowser_Ga133 {
+        subject s : GraphApp;
+        doc /* The Graph app shall let the owner carry out AC-2 of the top-level spec in Firefox, comparing versions 3 and 6 of a prepared graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-134'> AC3InTheBrowser_Ga134 {
+        subject s : GraphApp;
+        doc /* The Graph app shall offer the owner in Firefox no way to alter or delete an entry of the record, as AC-3 of the top-level spec walks it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-135'> TheConfirmedByLineStaysInAPlayback_Ga135 {
+        subject s : GraphApp;
+        doc /* While a playback or a comparison is shown, when the selection is redrawn for a step of the picture, the Graph app shall show the 'confirmed by' line of the step as REQ-GA-206 does outside a playback. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-CGB-001'> TheBuilderIsTheStoredWorkflowContextBuild_Cgb001 {
         subject s : ContextGraphBuilder;
         doc /* The Context-graph builder shall be the stored workflow `context.build` of the kind `workflow`, run by the Pipeline runner from its stored graph. */
@@ -8043,6 +8354,51 @@ package MIA_NodeRequirements {
     requirement r_req_ga_053 : TheLegendOfAContextGraph_Ga053;
     requirement r_req_ga_054 : ContextContentIsShownAsText_Ga054;
     requirement r_req_ga_055 : AC1InTheBrowser_Ga055;
+    requirement r_req_ga_091 : TheEntriesOfTheShownVersion_Ga091;
+    requirement r_req_ga_092 : WhoWhenAndFromWhichVersion_Ga092;
+    requirement r_req_ga_093 : WhatAnEntryDid_Ga093;
+    requirement r_req_ga_094 : TheReasonOrThatThereIsNone_Ga094;
+    requirement r_req_ga_095 : TheKindOfRecordInWords_Ga095;
+    requirement r_req_ga_096 : TheRecordIsText_Ga096;
+    requirement r_req_ga_097 : APlaybackStartsAtTheStartVersion_Ga097;
+    requirement r_req_ga_098 : ForwardAndBackOneStep_Ga098;
+    requirement r_req_ga_099 : NoStepBeyondTheEnds_Ga099;
+    requirement r_req_ga_100 : TheChangedPartIsMarked_Ga100;
+    requirement r_req_ga_101 : AHeaderChangeIsNamed_Ga101;
+    requirement r_req_ga_102 : LeavingAPlayback_Ga102;
+    requirement r_req_ga_103 : ChoosingASpan_Ga103;
+    requirement r_req_ga_104 : TheRecordsOfASpanChained_Ga104;
+    requirement r_req_ga_105 : EachVersionBoundaryMarked_Ga105;
+    requirement r_req_ga_106 : ARestoreOrAVersionBeforeTheRecordIsANamedJump_Ga106;
+    requirement r_req_ga_107 : AJumpIsOneStep_Ga107;
+    requirement r_req_ga_108 : AnEntryIsAppliedOnlyWhereItFits_Ga108;
+    requirement r_req_ga_109 : AnEntryThatDoesNotFitIsNamed_Ga109;
+    requirement r_req_ga_110 : EachBoundaryAndTheEndChecked_Ga110;
+    requirement r_req_ga_111 : ABoundaryThatDiffersIsNamedAndTheSpanGoesOn_Ga111;
+    requirement r_req_ga_112 : ARouteThatFails_Ga112;
+    requirement r_req_ga_113 : TheNetDifferenceListed_Ga113;
+    requirement r_req_ga_114 : OldAndNewContent_Ga114;
+    requirement r_req_ga_115 : BothVersionsInOnePicture_Ga115;
+    requirement r_req_ga_116 : ThreeMarksEachWithItsWord_Ga116;
+    requirement r_req_ga_117 : NoDifferenceIsSaid_Ga117;
+    requirement r_req_ga_118 : TheListAndTheControlsInTheReplayPart_Ga118;
+    requirement r_req_ga_119 : TheCurrentEntryHighlighted_Ga119;
+    requirement r_req_ga_120 : TheLeftColumnKeepsTheSelection_Ga120;
+    requirement r_req_ga_121 : PlacesKeptThroughAPlaybackAndAComparison_Ga121;
+    requirement r_req_ga_122 : AnAddedStepIsPlacedWithoutMovingTheOthers_Ga122;
+    requirement r_req_ga_123 : TheDataLaterLineStays_Ga123;
+    requirement r_req_ga_124 : ReplayByKeyboard_Ga124;
+    requirement r_req_ga_125 : NoControlAltersAnEntry_Ga125;
+    requirement r_req_ga_126 : TheReplayPartOnlyReads_Ga126;
+    requirement r_req_ga_127 : NoPlaybackWhileEditing_Ga127;
+    requirement r_req_ga_128 : PlaybackAsTheBackendPlaysIt_Ga128;
+    requirement r_req_ga_129 : DifferenceAsTheBackendDerivesIt_Ga129;
+    requirement r_req_ga_130 : EveryVersionExplainedSeededSequences_Ga130;
+    requirement r_req_ga_131 : TheSamePlaybackAfterAMove_Ga131;
+    requirement r_req_ga_132 : AC1InTheBrowser_Ga132;
+    requirement r_req_ga_133 : AC2InTheBrowser_Ga133;
+    requirement r_req_ga_134 : AC3InTheBrowser_Ga134;
+    requirement r_req_ga_135 : TheConfirmedByLineStaysInAPlayback_Ga135;
     requirement r_req_cgb_001 : TheBuilderIsTheStoredWorkflowContextBuild_Cgb001;
     requirement r_req_cgb_002 : ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002;
     requirement r_req_cgb_003 : ABuilderRunIsRecordedLikeAnyRun_Cgb003;
@@ -8947,6 +9303,51 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_053 by mia.graphApp;
     satisfy r_req_ga_054 by mia.graphApp;
     satisfy r_req_ga_055 by mia.graphApp;
+    satisfy r_req_ga_091 by mia.graphApp;
+    satisfy r_req_ga_092 by mia.graphApp;
+    satisfy r_req_ga_093 by mia.graphApp;
+    satisfy r_req_ga_094 by mia.graphApp;
+    satisfy r_req_ga_095 by mia.graphApp;
+    satisfy r_req_ga_096 by mia.graphApp;
+    satisfy r_req_ga_097 by mia.graphApp;
+    satisfy r_req_ga_098 by mia.graphApp;
+    satisfy r_req_ga_099 by mia.graphApp;
+    satisfy r_req_ga_100 by mia.graphApp;
+    satisfy r_req_ga_101 by mia.graphApp;
+    satisfy r_req_ga_102 by mia.graphApp;
+    satisfy r_req_ga_103 by mia.graphApp;
+    satisfy r_req_ga_104 by mia.graphApp;
+    satisfy r_req_ga_105 by mia.graphApp;
+    satisfy r_req_ga_106 by mia.graphApp;
+    satisfy r_req_ga_107 by mia.graphApp;
+    satisfy r_req_ga_108 by mia.graphApp;
+    satisfy r_req_ga_109 by mia.graphApp;
+    satisfy r_req_ga_110 by mia.graphApp;
+    satisfy r_req_ga_111 by mia.graphApp;
+    satisfy r_req_ga_112 by mia.graphApp;
+    satisfy r_req_ga_113 by mia.graphApp;
+    satisfy r_req_ga_114 by mia.graphApp;
+    satisfy r_req_ga_115 by mia.graphApp;
+    satisfy r_req_ga_116 by mia.graphApp;
+    satisfy r_req_ga_117 by mia.graphApp;
+    satisfy r_req_ga_118 by mia.graphApp;
+    satisfy r_req_ga_119 by mia.graphApp;
+    satisfy r_req_ga_120 by mia.graphApp;
+    satisfy r_req_ga_121 by mia.graphApp;
+    satisfy r_req_ga_122 by mia.graphApp;
+    satisfy r_req_ga_123 by mia.graphApp;
+    satisfy r_req_ga_124 by mia.graphApp;
+    satisfy r_req_ga_125 by mia.graphApp;
+    satisfy r_req_ga_126 by mia.graphApp;
+    satisfy r_req_ga_127 by mia.graphApp;
+    satisfy r_req_ga_128 by mia.graphApp;
+    satisfy r_req_ga_129 by mia.graphApp;
+    satisfy r_req_ga_130 by mia.graphApp;
+    satisfy r_req_ga_131 by mia.graphApp;
+    satisfy r_req_ga_132 by mia.graphApp;
+    satisfy r_req_ga_133 by mia.graphApp;
+    satisfy r_req_ga_134 by mia.graphApp;
+    satisfy r_req_ga_135 by mia.graphApp;
     satisfy r_req_cgb_001 by mia.contextGraphBuilder;
     satisfy r_req_cgb_002 by mia.contextGraphBuilder;
     satisfy r_req_cgb_003 by mia.contextGraphBuilder;
@@ -9850,6 +10251,51 @@ package MIA_NodeRequirements {
     allocate r_req_ga_053 to mia.graphApp;
     allocate r_req_ga_054 to mia.graphApp;
     allocate r_req_ga_055 to mia.graphApp;
+    allocate r_req_ga_091 to mia.graphApp;
+    allocate r_req_ga_092 to mia.graphApp;
+    allocate r_req_ga_093 to mia.graphApp;
+    allocate r_req_ga_094 to mia.graphApp;
+    allocate r_req_ga_095 to mia.graphApp;
+    allocate r_req_ga_096 to mia.graphApp;
+    allocate r_req_ga_097 to mia.graphApp;
+    allocate r_req_ga_098 to mia.graphApp;
+    allocate r_req_ga_099 to mia.graphApp;
+    allocate r_req_ga_100 to mia.graphApp;
+    allocate r_req_ga_101 to mia.graphApp;
+    allocate r_req_ga_102 to mia.graphApp;
+    allocate r_req_ga_103 to mia.graphApp;
+    allocate r_req_ga_104 to mia.graphApp;
+    allocate r_req_ga_105 to mia.graphApp;
+    allocate r_req_ga_106 to mia.graphApp;
+    allocate r_req_ga_107 to mia.graphApp;
+    allocate r_req_ga_108 to mia.graphApp;
+    allocate r_req_ga_109 to mia.graphApp;
+    allocate r_req_ga_110 to mia.graphApp;
+    allocate r_req_ga_111 to mia.graphApp;
+    allocate r_req_ga_112 to mia.graphApp;
+    allocate r_req_ga_113 to mia.graphApp;
+    allocate r_req_ga_114 to mia.graphApp;
+    allocate r_req_ga_115 to mia.graphApp;
+    allocate r_req_ga_116 to mia.graphApp;
+    allocate r_req_ga_117 to mia.graphApp;
+    allocate r_req_ga_118 to mia.graphApp;
+    allocate r_req_ga_119 to mia.graphApp;
+    allocate r_req_ga_120 to mia.graphApp;
+    allocate r_req_ga_121 to mia.graphApp;
+    allocate r_req_ga_122 to mia.graphApp;
+    allocate r_req_ga_123 to mia.graphApp;
+    allocate r_req_ga_124 to mia.graphApp;
+    allocate r_req_ga_125 to mia.graphApp;
+    allocate r_req_ga_126 to mia.graphApp;
+    allocate r_req_ga_127 to mia.graphApp;
+    allocate r_req_ga_128 to mia.graphApp;
+    allocate r_req_ga_129 to mia.graphApp;
+    allocate r_req_ga_130 to mia.graphApp;
+    allocate r_req_ga_131 to mia.graphApp;
+    allocate r_req_ga_132 to mia.graphApp;
+    allocate r_req_ga_133 to mia.graphApp;
+    allocate r_req_ga_134 to mia.graphApp;
+    allocate r_req_ga_135 to mia.graphApp;
     allocate r_req_cgb_001 to mia.contextGraphBuilder;
     allocate r_req_cgb_002 to mia.contextGraphBuilder;
     allocate r_req_cgb_003 to mia.contextGraphBuilder;
@@ -10709,6 +11155,107 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_089 to fr71;
     dependency from r_req_ga_089 to fr72;
     dependency from r_req_ga_089 to fr73;
+    dependency from r_req_ga_091 to fr76;
+    dependency from r_req_ga_091 to fr77;
+    dependency from r_req_ga_092 to fr76;
+    dependency from r_req_ga_092 to fr77;
+    dependency from r_req_ga_093 to fr76;
+    dependency from r_req_ga_093 to fr77;
+    dependency from r_req_ga_094 to fr76;
+    dependency from r_req_ga_094 to fr77;
+    dependency from r_req_ga_095 to fr76;
+    dependency from r_req_ga_095 to fr77;
+    dependency from r_req_ga_096 to fr76;
+    dependency from r_req_ga_096 to fr77;
+    dependency from r_req_ga_097 to fr78;
+    dependency from r_req_ga_097 to nfr20;
+    dependency from r_req_ga_098 to fr78;
+    dependency from r_req_ga_099 to fr78;
+    dependency from r_req_ga_100 to fr78;
+    dependency from r_req_ga_101 to fr78;
+    dependency from r_req_ga_102 to fr76;
+    dependency from r_req_ga_102 to fr78;
+    dependency from r_req_ga_102 to fr79;
+    dependency from r_req_ga_103 to fr78;
+    dependency from r_req_ga_103 to nfr20;
+    dependency from r_req_ga_104 to fr78;
+    dependency from r_req_ga_104 to nfr20;
+    dependency from r_req_ga_105 to fr78;
+    dependency from r_req_ga_105 to nfr20;
+    dependency from r_req_ga_106 to fr78;
+    dependency from r_req_ga_106 to nfr20;
+    dependency from r_req_ga_107 to fr78;
+    dependency from r_req_ga_107 to nfr20;
+    dependency from r_req_ga_108 to fr78;
+    dependency from r_req_ga_109 to fr78;
+    dependency from r_req_ga_109 to nfr20;
+    dependency from r_req_ga_110 to fr78;
+    dependency from r_req_ga_110 to nfr20;
+    dependency from r_req_ga_111 to fr78;
+    dependency from r_req_ga_111 to nfr20;
+    dependency from r_req_ga_112 to fr78;
+    dependency from r_req_ga_112 to nfr20;
+    dependency from r_req_ga_113 to fr79;
+    dependency from r_req_ga_113 to nfr20;
+    dependency from r_req_ga_114 to fr79;
+    dependency from r_req_ga_114 to nfr20;
+    dependency from r_req_ga_115 to fr79;
+    dependency from r_req_ga_115 to nfr20;
+    dependency from r_req_ga_116 to fr79;
+    dependency from r_req_ga_116 to nfr20;
+    dependency from r_req_ga_117 to fr79;
+    dependency from r_req_ga_117 to nfr20;
+    dependency from r_req_ga_118 to fr76;
+    dependency from r_req_ga_118 to fr78;
+    dependency from r_req_ga_118 to fr79;
+    dependency from r_req_ga_119 to fr76;
+    dependency from r_req_ga_119 to fr78;
+    dependency from r_req_ga_119 to fr79;
+    dependency from r_req_ga_120 to fr76;
+    dependency from r_req_ga_120 to fr78;
+    dependency from r_req_ga_120 to fr79;
+    dependency from r_req_ga_121 to fr76;
+    dependency from r_req_ga_121 to fr78;
+    dependency from r_req_ga_121 to fr79;
+    dependency from r_req_ga_122 to fr76;
+    dependency from r_req_ga_122 to fr78;
+    dependency from r_req_ga_122 to fr79;
+    dependency from r_req_ga_123 to fr76;
+    dependency from r_req_ga_123 to fr78;
+    dependency from r_req_ga_123 to fr79;
+    dependency from r_req_ga_124 to fr76;
+    dependency from r_req_ga_124 to fr78;
+    dependency from r_req_ga_124 to fr79;
+    dependency from r_req_ga_124 to nfr14;
+    dependency from r_req_ga_125 to fr80;
+    dependency from r_req_ga_126 to fr80;
+    dependency from r_req_ga_127 to fr80;
+    dependency from r_req_ga_128 to fr78;
+    dependency from r_req_ga_128 to fr79;
+    dependency from r_req_ga_129 to fr78;
+    dependency from r_req_ga_129 to fr79;
+    dependency from r_req_ga_130 to fr78;
+    dependency from r_req_ga_130 to nfr20;
+    dependency from r_req_ga_130 to fr76;
+    dependency from r_req_ga_131 to fr81;
+    dependency from r_req_ga_132 to fr76;
+    dependency from r_req_ga_132 to fr77;
+    dependency from r_req_ga_132 to fr78;
+    dependency from r_req_ga_132 to fr79;
+    dependency from r_req_ga_132 to fr80;
+    dependency from r_req_ga_133 to fr76;
+    dependency from r_req_ga_133 to fr77;
+    dependency from r_req_ga_133 to fr78;
+    dependency from r_req_ga_133 to fr79;
+    dependency from r_req_ga_133 to fr80;
+    dependency from r_req_ga_134 to fr76;
+    dependency from r_req_ga_134 to fr77;
+    dependency from r_req_ga_134 to fr78;
+    dependency from r_req_ga_134 to fr79;
+    dependency from r_req_ga_134 to fr80;
+    dependency from r_req_ga_135 to fr76;
+    dependency from r_req_ga_135 to fr78;
+    dependency from r_req_ga_135 to fr79;
     dependency from r_req_cgb_033 to fr41;
     dependency from r_req_cgb_034 to fr41;
     dependency from r_req_api_090 to if106;

@@ -1,5 +1,5 @@
-// The page's client of IF-104 (G-V4.VIEW, page-interface-note.md section 1; G-V4.EDIT adds the v3 routes): a non-200 answer rejects with
-// {status, code, detail}.
+// The page's client of IF-104 (G-V4.VIEW, page-interface-note.md section 1; G-V4.EDIT adds the v3 routes, G-V4.REPLAY route 7): a non-200
+// answer rejects with {status, code, detail}.
 
 const BUILDER = '/api/builder';
 
@@ -23,6 +23,7 @@ export function httpApi(fetchFn, base = '/api/v2') {
     listGraphs: () => get('/graphs'),
     readGraph: (id, version) => get(graph(id) + (version === undefined || version === null ? '' : `?version=${version}`)),
     versions: (id) => get(`${graph(id)}/versions`),
+    changes: (id) => get(`${graph(id)}/changes`),
     readArrangement: (id) => get(`${graph(id)}/arrangement`),
     kinds: () => get('/kinds'),
     toolbox: () => get('/toolbox'),

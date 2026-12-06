@@ -8,6 +8,7 @@
  *   LiteratureReviewRun partly  stages R0 to R8 of REQUIREMENTS_RESEARCH; the slice rule (ReviewRunStates) is
  *                               built as Budget.extend, the stages themselves are proposed
  *   Consolidation    proposed   "dreaming" as target design (today: summary of the history)
+ *   ReplayPartStates, PlaybackStep  proposed  G-V4.REPLAY: the replay part of the graph app and one step of a playback
  *
  * Actions describe the order of steps, not their implementation. Loops (the repair round of the lookup, the
  * rounds of an agent session) are stated in the docs of the steps, because the number of rounds is behaviour
@@ -52,6 +53,15 @@ package MIA_Behavior {
     item def SufficiencyReached;
     item def OwnerContinues;
     item def OwnerStops;
+    // G-V4.REPLAY: the owner's actions in the replay part of the graph app, and what the routes or the editor report
+    item def ReplayStartChosen;
+    item def ReplayStepChosen;
+    item def ReplayEndChosen;
+    item def CompareChosen;
+    item def OtherVersionChosen;
+    item def EditStarted;
+    item def EditEnded;
+    item def RouteFailed;
 
     // ---------------------------------------------------------------- chat exchange
 
@@ -257,6 +267,93 @@ package MIA_Behavior {
         then decay;
         then writeDigest;
         then done;
+    }
+
+    // ---------------------------------------------------------------- replay part of the graph app (G-V4.REPLAY)
+
+    /* The replay part of the history row (GraphApp.changeList, playback, comparison). Everything is computed in the page from
+       routes 4, 5 and 7 (D-691); no state writes anything (REQ-GA-126). */
+    state def ReplayPartStates {
+        entry; then showingRecord;
+
+        state showingRecord {
+            doc /* The record of the shown version listed (REQ-GA-091 to 096); From and To start with its own record (REQ-GA-103);
+                   Start and Compare offered. */
+        }
+        state playing {
+            doc /* The states of the span From -> To, one step (an entry or a jump) at a time; no Back at the start, no Forward at the end;
+                   the current step highlighted (REQ-GA-097 to 101, 104 to 111, 119). Each Forward is one PlaybackStep. */
+        }
+        state comparing {
+            doc /* The net difference of From and To listed and marked on one picture, or "do not differ" (REQ-GA-113 to 117). */
+        }
+        state editing {
+            doc /* An editing session runs: Start and Compare disabled until Keep or Discard (REQ-GA-127, D-705). */
+        }
+        state notLoaded {
+            doc /* Route 4, 5 or 7 failed: the failure and its reason said, the picture shown before stays, no step offered (REQ-GA-112). */
+        }
+
+        transition first showingRecord accept ReplayStartChosen then playing;
+        transition first showingRecord accept CompareChosen then comparing;
+        transition first showingRecord accept EditStarted then editing;
+        transition first showingRecord accept RouteFailed then notLoaded;
+        transition first playing accept ReplayStepChosen then playing;
+        transition first playing accept ReplayEndChosen then showingRecord;
+        transition first playing accept OtherVersionChosen then showingRecord;
+        transition first playing accept RouteFailed then notLoaded;
+        transition first comparing accept ReplayStartChosen then playing;
+        transition first comparing accept OtherVersionChosen then showingRecord;
+        transition first comparing accept RouteFailed then notLoaded;
+        transition first editing accept EditEnded then showingRecord;
+        transition first notLoaded accept OtherVersionChosen then showingRecord;
+    }
+
+    /* One Forward of a playback (HR-001 to HR-003, D-697). Back returns to the state before, it never plays again (REQ-GA-098, 107). */
+    action def PlaybackStep {
+        attribute isJumpRecord : Boolean;
+        attribute fits : Boolean;
+        attribute atBoundary : Boolean;
+        attribute identical : Boolean;
+
+        action jumpToKept {
+            doc /* Replace the played graph by the kept content of the version, named with its kind and versions: a restore or a
+                   version kept before the record (REQ-GA-106), an entry that does not fit (REQ-GA-109), a boundary that differs (REQ-GA-111). */
+        }
+        action applyEntry {
+            doc /* Apply the entry as apply_change of graph_api_v2.py does; mark the step or connection added, removed or changed, or
+                   name the header field (REQ-GA-100, 101, 108). */
+        }
+        action nameMismatch {
+            doc /* Name the version and the entry that does not fit (REQ-GA-109). */
+        }
+        action checkBoundary {
+            doc /* Compare the played graph with the kept version (content as the backend compares) and say identical or not (REQ-GA-110). */
+        }
+        action sayIdentical;
+        action nameDifference {
+            doc /* Name the version whose kept content differs (REQ-GA-111). */
+        }
+
+        first start;
+        then decide recordKind;
+            if isJumpRecord then jumpToKept;
+            else fitCheck;
+        decide fitCheck;
+            if fits then applyEntry;
+            else nameMismatch;
+        first nameMismatch then jumpToKept;
+        first jumpToKept then done;
+        first applyEntry then boundaryCheck;
+        decide boundaryCheck;
+            if atBoundary then checkBoundary;
+            else done;
+        first checkBoundary then identicalCheck;
+        decide identicalCheck;
+            if identical then sayIdentical;
+            else nameDifference;
+        first sayIdentical then done;
+        first nameDifference then jumpToKept;
     }
 
     // ---------------------------------------------------------------- activity shown to the user
