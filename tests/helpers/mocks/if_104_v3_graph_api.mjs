@@ -2,7 +2,8 @@
 // twin of if_104_v3_graph_api.py: GraphApiV2Mock plus route 12 `kinds`, route 13 `toolbox`, route 14 `copy-step`, the header fields of a
 // context graph in the body of check and save (refused for any other kind), `change_header` entries (an editor's only for a header target of
 // the stored kind and from its stored `before`, A-213), and the guard of a kind the editor
-// cannot change on save, restore and copy before any other check of the body. Fidelity as the Python twin: v2's three rules for a workflow
+// cannot change on save, restore and copy before any other check of the body (on copy the two kinds and the target's guard before the name and
+// same_graph, A-270, D-804). Fidelity as the Python twin: v2's three rules for a workflow
 // graph, a fixed registry and toolbox, a counter for the time. Test setup (not routes): as v2; `registry`, `profiles` and `toolboxEntries` may be
 // changed by a test.
 // Since A-230 (G-V4.CONTEXT, D-655, D-656): the `context` entry of REQ-API-067; a context graph is checked with the eight rules of IF-301 v6
@@ -409,18 +410,20 @@ export class GraphApiV3Mock extends GraphApiV2Mock {
     return super._restore(user, id, body);
   }
 
-  /** route 14, the refusals in one fixed order (D-611 (6)) */
+  /** route 14, the refusals in one fixed order (D-611 (6)): the texts step and target, the two graphs, the kinds (differing, unknown, not
+   *  editable) before any other check of the body, then the name, the same graph, the step, the name taken, the rules (IF-104 v3 "Kinds the
+   *  editor cannot change", REQ-API-098; the order of A-270, D-804) */
   _copyStep(user, id, body) {
     const { step, target, name, version } = body ?? {};
     if (typeof step !== 'string' || typeof target !== 'string') throw new ApiError(422, 'invalid', { detail: 'step and target' });
-    if (name !== undefined && name !== null && (typeof name !== 'string' || !name || name.includes('/'))) throw new ApiError(422, 'invalid', { detail: 'name' });
     const source = this._entry(id, version ?? undefined).graph;
     const goal = this._entry(target);
-    if (target === id) throw new ApiError(422, 'same_graph');
     const fromKind = kindOf(source);
     const toKind = kindOf(goal.graph);
     if (fromKind !== toKind) throw new ApiError(422, 'kinds_differ', { from_kind: fromKind, to_kind: toKind });
     this._guard(target);
+    if (name !== undefined && name !== null && (typeof name !== 'string' || !name || name.includes('/'))) throw new ApiError(422, 'invalid', { detail: 'name' });
+    if (target === id) throw new ApiError(422, 'same_graph');
     const node = source.nodes.find((n) => n.id === step);
     if (!node) throw new ApiError(404, 'not_found', { detail: 'step' });
     const newId = name ?? step;
