@@ -1,9 +1,42 @@
 # A-270: EDITPLUS's red tests and the joint amendment of IF-104 v3 (golden 11 and 12, the answer key `copy`, route 14's refusal order), the changed checks of EDIT and TRANSFER, the triggers of TD-91 to TD-94 (G-V4.EDITPLUS, 2026-11-29)
 
-Status: **Proposed** (Plan step 4, written by the agent outside any implementing session; staged under `specs/mia/amendments/A-270/`, nothing installed). The owner approves it and installs it with `tools/apply_amendment_a270.sh --do` (TR-EDITPLUS-012); the consumers agree in G-V4's Joint amendments table (row A-270). Was `A-270-draft-note.md` (Plan step 3, approved with the test spec, D-902, numbered D-812 before D-903).
+Status: **Installed** (Plan step 4, written by the agent outside any implementing session; staged under `specs/mia/amendments/A-270/`, nothing installed). The owner approves it and installs it with `tools/apply_amendment_a270.sh --do` (TR-EDITPLUS-012); the consumers agree in G-V4's Joint amendments table (row A-270). Was `A-270-draft-note.md` (Plan step 3, approved with the test spec, D-902, numbered D-812 before D-903).
 
 - From: D-673 (golden 11 and 12 copy a step `cp2.multi` does not have), D-800 (`step.write`), D-794 (the key `copy`), D-783 (the Trigger lines), D-785 (`demo.one` for a kind the editor cannot change), D-787 and D-798 (REQ-API-066 and REQ-GA-043 changed), D-803 (the suites' `plan.b`), D-804 (route 14's order), D-805 (1500 × 900), D-807 (`demo.two`, `odd.plan2`), D-808 (planted defects of `.mjs` checks wait for REPLAY's runner), D-809 (TC-GA-166 rewrites the request).
 - Joint amendment (M35): IF-104 v3 is shared; VIEW, EDIT, CONTEXT and REPLAY agree; TRANSFER agrees for REQ-API-066 and TC-API-066.
+
+## Re-based on A-230 (2026-12-06)
+Where this section and the text below differ, this section holds. Written in the scratch tree `merge/editplus-v4` (commit `2d5571ad`, `goal/v4` `358a1856` merged into `goal/v4.editplus`); nothing installed, no installer run with `--do`.
+
+**Why.** A-270 was written before A-230 (G-V4.CONTEXT) was installed on `goal/v4`. In the merged tree the six protected or IF-104 files are byte-identical to `goal/v4`'s, so A-270's additions (first installed by `26a396be`) are missing from them. All other files of `26a396be` merged cleanly and are identical to the first staged copies: `tests/helpers/editplus_page.mjs`, `editplus_stores.py`, `editplus_server.py`, `tests/acceptance/graph_editplus_page.test.mjs`, `test_editplus_backend.py`, `test_editplus_browser.py`, `tests/acceptance/test_graph_edit_browser.py` (TC-GA-072), `test_transfer_backend.py` (TC-API-066), `tests/smoke/smoke_editplus*.py`, `specs/mia/deferred.md` (TD-91 to 94), `specs/mia/test-requirements.md`, `specs/mia/goals/G-V4.EDITPLUS/test-requirements.md`.
+
+**What changed against the first draft.**
+1. The staged set is six files, each = the file of `goal/v4` (A-230 installed) plus A-270's additions, made by a three-way merge of `26a396be^`, `26a396be` and the merged tree, with the six conflicts resolved by hand:
+   - `contracts/IF-104-graph-api.md`: golden 11 and 12 copy `step.write` (A-230's text still says step `a`); golden 13 stays as A-230 has it ("replaced by golden 16 at CONTEXT's merge"); the 503 row for routes 9, 10, 11, 14 while a copy is set; the section "v3 Answers of the write routes while a copy is set (A-270, D-794)" with the key `copy` (`moved` or `behind`); `plan.b` with the one data step `var.b`; the reworded refusal-order sentence of route 14; the row `v3 (A-270)` after A-230's row `v3 (CONTEXT)`. A-230's golden 16, golden 17 and context text are untouched.
+   - both mocks: only route 14's order (D-804: texts, the two graphs, `kinds_differ`, the target's guard, then `name`, `same_graph`). The mocks hold no `plan.b` (it is the suites' fixture) and no `copy` key (they never set a copy); the Python docstring and the JS header name the order. A-230's context rules and record check are untouched.
+   - both v3 suites: TC-IF-104-33 (golden 11) and TC-IF-104-34 (golden 12) added before A-230's TC-IF-104-35; `plan.b` with the one step `var.b`; the real side's `copy_step`; the docstrings name the cases. A-230's TC-IF-104-30 (golden 16), 35 (golden 17) and the other cases are untouched.
+   - `tests/acceptance/graph_edit_page.test.mjs`: TC-GA-057 (the arrangement save after Keep, REQ-GA-143); TC-GA-075 adds the live store that does not answer (the profile-less `demo.one` is A-230's own change and stays); the import of `answers, LIVE_AWAY` from `../helpers/editplus_page.mjs`.
+2. The staged copies of the files that are installed and identical (the list above) are removed from `specs/mia/amendments/A-270/`; the stale staged `deferred.md`, `specs-mia-test-requirements.md` and `G-V4.EDITPLUS-test-requirements.md` would have reverted later changes (the owner's approvals of 2026-11-29) if installed. They stay in git history.
+3. `tools/apply_amendment_a270.sh` compares the live file with the staged one (six files; the amendment library's look, `--report`, `--full`, `--do`), and `--checks` runs the checks on a scratch copy.
+
+**Golden and TC numbers.** TC-IF-104-33 and 34 are golden 11 and 12 (A-230's note, Q-6, names them as EDITPLUS's). Golden 13 stays replaced by golden 16 under TC-IF-104-30 as on `goal/v4`; A-270's golden 13 text is dropped, not moved: its content (a kind the editor cannot change) is covered by golden 9 and REQ-API-071 and, on the page, by TC-GA-075 on `demo.one`. Golden 17 (TC-IF-104-35, record checks of route 8, HR-008) stays. No new number was needed.
+
+**Collision check.** `python3 -I id_registry.py check TC-IF-104-31` to 36: all "free" in the register (the register never held them), TC-IF-104-31 to 35 on every branch with their `goal/v4` meaning, TC-IF-104-34 only on `goal/v4.editplus` and `merge/editplus-v4`, 36 nowhere. `git grep TC-IF-104-3[0-9] goal/v4`: 30 (golden 16), 31, 32 (golden 14, 15), 35 (golden 17) are A-230's or older; 33 and 34 appear on `goal/v4` only as EDITPLUS's (A-230's note Q-6, the handovers and CONTEXT's merge request); no check uses them. Golden numbers 11, 12 (A-270), 13 (replaced), 16, 17 (A-230): no clash in the contract or in either mock. Nothing reserved.
+
+**Evidence (scratch copy of `HEAD` with the six staged files overlaid; venv mia312, node 22; no model).** With the overlay: the v3 contract suite 24 of 24 OK on mock, files and PostgreSQL (without: 18 of 18, TC-IF-104-33, 34 absent); `tests/test_graph_api_v2.py` 35 OK; `test_editplus_backend.py` 11 OK (REQ-API-096 to 101); `test_transfer_backend.py` 8 OK; `tests/test_web_app_live_store.py` 6 OK; `tests/js` 386 pass. Red with and without the overlay, as expected before the page is built: TC-GA-140 to 144, 146 to 151, 153 to 162, 164 (EDITPLUS's page checks), TC-GA-072 (Keep sends one PUT, not two), TC-GA-152, 163, 165, 166, 167 (browser). Red only with the overlay (the changed checks wait for the page): TC-GA-057 (0 arrangement saves after Keep) and TC-GA-075 (the status bar says `editable` where the live store does not answer, not `read-only`).
+
+**Install (the owner, on the line that takes this tree).**
+```
+bash tools/apply_amendment_a270.sh             # look: 6 files DIFFER; --report readable, --full uncut
+bash tools/apply_amendment_a270.sh --checks    # the checks on a scratch copy
+bash tools/apply_amendment_a270.sh --do        # install
+git add contracts/IF-104-graph-api.md tests/helpers/mocks/if_104_v3_graph_api.py tests/helpers/mocks/if_104_v3_graph_api.mjs \
+  tests/acceptance/contract/test_if_104_v3_graph_api.py tests/acceptance/contract/test_if_104_v3_graph_api.test.mjs \
+  tests/acceptance/graph_edit_page.test.mjs
+git commit -m "plan: A-270 re-based on A-230 (IF-104 v3 golden 11, 12, key copy, route 14 order)"
+```
+Approval of the re-based staging (a new box; the first line below is the owner's of 2026-11-29 and is not touched):
+- [X] the owner
 
 ## What and why
 1. **The red tests of EDITPLUS** (the approved `test-spec.md`, 49 checks; TR-EDITPLUS-001 to 013): page checks on the IF-104 v3 JS mock, Firefox checks at 1500 × 900, backend checks of route 14 and of the writes while a copy is set, golden 11 and 12 in both v3 suites, two smoke checks. Hooks they name: `specs/mia/goals/G-V4.EDITPLUS/page-interface-note.md` (Draft, for the owner with this amendment).

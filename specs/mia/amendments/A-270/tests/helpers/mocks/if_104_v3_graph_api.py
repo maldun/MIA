@@ -6,30 +6,43 @@ Extends `if_104_v2_graph_api.GraphApiV2Mock` with what v3 adds (`contracts/IF-10
 - the entry `change_header` (derived, and accepted in an editor's list), one per changed header field or description; an editor's entry plays
   back only for a header target of the stored kind and from its stored `before` (interpretation, A-213, D-682);
 - the guard of a kind the editor cannot change on save, restore and copy (`unknown_kind`, `not_editable`), before any other check of the body;
-  on copy the two kinds (`kinds_differ`) and the target's guard come before the name and `same_graph` (A-270, D-804).
+  on copy the two kinds (`kinds_differ`) and the target's guard come before the name and `same_graph` (A-270, D-804);
+- since A-230 (G-V4.CONTEXT, D-655, D-656): the `context` entry of CONTEXT (editable, `types_from`, `node_fields`, the relation and the source
+  note of a connection; REQ-API-067), the eight rules of IF-301 v6 for a context graph, and the record check's refusal in route 8 (golden 17).
 
 Fidelity (beyond the v2 mock's, which hold here too: three rules, no record checks, a counter for the time):
 - the registry of kinds is a fixed copy of IF-301 v4 `kinds()` (REGISTRY); a test may add a kind to `self.registry` (TC-API-073);
-- the profiles are the ones of the contract's golden 9 (PROFILES; the workflow entry as TR-EDIT-001, `context` fixed until G-V4.CONTEXT);
+- the profiles are the ones of the contract's golden 9 (PROFILES; the workflow entry as TR-EDIT-001, the context entry as REQ-API-067);
 - the toolbox is TOOLBOX_V3 (id -> trust, lifecycle); `retired` entries are left out of route 13, `controller` is an ID starting with `control.`;
-- the rules of a context graph are the same three as for a workflow graph (the mock does not know `duplicate_connection`).
+- a workflow graph gets v2's three rules (the mock does not know `duplicate_connection` for it); a context graph gets the eight rules of IF-301 v6
+  as the v6 mock reports them (`RuleSetV6Mock`, A-230);
+- the record check (routes 8 to 10): only the steps of a workflow graph, against the v6 mock's `check_record` (a `transform` or `master` step
+  with an empty `toolbox_id` is `schema_break toolbox_id`); route 8 names it as `refused` only when no rule is broken, as Keep would (golden 17).
 Test setup (not routes): as v2, plus `seed` takes a graph of any `kind` (a kind the registry does not know is stored as a newer program would).
 """
 import copy
 
 try:
     from .errors import ApiError
-    from .if_104_v2_graph_api import GraphApiV2Mock, apply_change, canonical as canonical_v2, derive as derive_v2, rule_report
+    from .if_104_v2_graph_api import GraphApiV2Mock, apply_change, canonical as canonical_v2, derive as derive_v2, rule_report as rule_report_v2
+    from .if_301_graph_tables_v6 import GraphTablesV6Mock, RuleSetV6Mock, CONTEXT_RULES
 except ImportError:
     from errors import ApiError
-    from if_104_v2_graph_api import GraphApiV2Mock, apply_change, canonical as canonical_v2, derive as derive_v2, rule_report
+    from if_104_v2_graph_api import GraphApiV2Mock, apply_change, canonical as canonical_v2, derive as derive_v2, rule_report as rule_report_v2
+    from if_301_graph_tables_v6 import GraphTablesV6Mock, RuleSetV6Mock, CONTEXT_RULES
 
 REGISTRY = {"workflow": {"rules": ["step_identity", "step_kind", "connection_endpoints", "duplicate_connection", "adjacency", "single_writer",
                                    "stop_limit", "cycle"], "runs": True},
-            "context": {"rules": ["step_identity", "connection_endpoints", "duplicate_connection"], "runs": False}}
+            "context": {"rules": list(CONTEXT_RULES), "runs": False}}
 NO_PROFILE = "The editor has no description of this kind of graph."
 UNKNOWN_REASON = "The program does not know this kind of graph."
-CONTEXT_LATER = "Editing context graphs comes with G-V4.CONTEXT."
+# REQ-API-067 (A-230): the source note every step and connection carries, and the relation of a connection from the header's relations;
+# the labels and messages are those of prototype round 06 (graph_profiles_proto._CONTEXT at 079eb7e9, D-645)
+SOURCE = {"name": "source", "label": "source note (where this comes from)", "input": "text", "required": True,
+          "message": "Every item needs a source note."}
+RELATION = {"name": "relation", "label": "relation", "input": "choice", "list": "relations", "required": True,
+            "message": "A connection needs a relation."}
+CONTEXT_PROFILE = {"editable": True, "types_from": "header", "node_types": [], "node_fields": [SOURCE], "connection_fields": [RELATION, SOURCE]}
 _TOOL = {"name": "toolbox_id", "label": "tool (toolbox entry)", "input": "choice", "list": "toolbox", "required": True, "keep_unknown": True}
 PROFILES = {
     "workflow": {
@@ -51,7 +64,7 @@ PROFILES = {
         "connection_fields": [{"name": "role", "label": "role", "input": "choice", "options": ["", "settings", "order", "code"]},
                               {"name": "as", "label": "name", "input": "text"}],
     },
-    "context": {"editable": False, "reason": CONTEXT_LATER, "node_types": [], "connection_fields": []},
+    "context": CONTEXT_PROFILE,
 }
 HEADER_FIELDS = {"context": ("categories", "relations", "budget")}
 TOOLBOX_V3 = {"check.number": ("trusted", "tested"), "control.loop": ("trusted", "tested"), "control.wait": ("trusted", "tested"),
@@ -61,6 +74,36 @@ OPS_V3 = ("add_step", "remove_step", "change_step", "add_connection", "remove_co
 
 def _clone(x):
     return copy.deepcopy(x)
+
+
+def rule_report(graph):
+    """the rule report of the graph's kind: v2's three rules for a workflow graph, IF-301 v6's eight for a context graph (A-230)"""
+    if graph.get("kind") == "context":
+        return RuleSetV6Mock().rule_report(graph)
+    return rule_report_v2(graph)
+
+
+def record_refusal(graph):
+    """the first refusal of the record check of the graph's steps ({"rule", "detail"}), or None: only the steps of a workflow graph
+    (the rules of a context graph name what its record checks would refuse, IF-301 v6)"""
+    if graph.get("kind", "workflow") != "workflow":
+        return None
+    tables = GraphTablesV6Mock()
+    for node in graph["nodes"]:
+        refused = tables.check_record("graph_nodes", {"id": "%s/%s" % (graph.get("id", "g"), node.get("id")), "data": node.get("data")})
+        if refused:
+            return refused
+    return None
+
+
+def _keepable(graph):
+    """refuses a graph as Keep does: the rules first (rules_broken), then the record check (refused)"""
+    broken = rule_report(graph)
+    if broken:
+        raise ApiError(422, "rules_broken", detail={"rules": broken})
+    refused = record_refusal(graph)
+    if refused:
+        raise ApiError(422, "refused", rule=refused["rule"], detail={"detail": refused["detail"]})
 
 
 def header_of(graph):
@@ -152,8 +195,12 @@ class GraphApiV3Mock(GraphApiV2Mock):
                 for tid, (trust, lifecycle) in sorted(self.toolbox_entries.items()) if lifecycle != "retired"]
 
     def check(self, session, graph_id, graph):
+        """route 8: the rule report; with no rule broken, the record check's refusal as `refused` (golden 17, TD-120's target, D-656)"""
         self._user(session, owner=True)
-        return {"rules": rule_report(self._sent(graph_id, graph))}
+        sent = self._sent(graph_id, graph)
+        rules = rule_report(sent)
+        refused = None if rules else record_refusal(sent)
+        return {"rules": rules, **({"refused": refused} if refused else {})}
 
     def save(self, session, graph_id, graph, expected_version=None, changes=None):
         user = self._user(session, owner=True)
@@ -162,9 +209,7 @@ class GraphApiV3Mock(GraphApiV2Mock):
         sent = self._sent(graph_id, graph)
         if expected_version is not None and expected_version != current["version"]:
             raise ApiError(409, "conflict", detail={"current": current["version"]})
-        broken = rule_report(sent)
-        if broken:
-            raise ApiError(422, "rules_broken", detail={"rules": broken})
+        _keepable(sent)
         if changes is not None:
             try:
                 if not isinstance(changes, list) or any(not isinstance(c, dict) or c.get("op") not in OPS_V3 for c in changes):
@@ -189,9 +234,7 @@ class GraphApiV3Mock(GraphApiV2Mock):
     def restore(self, session, graph_id, version, reason=None):
         self._user(session, owner=True)
         self._guard(graph_id)
-        broken = rule_report(self._entry(graph_id, version)["graph"])
-        if broken:
-            raise ApiError(422, "rules_broken", detail={"rules": broken})
+        _keepable(self._entry(graph_id, version)["graph"])
         return super().restore(session, graph_id, version, reason)
 
     def copy_step(self, session, graph_id, step, target, name=None, version=None):

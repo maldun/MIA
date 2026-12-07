@@ -2,14 +2,15 @@
 // specs/mia/goals/G-V4.EDIT/test-spec.md, under TR-EDIT-001, 002, 004, 009 (TC-GA-074 and 075 added by amendment A-213, D-681, D-682). The real page modules (graph_app/viewer.js, editor.js, api.js;
 // page-interface-note.md, D-668) run on the fake DOM over the IF-104 v3 JS mock, only through its routes; the checks read DOM text, attributes,
 // the editor controller's state() and what the page hands to the drawing, never pixels (TR-EDIT-004). Only the rules step_identity,
-// connection_endpoints and cycle are used (D-669). Changed by A-270 (G-V4.EDITPLUS, joint amendment of G-V4): TC-GA-057 expects the arrangement
-// save that follows a successful Keep (REQ-GA-043 changed, REQ-GA-143); TC-GA-075 shows a kind the editor cannot change on `demo.one` (as A-230)
-// and adds the live store that does not answer (REQ-GA-017 changed), through EDITPLUS's answer helper (TR-EDITPLUS-003).
+// connection_endpoints and cycle are used (D-669). Changed by A-230 (G-V4.CONTEXT, D-655): context graphs are editable after CONTEXT's merge, so
+// TC-GA-065 and TC-GA-075 show a kind the editor cannot change on `demo.one`, a graph of a kind in the registry without a profile (REQ-API-071).
+// Changed by A-270 (G-V4.EDITPLUS, joint amendment of G-V4): TC-GA-057 expects the arrangement save that follows a successful Keep (REQ-GA-043
+// changed, REQ-GA-143); TC-GA-075 adds the live store that does not answer (REQ-GA-017 changed), through EDITPLUS's answer helper (TR-EDITPLUS-003).
 // Run with: node --test tests/acceptance/graph_edit_page.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ruleReport } from '../helpers/mocks/if_104_v2_graph_api.mjs';
-import { CONTEXT_LATER, UNKNOWN_REASON } from '../helpers/mocks/if_104_v3_graph_api.mjs';
+import { NO_PROFILE, UNKNOWN_REASON } from '../helpers/mocks/if_104_v3_graph_api.mjs';
 import { fixtureVersions, mockGet, textOf, offered } from '../helpers/graph_view_page.mjs';
 import { seededV3Mock, editorPageWith, answerConfirm, setField, settle, TOOLBOX_074 } from '../helpers/graph_edit_page.mjs';
 import { DEMO_GRAPH, FORBIDDEN_WORDS, withDemoKind } from '../helpers/edit_demo_kind.mjs';
@@ -476,11 +477,12 @@ test('TC-GA-064 REQ-GA-077: a kind the page has never seen is edited from its pr
 });
 
 test('TC-GA-065 REQ-GA-078: a graph whose kind is not editable or unknown is shown read-only with its kind and reason', async () => {
-  // Example: ctx.one -> [data-kind-note] "context" + "Editing context graphs comes with G-V4.CONTEXT.", Edit disabled, no Restore;
+  // Example: demo.one -> [data-kind-note] "demo" + "The editor has no description of this kind of graph.", Edit disabled, no Restore;
   // odd.plan -> "plan" + "The program does not know this kind of graph.", Edit disabled, no Restore.
-  // Given the JS mock with ctx.one (context, two versions) and odd.plan (kind plan, not in the kinds answer, two versions)
-  const { root, viewer } = await opened(['ctx.one', 'odd.plan'], 'ctx.one');
-  for (const [id, kind, reason] of [['ctx.one', 'context', CONTEXT_LATER], ['odd.plan', 'plan', UNKNOWN_REASON]]) {
+  // Given the JS mock with demo.one (kind demo, in the registry without a profile, two versions; A-230) and odd.plan (kind plan, not in the
+  // kinds answer, two versions)
+  const { root, viewer } = await opened(['odd.plan'], 'odd.plan', withProfilelessDemo);
+  for (const [id, kind, reason] of [['demo.one', 'demo', NO_PROFILE], ['odd.plan', 'plan', UNKNOWN_REASON]]) {
     // When the owner opens it, its history and its older version 1
     await viewer.open(id);
     await settle();

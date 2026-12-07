@@ -4,11 +4,12 @@ Every case runs three times: against the v3 mock (`tests/helpers/mocks/if_104_v3
 HTTP on the file store and on a throw-away PostgreSQL database (stage 2; the database variant skips with the reason where podman, the
 postgres:16 image or psycopg 3 is missing, TR-EDIT-003). The real provider is VIEW's `graph_api_v2.create_app` with the v3 routes and the kind
 guard that G-V4.EDIT adds; until they exist the real variants fail with the route or the refusal that is missing (red).
-The cases here are golden 9, 10, 13, 14 and 15 (TC-IF-104-28 to 32) and, added by amendment A-270 (G-V4.EDITPLUS, D-673, D-800, D-803),
-golden 11 and 12 as corrected (TC-IF-104-33, 34: copy-step of `step.write`). Golden 16 (context header) is written by G-V4.CONTEXT's plan
-against the same mocks; it is not in this file.
-The golden store (TR-EDIT-002, TR-EDITPLUS-004): v2's store as the v2 suite builds it (`small`, sample.code, sample.broken, cp2.multi with four
-versions) plus `ctx.one`, `plan.b` (the one data step `var.b`, as the page helper's, A-270) and `odd.plan`. Accounts: `anna` is made first and is the owner (the golden text's `owner`), `ben` is a second account
+The cases here are golden 9, 10, 14 and 15 (TC-IF-104-28, 29, 31, 32), and since A-230 (G-V4.CONTEXT, D-655, D-656) golden 16 in place of golden 13
+(TC-IF-104-30: a context graph is editable after CONTEXT's merge, a header change makes a version) and golden 17 (TC-IF-104-35: route 8 names the
+record check's refusal, TD-120's target); golden 9 gives the context entry of REQ-API-067. Golden 11 and 12 (copy-step of `step.write`; TC-IF-104-33, 34) were added by amendment A-270
+(G-V4.EDITPLUS, D-673, D-800, D-803), corrected to a step `cp2.multi` has.
+The golden store (TR-EDIT-002): v2's store as the v2 suite builds it (`small`, sample.code, sample.broken, cp2.multi with four versions) plus
+`ctx.one`, `plan.b` (the one data step `var.b`, as the page helper's, A-270) and `odd.plan`. Accounts: `anna` is made first and is the owner (the golden text's `owner`), `ben` is a second account
 (`guest`).
 Run with: python tests/acceptance/contract/test_if_104_v3_graph_api.py
 """
@@ -42,7 +43,10 @@ def _load_mock():
 MOCK = _load_mock()
 ORIGIN = "http://localhost"
 HOSTILE = '<img src=x onerror=alert(1)> step "quoted" & more'
-CONTEXT_LATER = "Editing context graphs comes with G-V4.CONTEXT."
+# the context entry of golden 9 after CONTEXT's merge (REQ-API-067, A-230): labels and messages of prototype round 06 (graph_profiles_proto._CONTEXT)
+SOURCE = {"name": "source", "label": "source note (where this comes from)", "input": "text", "required": True, "message": "Every item needs a source note."}
+RELATION = {"name": "relation", "label": "relation", "input": "choice", "list": "relations", "required": True, "message": "A connection needs a relation."}
+CONTEXT_PROFILE = {"editable": True, "types_from": "header", "node_types": [], "node_fields": [SOURCE], "connection_fields": [RELATION, SOURCE]}
 
 # the workflow profile of golden 9, written out as TR-EDIT-001 states it (labels of round 05's graph_profiles_proto.py at 4e9b9777,
 # the `master` tool message corrected)
@@ -93,13 +97,21 @@ SAMPLE_BROKEN = {"id": "sample.broken", "context_graph_id": "ctx", "testbench_id
                  "edges": [{"id": "e1", "from": "var.in", "to": "step.a", "data": {}}, {"id": "e2", "from": "step.a", "to": "var.gone", "data": {}}]}
 
 
+# the header of ctx.one (golden store: two categories, one relation), valid under IF-301 v6 (A-230, D-655)
+CTX_CATEGORIES = [{"id": "claim", "name": "claim", "fields": [{"name": "text", "label": "the claim", "input": "text", "required": True}]},
+                  {"id": "source", "name": "source", "fields": [{"name": "url", "label": "where it is", "input": "text", "required": True}]}]
+CTX_RELATIONS = [{"name": "supports", "from": ["source"], "to": ["claim"]}]
+TOPIC = {"id": "topic", "name": "topic", "fields": [{"name": "title", "label": "title", "input": "text", "required": True}]}
+
+
 def ctx_one(text):
-    """ctx.one, a context graph: a claim with the text `text` supported by a source.
-    The golden text gives it two categories and one relation in its header; the real Storage cannot keep `categories` and `relations` in a
-    header until G-V4.CONTEXT, so the header has neither on every side (the mock holds the same graph). Golden 13 does not depend on them."""
+    """ctx.one, a context graph: a claim with the text `text` supported by a source; two categories and one relation in its header and a source
+    note on every item, so CONTEXT's eight rules (IF-301 v6) keep it on every side (A-230, D-655)"""
     return {"id": "ctx.one", "kind": "context", "context_graph_id": "", "testbench_id": "", "description": "a context graph",
-            "nodes": [{"id": "claim", "data": {"type": "claim", "text": text}}, {"id": "source", "data": {"type": "source", "url": "local:book-1"}}],
-            "edges": [{"id": "e1", "from": "source", "to": "claim", "data": {"relation": "supports"}}]}
+            "categories": copy.deepcopy(CTX_CATEGORIES), "relations": copy.deepcopy(CTX_RELATIONS),
+            "nodes": [{"id": "claim", "data": {"type": "claim", "text": text, "source": "contract"}},
+                      {"id": "source", "data": {"type": "source", "url": "local:book-1", "source": "contract"}}],
+            "edges": [{"id": "e1", "from": "source", "to": "claim", "data": {"relation": "supports", "source": "contract"}}]}
 
 
 def odd_plan(version):
@@ -131,6 +143,14 @@ def plan_b():
 def body(graph):
     """the graph body of check and save: description, steps and connections of `graph`"""
     return {"description": graph.get("description"), "nodes": copy.deepcopy(graph["nodes"]), "edges": copy.deepcopy(graph["edges"])}
+
+
+def answer_of(call, what):
+    """the answer of `call`; a refusal fails the case naming `what` and the refusal (a red case by assertion, not an error)"""
+    try:
+        return call()
+    except ApiError as err:
+        raise AssertionError("%s refused: %s %s %s" % (what, err.status, err.code, err.detail))
 
 
 def error_of(call, what):
@@ -245,6 +265,9 @@ class RealV3:
     def changes(self, s, graph_id):
         return self._call(s, "GET", "/api/v2/graphs/%s/changes" % graph_id)
 
+    def check(self, s, graph_id, graph):
+        return self._call(s, "POST", "/api/v2/graphs/%s/check" % graph_id, {"graph": graph})
+
     def save(self, s, graph_id, graph, expected_version=None, changes=None):
         sent = {"graph": graph}
         if expected_version is not None:
@@ -317,8 +340,8 @@ class GraphApiV3Contract(unittest.TestCase):
     @mark.req("IF-104", "REQ-API-069", "REQ-API-070", "REQ-API-072")
     @each_store
     def test_kinds_answer_rules_and_profiles(self, api):
-        """TC-IF-104-28 golden 9: every account gets the kinds of IF-301 with their rules, whether they run, and the editor's profile; context is not editable before CONTEXT.
-        Example: ben gets workflow (editable, node types data, transform, master, each closed) and context (editable false, its reason, no node types)."""
+        """TC-IF-104-28 golden 9: every account gets the kinds of IF-301 with their rules, whether they run, and the editor's profile; context is CONTEXT's entry (A-230).
+        Example: ben gets workflow (editable, node types data, transform, master, each closed) and context (editable, types from the header, the source note, the relation)."""
         # Given the golden store and ben, a second account
         golden_store(api)
         ben = api.login("ben", "pw-ben")
@@ -333,9 +356,9 @@ class GraphApiV3Contract(unittest.TestCase):
         # And the workflow entry is the registry's rules and runs flag with the profile of TR-EDIT-001, nothing else
         self.assertEqual(answer["kinds"]["workflow"], {"rules": registry["workflow"]["rules"], "runs": registry["workflow"]["runs"], "editable": True,
                                                        "node_types": WORKFLOW_NODE_TYPES, "connection_fields": WORKFLOW_CONNECTION_FIELDS})
-        # And the context entry is fixed until G-V4.CONTEXT: not editable with its reason, empty lists, no types_from and no node_fields (D-602)
-        self.assertEqual(answer["kinds"]["context"], {"rules": registry["context"]["rules"], "runs": registry["context"]["runs"], "editable": False,
-                                                      "reason": CONTEXT_LATER, "node_types": [], "connection_fields": []})
+        # And the context entry is CONTEXT's (REQ-API-067, A-230): editable, the types from the header, the source note of every item, the relation
+        # of a connection from the header's relations; no reason
+        self.assertEqual(answer["kinds"]["context"], {"rules": registry["context"]["rules"], "runs": registry["context"]["runs"], **CONTEXT_PROFILE})
 
     @mark.req("IF-104", "REQ-API-073")
     @each_store
@@ -353,31 +376,39 @@ class GraphApiV3Contract(unittest.TestCase):
                                   {"id": "control.wait", "trust": "trusted", "lifecycle": "tested", "controller": True},
                                   {"id": "tool.a", "trust": "trusted", "lifecycle": "draft", "controller": False}])
 
-    @mark.req("IF-104", "REQ-API-075")
+    @mark.req("IF-104", "REQ-API-068")
     @each_store
-    def test_context_graph_is_read_but_not_changed_before_context(self, api):
-        """TC-IF-104-30 golden 13: before CONTEXT's merge the owner's save and restore of a context graph are refused not_editable with the reason; reading it and saving its arrangement work.
-        Example: anna saving ctx.one or restoring its version 1 gets 422 not_editable, kind context; ctx.one stays at version 2."""
-        # Given the golden store, ctx.one at version 2, and anna, the owner
+    def test_context_header_change_makes_a_version(self, api):
+        """TC-IF-104-30 golden 16 (after CONTEXT's merge; in place of golden 13, A-230, D-655): the owner saves ctx.one with one category added and
+        nothing else: a new version whose read shows the category, one change_header entry of categories; a save without categories keeps them.
+        Example: ctx.one at 2 with topic added -> version 3, changes [change_header categories, before the two, after the three]; a new claim text
+        without categories -> version 4 with the three categories."""
+        # Given the golden store, ctx.one at version 2 with the categories claim and source, and anna, the owner
         golden_store(api)
         anna = api.login("anna", "pw-anna")
-        changed = ctx_one("water boils at 90 C")
-        # When anna saves a changed ctx.one, restores its version 1, reads it and saves its arrangement
-        saving = error_of(lambda: api.save(anna, "ctx.one", body(changed)), "save of a context graph")
-        restoring = error_of(lambda: api.restore(anna, "ctx.one", 1), "restore of a context graph")
+        stored = ctx_one("water boils at 100 C at sea level")
+        with_topic = dict(body(stored), categories=CTX_CATEGORIES + [TOPIC])
+        # When anna saves ctx.one with the category topic added and nothing else
+        saved = answer_of(lambda: api.save(anna, "ctx.one", with_topic, expected_version=2), "the save of ctx.one with a new category")
+        # Then version 3 is written with one entry
+        self.assertEqual(saved, {"version": 3, "changed": True, "logged": True, "entries": 1})
+        # And reading it shows the three categories and the relation at the top of the graph
         shown = api.read_graph(anna, "ctx.one")
-        arranged = api.save_arrangement(anna, "ctx.one", {"claim": {"x": 10, "y": 20}})
-        # Then save and restore are refused with the kind and the reason of the kinds answer
-        expected = (422, "not_editable", {"kind": "context", "reason": CONTEXT_LATER})
-        self.assertEqual((saving.status, saving.code, saving.detail), expected)
-        self.assertEqual((restoring.status, restoring.code, restoring.detail), expected)
-        # And reading shows version 2 of the context graph, and the arrangement is kept
-        self.assertEqual((shown["version"], shown["current"], shown["graph"]["kind"]), (2, 2, "context"))
-        self.assertEqual(shown["graph"]["nodes"][0]["data"]["text"], "water boils at 100 C at sea level")
-        self.assertEqual(arranged["saved"], 1)
-        self.assertEqual(api.read_arrangement(anna, "ctx.one")["positions"], {"claim": {"x": 10, "y": 20}})
-        # And no version was written
-        self.assertEqual(len(api.versions(anna, "ctx.one")), 2)
+        self.assertEqual((shown["version"], shown["graph"]["kind"]), (3, "context"))
+        self.assertEqual((shown["graph"]["categories"], shown["graph"]["relations"]), (CTX_CATEGORIES + [TOPIC], CTX_RELATIONS))
+        # And its record is derived from version 2 with exactly one change_header entry of categories
+        last = api.changes(anna, "ctx.one")[-1]
+        self.assertEqual((last["version"], last["kind"], last["from_version"]), (3, "derived", 2))
+        self.assertEqual(last["entries"], [{"n": 1, "op": "change_header", "target": "categories", "before": CTX_CATEGORIES,
+                                            "after": CTX_CATEGORIES + [TOPIC], "reason": None}])
+        # When anna saves a new claim text without sending categories, relations or budget
+        changed = body(ctx_one("water boils at 90 C on a high mountain"))
+        kept = answer_of(lambda: api.save(anna, "ctx.one", changed, expected_version=3), "the save of ctx.one without its header fields")
+        # Then version 4 is written and keeps the stored categories and relations
+        self.assertEqual((kept["version"], kept["changed"]), (4, True))
+        shown = api.read_graph(anna, "ctx.one")
+        self.assertEqual((shown["version"], shown["graph"]["categories"], shown["graph"]["relations"]), (4, CTX_CATEGORIES + [TOPIC], CTX_RELATIONS))
+        self.assertEqual(shown["graph"]["nodes"][0]["data"]["text"], "water boils at 90 C on a high mountain")
 
     @mark.req("IF-104", "REQ-API-074", "REQ-WFM-172")
     @each_store
@@ -521,6 +552,35 @@ class GraphApiV3Contract(unittest.TestCase):
         self.assertEqual((kinds_empty.status, kinds_empty.code, kinds_empty.detail), (422, "kinds_differ", both))
         # And no version was written
         self.assertEqual({g: len(api.versions(anna, g)) for g in before}, before)
+
+    @mark.req("IF-104", "HR-008")
+    @each_store
+    def test_check_names_the_record_checks_refusal(self, api):
+        """TC-IF-104-35 golden 17 (TD-120's target, D-656, A-230): with no rule broken, route 8 names the record check's refusal as Keep would;
+        a body that also breaks a rule gets only its rules; a clean body gets no refusal.
+        Example: cp2.multi with step.write toolbox_id "" -> {"rules": [], "refused": {"rule": "schema_break", "detail": "toolbox_id"}}; the save of it
+        -> 422 refused schema_break toolbox_id; with a cycle as well -> rules [cycle], no refused; cp2.multi as stored -> {"rules": []}."""
+        # Given the golden store, cp2.multi at version 4, and anna, the owner
+        golden_store(api)
+        anna = api.login("anna", "pw-anna")
+        no_tool = body(small("cp2.multi", ""))
+        cyclic = copy.deepcopy(no_tool)
+        cyclic["edges"].append({"id": "e3", "from": "var.out", "to": "step.write", "data": {}})
+        # When anna checks cp2.multi with a processing step without a tool, saves it, checks it with a cycle as well, and checks it as stored
+        checked = api.check(anna, "cp2.multi", no_tool)
+        saving = error_of(lambda: api.save(anna, "cp2.multi", no_tool), "save of a processing step without a tool")
+        both = api.check(anna, "cp2.multi", cyclic)
+        clean = api.check(anna, "cp2.multi", body(small("cp2.multi", "t4")))
+        # Then the check names the record check's refusal beside an empty rule report, and the save is refused with the same rule and detail
+        self.assertEqual(checked, {"rules": [], "refused": {"rule": "schema_break", "detail": "toolbox_id"}})
+        self.assertEqual((saving.status, saving.code, saving.rule, saving.detail), (422, "refused", "schema_break", {"detail": "toolbox_id"}))
+        # And a body that breaks a rule as well gets its rule report only, as Keep refuses it with the rules first
+        self.assertEqual(sorted(both), ["rules"])
+        self.assertEqual([item["rule"] for item in both["rules"]], ["cycle"])
+        # And the stored graph gets an empty report and no refusal
+        self.assertEqual(clean, {"rules": []})
+        # And nothing was written
+        self.assertEqual(len(api.versions(anna, "cp2.multi")), 4)
 
 
 if __name__ == "__main__":
