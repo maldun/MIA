@@ -9,11 +9,12 @@ Errors are WorkflowLibraryError with the codes of contracts/IF-203-workflow-libr
 try:
     from .storage import StorageError
     from .constants import MODEL_KEY, MODEL_LIGHT_KEY
-    from . import context_graph, snapshot_store
+    from . import context_graph, graph_edit, snapshot_store
 except ImportError:
     from storage import StorageError
     from constants import MODEL_KEY, MODEL_LIGHT_KEY
     import context_graph
+    import graph_edit
     import snapshot_store
 
 KINDS = ("skills", "workflows", "context_graphs", "transforms")
@@ -243,14 +244,10 @@ class WorkflowLibrary:
         """the content of a stored version as a new version with one `restore` entry, through the restore route's own path (REQ-WFM-223); a version
         that breaks a rule of today is `invalid` naming the first rule, with detail {graph, version} (REQ-WFM-224)"""
         try:
-            from . import graph_api_v2
-        except ImportError:
-            import graph_api_v2      # imported here: the graph API imports this module
-        try:
-            return graph_api_v2.restore_version(self._graphs, graph_id, version, author, reason)
-        except graph_api_v2.NotFound as err:
+            return graph_edit.restore_version(self._graphs, graph_id, version, author, reason)
+        except graph_edit.NotFound as err:
             raise WorkflowLibraryError("not_found", detail={"kind": "graphs", "id": graph_id, "version": version}) from err
-        except graph_api_v2.Refused as err:
+        except graph_edit.Refused as err:
             rule = err.fields["rules"][0]["rule"] if err.code == "rules_broken" else err.fields.get("rule")
             raise WorkflowLibraryError("invalid", rule=rule, detail={"graph": graph_id, "version": version}) from err
 
