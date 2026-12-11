@@ -19,20 +19,17 @@ import time
 import requests
 
 try:
-    from . import behaviour, checks, digest_score, eval_platform, extraction, metrics, persona, plans, research_score, skill_converter, skill_digest, web_tools
+    from . import agent_registry, checks, eval_platform, extraction, metrics, plans, research_score, skill_converter, web_tools
     from .pipeline import Tool
 except ImportError:  # used as plain script / in tests
-    import behaviour
-    import digest_score
     import eval_platform
+    import agent_registry
     import checks
     import extraction
     import metrics
-    import persona
     import plans
     import research_score
     import skill_converter
-    import skill_digest
     from pipeline import Tool
     import web_tools
 
@@ -335,9 +332,10 @@ class Harness:
     def __init__(self, core=None, clock=time.time, targets=None, platform=None):
         """core: a Core (for the targets 'checks' and 'pipeline'); platform: a provider of IF-105 (for the target 'workflow'); targets: more kinds, {kind: function(case, variant, context) -> (status, output)}, for tests and new tasks"""
         self.core, self._clock = core, clock
-        self.targets = {"checks": self._checks, "pipeline": self._pipeline, "extraction": self._extraction, "text_rules": self._text_rules, "research": self._research, "plan": self._plan, "digest": self._digest}
+        self.targets = {"checks": self._checks, "pipeline": self._pipeline, "extraction": self._extraction, "research": self._research, "plan": self._plan}
         if platform is not None:
             self.targets["workflow"] = eval_platform.WorkflowTarget(platform, lambda: self.pin)
+        self.targets.update(agent_registry.targets(self))       # the kinds an agent registered (MIA's text_rules and digest, mia_registrations.py)
         self.targets.update(targets or {})
         self.calibrations = {}                                       # {judge id: calibration record}, see load_calibrations
         self.counter = None
@@ -395,19 +393,6 @@ class Harness:
             return answer[field], {"answer": answer, "events": len(result.events)}
         return "error:" + (result.status if result.status != "done" else "no_" + field), {"answer": answer, "error": result.error}
 
-    def _text_rules(self, case, variant, suite):
-        """the behaviour rules (behaviour.py) on a text: which rules fire, what the repair makes of it, what remains, and that repairing twice changes nothing more"""
-        text, gold, rules = case["input"]["text"], case["gold"], variant.get("rules")
-        found = behaviour.check_text(text, rules)
-        repaired = behaviour.repair_text(text, rules)
-        score = {"expected": sorted(gold["rules"]), "found": found["rules"], "remaining": repaired["remaining"], "repaired": repaired["text"],
-                 "idempotent": behaviour.repair_text(repaired["text"], rules)["text"] == repaired["text"],
-                 "remaining_ok": sorted(repaired["remaining"]) == sorted(gold.get("remaining", [])),
-                 "repair_ok": (repaired["text"] == gold["repaired"]) if "repaired" in gold else None,
-                 "matches_ok": (sorted(v["match"] for v in found["violations"]) == sorted(gold["matches"])) if "matches" in gold else None}
-        score["ok"] = bool(score["found"] == score["expected"] and score["remaining_ok"] and score["idempotent"] and score["repair_ok"] is not False and score["matches_ok"] is not False)
-        return ("pass" if score["ok"] else "fail"), {"score": score}
-
     def _plan(self, case, variant, suite):
         """a pipeline whose answer is a plan (free sub-questions or a typed plan, plans.py), scored against what the gold of the case says a good plan has"""
         skill = copy.deepcopy(self.core.skills.get(variant.get("skill") or suite.target["skill"]))
@@ -421,43 +406,6 @@ class Harness:
             return "error:" + (result.status if result.status != "done" else "no_answer"), {"error": result.error, "answer": result.answer}
         score = plans.score_plan(result.answer, case["gold"], case["input"]["question"])
         return ("pass" if score["ok"] else "fail"), {"plan": result.answer, "score": score}
-
-    def _digest(self, case, variant, suite):
-        """the production SkillDigestStep (never a copy of its prompt) on the pin, scored by digest_score.py with the labels of the owner (G-V3.CHAT T-04, note eval-target-note.md);
-        every call carries the model of the pin, the options of the step with the seed, temperature and context length of the pin (REQ-EVL-012, 013) and no tool (REQ-CHA-048)"""
-        model, pin = self.core.runner.model, self.pin or {}
-        fixed = {k: pin[k] for k in ("seed", "temperature", "num_ctx") if k in pin}            # the pin wins over the options of the step; num_ctx whichever model is current
-
-        def call(messages, options=None):
-            args = {"model": pin["name"], "options": {**(options or {}), **fixed}} if pin else {}
-            reply = model.chat(messages, **args)
-            return reply if isinstance(reply, str) else json.dumps(reply, ensure_ascii=False)
-        text = suite.target.get("persona")
-        if text is None:
-            text = persona.read_persona(suite.target["persona_file"]) if suite.target.get("persona_file") else ""
-        data = dict(case["input"])
-        if data.get("result_ref"):                                           # REQ-EVL-014, 015: read and checked before the first model call
-            data["result"] = read_reference(data["result_ref"], case["id"])
-        step = skill_digest.SkillDigestStep(call, persona=text, with_options=True)
-        asks = {"summary": lambda: step.summary(data["result"]), "failed": lambda: step.failure(data["reason"]), "stopped": lambda: step.stopped(data["reason"])}
-        if data.get("kind") not in asks:
-            raise SuiteError("%s: the case %s has the kind '%s' (summary, failed or stopped)" % (suite.name, case["id"], data.get("kind")))
-        try:
-            output = asks[data["kind"]]()
-        except Exception as exc:                                             # a model that raises is a case that failed to answer, not a harness error
-            return "error:no_output", {"error": "%s: %s" % (type(exc).__name__, exc)}
-        if not isinstance(output, str) or not output.strip():
-            return "error:no_output", {"output": output}
-        score = digest_score.score_digest(dict(case, input=data), output, self._labels(suite))
-        return score["status"], {"output": output, "score": score}
-
-    def _labels(self, suite):
-        """the labels of the owner for this suite (eval/labels/<suite>.jsonl next to eval/suites, or the path of the target); none is no label, the harness never writes them"""
-        path = suite.target.get("labels") or (os.path.join(suite.path, os.pardir, os.pardir, "labels", suite.name + ".jsonl") if suite.path else None)
-        if not path or not os.path.isfile(path):
-            return []
-        with open(path, encoding="utf-8") as fp:
-            return [json.loads(line) for line in fp if line.strip()]
 
     def _research(self, case, variant, suite):
         """a research pipeline over the recorded web of the suite (web.json, searched by keywords): its answer {answer, status, sources} is scored against the gold of the case (research_score.py)"""
