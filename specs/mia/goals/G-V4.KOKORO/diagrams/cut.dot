@@ -1,0 +1,22 @@
+digraph G { rankdir=LR; compound=true; fontname="Helvetica"; node [shape=box style="rounded,filled" fillcolor="#eef3fb" fontname="Helvetica" fontsize=11]; edge [fontname="Helvetica" fontsize=9];
+subgraph cluster_root { label="N-0 MIA Cut"; style="rounded"; color="#8899aa"; fontsize=12;
+subgraph cluster_root__core { label="KokoroCore"; style="rounded"; color="#8899aa"; fontsize=12;
+root__core__services [label="KokoroCoreServices" fillcolor="#eef3fb"];
+root__core__graphWeb [label="KokoroGraphWebPart" fillcolor="#eef3fb"];
+}
+root__agent [label="MiaAgent" fillcolor="#eef3fb"];
+root__webPart [label="MiaWeb" fillcolor="#eef3fb"];
+}
+root__core__services -> root__core__graphWeb [label="graphsToWeb"];
+root__core__services -> root__core__graphWeb [label="contextToWeb"];
+root__core__services -> root__agent [label="setupLink"];
+root__core__services -> root__agent [label="registrationLink"];
+root__core__services -> root__agent [label="runLink"];
+root__core__services -> root__agent [label="graphsLink"];
+root__core__services -> root__agent [label="contextLink"];
+root__core__services -> root__agent [label="evaluationLink"];
+root__core__services -> root__agent [label="storeLink"];
+root__core__services -> root__agent [label="modelAccessLink"];
+root__agent -> root__core__graphWeb [label="accessCheckLink"];
+root__agent -> root__webPart [label="chatLink"];
+}

@@ -1,0 +1,58 @@
+digraph G { rankdir=LR; compound=true; fontname="Helvetica"; node [shape=box style="rounded,filled" fillcolor="#eef3fb" fontname="Helvetica" fontsize=11]; edge [fontname="Helvetica" fontsize=9];
+subgraph cluster_root { label="N-0 MIA"; style="rounded"; color="#8899aa"; fontsize=12;
+subgraph cluster_root__n1 { label="N-1 WebFrontend"; style="rounded"; color="#8899aa"; fontsize=12;
+root__n1__n1_1 [label="N-1 1 ChatAndLoginViews" fillcolor="#eef3fb"];
+root__n1__n1_2 [label="N-1 2 CharacterView" fillcolor="#eef3fb"];
+root__n1__n1_3 [label="N-1 3 VoicePlayback" fillcolor="#eef3fb"];
+}
+subgraph cluster_root__n2 { label="N-2 Backend"; style="rounded"; color="#8899aa"; fontsize=12;
+root__n2__n2_1 [label="N-2 1 ApiAndAccounts\nHIDDEN (findings 2, 14): the graph edit semantics and the builder runs" fillcolor="#fde8e8"];
+root__n2__n2_2 [label="N-2 2 ChatAgent\nHIDDEN: Communicator calls the model server directly (communicator.py:" fillcolor="#fde8e8"];
+root__n2__n2_3 [label="N-2 3 WorkflowManagement\nHIDDEN (finding 2): workflow_library.py:246 imports graph_api_v2 of N-" fillcolor="#fde8e8"];
+subgraph cluster_root__n2__n2_4 { label="N-2 4 WorkflowExecution"; style="rounded"; color="#8899aa"; fontsize=12;
+root__n2__n2_4__n2_4_1 [label="N-2 4 1 PipelineRunner\nHIDDEN (finding 6): core.py:10 imports behaviour (speech rules of N-2." fillcolor="#fde8e8"];
+root__n2__n2_4__n2_4_2 [label="N-2 4 2 ToolsAndSandbox" fillcolor="#eef3fb"];
+root__n2__n2_4__n2_4_3 [label="N-2 4 3 RunLog" fillcolor="#eef3fb"];
+root__n2__n2_4_note [shape=note fillcolor="#fde8e8" label="GAP: IF-404 is consumed by N-2.4.2 but missing from the boundary lists of N-2 an\nGAP: the same for IF-405"];
+}
+root__n2__n2_5 [label="N-2 5 VoiceSynthesis" fillcolor="#eef3fb"];
+root__n2_note [shape=note fillcolor="#fde8e8" label="HIDDEN (finding 5): web_app.py builds every part of N-2 at import time; there is"];
+}
+subgraph cluster_root__n3 { label="N-3 Database"; style="rounded"; color="#8899aa"; fontsize=12;
+root__n3__n3_1 [label="N-3 1 StorageLayer\nHIDDEN (finding 3): storage.py:21 imports chat_log of N-2.2" fillcolor="#fde8e8"];
+root__n3__n3_2 [label="N-3 2 GraphTables" fillcolor="#eef3fb"];
+root__n3__n3_3 [label="N-3 3 RecordTables\nHIDDEN (finding 3): MIA's chat-agent tables (history, memory, votes, ." fillcolor="#fde8e8"];
+}
+subgraph cluster_root__n4 { label="N-4 EvaluationAndOperation"; style="rounded"; color="#8899aa"; fontsize=12;
+root__n4__n4_1 [label="N-4 1 Evaluation\nHIDDEN (finding 6): harness.py:22 imports persona, skill_digest and di" fillcolor="#fde8e8"];
+root__n4__n4_2 [label="N-4 2 Operation" fillcolor="#eef3fb"];
+}
+root__n5 [label="N-5 GraphApp" fillcolor="#eef3fb"];
+subgraph cluster_root__n6 { label="N-6 ContextGraphBuilder"; style="rounded"; color="#8899aa"; fontsize=12;
+root__n6__n6_1 [label="N-6 1 BuilderWorkflow" fillcolor="#eef3fb"];
+root__n6__n6_2 [label="N-6 2 BuilderCommand" fillcolor="#eef3fb"];
+}
+}
+root__n1__n1_2 -> root__n1__n1_1 [label="IF-111"];
+root__n1__n1_3 -> root__n1__n1_1 [label="IF-112"];
+root__n2__n2_4__n2_4_3 -> root__n2__n2_4__n2_4_1 [label="IF-401"];
+root__n2__n2_4__n2_4_3 -> root__n2__n2_4__n2_4_2 [label="IF-401"];
+root__n2__n2_4__n2_4_2 -> root__n2__n2_4__n2_4_1 [label="IF-402"];
+root__n2__n2_2 -> root__n2__n2_1 [label="IF-201"];
+root__n2__n2_4__n2_4_1 -> root__n2__n2_2 [label="IF-202"];
+root__n2__n2_4__n2_4_1 -> root__n2__n2_3 [label="IF-202"];
+root__n2__n2_3 -> root__n2__n2_1 [label="IF-203"];
+root__n2__n2_3 -> root__n2__n2_2 [label="IF-203"];
+root__n2__n2_3 -> root__n2__n2_4__n2_4_1 [label="IF-203"];
+root__n2__n2_5 -> root__n2__n2_2 [label="IF-204"];
+root__n3__n3_2 -> root__n3__n3_1 [label="IF-301"];
+root__n3__n3_3 -> root__n3__n3_1 [label="IF-302"];
+root__n2__n2_1 -> root__n1__n1_1 [label="IF-101"];
+root__n3__n3_1 -> root__n2__n2_4__n2_4_3 [label="IF-102"];
+root__n3__n3_1 -> root__n6__n6_1 [label="IF-102"];
+root__n2__n2_1 -> root__n5 [label="IF-104"];
+root__n2__n2_4__n2_4_1 -> root__n4__n4_1 [label="IF-105"];
+root__n2__n2_1 -> root__n6__n6_2 [label="IF-106"];
+root__n2__n2_1 -> root__n5 [label="IF-106"];
+root__n6__n6_1 -> root__n2__n2_1 [label="IF-107"];
+}
