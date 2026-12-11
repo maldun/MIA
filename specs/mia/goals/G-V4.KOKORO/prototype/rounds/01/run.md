@@ -6,8 +6,8 @@
      Precondition met: TLS approved by the owner (commit 61c814a1); spec_check.py shows no TS errors. -->
 
 **Kind:** prototype
-**Authorized by:**
-**Date:**
+**Authorized by:** Mal'Dun Finsterschreck
+**Date:** 2026-12-11
 **Level:** MVP        <!-- the minimum that already works end to end; no polish; nothing new beyond what the outcomes in scope need -->
 **Scope:** FR-112 and NFR-029 (a minimal second agent built on the core alone), with FR-114, FR-115 and NFR-027 as far as that agent needs them (the seams of findings 2, 3, 4, 5, 6 and 14, cut in the worktree), FR-116 for one change made both ways, and FR-113 as an indication only (MIA's unit suite on the seamed code). FR-120 (the graph pages for another agent) at mock-up level: a written walk-through of how a second agent switches them on, with no code. Out: FR-117 to FR-119, the folder and repository moves (stages 1 and 2), any protected test, eval suites, real model runs.
 **Budget:** one session, at most 4 hours of agent work; the run stops there and reports
