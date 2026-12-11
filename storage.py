@@ -11,18 +11,18 @@ A backend offers: versions(table, id) -> list of entries (oldest first), append(
 know the rules. Records are never changed in place; only append and remove (of a deletable table) touch the data. A backend shared by several
 instances also offers publish(event) and listen(callback): the notices of the other instances come through that channel, tagged with the origin.
 """
+import importlib
 import logging
 import math
 import threading
+import time
 import uuid
 
 try:
-    from . import graph_tables, record_tables
-    from .chat_log import utc_now
+    from . import core_tables, graph_tables
 except ImportError:  # used as plain script / in tests
+    import core_tables
     import graph_tables
-    import record_tables
-    from chat_log import utc_now
 
 log = logging.getLogger("storage")
 
@@ -34,11 +34,52 @@ class StorageError(Exception):
         self.code, self.rule, self.detail = code, rule, detail
 
 
-def table_definitions():
-    tables = graph_tables.definitions()
-    tables.update(graph_tables.record_definitions())
-    tables.update(record_tables.definitions())
-    return tables
+def utc_now():
+    """the time of a version; the Storage layer owns its clock (it took it from MIA's chat log before, G-V4.KOKORO finding 3)"""
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+class TableSet:
+    """the tables of one agent: `definitions` {table: {"versioned", "deletable"}}, `validate(table, doc)` -> None or {"rule", "detail"}, the vote-like `categories` it offers.
+    The core's own tables (graph tables, core_tables) need no registration; an agent registers hers once (register_tables) or hands them to Storage(backend, tables=[...])."""
+
+    def __init__(self, name, definitions, validate, categories=()):
+        self.name, self.definitions, self.validate, self.categories = name, {t: dict(r) for t, r in definitions.items()}, validate, tuple(categories)
+
+
+_registered = []
+DEFAULT_AGENT_TABLES = "record_tables"      # the module that holds MIA's tables; the default of a Storage that is given no tables and nothing is registered (it has `table_set(TableSet)`), so every existing caller keeps MIA's tables. kokoro_setup and
+                                            # any other agent pass `tables=` and never import it. To go in stage 1, once the callers of MIA register explicitly.
+
+
+def register_tables(table_set):
+    """adds an agent's tables to every Storage that is not given its own; registering the same set again is fine, a table another set holds is not"""
+    for known in _registered:
+        if known.name == table_set.name:
+            return
+    taken = {t for known in _registered for t in known.definitions} | set(table_definitions(()))
+    clash = sorted(taken & set(table_set.definitions))
+    if clash:
+        raise ValueError("tables of another set: %s" % ", ".join(clash))
+    _registered.append(table_set)
+
+
+def _default_sets():
+    if DEFAULT_AGENT_TABLES and not _registered:
+        module = importlib.import_module(DEFAULT_AGENT_TABLES if not __package__ else "." + DEFAULT_AGENT_TABLES, __package__ or None)
+        register_tables(module.table_set(TableSet))
+    return list(_registered)
+
+
+def table_definitions(tables=None):
+    """the core's tables and the agent's: `tables` a list of TableSet, None = the registered ones (MIA's by default)"""
+    sets = _default_sets() if tables is None else list(tables)
+    out = graph_tables.definitions()
+    out.update(graph_tables.record_definitions())
+    out.update(core_tables.definitions())
+    for table_set in sets:
+        out.update(table_set.definitions)
+    return out
 
 
 MAX_DEPTH = 200                                 # levels of a document for every table, the document itself is level 1 (REQ-SLY-013)
@@ -132,7 +173,7 @@ def check_names(record_id, author):
     refuse_unstorable(record_id, author)
 
 
-def validate(table, doc):
+def validate(table, doc, tables=None):
     """Raises StorageError("invalid", rule, detail) for a document the table definitions refuse (REQ-SLY-004); put and the copies use it."""
     # a record of the graphs that is too deep or too large is refused by check_record with its rule (schema_break, data), after the identity checks
     # (REQ-GTB-027, REQ-GTB-028); its walk stops at the limits, so it never expands a structure that shares sub-objects
@@ -141,13 +182,21 @@ def validate(table, doc):
     if table in graph_tables.RECORD_TABLES:         # the records of the graphs: put calls check_record again with what is stored
         broken = graph_tables.check_record(table, doc)
     else:
-        validator = graph_tables if table in graph_tables.TABLES else record_tables
+        validator = graph_tables if table in graph_tables.TABLES else core_tables if table in core_tables.TABLES else _agent_validator(table, tables)
         try:
             broken = validator.validate(table, doc)
         except RecursionError:                      # the rules of the document tables recurse; a document this deep is refused, not raised (F-15)
             raise StorageError("invalid", rule="schema", detail="nested too deep") from None
     if broken:
         raise StorageError("invalid", rule=broken["rule"], detail=broken["detail"])
+
+
+def _agent_validator(table, tables):
+    """an object with validate(table, doc) for the agent's table; a table nobody defines is a ValueError (ask the tables' owner)"""
+    for table_set in (_default_sets() if tables is None else tables):
+        if table in table_set.definitions:
+            return table_set
+    raise ValueError("not a table of the Storage layer: %s" % (table,))
 
 
 def _named_ids(table, doc):
@@ -164,9 +213,11 @@ def _named_ids(table, doc):
 
 
 class Storage:
-    def __init__(self, backend):
+    def __init__(self, backend, tables=None):
+        """`tables`: the agent's TableSets; None = the registered ones, which is MIA's (see DEFAULT_AGENT_TABLES)"""
         self.backend = backend
-        self.tables = table_definitions()
+        self._sets = _default_sets() if tables is None else list(tables)
+        self.tables = table_definitions(self._sets)
         self._lock = threading.Lock()
         self._listeners = {table: [] for table in self.tables}
         self._listening = False
@@ -180,7 +231,7 @@ class Storage:
         """Write a new version; returns {"version": n}."""
         self._check(table)
         check_names(record_id, author)
-        validate(table, doc)
+        validate(table, doc, self._sets)
         with self._lock:                      # one writer at a time per process: the numbers of the versions have no gap
             self._check_graph_record(table, record_id, doc)
             current = len(self.backend.versions(table, record_id))
@@ -257,7 +308,7 @@ class Storage:
 
     def categories(self):
         """The vote categories, in their order (IF-102, D-162): the consumers ask the storage instead of importing the list of IF-302."""
-        return list(record_tables.CATEGORIES)
+        return [c for table_set in self._sets for c in table_set.categories]
 
     def subscribe(self, table, callback):
         """callback({"table", "id", "version", "author"}) after every write of the table, a delete with version None; returns a function that
