@@ -31,6 +31,8 @@ export function httpApi(fetchFn, base = '/api/v2') {
     save: (id, { graph: g, expected_version, changes }) => send('PUT', graph(id), { graph: g, expected_version, changes }),
     /** the places of every drawn step in one request (route 11, REQ-GA-141): one record per graph, no version */
     saveArrangement: (id, positions) => send('PUT', `${graph(id)}/arrangement`, { positions }),
+    /** a step copied into another graph (route 14, REQ-GA-149): one request, the version shown */
+    copyStep: (id, { step, target, name, version }) => send('POST', `${graph(id)}/copy-step`, { step, target, name, version }),
     restore: (id, version, reason) => send('POST', `${graph(id)}/restore`, { version, reason }),
     /** the record of changes of a graph, oldest first (who confirmed an item, REQ-GA-206) */
     changes: (id) => get(`${graph(id)}/changes`),
