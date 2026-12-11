@@ -3,14 +3,16 @@
 
 const word = (v) => (v === true ? 'yes' : v === false ? 'no' : v === null || v === undefined || v === '' ? 'none' : String(v));
 
-/** the known values of a step: its kind, the tool of a processing or loop-controlling step, and for such a step of a workflow graph its
+/** the known values of a step: its kind, the tool of a processing or loop-controlling step, and for such a step its
  *  trust, lifecycle, reason, whether it changed since trusted and whether it holds code (REQ-GA-036, 037) */
 export function stepFields(step, kind, info) {
   const rows = [['kind', 'kind', kind]];
   if (step.data?.toolbox_id !== undefined) rows.push(['toolbox_id', 'toolbox ID', step.data.toolbox_id]);
-  if (info && (info.kind === 'transform' || info.kind === 'master') && 'trust' in info) {
-    rows.push(['trust', 'trust', info.trust], ['lifecycle', 'lifecycle', info.lifecycle], ['reason', 'reason', info.reason],
-      ['changed_since_trusted', 'changed since trusted', info.changed_since_trusted], ['code', 'holds code', info.code]);
+  if (kind === 'processing' || kind === 'loop-controlling') {
+    // an entry without trust data is untrusted, and the column says why (REQ-GA-037 changed)
+    const { trust = 'untrusted', lifecycle, reason = 'it is not in the toolbox', changed_since_trusted: changed = false, code = false } = info ?? {};
+    rows.push(['trust', 'trust', trust], ['lifecycle', 'lifecycle', lifecycle], ['reason', 'reason', reason], ['changed_since_trusted', 'changed since trusted', changed],
+      ['code', 'holds code', code]);
   }
   return rows.map(([name, label, value]) => [name, label, word(value)]);
 }

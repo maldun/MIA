@@ -43,7 +43,7 @@ function categoryColour(node, n, t) {
 }
 
 /** the loop-controlling step: vis draws the label of its own hexagon outside the shape, so the hexagon is drawn around its text here */
-function hexagon(t, dashed, change) {
+function hexagon(t, look, change) {
   return ({ ctx, x, y, state, label }) => {
     const lines = String(label ?? '').split('\n');
     ctx.font = `14px ${t.font}`;
@@ -57,10 +57,10 @@ function hexagon(t, dashed, change) {
         ctx.closePath();
         ctx.fillStyle = t.fill;
         ctx.fill();
-        ctx.lineWidth = state?.selected || change ? 3 : 1;
+        ctx.lineWidth = state?.selected || change ? 3 : look.untrusted ? 2 : 1;
         // a marked step is stroked in its mark colour like visNode's border (REQ-GA-100, 116); selection stays visible only without a mark, as there
-        ctx.strokeStyle = change ? t.marks[change] : dashed ? t.danger : state?.selected ? t.accent : t.border;
-        if (dashed) ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = change ? t.marks[change] : look.untrusted ? t.danger : state?.selected ? t.accent : t.border;
+        if (look.dashed) ctx.setLineDash([4, 3]);
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = t.text;
@@ -74,17 +74,19 @@ function hexagon(t, dashed, change) {
   };
 }
 
-/** a node of the page (section 3) as vis-network takes it; untrusted and missing steps get a dashed border. A step marked by the replay part
+/** a node of the page (section 3) as vis-network takes it; an untrusted step gets a solid 2 px border in `--danger`, a missing step a dashed
+ *  one in `--text-muted`, so the two differ at a glance (REQ-GA-158, D-796). A step marked by the replay part
  *  (`change`, G-V4.REPLAY section 2) gets a wide border in its mark's colour, a removed one dashed; its word is in the label it is handed
  *  (REQ-GA-100, 116) */
 function visNode(n, t) {
-  const dashed = n.missing || n.marks.includes('untrusted') || n.change === 'removed';
+  const untrusted = !n.missing && n.marks.includes('untrusted');
+  const dashed = n.missing || n.change === 'removed';
   const proposed = n.shapeProperties?.borderDashes === true;      // an item still to confirm (REQ-GA-200): dashed, but in its category's colour, not the danger colour
   const node = { id: n.id, label: n.label, font: { color: n.missing ? t.muted : t.text, face: t.font, multi: false },
-    color: { background: t.fill, border: n.change ? t.marks[n.change] : dashed ? t.danger : t.border, highlight: { background: t.fill, border: t.accent } },
-    shapeProperties: { borderDashes: dashed || proposed ? [4, 3] : false }, borderWidth: n.change ? 3 : 1, borderWidthSelected: 3, margin: 10 };
+    color: { background: t.fill, border: n.change ? t.marks[n.change] : untrusted ? t.danger : t.border, highlight: { background: t.fill, border: t.accent } },
+    shapeProperties: { borderDashes: dashed || proposed ? [4, 3] : false }, borderWidth: n.change ? 3 : untrusted ? 2 : 1, borderWidthSelected: 3, margin: 10 };
   categoryColour(node, n, t);
-  if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, dashed, n.change) });
+  if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, { dashed, untrusted }, n.change) });
   else node.shape = n.shape;
   for (const key of ['x', 'y', 'level']) if (n[key] !== undefined) node[key] = n[key];
   if (n.fixed) node.fixed = true;
@@ -238,6 +240,11 @@ export function visDrawing(container, vis, win = globalThis) {
     labelColour: () => colours.text,
     /** the colours of the replay part's three marks as the browser resolves them (G-V4.REPLAY page-interface-note.md section 3) */
     markColours: () => ({ ...colours.marks }),
+    /** a drawn step's border as handed to vis-network (G-V4.EDITPLUS page-interface-note.md section 2, REQ-GA-158) */
+    border(id) {
+      const n = nodes.get(id);
+      return n ? { colour: n.color.border, dashed: Boolean(n.shapeProperties?.borderDashes), width: n.borderWidth } : null;
+    },
   });
   return drawing;
 }

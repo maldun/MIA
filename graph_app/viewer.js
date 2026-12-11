@@ -36,6 +36,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   const store = el('p', { 'data-store': '', class: 'store' }, 'store: asking ...');
   const status = el('p', { class: 'status-line', role: 'status' }, 'No graph open · read-only');
   const notice = el('p', { 'data-notice': 'store_unreachable', class: 'notice', role: 'alert' }, 'The store does not answer now; what is shown stays as it was.');
+  const band = el('div', { 'data-status-band': '', class: 'status-band', 'aria-live': 'polite' });      // the one-line message area under the actions row (REQ-GA-045)
   const canvas = el('div', { class: 'drawing', 'data-drawing': '' });
   const legend = el('ul', { class: 'legend', 'data-legend': '', 'aria-label': 'legend of the picture' });      // REQ-GA-053 (G-V4.CONTEXT)
   legend.hidden = true;
@@ -66,6 +67,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     area('aside', 'left-column', 'Selection', problemList, selection, el('h3', {}, 'Steps'), stepList),
     area('main', 'picture', 'Picture', el('div', { class: 'picture-tools' }, settingsOpen, settingsPlace), canvas, legend),
     area('section', 'actions-row', 'Actions', later('EDIT')),
+    band,
     area('section', 'history-row', 'History and replay',
       el('div', { class: 'history' }, el('div', { class: 'history-buttons' }, historyOpen, previousButton, nextButton), historyList),
       el('div', { class: 'later-parts' }, later('REPLAY'), later('RUN'))),
@@ -87,6 +89,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   let working = null;      // the editor's working copy, drawn in place of the shown version (G-V4.EDIT)
   let selected = {};       // {step} or {connection} the owner selected, or {} (kept through a playback, G-V4.REPLAY REQ-GA-120)
   let playPlaces = null;   // the places of the steps of a playback or comparison, null outside one (G-V4.REPLAY REQ-GA-121, 122, D-696)
+  let latestAsked = 0;         // the number of the last graph or version asked for: an answer for an earlier one is dropped (REQ-GA-021)
   let editState = null;    // the editor's last edit state word (REPLAY reads it, REQ-GA-127)
   // what an editor listens to or decides; with no editor nothing is called and the page stays VIEW's
   const editor = { opened: [], selection: [], connect: [], decorate: [], history: [], editState: [], guard: null };
@@ -119,8 +122,16 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     }
   }
 
+  /** the one message line of the band, replacing the last; an empty text leaves the band empty (REQ-GA-045) */
+  function say(text) {
+    band.replaceChildren(...(text ? [el('p', { 'data-band-line': '', class: 'band-line' }, text)] : []));
+  }
+
+  /** what a failed route says: its error code, else its status, else that MIA did not answer at all (REQ-GA-045) */
+  const reasonOf = (err) => err?.code ?? (err?.status ? String(err.status) : 'MIA does not answer');
+
   /** a refusal of IF-104 v2: no session asks for the login (REQ-GA-022), a store that does not answer keeps what is shown (REQ-GA-023) */
-  function refused(err) {
+  function refused(err, what) {
     if (err?.status === 401) {
       graphs = [];
       openId = null;
@@ -145,7 +156,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       if (!notice.isConnected) statusBar.append(notice);
       return;
     }
-    throw err;
+    say(`${what}: ${reasonOf(err)}.`);      // any other failure, with the picture and the places kept (REQ-GA-045)
   }
 
   function noteStore(reachable) {
@@ -359,7 +370,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
         noteStore(storeAnswer.reachable);
         graphs = await api.listGraphs();
       } catch (err) {
-        return refused(err);
+        return refused(err, 'The list of graphs could not be loaded');
       }
       answered();
       list.replaceChildren(...graphs.map(entry));
@@ -415,7 +426,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       try {
         versions = await api.versions(openId);
       } catch (err) {
-        return refused(err);
+        return refused(err, 'The history could not be loaded');
       }
       answered();
       showHistory();
@@ -424,11 +435,13 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     async showVersion(version) {
       if (!(await mayLeave())) return;
       let answer;
+      const mine = ++latestAsked;
       try {
         answer = await api.readGraph(openId, version);
       } catch (err) {
-        return refused(err);
+        return mine === latestAsked ? refused(err, 'The version could not be loaded') : undefined;
       }
+      if (mine !== latestAsked) return;
       answered();
       shown = answer;
       draw();
@@ -494,6 +507,9 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     onEditState(fn) { editor.editState.push(fn); },
     /** the editor's last edit state word: `editing` while a session runs */
     editState() { return editState; },
+    /** the one band line (REQ-GA-045): `say(text)` replaces it, `fail(what, err)` names a failed route and its reason; both for the editor's writes too */
+    say,
+    fail(what, err) { say(`${what}: ${reasonOf(err)}.`); },
     /** the elements an editor or the replay part adds to */
     areas() { return { actionsRow: areaOf('actions-row'), leftColumn: areaOf('left-column'), picture: areaOf('picture'), historyRow: areaOf('history-row') }; },
     /** fn(answer) each time the history list is drawn, with the read answer of the version shown, or null while no history is open (G-V4.REPLAY,
@@ -509,12 +525,15 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   async function openGraph(id) {
     let answer;
     let arrangement;
+    const mine = ++latestAsked;
     try {
       [answer, arrangement] = await Promise.all([api.readGraph(id), api.readArrangement(id)]);
     } catch (err) {
-      return refused(err);
+      return mine === latestAsked ? refused(err, 'The graph could not be loaded') : undefined;
     }
+    if (mine !== latestAsked) return;
     answered();
+    say('');
     if (id !== openId) moved = {};
     openId = id;
     shown = answer;
