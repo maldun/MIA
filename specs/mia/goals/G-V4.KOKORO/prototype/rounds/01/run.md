@@ -43,7 +43,7 @@ Stop at the budget; when a seam would need a protected test or a contract to cha
 | Fingerprint | Reason | Decided by | Date |
 |---|---|---|---|
 | 0a904c9d8f38 | run authorized (signed by Authorized by above) | – | 2026-12-11 |
-| 710402449ef2 | TLS changed during the run: FR-121 added (D-971, D-972), FR-114 relaxed (D-974); not in the scope of this run | [ ] | |
+| 710402449ef2 | TLS changed during the run: FR-121 added (D-971, D-972), FR-114 relaxed (D-974); not in the scope of this run | [x] Mal'Dun Finsterschreck | 2026-12-11 |
 
 ## Validation plan
 The owner validates the result with `validation.md` in this folder, one row per top-level item in scope (FR-112, FR-113 indication, FR-114, FR-115, FR-116, FR-120 mock-up, NFR-027, NFR-029). The owner tries the minimal agent and reads the two one-page descriptions. Planned within a week of the run; findings go to KOKORO's Plan, where the reuse review decides what is kept.
