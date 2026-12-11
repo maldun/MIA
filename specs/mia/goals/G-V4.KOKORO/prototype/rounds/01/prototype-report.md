@@ -110,18 +110,21 @@ A failed test means the requirement changes before the plan gate. Items no test 
 ## Carry-over (the developer decides)
 | Item (requirement, spec text, decision, code, scenario) | Where | Decision: adopt / adapt / drop / stand-in | Reason |
 |---|---|---|---|
-| graph edit semantics and builder runs as core modules | `graph_edit.py`, `graph_service.py` | | |
-| core tables apart from MIA's, `TableSet` registration, storage clock | `core_tables.py`, `record_tables.py`, `storage.py` | | |
-| `ModelProfiles` value | `pipeline_model.py` | | |
-| registry of functions and targets, MIA's registrations | `agent_registry.py`, `mia_registrations.py` | | |
-| set-up function | `kokoro_setup.py` | | |
-| second agent and same-change script | `prototype/hello_agent.py`, `prototype/same_change_both_ways.py` | | |
-| developer description | `rounds/01/developer-description.md` | | |
-| graph pages walk-through | `rounds/01/graph-pages-walkthrough.md` | | |
-| light decomposition | `rounds/01/decomposition.yaml` | | |
-| import scan | `rounds/01/import_scan.py` | | |
+| graph edit semantics and builder runs as core modules | `graph_edit.py`, `graph_service.py` | adopt | seam 1, sound; the re-exports in graph_api_v2 go later (D-975) |
+| core tables apart from MIA's, `TableSet` registration, storage clock | `core_tables.py`, `record_tables.py`, `storage.py` | adapt | tables come in the agent's AgentParts with its name as name space, no global registry (D-971, D-973) |
+| `ModelProfiles` value | `pipeline_model.py` | adopt | seam 3; Communicator switches to it so there is one source (D-975) |
+| registry of functions and targets, MIA's registrations | `agent_registry.py`, `mia_registrations.py` | adapt | one AgentParts per agent, per instance, no globals, no default by name (D-973) |
+| set-up function | `kokoro_setup.py` | adapt | hands the AgentParts to each instance; changes no other module's state (D-973) |
+| second agent and same-change script | `prototype/hello_agent.py`, `prototype/same_change_both_ways.py` | adopt | start of Plan's checks for FR-112, FR-116 (D-975) |
+| developer description | `rounds/01/developer-description.md` | adapt | starting text for NFR-029 (D-975) |
+| graph pages walk-through | `rounds/01/graph-pages-walkthrough.md` | adapt | starting text for FR-120 (D-975) |
+| light decomposition | `rounds/01/decomposition.yaml` | adapt | merged with the architecture preview, D-970 (D-975) |
+| import scan | `rounds/01/import_scan.py` | adopt | start of the coupling check for NFR-027; must also catch names loaded by string (D-975) |
 
-Decided by: (empty, for the owner). This table decides the specs, decisions and scenarios that enter Plan; the code is decided per module in Plan's reuse map.
+This table decides the specs, decisions and scenarios that enter Plan; the code is decided per module in Plan's reuse map. The decision cells record the owner's answers of 2026-12-11 (D-973, D-975).
+
+**Decided by:** Mal'Dun Finsterschreck
+**Date:** 2026-12-11
 
 ## Open questions for Plan
 1. Default registrations: keep MIA's parts loaded by name for existing callers, or make MIA's wiring register them and change the protected tests that build `Storage`, `Core` and read `common_operations.FUNCTIONS` bare? The second needs a protected-test amendment (not made here).
