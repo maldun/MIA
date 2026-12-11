@@ -8,6 +8,7 @@
 import { profileOf, kindOf, workingCopy, addStep, removeStep, removeConnection, addConnection, changeData, profileFor, connectionFields,
   headerText, setHeader, copyDefinitions, proposedCount, confirmProposed } from './edit-model.js';
 import { fieldControl, itemForm, option, headerPart } from './edit-panel.js';
+import { LIVE_AWAY_SENTENCE, keptLine } from './store-note.js';
 import { start, push, undo as undone, redo as redone, canUndo, canRedo } from './undo-stack.js';
 
 const ARRANGEMENT_FAILED = 'The arrangement could not be saved';
@@ -43,11 +44,14 @@ export function copyRefusal(target, err) {
     case 'rules_broken': return `The copy would break a rule in ${target} and was not made: ${(d.rules ?? []).map(ruleText).join('; ')}`;
     case 'refused': return `The copy was refused by the check ${d.rule}: ${d.detail ?? ''} Nothing was copied.`;
     case 'not_found': return 'The step or a graph was not found: nothing was copied.';
-    case 'store_unreachable': return 'The live store does not answer: nothing was copied.';
+    case 'store_unreachable': return `${LIVE_AWAY_SENTENCE} Nothing was copied.`;
     case 'invalid': return `The copy request is not valid${d.detail ? ` (${d.detail})` : ''}: nothing was copied.`;
     default: return `The copy did not work (${err?.code ?? err?.status ?? 'no answer'}): nothing was copied.`;
   }
 }
+
+/** a write refused because the live store does not answer (IF-104 v3 503 `store_unreachable`) */
+const storeAway = (err) => err?.status === 503 && err?.code === 'store_unreachable';
 
 export function createEditor({ document, viewer, api }) {
   const el = (tag, attrs = {}, ...children) => {
@@ -170,22 +174,24 @@ export function createEditor({ document, viewer, api }) {
     showCopy();
     const { editable, reason } = profileOf(kindsAnswer, opened ? kindOf(opened.graph) : null);
     const older = Boolean(opened) && opened.version !== opened.current;
-    const editOffered = Boolean(opened) && editable && !older;
-    viewer.showEditState(session ? 'editing' : owner && editOffered ? 'editable' : 'read-only');
+    const live = viewer.liveReachable();
+    const editOffered = Boolean(opened) && editable && !older && live;
+    viewer.showEditState(session ? (live ? 'editing' : 'read-only') : owner && editOffered ? 'editable' : 'read-only');
     // during a session Edit stays a tab stop, so Tab goes Edit, Undo, Redo (REQ-GA-083); it says it is not available instead
     offer(editButton, editOffered);
     editButton.setAttribute('aria-disabled', String(Boolean(session)));
     kindNote.hidden = !opened || editable;
     kindNote.textContent = kindNote.hidden ? '' : `Kind: ${kindOf(opened.graph)}. ${reason ?? 'The kinds of graphs could not be read.'}`;
-    restoreShown.hidden = !(editable && older && !session);
+    restoreShown.hidden = !(editable && older && !session && live);
     showRestoreButtons();
     showBuild();
+    if (session) render();       // Keep follows the live store (REQ-GA-153)
   }
 
   /** the copy form for the selected step of the shown stored version, for the owner outside an editing session (REQ-GA-146); built again only
    *  when graph, version or step change, so a refusal keeps the owner's choices (REQ-GA-151) */
   function showCopy() {
-    if (!owner || session || !opened || copyStepId === null || !kindsAnswer) {
+    if (!owner || !viewer.liveReachable() || session || !opened || copyStepId === null || !kindsAnswer) {
       copy.form.remove();
       copyKey = '';
       return;
@@ -218,6 +224,7 @@ export function createEditor({ document, viewer, api }) {
       const answer = await api.copyStep(id, { step, target, name: copy.name.value, version: opened.version });
       viewer.say(copyDone(step, answer));
     } catch (err) {
+      if (storeAway(err)) viewer.storeAway();
       copy.message.textContent = copyRefusal(target, err);
     } finally {
       sending = false;
@@ -227,7 +234,13 @@ export function createEditor({ document, viewer, api }) {
   /** "Save arrangement" is the owner's on the current version, also while editing and for a kind the editor cannot change (REQ-GA-140); not on an
    *  earlier version (REQ-GA-144), whose places would overwrite the current arrangement with fewer steps, nor during a playback or comparison (REQ-GA-145) */
   function showSave() {
-    saveArrangement.hidden = !(owner && opened && opened.version === opened.current && !viewer.playing());
+    saveArrangement.hidden = !(owner && viewer.liveReachable() && opened && opened.version === opened.current && !viewer.playing());
+  }
+
+  /** a refused arrangement save: for the store, read-only (REQ-GA-155); else named in the band (REQ-GA-045) */
+  function failedSave(err) {
+    if (storeAway(err)) viewer.storeAway();
+    else viewer.fail(ARRANGEMENT_FAILED, err);
   }
 
   /** the build part is offered for the current version of a context graph, and disabled with its hint while the working copy holds unkept
@@ -239,7 +252,7 @@ export function createEditor({ document, viewer, api }) {
     offer(build.start, !unkept && !running);
   }
 
-  const restoreOffered = () => owner && Boolean(opened) && !session && kindsAnswer !== null && profileOf(kindsAnswer, kindOf(opened.graph)).editable;
+  const restoreOffered = () => owner && viewer.liveReachable() && Boolean(opened) && !session && kindsAnswer !== null && profileOf(kindsAnswer, kindOf(opened.graph)).editable;
 
   /** Restore beside every history entry but the current one, only outside a session and for an editable kind (REQ-GA-070) */
   function showRestoreButtons() {
@@ -435,7 +448,7 @@ export function createEditor({ document, viewer, api }) {
 
   /** Keep is offered once something changed, while the last check answered with no broken rule and no refusal of the record check
    *  (REQ-GA-062; D-656) */
-  const keepOffered = () => session.changedOnce && !session.pending && !session.checkProblem && session.report.length === 0 && !session.refused;
+  const keepOffered = () => viewer.liveReachable() && session.changedOnce && !session.pending && !session.checkProblem && session.report.length === 0 && !session.refused;
 
   /** the connection form's ends: exactly the working copy's steps (REQ-GA-060), a chosen end kept while it is there */
   function renderEnds(working) {
@@ -566,7 +579,7 @@ export function createEditor({ document, viewer, api }) {
     /** an editing session on the shown current version of an editable kind, with empty inputs (REQ-GA-056); resolves once the start check
      *  of the stored graph answered (REQ-GA-090) */
     async edit() {
-      if (!owner || session || !opened || opened.version !== opened.current) return;
+      if (!owner || session || !opened || opened.version !== opened.current || !viewer.liveReachable()) return;
       const { editable, profile } = profileOf(await theKinds(), kindOf(opened.graph));
       if (!editable || session) return;
       const graph = opened.graph;
@@ -686,10 +699,13 @@ export function createEditor({ document, viewer, api }) {
       if (!session || !keepOffered()) return;
       const s = session;
       s.message = '';
+      let kept;
       try {
-        await api.save(s.id, { graph: present().working, expected_version: s.version, changes: entriesSent() });
+        kept = await api.save(s.id, { graph: present().working, expected_version: s.version, changes: entriesSent() });
       } catch (err) {
         if (session !== s) return;
+        // the working copy and the places stay; the band gives the reason, "Try again" brings Keep back (REQ-GA-155, 156)
+        if (storeAway(err)) return viewer.storeAway();
         s.message = refusal('Keep', err);
         render();
         return;
@@ -699,7 +715,9 @@ export function createEditor({ document, viewer, api }) {
       endSession(false);
       const failed = await api.saveArrangement(s.id, places).then(() => null, (err) => err);
       await viewer.reopen();
-      if (failed) viewer.fail(ARRANGEMENT_FAILED, failed);      // after the reading, which empties the band
+      // after the reading, which empties the band; one line only: a failure goes before the note that the copy lags
+      if (failed) failedSave(failed);
+      else if (keptLine(kept)) viewer.say(keptLine(kept));
     },
     /** one route 11 request with the places of every drawn step; said in the band (REQ-GA-141, 142, 045) */
     async saveArrangement() {
@@ -709,7 +727,7 @@ export function createEditor({ document, viewer, api }) {
         const { saved } = await api.saveArrangement(opened.graph.id, viewer.positions());
         viewer.say(`Arrangement saved: ${saved} places.`);
       } catch (err) {
-        viewer.fail(ARRANGEMENT_FAILED, err);
+        failedSave(err);
       } finally {
         saving = false;
       }
@@ -726,7 +744,8 @@ export function createEditor({ document, viewer, api }) {
       try {
         await api.restore(opened.graph.id, version, null);
       } catch (err) {
-        actionMessage.textContent = refusal('Restore', err);
+        if (storeAway(err)) viewer.storeAway();
+        else actionMessage.textContent = refusal('Restore', err);
         return;
       } finally {
         restoring = false;
@@ -758,6 +777,7 @@ export function createEditor({ document, viewer, api }) {
     showRestoreButtons();
   });
   viewer.onPlayed(() => showSave());
+  viewer.onLive(() => showOffers());      // the live store answers or not (REQ-GA-153, 156)
   viewer.onSelection((selected) => {
     copyStepId = selected.step ?? null;
     showCopy();

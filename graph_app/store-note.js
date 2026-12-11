@@ -12,3 +12,19 @@ export function graphStatus({ graph, version, current, author, time }, editState
   const which = version === current ? `version ${version}` : `version ${version} of ${current}`;
   return `${graph.id} · ${graph.kind ?? 'workflow'} · ${which} · stored by ${author} · ${time} · ${editState}`;
 }
+
+/** the read-only reason of the band (REQ-GA-154) */
+export const LIVE_AWAY_SENTENCE = "Changing is not possible now: the live store does not answer. What you see is MIA's copy.";
+
+/** route 2 says whether the live store answers; an answer without the key (IF-104 v2) means it does (REQ-GA-153) */
+export const liveReachable = (answer) => answer?.live_reachable !== false;
+
+/** what "Try again" adds when the live store still does not answer, with the time of the try (REQ-GA-159) */
+export function triedAgain(when) {
+  const two = (n) => String(n).padStart(2, '0');
+  return `Tried again at ${two(when.getHours())}:${two(when.getMinutes())}:${two(when.getSeconds())}: the live store still does not answer.`;
+}
+
+/** the band line of a write whose copy lags (REQ-GA-157); null when the answer says nothing of it */
+export const keptLine = (answer) => (answer?.copy === 'behind'
+  ? `Kept in the live store as version ${answer.version}; MIA's copy gets it at the next sync.` : null);
