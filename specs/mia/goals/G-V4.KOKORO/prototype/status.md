@@ -1,17 +1,17 @@
 # Prototype status: G-V4.KOKORO (living prototype)
 
-Single source for what the KOKORO prototype can show (`dev-workflow/references/prototyping.md`). Started 2026-12-11, before round 01; every part is `not yet` until the run authorized in `rounds/01/run.md` has been done.
+Single source for what the KOKORO prototype can show (`dev-workflow/references/prototyping.md`). Started 2026-12-11, before round 01; round 01 has been run (see `rounds/01/prototype-report.md`); parts the run built are `working` or `mock`, none is `real`.
 
-Demonstrator deployed at: none (the minimal agent is a script run in the prototype worktree; MIA's living MVP stays as in `specs/mia/deployment/current-state.md`) · Last updated: 61c814a1, 2026-12-11
+Demonstrator deployed at: none (the minimal agent is a script run in the prototype worktree; MIA's living MVP stays as in `specs/mia/deployment/current-state.md`) · Last updated: round 01, 2026-12-11
 
 | Part / feature | Requirement IDs | State (mock / working / real / not yet / retired) | Made real by task | Commit | Date | Notes |
 |---|---|---|---|---|---|---|
-| Seams in the flat layout (edit semantics and builder runs out of the web module, core tables and registration, model profiles as a value, clock helper) | FR-114, NFR-027 | not yet | – | – | – | round 01 (findings 2, 3, 4, 6, 14) |
-| One set-up function (settings in, services out) | FR-115 | not yet | – | – | – | round 01 (finding 5) |
-| Minimal second agent (stored workflow, graph change, context build and read, evaluation, store) | FR-112, FR-116 | not yet | – | – | – | round 01, scripted model only |
-| Developer description, one page | NFR-029 | not yet | – | – | – | round 01 |
-| Graph pages for another agent, walk-through | FR-120 | not yet | – | – | – | round 01 at mock-up level |
-| MIA unchanged on the seamed code (indication only) | FR-113 | not yet | – | – | – | round 01: root unit tests; proof belongs to Plan and Verify |
+| Seams in the flat layout (edit semantics and builder runs out of the web module, core tables and registration, model profiles as a value, clock helper) | FR-114, NFR-027 | working | – | 8e2500ac, 55a2397a, 243bf847, eeed4a70 | 2026-12-11 | findings 2, 3, 4, 6, 14 cut; the default registrations of MIA are still loaded by name (see report) |
+| One set-up function (settings in, services out) | FR-115 | working | – | eeed4a70 | 2026-12-11 | `kokoro_setup.build`; web_app.py does not call it yet |
+| Minimal second agent (stored workflow, graph change, context build and read, evaluation, store) | FR-112, FR-116 | working | – | eeed4a70 | 2026-12-11 | `prototype/hello_agent.py`, scripted model; FR-116 for one change made through the route and through the core: `prototype/same_change_both_ways.py`, identical |
+| Developer description, one page | NFR-029 | working | – | see the docs commit of the run | 2026-12-11 | draft: `rounds/01/developer-description.md` |
+| Graph pages for another agent, walk-through | FR-120 | mock | – | see the docs commit of the run | 2026-12-11 | text only: `rounds/01/graph-pages-walkthrough.md` |
+| MIA unchanged on the seamed code (indication only) | FR-113 | working | – | eeed4a70 | 2026-12-11 | root unit tests: base 2832 run, 2 failures, 1 error (podman/deploy); after 2835 run, 1 failure (fixed afterwards, test_config scan); protected tests not changed |
 | Trust rules for every agent, data read unchanged, named core version | FR-117, FR-118, FR-119 | not yet | – | – | – | not in round 01 |
 
 ## Refreshes from goal/v4
