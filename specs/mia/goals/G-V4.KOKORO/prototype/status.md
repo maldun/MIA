@@ -15,5 +15,4 @@ Demonstrator deployed at: none (the minimal agent is a script run in the prototy
 | Trust rules for every agent, data read unchanged, named core version | FR-117, FR-118, FR-119 | not yet | – | – | – | not in round 01 |
 
 ## Refreshes from goal/v4
-| Date | Merge | Line at | Goals now in the prototype | Prototype adapted | Prototype checks after the merge |
-|---|---|---|---|---|---|
+None yet. The prototype branch is cut from the commit of `rounds/01/run.md`; refreshes from `goal/v4` are recorded here as they happen.
