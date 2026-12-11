@@ -16,6 +16,8 @@ import graph_model                           # noqa: E402
 from markers import mark                     # noqa: E402
 from storage import Storage                  # noqa: E402
 from storage_files import FileBackend        # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))
+from editplus_stores import put_raw          # noqa: E402
 
 ORIGIN = "http://localhost"
 
@@ -550,6 +552,29 @@ class CopyStepRoute(Stored):
         self.assertEqual(rows, [(404, {"error": "not_found"}), (404, {"error": "not_found"}), (404, {"error": "not_found", "detail": "version"}),
                                 (422, {"error": "invalid", "detail": "name"})])
         self.assertEqual(self.counts(), {"g.one": 1, "g.two": 1})
+
+    def store_kinds(self):
+        for gid, kind in (("d.one", "demo"), ("d.two", "demo"), ("p.one", "plan")):
+            graph = small(gid)
+            graph["kind"] = kind
+            put_raw(self.backend, graph)                 # around the Storage layer: a kind the rules refuse can not be saved; not_editable has its acceptance case
+
+    @mark.req("REQ-API-099")
+    def test_kind_refusals_come_before_the_version_is_read(self):
+        """Example: d.one (kind demo, not in the registry here) step.a -> d.two with version 5: 422 unknown_kind, not 404; kinds differ with version 5: 422 kinds_differ; editable with version 5: 404 version."""
+        # Given graphs of the kinds demo, plan (both unknown to this registry) and workflow, each at one version
+        self.store_kinds()
+        before = {g: len(Storage(self.backend).history("graphs", g)) for g in ("d.one", "d.two", "p.one", "g.one", "g.two")}
+        # When copies name a version the source graph does not have
+        rows = [self.copy({"step": "step.a", "target": "d.two", "version": 5}, source="d.one"),
+                self.copy({"step": "step.a", "target": "p.one", "version": 5}, source="d.one"),
+                self.copy({"step": "step.a", "target": "g.two", "version": 5}, source="d.one"),
+                self.copy({"step": "step.a", "target": "g.two", "version": 5}, source="g.one")]
+        # Then the kind refusals of IF-104 v3 come first, an editable pair still answers 404 version, and nothing is written
+        self.assertEqual([r[0] for r in rows], [422, 422, 422, 404])
+        self.assertEqual([r[1]["error"] for r in rows], ["unknown_kind", "kinds_differ", "kinds_differ", "not_found"])
+        self.assertEqual(rows[3][1].get("detail"), "version")
+        self.assertEqual(before, {g: len(Storage(self.backend).history("graphs", g)) for g in before})
 
 
 class CopySet(unittest.TestCase):

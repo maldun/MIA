@@ -388,9 +388,9 @@ class GraphWriter:
             raise Refused(422, "invalid", detail="step and target")
         if version is not None and (not isinstance(version, int) or isinstance(version, bool)):
             raise NotFound("version")
-        source = self.reader.read_graph(graph_id, version)["graph"]
+        current = self.reader.read_graph(graph_id)["graph"]      # the kind is the stored graph's, so the kind refusals precede the version (IF-104 v3)
         stored = self.reader.read_graph(target)
-        from_kind, to_kind = source.get("kind", "workflow"), stored["graph"].get("kind", "workflow")
+        from_kind, to_kind = current.get("kind", "workflow"), stored["graph"].get("kind", "workflow")
         if from_kind != to_kind:
             raise Refused(422, "kinds_differ", from_kind=from_kind, to_kind=to_kind)
         self.editable(target)
@@ -399,6 +399,7 @@ class GraphWriter:
             raise Refused(422, "invalid", detail="name")
         if target == graph_id:
             raise Refused(422, "same_graph")
+        source = current if version is None else self.reader.read_graph(graph_id, version)["graph"]
         node = next((n for n in source["nodes"] if n["id"] == step), None)
         if node is None:
             raise NotFound("step")
