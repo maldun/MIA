@@ -1,6 +1,6 @@
 # Top-Level Specification: MIA-kokoro, the agent core as a part of its own (G-V4.KOKORO)
 
-**Status:** Draft
+**Status:** Approved
 **Owner:** Stefan Reiterer   **Date:** 2026-12-11
 **Project / deliverable:** MIA, subgoal KOKORO of G-V4 (D-756). Scope widened by the owner on 2026-12-11 to the whole system. IDs FR-112 to FR-120, NFR-027 to NFR-030, STAB-005 and STAB-006 are taken from the register. Facts: `research.md`. The agent's conclusions and the proposed cut: `findings.md`. The owner's Explore decisions of 2026-12-11 (D-960 to D-967) are in §6, "Decisions of this Explore".
 
