@@ -39,7 +39,7 @@ Run from `/home/maldun/prog/Python/MIA/.claude/worktrees/prototype-kokoro`:
 Finding column: an `FB-xx` item, an `ASM-nn` assumption that turned out wrong, or `TLS` for a proposed change of the outcome itself (the owner decides).
 
 ## Beyond the outcomes
-- Things the owner noticed that no outcome mentions (missing, surprising, annoying): <list, each as FB-xx or "no action">
+- Things the owner noticed that no outcome mentions: nothing; no action (owner, 2026-12-11).
 
 ## What this changes
 | Finding | Goes to | Change |
