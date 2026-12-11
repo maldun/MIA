@@ -10,6 +10,7 @@ import { profileOf, kindOf, workingCopy, addStep, removeStep, removeConnection, 
 import { fieldControl, itemForm, option, headerPart } from './edit-panel.js';
 import { start, push, undo as undone, redo as redone, canUndo, canRedo } from './undo-stack.js';
 
+const ARRANGEMENT_FAILED = 'The arrangement could not be saved';
 const KEEP_NOTE = 'Fix the rules above to keep';
 const WORDS = { add_step: 'added step', remove_step: 'removed step', change_step: 'changed step', add_connection: 'added connection',
   remove_connection: 'removed connection', change_connection: 'changed connection', change_header: 'changed header field' };
@@ -44,6 +45,7 @@ export function createEditor({ document, viewer, api }) {
   const redoButton = button('edit-redo', 'Redo');
   const kindNote = el('span', { 'data-kind-note': '', class: 'kind-note' });
   const restoreShown = button('restore-shown', 'Restore this version');
+  const saveArrangement = button('arrangement-save', 'Save arrangement');
   const actionMessage = el('p', { class: 'edit-message', role: 'alert' });
   const hint = el('p', { 'data-edit-hint': '', class: 'hint' }, 'The form is in the side panel on the right.');
   offer(editButton, false);
@@ -51,6 +53,7 @@ export function createEditor({ document, viewer, api }) {
   redoButton.hidden = true;
   kindNote.hidden = true;
   restoreShown.hidden = true;
+  saveArrangement.hidden = true;
   let confirm = async () => true;     // the in-page confirmation, made for the owner only
   let confirmAll = async () => true;  // the question of 'confirm all proposed' (REQ-GA-207)
   let running = false;                // a build is being asked for (REQ-GA-202)
@@ -80,7 +83,7 @@ export function createEditor({ document, viewer, api }) {
     owner = true;
     root.insertBefore(actionsRow, leftColumn);
     // the [data-later=EDIT] line stays beside Edit: VIEW's protected TC-GA-033 asks for it (D-677)
-    actionsRow.append(editButton, kindNote, undoButton, redoButton, restoreShown, actionMessage, build.part);
+    actionsRow.append(editButton, kindNote, undoButton, redoButton, restoreShown, saveArrangement, actionMessage, build.part);
     confirm = confirmation();
     confirmAll = confirmation({ 'data-confirm-all': '' }, { 'data-answer': 'yes' }, { 'data-answer': 'no' });
     showOffers();
@@ -93,6 +96,7 @@ export function createEditor({ document, viewer, api }) {
   let session = null;      // the editing session: see edit()
   let panel = null;        // the side panel's elements while a session runs
   let unloadWatched = false;
+  let saving = false;      // an arrangement save is being sent
   let restoring = false;   // a restore is being written: the history entry's own click must not show another version meanwhile
   let historyItems = new Map();   // version -> history entry of the open graph, for its Restore button (REQ-GA-070)
   const present = () => session.history.present;
@@ -124,6 +128,7 @@ export function createEditor({ document, viewer, api }) {
   /** Edit, Restore, the kind note and the status bar's edit state for the version shown (REQ-GA-056, 070, 071, 078, 017 changed); before
    *  the kinds answer nothing is offered. Once the kinds are known it runs at once, so the edit state follows a newly drawn version directly. */
   async function showOffers() {
+    showSave();
     if (!kindsAnswer) await theKinds();
     const { editable, reason } = profileOf(kindsAnswer, opened ? kindOf(opened.graph) : null);
     const older = Boolean(opened) && opened.version !== opened.current;
@@ -137,6 +142,12 @@ export function createEditor({ document, viewer, api }) {
     restoreShown.hidden = !(editable && older && !session);
     showRestoreButtons();
     showBuild();
+  }
+
+  /** "Save arrangement" is the owner's on the current version, also while editing and for a kind the editor cannot change (REQ-GA-140); not on an
+   *  earlier version (REQ-GA-144), whose places would overwrite the current arrangement with fewer steps, nor during a playback or comparison (REQ-GA-145) */
+  function showSave() {
+    saveArrangement.hidden = !(owner && opened && opened.version === opened.current && !viewer.playing());
   }
 
   /** the build part is offered for the current version of a context graph, and disabled with its hint while the working copy holds unkept
@@ -602,8 +613,25 @@ export function createEditor({ document, viewer, api }) {
         render();
         return;
       }
+      // route 9 has answered, so route 11 knows every kept step; sent before the graph is read again, which would draw the new steps afresh
+      const places = viewer.positions();
       endSession(false);
+      const failed = await api.saveArrangement(s.id, places).then(() => null, (err) => err);
       await viewer.reopen();
+      if (failed) viewer.fail(ARRANGEMENT_FAILED, failed);      // after the reading, which empties the band
+    },
+    /** one route 11 request with the places of every drawn step; said in the band (REQ-GA-141, 142, 045) */
+    async saveArrangement() {
+      if (saveArrangement.hidden || saving) return;
+      saving = true;
+      try {
+        const { saved } = await api.saveArrangement(opened.graph.id, viewer.positions());
+        viewer.say(`Arrangement saved: ${saved} places.`);
+      } catch (err) {
+        viewer.fail(ARRANGEMENT_FAILED, err);
+      } finally {
+        saving = false;
+      }
     },
     /** leaves the session, after asking when changes are not kept (REQ-GA-068) */
     async discard() {
@@ -642,6 +670,7 @@ export function createEditor({ document, viewer, api }) {
     historyItems.set(version, { item, current });
     showRestoreButtons();
   });
+  viewer.onPlayed(() => showSave());
   viewer.onSelection((selected) => {
     if (!session) return;
     session.selected = selected;
@@ -654,6 +683,7 @@ export function createEditor({ document, viewer, api }) {
   undoButton.addEventListener('click', () => controller.undo());
   redoButton.addEventListener('click', () => controller.redo());
   build.start.addEventListener('click', () => controller.build());
+  saveArrangement.addEventListener('click', () => controller.saveArrangement());
   restoreShown.addEventListener('click', () => controller.restore(opened.version));
   installForOwner();
   return controller;

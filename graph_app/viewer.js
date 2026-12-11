@@ -92,7 +92,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   let latestAsked = 0;         // the number of the last graph or version asked for: an answer for an earlier one is dropped (REQ-GA-021)
   let editState = null;    // the editor's last edit state word (REPLAY reads it, REQ-GA-127)
   // what an editor listens to or decides; with no editor nothing is called and the page stays VIEW's
-  const editor = { opened: [], selection: [], connect: [], decorate: [], history: [], editState: [], guard: null };
+  const editor = { opened: [], selection: [], connect: [], decorate: [], history: [], editState: [], played: [], guard: null };
   const tell = (listeners, ...args) => listeners.forEach((fn) => fn(...args));
   const graphShown = () => working ?? shown?.graph;
 
@@ -486,7 +486,12 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       if (!shown) return;
       if (played) drawPlayedGraph(played);
       else draw();
+      tell(editor.played, playPlaces !== null);
     },
+    /** true while a playback or comparison is drawn (G-V4.EDITPLUS REQ-GA-145: no arrangement is saved from it) */
+    playing() { return playPlaces !== null; },
+    /** fn(on) each time a played graph or the shown version is drawn in its place */
+    onPlayed(fn) { editor.played.push(fn); },
     /** the drawing's places, whole pixels */
     positions() { return drawing ? drawing.positions() : {}; },
     /** the open graph's current version read again (after Keep and Restore); asks no guard */
