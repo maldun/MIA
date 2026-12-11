@@ -108,8 +108,26 @@ def pick_field(value, path=""):
 
 
 # The old registries are merged without copying a function; the rest are plain functions of web_tools or built by the app (core.py, web_app.py).
-FUNCTIONS = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **agent_registry.functions(), **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS,
-             "pick_field": pick_field, "chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals}
+class _Functions(dict):
+    """the registry of the library nodes' functions; a name that is not here yet asks the agent registry to load its default parts (MIA's) once, so a caller that never built a Core still finds them"""
+
+    def __missing__(self, name):
+        agent_registry.load_default()
+        if dict.__contains__(self, name):
+            return dict.__getitem__(self, name)
+        raise KeyError(name)
+
+    def __contains__(self, name):
+        if not dict.__contains__(self, name):
+            agent_registry.load_default()
+        return dict.__contains__(self, name)
+
+    def get(self, name, default=None):
+        return self[name] if name in self else default
+
+
+FUNCTIONS = _Functions({**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS,
+             "pick_field": pick_field, "chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals})
 APP_BUILT = ("citation_check", "web_confirm", "script_check", "script_check_web", "hard_checks_offline", "hard_checks_web", "converse",
              "read_context")          # read_context: the store is the app's (context_builder.build_read_context, G-V4.BUILDER T-05)
 for _name in APP_BUILT:
@@ -120,6 +138,9 @@ FUNCTIONS["builder_collect"] = _quote_checked(context_builder.node_collect)
 def register_functions(functions):
     """functions an agent adds for the library nodes by name (agent_registry.AgentParts.functions)"""
     FUNCTIONS.update(functions)
+
+
+agent_registry.on_register(register_functions)      # the agent's functions join as it registers; MIA's default parts are loaded by the first Core or Harness (agent_registry.functions())
 
 
 def bind(name, function):

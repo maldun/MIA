@@ -19,18 +19,33 @@ class AgentParts:
 
 
 _registered = []
+_listeners = []      # callables(functions): a module that keeps its own table of functions (common_operations.FUNCTIONS) hears every registration
 
 
 def register(parts):
     """adds an agent's parts; the same name again is ignored"""
     if all(known.name != parts.name for known in _registered):
         _registered.append(parts)
+        for listener in _listeners:
+            listener(parts.functions)
 
 
-def _all():
+def on_register(listener):
+    """`listener(functions)` now for the parts registered so far (MIA's default is not loaded by this) and for every later registration"""
+    _listeners.append(listener)
+    for parts in _registered:
+        listener(parts.functions)
+
+
+def load_default():
+    """loads the default agent's parts (MIA's) while nothing is registered and a default is named; a no-op otherwise"""
     if DEFAULT_AGENT and not _registered:
         module = importlib.import_module(DEFAULT_AGENT if not __package__ else "." + DEFAULT_AGENT, __package__ or None)
         register(module.parts(AgentParts))
+
+
+def _all():
+    load_default()
     return list(_registered)
 
 
