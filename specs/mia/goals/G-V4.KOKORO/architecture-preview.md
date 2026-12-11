@@ -25,6 +25,7 @@ A proposal drafted in Explore on 2026-12-11, at the owner's request. It is not i
 
 ## 2. The cut (package `KOKORO_Preview_Cut`)
 Three parts, with dependencies pointing web → agent → core only:
+- **The database server is outside every agent** (D-971), like the model server: a boundary port of N-0 for the cut. The core holds the connector: the storage layer, the backends, the core tables with their schema files, table registration with one name space per agent, and notices that carry their owner. Several agents share the core's records (graphs, versions, edit records, trust, context graphs, runs) and keep their own apart (FR-121, D-972). Today's connector has no name space (plain table names), one notice channel `mia_changes`, and its schema files in MIA's `deploy/db/`.
 - **`KokoroCore`:**
   - **`services`:** today N-3, N-2.3 with the edit semantics, N-2.4 with the generic tools, N-6 and N-4.1. Today's IF-102, IF-202, IF-203, IF-301, IF-302, IF-401, IF-402 and IF-107 stay inside it unchanged.
   - **The optional `graphWeb`** (D-963): the graph and build routes and the graph app. It takes the agent's access check and keeps no accounts.
@@ -41,7 +42,8 @@ The core's boundary has names only; the IF numbers come from the register in Pla
 | Graphs | agent, graph web → core | IF-203 plus the edit semantics | lifted, wider (FR-116) |
 | Context | agent, graph web → core | `read_context`, builder runs | new |
 | Evaluation | agent → core | IF-105 | lifted |
-| Store | agent → core | IF-102 | lifted, plus table registration |
+| Store | agent → core | IF-102 | lifted, plus table registration; own records per agent, core records shared (FR-121) |
+| DatabaseServer | core → outside | the PostgreSQL server | new as a boundary port (D-971); shared by every agent |
 | ModelAccess | agent → core | `TurnClient`, profiles in `Communicator` | new |
 | AccessCheck | core → agent (declared by the core, provided by the agent) | `owner_check` handed in | new (FR-120) |
 

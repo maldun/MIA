@@ -7,6 +7,10 @@ root__core__graphWeb [label="KokoroGraphWebPart" fillcolor="#eef3fb"];
 root__agent [label="MiaAgent" fillcolor="#eef3fb"];
 root__webPart [label="MiaWeb" fillcolor="#eef3fb"];
 }
+ext_modelServer [label="outside: modelServer" shape=box style="filled,dashed" fillcolor="#f2f2f2"];
+ext_databaseServer [label="outside: databaseServer" shape=box style="filled,dashed" fillcolor="#f2f2f2"];
+ext_web [label="outside: web" shape=box style="filled,dashed" fillcolor="#f2f2f2"];
+ext_scholar [label="outside: scholar" shape=box style="filled,dashed" fillcolor="#f2f2f2"];
 root__core__services -> root__core__graphWeb [label="graphsToWeb"];
 root__core__services -> root__core__graphWeb [label="contextToWeb"];
 root__core__services -> root__agent [label="setupLink"];
@@ -19,4 +23,8 @@ root__core__services -> root__agent [label="storeLink"];
 root__core__services -> root__agent [label="modelAccessLink"];
 root__agent -> root__core__graphWeb [label="accessCheckLink"];
 root__agent -> root__webPart [label="chatLink"];
+ext_modelServer -> root__core__services [style=dashed];
+ext_databaseServer -> root__core__services [style=dashed];
+ext_web -> root__core__services [style=dashed];
+ext_scholar -> root__core__services [style=dashed];
 }

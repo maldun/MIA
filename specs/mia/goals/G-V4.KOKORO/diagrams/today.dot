@@ -33,6 +33,9 @@ root__n6__n6_1 [label="N-6 1 BuilderWorkflow" fillcolor="#eef3fb"];
 root__n6__n6_2 [label="N-6 2 BuilderCommand" fillcolor="#eef3fb"];
 }
 }
+ext_modelServer [label="outside: modelServer" shape=box style="filled,dashed" fillcolor="#f2f2f2"];
+ext_web [label="outside: web" shape=box style="filled,dashed" fillcolor="#f2f2f2"];
+ext_scholar [label="outside: scholar" shape=box style="filled,dashed" fillcolor="#f2f2f2"];
 root__n1__n1_2 -> root__n1__n1_1 [label="IF-111"];
 root__n1__n1_3 -> root__n1__n1_1 [label="IF-112"];
 root__n2__n2_4__n2_4_3 -> root__n2__n2_4__n2_4_1 [label="IF-401"];
@@ -55,4 +58,7 @@ root__n2__n2_4__n2_4_1 -> root__n4__n4_1 [label="IF-105"];
 root__n2__n2_1 -> root__n6__n6_2 [label="IF-106"];
 root__n2__n2_1 -> root__n5 [label="IF-106"];
 root__n6__n6_1 -> root__n2__n2_1 [label="IF-107"];
+ext_modelServer -> root__n2__n2_4__n2_4_1 [style=dashed];
+ext_web -> root__n2__n2_4__n2_4_2 [style=dashed];
+ext_scholar -> root__n2__n2_4__n2_4_2 [style=dashed];
 }

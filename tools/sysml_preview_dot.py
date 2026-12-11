@@ -2,7 +2,8 @@
 """Draw one package of a SysML v2 text model as a Graphviz graph: part usages as nested clusters, every
 `interface <name> : <Link> connect a.p to b.q;` as an edge between the leaf parts the two ports resolve to
 (following `bind port = child.port;` down the tree), labelled IF-nnn when the name is if<nnn>[a-z]. Comments
-starting HIDDEN or GAP inside a part def become notes (red for HIDDEN). Made for the KOKORO architecture preview
+starting HIDDEN or GAP inside a part def become notes (red for HIDDEN). The root part def's boundary
+ports (`bind port = child.port;`) are drawn as grey dashed boxes "outside: <port>" with a dashed edge to their part. Made for the KOKORO architecture preview
 (D-970); the parser is regex and brace matching, not a SysML parser: the model must parse with tools/check_sysml.sh first.
 
   python3 -I tools/sysml_preview_dot.py MODEL.sysml PACKAGE ROOT_PART_DEF OUT.dot
@@ -58,5 +59,11 @@ def walk(path, d, depth):
         src_ = resolve(path + "." + a, kd[a], ap); dst = resolve(path + "." + b, kd[b], bp)
         edges.append('%s -> %s [label="%s"];' % (src_.replace(".", "__"), dst.replace(".", "__"), re.sub(r"^if(\d+)[a-z]?$", r"IF-\1", name)))
 walk("root", root_def, 0)
+# the root's boundary ports are the providers outside the system: one box each, an edge to the part the port resolves to
+for port, target in binds(root_def).items():
+    child, cport = target.split(".")
+    leaf = resolve("root." + child, dict(children(root_def))[child], cport)
+    lines.append('ext_%s [label="outside: %s" shape=box style="filled,dashed" fillcolor="#f2f2f2"];' % (port, port))
+    edges.append('ext_%s -> %s [style=dashed];' % (port, leaf.replace(".", "__")))
 lines += edges + ["}"]
 open(out, "w").write("\n".join(lines))

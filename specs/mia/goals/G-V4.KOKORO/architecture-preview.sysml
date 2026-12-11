@@ -283,13 +283,14 @@ package KOKORO_Preview_Cut {
     port def GraphsPort        { in item request : Request; out item answer : Answer; }   // today IF-203 plus the edit semantics (FR-116)
     port def ContextPort       { in item request : Request; out item answer : Answer; }   // NEW: build a context graph, confirm, read confirmed items
     port def EvaluationPort    { in item request : Request; out item answer : Answer; }   // today IF-105, lifted
-    port def StorePort         { in item request : Request; out item answer : Answer; }   // today IF-102 plus table registration
+    port def StorePort         { in item request : Request; out item answer : Answer; }   // today IF-102 plus table registration; own records per agent, core records shared (D-971, FR-121)
     port def ModelAccessPort   { in item request : Request; out item answer : Answer; }   // NEW: the turn queue, profiles as a value, the switch
     port def AccessCheckPort   { in item request : Request; out item answer : Answer; }   // NEW: declared by the core, provided by the agent: who may read, who may change
     port def ChatApiPort       { in item request : Request; out item answer : Answer; }   // today IF-101
     port def GraphApiPort      { in item request : Request; out item answer : Answer; }   // today IF-104, now served by the core's graph web part
     port def BuildRoutePort    { in item request : Request; out item answer : Answer; }   // today IF-106, now served by the core's graph web part
     port def ModelServerPort   { in item request : Request; out item answer : Answer; }   // IF-103
+    port def DatabaseServerPort{ in item request : Request; out item answer : Answer; }   // NEW (D-971): the shared database server, outside every agent
     port def WebSourcePort     { in item request : Request; out item answer : Answer; }   // IF-404
     port def ScholarSourcePort { in item request : Request; out item answer : Answer; }   // IF-405
 
@@ -315,7 +316,8 @@ package KOKORO_Preview_Cut {
         port context : ~ContextPort;
     }
     part def KokoroCoreServices {
-        doc /* Store with core tables and the storage layer (today N-3), model access with the turn queue (today in pipeline_model and
+        doc /* The connector to the store: the storage layer with its rules, the file and database backends, the core tables and their schema
+               files, table registration with one name space per agent and notices that carry their owner (today N-3 without the server, D-971), model access with the turn queue (today in pipeline_model and
                Communicator), workflow management and the edit semantics (today N-2.3 and part of N-2.1), execution with both runners,
                toolbox, sandbox, generic tools and the run log (today N-2.4, D-965), the context-graph builder and read_context (today N-6),
                the evaluation harness with scorers as plug-ins (today N-4.1). Inside: today's IF-102, IF-202, IF-203, IF-301, IF-302,
@@ -329,6 +331,7 @@ package KOKORO_Preview_Cut {
         port store : StorePort;
         port modelAccess : ModelAccessPort;
         port modelServer : ~ModelServerPort;
+        port databaseServer : ~DatabaseServerPort;
         port web : ~WebSourcePort;
         port scholar : ~ScholarSourcePort;
     }
@@ -345,6 +348,7 @@ package KOKORO_Preview_Cut {
         port buildRoute : BuildRoutePort;
         port accessCheck : ~AccessCheckPort;
         port modelServer : ~ModelServerPort;
+        port databaseServer : ~DatabaseServerPort;
         port web : ~WebSourcePort;
         port scholar : ~ScholarSourcePort;
         part services : KokoroCoreServices;
@@ -363,6 +367,7 @@ package KOKORO_Preview_Cut {
         bind buildRoute = graphWeb.buildRoute;
         bind accessCheck = graphWeb.accessCheck;
         bind modelServer = services.modelServer;
+        bind databaseServer = services.databaseServer;
         bind web = services.web;
         bind scholar = services.scholar;
     }
@@ -395,6 +400,7 @@ package KOKORO_Preview_Cut {
 
     part def N0_MIA_Cut {
         port modelServer : ~ModelServerPort;
+        port databaseServer : ~DatabaseServerPort;   // outside MIA: shared by every agent on the host (D-971)
         port web : ~WebSourcePort;
         port scholar : ~ScholarSourcePort;
         part core : KokoroCore;
@@ -411,6 +417,7 @@ package KOKORO_Preview_Cut {
         interface accessCheckLink : AccessCheckLink connect agent.accessCheck to core.accessCheck;
         interface chatLink : ChatApiLink connect agent.chatApi to webPart.chatApi;
         bind modelServer = core.modelServer;
+        bind databaseServer = core.databaseServer;
         bind web = core.web;
         bind scholar = core.scholar;
         // the browser reaches core.graphApi and core.buildRoute through MiaWeb's server; one origin, one session (today IF-104, IF-106)

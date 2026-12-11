@@ -2,14 +2,14 @@
 
 **Status:** Approved
 **Owner:** Stefan Reiterer   **Date:** 2026-12-11
-**Project / deliverable:** MIA, subgoal KOKORO of G-V4 (D-756). Scope widened by the owner on 2026-12-11 to the whole system. IDs FR-112 to FR-120, NFR-027 to NFR-030, STAB-005 and STAB-006 are taken from the register. Facts: `research.md`. The agent's conclusions and the proposed cut: `findings.md`. The owner's Explore decisions of 2026-12-11 (D-960 to D-967) are in §6, "Decisions of this Explore".
+**Project / deliverable:** MIA, subgoal KOKORO of G-V4 (D-756). Scope widened by the owner on 2026-12-11 to the whole system. IDs FR-112 to FR-121, NFR-027 to NFR-030, STAB-005 and STAB-006 are taken from the register. Facts: `research.md`. The agent's conclusions and the proposed cut: `findings.md`. The owner's Explore decisions of 2026-12-11 (D-960 to D-967, D-971, D-972) are in §6, "Decisions of this Explore". **Changed after the approval:** FR-121 was added on 2026-12-11 by D-972, and the FR-114 outcome relaxed by D-974; the owner confirms both.
 
 ## 1. Context and goal
 MIA's core is the part that runs workflows, keeps and checks graphs, builds and reads context graphs, evaluates workflows, and reaches the store and the model. The owner wants it as a part of its own, so that other agents can be built on it; MIA keeps behaving as before. Today the core and MIA's character, chat and web page are woven together: the core imports a page module, the store carries MIA's records, and the wiring is done by the web page. The goal is a core that knows nothing of MIA, and a MIA that uses the core like any other agent would. Stages (D-756 (3), a given constraint): first a part inside MIA's repository, then a repository of its own.
 
 ## 2. Scope
 ### In scope
-FR-112 to FR-120, NFR-027 to NFR-030, STAB-005, STAB-006. Covers the whole system: store, model access, graphs and their rules and edits, runs, the toolbox and the generic tools (D-965), context graphs and their builder, the evaluation of workflows, run records and their replay, the graph pages as an optional part of the core (D-963), and the line between core, MIA and her web interface.
+FR-112 to FR-121, NFR-027 to NFR-030, STAB-005, STAB-006. Covers the whole system: store, model access, graphs and their rules and edits, runs, the toolbox and the generic tools (D-965), context graphs and their builder, the evaluation of workflows, run records and their replay, the graph pages as an optional part of the core (D-963), and the line between core, MIA and her web interface.
 ### Out of scope (non-goals)
 - New behaviour for MIA's users: new skills, a new chat, the router (G-V4.CHATPIPE).
 - Retiring the old way of running the UI skills (G-V4.GRAPHAPI.SWITCH).
@@ -24,7 +24,7 @@ None yet.
 | Candidate goal | What users get (outcome) | Likely in scope | Why this cut (what it lets us check early) |
 |---|---|---|---|
 | KOKORO.SEAMS (first slice of stage 1) | nothing visible: MIA as before, but the core no longer reaches into MIA or the page | FR-113, FR-114, FR-115, FR-116, NFR-027, NFR-028 | the riskiest part is checked before any file moves |
-| KOKORO.FOLDER (stage 1) | another agent can be built on the core inside MIA's repository | FR-112, FR-117, FR-118, FR-120, NFR-029, NFR-030, STAB-005 | OC-2 shown with a minimal second agent |
+| KOKORO.FOLDER (stage 1) | another agent can be built on the core inside MIA's repository | FR-112, FR-117, FR-118, FR-120, FR-121, NFR-029, NFR-030, STAB-005 | OC-2 shown with a minimal second agent |
 | KOKORO.REPO (stage 2) | the core lives in its own repository and MIA names the version she uses | FR-119, STAB-005, STAB-006 | OC-1 shown again on the pinned version |
 Split proposal and the reasons: `findings.md` §3. The owner and Plan decide.
 
@@ -37,7 +37,7 @@ Split proposal and the reasons: `findings.md` §3. The owner and Plan decide.
 - FR-113: The system shall keep MIA's behaviour identical when she runs on the separated core, after each stage (D-961).
   - Outcome: Given the same inputs, settings, stored graphs and records, when MIA runs on the separated core, then she does exactly what she did before: the same steps in the same order, the same requests to the model with the same words, schemas and settings, the same records written, the same messages, events and refusals, and every recorded run replays with the same result. No intended difference is allowed. Model answers are compared through the requests sent and through replay, not by asking the model again, because the model itself does not repeat exactly (`research.md` §9). This holds after stage 1 and again after stage 2. (OC-1)
 - FR-114: The system shall keep everything of MIA's character, chat and page out of the core; an agent hands in what is its own.
-  - Outcome: Given the core, when anyone looks through it, then it holds no persona, no name of MIA, no emotion words, no voice or character, no chat page and no records of MIA's kind (votes, memories, chat history). MIA's own records, functions, ways of scoring and texts are handed in by MIA, and the core works when they are absent.
+  - Outcome: Given the core, when anyone looks through it, then it holds no persona, no emotion words, no voice or character, no chat page and no records of MIA's kind (votes, memories, chat history). A default value may still name MIA (a user name, an author, a fallback text) when every agent can replace it through its own settings; a second agent that replaces them sees none of them (relaxed after the approval, D-974). MIA's own records, functions, ways of scoring and texts are handed in by MIA, and the core works when they are absent.
 - FR-115: The system shall let an agent set the core up in one step from its own settings.
   - Outcome: Given an agent's settings (where its data lives, which store, which models), when the agent starts, then one step gives it the store, the model access, the runs, the graphs, the context graphs and the evaluation, without copying MIA's start-up. MIA starts through the same step.
 - FR-116: The system shall give the same result for a change of a graph, its check, its playback and its restore, whoever asks for it.
@@ -57,6 +57,8 @@ Split proposal and the reasons: `findings.md` §3. The owner and Plan decide.
 
 - FR-120: The system shall offer its graph pages to any agent built on the core, as an optional part (D-963).
   - Outcome: Given an agent on the core that switches the graph pages on and names who may change graphs, when its owner opens them, then they see, change, check, play back, restore and build graphs exactly as MIA's owner does today, and a person the agent does not name as owner can only read. MIA uses the same pages. An agent that leaves them off runs without them.
+- FR-121: The system shall let several agents keep their records in one shared store, each apart from the others, while the core's records are shared (D-971, D-972; added after the approval).
+  - Outcome: Given MIA and a second agent on the same store, when both keep records of the same kind and name (for example a memory), then each sees only its own; both see the same workflow graphs, context graphs, versions, edit records and trust marks, and a change one makes is noticed by the other; a change notice of one agent's own records does not reach the other. MIA's records from before stay hers without being converted (FR-118).
 ### 3.2 Non-functional requirements
 - NFR-027 (Maintainability, modularity): The core depends on nothing of MIA and nothing of the web interface.
   - Outcome: Given a change in MIA's persona, chat, voice, character or web page, when it is made, then nothing in the core needs to change. With MIA's parts and the web interface removed, the core's own checks still run.
@@ -124,7 +126,8 @@ See `research.md` (facts with file:line) and `findings.md` (18 findings and the 
 | The architecture model connects almost none of its interfaces (finding 10b) | the cut cannot be stated or checked in the model | Plan: a port and a connection per interface first, then the core's boundary |
 | The name "kokoro" is also the voice engine's | confusion in settings and logs | decided: the core's folder and import name is `mia_kokoro` (D-966), a note for the HLS |
 | EDITPLUS and GRAPHAPI.CODE not merged | start date | D-756 (2); EDITPLUS's edit code moves with the edit semantics into the core (finding 16) |
-| Two agents on one model server and one store at the same time | co-existence, queue fairness | open; not required by OC-2; Plan asks whether it is wanted |
+| Two agents on one store | records mixed between agents | decided: FR-121 (D-971, D-972): own records per agent, the core's records shared; the store itself stays outside the core, the core holds the connector |
+| Two agents on one model server at the same time | queue fairness | open; not required by OC-2; Plan asks whether it is wanted |
 
 ### Decisions of this Explore (owner, 2026-12-11)
 | ID | Decision |
@@ -137,6 +140,11 @@ See `research.md` (facts with file:line) and `findings.md` (18 findings and the 
 | D-965 | The **generic tools** (code checks, extraction, verification, number gate, web and scholarly tools, evidence, sandbox) go **into the core** |
 | D-966 | Folder and import name of the core: **`mia_kokoro`** (repository name MIA-Kokoro unchanged) |
 | D-967 | Living prototype **accepted**: an MVP (a minimal second agent on the seamed core), started after the TLS is approved and a run is authorized |
+| D-971 | **One shared store:** the store (the database server) is outside the core; the core holds the connector. Each agent's own records carry its name; the core's records (graphs, versions, edit records, trust, context graphs, runs) are shared; change notices carry their owner |
+| D-972 | Several agents on one store **inside KOKORO**, MIA unchanged (her records keep their names through a default); FR-121 added after the approval |
+| D-973 | **One AgentParts per agent**, handed to each instance through the set-up; no module globals, no fallback to MIA by name; the agent's name is the name space of its own records. The protected tests that build the store and the core without an agent are amended in Plan |
+| D-974 | FR-114 **relaxed**: a default value naming MIA may stay in the core if every agent can replace it through its settings |
+| D-975 | Prototype run 01 carry-over: the proof scripts become the start of Plan's checks, the documents its starting text, seams 1 and 3 adopted, seams 2, 4 and 5 adapted to D-973 |
 
 ### Prototype decisions
 | Item | Decision | Report or reason |
