@@ -508,7 +508,7 @@ package MIA_Architecture {
                    drop alone saves nothing (REQ-GA-032, D-788) (REQ-GA-140 to 145, REQ-GA-043 as changed). Uses the places offered by
                    viewer.js (EDIT's editor interface); adapted test-first from round 02's arrangement.js (reuse map R6, keep+tests).
                    Behaviour: MIA_Behavior::KeepThenArrangement, SaveArrangementPress. */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/editor.js", "graph_app/api.js", "graph_app/viewer.js"); }
         }
         part copyForm {
             doc /* Target (G-V4.EDITPLUS, HR-004, HR-006, HR-014, FR-94): the copy form in the left column for a selected step of the
@@ -518,7 +518,7 @@ package MIA_Architecture {
                    one band line, the source graph staying shown (D-799); a refusal named in words in the form, its choices kept;
                    everything put in as text (REQ-GA-146 to 152). Adapted from round 03's copy-panel.js (reuse map R8).
                    Behaviour: MIA_Behavior::CopyFromForm. */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/editor.js", "graph_app/api.js"); }
         }
         part readOnlyNotice {
             doc /* Target (G-V4.EDITPLUS, HR-008, HR-009, FR-95): while route 2 answers `live_reachable: false`, or after a write answered
@@ -528,7 +528,7 @@ package MIA_Architecture {
                    to the notice with the time of the try; an answer `copy: "behind"` said in one band line (D-794) (REQ-GA-153 to 157,
                    159, REQ-GA-017 as changed). Read-only from `store.live_reachable` and `me.owner` only, no new field (D-471 (3)).
                    Behaviour: MIA_Behavior::EditorWriteStates. */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/store-note.js", "graph_app/viewer.js", "graph_app/editor.js"); }
         }
         part nodeEditor {
             doc /* Edits one node or edge as a JSON document; saving creates a new version. Superseded for the graph app by editorCore (G-V4.EDIT, REQ-GA-002 refined by FR-68, FR-92). */
