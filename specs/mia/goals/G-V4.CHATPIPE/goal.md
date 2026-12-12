@@ -72,6 +72,11 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 | 5a | Retiring the punishment changes tests and requirements: `tests/test_chat_backend.py`, `test_converse_behaviours.py`, `test_behaviour.py` mention penalties (5 places, not protected); CT-3 and BF-2 of `baseline-requirements.md` already say penalties never show as user messages and never stay in the history; I did not check the wording of IF-101 and IF-201 for it | amendment only if a protected test names the penalty; otherwise ordinary tasks |
 | 6 | Labels: about 40 to 60 routing cases and the answer-quality cases | the owner labels; drafts go to `specs/mia/eval-drafts/` |
 
+## Findings for Plan (noted for this goal, not yet a requirement or test)
+| # | Finding | Evidence |
+|---|---|---|
+| F-1 | A chat turn waits without a limit when the model server hangs: the owner saw MIA hang for about 4 minutes with no answer and no error. Plan should state a timeout for model calls of the chat and what the owner sees when it fires (and a failing test first, per the project rules). The hang itself was a GPU driver reset, not MIA code | 2026-12-12 (from `journalctl`): chat request at 17:23:33; `llama-server` task 42 never finished; amdgpu ring timeout at 17:27:16, MES hang, two GPU resets (MODE1) 17:27:18 to 17:27:28, `llama-server` aborted (core dump); after Ollama reloaded the model at 17:27:30, the next calls worked |
+
 ## Phases
 | Phase | State | Record or reason |
 |---|---|---|
