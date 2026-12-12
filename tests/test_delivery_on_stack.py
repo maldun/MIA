@@ -3,7 +3,7 @@ frontend has no container of its own.
 Stage 3 (D-144): builds its own image tag of this checkout (localhost/mia:vpb005-<run>, never pulling, without network), starts a copy of deploy/compose.yaml under its own
 project (mia-vpb005-<run>) on 127.0.0.1 only, with the Ollama that runs on the host (OLLAMA_URL, as tests/smoke/smoke_stack.py; never the stack's
 ollama profile), loads the page over the stack's http front in headless Chromium (localhost/mia-browser, D-141, as tests/test_page_requests.py)
-and removes what it started (containers, every volume of the project, also the anonymous ones, network, image tag). Skipped, never passed, without podman, podman-compose, an image or the
+and removes what it started (containers, every volume of the project, also the anonymous ones, network, image tag), and unloads the models it brought into the host's model server. Skipped, never passed, without podman, podman-compose, an image or the
 model server. Run on the host with: python3 tests/test_delivery_on_stack.py  (about a minute)"""
 import json
 import os
@@ -32,6 +32,7 @@ PROJECT = "mia-vpb005-" + RUN_ID
 IMAGE = "localhost/mia:vpb005-" + RUN_ID
 BROWSER_IMAGE = "localhost/mia-browser"
 OLLAMA = os.environ.get("MIA_SMOKE_OLLAMA", "http://host.containers.internal:11434")    # the model server on the host, as the smoke tests
+HOST_OLLAMA = OLLAMA.replace("host.containers.internal", "127.0.0.1")                    # the same server, seen from this process
 SERVICES = {"mia", "graph", "https", "searxng"}                                          # without the profiles ollama and db
 DRIVER = os.path.join(HERE, "browser", "page_requests.py")
 SOUND = "/static/chat/sound.js"
@@ -83,10 +84,35 @@ def cannot_run():
     if absent:
         return "images missing (a test never pulls an image): %s" % absent
     try:
-        urllib.request.urlopen(OLLAMA.replace("host.containers.internal", "127.0.0.1") + "/api/tags", timeout=5)
+        urllib.request.urlopen(HOST_OLLAMA + "/api/tags", timeout=5)
     except OSError:
         return "no model server answers at " + OLLAMA
     return None
+
+
+def post_or_get(url, body=None):
+    """the answer of the model server: GET without a body, POST with one"""
+    return urllib.request.urlopen(urllib.request.Request(url, data=body), timeout=30).read()
+
+
+def stack_models():
+    """the models the stack can load, by the names the model server reports them with"""
+    with open(os.path.join(ROOT, "deploy", "setup_cfg.compose.json"), encoding="utf-8") as fp:
+        config = json.load(fp)
+    names = [config[key] for key in ("version", "version_light", "version_tiny") if config.get(key)]
+    return {name if ":" in name else name + ":latest" for name in names}
+
+
+def loaded_models(server=post_or_get):
+    """the names of the models the server holds in memory"""
+    return {model["name"] for model in json.loads(server(HOST_OLLAMA + "/api/ps"))["models"]}
+
+
+def unload_new(before, server=post_or_get):
+    """unloads the stack's models that were not in memory before the run: the model server is the machine's own, and keep_alive would
+    hold a large model on the GPU long after the test"""
+    for name in sorted((loaded_models(server) & stack_models()) - before):
+        server(HOST_OLLAMA + "/api/generate", json.dumps({"model": name, "keep_alive": 0}).encode())
 
 
 def volumes_of(project):
@@ -140,6 +166,7 @@ class DeliveryOnStack(unittest.TestCase):
         if built.returncode != 0:
             raise AssertionError("the image does not build without network (a layer not in the cache?): " + built.stderr[-300:])
         compose = ("podman-compose", "-p", PROJECT, "-f", os.path.join(scratch, "deploy", "compose.yaml"))
+        cls.addClassCleanup(unload_new, loaded_models())              # registered first, so it runs after the stack is gone
         cls.addClassCleanup(run, "podman", "network", "rm", "-f", PROJECT + "_default")
         cls.addClassCleanup(take_down, compose, env)
         up = run(*compose, "up", "-d", "--no-build", env=env)
@@ -229,6 +256,25 @@ class CheckItself(unittest.TestCase):
         found = outside(urls, "127.0.0.1:8585")
         # Then: only the other host is left
         self.assertEqual(found, ["https://cdn.example.org/x.js"])
+
+    def test_only_the_models_the_stack_brought_into_memory_are_unloaded(self):
+        """TC-VPB-005: after the run the stack's models are unloaded; one that was loaded before and one the stack does not use stay.
+
+        Example: before {"gemma4:26b"}, after {"gemma4:26b", "gemma4:12b-it-qat", "other:latest"} -> one unload, of gemma4:12b-it-qat.
+        """
+        # Given: a model server that holds a stack model from before, one the stack loaded and one of somebody else
+        sent = []
+
+        def server(url, body=None):
+            if body is None:
+                return json.dumps({"models": [{"name": n} for n in ("gemma4:26b", "gemma4:12b-it-qat", "other:latest")]}).encode()
+            sent.append((urlsplit(url).path, json.loads(body)))
+            return b"{}"
+
+        # When: the stack's models are unloaded
+        unload_new({"gemma4:26b"}, server)
+        # Then: only the one the stack brought into memory
+        self.assertEqual(sent, [("/api/generate", {"model": "gemma4:12b-it-qat", "keep_alive": 0})])
 
 
 if __name__ == "__main__":
