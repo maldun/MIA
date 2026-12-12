@@ -383,9 +383,10 @@ test('TC-GA-155 REQ-GA-155: a write refused for the store keeps the working copy
 test('TC-GA-156 REQ-GA-156: "Try again" asks route 2 once and, when the live store answers, gives Keep back with the same working copy', async (t) => {
   // Example: 60 s without a press -> no GET /api/v2/store; one press -> exactly one; live_reachable true -> #edit-keep offered, "editing",
   // no notice; Keep -> PUT with expected_version 4 and the two entries of before.
-  // Given the state after TC-GA-155, with a fake clock
-  const { root, mock, editor, added } = await refusedKeep();
+  // Given the state after TC-GA-155, with a fake clock that runs from before the page opens (A-273: a timer armed at start or at the 503
+  // is then a fake timer, and the tick below fires it)
   const clock = fakeClock(t, Date.UTC(2026, 10, 29, 11, 0, 0));
+  const { root, mock, editor, added } = await refusedKeep();
   const asked = () => mock.requests.filter((r) => r.method === 'GET' && r.path === STORE).length;
   const start = asked();
   // When 60 s pass without a press

@@ -105,7 +105,7 @@ test('TC-GA-201 REQ-GA-201: confirm selected removes the mark of the 20 selected
   await settle();
   // Then exactly one version was written, holding 20 confirmed items and 20 still marked
   const puts = writes(mock);
-  assert.deepEqual(puts.map((r) => [r.method, r.path]), [['PUT', '/api/v2/graphs/ctx.t']]);
+  assert.deepEqual(puts.map((r) => [r.method, r.path]), [['PUT', '/api/v2/graphs/ctx.t'], ['PUT', '/api/v2/graphs/ctx.t/arrangement']]);
   const versions = await stored(mock, '/api/v2/graphs/ctx.t/versions');
   assert.equal(versions.length, 2);
   const now = (await stored(mock)).graph;
