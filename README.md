@@ -114,7 +114,7 @@ MIA with Ollama, SearXNG, the graph page, an HTTPS front and PostgreSQL as conta
     - "moods_file":"moods.json", "mood_hold_minutes":10, (optional: the phrases of the mood line (edit them to match MIA's personality) and how long a mood stays after the last answer)
     - "expression_model":"gemma4:12b-it-qat", "expression_temperature":0.7, "feedback_log":"data/feedback_log.jsonl", (optional: expressions from a description in the expression editor. The model defaults to the one MIA is using right now (same options, so Ollama does not reload anything); the log keeps what you kept, edited or rejected, and is used as examples in later requests)
     - "tailscale":true, "public_hosts":["mia.example.ts.net"], (optional, off by default: publish MIA in your tailnet at start with `tailscale serve`; `public_hosts` are more host names pages may be loaded from. The tailnet name of this machine is found automatically if Tailscale is installed)
-    - "gfx_version":"11.0.0", (flag used for roc)
+    - "gfx_version":null, (HSA_OVERRIDE_GFX_VERSION for the Ollama container; leave null: an RX 7000 card such as the RX 7800 XT runs natively, and the old 11.0.0 override caused GPU hangs on it)
     - "history_file":"memories.json" (MIA's memory)
     - "search_backends":["searxng","duckduckgo"], "searxng_port":8590, "searxng_url":null, "searxng_autostart":true, (the web search of the research: backends in order, the SearXNG port (the same key is read by `tools/searxng/run.sh`) or its full address for another machine, and whether MIA starts the existing container `mia-searxng` at launch when SearXNG does not answer; see ui/README.md "Core, phase 5j")
     - "search_results":8, "search_results_shown":5, "web_timeout":[5,15], "web_max_bytes":2000000, "web_max_chars":30000, (how many results a search keeps and `/search` shows; connect and read timeout in seconds; the largest page body and the longest page text the fetcher takes)
@@ -232,7 +232,7 @@ Notes
 ==================
 - It may be necessary to reset before if docker makes problem ... e.g. with podman do `podman system reset`
 - Options of the removed engines (`tts_engine`, `tts_model`, `tts_device`, `voice_model`, `voice_sample`, `rvc_*`) in an older `setup_cfg.json` are ignored; `"rvc_enabled": true` or a `tts_engine` other than `kokoro` stops the start with a message that says what to change.
-- Also set your GLX proeprly with AMD cards, in my case it was: `os.environ["HSA_OVERRIDE_GFX_VERSION"] = "11.0.0"` check the correct one for your card!
+- AMD cards: set `HSA_OVERRIDE_GFX_VERSION` (`gfx_version`) only if ROCm does not know your card; an override that names another chip can hang the GPU.
 - Downloads of bark can be faulty re-download fine_2.pt manually if you want to use bark for tts.
 - This is tested for my setup. When other test it and hare intall notes I am happy to share them.
 - Check if browser allows autoplay of sound files.

@@ -25,7 +25,7 @@
   "voice_effect":"anime",
   "sentence_pause":0.3,
   "cpu_threads":6,
-  "gfx_version":"11.0.0",
+  "gfx_version":null,
   "history_file":"memories.json",
   "long_time_history_file":"long_time_history.json",
   "searxng_port": 8590,
