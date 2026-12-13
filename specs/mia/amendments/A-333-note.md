@@ -23,4 +23,4 @@ git commit -m "test: A-333 three more protected tests follow the new review and 
 ```
 
 ## Approval
-- [ ] A-333 approved by the owner
+- [X] A-333 approved by the owner

@@ -100,4 +100,4 @@ No blocker. No finding needs a protected-test change.
 - Quality-model evidence (quality.md), deferrals: none specific to this goal found.
 
 ## 7. Sign-off
-- [ ] Verified, approved by the owner
+- [X] Verified, approved by the owner
