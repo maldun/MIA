@@ -62,3 +62,63 @@
 | REQ-KOK-049 | requirement | b1d6bf709237 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: accepted as a group in the questionnaire of 2026-12-14 (Plan step 1b review) |
 | REQ-KOK-050 | requirement | 5c81d3ba87c2 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: accepted as a group in the questionnaire of 2026-12-14 (Plan step 1b review) |
 | REQ-KOK-051 | requirement | a375448300e2 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: accepted as a group in the questionnaire of 2026-12-14 (Plan step 1b review) |
+| group:SU | group | 54ab80e9236c | Mal'Dun Finsterschreck | 2026-12-14 | approved | re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-001 | requirement | 5e3edbd81c62 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:SU: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-002 | requirement | 066b823a410b | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:SU: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-003 | requirement | 33cb4805848c | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:SU: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-004 | requirement | 18af23473b1b | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:SU: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-005 | requirement | b16f17f018ae | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:SU: re-logged after the status change to Approved (fingerprint) |
+| group:RG | group | df5e2a871888 | Mal'Dun Finsterschreck | 2026-12-14 | approved | re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-006 | requirement | 7deb967d9b8b | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:RG: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-007 | requirement | 643e36c64e4b | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:RG: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-008 | requirement | f4b0dbcc34ba | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:RG: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-009 | requirement | 5d526f720803 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:RG: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-010 | requirement | b99c22b89668 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:RG: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-011 | requirement | d22bad156fc8 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:RG: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-012 | requirement | 1a988ae2af5f | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:RG: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-013 | requirement | 98e33f75a515 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:RG: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-014 | requirement | a49fb37ccde6 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:RG: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-015 | requirement | 8ce5026525bf | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:RG: re-logged after the status change to Approved (fingerprint) |
+| group:CX | group | ed728cc4c1c9 | Mal'Dun Finsterschreck | 2026-12-14 | approved | re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-016 | requirement | 014d8c36bbf9 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:CX: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-017 | requirement | 451e8f4e2c4a | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:CX: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-018 | requirement | 6a73c2bd2986 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:CX: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-019 | requirement | 26814759c593 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:CX: re-logged after the status change to Approved (fingerprint) |
+| group:MA | group | e48cebd71319 | Mal'Dun Finsterschreck | 2026-12-14 | approved | re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-020 | requirement | 289e48317f88 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:MA: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-021 | requirement | 23915e89aa96 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:MA: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-022 | requirement | 99e32f889ac8 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:MA: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-023 | requirement | 8d0f768f31b1 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:MA: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-024 | requirement | 370511bd3637 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:MA: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-025 | requirement | f2cbf1f70a6a | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:MA: re-logged after the status change to Approved (fingerprint) |
+| group:AC | group | c2ca9895d734 | Mal'Dun Finsterschreck | 2026-12-14 | approved | re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-026 | requirement | 0827c5b4cff1 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:AC: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-027 | requirement | 11dd83ee8daf | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:AC: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-028 | requirement | 0a736f420322 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:AC: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-029 | requirement | 18bfe492802c | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:AC: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-030 | requirement | 33fd481c415e | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:AC: re-logged after the status change to Approved (fingerprint) |
+| group:ED | group | 96b082d4b569 | Mal'Dun Finsterschreck | 2026-12-14 | approved | re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-031 | requirement | ec1017a19240 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:ED: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-032 | requirement | 4cc0f849cdd1 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:ED: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-033 | requirement | 1468417d6e62 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:ED: re-logged after the status change to Approved (fingerprint) |
+| group:IM | group | f6d002ffc897 | Mal'Dun Finsterschreck | 2026-12-14 | approved | re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-034 | requirement | a21f457a3cf0 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:IM: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-035 | requirement | 6254999544e9 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:IM: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-036 | requirement | baae84c86f7d | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:IM: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-037 | requirement | a20ab8aef383 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:IM: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-038 | requirement | 5bf8a90d281a | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:IM: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-039 | requirement | 17fe136d6533 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:IM: re-logged after the status change to Approved (fingerprint) |
+| group:DA | group | 5e63119c8654 | Mal'Dun Finsterschreck | 2026-12-14 | approved | re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-040 | requirement | 2f6cf1a34ddb | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:DA: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-041 | requirement | 76d0d35f894a | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:DA: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-042 | requirement | 8c3bf06a585a | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:DA: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-043 | requirement | 8a3ffcecc4ae | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:DA: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-044 | requirement | 588cfdcc7942 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:DA: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-045 | requirement | 6a02d2de103f | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:DA: re-logged after the status change to Approved (fingerprint) |
+| group:QV | group | a34bd980e64a | Mal'Dun Finsterschreck | 2026-12-14 | approved | re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-046 | requirement | f8922c355940 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-047 | requirement | ee60655fed85 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-048 | requirement | 80562d781d5a | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-049 | requirement | 01ede83018cb | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-050 | requirement | 3add9835b353 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: re-logged after the status change to Approved (fingerprint) |
+| REQ-KOK-051 | requirement | bc4a4d951152 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: re-logged after the status change to Approved (fingerprint) |
