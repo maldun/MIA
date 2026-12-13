@@ -43,4 +43,4 @@ git commit -m "test: G-V4.REVIEWCTX acceptance, helper and smoke tests (red), A-
 After the install the agent runs the same checks from `tests/` and tags `plan-baseline` only on the owner's word.
 
 ## Approval
-- [ ] A-331 approved by the owner
+- [X] A-331 approved by the owner
