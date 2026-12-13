@@ -15,7 +15,7 @@ sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
 
 from markers import mark                                              # noqa: E402
-from storage import Storage                                           # noqa: E402
+from mia_agent import Storage                                           # noqa: E402
 from storage_files import FileBackend                                 # noqa: E402
 from workflow_library import WorkflowLibrary, WorkflowLibraryError    # noqa: E402
 

@@ -40,7 +40,7 @@ class Route(unittest.TestCase):
         import core_stores
         import graph_api_v2
         from graph_model import GraphModel
-        from storage import Storage
+        from mia_agent import Storage
         self.backend = core_stores.fresh_backend("files", self)
         self.model = GraphModel(Storage(self.backend), "owner")
         self.model.save_graph(dict(CONTEXT))

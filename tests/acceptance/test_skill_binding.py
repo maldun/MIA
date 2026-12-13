@@ -36,6 +36,7 @@ from graph_run import GraphRunner                                     # noqa: E4
 from pipeline import render                                           # noqa: E402
 from toolbox import Toolbox                                           # noqa: E402
 import common_operations as ops                                       # noqa: E402
+import mia_agent                                                  # noqa: E402
 import pipeline_graph                                                 # noqa: E402
 import skill_converter                                                # noqa: E402
 import skill_store                                                    # noqa: E402
@@ -94,7 +95,7 @@ class SkillBinding(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(calls[0]["messages"][-1]["content"], render(view["body"]["template"], {"text": text, "guide": view["params"]["guide"]["default"]}))
         self.assertEqual(calls[1]["messages"][-1]["content"], render(view["body"]["template"], {"text": text, "guide": "my guide"}))
-        apply_rules = ops.FUNCTIONS["apply_rules"]
+        apply_rules = mia_agent.functions()["apply_rules"]
         said = "**Hello** and *emphasis* here"
         self.assertEqual(self.ok(lambda: self.box.run("rule.speech.no_bold", {"text": said}), "rule default"), apply_rules(said, rules=["speech.no_bold"], repair=True))
         both = ["speech.no_bold", "speech.no_emphasis"]
@@ -154,7 +155,7 @@ class SkillBinding(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0]["messages"][-1]["content"], render(view["body"]["template"], {"question": question}))
         self.assertEqual(calls[0]["profile"], skill["model"]["profile"])
-        self.assertEqual(result.values["var.plan"], ops.FUNCTIONS["normalize_plan"](plan=reply, question=question))
+        self.assertEqual(result.values["var.plan"], mia_agent.functions()["normalize_plan"](plan=reply, question=question))
 
     @mark.req("REQ-WFM-058")
     def test_an_untrusted_entry_refuses_the_run_before_any_node_ran(self):

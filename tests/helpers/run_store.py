@@ -66,7 +66,7 @@ class ThrowAwayStore:
 
     def __init__(self):
         from graph_model import GraphModel
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         self.folder = tempfile.mkdtemp(prefix="run-store-")
         self.model = GraphModel(Storage(FileBackend(self.folder)), "anna")

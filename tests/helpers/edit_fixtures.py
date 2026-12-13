@@ -69,7 +69,7 @@ def put_lost_member(backend, gid="odd.lost"):
 def save_graph(backend, graph, author=OWNER):
     """save one version through the real Workflow management (CORE's GraphModel); fails loudly when the save is refused"""
     import graph_model
-    from storage import Storage
+    from mia_agent import Storage
     saved = graph_model.GraphModel(Storage(backend), author=author).save_graph(copy.deepcopy(graph))
     assert saved.saved, (graph["id"], saved)
     return saved.version
@@ -93,7 +93,7 @@ TOOLBOX = (("a.one", "trusted", "tested"), ("b.two", "untrusted", "retired"), ("
 def put_toolbox(backend, entries=TOOLBOX):
     """store `entries` in the toolbox of `backend` through the product's Toolbox (import, then trust and lifecycle as the owner)"""
     import json
-    from storage import Storage
+    from mia_agent import Storage
     from toolbox import Toolbox
     from workflow_library import WorkflowLibrary
     box = Toolbox(WorkflowLibrary(Storage(backend)), lambda account: account == OWNER, None)

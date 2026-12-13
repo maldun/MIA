@@ -75,7 +75,7 @@ def main(argv=None):
         print("cannot run: " + name)
         return 2
     import graph_model
-    from storage import Storage
+    from mia_agent import Storage
     model = graph_model.GraphModel(Storage(backend))
     ids = sorted(backend.ids("graphs"))
     print("store: %s, %d graphs" % (name, len(ids)))

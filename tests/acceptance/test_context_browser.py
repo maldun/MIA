@@ -104,7 +104,7 @@ def rule_graphs():
 def save(backend, graph, author="anna"):
     """one version through the real Workflow management; fails loudly when the save is refused"""
     import graph_model
-    from storage import Storage
+    from mia_agent import Storage
     saved = graph_model.GraphModel(Storage(backend), author=author).save_graph(copy.deepcopy(graph))
     assert saved.saved, (graph["id"], saved)
     return saved.version

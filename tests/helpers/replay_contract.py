@@ -49,7 +49,7 @@ def real_routes(test, kind="files", backend=None):
         import accounts
         import core_stores
         import graph_api_v2
-        from storage import Storage
+        from mia_agent import Storage
         api.accounts_store = Storage(core_stores.fresh_backend("files", test))
         for name, password in (("anna", "pw-anna"), ("ben", "pw-ben")):
             accounts.create(api.accounts_store, name, password, "contract")

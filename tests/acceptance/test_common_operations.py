@@ -24,6 +24,7 @@ from if_203_transforms import TransformLibraryMock                 # noqa: E402
 from toolbox_fakes import EventRecord                              # noqa: E402
 from call_recording import Recording, RecordingModel, ScriptedModel   # noqa: E402
 import common_operations as ops                                    # noqa: E402
+import mia_agent                                                  # noqa: E402
 import extraction                                                  # noqa: E402
 import verification                                                # noqa: E402
 import research                                                    # noqa: E402
@@ -73,12 +74,12 @@ class CommonOperations(unittest.TestCase):
         of research, extraction and verification is the same object in the module (it exists once, nothing is copied)."""
         named = sorted({n["body"]["function"] for n in self.nodes.values() if n.get("kind") == "code"})
         self.assertGreater(len(named), 30, "the shipped code nodes name fewer functions than expected: the test reads the wrong folder")
-        missing = [f for f in named if not callable(ops.FUNCTIONS.get(f))]
+        missing = [f for f in named if not callable(mia_agent.functions().get(f))]
         self.assertEqual(missing, [], "functions named by shipped nodes but not in common_operations.FUNCTIONS")
         old = {**extraction.FUNCTIONS, **verification.FUNCTIONS, **research.FUNCTIONS}
-        shared = [f for f in old if f in ops.FUNCTIONS]
+        shared = [f for f in old if f in mia_agent.functions()]
         self.assertTrue(shared, "none of the old functions of research, extraction and verification is in the common module")
-        self.assertEqual([f for f in shared if ops.FUNCTIONS[f] is not old[f]], [], "a function exists twice: the module holds another object than the old registry")
+        self.assertEqual([f for f in shared if mia_agent.functions()[f] is not old[f]], [], "a function exists twice: the module holds another object than the old registry")
 
     @mark.req("REQ-WFM-058")
     def test_a_shipped_code_transform_gives_what_the_old_function_gives(self):
@@ -104,7 +105,7 @@ class CommonOperations(unittest.TestCase):
             code = self.library.read("transforms", tid)["doc"].get("code") or ""
             if "def run(" not in code and "def stage(" not in code:
                 empty.append(tid)
-            elif node.get("kind") == "code" and node["body"]["function"] in ops.FUNCTIONS and len(code.strip().splitlines()) > 12:
+            elif node.get("kind") == "code" and node["body"]["function"] in mia_agent.functions() and len(code.strip().splitlines()) > 12:
                 long_entries.append(tid)
         self.assertEqual(empty, [], "shipped entries without a run or stage function (no code text)")
         self.assertEqual(long_entries, [], "entries of common functions that are not thin")

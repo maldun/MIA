@@ -54,7 +54,7 @@ def start(fill=None, copy=None):
         raise RuntimeError("the real provider graph_api_v2.create_app (N-2.1) cannot be imported: %s" % err)
     import accounts
     from flask import send_from_directory
-    from storage import Storage
+    from mia_agent import Storage
     from storage_files import FileBackend
     from werkzeug.serving import make_server
 

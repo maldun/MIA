@@ -117,7 +117,7 @@ def generate(api, session, seed):
     import graph_api_v2
     import graph_model
     from errors import ApiError
-    from storage import Storage
+    from mia_agent import Storage
     rng = random.Random(seed)
     gid = graph_id(seed)
     counter = [100]

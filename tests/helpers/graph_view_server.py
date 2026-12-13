@@ -52,7 +52,7 @@ def start(ids=None, page_folder=None):
         raise RuntimeError("the real provider graph_api_v2.create_app (N-2.1, Track A of G-V4.VIEW) is not built yet: %s" % err)
     import accounts
     from flask import send_from_directory
-    from storage import Storage
+    from mia_agent import Storage
     from storage_files import FileBackend
     from werkzeug.serving import make_server
 

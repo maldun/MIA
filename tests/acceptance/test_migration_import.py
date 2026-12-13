@@ -33,7 +33,7 @@ import pipeline_graph                                              # noqa: E402
 import skill_converter                                             # noqa: E402
 from graph_model import GraphModel                                 # noqa: E402
 from library import Library                                        # noqa: E402
-from storage import Storage                                        # noqa: E402
+from mia_agent import Storage                                        # noqa: E402
 
 # the six skills with an equivalence suite and the stored graph `<pipeline>@<version>` of each (the fixtures of RUN, D-490, D-495)
 SIX = {"verify_claim": "verify.single@1", "research": "research.escalate@1", "plan_question": "plan.free@1",

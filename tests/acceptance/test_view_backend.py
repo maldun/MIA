@@ -42,7 +42,7 @@ class Provider:
         except ImportError as err:
             test.fail("the real provider graph_api_v2.create_app (N-2.1, Track A of G-V4.VIEW) is not built yet: %s" % err)
         import accounts
-        from storage import Storage
+        from mia_agent import Storage
         self.backend = backend
         self.accounts_store = Storage(core_stores.fresh_backend("files", test))
         for name in ("anna", "ben"):

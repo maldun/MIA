@@ -28,7 +28,7 @@ for _path in (REPO, os.path.join(REPO, "extensions", "review"), os.path.join(REP
     if _path not in sys.path:
         sys.path.append(_path)
 
-from storage import Storage                     # noqa: E402
+from mia_agent import Storage                     # noqa: E402
 from graph_model import GraphModel              # noqa: E402
 import core_stores                              # noqa: E402
 

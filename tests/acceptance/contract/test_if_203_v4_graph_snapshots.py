@@ -53,7 +53,7 @@ class RealGraphLibrary:
     below the save path, the backend itself"""
 
     def __init__(self):
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         from workflow_library import WorkflowLibrary, WorkflowLibraryError
         folder = tempfile.mkdtemp(prefix="if203-v4-")

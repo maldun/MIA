@@ -29,7 +29,7 @@ from run_store import LIBRARY, SKILLS                     # noqa: E402
 import migration_stores as ms                             # noqa: E402
 from library import Library                               # noqa: E402
 from run_workflow import sync_skills                      # noqa: E402
-from storage import Storage                               # noqa: E402
+from mia_agent import Storage                               # noqa: E402
 from workflow_library import WorkflowLibrary              # noqa: E402
 
 ALLOWED = {"workflow_library.py", "graph_api.py"}         # the library and the IF-104 v1 routes (REQ-WFM-227)

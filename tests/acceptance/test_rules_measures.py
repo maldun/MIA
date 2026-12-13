@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(REPO, "tests", "helpers"))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
 
 from markers import mark                                                                       # noqa: E402
-from storage import Storage                                                                     # noqa: E402
+from mia_agent import Storage                                                                     # noqa: E402
 from graph_model import GraphModel                                                              # noqa: E402
 from graph_model_fakes import Script                                                           # noqa: E402
 from graph_run import GraphRunner                                                              # noqa: E402

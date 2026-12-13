@@ -38,7 +38,7 @@ from core_stores import FailingBackend, Interrupted, fixture_graph, fresh_backen
 from transfer_stores import WriteLog, clone_folder, entries                        # noqa: E402
 import migration_stores as ms                                                      # noqa: E402
 from graph_model import GraphModel                                                 # noqa: E402
-from storage import Storage                                                        # noqa: E402
+from mia_agent import Storage                                                        # noqa: E402
 from storage_files import FileBackend                                              # noqa: E402
 
 REVIEW_TOOL = "review_chat.run_review"

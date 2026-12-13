@@ -178,7 +178,8 @@ class _StorageAdapter:
             backend._query("TRUNCATE records")
         else:
             backend = _real_storage_module("storage_files").FileBackend(tempfile.mkdtemp())
-        self._store, self._error, self._layer_error = layer.Storage(backend), StorageError, layer.StorageError
+        import mia_agent
+        self._store, self._error, self._layer_error = mia_agent.Storage(backend, layer=layer), StorageError, layer.StorageError
 
     def __getattr__(self, name):
         method = getattr(self._store, name)
@@ -208,7 +209,7 @@ class _ChatApiAdapter:
     def __init__(self, answers=None, queue_limit=5, user_limit=2, review=("Shall I go on?",), review_fails=None):
         import tempfile
         from errors import ApiError
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         import accounts
         import api_sessions
@@ -467,7 +468,7 @@ class _ChatTurnAdapter:
         from chat_service import ChatError, ChatService
         from moods import MoodTracker
         from skill_digest import SkillDigestStep
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         self._answers, self._now, self._pending, self._callbacks = list(answers or []), 0.0, [], []
         folder = tempfile.mkdtemp()
@@ -562,7 +563,7 @@ class _WorkflowLibraryAdapter:
         import inspect
         import tempfile
         from errors import ServiceError
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         from workflow_library import WorkflowLibrary, WorkflowLibraryError
         self._error, self._library_error = ServiceError, WorkflowLibraryError
@@ -699,7 +700,7 @@ class _RunWorkflowAdapter:
         from core import Core
         from library import Library
         from run_workflow import RunWorkflowError, WorkflowRuns
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         from workflow_library import WorkflowLibrary
         self._error, self._provider_error = ServiceError, RunWorkflowError
@@ -816,7 +817,7 @@ class _GraphApiAdapter:
         from urllib.parse import quote
         from errors import ApiError
         from flask import Flask
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         from workflow_library import WorkflowLibrary
         import accounts

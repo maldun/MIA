@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
 
 from markers import mark                  # noqa: E402
 import harness as H                       # noqa: E402
+import mia_agent                         # noqa: E402
 from digest_score import score_digest     # noqa: E402
 from fake_model import FakeModel          # noqa: E402
 
@@ -117,7 +118,7 @@ class DigestTarget(unittest.TestCase):
 
     def run_target(self, replies, cases):
         model = ChatModel(list(replies) if isinstance(replies, list) else replies)      # the fake model consumes its list
-        harness = H.Harness(types.SimpleNamespace(runner=types.SimpleNamespace(model=model), skills={}))
+        harness = mia_agent.Harness(types.SimpleNamespace(runner=types.SimpleNamespace(model=model), skills={}))
         harness.pin = self.PIN
         suite = types.SimpleNamespace(name="skill_turns", path="", target={"kind": "digest", "persona": "MIA is a friendly assistant."})
         return model, [harness.targets["digest"](case, {"name": "default"}, suite) for case in cases]

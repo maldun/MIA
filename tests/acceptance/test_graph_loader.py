@@ -189,7 +189,7 @@ class ConnectionIds(unittest.TestCase):
         Example: a connection a -> t without id gives connection_endpoints ["None"]; save_graph refuses the graph with named ["None"].
         """
         from graph_model import GraphModel
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         folder = tempfile.mkdtemp(prefix="gtb-053-")
         self.addCleanup(shutil.rmtree, folder, True)
