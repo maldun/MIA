@@ -16,7 +16,7 @@ KOKORO adds one new part, the core, by moving and cutting what exists. It adds n
 | K-hello (a minimal second agent) | proves FR-112 and NFR-029; stays a small example of the core | Python | new, small | D-975 |
 | The database server | outside every agent, like the model server; the core holds only the connector | PostgreSQL 16 | existing | D-971 |
 
-The cut and the ten ports of the core's boundary (Setup, Registration, Run, Graphs, Context, Evaluation, Store, DatabaseServer, ModelAccess, AccessCheck) are in `architecture-preview.md`; step 2 adopts them into `architecture.sysml` and `decomposition.yaml` and takes their IF numbers from the register.
+The cut and the ten ports of the core's boundary (Setup, Registration, Run, Graphs, Context, Evaluation, Store, DatabaseServer, ModelAccess, AccessCheck) are in `architecture-preview.md`; step 2 installed them as `specs/mia/model/MIA_Nodes.sysml` (a supplement of `architecture.sysml`, today's node tree with ports and connections plus the cut); the IF numbers come from the register in step 4, and `decomposition.yaml` gets the new interfaces and the per-module code paths then (owner 2026-12-13).
 
 ### Key decisions and alternatives
 | Decision | Alternatives considered | Rationale | Record |
@@ -258,7 +258,7 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 
 ## 4. Split proposal
 ### Nodes (decomposition)
-New nodes, as the preview and the prototype's `decomposition.yaml` cut them: K-core (with K-graphweb as an optional part), K-mia, K-web, K-hello; nodes are closed systems and talk only through their interfaces (D-968). The old nodes N-1 to N-6 stay as the tree the new nodes are cut from until step 2 adopts the cut into `specs/mia/decomposition.yaml` (an amendment of a protected file, drafted under `specs/mia/amendments/`, never installed by the agent). The interfaces that change or appear: the ten ports of the core's boundary, with IF numbers from the register, contract suites and mocks decided by the parent first (step 4).
+New nodes, as the preview and the prototype's `decomposition.yaml` cut them: K-core (with K-graphweb as an optional part), K-mia, K-web, K-hello; nodes are closed systems and talk only through their interfaces (D-968). The tree of `specs/mia/decomposition.yaml` and the folders of the old nodes N-1 to N-6 stay as they are through SEAMS and FOLDER (owner 2026-12-13): `decomp_check.py` requires a node's folder below its parent's, so a re-parenting would move 100 requirement files and change 226 citing files, 34 of them protected. The cut lives in the model (`MIA_Nodes_Cut`) and in the goal records; the new interfaces and the per-module code paths enter `decomposition.yaml` by the amendments of step 4 (a protected file, drafted under `specs/mia/amendments/`, never installed by the agent), and the folders move once, at REPO, when the core's specification leaves with the core. The interfaces that change or appear: the ten ports of the core's boundary, with IF numbers from the register, contract suites and mocks decided by the parent first (step 4).
 
 ### Goals and subgoals
 | Proposed goal / subgoal | Outcome it delivers | Top-level items | Why this cut | How it is checked |
