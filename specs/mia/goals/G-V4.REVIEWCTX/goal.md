@@ -80,7 +80,7 @@ Inside the scope of G-V4 (`../G-V4/goal.md`). Items come from the top-level item
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | 2026-12-13: `research.md`, two questionnaires (D-981, D-982), `top-level-spec.md` (FR-122 to FR-127, NFR-031 to NFR-033, STAB-007) signed by the owner with `requirement-sign` the same day, `architecture.sysml` checked; no prototype (D-982 (4)) |
-| Plan | open | started 2026-12-13; first the spike for R-5 (can a review step read a graph with library files only), then the high-level spec |
+| Plan | open | started 2026-12-13: spike R-5, high-level spec (approved), requirements REQ-RCX-001 to 034 (approved), the model (step 2), test spec (step 3), test requirements staged as A-330 (installed), red tests staged as A-331 (step 4, not installed), spikes S-1 to S-5; `plan.md` (step 5) written, waits for the plan gate |
 | Implement | open | – |
 | Verify | open | – |
 | Commit | open | – |
