@@ -12,6 +12,7 @@
  *                               G-V4.EDITPLUS: the read-only switch with "Try again", the arrangement save around an editing
  *                               session, the copy form and the backend's write path to the live store and the copy
  *   ReplayPartStates, PlaybackStep  proposed  G-V4.REPLAY: the replay part of the graph app and one step of a playback
+ *   ReviewContextRoute            proposed  G-V4.REVIEWCTX: the reads before a model step of a review or research pipeline, with the registry's failure paths
  *
  * Actions describe the order of steps, not their implementation. Loops (the repair round of the lookup, the
  * rounds of an agent session) are stated in the docs of the steps, because the number of rounds is behaviour
@@ -607,6 +608,41 @@ package MIA_Behavior {
             else nameDifference;
         first sayIdentical then done;
         first nameDifference then jumpToKept;
+    }
+
+    action def ReviewContextRoute {
+        attribute registryHasItem : Boolean;
+
+        action readReview {
+            doc /* Read ctx.review within its budget; a failed read gives an empty paragraph, the run goes on (REQ-RCX-011). */
+        }
+        action readRegistry {
+            doc /* Read ctx.fields with the question: the item with the most words in common first, ties in the order of the graph (REQ-RCX-008). */
+        }
+        action chooseBestItem {
+            doc /* Take the graph the first item names (REQ-RCX-008); the first item `other` names ctx.none when nothing matches (REQ-RCX-007, 009). */
+        }
+        action noFieldGraph {
+            doc /* The registry is unreadable or holds no confirmed item: the graph is ctx.none, the field paragraph empty (REQ-RCX-010, 034). */
+        }
+        action readField {
+            doc /* Read the chosen graph within its budget; a failed read gives an empty paragraph (REQ-RCX-011). */
+        }
+        action runModelStep {
+            doc /* Fill the two paragraphs under their headings into the prompt and run the step; the record names the graphs read (REQ-RCX-014, 015, 024). */
+        }
+
+        first start;
+        then readReview;
+        first readReview then readRegistry;
+        first readRegistry then registryCheck;
+        decide registryCheck;
+            if registryHasItem then chooseBestItem;
+            else noFieldGraph;
+        first chooseBestItem then readField;
+        first noFieldGraph then readField;
+        first readField then runModelStep;
+        first runModelStep then done;
     }
 
     // ---------------------------------------------------------------- activity shown to the user

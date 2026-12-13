@@ -23,4 +23,4 @@ git commit -m "plan: A-330 test requirements of G-V4.REVIEWCTX"
 ```
 
 ## Approval
-- [ ] A-330 approved by the owner
+- [X] A-330 approved by the owner
