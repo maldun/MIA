@@ -8050,6 +8050,11 @@ package MIA_NodeRequirements {
         doc /* Where the owner adds a graph and one item to ctx.fields, the Pipeline runner shall read that graph for questions that match the item, with no change to a node, pipeline or skill file. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-RCX-034'> ARegistryWithoutAConfirmedItemLeavesNoFieldText_Rcx034 {
+        subject s : TaskRuntime;
+        doc /* If ctx.fields holds no confirmed item, then the Pipeline runner shall run the model step with an empty field paragraph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
 
     requirement r_req_clv_001 : ChatViewWithSenderAndStreaming_Clv001;
     requirement r_req_clv_002 : StopAndQueuePosition_Clv002;
@@ -9067,6 +9072,7 @@ package MIA_NodeRequirements {
     requirement r_req_rcx_031 : TheBudgetStartsAt800Tokens_Rcx031;
     requirement r_req_rcx_032 : EachStepReadsWhatItsRowNames_Rcx032;
     requirement r_req_rcx_033 : ANewFieldJoinsAsData_Rcx033;
+    requirement r_req_rcx_034 : ARegistryWithoutAConfirmedItemLeavesNoFieldText_Rcx034;
 
     satisfy r_req_clv_001 by mia.frontEnd;
     satisfy r_req_clv_002 by mia.frontEnd;
@@ -10084,6 +10090,7 @@ package MIA_NodeRequirements {
     satisfy r_req_rcx_031 by mia.persistence;
     satisfy r_req_rcx_032 by mia.taskRuntime;
     satisfy r_req_rcx_033 by mia.taskRuntime;
+    satisfy r_req_rcx_034 by mia.taskRuntime;
     allocate r_req_clv_001 to mia.frontEnd;
     allocate r_req_clv_002 to mia.frontEnd;
     allocate r_req_clv_003 to mia.frontEnd;
@@ -11100,6 +11107,7 @@ package MIA_NodeRequirements {
     allocate r_req_rcx_031 to mia.persistence;
     allocate r_req_rcx_032 to mia.taskRuntime;
     allocate r_req_rcx_033 to mia.taskRuntime;
+    allocate r_req_rcx_034 to mia.taskRuntime;
 
     dependency from r_req_clv_001 to r_req_fe_001;
     dependency from r_req_clv_002 to r_req_fe_002;
@@ -12104,5 +12112,8 @@ package MIA_NodeRequirements {
     dependency from r_req_rcx_033 to fr123;
     dependency from r_req_rcx_033 to fr124;
     dependency from r_req_rcx_033 to nfr035;
+    dependency from r_req_rcx_034 to fr123;
+    dependency from r_req_rcx_034 to fr124;
+    dependency from r_req_rcx_034 to nfr035;
 }
 // END GENERATED: node requirements

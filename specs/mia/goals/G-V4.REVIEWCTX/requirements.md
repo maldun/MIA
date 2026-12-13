@@ -522,6 +522,6 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: with a registry that has no item, and with a registry whose only item is marked proposed, the run ends done and the field paragraph is empty (exact)
 - Verified by: TC-RCX-004
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 3, 2026-12-13, new (edge case found while writing the test spec)
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 3, 2026-12-13, new (edge case found while writing the test spec); Approved confirmed in Emacs on 2026-12-13
 
