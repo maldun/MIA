@@ -88,6 +88,6 @@ No task of the agent changes code or data; the owner builds the five graphs, the
 - Validate: VAL-017 (the budgets), VAL-018 (the keywords pick the right field), VAL-019 (the owner's reading) with the owner; the informative notes go to the next iteration, no number decides.
 
 ## Plan gate
-| Item | Signed by | Date |
-|---|---|---|
-| Plan of G-V4.REVIEWCTX (tasks T-01 to T-06, slice 1, deployment, interface) | [ ] Stefan Reiterer (owner) | |
+| Item                                                                        | Signed by                   | Date |
+|-----------------------------------------------------------------------------|-----------------------------|------|
+| Plan of G-V4.REVIEWCTX (tasks T-01 to T-06, slice 1, deployment, interface) | [X] Stefan Reiterer (owner) | 2026-12-13     |
