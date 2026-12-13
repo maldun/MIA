@@ -26,8 +26,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: a listing of the store (a copy) names exactly these five IDs, each of kind context
 - Verified by: TC-RCX-001
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-002 – Header and budget of each graph
 - Level: low   Subject: Persistence
@@ -41,8 +41,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the header of each of the five graphs has the keys categories, relations and budget
 - Verified by: TC-RCX-001
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-003 – A source note on every readable item
 - Level: low   Subject: Persistence
@@ -56,8 +56,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: a read of each graph on a copy of the store gives 0 items without a source note
 - Verified by: TC-RCX-001
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-004 – A change of the review's graph is a version
 - Level: low   Subject: GraphApp
@@ -71,8 +71,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: after one change the version count is one higher; after the restore the text equals the first version byte for byte
 - Verified by: TC-RCX-002
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-005 – A rule-breaking change is refused
 - Level: low   Subject: GraphApp
@@ -86,8 +86,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: a change that breaks the source-note rule is refused and the answer names that rule; the stored versions are unchanged
 - Verified by: TC-RCX-002
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-006 – The registry lists the fields
 - Level: low   Subject: Persistence
@@ -101,8 +101,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the store holds ctx.fields with one item per field, each item names a graph, and ctx.none has no item
 - Verified by: TC-RCX-003
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-007 – The first item is other
 - Level: low   Subject: Persistence
@@ -116,8 +116,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the first item of ctx.fields is named other, has no keywords and names ctx.none
 - Verified by: TC-RCX-003
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-008 – A matching field reads two graphs
 - Level: low   Subject: TaskRuntime
@@ -131,8 +131,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: for a question that matches the keywords of one field, the reads are [ctx.review, ctx.fields, the field's graph]
 - Verified by: TC-RCX-003
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-009 – A question that matches no field
 - Level: low   Subject: TaskRuntime
@@ -146,8 +146,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: for a question that shares no word with any field, the field read is ctx.none and the prompt holds no field text
 - Verified by: TC-RCX-003
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-010 – An unreadable registry leaves no field text
 - Level: low   Subject: TaskRuntime
@@ -161,8 +161,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: with a store that raises on the read of ctx.fields, the run ends done and the field paragraph is empty
 - Verified by: TC-RCX-004
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-011 – A failed read leaves the step without graph text
 - Level: low   Subject: TaskRuntime
@@ -176,8 +176,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: with a store that raises on read, the run ends done and the graph paragraph is empty
 - Verified by: TC-RCX-005
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-012 – The read is the existing read stage
 - Level: low   Subject: TaskRuntime
@@ -191,8 +191,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the pipeline holds no other node that reads a graph; the prompt text equals the stage's text
 - Verified by: TC-RCX-006
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-013 – The descriptor names no version
 - Level: low   Subject: TaskRuntime
@@ -206,8 +206,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: with a store of two versions of ctx.review, the read gives the items of version 2
 - Verified by: TC-RCX-002
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-014 – Confirmed items only reach the prompt
 - Level: low   Subject: TaskRuntime
@@ -221,8 +221,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: a graph with one proposed and two confirmed items gives a prompt with the two and not the proposed text, on 5 of 5 routes
 - Verified by: TC-RCX-006
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-015 – The graph text is marked as data
 - Level: low   Subject: TaskRuntime
@@ -236,8 +236,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the prompt holds each heading once and the question after the two graph texts (exact order)
 - Verified by: TC-RCX-006
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-016 – The skill's tools and permissions stay
 - Level: low   Subject: TaskRuntime
@@ -251,8 +251,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the tools and max_safety lines of each new skill file equal those of the previous version
 - Verified by: TC-RCX-007
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-017 – The graph text stays within the budget
 - Level: low   Subject: TaskRuntime
@@ -266,8 +266,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the tokens in the read step's event are at most the descriptor's budget on 5 of 5 routes
 - Verified by: TC-RCX-006
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-018 – review_abstract reads by field
 - Level: low   Subject: TaskRuntime
@@ -281,8 +281,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the scripted run of review_abstract gives the reads of REQ-RCX-008 and a prompt as in REQ-RCX-014
 - Verified by: TC-RCX-008
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-019 – review_full reads by field
 - Level: low   Subject: TaskRuntime
@@ -296,8 +296,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: as REQ-RCX-018 for review_full
 - Verified by: TC-RCX-008
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-020 – review_section reads by field
 - Level: low   Subject: TaskRuntime
@@ -311,8 +311,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: as REQ-RCX-018 for review_section
 - Verified by: TC-RCX-008
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-021 – review_keywords reads by field
 - Level: low   Subject: TaskRuntime
@@ -326,8 +326,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: as REQ-RCX-018 for review_keywords
 - Verified by: TC-RCX-008
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-022 – Research planning reads by field
 - Level: low   Subject: TaskRuntime
@@ -341,8 +341,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the scripted run of the escalate branch gives the reads of REQ-RCX-008 in the planning prompt; the other research pipelines are byte for byte unchanged
 - Verified by: TC-RCX-009
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-023 – New versions beside the old
 - Level: low   Subject: TaskRuntime
@@ -356,8 +356,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: for each changed skill the old pipeline file is unchanged and the new skill file names the new pipeline; the library check reports no problem
 - Verified by: TC-RCX-007
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-024 – The record names graph and version
 - Level: low   Subject: TaskRuntime
@@ -371,8 +371,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: in 25 of 25 scripted runs the done event of each read names graph ID and version inside its first 200 characters
 - Verified by: TC-RCX-010
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-025 – What the record shows per route
 - Level: low   Subject: TaskRuntime
@@ -386,8 +386,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the record of a run with no matching field names ctx.none as field graph; the record of an unchanged skill has none
 - Verified by: TC-RCX-010
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-026 – The step limit follows the steps added
 - Level: low   Subject: TaskRuntime
@@ -401,8 +401,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the skill file's steps equal the old value plus the added steps, and a scripted run on the longest route ends done, not 'budget exceeded: steps'
 - Verified by: TC-RCX-011
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-027 – The time limit stays
 - Level: low   Subject: TaskRuntime
@@ -416,8 +416,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the seconds of each new skill file equal those of the previous one (exact)
 - Verified by: TC-RCX-011
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-028 – The owner can run with and without
 - Level: low   Subject: TaskRuntime
@@ -431,8 +431,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: one input run on the new and on the previous pipeline gives two records that differ in the pipeline version and the reads
 - Verified by: TC-RCX-012
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-029 – No program file changes
 - Level: low   Subject: TaskRuntime
@@ -446,8 +446,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the changed files against goal/v4 hold 0 Python, JavaScript, shell or style files outside tests, tools and eval
 - Verified by: TC-RCX-013
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-030 – The headers pass the rules
 - Level: low   Subject: Persistence
@@ -461,8 +461,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: the rule check passes the header of each of the five graphs on a copy of the store
 - Verified by: TC-RCX-001
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (split from REQ-RCX-002)
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (split from REQ-RCX-002); Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-031 – The budget starts at 800 tokens
 - Level: low   Subject: Persistence
@@ -477,8 +477,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Provisional: VAL-017 – whether 800 tokens per graph suit the reviews the owner reads
 - Verified by: TC-RCX-001
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (split from REQ-RCX-002)
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (split from REQ-RCX-002); Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-032 – Each step reads what its row names
 - Level: low   Subject: TaskRuntime
@@ -492,8 +492,8 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: in the scripted runs of the escalate branch the prompts of plan hold graph text and the prompts of write, write1, write2, requery, ask_calc and compose hold none (exact)
 - Verified by: TC-RCX-009
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (D-985)
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (D-985); Approved in batch in Emacs on 2026-12-13
 
 ### REQ-RCX-033 – A new field joins as data
 - Level: low   Subject: TaskRuntime
@@ -507,5 +507,5 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Acceptance criterion: after one graph and one item are added to a copy of the store, a matching question puts the new graph's text into the prompt of 5 of 5 consumers, and 0 files of library and skills differ (exact)
 - Verified by: TC-RCX-014
 - Binding: fixed
-- Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (D-986)
+- Status: Approved
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (D-986); Approved in batch in Emacs on 2026-12-13
