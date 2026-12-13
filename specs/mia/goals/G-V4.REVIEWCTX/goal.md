@@ -5,7 +5,7 @@ Proposed 2026-12-13 by the owner (maldun), D-980 (questionnaire of the same day)
 - Kind: subgoal
 - Parent: G-V4
 - Statement: The review skill reads its first stored context graph, and the owner's fields of expertise each have a context graph of their own, all made with the existing builder and graph editor and without new code.
-- Exit criterion: OC-1 to OC-4 (tests still to be written in Plan)
+- Exit criterion: OC-1 to OC-5 (tests still to be written in Plan)
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4.reviewctx
@@ -24,6 +24,7 @@ Proposed 2026-12-13 by the owner (maldun), D-980 (questionnaire of the same day)
 | OC-2 | Given a review run, when its workflow step names a field's context graph, then the step reads the confirmed part within its token budget and the run records which graph and version it read | OC-3 of G-V4.BUILDER |
 | OC-3 | Given the review skill's own context graph, when the owner changes it in the editor, then the same checks, versions and restore apply as for any graph and the next review reads the new version | OC-1 of G-V4.CONTEXT |
 | OC-4 | Given the branch of this subgoal, when its diff against `goal/v4` is read, then it holds specification and stored graph data only: no Python, JavaScript or skill-runner code changed; where a step needs a setting, it is a change of a workflow graph or skill file made through the existing tools | owner 2026-12-13 |
+| OC-5 | Given a working review and a new field the owner wants covered, when the owner builds its graph and enters it in the list of fields, then reviews on that field read it and no skill, workflow or program file has changed | NFR-035 (amendment D-986, waits for the owner's re-agreement) |
 
 ## Source
 The owner's request of 2026-12-13 (D-980): the first context graph for the review skill, plus context graphs for the owner's fields of expertise, built only by manipulating graphs. Fields of expertise (decided in the questionnaire): optimisation, signals, numerical analysis and algebra (the applied-mathematics list of RV52, `ui/REQUIREMENTS_RESEARCH.md`), plus the review skill's own graph (what a review needs to know). Explore may add or remove fields at the interview. Review skill: `skills/review_*.md`, pipelines `library/pipelines/review.*`.

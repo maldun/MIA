@@ -28,6 +28,7 @@ package ReviewCtxContext {
     requirement def ConfirmedItemsAsData   { doc /* NFR-031 */ }
     requirement def WithAndWithoutCompare  { doc /* NFR-032 */ }
     requirement def LimitsKept             { doc /* NFR-033 */ }
+    requirement def NewContextJoins        { doc /* NFR-035 */ }
 
     part def ReviewCtxSystem {
         out port graphs : ContextGraphPort;
@@ -54,6 +55,7 @@ package ReviewCtxContext {
     requirement nfr031 : ConfirmedItemsAsData;
     requirement nfr032 : WithAndWithoutCompare;
     requirement nfr033 : LimitsKept;
+    requirement nfr035 : NewContextJoins;
 
     satisfy fr122 by context.system;
     satisfy fr123 by context.system;
@@ -64,4 +66,5 @@ package ReviewCtxContext {
     satisfy nfr031 by context.system;
     satisfy nfr032 by context.system;
     satisfy nfr033 by context.system;
+    satisfy nfr035 by context.system;
 }

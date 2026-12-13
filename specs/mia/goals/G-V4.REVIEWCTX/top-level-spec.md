@@ -2,9 +2,12 @@
 
 Status: Approved
 **Owner:** Stefan Reiterer   **Date:** 2026-12-13
-**Project / deliverable:** MIA, subgoal REVIEWCTX of G-V4 (goal `goal.md`, D-980). Requirement IDs from the shared register: FR-122 to FR-127, NFR-031 to NFR-033, STAB-007. Explore decisions D-981, D-982 (questionnaires of 2026-12-13). Research: `research.md`.
+**Project / deliverable:** MIA, subgoal REVIEWCTX of G-V4 (goal `goal.md`, D-980). Requirement IDs from the shared register: FR-122 to FR-127, NFR-031 to NFR-033, NFR-035, STAB-007. Explore decisions D-981, D-982 (questionnaires of 2026-12-13). Research: `research.md`.
 
 **Amendment of 2026-12-13 (D-983), proposed after the Plan spike (`research.md`, S-1):** NFR-033 allows one more step per graph read (the read step counts as a step of the skill). Needs the owner's approval:
+- [ ] Amendment approved by the owner. Date:
+
+**Amendment of 2026-12-13 (D-986), proposed after the owner's wish for easy extension:** NFR-035 (a further context joins without changing a skill or workflow). Needs the owner's approval:
 - [ ] Amendment approved by the owner. Date:
 
 ## 1. Context and goal
@@ -56,6 +59,8 @@ Decided by the owner (D-982 (2)): three slices inside this one subgoal, each che
   - Outcome: Given one review input, when the owner runs it once with the graph named and once without, then both runs are recorded, differ only in the graph read, and can be shown side by side.
 - NFR-033 (Cost): Reading a graph shall not push a review or research run beyond the time and token limits it has without a graph; the number of steps of a run may rise by the step that reads the graph.
   - Outcome: Given a run with a graph, when it ends, then it finished within the same time and token limits as without the graph, with at most one more step per graph read, and the graph's text stayed within its budget.
+- NFR-035 (Extensibility): The owner shall be able to add a further context, such as another field of expertise, without changing any skill or workflow.
+  - Outcome: Given a working review and a new field the owner wants covered, when the owner builds the field's graph and enters it in the list of fields, then reviews whose question matches that field read its graph, and no skill, workflow or program file has changed.
 ### 3.3 Stability criteria
 - STAB-007 (Rebuild): A product rebuilt from this specification shall reproduce the accepted results.
   - Outcome: Given the stored graphs, the skill versions and this specification, when the owner reruns the accepted with-and-without cases on a rebuilt product, then each run reads the same graph and version and the same items.

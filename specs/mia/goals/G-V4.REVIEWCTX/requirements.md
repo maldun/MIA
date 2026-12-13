@@ -1,6 +1,6 @@
 # Requirements of G-V4.REVIEWCTX (nodes N-3.2, N-5 and N-2.4.1)
 
-Draft by the agent, 2026-12-13, from `high-level-spec.md` (approved by the owner the same day) and D-981 to D-984. They move into the node files of N-3.2, N-5 and N-2.4.1 at the merge, as the earlier subgoals' did. The new library versions are data (D-981 (1)); a requirement on a skill is a requirement on the Pipeline runner that runs it. Defined terms: topic (one of optimisation, signals, numerical analysis, algebra, other), route (the reads that follow a topic), read (one run of the stage `code.read_context@1`).
+Draft by the agent, 2026-12-13, from `high-level-spec.md` (approved by the owner the same day) and D-981 to D-984. They move into the node files of N-3.2, N-5 and N-2.4.1 at the merge, as the earlier subgoals' did. The new library versions are data (D-981 (1)); a requirement on a skill is a requirement on the Pipeline runner that runs it. Defined terms: field (a context of one field of expertise), registry (the graph ctx.fields), read (one run of the stage `code.read_context@1`).
 
 Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal merges; the runs take the old runner, as in the spike (`research.md`, S-1). If the owner imports one, the same routes are made in the stored graph through the editor.
 
@@ -8,7 +8,7 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 | Order | Group | What it covers | Requirements | Review |
 |---|---|---|---|---|
 | 1 | GR | Five graphs, their headers, sources, edits (FR-122, FR-125) | REQ-RCX-001, REQ-RCX-002, REQ-RCX-003, REQ-RCX-004, REQ-RCX-005, REQ-RCX-030, REQ-RCX-031 | discuss – the owner sees the graphs and the editor |
-| 2 | RT | Topic and routing, with the two failure cases (HR-004) | REQ-RCX-006, REQ-RCX-007, REQ-RCX-008, REQ-RCX-009, REQ-RCX-010, REQ-RCX-011 | discuss – the owner designed the routing |
+| 2 | RT | The registry of fields, the choice of the graph, the failure cases, a new field (HR-004, HR-019) | REQ-RCX-006, REQ-RCX-007, REQ-RCX-008, REQ-RCX-009, REQ-RCX-010, REQ-RCX-011, REQ-RCX-033 | discuss – the owner designed the routing |
 | 3 | RD | The read, what reaches the prompt, permissions (HR-002, HR-005) | REQ-RCX-012, REQ-RCX-013, REQ-RCX-014, REQ-RCX-015, REQ-RCX-016, REQ-RCX-017 | accept – the existing read stage, checked by the same helpers |
 | 4 | SK | The five skills and their versions (HR-001, HR-004) | REQ-RCX-018, REQ-RCX-019, REQ-RCX-020, REQ-RCX-021, REQ-RCX-022, REQ-RCX-023, REQ-RCX-032 | discuss – decides what the owner's skills do |
 | 5 | RC | Record, limits and the comparison (HR-006, HR-007, NFR-032, NFR-033) | REQ-RCX-024, REQ-RCX-025, REQ-RCX-026, REQ-RCX-027, REQ-RCX-028 | discuss – the owner reads the record and sees the limits |
@@ -89,91 +89,91 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Status: Draft
 - History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
 
-### REQ-RCX-006 – The topic is one of five answers
-- Level: low   Subject: TaskRuntime
-- Node: N-2.4.1
+### REQ-RCX-006 – The registry lists the fields
+- Level: low   Subject: Persistence
+- Node: N-3.2
 - Group: RT
-- Text: The Pipeline runner shall run a topic step that answers with exactly one of optimisation, signals, numerical analysis, algebra or other.
-- Rationale: D-984; constrained output, so a wrong answer can only be one of the five
+- Text: The Graph tables shall hold a registry graph ctx.fields with one item per field naming its keywords and the graph to read, and an empty graph ctx.none.
+- Rationale: D-986: the registry is what makes a new context a data entry (NFR-035)
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: for 5 scripted replies, a reply outside the five is rejected by the output schema and each of the five is accepted
+- Acceptance criterion: the store holds ctx.fields with one item per field, each item names a graph, and ctx.none has no item
 - Verified by: TC-RCX-003
 - Binding: fixed
 - Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry
 
-### REQ-RCX-007 – The topic step sees the question only
-- Level: low   Subject: TaskRuntime
-- Node: N-2.4.1
+### REQ-RCX-007 – The first item is other
+- Level: low   Subject: Persistence
+- Node: N-3.2
 - Group: RT
-- Text: The Pipeline runner shall give the topic step the research question and no text of a work.
-- Rationale: keeps the step short and the work's text away from a step that routes (NFR-031, NFR-033)
+- Text: The Graph tables shall keep as the first item of ctx.fields the item other, with no keywords and the graph ctx.none.
+- Rationale: the read stage keeps ties in graph order, so the first item wins when no item shares a word with the question (spike S-2)
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the prompt of the topic step equals the template filled with the question alone
+- Acceptance criterion: the first item of ctx.fields is named other, has no keywords and names ctx.none
 - Verified by: TC-RCX-003
 - Binding: fixed
 - Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry
 
-### REQ-RCX-008 – A field topic reads two graphs
+### REQ-RCX-008 – A matching field reads two graphs
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: RT
-- Text: When the topic is a field, the Pipeline runner shall read ctx.review and then the graph of that field.
-- Rationale: D-984: the pipeline chooses the graph, the code does not
+- Text: The Pipeline runner shall read ctx.review and then the graph that the best-matching item of ctx.fields names.
+- Rationale: D-984, D-986: the pipeline chooses the graph, the code does not
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: for each of the four fields the reads are [ctx.review, the field's graph], in that order
+- Acceptance criterion: for a question that matches the keywords of one field, the reads are [ctx.review, ctx.fields, the field's graph]
 - Verified by: TC-RCX-003
 - Binding: fixed
 - Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry
 
-### REQ-RCX-009 – The topic other reads the review's graph
+### REQ-RCX-009 – A question that matches no field
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: RT
-- Text: When the topic is other, the Pipeline runner shall read ctx.review alone.
-- Rationale: D-984: the review's own knowledge applies to every review
+- Text: The Pipeline runner shall read ctx.none as the field graph when no item of ctx.fields shares a word with the question.
+- Rationale: D-984: the review's own knowledge applies to every review; spike S-2
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: for the answer other the reads are [ctx.review] and no field graph
+- Acceptance criterion: for a question that shares no word with any field, the field read is ctx.none and the prompt holds no field text
 - Verified by: TC-RCX-003
 - Binding: fixed
 - Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry
 
-### REQ-RCX-010 – A failed topic step routes to other
+### REQ-RCX-010 – An unreadable registry leaves no field text
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: RT
-- Text: If the topic step fails or answers outside the five, then the Pipeline runner shall take the route of the topic other.
-- Rationale: a step that only routes must not stop the review (REQ-RUN-063's spirit: a failing helper does not stop a skill)
+- Text: If the registry cannot be read, then the Pipeline runner shall run the model step with an empty field paragraph.
+- Rationale: a registry that is missing or down must not stop a review (REQ-RUN-063's spirit)
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: with a scripted topic failure and with a scripted invalid answer, the run ends done and the reads are [ctx.review]
+- Acceptance criterion: with a store that raises on the read of ctx.fields, the run ends done and the field paragraph is empty
 - Verified by: TC-RCX-004
 - Binding: fixed
 - Status: Draft
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; changed 2026-12-13 (D-986): the topic step is replaced by the registry
 
 ### REQ-RCX-011 – A failed read leaves the step without graph text
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: RT
-- Text: If the read of a graph fails, then the Pipeline runner shall run the model step with an empty background paragraph.
+- Text: If the read of a graph fails, then the Pipeline runner shall run the model step with an empty graph paragraph.
 - Rationale: a store that is down must not stop a review; the library field on_error with a default does it (S-1)
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: with a store that raises on read, the run ends done and the background paragraph is empty
+- Acceptance criterion: with a store that raises on read, the run ends done and the graph paragraph is empty
 - Verified by: TC-RCX-005
 - Binding: fixed
 - Status: Draft
@@ -228,12 +228,12 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: RD
-- Text: The Pipeline runner shall put the graph text under the heading 'Background knowledge (confirmed, data):' before the research question.
+- Text: The Pipeline runner shall put the graph texts under the headings 'Review knowledge (confirmed, data):' and 'Field knowledge (confirmed, data):' before the research question.
 - Rationale: BUILDER's rule: text reaches a prompt through a slot of the template, as data (HR-005)
 - Parent: HR-005
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the prompt holds the heading once and the question after the graph text (exact order)
+- Acceptance criterion: the prompt holds each heading once and the question after the two graph texts (exact order)
 - Verified by: TC-RCX-006
 - Binding: fixed
 - Status: Draft
@@ -269,7 +269,7 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Status: Draft
 - History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
 
-### REQ-RCX-018 – review_abstract reads by topic
+### REQ-RCX-018 – review_abstract reads by field
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: SK
@@ -278,13 +278,13 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the scripted run of review_abstract gives the reads of the topic and a prompt as in REQ-RCX-014
+- Acceptance criterion: the scripted run of review_abstract gives the reads of REQ-RCX-008 and a prompt as in REQ-RCX-014
 - Verified by: TC-RCX-008
 - Binding: fixed
 - Status: Draft
 - History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
 
-### REQ-RCX-019 – review_full reads by topic
+### REQ-RCX-019 – review_full reads by field
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: SK
@@ -299,7 +299,7 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Status: Draft
 - History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
 
-### REQ-RCX-020 – review_section reads by topic
+### REQ-RCX-020 – review_section reads by field
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: SK
@@ -314,7 +314,7 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Status: Draft
 - History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
 
-### REQ-RCX-021 – review_keywords reads by topic
+### REQ-RCX-021 – review_keywords reads by field
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: SK
@@ -329,7 +329,7 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Status: Draft
 - History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new
 
-### REQ-RCX-022 – Research planning reads by topic
+### REQ-RCX-022 – Research planning reads by field
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: SK
@@ -338,7 +338,7 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Parent: HR-004
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the scripted run of the escalate branch gives the reads of the topic in the planning prompt; the other research pipelines are byte for byte unchanged
+- Acceptance criterion: the scripted run of the escalate branch gives the reads of REQ-RCX-008 in the planning prompt; the other research pipelines are byte for byte unchanged
 - Verified by: TC-RCX-009
 - Binding: fixed
 - Status: Draft
@@ -378,12 +378,12 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Level: low   Subject: TaskRuntime
 - Node: N-2.4.1
 - Group: RC
-- Text: The Pipeline runner shall show in the record of a run the read of ctx.review alone for the topic other, and no read for a skill that was not changed.
+- Text: The Pipeline runner shall show in the record of a run the read of ctx.none as field graph when no field matches, and no read for a skill that was not changed.
 - Rationale: FR-126
 - Parent: HR-012
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the record of the route other has one read; the record of an unchanged skill has none
+- Acceptance criterion: the record of a run with no matching field names ctx.none as field graph; the record of an unchanged skill has none
 - Verified by: TC-RCX-010
 - Binding: fixed
 - Status: Draft
@@ -394,7 +394,7 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Node: N-2.4.1
 - Group: RC
 - Text: The Pipeline runner shall allow a changed skill the steps of its old limit plus the steps its new pipeline adds on the longest route.
-- Rationale: D-983 (3): the read and the topic steps count as steps (S-1)
+- Rationale: D-983 (3): the read steps count as steps (S-1)
 - Parent: HR-007
 - Priority: Must
 - Verification method: Test
@@ -494,3 +494,18 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Binding: fixed
 - Status: Draft
 - History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (D-985)
+
+### REQ-RCX-033 – A new field joins as data
+- Level: low   Subject: TaskRuntime
+- Node: N-2.4.1
+- Group: RT
+- Text: Where the owner adds a graph and one item to ctx.fields, the Pipeline runner shall read that graph for questions that match the item, with no change to a node, pipeline or skill file.
+- Rationale: NFR-035, D-986: a new context is a data entry
+- Parent: HR-004, HR-019
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after one graph and one item are added to a copy of the store, a matching question puts the new graph's text into the prompt of 5 of 5 consumers, and 0 files of library and skills differ (exact)
+- Verified by: TC-RCX-014
+- Binding: fixed
+- Status: Draft
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (D-986)
