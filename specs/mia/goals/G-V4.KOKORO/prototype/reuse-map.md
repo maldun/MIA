@@ -5,8 +5,8 @@ Sign with: M-x requirement-sign
 <!-- Plan's review of what of the prototype is kept (dev-workflow/references/prototyping.md section 7). Rows are file groups (127 root files in the table, each in exactly one row, checked by a script), because KOKORO moves code and does not write it: the decision per group is what the quality slices of FOLDER and the seams of SEAMS do with it. Task IDs: the subgoals SEAMS, FOLDER (one slice per moved part) and REPO exist as records after Plan; their tasks get T-nn in plan.md. -->
 
 Mode: review as usual (take-over mode of 2026-12-11)
-Reviewed by: 
-Date: 
+Reviewed by: Mal'Dun Finsterschreck
+Date: 2026-12-13
 Prototype branch: `prototype/g-v4.kokoro` at `47fc9b3b` · Foundation: to be rebased onto `goal/v4.kokoro` when the plan gate is signed (14 of the 15 changed root modules apply cleanly on this branch; `graph_api_v2.py` changed on both sides and is merged by hand)
 Share kept: of the 46 modules in the core closure (13046 lines) 38 are kept as they are or with tests (10798 lines, about 83 %), 8 adapted to the boundary (2248 lines); none rewritten, none dropped. The 81 files outside the closure stay with MIA or K-web. · Split re-evaluated: kept as the preview and the HLS cut it (K-core with K-graphweb, K-mia, K-web, K-hello); the open Q-7 rows are decided (core code, MIA skills, 2026-12-13)
 
