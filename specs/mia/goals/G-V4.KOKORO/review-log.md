@@ -179,3 +179,22 @@
 | TR-KOKORO-014 | test requirement | 1e3d6233fe50 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
 | TR-KOKORO-015 | test requirement | 65d662e6f713 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
 | TR-KOKORO-016 | test requirement | fe35f8d4bba5 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-001 | check | 99f2e56d43a7 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-002 | check | f9beb2a3d6e9 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-003 | check | ede3a79d7bb4 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-004 | check | 2b5e9d908004 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-005 | check | 37b41fee3a72 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-006 | check | 9fba2e4d7fe6 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-007 | check | c75cad98c8b8 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-008 | check | 119e95e64b56 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-009 | check | e6c49610f5b2 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-010 | check | 92088c400b87 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-011 | check | 8bf18ac74820 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-012 | check | 67aaaebabe51 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-013 | check | 9aac1cc55d9b | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-014 | check | 3136c9b21937 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-015 | check | 8f499983e7f4 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-016 | check | 15083c3cf89f | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-017 | check | c33ada3b48b5 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-018 | check | 6170ea7a3872 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-019 | check | e7f5203a469a | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
