@@ -1,18 +1,18 @@
 # Goal G-V4.KOKORO – MIA-kokoro: the agent core as a part of its own
 
-Proposed 2026-12-01 by the owner (D-756), during BUILDER's Implement. Explore done 2026-12-11 (TLS approved, prototype round 01 validated). Plan step 0 draft written 2026-12-13 for the owner's agreement (scope, split, supervision, exit criterion); OC-1 and OC-2 are the owner's words, OC-3 is D-977, OC-4 and OC-5 are the agent's proposals to cover FR-114, NFR-027 and FR-119.
+Proposed 2026-12-01 by the owner (D-756), during BUILDER's Implement. Explore done 2026-12-11 (TLS approved, prototype round 01 validated). Plan step 0 draft written 2026-12-13 for the owner's agreement (scope, split, supervision, exit criterion); OC-1 and OC-2 are the owner's words, OC-3 is D-977, OC-4 and OC-5 were the agent's proposals to cover FR-114, NFR-027 and FR-119, confirmed by the owner (D-978).
 
 - Kind: subgoal
 - Parent: G-V4
 - Statement: The core of MIA – the runner, the graph tools, the context graph and its builder (the harness), with its access to the database and the model – lives apart from the web interface as MIA-kokoro, so that other agents can be built on it; its code meets one written quality standard; MIA behaves exactly as before.
-- Exit criterion: OC-1 and OC-3 hold after stage 1 and again after stage 2, and OC-2, OC-4 and OC-5 hold after stage 2; each is decided by its measure in the high-level spec (HLS step 1a: the request comparison and the replay of recorded runs for OC-1, the second agent for OC-2, the quality gate with its baseline for OC-3, the import scan for OC-4, the pinned version for OC-5); VAL items are named there
+- Exit criterion: **the owner asked on 2026-12-13 to change it; his wording is still to come (D-978).** Until then the proposal stands: OC-1 and OC-3 hold after stage 1 and again after stage 2, and OC-2, OC-4 and OC-5 hold after stage 2; each is decided by its measure in the high-level spec (HLS step 1a: the request comparison and the replay of recorded runs for OC-1, the second agent for OC-2, the quality gate with its baseline for OC-3, the import scan for OC-4, the pinned version for OC-5); VAL items are named there
 - Subgoals: –
 - Supervision: supervised
 - Accepted by: [ ] Stefan Reiterer (owner), at the merge into `goal/v4`
 - Line of work: goal/v4.kokoro
 - Worktree: `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro` (branch cut from `goal/v4` at `7b04de5d` on 2026-12-13, `explore/kokoro` merged in; D-976)
 - Depends on: every other G-V4 subgoal merged into `goal/v4` (D-756 (2): done in one go after them), **except G-V4.CHATPIPE and its subgoals EMOTION, RECORD, LEARN, which come after KOKORO's two stages** (owner 2026-12-05, D-TBD; changes D-756 (2) for these four)
-- Note: written by the agent 2026-12-01 from the owner's words; the read-only first look below is not Explore. Plan step 0 (2026-12-13): proposed supervision is supervised (behaviour identity and the cuts of the seams are judged by people; a purely mechanical quality slice may later be proposed as unsupervised); proposed subgoals G-V4.KOKORO.SEAMS, .FOLDER and .REPO, whose goal records are written when the owner decides the split (see Split check); the `Subgoals` field stays `–` until they exist
+- Note: written by the agent 2026-12-01 from the owner's words; the read-only first look below is not Explore. Plan step 0 (2026-12-13): proposed supervision is supervised (behaviour identity and the cuts of the seams are judged by people). The owner wants the quality slices to run unsupervised from the start (D-978): they are tasks inside FOLDER that the agent works through without a gate between them, against the agreed requirements, OC-3 and the characterization checks, accepted at FOLDER's gate; any amendment stops them. A formally unsupervised goal (`Accepted by`, GL rules) would need a subgoal of its own, for example G-V4.KOKORO.FOLDER.QUALITY; Plan proposes that only if the owner wants the formal status; proposed subgoals G-V4.KOKORO.SEAMS, .FOLDER and .REPO, whose goal records are written when the owner decides the split (see Split check); the `Subgoals` field stays `–` until they exist
 - Status: Proposed
 
 ## Stages (owner, D-756 (3))
@@ -27,8 +27,8 @@ Repository of stage 2 (opened by the owner 2026-12-01): `https://github.com/mald
 | OC-1 | Given the same inputs, models and stored graphs, when MIA runs on the separated MIA-kokoro, then she behaves the same as before the separation (MIA and MIA-kokoro together are the same agent) – after stage 1 and again after stage 2 | FR-113, FR-116, FR-118, NFR-028, STAB-005, STAB-006 (D-756 (4)) |
 | OC-2 | Given MIA-kokoro without the web interface, when another agent uses it, then it can run workflows, use the graph tools, the context graph and its builder, and reach the database and the model; several agents keep their records apart in one store | FR-112, FR-115, FR-117, FR-120, FR-121, NFR-029, NFR-030 (D-756 (1)) |
 | OC-3 | Given the code that makes up MIA-kokoro, when the one written quality standard's automatic checks are run on it (layout, linting, types, size and complexity limits, constants apart from the code that uses them, no duplicated logic, documentation of every public part, secure coding), then they report nothing, no limit was raised and no exception was granted; and MIA behaves as in OC-1. A defect found on the way becomes a finding for a goal of its own | NFR-034, D-977 (proposed 2026-12-13; confirmed with the TLS) |
-| OC-4 | Given the core, when MIA's persona, chat, voice, character or web page is changed or removed, then nothing of the core needs to change and the core's own checks still run; what an agent brings is handed in by that agent, and a default that names MIA can be replaced by every agent. (agent's proposal 2026-12-13) | FR-114, NFR-027 |
-| OC-5 | Given MIA-kokoro in its own repository, when MIA names the version she uses, then she runs on exactly that version and moves to another only on purpose; a recorded run of the earlier version still replays. (agent's proposal 2026-12-13, stage 2) | FR-119, STAB-005 |
+| OC-4 | Given the core, when MIA's persona, chat, voice, character or web page is changed or removed, then nothing of the core needs to change and the core's own checks still run; what an agent brings is handed in by that agent, and a default that names MIA can be replaced by every agent. (agent's proposal 2026-12-13, confirmed by the owner 2026-12-13, D-978) | FR-114, NFR-027 |
+| OC-5 | Given MIA-kokoro in its own repository, when MIA names the version she uses, then she runs on exactly that version and moves to another only on purpose; a recorded run of the earlier version still replays. (agent's proposal 2026-12-13, stage 2, confirmed by the owner 2026-12-13, D-978) | FR-119, STAB-005 |
 
 ## Dependencies and bounds
 <!-- Written for real in the high-level spec (step 1a); named here so the goal says what it needs. -->
@@ -43,8 +43,8 @@ Repository of stage 2 (opened by the owner 2026-12-01): `https://github.com/mald
 ## Split check
 | Suggestion | Decision (split / keep together) | Reason | Date |
 |---|---|---|---|
-| Three subgoals SEAMS, FOLDER, REPO (`findings.md` §3; the owner's two stages of D-756 (3) become SEAMS+FOLDER = stage 1, REPO = stage 2) | split (proposed; the owner decides) | 15 top-level items (8 FR, 5 NFR, 2 STAB) against a limit of about 8; more than 160 protected files affected; SEAMS is the riskiest part and can be checked before any file moves (import scan, all tests green with no protected test changed); REPO needs the owner's push and a repository of its own | 2026-12-13 |
-| The quality work (OC-3) as a fourth subgoal KOKORO.QUALITY | keep together (proposed): a slice of its own per moved part inside FOLDER | the files must be touched anyway when they move; a part is then moved, tidied and checked for behaviour in one slice, so a quality refactoring never changes a file twice; SEAMS only meets the standard on the code it changes, REPO runs the same gate in its own repository | 2026-12-13 |
+| Three subgoals SEAMS, FOLDER, REPO (`findings.md` §3; the owner's two stages of D-756 (3) become SEAMS+FOLDER = stage 1, REPO = stage 2) | split (owner, 2026-12-13, D-978) | 15 top-level items (8 FR, 5 NFR, 2 STAB) against a limit of about 8; more than 160 protected files affected; SEAMS is the riskiest part and can be checked before any file moves (import scan, all tests green with no protected test changed); REPO needs the owner's push and a repository of its own | 2026-12-13 |
+| The quality work (OC-3) as a fourth subgoal KOKORO.QUALITY | keep together (owner, 2026-12-13, D-978): a slice of its own per moved part inside FOLDER | the files must be touched anyway when they move; a part is then moved, tidied and checked for behaviour in one slice, so a quality refactoring never changes a file twice; SEAMS only meets the standard on the code it changes, REPO runs the same gate in its own repository | 2026-12-13 |
 | FOLDER cut further by part (Store, Model, Graphs, Run, Context, Evaluation and generic tools, Graph web part, Set-up) | no further subgoal; one slice per part in `plan.md` (tasks, each reviewable in one sitting) | a part is not observable alone by users; the slices share the frozen interfaces of the core's boundary | 2026-12-13 |
 
 ## Scope
@@ -91,12 +91,12 @@ Repository of stage 2 (opened by the owner 2026-12-01): `https://github.com/mald
 | The interfaces of the core's boundary (IF numbers reserved in step 4) | SEAMS, FOLDER, REPO | each stage builds against the same mocks and contract suites |
 
 ## Agreement
-<!-- All subgoals agree to the split before any starts. Empty until the owner decides the split. -->
+<!-- All subgoals agree to the split before any starts. The owner decided the split on 2026-12-13 (D-978); the box is his to tick, not pre-signed. -->
 | Subgoal | Agreed by | Date |
 |---|---|---|
-| G-V4.KOKORO.SEAMS | – | – |
-| G-V4.KOKORO.FOLDER | – | – |
-| G-V4.KOKORO.REPO | – | – |
+| G-V4.KOKORO.SEAMS | [ ] Stefan Reiterer (owner) | |
+| G-V4.KOKORO.FOLDER | [ ] Stefan Reiterer (owner) | |
+| G-V4.KOKORO.REPO | [ ] Stefan Reiterer (owner) | |
 
 ## Phases
 | Phase | State | Record or reason |
