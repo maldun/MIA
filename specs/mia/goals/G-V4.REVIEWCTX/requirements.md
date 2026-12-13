@@ -10,7 +10,7 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 | 1 | GR | Five graphs, their headers, sources, edits (FR-122, FR-125) | REQ-RCX-001, REQ-RCX-002, REQ-RCX-003, REQ-RCX-004, REQ-RCX-005, REQ-RCX-030, REQ-RCX-031 | discuss – the owner sees the graphs and the editor |
 | 2 | RT | Topic and routing, with the two failure cases (HR-004) | REQ-RCX-006, REQ-RCX-007, REQ-RCX-008, REQ-RCX-009, REQ-RCX-010, REQ-RCX-011 | discuss – the owner designed the routing |
 | 3 | RD | The read, what reaches the prompt, permissions (HR-002, HR-005) | REQ-RCX-012, REQ-RCX-013, REQ-RCX-014, REQ-RCX-015, REQ-RCX-016, REQ-RCX-017 | accept – the existing read stage, checked by the same helpers |
-| 4 | SK | The five skills and their versions (HR-001, HR-004) | REQ-RCX-018, REQ-RCX-019, REQ-RCX-020, REQ-RCX-021, REQ-RCX-022, REQ-RCX-023 | discuss – decides what the owner's skills do |
+| 4 | SK | The five skills and their versions (HR-001, HR-004) | REQ-RCX-018, REQ-RCX-019, REQ-RCX-020, REQ-RCX-021, REQ-RCX-022, REQ-RCX-023, REQ-RCX-032 | discuss – decides what the owner's skills do |
 | 5 | RC | Record, limits and the comparison (HR-006, HR-007, NFR-032, NFR-033) | REQ-RCX-024, REQ-RCX-025, REQ-RCX-026, REQ-RCX-027, REQ-RCX-028 | discuss – the owner reads the record and sees the limits |
 | 6 | NC | The no-code rule (HR-008) | REQ-RCX-029 | discuss – the owner's rule |
 
@@ -480,3 +480,17 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Status: Draft
 - History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (split from REQ-RCX-002)
 
+### REQ-RCX-032 – Each step reads what its row names
+- Level: low   Subject: TaskRuntime
+- Node: N-2.4.1
+- Group: SK
+- Text: The Pipeline runner shall run each model step of a changed pipeline with the reads named for it in the table "Context per step" and with no read where the table names none.
+- Rationale: HR-018, D-985: answer steps of the research pipeline get no background knowledge
+- Parent: HR-018
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in the scripted runs of the escalate branch the prompts of plan hold graph text and the prompts of write, write1, write2, requery, ask_calc and compose hold none (exact)
+- Verified by: TC-RCX-009
+- Binding: fixed
+- Status: Draft
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (D-985)

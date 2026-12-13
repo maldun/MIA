@@ -15,6 +15,15 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 | Library (`library/nodes`, `library/pipelines`) and skill files | the review and research read the graphs | new versions as data: node `view.review_full@3` and its three siblings, node `view.topic@1`, pipelines `review.*@3` and `research.escalate@4`, skill files with a higher version | new versions of existing files | D-981 (1), D-984 |
 | N-2.4.1 Pipeline runner | runs the pipelines: the steps `code.read_context@1` and `branch` as built | unchanged | existing | – |
 
+### Context per step (D-985)
+Each model step of a changed pipeline is linked to the context it needs, or to none; the read stage sits in front of that step alone. The topic is found per skill call (D-985 (1)); a topic found once per review would need a change of the review's program code and is not part of this subgoal.
+| Skill / pipeline | Model step | Reads | Budget | Why |
+|---|---|---|---|---|
+| review_abstract, review_full, review_section, review_keywords (one model step each) | `step` | ctx.review, then the field's graph (topic other: ctx.review alone) | 800 + 800 tokens (provisional) | screening and keyword planning use the review's criteria and the field's terms |
+| the four review skills | `topic` | none | – | the topic step sees the question alone (REQ-RCX-007) |
+| research.escalate | `plan` | ctx.review, then the field's graph (topic found inside the escalate branch, so only a question that escalates pays for it) | 800 + 800 tokens (provisional) | the plan uses the field's terms to split the question |
+| research.escalate | `write`, `write1`, `write2`, `requery`, `ask_calc`, `compose` | none | – | these steps answer from quoted passages or compute; background knowledge is not evidence and must not enter an answer (D-982 (3)) |
+
 ### Key decisions and alternatives
 | Decision | Alternatives considered | Rationale | Record |
 |---|---|---|---|
@@ -103,6 +112,14 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Rationale: OC-4. Tests and tools are not the product: the plan's red tests are new files in `tests/`; a count of skill files in an old test moves with every new skill version (A-310 did so for BUILDER).
 - Status: Approved
 - History: Approved in batch in Emacs on 2026-12-13
+
+### HR-018 – Each step has its own context link
+- Kind: design
+- Parent: FR-123, FR-124, NFR-031
+- Text: Each model step of a changed pipeline shall be run with the reads that the table "Context per step" names for it and with no read where the table names none.
+- Rationale: the owner's strategy (D-985): the pipeline manages the graphs, a first step sets the direction and each step is linked to the context it needs; answer steps get none, so that background knowledge never stands in for a quoted source.
+- Depends on: DEP-1, DEP-2
+- Status: Draft
 
 ### HR-009 – Measure: the five graphs (FR-122)
 - Kind: measure
