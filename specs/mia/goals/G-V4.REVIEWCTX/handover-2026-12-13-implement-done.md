@@ -31,3 +31,8 @@ For a fresh session (Sonnet; load `dev-workflow`, `agent-app`, then `verify-phas
 - An earlier probe of `smoke_reviewctx.py --host` called the real Ollama twice (about 3 s) without messaging the other sessions; harmless, but do it right next time.
 - Never edit protected folders (`tests/acceptance`, `tests/helpers`, `tests/smoke`, `specs/mia/goals/*/test-requirements.md`); never edit Status lines or sign-off boxes; never `git push`.
 - The `other` item first in the registry (REQ-RCX-006) cannot be planted as a defect in a data file; it is checked by TC-RCX-004 with the fixture and by SMOKE-REVIEWCTX-001 on the owner's store.
+
+## Update (2026-12-13, after Verify)
+- Verify is signed off by the owner (`verification-report.md`, commit 07b5a126); A-333 is approved and installed.
+- Owner's decision: **F-4** (`research.escalate@4` lacks the `parent` key) and **F-5** (graph text can shape the web queries through the plan output of research) are **left for the next iteration**; F-2, F-3 and F-6 stay as the report says. Pick them up at the start of the next review-context iteration.
+- Next: the owner names the documents and builds the graphs (slice 1), pushes the branch; then Commit (merge into `goal/v4`; clears GL1 on the parent goal), Deploy (SMOKE-REVIEWCTX-001 on a copy of the store, then -002 on the host), Validate (VAL-017 to 019).
