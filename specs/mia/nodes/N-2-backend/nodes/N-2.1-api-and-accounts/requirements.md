@@ -774,8 +774,8 @@ Requirements of the subgoal G-V4.GRAPHSTORE.TRANSFER (goal record `specs/mia/goa
 - Verification method: Test
 - Acceptance criterion: AC-006 with `copy` set and no AutoSync, the move of REQ-API-102 replaced by a stand-in that records its calls: a save of `cp2.multi` on version 6 answers version 7 and the live store holds 7 versions; a restore, an arrangement save and a copy into `plan.b` are each in the live store; the copy's graph group is unchanged entry by entry, and the stand-in was called once per write with the written graph (exact)
 - Verified by: TC-API-066 (changed), TC-API-101
-- Status: Approved
-- History: G-V4.GRAPHSTORE.TRANSFER Implement, 2026-11-27, new by A-195 (D-544); Verified with TRANSFER (2026-11-27); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed by D-787 (the written graph moved into the copy before the answer; route 14 added), for the owner's approval and TRANSFER's agreement in G-V4's Joint amendments table; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.GRAPHSTORE.TRANSFER Implement, 2026-11-27, new by A-195 (D-544); Verified with TRANSFER (2026-11-27); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed by D-787 (the written graph moved into the copy before the answer; route 14 added), for the owner's approval and TRANSFER's agreement in G-V4's Joint amendments table; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ## Iteration 4 (goal G-V4.EDIT, the graph editor and the IF-104 v3 backend; moved at the merge 2026-11-29)
 Requirements of the subgoal G-V4.EDIT (goal record `specs/mia/goals/G-V4.EDIT/`: plan, test requirements TR-EDIT-001 to 010, page interface note, verification report). Verified 2026-11-29 (both boxes ticked by the owner, the first Verify and the re-verify of T-08 and A-213); Verify findings decided in D-680 to D-685: V-1 and V-2 deferred as TD-120, V-3 closed by A-213 and T-08, V-4 to V-9 decided in D-683 and D-684, V-10 and V-11 written down at the merge (D-685), V-12 records for the owner. The routes are offered through IF-104 v3 (`contracts/`, A-210 with A-226, A-213). The texts are those of the goal file with the approved changes in force (A-210 to A-213, the plan gate); the Status lines stay Approved until the owner sets Verified.
@@ -979,8 +979,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: golden 11 of IF-104 v3 as corrected (REQ-API-101), on the files and the PostgreSQL backend: `plan.b` gets one new version with `step.write` whose `data` equals the source's (as `content` compares) and no connection at it; the answer is `{"graph": "plan.b", "step": "step.write", "version": <new>, "changed": true}`; `cp2.multi` keeps its versions; a later save of `cp2.multi` that changes `step.write` leaves `plan.b`'s step unchanged (exact)
 - Verified by: TC-IF-104-33, TC-API-096
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, A-210 route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, A-210 route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-API-097 – One add_step entry in the target's record
 - Level: low   Subject: WebApplication
@@ -992,8 +992,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: after golden 11, route 7 of `plan.b` has for the new version `kind: "editor"`, `from_version` the version before, and `entries` of length 1 with `op: "add_step"`, `target: "step.write"`; the record of `cp2.multi` is unchanged (exact)
 - Verified by: TC-IF-104-33, TC-API-097
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, IF-302 `graph_changes`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, IF-302 `graph_changes`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-API-098 – Two kinds refused first
 - Level: low   Subject: WebApplication
@@ -1005,8 +1005,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: golden 12 as corrected: copying `step.write` of `cp2.multi` into `ctx.one` gives 422 `kinds_differ` with `from_kind: "workflow"`, `to_kind: "context"`, also with an empty `name`; no store holds a new version (exact)
 - Verified by: TC-IF-104-34, TC-API-098
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, IF-104 v3 errors); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, IF-104 v3 errors); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-API-099 – The other refusals of a copy
 - Level: low   Subject: WebApplication
@@ -1018,8 +1018,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: golden 12 as corrected (`name_taken` on a second copy into `plan.b`, `same_graph` into `cp2.multi`) and one call per further row (`not_editable` into `demo.one`, `unknown_kind` into a `plan` graph, `invalid` with a name holding a slash, `not_found` for step `nope`, 403 as `guest`): each the row's status and `error`, and 0 versions written (exact)
 - Verified by: TC-IF-104-34, TC-API-099
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, IF-104 v3 errors of route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, IF-104 v3 errors of route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-API-100 – The rules and the record check as on route 9
 - Level: low   Subject: WebApplication
@@ -1031,8 +1031,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: copying a step whose `data` breaks the workflow kind's rules in `plan.b` (a transform step whose type schema refuses its data) gives the answer route 9 gives for `plan.b` with that step added, and `plan.b` keeps its versions (exact)
 - Verified by: TC-API-100
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, HR-004, D-656, D-785); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, HR-004, D-656, D-785); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-API-101 – Golden 11 and 12 copy an existing step
 - Level: low   Subject: WebApplication
@@ -1044,8 +1044,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Inspection
 - Acceptance criterion: `contracts/IF-104-graph-api.md` golden 11 and 12, both v3 mocks and both v3 suites name `step.write` where they named `a`; the v3 suites pass on both mocks and on the files and PostgreSQL backends (exact)
 - Verified by: TC-IF-104-33, TC-IF-104-34
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-005, D-673); the owner's answer D-800 (`step.write`), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-005, D-673); the owner's answer D-800 (`step.write`), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-API-102 – The written graph moved into the copy
 - Level: low   Subject: WebApplication
@@ -1057,8 +1057,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: with a files live store and a files copy, and with a postgres:16 live store and a files copy: after each of a save, a restore, an arrangement save and a copy into `plan.b`, the answer's version is the current version of that graph in the copy, its record of changes and arrangement equal the live store's, and every other graph of the copy is unchanged; route 2 answers `lag: {"graphs": 0, "since": null}` (exact)
 - Verified by: TC-API-101, TC-GA-167, SMOKE-EDITPLUS-001
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-API-103 – A move that does not run is said
 - Level: low   Subject: WebApplication
@@ -1070,8 +1070,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: with the copy's lock held by a stand-in sync: a save of `cp2.multi` answers 200 with its new version and `copy: "behind"`, the live store holds the version, the copy does not; route 2 counts the graph in `lag.graphs`; after the next sync the copy holds it; without the lock the same save answers `copy: "moved"`; without a copy set the answer has no `copy` key (exact)
 - Verified by: TC-API-102
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the owner's answer D-794 (the key `copy` by a joint amendment of IF-104 v3 with golden 11 and 12), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the owner's answer D-794 (the key `copy` by a joint amendment of IF-104 v3 with golden 11 and 12), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-API-104 – No write while the live store does not answer
 - Level: low   Subject: WebApplication
@@ -1083,5 +1083,5 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: with a files copy and the live store's address unreachable (a closed port for postgres:16, a missing folder for files): routes 9, 10, 11 and 14 each answer 503 `store_unreachable`; the copy's graph group and arrangements are unchanged entry by entry; routes 3 and 4 still answer from the copy (exact)
 - Verified by: TC-API-103, TC-GA-167, SMOKE-EDITPLUS-001
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, HR-017, D-471 (3)); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, HR-017, D-471 (3)); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13

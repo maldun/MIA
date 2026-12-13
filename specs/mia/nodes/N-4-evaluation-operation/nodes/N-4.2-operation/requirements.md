@@ -162,5 +162,5 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: in the living MVP after a refresh: route 2 answers `shown: "live"`; one Keep of `cp2.multi` and one Save arrangement through the page; the checksum of the release's data folder (as `deploy/deploy-current.sh` computes it, D-754) is the same before and after, and the living MVP's volume holds the new version (exact)
 - Verified by: SMOKE-EDITPLUS-002
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-007, HR-017, D-781, D-754); kept by the owner's answer D-801 (1); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-007, HR-017, D-781, D-754); kept by the owner's answer D-801 (1); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
