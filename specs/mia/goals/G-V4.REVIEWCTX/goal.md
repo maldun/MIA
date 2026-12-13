@@ -28,6 +28,20 @@ Proposed 2026-12-13 by the owner (maldun), D-980 (questionnaire of the same day)
 ## Source
 The owner's request of 2026-12-13 (D-980): the first context graph for the review skill, plus context graphs for the owner's fields of expertise, built only by manipulating graphs. Fields of expertise (decided in the questionnaire): optimisation, signals, numerical analysis and algebra (the applied-mathematics list of RV52, `ui/REQUIREMENTS_RESEARCH.md`), plus the review skill's own graph (what a review needs to know). Explore may add or remove fields at the interview. Review skill: `skills/review_*.md`, pipelines `library/pipelines/review.*`.
 
+## Dependencies and bounds
+| Item | What | Source |
+|---|---|---|
+| Read stage | `code.read_context` and the descriptor `descriptor.context` {graph, version, budget} (D-529) | `../G-V4.BUILDER/requirements.md` |
+| Builder | skill `context_build`, pipeline `context.build@1` | G-V4.BUILDER |
+| Models | the pinned light and full models of `eval-spec.md`; no new pin | `eval-spec.md` model pins |
+| Hard bounds | none new: a run keeps the limits it had (NFR-033) | `top-level-spec.md` |
+
+## Split check
+| Signal | Finding | Decision | Date |
+|---|---|---|---|
+| size | 6 FR, 3 NFR, 1 STAB; about 10 requirements and 8 tasks expected: under the size signals | keep as one subgoal | 2026-12-13 (agent's suggestion) |
+| outcome nobody can try before the end | the field graphs (OC-1) can be used and judged before any skill changes | three slices inside the subgoal: graphs, review skills, research (D-982 (2)) | 2026-12-13 (owner) |
+
 ## Scope
 Inside the scope of G-V4 (`../G-V4/goal.md`). Items come from the top-level items FR-41 and FR-42 (G-V4.BUILDER); this subgoal adds no new top-level item unless Explore finds one.
 
