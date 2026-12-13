@@ -24,7 +24,7 @@ def _service(subject):
 
 @contract
 class ContextGraphsContract(unittest.TestCase):
-    @mark.req("IF-408", "FR-112")
+    @mark.req("IF-408", "REQ-KOK-016")
     @each_provider(IF)
     def test_build_confirm_read(self, service):
         """TC-IF-408-01 golden 1: a build gives proposals that wait; read_context returns none of them until one is confirmed.
@@ -39,7 +39,7 @@ class ContextGraphsContract(unittest.TestCase):
         service.confirm("ctx", "p2")
         self.assertEqual([i["name"] for i in service.read_context({"graph": "ctx"}, "alpha")["items"]], ["Beta follows alpha."])
 
-    @mark.req("IF-408", "FR-112")
+    @mark.req("IF-408", "REQ-KOK-017")
     @each_provider(IF)
     def test_refused_documents_and_graphs_start_no_run(self, service):
         """TC-IF-408-02 golden 2: a type the builder refuses is 422, an unknown or non-context graph 404, a bad model 422; no run exists.
@@ -55,7 +55,7 @@ class ContextGraphsContract(unittest.TestCase):
                     service.builder_runs.start(*args)
                 self.assertEqual(caught.exception.status, status)
 
-    @mark.req("IF-408", "FR-112")
+    @mark.req("IF-408", "REQ-KOK-018")
     @each_provider(IF)
     def test_the_budget_and_the_order_of_read_context(self, service):
         """TC-IF-408-03 golden 3: the best word overlap comes first and the smaller budget cuts; a budget below the first item's cost gives nothing.
@@ -69,7 +69,7 @@ class ContextGraphsContract(unittest.TestCase):
         none = service.read_context({"graph": "ctx", "budget": 2}, "red apple")
         self.assertEqual((none["items"], none["event"]["tokens"]), ([], 0))
 
-    @mark.req("IF-408", "FR-112")
+    @mark.req("IF-408", "REQ-KOK-019")
     @each_provider(IF)
     def test_a_read_of_an_unknown_graph_and_a_missing_builder_fail_plainly(self, service):
         """TC-IF-408-04: read_context of an unknown graph is a ValueError; with no builder wired the run is failed with no_builder and the graph keeps its version.

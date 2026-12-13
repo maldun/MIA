@@ -29,7 +29,7 @@ def _wait(condition, seconds=3.0):
 
 @contract
 class ModelAccessContract(unittest.TestCase):
-    @mark.req("IF-409", "FR-112")
+    @mark.req("IF-409", "REQ-KOK-020")
     @each_provider(IF)
     def test_chat_gives_the_text_and_usage_counts(self, model):
         """TC-IF-409-01 golden 1: chat gives the scripted text; chat_with_usage adds the token counts; a named model wins over the profile.
@@ -42,7 +42,7 @@ class ModelAccessContract(unittest.TestCase):
         self.assertEqual(sorted(usage), ["tokens_in", "tokens_out"])
         self.assertEqual(model.calls[-1]["model"], "m1")
 
-    @mark.req("IF-409", "FR-112")
+    @mark.req("IF-409", "REQ-KOK-021", "REQ-KOK-024")
     @each_provider(IF)
     def test_an_unreachable_server_is_named_and_the_next_turn_is_served(self, model):
         """TC-IF-409-02 golden 2: ModelServerUnreachable carries the plain sentence; the turn is released, so the next caller is served.
@@ -56,7 +56,7 @@ class ModelAccessContract(unittest.TestCase):
         model.turns.release()
         self.assertEqual(model.turns.waiting(), {"chat": 0, "background": 0})
 
-    @mark.req("IF-409", "FR-112")
+    @mark.req("IF-409", "REQ-KOK-022")
     @each_provider(IF)
     def test_a_chat_call_is_served_before_background_calls(self, model):
         """TC-IF-409-03 golden 3: while one call holds the turn, a background call waits first and a chat call second; the chat call is served first.
@@ -78,7 +78,7 @@ class ModelAccessContract(unittest.TestCase):
             t.join(3)
         self.assertEqual(order, ["chat", "background"])
 
-    @mark.req("IF-409", "FR-115")
+    @mark.req("IF-409", "REQ-KOK-023", "REQ-KOK-025")
     @each_provider(IF)
     def test_profiles_lookup_current_and_switch(self, model):
         """TC-IF-409-04: lookup gives (model, options) or None; switch changes current; an unknown profile is a ValueError and changes nothing.

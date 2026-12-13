@@ -20,7 +20,7 @@ IF = "IF-410"
 
 @contract
 class AccessCheckContract(unittest.TestCase):
-    @mark.req("IF-410", "FR-120")
+    @mark.req("IF-410", "REQ-KOK-026")
     @each_provider(IF)
     def test_an_owner_writes_and_another_account_only_reads(self, check):
         """TC-IF-410-01 golden 1: the owner may change; a second logged-in account may read and not change.
@@ -29,7 +29,7 @@ class AccessCheckContract(unittest.TestCase):
         self.assertEqual(guard(check, {"account": "ben"}, write=False), (200, None))
         self.assertEqual(guard(check, {"account": "ben"}, write=True), (403, "not_owner"))
 
-    @mark.req("IF-410", "FR-120")
+    @mark.req("IF-410", "REQ-KOK-027", "REQ-KOK-030")
     @each_provider(IF)
     def test_no_account_is_not_logged_in(self, check):
         """TC-IF-410-02 golden 2: a request with no account is 401 not_logged_in, for a read and a write; a check that raises changes nothing (500).
@@ -40,7 +40,7 @@ class AccessCheckContract(unittest.TestCase):
         check.account_of = lambda request: 1 / 0
         self.assertEqual(guard(check, {"account": "anna"}, write=False), (500, "check_failed"))
 
-    @mark.req("IF-410", "FR-120")
+    @mark.req("IF-410", "REQ-KOK-028")
     @each_provider(IF)
     def test_a_change_of_owner_takes_effect_on_the_next_request(self, check):
         """TC-IF-410-03 golden 3: the agent makes ben an owner while the page is open; his next write is allowed.

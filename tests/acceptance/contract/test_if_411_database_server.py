@@ -27,7 +27,7 @@ def _backend():
 
 @unittest.skipUnless(URL, "MIA_TEST_DATABASE_URL is not set (stage 3: a throw-away postgres:16)")
 class DatabaseServerContract(unittest.TestCase):
-    @mark.req("IF-411", "FR-121")
+    @mark.req("IF-411", "REQ-KOK-010", "REQ-KOK-013")
     def test_two_instances_hear_each_others_notices(self):
         """TC-IF-411-01 golden 1: a notice published through one backend reaches the listener of another on the same server.
         Example: backend one publishes {"table": "t", "id": "x"}; backend two's callback gets it."""
@@ -46,7 +46,7 @@ class DatabaseServerContract(unittest.TestCase):
             one.close()
             two.close()
 
-    @mark.req("IF-411", "FR-118")
+    @mark.req("IF-411", "REQ-KOK-015")
     def test_the_second_writer_of_one_version_is_refused(self):
         """TC-IF-411-02 golden 2: two appends of version 1 of the same record: the second is a conflict and exactly one version exists.
         Example: append v1 twice gives StorageError conflict; versions() has length 1."""
@@ -64,7 +64,7 @@ class DatabaseServerContract(unittest.TestCase):
         finally:
             backend.close()
 
-    @mark.req("IF-411", "FR-121")
+    @mark.req("IF-411", "REQ-KOK-008")
     @unittest.skip("the name space of IF-407 is not in the Storage layer yet (G-V4.KOKORO.SEAMS, A-321)")
     def test_two_agents_with_a_table_of_the_same_name_keep_separate_records(self):
         """TC-IF-411-03 golden 3: two agents on one server, a table of the same name and the same record id: each reads its own.

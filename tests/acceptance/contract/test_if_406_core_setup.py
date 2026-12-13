@@ -19,7 +19,7 @@ NOTES = {"notes": {"versioned": True, "deletable": True}}
 
 @contract
 class CoreSetupContract(unittest.TestCase):
-    @mark.req("IF-406", "FR-112", "FR-115")
+    @mark.req("IF-406", "REQ-KOK-001")
     @each_provider(IF)
     def test_one_call_gives_services_that_run_and_store(self, setup):
         """TC-IF-406-01 golden 1: build with a scripted model, run a skill, put and get a record.
@@ -33,7 +33,7 @@ class CoreSetupContract(unittest.TestCase):
         self.assertEqual(services.core.run("echo", {"text": "hi"}).answer, "hello")
         self.assertEqual(services.store.put("notes", "n1", {"text": "x"}, "hello"), {"version": 1})
 
-    @mark.req("IF-406", "FR-115")
+    @mark.req("IF-406", "REQ-KOK-002")
     @each_provider(IF)
     def test_a_wrong_store_setting_opens_nothing(self, setup):
         """TC-IF-406-02 golden 2: a database store without database_url is a ValueError naming the setting.
@@ -46,7 +46,7 @@ class CoreSetupContract(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     setup.build(settings, model=ModelAccessMock())
 
-    @mark.req("IF-406", "FR-114", "FR-121")
+    @mark.req("IF-406", "REQ-KOK-003")
     @each_provider(IF)
     def test_two_builds_share_nothing(self, setup):
         """TC-IF-406-03 golden 3 (D-973): two builds in one process with different parts see only their own functions.
@@ -58,7 +58,7 @@ class CoreSetupContract(unittest.TestCase):
         # Then: each sees only its own
         self.assertEqual((sorted(one.registry.functions()), sorted(two.registry.functions())), (["ping"], ["pong"]))
 
-    @mark.req("IF-406", "FR-114")
+    @mark.req("IF-406", "REQ-KOK-004")
     @each_provider(IF)
     def test_a_table_of_a_core_table_name_is_refused(self, setup):
         """TC-IF-406-04: a table set that defines "graphs" is refused with the text "tables of another set".
