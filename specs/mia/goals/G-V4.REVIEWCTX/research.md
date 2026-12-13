@@ -1,0 +1,25 @@
+# Research G-V4.REVIEWCTX (Explore, 2026-12-13)
+
+Read-only, scoped; by a scout subagent on branch `goal/v4.reviewctx` at `6f7b5d6f`. No model run, no test run, no holdout opened. Paths are relative to the repo root. Facts are unchecked by a run.
+
+## Facts
+| # | Question | Finding | Evidence |
+|---|---|---|---|
+| R-1 | What is the review skill today? | Five skill files (`review_abstract` v1, `review_full` v2, `review_keywords` v2, `review_section` v1, `review_summary` v1), each pinned to a pipeline of ONE model step (`use` a `view.review_*` node), status draft. No pipeline has a context input. | `skills/review_*.md:3`; `library/pipelines/review.*/N.json`; `library/nodes/view.review_*/` |
+| R-2 | Where is the multi-step review? | In code, not in a graph: `run_review` → `plan_keywords` → `make_screeners` → `ReviewRun.run`; model calls through `run_skill(name, inputs)`, inputs carry no graph reference. | `extensions/review/review_chat.py:229,271,309,313`; `review_stages.py:233,326`; `review_models.py:18-55` |
+| R-3 | Can a step name a stored context graph today? | Yes, by D-529 (replacing D-527's field): a data node `descriptor.context` = {graph, version, budget} wired into the read stage `code.read_context`, whose text feeds the model step. The run records graph and version in a `context_read` event. | `library/nodes/code.read_context/1.json`; `context_builder.py:636,655,674`; `common_operations.py:84-85,111-117`; `specs/mia/goals/G-V4.BUILDER/requirements.md:25,535` |
+| R-4 | Is it used by any review step or shipped workflow? | No. No `descriptor.context` or `code.read_context` in `library/`, `skills/`, `extensions/review/`, fixtures. | grep by the scout |
+| R-5 | Does naming a graph in the review need code? | Probably not for the graph itself: a new `view.review_full@3` (input `context` in its template), a pipeline `review.full@3` with a `code.read_context` step and a descriptor literal, a skill version bump, and a re-import of the skill graph. **Unverified**; and whether the review code's `run_skill` path accepts the changed pipeline unchanged is not checked. | `pipeline_graph.py:130-134`; `graph_run.py:12`; `skill_converter.py`, `graph_import.py` |
+| R-6 | Stored shape and rules | Header {kind "context", categories, relations, budget}; items are nodes with `data.source`; "confirmed" = no `proposed` key. **Eight** rules (header, step_identity, connection_endpoints, duplicate_connection, category, budget, source_note, relation); the "seven" of D-634 is older. | `graph_model.py:56`; `graph_rule_set.py:34`; `G-V4.CONTEXT/requirements.md:181`; sample `tests/fixtures/graphs/context.cp13.json` |
+| R-7 | Ways to fill a graph without code | Graph editor (header as JSON text, copy from another graph), builder skill `context_build` on documents, owner confirms with "confirm all proposed". | `graph_app/editor.js`; `skills/context_build.md`; `library/pipelines/context.build/1.json` |
+| R-8 | Owner's store | 0 context graphs at CONTEXT's Deploy; SMOKE-CONTEXT-001 to be re-run after MIGRATION's import (unverified against the database). | `specs/mia/handover-2026-11-30-g-v4-lines-evening.md:10`; D-863 |
+| R-9 | Fields of expertise on record | Only RV52: applied mathematics (optimisation, signals, numerical analysis, algebra). | `ui/REQUIREMENTS_RESEARCH.md:67` |
+| R-10 | Review evidence | Suite `eval/suites/review_toy` (7 cases, fictional corpus, offline); no review baseline in `eval/baselines/`. | scout listing |
+
+## Findings for the goal
+- **F-1 (risk to OC-2 and OC-4):** the review's workflow is code (R-2) and no review step reads a graph (R-4). Making the review skill read a context graph is a change of library data (R-5), which OC-4 allows only if "library files" count as data. If the code path must pass the graph, a code change is needed and the owner decides.
+- **F-2:** the field graphs need no review change to exist and be browsed (OC-1); only OC-2 and OC-3 touch the review.
+- **F-3:** `review_toy` is a fictional corpus, so it cannot judge whether a mathematics graph helps a real review; the quality notion must come from the owner.
+
+## Not looked at
+Case contents, `world.json`, holdout suites, test bodies, `review_models`/`review_chat` beyond the call sites, the live store.

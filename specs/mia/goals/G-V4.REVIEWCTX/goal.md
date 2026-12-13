@@ -14,7 +14,8 @@ Proposed 2026-12-13 by the owner (maldun), D-980 (questionnaire of the same day)
 - Depends on: G-V4.CONTEXT and G-V4.BUILDER (both merged into `goal/v4`: the context profile, the builder workflow, steps reading the confirmed part of a named graph), G-V4.GRAPHSTORE.MIGRATION (the stored form in the owner's store)
 - Independent of: every other open line of G-V4 (EDITPLUS, GRAPHAPI.CODE, KOKORO, CHATPIPE); it only uses what is merged
 - ID blocks (owner's choice of 2026-12-13, shifted to the next free ranges because KOKORO and BUILDER hold the offered ones): D-980 to D-999, A-330 to A-339, TD-170 to TD-179
-- Status: Proposed
+- Status: Agreed
+- History: Agreed confirmed in Emacs on 2026-12-13
 
 ## Outcome criteria
 | ID | Expected outcome | Derived from |
@@ -63,7 +64,7 @@ Inside the scope of G-V4 (`../G-V4/goal.md`). Items come from the top-level item
 ## Phases
 | Phase | State | Record or reason |
 |---|---|---|
-| Explore | open | next: requirements interview and a read-only check of the review pipeline (open question 2) |
+| Explore | open | 2026-12-13: research (`research.md`), two questionnaires (D-981, D-982), `top-level-spec.md` drafted (FR-122 to FR-127, NFR-031 to NFR-033, STAB-007) and `architecture.sysml` (checked); waits for the owner's approval of the TLS |
 | Plan | open | after Explore |
 | Implement | open | – |
 | Verify | open | – |
