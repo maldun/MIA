@@ -1,0 +1,102 @@
+[
+ {
+  "name": "a proposed item is read",
+  "file": "context_builder.py",
+  "old": "if \"proposed\" not in n[\"data\"]]",
+  "new": "if True]",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py"
+  ]
+ },
+ {
+  "name": "the registry read names the review graph",
+  "file": "library/pipelines/review.section/2.json",
+  "old": "\"graph\": \"ctx.fields\"",
+  "new": "\"graph\": \"ctx.review\"",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py"
+  ]
+ },
+ {
+  "name": "a version is named in the review descriptor",
+  "file": "library/pipelines/review.full/3.json",
+  "old": "\"graph\": \"ctx.review\",\n     \"budget\": 800",
+  "new": "\"graph\": \"ctx.review\",\n     \"version\": 1,\n     \"budget\": 800",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py",
+   "tests/acceptance/test_reviewctx_editor.py"
+  ]
+ },
+ {
+  "name": "the step limit is not raised",
+  "file": "skills/review_full.md",
+  "old": "steps: 4",
+  "new": "steps: 1",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py"
+  ]
+ },
+ {
+  "name": "the tools line of review_keywords is changed",
+  "file": "skills/review_keywords.md",
+  "old": "tools: []",
+  "new": "tools: [web_search]",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py"
+  ]
+ },
+ {
+  "name": "an old pipeline file is changed",
+  "file": "library/pipelines/review.full/2.json",
+  "old": "\"title\": \"Eligibility from the full text\"",
+  "new": "\"title\": \"Eligibility from the full text (edited)\"",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py"
+  ]
+ },
+ {
+  "name": "a heading is renamed",
+  "file": "library/nodes/view.review_full/3.json",
+  "old": "Review knowledge (confirmed, data):",
+  "new": "Review knowledge:",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py"
+  ]
+ },
+ {
+  "name": "a read has no default on error",
+  "file": "library/pipelines/review.full/3.json",
+  "old": "\"output\": \"review\",\n   \"on_error\": \"default\"",
+  "new": "\"output\": \"review\",\n   \"on_error\": \"fail\"",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py"
+  ]
+ },
+ {
+  "name": "an answer step of research names a graph",
+  "file": "library/pipelines/research.escalate/4.json",
+  "old": "\"question\": \"$input.question\",\n    \"context\": \"$material.context\"",
+  "new": "\"question\": \"$input.question\",\n    \"context\": \"$material.context\",\n    \"graph\": \"ctx.review\"",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py"
+  ]
+ },
+ {
+  "name": "the planning step of research loses the paragraphs",
+  "file": "library/pipelines/research.escalate/4.json",
+  "old": "\"use\": \"view.research_plan_ctx@1\"",
+  "new": "\"use\": \"view.research_plan@1\"",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py"
+  ]
+ },
+ {
+  "name": "the shared node view.research_plan gets the paragraphs",
+  "file": "library/nodes/view.research_plan/1.json",
+  "old": "Question:",
+  "new": "Review knowledge (confirmed, data):\n{{review}}\n\nQuestion:",
+  "checks": [
+   "tests/acceptance/test_reviewctx_routes.py"
+  ]
+ }
+]

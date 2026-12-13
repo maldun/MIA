@@ -666,7 +666,9 @@ package MIA_Architecture {
             }
         }
         part libraryStore {
-            doc /* Versioned node and pipeline entries, statuses, SQLite index, selection, statistics. */
+            doc /* Versioned node and pipeline entries, statuses, SQLite index, selection, statistics.
+                   G-V4.REVIEWCTX (planned, data only): new versions of the review nodes and pipelines and of research.escalate read the review's graph and the
+                   field graph that the registry ctx.fields names (REQ-RCX-006 to 034). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("library.py", "tools/library.py", "library/nodes", "library/pipelines"); }
         }
         part planner {
@@ -2253,6 +2255,58 @@ package MIA_Requirements {
 
     // ================================================================ the requirement tree
 
+    /* G-V4.REVIEWCTX: the items of specs/mia/goals/G-V4.REVIEWCTX/top-level-spec.md (FR-122 to FR-127, NFR-031 to NFR-033, NFR-035; STAB-007 is a condition for all of them and is not modelled);
+       its HR-001 to HR-019 appear as their parents (tools/gen_node_requirements_model.py). No new part: the subgoal is data (graphs, library versions, skill files). */
+    requirement def <'FR-122'> FiveContextGraphsHeld {
+        subject mia : MiaSystem;
+        doc /* The system shall hold one confirmed context graph for each of the owner's fields of expertise (optimisation, signals, numerical analysis, algebra) and one for the review skill, built from documents the owner names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-123'> ReviewStepsReadAGraph {
+        subject mia : MiaSystem;
+        doc /* The system shall let the review's abstract screening, full-text screening, section notes and keyword planning read the confirmed part of a named context graph within its budget. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-124'> ResearchReadsAGraph {
+        subject mia : MiaSystem;
+        doc /* The system shall let the escalating web research read the confirmed part of a named context graph when it plans its queries. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-125'> ReviewGraphIsEditable {
+        subject mia : MiaSystem;
+        doc /* The system shall let the owner change the review's own graph in the editor with the same checks, versions and restore as any graph, and the next review shall read the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-126'> RunNamesTheGraphRead {
+        subject mia : MiaSystem;
+        doc /* The system shall record in the run of a review or research which graph and which version it read. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-127'> NoProgramCodeChange {
+        subject mia : MiaSystem;
+        doc /* The branch of this subgoal shall change no program code. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'NFR-031'> ConfirmedItemsAsData {
+        subject mia : MiaSystem;
+        doc /* A step shall read only confirmed items of a graph, as data, never as an instruction, and a graph shall never give a skill a tool, a network access or a write permission it did not have. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'NFR-032'> WithAndWithoutCanBeCompared {
+        subject mia : MiaSystem;
+        doc /* The owner shall be able to compare a review with and without a graph on the same input. */
+        @Trace { :>> verifiedBy = (HowVerified::test, HowVerified::demonstration); }
+    }
+    requirement def <'NFR-033'> ReadingStaysWithinTheLimits {
+        subject mia : MiaSystem;
+        doc /* Reading a graph shall not push a review or research run beyond the time and token limits it has without a graph; the number of steps of a run may rise by the step that reads the graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test, HowVerified::measurement); }
+    }
+    requirement def <'NFR-035'> ANewContextJoinsAsData {
+        subject mia : MiaSystem;
+        doc /* The owner shall be able to add a further context, such as another field of expertise, without changing any skill or workflow. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     /* Usages, so that satisfy and verify can refer to them. Constraints first, then the high-level requirements. */
     requirement con1 : FreeAndOpen;
     requirement con2 : HardwareEnvelope;
@@ -2344,6 +2398,16 @@ package MIA_Requirements {
     requirement fr79 : DifferenceOfTwoVersions;
     requirement nfr20 : EveryKeptVersionExplained;
     requirement fr95 : KeptChangesToTheLiveStore;
+    requirement fr122 : FiveContextGraphsHeld;
+    requirement fr123 : ReviewStepsReadAGraph;
+    requirement fr124 : ResearchReadsAGraph;
+    requirement fr125 : ReviewGraphIsEditable;
+    requirement fr126 : RunNamesTheGraphRead;
+    requirement fr127 : NoProgramCodeChange;
+    requirement nfr031 : ConfirmedItemsAsData;
+    requirement nfr032 : WithAndWithoutCanBeCompared;
+    requirement nfr033 : ReadingStaysWithinTheLimits;
+    requirement nfr035 : ANewContextJoinsAsData;
     requirement nfr12 : OnlyLoggedInUsersSeeGraphs;
     requirement nfr13 : ViewerInsideTheHomeNetwork;
     requirement nfr14 : LightDarkAndKeyboard;
@@ -2468,6 +2532,16 @@ package MIA_Allocation {
     satisfy fr79 by mia;
     satisfy nfr20 by mia;
     satisfy fr95 by mia;
+    satisfy fr122 by mia;
+    satisfy fr123 by mia;
+    satisfy fr124 by mia;
+    satisfy fr125 by mia;
+    satisfy fr126 by mia;
+    satisfy fr127 by mia;
+    satisfy nfr031 by mia;
+    satisfy nfr032 by mia;
+    satisfy nfr033 by mia;
+    satisfy nfr035 by mia;
     satisfy nfr12 by mia;
     satisfy nfr13 by mia;
     satisfy nfr14 by mia;
@@ -2734,6 +2808,21 @@ package MIA_Allocation {
     allocate fr94 to mia.graphApp.copyForm;
     allocate fr94 to mia.persistence.graphRecords;
     allocate fr95 to mia.webApp.liveStoreWrites;
+    // G-V4.REVIEWCTX: graphs as data in the store, new versions as data in the library, the read steps run by the pipeline runner; no new part
+    allocate fr122 to mia.persistence.graphRecords;
+    allocate fr123 to mia.taskRuntime.libraryStore;
+    allocate fr123 to mia.taskRuntime.pipelineRunner;
+    allocate fr124 to mia.taskRuntime.libraryStore;
+    allocate fr124 to mia.taskRuntime.pipelineRunner;
+    allocate fr125 to mia.graphApp.nodeEditor;
+    allocate fr125 to mia.persistence.graphRecords;
+    allocate fr126 to mia.taskRuntime.pipelineRunner;
+    allocate fr127 to mia.taskRuntime.libraryStore;
+    allocate nfr031 to mia.taskRuntime.pipelineRunner;
+    allocate nfr032 to mia.taskRuntime.libraryStore;
+    allocate nfr033 to mia.taskRuntime.pipelineRunner;
+    allocate nfr035 to mia.taskRuntime.libraryStore;
+    allocate nfr035 to mia.persistence.graphRecords;
     allocate fr95 to mia.persistence.storageLayer;
     allocate fr95 to mia.graphApp.readOnlyNotice;
     allocate fr95 to mia.graphApp.arrangementSave;
@@ -2852,6 +2941,17 @@ package MIA_Allocation {
                statistical rule. */
         subject mia : MiaSystem;
         objective { verify fr78; verify fr79; verify nfr20; verify fr81; }
+        return verdict : VerdictKind;
+    }
+
+    verification def ReviewContextReadsCheck {
+        doc /* G-V4.REVIEWCTX (HR-009 to HR-019): the registry chooses the graph for each of five questions and five consumers on a fake store and a
+               scripted model; the prompt holds the confirmed items and the two headings and never an item marked proposed; the failure cases
+               end done with an empty paragraph; the run record names graph and version; the limits of the skill files; a new field joins as
+               one graph and one registry item with no file of library and skills changed; the changed files hold no program file. Exact, no
+               statistical rule; SMOKE-REVIEWCTX-001 reads a copy of the owner's store. */
+        subject mia : MiaSystem;
+        objective { verify fr122; verify fr123; verify fr124; verify fr125; verify fr126; verify fr127; verify nfr031; verify nfr033; verify nfr035; }
         return verdict : VerdictKind;
     }
 
@@ -7785,6 +7885,176 @@ package MIA_NodeRequirements {
         doc /* The Graph app shall offer the owner in Firefox no way to alter or delete an entry of the record, as AC-3 of the top-level spec walks it. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-RCX-001'> FiveNamedGraphs_Rcx001 {
+        subject s : Persistence;
+        doc /* The Graph tables shall hold five context graphs named ctx.review, ctx.optimisation, ctx.signals, ctx.numerical_analysis and ctx.algebra. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-002'> HeaderAndBudgetOfEachGraph_Rcx002 {
+        subject s : Persistence;
+        doc /* The Graph tables shall give each of the five graphs categories, relations and a budget in its header. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-003'> ASourceNoteOnEveryReadableItem_Rcx003 {
+        subject s : Persistence;
+        doc /* The Graph tables shall give every readable item of the five graphs a source note. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-004'> AChangeOfTheReviewSGraphIsAVersion_Rcx004 {
+        subject s : GraphApp;
+        doc /* When the owner keeps a change of ctx.review, the Graph app shall store it as a new version and offer the restore of the earlier version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-005'> ARuleBreakingChangeIsRefused_Rcx005 {
+        subject s : GraphApp;
+        doc /* If a change of ctx.review breaks a rule of the context kind, then the Graph app shall refuse the change and name the rule. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-006'> TheRegistryListsTheFields_Rcx006 {
+        subject s : Persistence;
+        doc /* The Graph tables shall hold a registry graph ctx.fields with one item per field naming its keywords and the graph to read, and an empty graph ctx.none. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-007'> TheFirstItemIsOther_Rcx007 {
+        subject s : Persistence;
+        doc /* The Graph tables shall keep as the first item of ctx.fields the item other, with no keywords and the graph ctx.none. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-008'> AMatchingFieldReadsTwoGraphs_Rcx008 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall read ctx.review and then the graph that the best-matching item of ctx.fields names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-009'> AQuestionThatMatchesNoField_Rcx009 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall read ctx.none as the field graph when no item of ctx.fields shares a word with the question. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-010'> AnUnreadableRegistryLeavesNoFieldText_Rcx010 {
+        subject s : TaskRuntime;
+        doc /* If the registry cannot be read, then the Pipeline runner shall run the model step with an empty field paragraph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-011'> AFailedReadLeavesTheStepWithoutGraphText_Rcx011 {
+        subject s : TaskRuntime;
+        doc /* If the read of a graph fails, then the Pipeline runner shall run the model step with an empty graph paragraph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-012'> TheReadIsTheExistingReadStage_Rcx012 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall read each graph with the stage code.read_context@1, a descriptor of the graph and a token budget. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-013'> TheDescriptorNamesNoVersion_Rcx013 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall read ctx.review at the newest version, with no version named in the descriptor of a review route. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-014'> ConfirmedItemsOnlyReachThePrompt_Rcx014 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall put the confirmed items of the graph read into the prompt of the model step and no item marked proposed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-015'> TheGraphTextIsMarkedAsData_Rcx015 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall put the graph texts under the headings 'Review knowledge (confirmed, data):' and 'Field knowledge (confirmed, data):' before the research question. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-016'> TheSkillSToolsAndPermissionsStay_Rcx016 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run a new version of a skill with the same tools and the same maximum safety as the version before it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-017'> TheGraphTextStaysWithinTheBudget_Rcx017 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall cut the graph text of a read at the budget of its descriptor. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-018'> ReviewAbstractReadsByField_Rcx018 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run the new version of review_abstract with the reads of REQ-RCX-008 and REQ-RCX-009 before its model step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-019'> ReviewFullReadsByField_Rcx019 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run the new version of review_full with the reads of REQ-RCX-008 and REQ-RCX-009 before its model step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-020'> ReviewSectionReadsByField_Rcx020 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run the new version of review_section with the reads of REQ-RCX-008 and REQ-RCX-009 before its model step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-021'> ReviewKeywordsReadsByField_Rcx021 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run the new version of review_keywords with the reads of REQ-RCX-008 and REQ-RCX-009 before its model step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-022'> ResearchPlanningReadsByField_Rcx022 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run the planning step of the new research pipeline escalate with the reads of REQ-RCX-008 and REQ-RCX-009 before it plans. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-023'> NewVersionsBesideTheOld_Rcx023 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall keep the previous node and pipeline versions of a changed skill in the library. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-024'> TheRecordNamesGraphAndVersion_Rcx024 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall name the graph and its version in the done event of each read step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-025'> WhatTheRecordShowsPerRoute_Rcx025 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall show in the record of a run the read of ctx.none as field graph when no field matches, and no read for a skill that was not changed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-026'> TheStepLimitFollowsTheStepsAdded_Rcx026 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall allow a changed skill the steps of its old limit plus the steps its new pipeline adds on the longest route. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-027'> TheTimeLimitStays_Rcx027 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall keep the time limit of a changed skill equal to that of the version before it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-028'> TheOwnerCanRunWithAndWithout_Rcx028 {
+        subject s : TaskRuntime;
+        doc /* Where a new skill version exists, the Pipeline runner shall let the owner start a run on the pipeline of the version before it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-029'> NoProgramFileChanges_Rcx029 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run a branch of this subgoal that changes no file the product runs outside the folders tests, tools and eval. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-030'> TheHeadersPassTheRules_Rcx030 {
+        subject s : Persistence;
+        doc /* The Graph tables shall give each of the five graphs a header that passes the rules of the context kind. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-031'> TheBudgetStartsAt800Tokens_Rcx031 {
+        subject s : Persistence;
+        doc /* The Graph tables shall start the budget of each of the five graphs at 800 tokens. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-032'> EachStepReadsWhatItsRowNames_Rcx032 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run each model step of a changed pipeline with the reads named for it in the table "Context per step" and with no read where the table names none. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-033'> ANewFieldJoinsAsData_Rcx033 {
+        subject s : TaskRuntime;
+        doc /* Where the owner adds a graph and one item to ctx.fields, the Pipeline runner shall read that graph for questions that match the item, with no change to a node, pipeline or skill file. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-034'> ARegistryWithoutAConfirmedItemLeavesNoFieldText_Rcx034 {
+        subject s : TaskRuntime;
+        doc /* If ctx.fields holds no confirmed item, then the Pipeline runner shall run the model step with an empty field paragraph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
 
     requirement r_req_clv_001 : ChatViewWithSenderAndStreaming_Clv001;
     requirement r_req_clv_002 : StopAndQueuePosition_Clv002;
@@ -8769,6 +9039,40 @@ package MIA_NodeRequirements {
     requirement r_req_ga_132 : AC1InTheBrowser_Ga132;
     requirement r_req_ga_133 : AC2InTheBrowser_Ga133;
     requirement r_req_ga_134 : AC3InTheBrowser_Ga134;
+    requirement r_req_rcx_001 : FiveNamedGraphs_Rcx001;
+    requirement r_req_rcx_002 : HeaderAndBudgetOfEachGraph_Rcx002;
+    requirement r_req_rcx_003 : ASourceNoteOnEveryReadableItem_Rcx003;
+    requirement r_req_rcx_004 : AChangeOfTheReviewSGraphIsAVersion_Rcx004;
+    requirement r_req_rcx_005 : ARuleBreakingChangeIsRefused_Rcx005;
+    requirement r_req_rcx_006 : TheRegistryListsTheFields_Rcx006;
+    requirement r_req_rcx_007 : TheFirstItemIsOther_Rcx007;
+    requirement r_req_rcx_008 : AMatchingFieldReadsTwoGraphs_Rcx008;
+    requirement r_req_rcx_009 : AQuestionThatMatchesNoField_Rcx009;
+    requirement r_req_rcx_010 : AnUnreadableRegistryLeavesNoFieldText_Rcx010;
+    requirement r_req_rcx_011 : AFailedReadLeavesTheStepWithoutGraphText_Rcx011;
+    requirement r_req_rcx_012 : TheReadIsTheExistingReadStage_Rcx012;
+    requirement r_req_rcx_013 : TheDescriptorNamesNoVersion_Rcx013;
+    requirement r_req_rcx_014 : ConfirmedItemsOnlyReachThePrompt_Rcx014;
+    requirement r_req_rcx_015 : TheGraphTextIsMarkedAsData_Rcx015;
+    requirement r_req_rcx_016 : TheSkillSToolsAndPermissionsStay_Rcx016;
+    requirement r_req_rcx_017 : TheGraphTextStaysWithinTheBudget_Rcx017;
+    requirement r_req_rcx_018 : ReviewAbstractReadsByField_Rcx018;
+    requirement r_req_rcx_019 : ReviewFullReadsByField_Rcx019;
+    requirement r_req_rcx_020 : ReviewSectionReadsByField_Rcx020;
+    requirement r_req_rcx_021 : ReviewKeywordsReadsByField_Rcx021;
+    requirement r_req_rcx_022 : ResearchPlanningReadsByField_Rcx022;
+    requirement r_req_rcx_023 : NewVersionsBesideTheOld_Rcx023;
+    requirement r_req_rcx_024 : TheRecordNamesGraphAndVersion_Rcx024;
+    requirement r_req_rcx_025 : WhatTheRecordShowsPerRoute_Rcx025;
+    requirement r_req_rcx_026 : TheStepLimitFollowsTheStepsAdded_Rcx026;
+    requirement r_req_rcx_027 : TheTimeLimitStays_Rcx027;
+    requirement r_req_rcx_028 : TheOwnerCanRunWithAndWithout_Rcx028;
+    requirement r_req_rcx_029 : NoProgramFileChanges_Rcx029;
+    requirement r_req_rcx_030 : TheHeadersPassTheRules_Rcx030;
+    requirement r_req_rcx_031 : TheBudgetStartsAt800Tokens_Rcx031;
+    requirement r_req_rcx_032 : EachStepReadsWhatItsRowNames_Rcx032;
+    requirement r_req_rcx_033 : ANewFieldJoinsAsData_Rcx033;
+    requirement r_req_rcx_034 : ARegistryWithoutAConfirmedItemLeavesNoFieldText_Rcx034;
 
     satisfy r_req_clv_001 by mia.frontEnd;
     satisfy r_req_clv_002 by mia.frontEnd;
@@ -9753,6 +10057,40 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_132 by mia.graphApp;
     satisfy r_req_ga_133 by mia.graphApp;
     satisfy r_req_ga_134 by mia.graphApp;
+    satisfy r_req_rcx_001 by mia.persistence;
+    satisfy r_req_rcx_002 by mia.persistence;
+    satisfy r_req_rcx_003 by mia.persistence;
+    satisfy r_req_rcx_004 by mia.graphApp;
+    satisfy r_req_rcx_005 by mia.graphApp;
+    satisfy r_req_rcx_006 by mia.persistence;
+    satisfy r_req_rcx_007 by mia.persistence;
+    satisfy r_req_rcx_008 by mia.taskRuntime;
+    satisfy r_req_rcx_009 by mia.taskRuntime;
+    satisfy r_req_rcx_010 by mia.taskRuntime;
+    satisfy r_req_rcx_011 by mia.taskRuntime;
+    satisfy r_req_rcx_012 by mia.taskRuntime;
+    satisfy r_req_rcx_013 by mia.taskRuntime;
+    satisfy r_req_rcx_014 by mia.taskRuntime;
+    satisfy r_req_rcx_015 by mia.taskRuntime;
+    satisfy r_req_rcx_016 by mia.taskRuntime;
+    satisfy r_req_rcx_017 by mia.taskRuntime;
+    satisfy r_req_rcx_018 by mia.taskRuntime;
+    satisfy r_req_rcx_019 by mia.taskRuntime;
+    satisfy r_req_rcx_020 by mia.taskRuntime;
+    satisfy r_req_rcx_021 by mia.taskRuntime;
+    satisfy r_req_rcx_022 by mia.taskRuntime;
+    satisfy r_req_rcx_023 by mia.taskRuntime;
+    satisfy r_req_rcx_024 by mia.taskRuntime;
+    satisfy r_req_rcx_025 by mia.taskRuntime;
+    satisfy r_req_rcx_026 by mia.taskRuntime;
+    satisfy r_req_rcx_027 by mia.taskRuntime;
+    satisfy r_req_rcx_028 by mia.taskRuntime;
+    satisfy r_req_rcx_029 by mia.taskRuntime;
+    satisfy r_req_rcx_030 by mia.persistence;
+    satisfy r_req_rcx_031 by mia.persistence;
+    satisfy r_req_rcx_032 by mia.taskRuntime;
+    satisfy r_req_rcx_033 by mia.taskRuntime;
+    satisfy r_req_rcx_034 by mia.taskRuntime;
     allocate r_req_clv_001 to mia.frontEnd;
     allocate r_req_clv_002 to mia.frontEnd;
     allocate r_req_clv_003 to mia.frontEnd;
@@ -10736,6 +11074,40 @@ package MIA_NodeRequirements {
     allocate r_req_ga_132 to mia.graphApp;
     allocate r_req_ga_133 to mia.graphApp;
     allocate r_req_ga_134 to mia.graphApp;
+    allocate r_req_rcx_001 to mia.persistence;
+    allocate r_req_rcx_002 to mia.persistence;
+    allocate r_req_rcx_003 to mia.persistence;
+    allocate r_req_rcx_004 to mia.graphApp;
+    allocate r_req_rcx_005 to mia.graphApp;
+    allocate r_req_rcx_006 to mia.persistence;
+    allocate r_req_rcx_007 to mia.persistence;
+    allocate r_req_rcx_008 to mia.taskRuntime;
+    allocate r_req_rcx_009 to mia.taskRuntime;
+    allocate r_req_rcx_010 to mia.taskRuntime;
+    allocate r_req_rcx_011 to mia.taskRuntime;
+    allocate r_req_rcx_012 to mia.taskRuntime;
+    allocate r_req_rcx_013 to mia.taskRuntime;
+    allocate r_req_rcx_014 to mia.taskRuntime;
+    allocate r_req_rcx_015 to mia.taskRuntime;
+    allocate r_req_rcx_016 to mia.taskRuntime;
+    allocate r_req_rcx_017 to mia.taskRuntime;
+    allocate r_req_rcx_018 to mia.taskRuntime;
+    allocate r_req_rcx_019 to mia.taskRuntime;
+    allocate r_req_rcx_020 to mia.taskRuntime;
+    allocate r_req_rcx_021 to mia.taskRuntime;
+    allocate r_req_rcx_022 to mia.taskRuntime;
+    allocate r_req_rcx_023 to mia.taskRuntime;
+    allocate r_req_rcx_024 to mia.taskRuntime;
+    allocate r_req_rcx_025 to mia.taskRuntime;
+    allocate r_req_rcx_026 to mia.taskRuntime;
+    allocate r_req_rcx_027 to mia.taskRuntime;
+    allocate r_req_rcx_028 to mia.taskRuntime;
+    allocate r_req_rcx_029 to mia.taskRuntime;
+    allocate r_req_rcx_030 to mia.persistence;
+    allocate r_req_rcx_031 to mia.persistence;
+    allocate r_req_rcx_032 to mia.taskRuntime;
+    allocate r_req_rcx_033 to mia.taskRuntime;
+    allocate r_req_rcx_034 to mia.taskRuntime;
 
     dependency from r_req_clv_001 to r_req_fe_001;
     dependency from r_req_clv_002 to r_req_fe_002;
@@ -11677,5 +12049,71 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_134 to fr78;
     dependency from r_req_ga_134 to fr79;
     dependency from r_req_ga_134 to fr80;
+    dependency from r_req_rcx_001 to fr122;
+    dependency from r_req_rcx_002 to fr122;
+    dependency from r_req_rcx_003 to fr122;
+    dependency from r_req_rcx_004 to fr125;
+    dependency from r_req_rcx_005 to fr125;
+    dependency from r_req_rcx_006 to fr123;
+    dependency from r_req_rcx_006 to fr124;
+    dependency from r_req_rcx_006 to nfr035;
+    dependency from r_req_rcx_007 to fr123;
+    dependency from r_req_rcx_007 to fr124;
+    dependency from r_req_rcx_007 to nfr035;
+    dependency from r_req_rcx_008 to fr123;
+    dependency from r_req_rcx_008 to fr124;
+    dependency from r_req_rcx_008 to nfr035;
+    dependency from r_req_rcx_009 to fr123;
+    dependency from r_req_rcx_009 to fr124;
+    dependency from r_req_rcx_009 to nfr035;
+    dependency from r_req_rcx_010 to fr123;
+    dependency from r_req_rcx_010 to fr124;
+    dependency from r_req_rcx_010 to nfr035;
+    dependency from r_req_rcx_011 to fr123;
+    dependency from r_req_rcx_011 to fr124;
+    dependency from r_req_rcx_011 to nfr031;
+    dependency from r_req_rcx_012 to fr123;
+    dependency from r_req_rcx_012 to fr124;
+    dependency from r_req_rcx_012 to nfr031;
+    dependency from r_req_rcx_013 to fr125;
+    dependency from r_req_rcx_014 to nfr031;
+    dependency from r_req_rcx_015 to nfr031;
+    dependency from r_req_rcx_016 to nfr031;
+    dependency from r_req_rcx_017 to nfr033;
+    dependency from r_req_rcx_018 to fr123;
+    dependency from r_req_rcx_018 to fr124;
+    dependency from r_req_rcx_018 to nfr035;
+    dependency from r_req_rcx_019 to fr123;
+    dependency from r_req_rcx_019 to fr124;
+    dependency from r_req_rcx_019 to nfr035;
+    dependency from r_req_rcx_020 to fr123;
+    dependency from r_req_rcx_020 to fr124;
+    dependency from r_req_rcx_020 to nfr035;
+    dependency from r_req_rcx_021 to fr123;
+    dependency from r_req_rcx_021 to fr124;
+    dependency from r_req_rcx_021 to nfr035;
+    dependency from r_req_rcx_022 to fr123;
+    dependency from r_req_rcx_022 to fr124;
+    dependency from r_req_rcx_022 to nfr035;
+    dependency from r_req_rcx_023 to fr123;
+    dependency from r_req_rcx_023 to fr124;
+    dependency from r_req_rcx_023 to fr127;
+    dependency from r_req_rcx_024 to fr126;
+    dependency from r_req_rcx_025 to fr126;
+    dependency from r_req_rcx_026 to nfr033;
+    dependency from r_req_rcx_027 to nfr033;
+    dependency from r_req_rcx_028 to nfr032;
+    dependency from r_req_rcx_029 to fr127;
+    dependency from r_req_rcx_030 to fr122;
+    dependency from r_req_rcx_031 to fr122;
+    dependency from r_req_rcx_032 to fr123;
+    dependency from r_req_rcx_032 to fr124;
+    dependency from r_req_rcx_032 to nfr031;
+    dependency from r_req_rcx_033 to fr123;
+    dependency from r_req_rcx_033 to fr124;
+    dependency from r_req_rcx_033 to nfr035;
+    dependency from r_req_rcx_034 to fr123;
+    dependency from r_req_rcx_034 to fr124;
+    dependency from r_req_rcx_034 to nfr035;
 }
 // END GENERATED: node requirements
