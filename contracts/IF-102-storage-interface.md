@@ -1,6 +1,6 @@
-# IF-102 – Storage interface, v9
+# IF-102 – Storage interface, v10
 
-Owner (provider): N-3 Database   Consumers: N-2 Backend   Decided by: N-0   Mock complexity: 2 (in-memory fake)   Suite: `tests/acceptance/contract/test_if_102_storage.py`
+Owner (provider): N-3 Database (after G-V4.KOKORO: the storage layer of the core)   Consumers: N-2 Backend, and every agent built on the core (v10)   Decided by: N-0   Mock complexity: 2 (in-memory fake)   Suite: `tests/acceptance/contract/test_if_102_storage.py`
 
 The only door to the shared state. Python calls on a storage client (the real one is the Storage layer on files or on PostgreSQL).
 
@@ -16,6 +16,14 @@ The only door to the shared state. Python calls on a storage client (the real on
 | `subscribe(table, callback)` | | a function that unsubscribes | `callback({"table","id","version","author"})` after every write; a delete is a write and is told with `"version": None` and the deleting account as `author`; a refused put or delete tells nothing |
 
 Tables: the tables of IF-301 (`workflows`, `context_graphs`, **[v9]** and the record tables `graphs`, `graph_nodes`, `graph_edges`, `context_nodes`, `context_edges`, `skills`, versioned and not deletable) and IF-302 (`history`, `memory`, `votes`, `tasks`, `memos`, `accounts`, `presets`, `gestures`, `runs`, `source_trust`, `cases`, `behaviours`, `workflow_meta`, `reports`, **[v4]** `skill_runs`, **[v5]** `transform_meta`, **[v6]** `transforms`, **[v7]** `current_versions`, **[v8]** `snapshots`); their definitions decide the document rules and whether a record may be deleted.
+
+## Agents' tables and name spaces [v10]
+**No new operation; the layer is built differently (G-V4.KOKORO, A-321, owner 2026-12-13; FR-114, FR-121, finding 3).**
+- The layer is built with the table sets of the agent (`Storage(backend, tables=[TableSet, …])`, IF-407) instead of loading MIA's record tables by name. The core's own tables (IF-301 and the core tables of IF-302: graphs, versions, edit records, arrangements, snapshots, current versions, transforms and trust, runs, reports, source trust) need no registration. `table_definitions(tables)` and `validate(table, doc, tables)` take the sets as arguments and keep no registry of their own.
+- `categories()` is read from the registered sets, in their order (MIA's four are the categories of her set); a store with no set offers none.
+- Own records per agent (IF-407, D-972): an agent's own tables are kept apart from those of another agent on the same store, by a name space; the core's tables are shared. The empty name space is MIA's: her records keep their names and stored form, nothing is converted (FR-118). The store's change notices of an agent's own table reach that agent only; those of the core's tables reach every agent.
+- The layer owns its clock (`utc_now`) and imports nothing of MIA (it imported `chat_log` before).
+- A table that a core table or another set of the same layer already holds is a `ValueError("tables of another set: …")` at construction; a table nobody defines is `unknown_table` as before.
 
 ## Errors
 | Condition | Signal | What the consumer may rely on afterwards |
@@ -53,3 +61,4 @@ Tables: the tables of IF-301 (`workflows`, `context_graphs`, **[v9]** and the re
 | v7 | 2026-11-18 | the table list names `current_versions` (IF-302 v13); no new operation: the pointer is written with `put` and read with `get`; the PostgreSQL schema gets one more table of the generic versioned record shape | A-121 |
 | v8 | 2026-11-18 | the table list names `snapshots` (IF-302 v14); no new operation; the PostgreSQL schema gets one more table of the generic versioned record shape | A-161 |
 | v9 | 2026-11-22 | text only: the table list names the record tables of IF-301 (`graphs`, `graph_nodes`, `graph_edges`, `context_nodes`, `context_edges`, `skills`), which the storage layer has served since IF-301 v2 and v3 (`table_definitions()`); no new operation, no change of behaviour, the suite is unchanged (G-V4.GRAPHSTORE.TRANSFER survey; owner 2026-11-22, D-464) | A-186 |
+| v10 | 2026-12-13 | built with the agent's table sets, categories from the registered sets, name spaces per agent, own clock, no import of MIA; no new operation; the suite of IF-102 is unchanged, the new behaviour is checked by TC-IF-407-01 to 04 and TC-IF-411-03 (G-V4.KOKORO; owner 2026-12-13) | A-321 |

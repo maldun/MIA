@@ -1,6 +1,6 @@
-# IF-203 – Workflow library, v4
+# IF-203 – Workflow library, v5
 
-Owner (provider): N-2.3 Workflow management   Consumers: N-2.1 API and accounts, N-2.2 Chat agent, N-2.4 Workflow execution   Decided by: N-2   Mock complexity: 2 (in-memory library)   Suite: `tests/acceptance/contract/test_if_203_workflow_library.py`
+Owner (provider): N-2.3 Workflow management (after G-V4.KOKORO: the core)   Consumers: N-2.1 API and accounts, N-2.2 Chat agent, N-2.4 Workflow execution, and every agent built on the core (v5)   Decided by: N-2   Mock complexity: 2 (in-memory library)   Suite: `tests/acceptance/contract/test_if_203_workflow_library.py`
 
 The library of workflows (and context graphs) as versioned data, with lifecycle and estimate. N-2.1 uses it for IF-104, N-2.2 to select skills, N-2.4 to fetch the workflow it runs. Python calls; draft v0. The graph rules are those of IF-102. Snapshots (v2): a named, never changed record of the state of the skill set; the owner takes, lists and restores them. Stored graphs in snapshots (v4): a snapshot also names the newest version of every stored graph (CORE's stored form, IF-301), and a restore saves the named content as a new version.
 
@@ -30,6 +30,21 @@ The library of workflows (and context graphs) as versioned data, with lifecycle 
 The kinds of `list_ids`, `read`, `save`, `history`, `restore` and `set_current_version` also include `skills`, `transforms`, `snapshots` (A-90 and v1). A `snapshots` record is written once; no kind is deletable. `read(kind, id)` without a version returns the **current** version; an item without a pointer record reads as its newest version, so v0 and v1 behaviour is unchanged. `save` after a pointer move writes version max+1 and moves the pointer to it; `expected_version` is checked against the current version.
 
 **Snapshot record (open):** the stored `snapshots` document (the table `snapshots` of IF-302 v14, record id = the snapshot name) is a JSON object. Required: `name`, `time`, `author`, `items` (a list of `{kind, id, version}`; plus `trust` and `lifecycle` on transforms) and `pins`. Further fields are optional, **kept as given and never refused**; known today: `format` (integer, 1 for this text, raised when the meaning of the record changes) and `note` (free text of the owner). `read_snapshot` returns the document as stored, so a reader gets the fields it knows and ignores the rest, and a restore uses only the required ones. Each item may carry extra fields too (kept, ignored by a restore). Exception: `list_snapshots` stays exactly `name`, `time`, `author` (REQ-WFM-062, TC-WFM-062). A snapshot is written once, so a record keeps the shape of the time it was taken.
+
+## Graph services and the edit semantics [v5]
+**G-V4.KOKORO, A-321, owner 2026-12-13 (FR-116, HR-006, findings 2 and 14).** The semantics of reading and changing a graph live in the core, in plain Python, and the IF-104 routes translate to them and add no rule of their own. Whoever asks (a route, an agent, a script) gets the same version, the same refusal with the same rule and the same record of changes. Results, refusals and records are those of IF-104 v3 as the routes give them today; no behaviour changes.
+
+| Name | Input | Output | Notes |
+|---|---|---|---|
+| `reader.list_graphs()`, `reader.read_graph(id, version=None)`, `reader.versions(id)`, `reader.changes(id)`, `reader.read_arrangement(id)`, `reader.toolbox_entries()` | as the routes 3 to 7, 11 and the toolbox read | as the routes' answers, without the HTTP envelope | |
+| `writer.check(id, body)` | a working copy | `{"rules": [...]}` and, with no rule broken, the record check's refusal as `refused` | nothing is stored |
+| `writer.save(id, body, author)` | the working copy, `expected_version`, optional `changes` | `{"version", "changed", "logged", "entries"}` | one new version with its record of changes (`editor` entries when `changes` are sent, `derived` otherwise); an unchanged copy writes nothing |
+| `writer.restore(id, body, author)` | `{"version", "reason"?}` | the new version with one `restore` entry | nothing is deleted |
+| `writer.save_arrangement(id, body, author)` | `{"positions": {step: {"x", "y"}}}` | `{"version", "saved"}` | places rounded; unknown steps ignored |
+| `writer.editable(id)` | a graph id | – | the guard of save and restore: refuses a kind the editor cannot change |
+| pure edit semantics: `problems_of(graph)`, `derive(before, after)`, `apply_change(graph, change)`, `editor_entries(current, graph, changes)`, `restore_version(storage, id, version, author, reason)` | graphs and changes as values | problems, entries or the changed graph | no storage in the first four; the library no longer imports the web module to restore a graph |
+
+Errors of these services are the refusals of IF-104 v3 (`Refused(status, code, …)`, `NotFound`), unchanged: `conflict` with `current`, `unknown_kind`, `not_editable` with the kind and its reason, `invalid`, `rules_broken`.
 
 ## Errors
 | Condition | Signal | What the consumer may rely on afterwards |
@@ -80,3 +95,4 @@ The kinds of `list_ids`, `read`, `save`, `history`, `restore` and `set_current_v
 | v2 | 2026-11-18 | snapshot operations (`snapshot`, `read_snapshot`, `list_snapshots`, `restore_snapshot`), `pins()`, kinds `skills` and `snapshots`; `set_current_version` and the table `current_versions` (current-version pointer; `restore` unchanged); `forbidden`; golden examples 8 to 12 | A-90, A-121 |
 | v3 | 2026-11-18 | the place of the snapshot record is named: the table `snapshots` of IF-302 v14 (IF-102 v8); no change of any operation, error or example | A-161 |
 | v4 | (draft 2026-11-28) | graph items in snapshots and their restore as a new version; items of the old kinds restored through the `migrate` entry after the old records are removed; two error rows; golden examples 13 to 16 (16: a context graph's header restored whole; an old context graph refused by today's rules, noted by CONTEXT). v2 and v3 behaviour for the library kinds unchanged (joint amendment at G-V4, IF-203 is frozen; G-V4.GRAPHSTORE.MIGRATION, D-561 (1), (2)). A-244 (D-578, D-579, Verify finding V-6): an old item resolves through the greatest named version up to its own; an old item whose kind and id no `migrate` entry names is skipped and listed under `skipped` in the answer instead of `not_found`; golden example 17 | A-240, A-244 |
+| v5 | 2026-12-13 | the graph read and write services and the pure edit semantics are services of the core without HTTP; the IF-104 routes translate to them (FR-116); no change of any route, refusal or record, and no behaviour change; `restore_graph` no longer imports the web module (finding 2). The suites of IF-104 v3 and IF-203 are unchanged: they hold the results | A-321 |

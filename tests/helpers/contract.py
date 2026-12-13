@@ -21,6 +21,11 @@ REAL_NOT_READY = {
     "IF-301": "unused: real_subject gives graph_tables",       # real_subject since A-02 (graph_tables); the reason fixed by A-60 (F9)
     "IF-302": "unused: real_subject gives record_tables",       # real_subject since A-02 (record_tables); the reason fixed by A-67 (R1)
     "IF-404": "the real web client and SearXNG are only used in stage 2",
+    "IF-406": "the core's set-up is not built yet (G-V4.KOKORO.SEAMS, A-321)",
+    "IF-407": "the registration of an agent's parts is not built yet (G-V4.KOKORO.SEAMS, A-321)",
+    "IF-408": "the context graphs as a service of the core are not built yet (G-V4.KOKORO.SEAMS, A-321)",
+    "IF-409": "the model access of the core is not built yet (G-V4.KOKORO.SEAMS, A-321)",
+    "IF-410": "the access check of an agent is not handed to the graph web part yet (G-V4.KOKORO.SEAMS, A-321)",
     "IF-405": "the real scholarly APIs are only used in stage 2",
 }
 
@@ -104,6 +109,21 @@ def subject_for(interface, kind, **options):
         if interface == "IF-405":
             from if_405_scholarly_sources import ScholarMock
             return ScholarMock()
+        if interface == "IF-406":
+            from if_406_core_setup import CoreSetupMock
+            return CoreSetupMock()
+        if interface == "IF-407":
+            from if_407_agent_registration import RegistrationMock
+            return RegistrationMock()
+        if interface == "IF-408":
+            from if_408_context_graphs import ContextGraphsMock
+            return ContextGraphsMock()
+        if interface == "IF-409":
+            from if_409_model_access import ModelAccessMock
+            return ModelAccessMock()
+        if interface == "IF-410":
+            from if_410_access_check import AccessCheckMock
+            return AccessCheckMock()
         raise KeyError(interface)
     real = real_subject(interface, **options)
     if real is not None:
