@@ -292,4 +292,4 @@ Expected slices of FOLDER, one per moved part, each moved, tidied and behaviour-
 ## Approval
 Reviewed item by item with the owner (review log: `../../review-log.md`). The approval of the whole document is the owner's: tick the box (in Emacs `C-c C-c` on the line) or say so in the chat; the agent then sets the status to Approved and never before.
 
-- [ ] Approved by maldun (owner). Date:
+- [X] Approved by maldun (owner). Date: 2026-12-13
