@@ -13,21 +13,21 @@ Draft by the agent, 2026-12-13, from `requirements.md` (REQ-RCX-001 to 034) and 
 ## Test cases
 | Check | Requirement | Level | Stage | Method |
 |---|---|---|---|---|
-| TC-RCX-001 | REQ-RCX-001, 002, 003, 006, 007, 030, 031 | smoke (data) | 2 | SMOKE-REVIEWCTX-001 on a copy of the owner's store, read only |
-| TC-RCX-002 | REQ-RCX-004, 005, 013 | component (graph model, files store) | 1 | test, throw-away store |
-| TC-RCX-003 | REQ-RCX-006, 007, 008, 009 | component (Core) | 1 | test, fake store, scripted model |
-| TC-RCX-004 | REQ-RCX-010, 034 | component | 1 | test |
+| TC-RCX-001 | REQ-RCX-001, REQ-RCX-002, REQ-RCX-003, REQ-RCX-006, REQ-RCX-007, REQ-RCX-030, REQ-RCX-031 | smoke (data) | 2 | SMOKE-REVIEWCTX-001 on a copy of the owner's store, read only |
+| TC-RCX-002 | REQ-RCX-004, REQ-RCX-005, REQ-RCX-013 | component (graph model, files store) | 1 | test, throw-away store |
+| TC-RCX-003 | REQ-RCX-006, REQ-RCX-007, REQ-RCX-008, REQ-RCX-009 | component (Core) | 1 | test, fake store, scripted model |
+| TC-RCX-004 | REQ-RCX-010, REQ-RCX-034 | component | 1 | test |
 | TC-RCX-005 | REQ-RCX-011 | component | 1 | test |
-| TC-RCX-006 | REQ-RCX-012, 014, 015, 017 | component | 1 | test |
-| TC-RCX-007 | REQ-RCX-016, 023 | unit (files) | 1 | test, reads skill and library files |
-| TC-RCX-008 | REQ-RCX-018, 019, 020, 021 | component | 1 | test |
-| TC-RCX-009 | REQ-RCX-022, 032 | component | 1 | test, scripted tools |
-| TC-RCX-010 | REQ-RCX-024, 025 | component | 1 | test |
-| TC-RCX-011 | REQ-RCX-026, 027 | component | 1 | test |
+| TC-RCX-006 | REQ-RCX-012, REQ-RCX-014, REQ-RCX-015, REQ-RCX-017 | component | 1 | test |
+| TC-RCX-007 | REQ-RCX-016, REQ-RCX-023 | unit (files) | 1 | test, reads skill and library files |
+| TC-RCX-008 | REQ-RCX-018, REQ-RCX-019, REQ-RCX-020, REQ-RCX-021 | component | 1 | test |
+| TC-RCX-009 | REQ-RCX-022, REQ-RCX-032 | component | 1 | test, scripted tools |
+| TC-RCX-010 | REQ-RCX-024, REQ-RCX-025 | component | 1 | test |
+| TC-RCX-011 | REQ-RCX-026, REQ-RCX-027 | component | 1 | test |
 | TC-RCX-012 | REQ-RCX-028 | component | 1 | test |
 | TC-RCX-013 | REQ-RCX-029 | inspection | 0 | `tools/check_reviewctx_nocode.sh`, at each task end and in Verify |
 | TC-RCX-014 | REQ-RCX-033 | component | 1 | test, copy of the library files compared before and after |
-| SMOKE-REVIEWCTX-002 | REQ-RCX-019, 024 | smoke | 3 | Deploy, owner's host, real Ollama, one review step with and without |
+| SMOKE-REVIEWCTX-002 | REQ-RCX-019, REQ-RCX-024 | smoke | 3 | Deploy, owner's host, real Ollama, one review step with and without |
 | INFO-RCX-001 | – (no criterion, D-981 (4)) | informative | 3 | the owner's reading of 3 to 5 reviews, with and without |
 
 ## Edge inputs
