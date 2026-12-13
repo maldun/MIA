@@ -59,8 +59,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: The core shall be the Python package `mia_kokoro`, which an agent imports and calls in its own process, without a service of its own between them.
 - Rationale: D-962 (agents use the core in the same program), D-966 (the import name); stage 1 puts it in a folder of the MIA repository, stage 2 in the repository MIA-Kokoro (D-756 (3)).
 - Depends on: DEP-1, DEP-8
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-002 – One set-up call builds the core's services
 - Kind: rule
@@ -68,8 +68,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: When an agent calls the core's set-up with its settings (store, model, paths, which parts are on), the core shall return its services ready to use, and the agent shall not construct any of them itself.
 - Rationale: Finding 5: today `web_app.py` builds every object at import time; a second agent would copy that wiring. The prototype's `kokoro_setup.build` shows it works (round 01).
 - Depends on: DEP-1, DEP-3, DEP-4
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-003 – An agent hands in what is its own as one value
 - Kind: rule
@@ -77,8 +77,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: The core shall take everything an agent brings (its name, record tables, functions, the targets of its evaluations) as one `AgentParts` value handed to the set-up, and shall hold no agent's parts in a module-level variable.
 - Rationale: D-973: no globals, so two agents in one program do not see each other's parts. Protected tests that rely on the old module-level default are amended in Plan (an amendment the owner installs, never the agent).
 - Depends on: DEP-1
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-004 – The core imports nothing of MIA and nothing of the web interface
 - Kind: constraint
@@ -86,8 +86,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: The code of `mia_kokoro` shall not import, directly or through a function body, any module of MIA's agent or web part, nor Flask outside the optional graph web part.
 - Rationale: NFR-027; D-968 (nodes are closed systems). The import scan of the prototype found 47 modules free of MIA and web modules in round 01 and still shows the known holes of HR-005.
 - Depends on: DEP-1
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-005 – A default that names MIA can be replaced by every agent
 - Kind: rule
@@ -95,8 +95,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: Where the core has a default that names MIA (a user name, an author, a fallback text), it shall take the value from the agent's settings, and a second agent that replaces it shall see none of MIA's defaults.
 - Rationale: D-974: FR-114 is relaxed so that such a default may stay when every agent can replace it.
 - Depends on: DEP-1
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### Behaviour and stored data (FR-116 to FR-118, FR-120, FR-121, NFR-028)
 
@@ -106,8 +106,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: The core shall hold the one implementation of the rule check, derive, apply, playback and restore of a graph change, and the graph routes of the web part shall translate to it and add no rule of their own.
 - Rationale: Finding 2: the edit semantics live in the web module `graph_api_v2`; FR-116 asks for the same result whoever asks. The prototype's `same_change_both_ways.py` shows route and core give the same version, refusal and record.
 - Depends on: DEP-1, DEP-9
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-007 – The trust rules and their reach are the same for every agent and are stated
 - Kind: rule
@@ -115,8 +115,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: The core shall apply its trust rules (trusted, untrusted, the internet rule, the budgets) to every agent, shall let an agent switch trusted code off, and its description shall say that a transform the owner marks trusted runs with the agent's own rights.
 - Rationale: Finding 8: trusted transforms run with `exec` in the process (SC-09, accepted for MIA, CON-6 trusted users). The property is stated, not changed (D-964).
 - Depends on: DEP-1, DEP-9
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-008 – Everything stored before the separation is read unchanged
 - Kind: rule
@@ -124,8 +124,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: The core shall read every record written before the separation under its old name and in its old form, and shall convert nothing.
 - Rationale: FR-118; STAB-005. The store layout and the table names do not change in KOKORO (finding 1 is a goal of its own, D-964).
 - Depends on: DEP-1, DEP-3, DEP-9
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-009 – Several agents on one store, each with its own records
 - Kind: rule
@@ -133,8 +133,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: When more than one agent uses one store, the core shall keep each agent's own records (the same kind and name for different agents) apart under the agent's name space, share the core records (graphs, versions, edit records, trust marks, context graphs), and deliver a change notice of an agent's own records to that agent only.
 - Rationale: D-972 (MIA's records keep their names through a default name space) and D-971 (the database server sits outside every agent; the core holds only the connector).
 - Depends on: DEP-3, DEP-9
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-010 – The graph pages are an optional part that takes the agent's access check
 - Kind: rule
@@ -142,8 +142,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: Where an agent switches the graph web part on, the core shall serve the graph pages and routes behind the agent's own check of who may read and who may change, and the core shall keep no accounts.
 - Rationale: D-963; the declared port AccessCheck is the one arrow from the core to the agent. The web part keeps IF-104 and IF-106 unchanged (graph-pages-walkthrough.md).
 - Depends on: DEP-2, DEP-9
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### Version, quality and description (FR-119, NFR-034, NFR-029)
 
@@ -153,8 +153,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: After stage 2, MIA shall name one version of the core by a tag or commit of the repository MIA-Kokoro, and shall move to another only by an owner's decision recorded in the repository.
 - Rationale: FR-119; the repository https://github.com/maldun/MIA-Kokoro.git, branch `main`; only the owner pushes.
 - Depends on: DEP-8
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-012 – One written quality standard with automatic checks, and no exception
 - Kind: constraint
@@ -163,8 +163,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Rationale: D-977 and OC-3. The standard is the skill's, not ours to invent; the configuration files (formatter, linter, type checkers, complexity limits, constants check) are protected from agent edits (the skill's deny rules), so the owner installs them in an amendment.
 - Note: none of the tools of DEP-5 is installed on this host or in the venv yet; adding them is a dependency the owner approves (CLAUDE.md), see Q-1.
 - Depends on: DEP-5, DEP-6
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-013 – A description of the core that is enough to build an agent
 - Kind: rule
@@ -172,8 +172,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: The core shall come with a developer description of its set-up, its registration, its ports and its trust property, and its examples shall run as written.
 - Rationale: NFR-029; the prototype's `developer-description.md` and `graph-pages-walkthrough.md` are the start (D-975).
 - Depends on: DEP-1
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-014 – Recorded runs replay after the separation
 - Kind: rule
@@ -181,8 +181,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Text: The core shall replay a run recorded before the separation to the same result, and shall name a run that was not replayable before as such.
 - Rationale: NFR-028; research §9: the real model is not bit-repeatable and chat texts are not stored by default, so only runs with stored texts replay.
 - Depends on: DEP-1, DEP-9
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-015 – Measure: OC-1, MIA behaves identically
 - Kind: measure
@@ -193,8 +193,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Rationale: FR-113 says identical (D-961); research §9 shows why only a scripted model, replay or the model calls can show it.
 - Reference: Fedora host, Python 3.12, the fake model server, a throw-away files store and a throw-away postgres:16 (DEP-3).
 - Detail in: the test requirements of KOKORO.SEAMS (step 3); reused unchanged by FOLDER and REPO
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-016 – Measure: OC-2, a second agent on the core alone
 - Kind: measure
@@ -205,8 +205,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Rationale: OC-2 and NFR-029's outcome; FR-121's outcome.
 - Reference: as HR-015; Flask test client for the web part.
 - Detail in: the test requirements of KOKORO.FOLDER (step 3)
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-017 – Measure: OC-3, the quality gate is clean
 - Kind: measure
@@ -217,8 +217,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Rationale: OC-3 and D-977; how many findings there are today is unknown until the tools run (Q-2).
 - Reference: as HR-015, plus the tools of DEP-5 at their pins.
 - Detail in: the test requirements of KOKORO.FOLDER and KOKORO.SEAMS (step 3)
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-018 – Measure: OC-4, nothing of the core changes with MIA or the web page
 - Kind: measure
@@ -229,8 +229,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Rationale: NFR-027's outcome and FR-114's relaxed outcome (D-974).
 - Reference: as HR-015; the scan `import_scan.py` of round 01.
 - Detail in: the test requirements of KOKORO.SEAMS (step 3)
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-019 – Measure: OC-5, MIA runs on exactly the named version
 - Kind: measure
@@ -241,8 +241,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Rationale: OC-5 and STAB-005 after an update.
 - Reference: as HR-015, plus a local clone of the repository MIA-Kokoro (nothing is pushed before stage 2).
 - Detail in: the test requirements of KOKORO.REPO (step 3)
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ### HR-020 – Measure: STAB-006, a rebuilt core keeps the accepted results
 - Kind: measure
@@ -253,8 +253,8 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Rationale: STAB-006; decided in Validate against the STAB items (binding).
 - Reference: as HR-015.
 - Detail in: the binding map and the test requirements of KOKORO.REPO (step 3)
-- Status: Draft
-- History: Drafted 2026-12-13 (Plan step 1a)
+- Status: Approved
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
 ## 4. Split proposal
 ### Nodes (decomposition)
