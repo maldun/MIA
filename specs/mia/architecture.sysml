@@ -3667,7 +3667,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-API-066'> WritesGoToTheLiveStore_Api066 {
         subject s : WebApplication;
-        doc /* While a copy is set, the API and accounts shall write the changes of IF-104 v2 to the live store and leave the copy unchanged. */
+        doc /* While a copy is set, the API and accounts shall write every change of a write route of IF-104 v3 to the live store and none to the copy directly. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-API-069'> TheKindsAnswer_Api069 {
@@ -3728,6 +3728,51 @@ package MIA_NodeRequirements {
     requirement def <'REQ-API-068'> TheHeaderInTheGraphBody_Api068 {
         subject s : WebApplication;
         doc /* When the check or save route of IF-104 v3 receives a context graph, the backend shall take its `categories`, `relations` and `budget` when sent and keep the stored ones when not sent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-096'> AStepCopiedAsANewVersionOfTheTarget_Api096 {
+        subject s : WebApplication;
+        doc /* When the owner copies a step into another graph of the same, editable kind, the API and accounts shall store a deep copy of the step without connections as a new version of the target. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-097'> OneAddStepEntryInTheTargetSRecord_Api097 {
+        subject s : WebApplication;
+        doc /* When the API and accounts store a copied step, they shall write one record of kind `editor` with one `add_step` entry for the new version of the target. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-098'> TwoKindsRefusedFirst_Api098 {
+        subject s : WebApplication;
+        doc /* If the two graphs of a copy have different kinds, then the API and accounts shall answer 422 `kinds_differ` with both kinds before any other check of the body. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-099'> TheOtherRefusalsOfACopy_Api099 {
+        subject s : WebApplication;
+        doc /* If a copy meets a condition of IF-104 v3's error rows for route 14, then the API and accounts shall answer that row's signal and write no version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-100'> TheRulesAndTheRecordCheckAsOnRoute9_Api100 {
+        subject s : WebApplication;
+        doc /* If the target graph with the copied step breaks a rule of its kind or the record check refuses it, then the API and accounts shall answer as route 9 does and write no version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-101'> Golden11And12CopyAnExistingStep_Api101 {
+        subject s : WebApplication;
+        doc /* The API and accounts shall pass IF-104 v3's golden examples 11 and 12 as corrected by a joint amendment to copy the step `step.write` of `cp2.multi`. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-API-102'> TheWrittenGraphMovedIntoTheCopy_Api102 {
+        subject s : WebApplication;
+        doc /* When a write to the live store succeeds while a copy is set, the API and accounts shall move that graph into the copy before they answer the write. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-103'> AMoveThatDoesNotRunIsSaid_Api103 {
+        subject s : WebApplication;
+        doc /* If the move of a written graph into the copy does not run, then the API and accounts shall keep the write in the live store and answer it with `copy: "behind"`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-104'> NoWriteWhileTheLiveStoreDoesNotAnswer_Api104 {
+        subject s : WebApplication;
+        doc /* If the live store does not answer while a copy is set, then the API and accounts shall answer every write route with 503 `store_unreachable` and write to neither store. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CHA-001'> ChatEventsAndStreaming_Cha001 {
@@ -4372,7 +4417,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-060'> RecordOfTheCheck_Wfm060 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall record for each skill the suite, run, pins and verdict of its equivalence check, or the reason it is not converted. */
+        doc /* The Workflow management shall record for each skill file of the skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-061'> TakeASnapshot_Wfm061 {
@@ -4697,7 +4742,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-206'> AllOrNothing_Wfm206 {
         subject s : TaskRuntime;
-        doc /* If any old graph cannot be converted, breaks a rule of IF-301, or has a version whose `migrate` record the record tables would refuse (IF-302 v16), then Workflow management shall save no version of any graph, naming each such graph with its rule in the report. */
+        doc /* If any old graph cannot be converted, breaks a rule of IF-301, or has a version whose `migrate` record the record tables would refuse (IF-302 v16), then Workflow management shall save no version of any graph, naming each such graph with its rule in the report; an old context graph is always such a graph and is never moved. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-207'> AMoveRunAgainAddsNothingAnInterruptedOneFinishes_Wfm207 {
@@ -6540,6 +6585,11 @@ package MIA_NodeRequirements {
         doc /* The Operation shall build the release image with the packages of `requirements-db.txt`, so that the PostgreSQL store opens from the image. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-OPR-013'> TheLivingMVPWritesOnlyItsOwnData_Opr013 {
+        subject s : OperationLayer;
+        doc /* The Operation shall run the living MVP with no copy set, so that every write of its editor stays in the living MVP's own data volume. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-OPS-001'> HarnessWithRepeats_Ops001 {
         subject s : Evaluation;
         doc /* The Evaluation and operation node shall run pipeline variants on fixed suites with repeats, intervals and cost counting. */
@@ -6742,7 +6792,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-021'> OpeningAGraph_Ga021 {
         subject s : GraphApp;
-        doc /* When the owner chooses a graph in the list, the Graph app shall draw its current version. */
+        doc /* When the owner chooses graphs in the list, the Graph app shall draw the current version of the graph chosen last, whatever order the answers arrive in. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-022'> NotLoggedIn_Ga022 {
@@ -6757,7 +6807,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-045'> AnotherFailureIsSaid_Ga045 {
         subject s : GraphApp;
-        doc /* If IF-104 v2 answers with an error other than "not logged in" or "store does not answer", or does not answer at all, then the Graph app shall say in one line of the status band that the graph could not be loaded, with the reason, and keep what it already shows. */
+        doc /* If an IF-104 route fails other than by "not logged in" or "store does not answer", then the Graph app shall name the failure and reason in one status-band line and keep what it shows. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-024'> EveryStepAndConnection_Ga024 {
@@ -6832,7 +6882,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-037'> TrustAndLifecycleInWords_Ga037 {
         subject s : GraphApp;
-        doc /* When the owner selects a processing or loop-controlling step, the Graph app shall show its trust, lifecycle, reason and whether it changed since trusted or holds code in the left column. */
+        doc /* When the owner selects a processing or loop-controlling step, the Graph app shall show its trust, lifecycle, reason, changed since trusted and code in the left column, also without trust data. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-038'> TheHistoryList_Ga038 {
@@ -6860,9 +6910,9 @@ package MIA_NodeRequirements {
         doc /* The Graph app shall request nothing from an address other than its own origin. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
-    requirement def <'REQ-GA-043'> ThePageWritesOnlyOnKeepAndRestore_Ga043 {
+    requirement def <'REQ-GA-043'> WhatThePageWrites_Ga043 {
         subject s : GraphApp;
-        doc /* The Graph app shall send a request that changes a graph or a version only when the owner chooses Keep or Restore, and no request that changes an arrangement. */
+        doc /* The Graph app shall send a request that changes a graph, a version or an arrangement only when the owner chooses Keep, Restore, "Save arrangement" or Copy, or right after a successful Keep. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-056'> EditOpensAWorkingCopy_Ga056 {
@@ -7102,7 +7152,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-142'> TheSaveIsSaid_Ga142 {
         subject s : GraphApp;
-        doc /* When route 11 answers a save of the arrangement, the Graph app shall say in one line of the status band that the arrangement is saved, with the number of places kept. */
+        doc /* When route 11 answers a save the owner started with "Save arrangement", the Graph app shall say in one line of the status band that the arrangement is saved, with the number of places kept. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-143'> KeepSavesThePlacesOnce_Ga143 {
@@ -7155,56 +7205,6 @@ package MIA_NodeRequirements {
         doc /* The Graph app shall put every graph ID, step name, reason and refusal into the copy form, the read-only notice and the status band as text, never as markup. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
-    requirement def <'REQ-API-096'> AStepCopiedAsANewVersionOfTheTarget_Api096 {
-        subject s : WebApplication;
-        doc /* When the owner copies a step into another graph of the same, editable kind, the API and accounts shall store a deep copy of the step without connections as a new version of the target. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-097'> OneAddStepEntryInTheTargetSRecord_Api097 {
-        subject s : WebApplication;
-        doc /* When the API and accounts store a copied step, they shall write one record of kind `editor` with one `add_step` entry for the new version of the target. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-098'> TwoKindsRefusedFirst_Api098 {
-        subject s : WebApplication;
-        doc /* If the two graphs of a copy have different kinds, then the API and accounts shall answer 422 `kinds_differ` with both kinds before any other check of the body. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-099'> TheOtherRefusalsOfACopy_Api099 {
-        subject s : WebApplication;
-        doc /* If a copy meets a condition of IF-104 v3's error rows for route 14, then the API and accounts shall answer that row's signal and write no version. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-100'> TheRulesAndTheRecordCheckAsOnRoute9_Api100 {
-        subject s : WebApplication;
-        doc /* If the target graph with the copied step breaks a rule of its kind or the record check refuses it, then the API and accounts shall answer as route 9 does and write no version. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-101'> Golden11And12CopyAnExistingStep_Api101 {
-        subject s : WebApplication;
-        doc /* The API and accounts shall pass IF-104 v3's golden examples 11 and 12 as corrected by a joint amendment to copy the step `step.write` of `cp2.multi`. */
-        @Trace { :>> verifiedBy = (HowVerified::inspection); }
-    }
-    requirement def <'REQ-API-102'> TheWrittenGraphMovedIntoTheCopy_Api102 {
-        subject s : WebApplication;
-        doc /* When a write to the live store succeeds while a copy is set, the API and accounts shall move that graph into the copy before they answer the write. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-103'> AMoveThatDoesNotRunIsSaid_Api103 {
-        subject s : WebApplication;
-        doc /* If the move of a written graph into the copy does not run, then the API and accounts shall keep the write in the live store and answer it with `copy: "behind"`. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-104'> NoWriteWhileTheLiveStoreDoesNotAnswer_Api104 {
-        subject s : WebApplication;
-        doc /* If the live store does not answer while a copy is set, then the API and accounts shall answer every write route with 503 `store_unreachable` and write to neither store. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-OPR-013'> TheLivingMVPWritesOnlyItsOwnData_Opr013 {
-        subject s : OperationLayer;
-        doc /* The Operation shall run the living MVP with no copy set, so that every write of its editor stays in the living MVP's own data volume. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
     requirement def <'REQ-GA-153'> NoChangeOfferedWhileTheLiveStoreDoesNotAnswer_Ga153 {
         subject s : GraphApp;
         doc /* While route 2 answers `live_reachable: false`, the Graph app shall offer no Edit, Restore, "Save arrangement" or copy form. */
@@ -7238,6 +7238,331 @@ package MIA_NodeRequirements {
     requirement def <'REQ-GA-158'> UntrustedAndMissingStepsDifferByTheirBorder_Ga158 {
         subject s : GraphApp;
         doc /* The Graph app shall draw an untrusted step with a solid border in the token `--danger` and a missing step with a dashed border in the token `--text-muted`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-001'> TheBuilderIsTheStoredWorkflowContextBuild_Cgb001 {
+        subject s : ContextGraphBuilder;
+        doc /* The Context-graph builder shall be the stored workflow `context.build` of the kind `workflow`, run by the Pipeline runner from its stored graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-002'> ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002 {
+        subject s : ContextGraphBuilder;
+        doc /* The workflow `context.build` shall consist of the steps read document, flag instruction-like text, cut into chunks, a `map` over the chunks with both model steps and the checks, merge duplicates, and collect. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-003'> ABuilderRunIsRecordedLikeAnyRun_Cgb003 {
+        subject s : ContextGraphBuilder;
+        doc /* When a builder run ends, the run record shall name the workflow `context.build`, its version, the model pin and the document's name and hash. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-004'> TheWorkflowWritesIntoNoContextGraph_Cgb004 {
+        subject s : ContextGraphBuilder;
+        doc /* The workflow `context.build` shall contain no step that writes into a context graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-050'> AModelServerThatFailsEndsTheRun_Cgb050 {
+        subject s : ContextGraphBuilder;
+        doc /* When a builder request to the model server ends in a connection error or a read timeout, the builder shall end the run with the sentence of REQ-RUN-003 as error and save no version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-005'> TextAndMarkdownAreReadAsTheyAre_Cgb005 {
+        subject s : ContextGraphBuilder;
+        doc /* When the owner adds a `.txt` or `.md` document in UTF-8, the read step of the Context-graph builder shall pass its text unchanged to the next step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-006'> TheTextOfAPDF_Cgb006 {
+        subject s : ContextGraphBuilder;
+        doc /* When the owner adds a `.pdf` document, the read step of the Context-graph builder shall pass the text pypdf extracts, page by page, joined by one empty line. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-007'> OtherFormatsAreRefused_Cgb007 {
+        subject s : ContextGraphBuilder;
+        doc /* If the owner adds a document whose name ends neither in `.txt`, `.md` nor `.pdf` (the ending compared without regard to case), then the builder shall refuse it with a message naming the accepted formats and start no run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-008'> ADocumentWithoutTextIsRefused_Cgb008 {
+        subject s : ContextGraphBuilder;
+        doc /* If the text of an added document is empty after removing white space, or not UTF-8, then the builder shall refuse it with a message naming the reason and start no run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-009'> ChunksAtSentenceBorders_Cgb009 {
+        subject s : ContextGraphBuilder;
+        doc /* The chunk step of the Context-graph builder shall cut the text into the chunks that `option1.chunk` of DEP-8 gives: at sentence borders, at most 3000 characters each, without overlap. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-010'> TheStepForItemsAndRelations_Cgb010 {
+        subject s : ContextGraphBuilder;
+        doc /* The items step of the Context-graph builder shall ask the model once per chunk with the prompt and JSON schema of `option1.py` of DEP-8. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-011'> TheStepForDefinitionsAndFacts_Cgb011 {
+        subject s : ContextGraphBuilder;
+        doc /* The definitions step of the Context-graph builder shall ask the model once per chunk with the prompt and JSON schema of `option_df.py` of DEP-8. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-012'> TheModelOptionsOfOption1_Cgb012 {
+        subject s : ContextGraphBuilder;
+        doc /* The two model steps of the Context-graph builder shall call the model with `num_ctx` 8192, temperature 0 and thinking off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-013'> TheModelOfARun_Cgb013 {
+        subject s : ContextGraphBuilder;
+        doc /* The Context-graph builder shall run with MP-light, or with MP-full when the owner chooses it for that run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-044'> OneWarmUpRequestBeforeTheFirstChunk_Cgb044 {
+        subject s : ContextGraphBuilder;
+        doc /* Before it reads the first chunk, the builder shall send the model one fixed request, the definitions prompt on the text "A sample is a set of documents that the owner marks." with the options of REQ-CGB-012 and the pin of the run, drop its answer, and go on when the request fails. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-014'> AnItemSNameMustOccurInTheDocument_Cgb014 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse an item or relation whose name, or either end's name, does not occur in the document under the spike's name comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-015'> ADefinitionOrFactMustQuoteWordForWord_Cgb015 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse a definition or stated fact whose quoted passage does not occur in the document under the spike's quote comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-016'> AnItemSQuoteMustNameIt_Cgb016 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse an item whose quote is not a passage of the document or does not contain the item's name. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-017'> BothEndsOfARelationInItsQuote_Cgb017 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse a relation unless both ends occur in its quote under the spike's name comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-018'> RefusedProposalsAreListedWithTheirReason_Cgb018 {
+        subject s : ContextGraphBuilder;
+        doc /* The collect step of the Context-graph builder shall list every refused proposal with its kind, name or text, passage and one reason from the fixed list of IF-107. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-048'> EachPassageOfAnAcceptedProposalSaysWhetherItIsVerbatim_Cgb048 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall give every passage of an accepted proposal the match `verbatim` when it stands in the document as given (white space aside), otherwise `changed` with the differing characters. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-049'> TheRunRecordsHowManyPassagesDeviate_Cgb049 {
+        subject s : ContextGraphBuilder;
+        doc /* The Context-graph builder shall record, when its check step ends, one event of kind `quote_check` with the number of passages per match and the ids of the proposals that have a changed passage. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-019'> SameNamesAreOneProposal_Cgb019 {
+        subject s : ContextGraphBuilder;
+        doc /* The merge step of the Context-graph builder shall show accepted items with the same name as one proposal that lists all their passages, the first one first. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-020'> MatchesWithTheChosenGraphAreMarked_Cgb020 {
+        subject s : ContextGraphBuilder;
+        doc /* Where the owner chose a context graph for the run, the merge step shall mark each proposal whose name is the same name as a confirmed item of that graph, naming the item. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-021'> TheComparisonRunsBeforeTheMerge_Cgb021 {
+        subject s : ContextGraphBuilder;
+        doc /* The workflow of the Context-graph builder shall pass the proposals to the merge step only after every check, so that the list before the merge is the one option 1 gives. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-022'> TheLimitsComeFromSettings_Cgb022 {
+        subject s : ContextGraphBuilder;
+        doc /* The builder of the Context-graph builder shall read its proposal limit and its seconds limit per document from the settings, 300 and 600 when not set. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-023'> NoNewChunkAfterTheSecondsLimit_Cgb023 {
+        subject s : ContextGraphBuilder;
+        doc /* When the seconds limit has passed since the run started, the time gate of the Context-graph builder shall skip every chunk not yet started. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-024'> AtMostTheProposalLimit_Cgb024 {
+        subject s : ContextGraphBuilder;
+        doc /* The collect step of the Context-graph builder shall keep at most the proposal limit of accepted proposals, in document order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-025'> TheLimitReachedIsNamed_Cgb025 {
+        subject s : ContextGraphBuilder;
+        doc /* When a builder run stops at a limit, the result of the Context-graph builder shall name the limit (`seconds` or `proposals`) and the number of chunks not read. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-026'> TheRunBudgetLetsTheGateAct_Cgb026 {
+        subject s : ContextGraphBuilder;
+        doc /* The skill of the builder shall have a run budget of at least the seconds limit plus 300 seconds. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-027'> InstructionLikeTextIsFlagged_Cgb027 {
+        subject s : ContextGraphBuilder;
+        doc /* The flag step of the Context-graph builder shall run `check.injection_signals` over the whole document and put the sentence around every phrase it finds into the run's result before any chunk is read. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-028'> OnTheSameRepliesTheWorkflowGivesOption1SProposals_Cgb028 {
+        subject s : ContextGraphBuilder;
+        doc /* Given the same model replies, the checked proposals of the Context-graph builder before the merge shall equal the proposals of `option1.py` and `option_df.py` on the 13 sample documents, run in the same check. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-029'> TheQualityOfTheShippedPathIsDecidedOnItsOwnSample_Cgb029 {
+        subject s : ContextGraphBuilder;
+        doc /* The quality of the proposals that the builder gives through the shipped model path shall be decided on a new sample drawn from a recorded run of that path and marked by the owner (NFR-23). */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-030'> TheMeasuredPairs_Cgb030 {
+        subject s : ContextGraphBuilder;
+        doc /* The builder of the Context-graph builder shall keep the list of measured pairs as a setting, holding MP-light with items and relations, and a pair only when its sample met NFR-23. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-031'> ARunOutsideTheMeasuredPairsIsMarked_Cgb031 {
+        subject s : ContextGraphBuilder;
+        doc /* The result of a builder run shall mark each kind of proposal as unmeasured whose (model pin, kind) is not a measured pair. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-032'> DefinitionsAndFactsAreOfferedOnlyWhenMeasured_Cgb032 {
+        subject s : ContextGraphBuilder;
+        doc /* While (MP-light, definitions and facts) is not a measured pair, the builder shall not run the definitions step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-033'> TheReadStageReadsTheGraphOfItsDescriptor_Cgb033 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall read the context graph named in the `descriptor.context` wired into it, at the version the descriptor names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-034'> WithoutAVersionTheLatest_Cgb034 {
+        subject s : ContextGraphBuilder;
+        doc /* Where the descriptor names no version, the read stage shall read the newest version of the context graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-035'> BestWordOverlapFirst_Cgb035 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall order the items by word overlap with the step's question, highest first, items without overlap last, ties in the order of the graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-036'> NoMoreThanTheBudget_Cgb036 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall give the items in that order while their text fits the smaller of the descriptor's budget and the graph's header budget, counted as characters / 4 rounded up, so that an item of 1 to 3 characters costs 1. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-037'> TheReadStageRecordsWhatItRead_Cgb037 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall record, inside a run, an event of kind `context_read` that names the context graph, the version read, the items given and the tokens they take. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-038'> OnlyConfirmedItemsReachAStep_Cgb038 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall give no item marked proposed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-039'> FilesAndFolders_Cgb039 {
+        subject s : ContextGraphBuilder;
+        doc /* The command of the Context-graph builder shall take files and folders, and for a folder every `.txt`, `.md` and `.pdf` file in it and its sub folders, in name order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-040'> OneBuildPerFileThroughTheRoute_Cgb040 {
+        subject s : ContextGraphBuilder;
+        doc /* The command of the Context-graph builder shall post each file to the build route of IF-106 with the chosen context graph and model, light when not chosen, one file after the other. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-041'> WhatTheCommandPrints_Cgb041 {
+        subject s : ContextGraphBuilder;
+        doc /* When a build ends, the command of the Context-graph builder shall print the file's instruction-like passages first, then the numbers of proposals saved and refused, the refusal reasons and the limit reached. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-042'> AFailedFileDoesNotStopTheOthers_Cgb042 {
+        subject s : ContextGraphBuilder;
+        doc /* If the build of a file is refused or fails, then the command of the Context-graph builder shall print the reason, go on with the next file and end with exit code 1. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-043'> TheOwnerSSession_Cgb043 {
+        subject s : ContextGraphBuilder;
+        doc /* The command of the Context-graph builder shall log in as the owner with the name and password from `MIA_USER` and `MIA_PASSWORD` or, when unset, asked on the terminal. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-200'> ProposedItemsLookDifferent_Ga200 {
+        subject s : GraphApp;
+        doc /* The graph app shall draw an item marked proposed with a dashed outline and the word proposed in its detail panel. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-201'> ConfirmSelected_Ga201 {
+        subject s : GraphApp;
+        doc /* When the owner chooses 'confirm selected', the graph app shall remove the proposed mark of every selected item in the working copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-202'> BuildFromFile_Ga202 {
+        subject s : GraphApp;
+        doc /* While a context graph is open in the editor without unkept changes, the graph app shall offer 'Build from file' with a file field, the light or full model, and 'build'. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-203'> TheWarningBeforeTheProposals_Ga203 {
+        subject s : GraphApp;
+        doc /* When a build's result carries instruction-like text, the graph app shall show the warning with its passages before it loads the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-204'> TheSummaryOfABuild_Ga204 {
+        subject s : GraphApp;
+        doc /* When a build ends, the graph app shall show the numbers of proposals saved and refused, the refusal reasons, the limit reached and the unmeasured kinds, then load the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-205'> TheSourceOfAnItemAndItsOriginal_Ga205 {
+        subject s : GraphApp;
+        doc /* Where an item came from a build, the detail panel of the graph app shall show its document and passage, and, when the item differs from its original proposal, the original beside it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-206'> WhoConfirmedAndWhen_Ga206 {
+        subject s : GraphApp;
+        doc /* The detail panel of the graph app shall show who removed the proposed mark of an item and when, from the graph's record of changes. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-207'> ConfirmAllProposed_Ga207 {
+        subject s : GraphApp;
+        doc /* When the owner chooses 'confirm all proposed' and agrees to the question naming their number, the graph app shall remove the proposed mark of every item of the working copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-208'> TheRefusedProposalsOfABuild_Ga208 {
+        subject s : GraphApp;
+        doc /* The build summary of the graph app shall let the owner expand a list of the refused proposals, each with its passage and reason. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-209'> TheConnectionsOfABuildAreConfirmedWithTheirItems_Ga209 {
+        subject s : GraphApp;
+        doc /* When the owner confirms items, the graph app shall remove the proposed mark of every connection whose both ends are then confirmed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-210'> AChangedPassageIsShownAsChanged_Ga210 {
+        subject s : GraphApp;
+        doc /* Where a passage of a built item is marked changed, the detail panel of the graph app shall show the word changed and the differing characters beside that passage. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-211'> TheSourceOfAConnectionAndItsChangedPassages_Ga211 {
+        subject s : GraphApp;
+        doc /* Where a connection came from a build, the detail panel of the graph app shall show its document and passages, its original relation when that differs, and changed beside a passage marked changed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-090'> StartABuild_Api090 {
+        subject s : WebApplication;
+        doc /* When the owner posts a document with a context graph and a model choice, the API of the Web application shall start a builder run and answer its run id. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-091'> TheStateAndResultOfABuild_Api091 {
+        subject s : WebApplication;
+        doc /* The API of the Web application shall answer, for a build's run id, `running` or the run's result (IF-107) with the new version of the context graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-092'> ProposalsSavedAsMarkedItems_Api092 {
+        subject s : WebApplication;
+        doc /* When a builder run ends, the API of the Web application shall save its accepted proposals in one new version of the chosen context graph, each item marked proposed with its source fields. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-093'> CategoriesAndRelationTypesForTheProposals_Api093 {
+        subject s : WebApplication;
+        doc /* When the proposals of a build need a category or relation type the graph's header lacks, the API of the Web application shall add it to the header of the same new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-094'> WithdrawnManualEntryHappensInTheEditor_Api094 {
+        subject s : WebApplication;
+        doc /* The API of the Web application shall not offer a route of its own for manual items. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-API-095'> OnlyTheOwner_Api095 {
+        subject s : WebApplication;
+        doc /* If the build route is called without the owner's session, then the API of the Web application shall refuse it with 403, or 401 without a session, and start nothing. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-091'> TheEntriesOfTheShownVersion_Ga091 {
@@ -7295,9 +7620,9 @@ package MIA_NodeRequirements {
         doc /* When a playback step applies a `change_header` entry, the Graph app shall name its field with the value before and after in the playback line. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
-    requirement def <'REQ-GA-102'> LeavingAPlayback_Ga102 {
+    requirement def <'REQ-GA-102'> TheEndOfAPlaybackAndLeavingIt_Ga102 {
         subject s : GraphApp;
-        doc /* When the owner ends a playback or shows another version, the Graph app shall draw the version shown before the playback started, or the newly chosen one. */
+        doc /* When the owner presses End in a playback, the Graph app shall go to the last step of the playback and keep the playback running, and shall offer End only while a playback runs and is not at its last step; when the owner shows another version, or starts another playback or a comparison, the Graph app shall end the playback and draw the version shown, or the new picture. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-103'> ChoosingASpan_Ga103 {
@@ -7407,7 +7732,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-124'> ReplayByKeyboard_Ga124 {
         subject s : GraphApp;
-        doc /* The Graph app shall let the owner choose From and To, start, step forward and back, end a playback and compare with the keyboard alone. */
+        doc /* The Graph app shall let the owner choose From and To, start, step forward and back, go to the end of a playback and compare with the keyboard alone. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-125'> NoControlAltersAnEntry_Ga125 {
@@ -7458,306 +7783,6 @@ package MIA_NodeRequirements {
     requirement def <'REQ-GA-134'> AC3InTheBrowser_Ga134 {
         subject s : GraphApp;
         doc /* The Graph app shall offer the owner in Firefox no way to alter or delete an entry of the record, as AC-3 of the top-level spec walks it. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-135'> TheConfirmedByLineStaysInAPlayback_Ga135 {
-        subject s : GraphApp;
-        doc /* While a playback or a comparison is shown, when the selection is redrawn for a step of the picture, the Graph app shall show the 'confirmed by' line of the step as REQ-GA-206 does outside a playback. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-001'> TheBuilderIsTheStoredWorkflowContextBuild_Cgb001 {
-        subject s : ContextGraphBuilder;
-        doc /* The Context-graph builder shall be the stored workflow `context.build` of the kind `workflow`, run by the Pipeline runner from its stored graph. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-002'> ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002 {
-        subject s : ContextGraphBuilder;
-        doc /* The workflow `context.build` shall consist of the steps read document, flag instruction-like text, cut into chunks, a `map` over the chunks with both model steps and the checks, merge duplicates, and collect. */
-        @Trace { :>> verifiedBy = (HowVerified::inspection); }
-    }
-    requirement def <'REQ-CGB-003'> ABuilderRunIsRecordedLikeAnyRun_Cgb003 {
-        subject s : ContextGraphBuilder;
-        doc /* When a builder run ends, the run record shall name the workflow `context.build`, its version, the model pin and the document's name and hash. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-004'> TheWorkflowWritesIntoNoContextGraph_Cgb004 {
-        subject s : ContextGraphBuilder;
-        doc /* The workflow `context.build` shall contain no step that writes into a context graph. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-005'> TextAndMarkdownAreReadAsTheyAre_Cgb005 {
-        subject s : ContextGraphBuilder;
-        doc /* When the owner adds a `.txt` or `.md` document in UTF-8, the read step of the Context-graph builder shall pass its text unchanged to the next step. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-006'> TheTextOfAPDF_Cgb006 {
-        subject s : ContextGraphBuilder;
-        doc /* When the owner adds a `.pdf` document, the read step of the Context-graph builder shall pass the text pypdf extracts, page by page, joined by one empty line. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-007'> OtherFormatsAreRefused_Cgb007 {
-        subject s : ContextGraphBuilder;
-        doc /* If the owner adds a document whose name ends neither in `.txt`, `.md` nor `.pdf`, then the builder shall refuse it with a message naming the accepted formats and start no run. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-008'> ADocumentWithoutTextIsRefused_Cgb008 {
-        subject s : ContextGraphBuilder;
-        doc /* If the text of an added document is empty after removing white space, or not UTF-8, then the builder shall refuse it with a message naming the reason and start no run. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-009'> ChunksAtSentenceBorders_Cgb009 {
-        subject s : ContextGraphBuilder;
-        doc /* The chunk step of the Context-graph builder shall cut the text into the chunks that `option1.chunk` of DEP-8 gives: at sentence borders, at most 3000 characters each, without overlap. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-010'> TheStepForItemsAndRelations_Cgb010 {
-        subject s : ContextGraphBuilder;
-        doc /* The items step of the Context-graph builder shall ask the model once per chunk with the prompt and JSON schema of `option1.py` of DEP-8. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-011'> TheStepForDefinitionsAndFacts_Cgb011 {
-        subject s : ContextGraphBuilder;
-        doc /* The definitions step of the Context-graph builder shall ask the model once per chunk with the prompt and JSON schema of `option_df.py` of DEP-8. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-012'> TheModelOptionsOfOption1_Cgb012 {
-        subject s : ContextGraphBuilder;
-        doc /* The two model steps of the Context-graph builder shall call the model with `num_ctx` 8192, temperature 0 and thinking off. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-013'> TheModelOfARun_Cgb013 {
-        subject s : ContextGraphBuilder;
-        doc /* The Context-graph builder shall run with MP-light, or with MP-full when the owner chooses it for that run. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-044'> OneWarmUpRequestBeforeTheFirstChunk_Cgb044 {
-        subject s : ContextGraphBuilder;
-        doc /* Before it reads the first chunk, the builder shall send the model one fixed request, the definitions prompt on the text "A sample is a set of documents that the owner marks." with the options of REQ-CGB-012 and the pin of the run, drop its answer, and go on when the request fails. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-014'> AnItemSNameMustOccurInTheDocument_Cgb014 {
-        subject s : ContextGraphBuilder;
-        doc /* The check step of the Context-graph builder shall refuse an item or relation whose name, or either end's name, does not occur in the document under the spike's name comparison. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-015'> ADefinitionOrFactMustQuoteWordForWord_Cgb015 {
-        subject s : ContextGraphBuilder;
-        doc /* The check step of the Context-graph builder shall refuse a definition or stated fact whose quoted passage does not occur in the document under the spike's quote comparison. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-016'> AnItemSQuoteMustNameIt_Cgb016 {
-        subject s : ContextGraphBuilder;
-        doc /* The check step of the Context-graph builder shall refuse an item whose quote is not a passage of the document or does not contain the item's name. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-017'> BothEndsOfARelationInItsQuote_Cgb017 {
-        subject s : ContextGraphBuilder;
-        doc /* The check step of the Context-graph builder shall refuse a relation unless both ends occur in its quote under the spike's name comparison. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-018'> RefusedProposalsAreListedWithTheirReason_Cgb018 {
-        subject s : ContextGraphBuilder;
-        doc /* The collect step of the Context-graph builder shall list every refused proposal with its kind, name or text, passage and one reason from the fixed list of IF-107. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-019'> SameNamesAreOneProposal_Cgb019 {
-        subject s : ContextGraphBuilder;
-        doc /* The merge step of the Context-graph builder shall show accepted items with the same name as one proposal that lists all their passages, the first one first. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-020'> MatchesWithTheChosenGraphAreMarked_Cgb020 {
-        subject s : ContextGraphBuilder;
-        doc /* Where the owner chose a context graph for the run, the merge step shall mark each proposal whose name is the same name as a confirmed item of that graph, naming the item. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-021'> TheComparisonRunsBeforeTheMerge_Cgb021 {
-        subject s : ContextGraphBuilder;
-        doc /* The workflow of the Context-graph builder shall pass the proposals to the merge step only after every check, so that the list before the merge is the one option 1 gives. */
-        @Trace { :>> verifiedBy = (HowVerified::inspection); }
-    }
-    requirement def <'REQ-CGB-022'> TheLimitsComeFromSettings_Cgb022 {
-        subject s : ContextGraphBuilder;
-        doc /* The builder of the Context-graph builder shall read its proposal limit and its seconds limit per document from the settings, 300 and 600 when not set. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-023'> NoNewChunkAfterTheSecondsLimit_Cgb023 {
-        subject s : ContextGraphBuilder;
-        doc /* When the seconds limit has passed since the run started, the time gate of the Context-graph builder shall skip every chunk not yet started. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-024'> AtMostTheProposalLimit_Cgb024 {
-        subject s : ContextGraphBuilder;
-        doc /* The collect step of the Context-graph builder shall keep at most the proposal limit of accepted proposals, in document order. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-025'> TheLimitReachedIsNamed_Cgb025 {
-        subject s : ContextGraphBuilder;
-        doc /* When a builder run stops at a limit, the result of the Context-graph builder shall name the limit (`seconds` or `proposals`) and the number of chunks not read. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-026'> TheRunBudgetLetsTheGateAct_Cgb026 {
-        subject s : ContextGraphBuilder;
-        doc /* The skill of the builder shall have a run budget of at least the seconds limit plus 300 seconds. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-027'> InstructionLikeTextIsFlagged_Cgb027 {
-        subject s : ContextGraphBuilder;
-        doc /* The flag step of the Context-graph builder shall run `check.injection_signals` over the whole document and put the sentence around every phrase it finds into the run's result before any chunk is read. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-028'> TheWorkflowGivesOption1SProposals_Cgb028 {
-        subject s : ContextGraphBuilder;
-        doc /* The checked proposals of the Context-graph builder before the merge shall equal the proposals of `option1.py` and `option_df.py` on the 13 sample documents, run in the same check. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-029'> TheSpikeReproducesItsMarkedRuns_Cgb029 {
-        subject s : ContextGraphBuilder;
-        doc /* The equivalence check of the Context-graph builder shall confirm that `option1.py` and `option_df.py` reproduce the accepted proposals of the runs the marked samples were drawn from. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-030'> TheMeasuredPairs_Cgb030 {
-        subject s : ContextGraphBuilder;
-        doc /* The builder of the Context-graph builder shall keep the list of measured pairs as a setting, holding MP-light with items and relations, and a pair only when its sample met NFR-23. */
-        @Trace { :>> verifiedBy = (HowVerified::inspection); }
-    }
-    requirement def <'REQ-CGB-031'> ARunOutsideTheMeasuredPairsIsMarked_Cgb031 {
-        subject s : ContextGraphBuilder;
-        doc /* The result of a builder run shall mark each kind of proposal as unmeasured whose (model pin, kind) is not a measured pair. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-032'> DefinitionsAndFactsAreOfferedOnlyWhenMeasured_Cgb032 {
-        subject s : ContextGraphBuilder;
-        doc /* While (MP-light, definitions and facts) is not a measured pair, the builder shall not run the definitions step. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-033'> TheReadStageReadsTheGraphOfItsDescriptor_Cgb033 {
-        subject s : ContextGraphBuilder;
-        doc /* The read stage of the Context-graph builder shall read the context graph named in the `descriptor.context` wired into it, at the version the descriptor names. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-034'> WithoutAVersionTheLatest_Cgb034 {
-        subject s : ContextGraphBuilder;
-        doc /* Where the descriptor names no version, the read stage shall read the newest version of the context graph. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-035'> BestWordOverlapFirst_Cgb035 {
-        subject s : ContextGraphBuilder;
-        doc /* The read stage of the Context-graph builder shall order the items by word overlap with the step's question, highest first, items without overlap last, ties in the order of the graph. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-036'> NoMoreThanTheBudget_Cgb036 {
-        subject s : ContextGraphBuilder;
-        doc /* The read stage of the Context-graph builder shall give the items in that order while their text fits the smaller of the descriptor's budget and the graph's header budget, counted as characters / 4. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-037'> TheReadStageRecordsWhatItRead_Cgb037 {
-        subject s : ContextGraphBuilder;
-        doc /* The read stage of the Context-graph builder's event shall name the context graph, the version read, the number of items given and the tokens they take. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-038'> OnlyConfirmedItemsReachAStep_Cgb038 {
-        subject s : ContextGraphBuilder;
-        doc /* The read stage of the Context-graph builder shall give no item marked proposed. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-039'> FilesAndFolders_Cgb039 {
-        subject s : ContextGraphBuilder;
-        doc /* The command of the Context-graph builder shall take files and folders, and for a folder every `.txt`, `.md` and `.pdf` file in it and its sub folders, in name order. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-040'> OneBuildPerFileThroughTheRoute_Cgb040 {
-        subject s : ContextGraphBuilder;
-        doc /* The command of the Context-graph builder shall post each file to the build route of IF-106 with the chosen context graph and model, light when not chosen, one file after the other. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-041'> WhatTheCommandPrints_Cgb041 {
-        subject s : ContextGraphBuilder;
-        doc /* When a build ends, the command of the Context-graph builder shall print the file's instruction-like passages first, then the numbers of proposals saved and refused, the refusal reasons and the limit reached. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-042'> AFailedFileDoesNotStopTheOthers_Cgb042 {
-        subject s : ContextGraphBuilder;
-        doc /* If the build of a file is refused or fails, then the command of the Context-graph builder shall print the reason, go on with the next file and end with exit code 1. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-CGB-043'> TheOwnerSSession_Cgb043 {
-        subject s : ContextGraphBuilder;
-        doc /* The command of the Context-graph builder shall log in as the owner with the name and password from `MIA_USER` and `MIA_PASSWORD` or, when unset, asked on the terminal. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-200'> ProposedItemsLookDifferent_Ga200 {
-        subject s : GraphApp;
-        doc /* The graph app shall draw an item marked proposed with a dashed outline and the word proposed in its detail panel. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-201'> ConfirmSelected_Ga201 {
-        subject s : GraphApp;
-        doc /* When the owner chooses 'confirm selected', the graph app shall remove the proposed mark of every selected item in the working copy. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-202'> BuildFromFile_Ga202 {
-        subject s : GraphApp;
-        doc /* While a context graph is open in the editor without unkept changes, the graph app shall offer 'Build from file' with a file field, the light or full model, and 'build'. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-203'> TheWarningBeforeTheProposals_Ga203 {
-        subject s : GraphApp;
-        doc /* When a build's result carries instruction-like text, the graph app shall show the warning with its passages before it loads the new version. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-204'> TheSummaryOfABuild_Ga204 {
-        subject s : GraphApp;
-        doc /* When a build ends, the graph app shall show the numbers of proposals saved and refused, the refusal reasons, the limit reached and the unmeasured kinds, then load the new version. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-205'> TheSourceOfAnItemAndItsOriginal_Ga205 {
-        subject s : GraphApp;
-        doc /* Where an item came from a build, the detail panel of the graph app shall show its document and passage, and, when the item differs from its original proposal, the original beside it. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-206'> WhoConfirmedAndWhen_Ga206 {
-        subject s : GraphApp;
-        doc /* The detail panel of the graph app shall show who removed the proposed mark of an item and when, from the graph's record of changes. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-207'> ConfirmAllProposed_Ga207 {
-        subject s : GraphApp;
-        doc /* When the owner chooses 'confirm all proposed' and agrees to the question naming their number, the graph app shall remove the proposed mark of every item of the working copy. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-208'> TheRefusedProposalsOfABuild_Ga208 {
-        subject s : GraphApp;
-        doc /* The build summary of the graph app shall let the owner expand a list of the refused proposals, each with its passage and reason. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-090'> StartABuild_Api090 {
-        subject s : WebApplication;
-        doc /* When the owner posts a document with a context graph and a model choice, the API of the Web application shall start a builder run and answer its run id. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-091'> TheStateAndResultOfABuild_Api091 {
-        subject s : WebApplication;
-        doc /* The API of the Web application shall answer, for a build's run id, `running` or the run's result (IF-107) with the new version of the context graph. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-092'> ProposalsSavedAsMarkedItems_Api092 {
-        subject s : WebApplication;
-        doc /* When a builder run ends, the API of the Web application shall save its accepted proposals in one new version of the chosen context graph, each item marked proposed with its source fields. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-093'> CategoriesAndRelationTypesForTheProposals_Api093 {
-        subject s : WebApplication;
-        doc /* When the proposals of a build need a category or relation type the graph's header lacks, the API of the Web application shall add it to the header of the same new version. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-API-094'> WithdrawnManualEntryHappensInTheEditor_Api094 {
-        subject s : WebApplication;
-        doc /* The API of the Web application shall not offer a route of its own for manual items. */
-        @Trace { :>> verifiedBy = (HowVerified::inspection); }
-    }
-    requirement def <'REQ-API-095'> OnlyTheOwner_Api095 {
-        subject s : WebApplication;
-        doc /* If the build route is called without the owner's session, then the API of the Web application shall refuse it with 403, or 401 without a session, and start nothing. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
 
@@ -7933,6 +7958,15 @@ package MIA_NodeRequirements {
     requirement r_req_api_078 : TheEditorSEntriesMustCoverTheHeader_Api078;
     requirement r_req_api_067 : TheEditorProfileOfTheContextKind_Api067;
     requirement r_req_api_068 : TheHeaderInTheGraphBody_Api068;
+    requirement r_req_api_096 : AStepCopiedAsANewVersionOfTheTarget_Api096;
+    requirement r_req_api_097 : OneAddStepEntryInTheTargetSRecord_Api097;
+    requirement r_req_api_098 : TwoKindsRefusedFirst_Api098;
+    requirement r_req_api_099 : TheOtherRefusalsOfACopy_Api099;
+    requirement r_req_api_100 : TheRulesAndTheRecordCheckAsOnRoute9_Api100;
+    requirement r_req_api_101 : Golden11And12CopyAnExistingStep_Api101;
+    requirement r_req_api_102 : TheWrittenGraphMovedIntoTheCopy_Api102;
+    requirement r_req_api_103 : AMoveThatDoesNotRunIsSaid_Api103;
+    requirement r_req_api_104 : NoWriteWhileTheLiveStoreDoesNotAnswer_Api104;
     requirement r_req_cha_001 : ChatEventsAndStreaming_Cha001;
     requirement r_req_cha_002 : OneSharedMIA_Cha002;
     requirement r_req_cha_003 : QueueWithPositions_Cha003;
@@ -8495,6 +8529,7 @@ package MIA_NodeRequirements {
     requirement r_req_opr_009 : FreeAndOpen_Opr009;
     requirement r_req_opr_010 : HardwareConfiguration_Opr010;
     requirement r_req_opr_011 : DatabaseDriverInTheReleaseImage_Opr011;
+    requirement r_req_opr_013 : TheLivingMVPWritesOnlyItsOwnData_Opr013;
     requirement r_req_ops_001 : HarnessWithRepeats_Ops001;
     requirement r_req_ops_002 : DecisionsOnHeldOutCases_Ops002;
     requirement r_req_ops_003 : JudgeCalibration_Ops003;
@@ -8559,7 +8594,7 @@ package MIA_NodeRequirements {
     requirement r_req_ga_040 : PreviousAndNext_Ga040;
     requirement r_req_ga_041 : ByKeyboard_Ga041;
     requirement r_req_ga_042 : NothingFromOutside_Ga042;
-    requirement r_req_ga_043 : ThePageWritesOnlyOnKeepAndRestore_Ga043;
+    requirement r_req_ga_043 : WhatThePageWrites_Ga043;
     requirement r_req_ga_056 : EditOpensAWorkingCopy_Ga056;
     requirement r_req_ga_057 : AddAStep_Ga057;
     requirement r_req_ga_058 : RemoveAStepOrAConnection_Ga058;
@@ -8618,16 +8653,6 @@ package MIA_NodeRequirements {
     requirement r_req_ga_150 : ACopyMadeIsSaid_Ga150;
     requirement r_req_ga_151 : ARefusedCopyIsNamedInWords_Ga151;
     requirement r_req_ga_152 : CopyFormNoticesAndBandAsText_Ga152;
-    requirement r_req_api_096 : AStepCopiedAsANewVersionOfTheTarget_Api096;
-    requirement r_req_api_097 : OneAddStepEntryInTheTargetSRecord_Api097;
-    requirement r_req_api_098 : TwoKindsRefusedFirst_Api098;
-    requirement r_req_api_099 : TheOtherRefusalsOfACopy_Api099;
-    requirement r_req_api_100 : TheRulesAndTheRecordCheckAsOnRoute9_Api100;
-    requirement r_req_api_101 : Golden11And12CopyAnExistingStep_Api101;
-    requirement r_req_api_102 : TheWrittenGraphMovedIntoTheCopy_Api102;
-    requirement r_req_api_103 : AMoveThatDoesNotRunIsSaid_Api103;
-    requirement r_req_api_104 : NoWriteWhileTheLiveStoreDoesNotAnswer_Api104;
-    requirement r_req_opr_013 : TheLivingMVPWritesOnlyItsOwnData_Opr013;
     requirement r_req_ga_153 : NoChangeOfferedWhileTheLiveStoreDoesNotAnswer_Ga153;
     requirement r_req_ga_154 : TheReasonInTheStatusBand_Ga154;
     requirement r_req_ga_155 : AWriteRefusedForTheStoreKeepsTheWorkingCopy_Ga155;
@@ -8635,6 +8660,71 @@ package MIA_NodeRequirements {
     requirement r_req_ga_159 : TheStoreStillDoesNotAnswer_Ga159;
     requirement r_req_ga_157 : ACopyThatLagsIsSaid_Ga157;
     requirement r_req_ga_158 : UntrustedAndMissingStepsDifferByTheirBorder_Ga158;
+    requirement r_req_cgb_001 : TheBuilderIsTheStoredWorkflowContextBuild_Cgb001;
+    requirement r_req_cgb_002 : ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002;
+    requirement r_req_cgb_003 : ABuilderRunIsRecordedLikeAnyRun_Cgb003;
+    requirement r_req_cgb_004 : TheWorkflowWritesIntoNoContextGraph_Cgb004;
+    requirement r_req_cgb_050 : AModelServerThatFailsEndsTheRun_Cgb050;
+    requirement r_req_cgb_005 : TextAndMarkdownAreReadAsTheyAre_Cgb005;
+    requirement r_req_cgb_006 : TheTextOfAPDF_Cgb006;
+    requirement r_req_cgb_007 : OtherFormatsAreRefused_Cgb007;
+    requirement r_req_cgb_008 : ADocumentWithoutTextIsRefused_Cgb008;
+    requirement r_req_cgb_009 : ChunksAtSentenceBorders_Cgb009;
+    requirement r_req_cgb_010 : TheStepForItemsAndRelations_Cgb010;
+    requirement r_req_cgb_011 : TheStepForDefinitionsAndFacts_Cgb011;
+    requirement r_req_cgb_012 : TheModelOptionsOfOption1_Cgb012;
+    requirement r_req_cgb_013 : TheModelOfARun_Cgb013;
+    requirement r_req_cgb_044 : OneWarmUpRequestBeforeTheFirstChunk_Cgb044;
+    requirement r_req_cgb_014 : AnItemSNameMustOccurInTheDocument_Cgb014;
+    requirement r_req_cgb_015 : ADefinitionOrFactMustQuoteWordForWord_Cgb015;
+    requirement r_req_cgb_016 : AnItemSQuoteMustNameIt_Cgb016;
+    requirement r_req_cgb_017 : BothEndsOfARelationInItsQuote_Cgb017;
+    requirement r_req_cgb_018 : RefusedProposalsAreListedWithTheirReason_Cgb018;
+    requirement r_req_cgb_048 : EachPassageOfAnAcceptedProposalSaysWhetherItIsVerbatim_Cgb048;
+    requirement r_req_cgb_049 : TheRunRecordsHowManyPassagesDeviate_Cgb049;
+    requirement r_req_cgb_019 : SameNamesAreOneProposal_Cgb019;
+    requirement r_req_cgb_020 : MatchesWithTheChosenGraphAreMarked_Cgb020;
+    requirement r_req_cgb_021 : TheComparisonRunsBeforeTheMerge_Cgb021;
+    requirement r_req_cgb_022 : TheLimitsComeFromSettings_Cgb022;
+    requirement r_req_cgb_023 : NoNewChunkAfterTheSecondsLimit_Cgb023;
+    requirement r_req_cgb_024 : AtMostTheProposalLimit_Cgb024;
+    requirement r_req_cgb_025 : TheLimitReachedIsNamed_Cgb025;
+    requirement r_req_cgb_026 : TheRunBudgetLetsTheGateAct_Cgb026;
+    requirement r_req_cgb_027 : InstructionLikeTextIsFlagged_Cgb027;
+    requirement r_req_cgb_028 : OnTheSameRepliesTheWorkflowGivesOption1SProposals_Cgb028;
+    requirement r_req_cgb_029 : TheQualityOfTheShippedPathIsDecidedOnItsOwnSample_Cgb029;
+    requirement r_req_cgb_030 : TheMeasuredPairs_Cgb030;
+    requirement r_req_cgb_031 : ARunOutsideTheMeasuredPairsIsMarked_Cgb031;
+    requirement r_req_cgb_032 : DefinitionsAndFactsAreOfferedOnlyWhenMeasured_Cgb032;
+    requirement r_req_cgb_033 : TheReadStageReadsTheGraphOfItsDescriptor_Cgb033;
+    requirement r_req_cgb_034 : WithoutAVersionTheLatest_Cgb034;
+    requirement r_req_cgb_035 : BestWordOverlapFirst_Cgb035;
+    requirement r_req_cgb_036 : NoMoreThanTheBudget_Cgb036;
+    requirement r_req_cgb_037 : TheReadStageRecordsWhatItRead_Cgb037;
+    requirement r_req_cgb_038 : OnlyConfirmedItemsReachAStep_Cgb038;
+    requirement r_req_cgb_039 : FilesAndFolders_Cgb039;
+    requirement r_req_cgb_040 : OneBuildPerFileThroughTheRoute_Cgb040;
+    requirement r_req_cgb_041 : WhatTheCommandPrints_Cgb041;
+    requirement r_req_cgb_042 : AFailedFileDoesNotStopTheOthers_Cgb042;
+    requirement r_req_cgb_043 : TheOwnerSSession_Cgb043;
+    requirement r_req_ga_200 : ProposedItemsLookDifferent_Ga200;
+    requirement r_req_ga_201 : ConfirmSelected_Ga201;
+    requirement r_req_ga_202 : BuildFromFile_Ga202;
+    requirement r_req_ga_203 : TheWarningBeforeTheProposals_Ga203;
+    requirement r_req_ga_204 : TheSummaryOfABuild_Ga204;
+    requirement r_req_ga_205 : TheSourceOfAnItemAndItsOriginal_Ga205;
+    requirement r_req_ga_206 : WhoConfirmedAndWhen_Ga206;
+    requirement r_req_ga_207 : ConfirmAllProposed_Ga207;
+    requirement r_req_ga_208 : TheRefusedProposalsOfABuild_Ga208;
+    requirement r_req_ga_209 : TheConnectionsOfABuildAreConfirmedWithTheirItems_Ga209;
+    requirement r_req_ga_210 : AChangedPassageIsShownAsChanged_Ga210;
+    requirement r_req_ga_211 : TheSourceOfAConnectionAndItsChangedPassages_Ga211;
+    requirement r_req_api_090 : StartABuild_Api090;
+    requirement r_req_api_091 : TheStateAndResultOfABuild_Api091;
+    requirement r_req_api_092 : ProposalsSavedAsMarkedItems_Api092;
+    requirement r_req_api_093 : CategoriesAndRelationTypesForTheProposals_Api093;
+    requirement r_req_api_094 : WithdrawnManualEntryHappensInTheEditor_Api094;
+    requirement r_req_api_095 : OnlyTheOwner_Api095;
     requirement r_req_ga_091 : TheEntriesOfTheShownVersion_Ga091;
     requirement r_req_ga_092 : WhoWhenAndFromWhichVersion_Ga092;
     requirement r_req_ga_093 : WhatAnEntryDid_Ga093;
@@ -8646,7 +8736,7 @@ package MIA_NodeRequirements {
     requirement r_req_ga_099 : NoStepBeyondTheEnds_Ga099;
     requirement r_req_ga_100 : TheChangedPartIsMarked_Ga100;
     requirement r_req_ga_101 : AHeaderChangeIsNamed_Ga101;
-    requirement r_req_ga_102 : LeavingAPlayback_Ga102;
+    requirement r_req_ga_102 : TheEndOfAPlaybackAndLeavingIt_Ga102;
     requirement r_req_ga_103 : ChoosingASpan_Ga103;
     requirement r_req_ga_104 : TheRecordsOfASpanChained_Ga104;
     requirement r_req_ga_105 : EachVersionBoundaryMarked_Ga105;
@@ -8679,66 +8769,6 @@ package MIA_NodeRequirements {
     requirement r_req_ga_132 : AC1InTheBrowser_Ga132;
     requirement r_req_ga_133 : AC2InTheBrowser_Ga133;
     requirement r_req_ga_134 : AC3InTheBrowser_Ga134;
-    requirement r_req_ga_135 : TheConfirmedByLineStaysInAPlayback_Ga135;
-    requirement r_req_cgb_001 : TheBuilderIsTheStoredWorkflowContextBuild_Cgb001;
-    requirement r_req_cgb_002 : ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002;
-    requirement r_req_cgb_003 : ABuilderRunIsRecordedLikeAnyRun_Cgb003;
-    requirement r_req_cgb_004 : TheWorkflowWritesIntoNoContextGraph_Cgb004;
-    requirement r_req_cgb_005 : TextAndMarkdownAreReadAsTheyAre_Cgb005;
-    requirement r_req_cgb_006 : TheTextOfAPDF_Cgb006;
-    requirement r_req_cgb_007 : OtherFormatsAreRefused_Cgb007;
-    requirement r_req_cgb_008 : ADocumentWithoutTextIsRefused_Cgb008;
-    requirement r_req_cgb_009 : ChunksAtSentenceBorders_Cgb009;
-    requirement r_req_cgb_010 : TheStepForItemsAndRelations_Cgb010;
-    requirement r_req_cgb_011 : TheStepForDefinitionsAndFacts_Cgb011;
-    requirement r_req_cgb_012 : TheModelOptionsOfOption1_Cgb012;
-    requirement r_req_cgb_013 : TheModelOfARun_Cgb013;
-    requirement r_req_cgb_044 : OneWarmUpRequestBeforeTheFirstChunk_Cgb044;
-    requirement r_req_cgb_014 : AnItemSNameMustOccurInTheDocument_Cgb014;
-    requirement r_req_cgb_015 : ADefinitionOrFactMustQuoteWordForWord_Cgb015;
-    requirement r_req_cgb_016 : AnItemSQuoteMustNameIt_Cgb016;
-    requirement r_req_cgb_017 : BothEndsOfARelationInItsQuote_Cgb017;
-    requirement r_req_cgb_018 : RefusedProposalsAreListedWithTheirReason_Cgb018;
-    requirement r_req_cgb_019 : SameNamesAreOneProposal_Cgb019;
-    requirement r_req_cgb_020 : MatchesWithTheChosenGraphAreMarked_Cgb020;
-    requirement r_req_cgb_021 : TheComparisonRunsBeforeTheMerge_Cgb021;
-    requirement r_req_cgb_022 : TheLimitsComeFromSettings_Cgb022;
-    requirement r_req_cgb_023 : NoNewChunkAfterTheSecondsLimit_Cgb023;
-    requirement r_req_cgb_024 : AtMostTheProposalLimit_Cgb024;
-    requirement r_req_cgb_025 : TheLimitReachedIsNamed_Cgb025;
-    requirement r_req_cgb_026 : TheRunBudgetLetsTheGateAct_Cgb026;
-    requirement r_req_cgb_027 : InstructionLikeTextIsFlagged_Cgb027;
-    requirement r_req_cgb_028 : TheWorkflowGivesOption1SProposals_Cgb028;
-    requirement r_req_cgb_029 : TheSpikeReproducesItsMarkedRuns_Cgb029;
-    requirement r_req_cgb_030 : TheMeasuredPairs_Cgb030;
-    requirement r_req_cgb_031 : ARunOutsideTheMeasuredPairsIsMarked_Cgb031;
-    requirement r_req_cgb_032 : DefinitionsAndFactsAreOfferedOnlyWhenMeasured_Cgb032;
-    requirement r_req_cgb_033 : TheReadStageReadsTheGraphOfItsDescriptor_Cgb033;
-    requirement r_req_cgb_034 : WithoutAVersionTheLatest_Cgb034;
-    requirement r_req_cgb_035 : BestWordOverlapFirst_Cgb035;
-    requirement r_req_cgb_036 : NoMoreThanTheBudget_Cgb036;
-    requirement r_req_cgb_037 : TheReadStageRecordsWhatItRead_Cgb037;
-    requirement r_req_cgb_038 : OnlyConfirmedItemsReachAStep_Cgb038;
-    requirement r_req_cgb_039 : FilesAndFolders_Cgb039;
-    requirement r_req_cgb_040 : OneBuildPerFileThroughTheRoute_Cgb040;
-    requirement r_req_cgb_041 : WhatTheCommandPrints_Cgb041;
-    requirement r_req_cgb_042 : AFailedFileDoesNotStopTheOthers_Cgb042;
-    requirement r_req_cgb_043 : TheOwnerSSession_Cgb043;
-    requirement r_req_ga_200 : ProposedItemsLookDifferent_Ga200;
-    requirement r_req_ga_201 : ConfirmSelected_Ga201;
-    requirement r_req_ga_202 : BuildFromFile_Ga202;
-    requirement r_req_ga_203 : TheWarningBeforeTheProposals_Ga203;
-    requirement r_req_ga_204 : TheSummaryOfABuild_Ga204;
-    requirement r_req_ga_205 : TheSourceOfAnItemAndItsOriginal_Ga205;
-    requirement r_req_ga_206 : WhoConfirmedAndWhen_Ga206;
-    requirement r_req_ga_207 : ConfirmAllProposed_Ga207;
-    requirement r_req_ga_208 : TheRefusedProposalsOfABuild_Ga208;
-    requirement r_req_api_090 : StartABuild_Api090;
-    requirement r_req_api_091 : TheStateAndResultOfABuild_Api091;
-    requirement r_req_api_092 : ProposalsSavedAsMarkedItems_Api092;
-    requirement r_req_api_093 : CategoriesAndRelationTypesForTheProposals_Api093;
-    requirement r_req_api_094 : WithdrawnManualEntryHappensInTheEditor_Api094;
-    requirement r_req_api_095 : OnlyTheOwner_Api095;
 
     satisfy r_req_clv_001 by mia.frontEnd;
     satisfy r_req_clv_002 by mia.frontEnd;
@@ -8912,6 +8942,15 @@ package MIA_NodeRequirements {
     satisfy r_req_api_078 by mia.webApp;
     satisfy r_req_api_067 by mia.webApp;
     satisfy r_req_api_068 by mia.webApp;
+    satisfy r_req_api_096 by mia.webApp;
+    satisfy r_req_api_097 by mia.webApp;
+    satisfy r_req_api_098 by mia.webApp;
+    satisfy r_req_api_099 by mia.webApp;
+    satisfy r_req_api_100 by mia.webApp;
+    satisfy r_req_api_101 by mia.webApp;
+    satisfy r_req_api_102 by mia.webApp;
+    satisfy r_req_api_103 by mia.webApp;
+    satisfy r_req_api_104 by mia.webApp;
     satisfy r_req_cha_001 by mia.conversation;
     satisfy r_req_cha_002 by mia.conversation;
     satisfy r_req_cha_003 by mia.conversation;
@@ -9474,6 +9513,7 @@ package MIA_NodeRequirements {
     satisfy r_req_opr_009 by mia.operation;
     satisfy r_req_opr_010 by mia.operation;
     satisfy r_req_opr_011 by mia.operation;
+    satisfy r_req_opr_013 by mia.operation;
     satisfy r_req_ops_001 by mia.evaluation;
     satisfy r_req_ops_002 by mia.evaluation;
     satisfy r_req_ops_003 by mia.evaluation;
@@ -9597,16 +9637,6 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_150 by mia.graphApp;
     satisfy r_req_ga_151 by mia.graphApp;
     satisfy r_req_ga_152 by mia.graphApp;
-    satisfy r_req_api_096 by mia.webApp;
-    satisfy r_req_api_097 by mia.webApp;
-    satisfy r_req_api_098 by mia.webApp;
-    satisfy r_req_api_099 by mia.webApp;
-    satisfy r_req_api_100 by mia.webApp;
-    satisfy r_req_api_101 by mia.webApp;
-    satisfy r_req_api_102 by mia.webApp;
-    satisfy r_req_api_103 by mia.webApp;
-    satisfy r_req_api_104 by mia.webApp;
-    satisfy r_req_opr_013 by mia.operation;
     satisfy r_req_ga_153 by mia.graphApp;
     satisfy r_req_ga_154 by mia.graphApp;
     satisfy r_req_ga_155 by mia.graphApp;
@@ -9614,6 +9644,71 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_159 by mia.graphApp;
     satisfy r_req_ga_157 by mia.graphApp;
     satisfy r_req_ga_158 by mia.graphApp;
+    satisfy r_req_cgb_001 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_002 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_003 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_004 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_050 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_005 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_006 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_007 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_008 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_009 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_010 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_011 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_012 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_013 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_044 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_014 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_015 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_016 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_017 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_018 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_048 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_049 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_019 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_020 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_021 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_022 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_023 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_024 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_025 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_026 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_027 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_028 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_029 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_030 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_031 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_032 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_033 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_034 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_035 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_036 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_037 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_038 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_039 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_040 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_041 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_042 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_043 by mia.contextGraphBuilder;
+    satisfy r_req_ga_200 by mia.graphApp;
+    satisfy r_req_ga_201 by mia.graphApp;
+    satisfy r_req_ga_202 by mia.graphApp;
+    satisfy r_req_ga_203 by mia.graphApp;
+    satisfy r_req_ga_204 by mia.graphApp;
+    satisfy r_req_ga_205 by mia.graphApp;
+    satisfy r_req_ga_206 by mia.graphApp;
+    satisfy r_req_ga_207 by mia.graphApp;
+    satisfy r_req_ga_208 by mia.graphApp;
+    satisfy r_req_ga_209 by mia.graphApp;
+    satisfy r_req_ga_210 by mia.graphApp;
+    satisfy r_req_ga_211 by mia.graphApp;
+    satisfy r_req_api_090 by mia.webApp;
+    satisfy r_req_api_091 by mia.webApp;
+    satisfy r_req_api_092 by mia.webApp;
+    satisfy r_req_api_093 by mia.webApp;
+    satisfy r_req_api_094 by mia.webApp;
+    satisfy r_req_api_095 by mia.webApp;
     satisfy r_req_ga_091 by mia.graphApp;
     satisfy r_req_ga_092 by mia.graphApp;
     satisfy r_req_ga_093 by mia.graphApp;
@@ -9658,66 +9753,6 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_132 by mia.graphApp;
     satisfy r_req_ga_133 by mia.graphApp;
     satisfy r_req_ga_134 by mia.graphApp;
-    satisfy r_req_ga_135 by mia.graphApp;
-    satisfy r_req_cgb_001 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_002 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_003 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_004 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_005 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_006 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_007 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_008 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_009 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_010 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_011 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_012 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_013 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_044 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_014 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_015 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_016 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_017 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_018 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_019 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_020 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_021 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_022 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_023 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_024 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_025 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_026 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_027 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_028 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_029 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_030 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_031 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_032 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_033 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_034 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_035 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_036 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_037 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_038 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_039 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_040 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_041 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_042 by mia.contextGraphBuilder;
-    satisfy r_req_cgb_043 by mia.contextGraphBuilder;
-    satisfy r_req_ga_200 by mia.graphApp;
-    satisfy r_req_ga_201 by mia.graphApp;
-    satisfy r_req_ga_202 by mia.graphApp;
-    satisfy r_req_ga_203 by mia.graphApp;
-    satisfy r_req_ga_204 by mia.graphApp;
-    satisfy r_req_ga_205 by mia.graphApp;
-    satisfy r_req_ga_206 by mia.graphApp;
-    satisfy r_req_ga_207 by mia.graphApp;
-    satisfy r_req_ga_208 by mia.graphApp;
-    satisfy r_req_api_090 by mia.webApp;
-    satisfy r_req_api_091 by mia.webApp;
-    satisfy r_req_api_092 by mia.webApp;
-    satisfy r_req_api_093 by mia.webApp;
-    satisfy r_req_api_094 by mia.webApp;
-    satisfy r_req_api_095 by mia.webApp;
     allocate r_req_clv_001 to mia.frontEnd;
     allocate r_req_clv_002 to mia.frontEnd;
     allocate r_req_clv_003 to mia.frontEnd;
@@ -9890,6 +9925,15 @@ package MIA_NodeRequirements {
     allocate r_req_api_078 to mia.webApp;
     allocate r_req_api_067 to mia.webApp;
     allocate r_req_api_068 to mia.webApp;
+    allocate r_req_api_096 to mia.webApp;
+    allocate r_req_api_097 to mia.webApp;
+    allocate r_req_api_098 to mia.webApp;
+    allocate r_req_api_099 to mia.webApp;
+    allocate r_req_api_100 to mia.webApp;
+    allocate r_req_api_101 to mia.webApp;
+    allocate r_req_api_102 to mia.webApp;
+    allocate r_req_api_103 to mia.webApp;
+    allocate r_req_api_104 to mia.webApp;
     allocate r_req_cha_001 to mia.conversation;
     allocate r_req_cha_002 to mia.conversation;
     allocate r_req_cha_003 to mia.conversation;
@@ -10452,6 +10496,7 @@ package MIA_NodeRequirements {
     allocate r_req_opr_009 to mia.operation;
     allocate r_req_opr_010 to mia.operation;
     allocate r_req_opr_011 to mia.operation;
+    allocate r_req_opr_013 to mia.operation;
     allocate r_req_ops_001 to mia.evaluation;
     allocate r_req_ops_002 to mia.evaluation;
     allocate r_req_ops_003 to mia.evaluation;
@@ -10575,16 +10620,6 @@ package MIA_NodeRequirements {
     allocate r_req_ga_150 to mia.graphApp;
     allocate r_req_ga_151 to mia.graphApp;
     allocate r_req_ga_152 to mia.graphApp;
-    allocate r_req_api_096 to mia.webApp;
-    allocate r_req_api_097 to mia.webApp;
-    allocate r_req_api_098 to mia.webApp;
-    allocate r_req_api_099 to mia.webApp;
-    allocate r_req_api_100 to mia.webApp;
-    allocate r_req_api_101 to mia.webApp;
-    allocate r_req_api_102 to mia.webApp;
-    allocate r_req_api_103 to mia.webApp;
-    allocate r_req_api_104 to mia.webApp;
-    allocate r_req_opr_013 to mia.operation;
     allocate r_req_ga_153 to mia.graphApp;
     allocate r_req_ga_154 to mia.graphApp;
     allocate r_req_ga_155 to mia.graphApp;
@@ -10592,6 +10627,71 @@ package MIA_NodeRequirements {
     allocate r_req_ga_159 to mia.graphApp;
     allocate r_req_ga_157 to mia.graphApp;
     allocate r_req_ga_158 to mia.graphApp;
+    allocate r_req_cgb_001 to mia.contextGraphBuilder;
+    allocate r_req_cgb_002 to mia.contextGraphBuilder;
+    allocate r_req_cgb_003 to mia.contextGraphBuilder;
+    allocate r_req_cgb_004 to mia.contextGraphBuilder;
+    allocate r_req_cgb_050 to mia.contextGraphBuilder;
+    allocate r_req_cgb_005 to mia.contextGraphBuilder;
+    allocate r_req_cgb_006 to mia.contextGraphBuilder;
+    allocate r_req_cgb_007 to mia.contextGraphBuilder;
+    allocate r_req_cgb_008 to mia.contextGraphBuilder;
+    allocate r_req_cgb_009 to mia.contextGraphBuilder;
+    allocate r_req_cgb_010 to mia.contextGraphBuilder;
+    allocate r_req_cgb_011 to mia.contextGraphBuilder;
+    allocate r_req_cgb_012 to mia.contextGraphBuilder;
+    allocate r_req_cgb_013 to mia.contextGraphBuilder;
+    allocate r_req_cgb_044 to mia.contextGraphBuilder;
+    allocate r_req_cgb_014 to mia.contextGraphBuilder;
+    allocate r_req_cgb_015 to mia.contextGraphBuilder;
+    allocate r_req_cgb_016 to mia.contextGraphBuilder;
+    allocate r_req_cgb_017 to mia.contextGraphBuilder;
+    allocate r_req_cgb_018 to mia.contextGraphBuilder;
+    allocate r_req_cgb_048 to mia.contextGraphBuilder;
+    allocate r_req_cgb_049 to mia.contextGraphBuilder;
+    allocate r_req_cgb_019 to mia.contextGraphBuilder;
+    allocate r_req_cgb_020 to mia.contextGraphBuilder;
+    allocate r_req_cgb_021 to mia.contextGraphBuilder;
+    allocate r_req_cgb_022 to mia.contextGraphBuilder;
+    allocate r_req_cgb_023 to mia.contextGraphBuilder;
+    allocate r_req_cgb_024 to mia.contextGraphBuilder;
+    allocate r_req_cgb_025 to mia.contextGraphBuilder;
+    allocate r_req_cgb_026 to mia.contextGraphBuilder;
+    allocate r_req_cgb_027 to mia.contextGraphBuilder;
+    allocate r_req_cgb_028 to mia.contextGraphBuilder;
+    allocate r_req_cgb_029 to mia.contextGraphBuilder;
+    allocate r_req_cgb_030 to mia.contextGraphBuilder;
+    allocate r_req_cgb_031 to mia.contextGraphBuilder;
+    allocate r_req_cgb_032 to mia.contextGraphBuilder;
+    allocate r_req_cgb_033 to mia.contextGraphBuilder;
+    allocate r_req_cgb_034 to mia.contextGraphBuilder;
+    allocate r_req_cgb_035 to mia.contextGraphBuilder;
+    allocate r_req_cgb_036 to mia.contextGraphBuilder;
+    allocate r_req_cgb_037 to mia.contextGraphBuilder;
+    allocate r_req_cgb_038 to mia.contextGraphBuilder;
+    allocate r_req_cgb_039 to mia.contextGraphBuilder;
+    allocate r_req_cgb_040 to mia.contextGraphBuilder;
+    allocate r_req_cgb_041 to mia.contextGraphBuilder;
+    allocate r_req_cgb_042 to mia.contextGraphBuilder;
+    allocate r_req_cgb_043 to mia.contextGraphBuilder;
+    allocate r_req_ga_200 to mia.graphApp;
+    allocate r_req_ga_201 to mia.graphApp;
+    allocate r_req_ga_202 to mia.graphApp;
+    allocate r_req_ga_203 to mia.graphApp;
+    allocate r_req_ga_204 to mia.graphApp;
+    allocate r_req_ga_205 to mia.graphApp;
+    allocate r_req_ga_206 to mia.graphApp;
+    allocate r_req_ga_207 to mia.graphApp;
+    allocate r_req_ga_208 to mia.graphApp;
+    allocate r_req_ga_209 to mia.graphApp;
+    allocate r_req_ga_210 to mia.graphApp;
+    allocate r_req_ga_211 to mia.graphApp;
+    allocate r_req_api_090 to mia.webApp;
+    allocate r_req_api_091 to mia.webApp;
+    allocate r_req_api_092 to mia.webApp;
+    allocate r_req_api_093 to mia.webApp;
+    allocate r_req_api_094 to mia.webApp;
+    allocate r_req_api_095 to mia.webApp;
     allocate r_req_ga_091 to mia.graphApp;
     allocate r_req_ga_092 to mia.graphApp;
     allocate r_req_ga_093 to mia.graphApp;
@@ -10636,66 +10736,6 @@ package MIA_NodeRequirements {
     allocate r_req_ga_132 to mia.graphApp;
     allocate r_req_ga_133 to mia.graphApp;
     allocate r_req_ga_134 to mia.graphApp;
-    allocate r_req_ga_135 to mia.graphApp;
-    allocate r_req_cgb_001 to mia.contextGraphBuilder;
-    allocate r_req_cgb_002 to mia.contextGraphBuilder;
-    allocate r_req_cgb_003 to mia.contextGraphBuilder;
-    allocate r_req_cgb_004 to mia.contextGraphBuilder;
-    allocate r_req_cgb_005 to mia.contextGraphBuilder;
-    allocate r_req_cgb_006 to mia.contextGraphBuilder;
-    allocate r_req_cgb_007 to mia.contextGraphBuilder;
-    allocate r_req_cgb_008 to mia.contextGraphBuilder;
-    allocate r_req_cgb_009 to mia.contextGraphBuilder;
-    allocate r_req_cgb_010 to mia.contextGraphBuilder;
-    allocate r_req_cgb_011 to mia.contextGraphBuilder;
-    allocate r_req_cgb_012 to mia.contextGraphBuilder;
-    allocate r_req_cgb_013 to mia.contextGraphBuilder;
-    allocate r_req_cgb_044 to mia.contextGraphBuilder;
-    allocate r_req_cgb_014 to mia.contextGraphBuilder;
-    allocate r_req_cgb_015 to mia.contextGraphBuilder;
-    allocate r_req_cgb_016 to mia.contextGraphBuilder;
-    allocate r_req_cgb_017 to mia.contextGraphBuilder;
-    allocate r_req_cgb_018 to mia.contextGraphBuilder;
-    allocate r_req_cgb_019 to mia.contextGraphBuilder;
-    allocate r_req_cgb_020 to mia.contextGraphBuilder;
-    allocate r_req_cgb_021 to mia.contextGraphBuilder;
-    allocate r_req_cgb_022 to mia.contextGraphBuilder;
-    allocate r_req_cgb_023 to mia.contextGraphBuilder;
-    allocate r_req_cgb_024 to mia.contextGraphBuilder;
-    allocate r_req_cgb_025 to mia.contextGraphBuilder;
-    allocate r_req_cgb_026 to mia.contextGraphBuilder;
-    allocate r_req_cgb_027 to mia.contextGraphBuilder;
-    allocate r_req_cgb_028 to mia.contextGraphBuilder;
-    allocate r_req_cgb_029 to mia.contextGraphBuilder;
-    allocate r_req_cgb_030 to mia.contextGraphBuilder;
-    allocate r_req_cgb_031 to mia.contextGraphBuilder;
-    allocate r_req_cgb_032 to mia.contextGraphBuilder;
-    allocate r_req_cgb_033 to mia.contextGraphBuilder;
-    allocate r_req_cgb_034 to mia.contextGraphBuilder;
-    allocate r_req_cgb_035 to mia.contextGraphBuilder;
-    allocate r_req_cgb_036 to mia.contextGraphBuilder;
-    allocate r_req_cgb_037 to mia.contextGraphBuilder;
-    allocate r_req_cgb_038 to mia.contextGraphBuilder;
-    allocate r_req_cgb_039 to mia.contextGraphBuilder;
-    allocate r_req_cgb_040 to mia.contextGraphBuilder;
-    allocate r_req_cgb_041 to mia.contextGraphBuilder;
-    allocate r_req_cgb_042 to mia.contextGraphBuilder;
-    allocate r_req_cgb_043 to mia.contextGraphBuilder;
-    allocate r_req_ga_200 to mia.graphApp;
-    allocate r_req_ga_201 to mia.graphApp;
-    allocate r_req_ga_202 to mia.graphApp;
-    allocate r_req_ga_203 to mia.graphApp;
-    allocate r_req_ga_204 to mia.graphApp;
-    allocate r_req_ga_205 to mia.graphApp;
-    allocate r_req_ga_206 to mia.graphApp;
-    allocate r_req_ga_207 to mia.graphApp;
-    allocate r_req_ga_208 to mia.graphApp;
-    allocate r_req_api_090 to mia.webApp;
-    allocate r_req_api_091 to mia.webApp;
-    allocate r_req_api_092 to mia.webApp;
-    allocate r_req_api_093 to mia.webApp;
-    allocate r_req_api_094 to mia.webApp;
-    allocate r_req_api_095 to mia.webApp;
 
     dependency from r_req_clv_001 to r_req_fe_001;
     dependency from r_req_clv_002 to r_req_fe_002;
@@ -10860,6 +10900,7 @@ package MIA_NodeRequirements {
     dependency from r_req_api_048 to fr70;
     dependency from r_req_api_049 to fr48;
     dependency from r_req_api_050 to fr95;
+    dependency from r_req_api_066 to nfr16;
     dependency from r_req_api_071 to fr72;
     dependency from r_req_api_071 to fr73;
     dependency from r_req_api_072 to fr72;
@@ -10872,6 +10913,15 @@ package MIA_NodeRequirements {
     dependency from r_req_api_076 to fr73;
     dependency from r_req_api_077 to fr71;
     dependency from r_req_api_078 to fr71;
+    dependency from r_req_api_096 to fr94;
+    dependency from r_req_api_097 to fr94;
+    dependency from r_req_api_098 to fr94;
+    dependency from r_req_api_099 to fr94;
+    dependency from r_req_api_100 to fr94;
+    dependency from r_req_api_101 to fr94;
+    dependency from r_req_api_102 to fr95;
+    dependency from r_req_api_103 to fr95;
+    dependency from r_req_api_104 to fr95;
     dependency from r_req_cha_001 to r_req_be_001;
     dependency from r_req_cha_002 to r_req_be_002;
     dependency from r_req_cha_003 to r_req_be_003;
@@ -11389,6 +11439,7 @@ package MIA_NodeRequirements {
     dependency from r_req_opr_009 to r_req_ops_015;
     dependency from r_req_opr_010 to r_req_ops_016;
     dependency from r_req_opr_011 to fr48;
+    dependency from r_req_opr_013 to fr95;
     dependency from r_req_ops_001 to fr17;
     dependency from r_req_ops_002 to fr17;
     dependency from r_req_ops_003 to fr17;
@@ -11441,6 +11492,7 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_015 to nfr14;
     dependency from r_req_ga_016 to nfr14;
     dependency from r_req_ga_017 to fr55;
+    dependency from r_req_ga_017 to nfr14;
     dependency from r_req_ga_018 to fr48;
     dependency from r_req_ga_019 to fr48;
     dependency from r_req_ga_020 to fr48;
@@ -11468,8 +11520,10 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_040 to fr55;
     dependency from r_req_ga_041 to nfr14;
     dependency from r_req_ga_042 to nfr13;
-    dependency from r_req_ga_043 to fr48;
     dependency from r_req_ga_043 to r_req_ga_005;
+    dependency from r_req_ga_043 to fr49;
+    dependency from r_req_ga_043 to fr48;
+    dependency from r_req_ga_043 to nfr14;
     dependency from r_req_ga_061 to fr70;
     dependency from r_req_ga_062 to fr70;
     dependency from r_req_ga_090 to fr70;
@@ -11510,16 +11564,6 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_151 to fr94;
     dependency from r_req_ga_151 to fr48;
     dependency from r_req_ga_152 to fr94;
-    dependency from r_req_api_096 to fr94;
-    dependency from r_req_api_097 to fr94;
-    dependency from r_req_api_098 to fr94;
-    dependency from r_req_api_099 to fr94;
-    dependency from r_req_api_100 to fr94;
-    dependency from r_req_api_101 to fr94;
-    dependency from r_req_api_102 to fr95;
-    dependency from r_req_api_103 to fr95;
-    dependency from r_req_api_104 to fr95;
-    dependency from r_req_opr_013 to fr95;
     dependency from r_req_ga_153 to fr95;
     dependency from r_req_ga_154 to fr95;
     dependency from r_req_ga_155 to fr95;
@@ -11527,6 +11571,14 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_159 to fr95;
     dependency from r_req_ga_157 to fr95;
     dependency from r_req_ga_158 to fr50;
+    dependency from r_req_cgb_033 to fr41;
+    dependency from r_req_cgb_034 to fr41;
+    dependency from r_req_api_090 to if106;
+    dependency from r_req_api_091 to if106;
+    dependency from r_req_api_092 to if106;
+    dependency from r_req_api_093 to if106;
+    dependency from r_req_api_094 to if106;
+    dependency from r_req_api_095 to if106;
     dependency from r_req_ga_091 to fr76;
     dependency from r_req_ga_091 to fr77;
     dependency from r_req_ga_092 to fr76;
@@ -11625,16 +11677,5 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_134 to fr78;
     dependency from r_req_ga_134 to fr79;
     dependency from r_req_ga_134 to fr80;
-    dependency from r_req_ga_135 to fr76;
-    dependency from r_req_ga_135 to fr78;
-    dependency from r_req_ga_135 to fr79;
-    dependency from r_req_cgb_033 to fr41;
-    dependency from r_req_cgb_034 to fr41;
-    dependency from r_req_api_090 to if106;
-    dependency from r_req_api_091 to if106;
-    dependency from r_req_api_092 to if106;
-    dependency from r_req_api_093 to if106;
-    dependency from r_req_api_094 to if106;
-    dependency from r_req_api_095 to if106;
 }
 // END GENERATED: node requirements

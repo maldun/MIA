@@ -148,3 +148,19 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Verified by: TC-OPR-011, SMOKE-VIEW-001
 - Status: Verified
 - History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track A; basis: IF-104 v2 A-171, IF-302 v15 A-172, prototype round 02 R5); verified (G-V4.VIEW verification report, both boxes ticked by the owner 2026-11-24) and moved here from `specs/mia/goals/G-V4.VIEW/requirements.md` at the merge (plan.md, "At the merge").
+
+## Iteration 4 (goal G-V4.EDITPLUS, arrangement save, copy of a step, live store, viewer defects; moved at the merge 2026-12-13)
+Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDITPLUS/`: plan, test requirements TR-EDITPLUS-001 to 013, verification report). New items: REQ-OPR-013. The changed items of other goals are changed in place above and below, each with its History line. Statuses as in the goal file; Verified is for the owner to set.
+
+### REQ-OPR-013 – The living MVP writes only its own data
+- Level: low   Subject: OperationLayer
+- Group: LS
+- Text: The Operation shall run the living MVP with no copy set, so that every write of its editor stays in the living MVP's own data volume.
+- Rationale: refines HR-007 (D-781): the living MVP's live store is its own copy of the release's data folder (D-750 (2), D-754), so nothing kept there reaches the owner's data; FR-95's path "live store, then the copy" is checked by tests and a smoke on a throw-away database (`mia_smoke`) until the owner's gate that moves the live store to the database (D-460 (1))
+- Parent: HR-007
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: in the living MVP after a refresh: route 2 answers `shown: "live"`; one Keep of `cp2.multi` and one Save arrangement through the page; the checksum of the release's data folder (as `deploy/deploy-current.sh` computes it, D-754) is the same before and after, and the living MVP's volume holds the new version (exact)
+- Verified by: SMOKE-EDITPLUS-002
+- Status: Approved
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-007, HR-017, D-781, D-754); kept by the owner's answer D-801 (1); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)

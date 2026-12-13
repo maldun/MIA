@@ -766,16 +766,16 @@ Requirements of the subgoal G-V4.GRAPHSTORE.TRANSFER (goal record `specs/mia/goa
 
 ### REQ-API-066 – Writes go to the live store
 - Level: low   Subject: WebApplication
-- Group: AS
-- Text: While a copy is set, the API and accounts shall write the changes of IF-104 v2 to the live store and leave the copy unchanged.
-- Rationale: refines HR-002; the live store is the master (Terms; FR-95 of EDIT), so a save on the copy would be set aside by the next sync; the rationale of REQ-API-060 said it, no requirement text did (D-544). A save is seen on the copy after the next sync; what the editor shows meanwhile is EDIT's (FR-95)
-- Parent: HR-002
+- Group: LS
+- Text: While a copy is set, the API and accounts shall write every change of a write route of IF-104 v3 to the live store and none to the copy directly.
+- Rationale: refines HR-007 (FR-95, D-544); the live store is the master, so a save on the copy would be set aside by the next sync; route 14 joins save, restore and arrangement. The copy now follows by the move of REQ-API-102 (D-787), no longer only at the next sync, so "leave the copy unchanged" of the approved text no longer holds
+- Parent: HR-007, HR-002 (TRANSFER)
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: AC-006 with `copy` set and no AutoSync: a save of cp2.multi on version 6 answers version 7, the live store holds 7 versions, and the copy's graph group is unchanged entry by entry (exact)
-- Verified by: TC-API-066
-- Status: Verified
-- History: G-V4.GRAPHSTORE.TRANSFER Implement, 2026-11-27, new by A-195 (D-544); Approved confirmed in Emacs on 2026-11-27; verified (G-V4.GRAPHSTORE.TRANSFER verification report and re-verify of the fix commits, both boxes ticked by the owner 2026-11-27) and moved here from `specs/mia/goals/G-V4.GRAPHSTORE.TRANSFER/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-27
+- Acceptance criterion: AC-006 with `copy` set and no AutoSync, the move of REQ-API-102 replaced by a stand-in that records its calls: a save of `cp2.multi` on version 6 answers version 7 and the live store holds 7 versions; a restore, an arrangement save and a copy into `plan.b` are each in the live store; the copy's graph group is unchanged entry by entry, and the stand-in was called once per write with the written graph (exact)
+- Verified by: TC-API-066 (changed), TC-API-101
+- Status: Approved
+- History: G-V4.GRAPHSTORE.TRANSFER Implement, 2026-11-27, new by A-195 (D-544); Verified with TRANSFER (2026-11-27); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed by D-787 (the written graph moved into the copy before the answer; route 14 added), for the owner's approval and TRANSFER's agreement in G-V4's Joint amendments table; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
 
 ## Iteration 4 (goal G-V4.EDIT, the graph editor and the IF-104 v3 backend; moved at the merge 2026-11-29)
 Requirements of the subgoal G-V4.EDIT (goal record `specs/mia/goals/G-V4.EDIT/`: plan, test requirements TR-EDIT-001 to 010, page interface note, verification report). Verified 2026-11-29 (both boxes ticked by the owner, the first Verify and the re-verify of T-08 and A-213); Verify findings decided in D-680 to D-685: V-1 and V-2 deferred as TD-120, V-3 closed by A-213 and T-08, V-4 to V-9 decided in D-683 and D-684, V-10 and V-11 written down at the merge (D-685), V-12 records for the owner. The routes are offered through IF-104 v3 (`contracts/`, A-210 with A-226, A-213). The texts are those of the goal file with the approved changes in force (A-210 to A-213, the plan gate); the Status lines stay Approved until the owner sets Verified.
@@ -965,3 +965,123 @@ Requirements of the subgoal G-V4.CONTEXT (goal record `specs/mia/goals/G-V4.CONT
 - Verified by: TC-API-070
 - Status: Verified
 - History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, CP28, CP29); Approved in batch in Emacs on 2026-11-28; verified (G-V4.CONTEXT verification report and the re-verify after A-231, all boxes ticked by the owner 2026-11-30) and moved here from `specs/mia/goals/G-V4.CONTEXT/requirements.md` at the merge (plan.md, "At the merge"); the Status stays as approved until the owner sets Verified.; Verified confirmed in Emacs on 2026-11-30
+
+## Iteration 4 (goal G-V4.EDITPLUS, arrangement save, copy of a step, live store, viewer defects; moved at the merge 2026-12-13)
+Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDITPLUS/`: plan, test requirements TR-EDITPLUS-001 to 013, verification report). New items: REQ-API-096, REQ-API-097, REQ-API-098, REQ-API-099, REQ-API-100, REQ-API-101, REQ-API-102, REQ-API-103, REQ-API-104. The changed items of other goals are changed in place above and below, each with its History line. Statuses as in the goal file; Verified is for the owner to set.
+
+### REQ-API-096 – A step copied as a new version of the target
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: When the owner copies a step into another graph of the same, editable kind, the API and accounts shall store a deep copy of the step without connections as a new version of the target.
+- Rationale: refines HR-003 and FR-94 ("its own history from that moment"): the copy is stored under route 14's `name` (default the step's ID); a later change of either step leaves the other as it was; the version of the source read is route 14's `version` (default the current one); the new version is authored by the account; the source graph gets no version (IF-104 v3 route 14, A-210; R5 adapt)
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 11 of IF-104 v3 as corrected (REQ-API-101), on the files and the PostgreSQL backend: `plan.b` gets one new version with `step.write` whose `data` equals the source's (as `content` compares) and no connection at it; the answer is `{"graph": "plan.b", "step": "step.write", "version": <new>, "changed": true}`; `cp2.multi` keeps its versions; a later save of `cp2.multi` that changes `step.write` leaves `plan.b`'s step unchanged (exact)
+- Verified by: TC-IF-104-33, TC-API-096
+- Status: Approved
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, A-210 route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+
+### REQ-API-097 – One add_step entry in the target's record
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: When the API and accounts store a copied step, they shall write one record of kind `editor` with one `add_step` entry for the new version of the target.
+- Rationale: refines HR-003; every kept version explained (NFR-20, REPLAY plays it back); the entry's `target` is the copy's name, `before` null, `after` the step as stored, `reason` null
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after golden 11, route 7 of `plan.b` has for the new version `kind: "editor"`, `from_version` the version before, and `entries` of length 1 with `op: "add_step"`, `target: "step.write"`; the record of `cp2.multi` is unchanged (exact)
+- Verified by: TC-IF-104-33, TC-API-097
+- Status: Approved
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, IF-302 `graph_changes`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+
+### REQ-API-098 – Two kinds refused first
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: If the two graphs of a copy have different kinds, then the API and accounts shall answer 422 `kinds_differ` with both kinds before any other check of the body.
+- Rationale: refines HR-004 and FR-94 ("refused naming both kinds and nothing is written"): no version is written (REQ-API-099's rule holds for this row too); IF-104 v3 "Kinds the editor cannot change": after session, `Origin` and owner, the kinds of both graphs come first
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 12 as corrected: copying `step.write` of `cp2.multi` into `ctx.one` gives 422 `kinds_differ` with `from_kind: "workflow"`, `to_kind: "context"`, also with an empty `name`; no store holds a new version (exact)
+- Verified by: TC-IF-104-34, TC-API-098
+- Status: Approved
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, IF-104 v3 errors); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+
+### REQ-API-099 – The other refusals of a copy
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: If a copy meets a condition of IF-104 v3's error rows for route 14, then the API and accounts shall answer that row's signal and write no version.
+- Rationale: refines HR-004; the rows: `unknown_kind` and `not_editable` of either graph, `invalid` (`step and target`, `name`), `same_graph`, `name_taken` with the name, `not_found` with `"detail": "step"`, `store_unreachable`; and the session, `Origin` and owner refusals of v2 (401, 403)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: golden 12 as corrected (`name_taken` on a second copy into `plan.b`, `same_graph` into `cp2.multi`) and one call per further row (`not_editable` into `demo.one`, `unknown_kind` into a `plan` graph, `invalid` with a name holding a slash, `not_found` for step `nope`, 403 as `guest`): each the row's status and `error`, and 0 versions written (exact)
+- Verified by: TC-IF-104-34, TC-API-099
+- Status: Approved
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, IF-104 v3 errors of route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+
+### REQ-API-100 – The rules and the record check as on route 9
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: If the target graph with the copied step breaks a rule of its kind or the record check refuses it, then the API and accounts shall answer as route 9 does and write no version.
+- Rationale: refines HR-003 and HR-004: `422 rules_broken` with `rules`, or `422 refused` with `rule` and `detail`; the record check of route 8 is CONTEXT's (D-656, TD-120); EDITPLUS's check uses a workflow rule and does not depend on CONTEXT (D-785)
+- Parent: HR-003, HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: copying a step whose `data` breaks the workflow kind's rules in `plan.b` (a transform step whose type schema refuses its data) gives the answer route 9 gives for `plan.b` with that step added, and `plan.b` keeps its versions (exact)
+- Verified by: TC-API-100
+- Status: Approved
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-003, HR-004, D-656, D-785); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+
+### REQ-API-101 – Golden 11 and 12 copy an existing step
+- Level: low   Subject: WebApplication
+- Group: BE
+- Text: The API and accounts shall pass IF-104 v3's golden examples 11 and 12 as corrected by a joint amendment to copy the step `step.write` of `cp2.multi`.
+- Rationale: refines HR-005 (D-673): they copy "step `a` of `cp2.multi`", which has only `var.in`, `step.write`, `var.out`; `step.write` as the high-level spec proposes, decided D-800; the cases are TC-IF-104-33 (golden 11) and TC-IF-104-34 (golden 12); every consumer (VIEW, EDIT, CONTEXT, REPLAY) agrees at G-V4 (D-612's way), REPLAY's golden store does not use golden 11 (D-710); written with the cases in step 3 and installed by the owner in step 4
+- Parent: HR-005
+- Priority: Must
+- Verification method: Inspection
+- Acceptance criterion: `contracts/IF-104-graph-api.md` golden 11 and 12, both v3 mocks and both v3 suites name `step.write` where they named `a`; the v3 suites pass on both mocks and on the files and PostgreSQL backends (exact)
+- Verified by: TC-IF-104-33, TC-IF-104-34
+- Status: Approved
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-005, D-673); the owner's answer D-800 (`step.write`), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+
+### REQ-API-102 – The written graph moved into the copy
+- Level: low   Subject: WebApplication
+- Group: LS
+- Text: When a write to the live store succeeds while a copy is set, the API and accounts shall move that graph into the copy before they answer the write.
+- Rationale: refines HR-008 (D-471 (3), D-787): the page reads the copy (REQ-API-060); without the move it shows the old version after Keep, the next Keep is a conflict and a saved arrangement is lost on reopening until the next sync. The move is `move_graph` of N-3.1 (the graph's versions, members, record of changes and arrangement, REQ-SLY-030, 031), under the copy's lock, used unchanged
+- Parent: HR-008
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with a files live store and a files copy, and with a postgres:16 live store and a files copy: after each of a save, a restore, an arrangement save and a copy into `plan.b`, the answer's version is the current version of that graph in the copy, its record of changes and arrangement equal the live store's, and every other graph of the copy is unchanged; route 2 answers `lag: {"graphs": 0, "since": null}` (exact)
+- Verified by: TC-API-101, TC-GA-167, SMOKE-EDITPLUS-001
+- Status: Approved
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+
+### REQ-API-103 – A move that does not run is said
+- Level: low   Subject: WebApplication
+- Group: LS
+- Text: If the move of a written graph into the copy does not run, then the API and accounts shall keep the write in the live store and answer it with `copy: "behind"`.
+- Rationale: refines HR-008 ("say in the answer when the move did not run"); the move cannot run while a sync holds the copy's lock or the copy has versions of its own (`conflict`); the next sync carries the write (OC-3). Decided D-794: an added key `copy` in the answers of routes 9, 10, 11 and 14 while a copy is set, `"moved"` or `"behind"`, absent without a copy, by a joint amendment of IF-104 v3 that rides with golden 11 and 12 (REQ-API-101; round 03's answer carried `synced` and `sync_problem` the same way). One log line names the graph and why
+- Parent: HR-008
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with the copy's lock held by a stand-in sync: a save of `cp2.multi` answers 200 with its new version and `copy: "behind"`, the live store holds the version, the copy does not; route 2 counts the graph in `lag.graphs`; after the next sync the copy holds it; without the lock the same save answers `copy: "moved"`; without a copy set the answer has no `copy` key (exact)
+- Verified by: TC-API-102
+- Status: Approved
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the owner's answer D-794 (the key `copy` by a joint amendment of IF-104 v3 with golden 11 and 12), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+
+### REQ-API-104 – No write while the live store does not answer
+- Level: low   Subject: WebApplication
+- Group: LS
+- Text: If the live store does not answer while a copy is set, then the API and accounts shall answer every write route with 503 `store_unreachable` and write to neither store.
+- Rationale: refines HR-009 (backend side) and HR-017 ("nothing shall be written"): a write to the copy would be set aside by the next sync (REQ-API-066); reads go on from the copy (REQ-API-060, 063) and route 2 answers `live_reachable: false` (REQ-API-064); without a copy REQ-API-050 holds as it is
+- Parent: HR-009, HR-007
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with a files copy and the live store's address unreachable (a closed port for postgres:16, a missing folder for files): routes 9, 10, 11 and 14 each answer 503 `store_unreachable`; the copy's graph group and arrangements are unchanged entry by entry; routes 3 and 4 still answer from the copy (exact)
+- Verified by: TC-API-103, TC-GA-167, SMOKE-EDITPLUS-001
+- Status: Approved
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, HR-017, D-471 (3)); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
