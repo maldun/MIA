@@ -35,7 +35,7 @@ Repository of stage 2 (opened by the owner 2026-12-01): `https://github.com/mald
 | Item (DEP-n / HR-nnn) | Real or stand-in | Note |
 |---|---|---|
 | The quality tools of the revised implementation skill (formatter, linter, two type checkers, complexity limits, constants check, security scanners) and their configuration | real | DEP entries with pins and update policy in the HLS; the configuration files are protected (D-977); decides OC-3 |
-| The pinned models `gemma4:12b-it-qat` and `gemma4:26b`, `num_ctx` 8192 (MP ids in the eval spec) | real for the OC-1 comparison, fake model server for logic checks | the real comparison only from the main session after `ListAgents`; a fake model never decides OC-1 |
+| A model provider behind IF-103 (ModelAccess); the fake model server of the test suite for every check of the core | stand-in (a fake model server) | Ollama and the pinned models are MIA's dependency, not the core's (owner 2026-12-13); a real run only indirectly through MIA, from the main session after `ListAgents`, and never decides OC-1 |
 | PostgreSQL 16 database server, outside every agent (D-971) | real in a throw-away container | contract suite IF-102 |
 | The repository https://github.com/maldun/MIA-Kokoro (stage 2) | real from KOKORO.REPO on | nothing pushed before; only the owner pushes |
 | Hard bounds | none known | the prototype found none; any would be an HR item |
