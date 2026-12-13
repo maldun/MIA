@@ -50,3 +50,18 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 - When: the stack starts and `python -c "import psycopg"` runs in the MIA container; the owner asks `GET /api/v2/store`
 - Then: the import succeeds
 - And: the store route answers `database` and reachable
+
+## Test cases of G-V4.EDITPLUS (moved at the merge 2026-12-13)
+New checks of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDITPLUS/`); the changed checks are changed in place above. Their test requirements TR-EDITPLUS-001 to 013 go into `specs/mia/test-requirements.md` by the owner's script. All checks are exact.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| SMOKE-EDITPLUS-002 | REQ-OPR-013 | smoke | 2 | the living MVP after a refresh (TR-EDITPLUS-009); Firefox as the owner | route 2 answers `shown: "live"`; after one Keep of `cp2.multi` and one "Save arrangement" through the page the checksum of the release's data folder (as `deploy/deploy-current.sh` computes it) equals the one before, and the living MVP's volume holds the new version | exact |
+
+## Scenarios (G-V4.EDITPLUS)
+### SMOKE-EDITPLUS-002 – The living MVP writes only its own data
+- Verifies: REQ-OPR-013
+- Given: the living MVP just refreshed; the checksum of the release's data folder taken
+- When: the owner keeps one change of `cp2.multi` and saves the arrangement in Firefox
+- Then: the store answer says `shown: live` and the living MVP's volume holds the new version
+- And: the release's data folder has the same checksum as before
