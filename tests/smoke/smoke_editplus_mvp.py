@@ -6,9 +6,10 @@ On the owner's host, right after a refresh of the living MVP by deploy/deploy-cu
      every file's path and sha256, sorted (deploy-current.sh computes none, see the A-270 note);
   2. GET /api/v2/store as the owner: `shown` is `live`;
   3. in headless Firefox as the owner: cp2.multi opened, Edit, var.in's value changed to "smoke-editplus" in the side panel, Keep; then
-     "Save arrangement" (two writes, nothing else);
+     "Save arrangement" (three requests, nothing else: the save of the kept version, the places saved right after the Keep, REQ-GA-143, and the
+     button's save of the arrangement);
   4. the checksum again, and the number of cp2.multi's versions in the living MVP's volume (--live-volume, read-only).
-Green when the store answer says live, the two writes answered, the release's checksum is unchanged and the living MVP's volume holds one more
+Green when the store answer says live, the three writes answered, the release's checksum is unchanged and the living MVP's volume holds one more
 version of cp2.multi. The owner's session is given as the value of its `mia_session` cookie in MIA_SMOKE_OWNER_COOKIE (never printed, no login,
 D-674); without it the check cannot run. Protected: change only through a plan amendment. Run:
   python tests/smoke/smoke_editplus_mvp.py --image <MIA image> --live-volume <volume of mia-live> [--url https://localhost:8687]
@@ -115,8 +116,9 @@ def main():
         writes = []
         results.append(("the page made the two writes: %s: %s" % (type(err).__name__, str(err)[:160]), False))
     kinds = [(m, p.split("?")[0]) for m, p, s in writes if s == 200]
-    results.append(("exactly the Keep and the arrangement save were sent and answered", kinds == [("PUT", "/api/v2/graphs/cp2.multi"),
-                                                                                              ("PUT", "/api/v2/graphs/cp2.multi/arrangement")]))
+    results.append(("exactly the Keep, the places saved after it (REQ-GA-143) and the button's arrangement save were sent and answered",
+                    kinds == [("PUT", "/api/v2/graphs/cp2.multi"), ("PUT", "/api/v2/graphs/cp2.multi/arrangement"),
+                              ("PUT", "/api/v2/graphs/cp2.multi/arrangement")]))
     after = in_volume(args.image, args.source_volume, "/d", CHECKSUM)
     versions_after = int(in_volume(args.image, args.live_volume, "/opt/mia/MIA/data", VERSIONS % args.store_dir))
     results.append(("the release's data folder has the same checksum as before", before == after))
