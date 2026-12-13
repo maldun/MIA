@@ -5,10 +5,10 @@ Status: Approved
 **Project / deliverable:** MIA, subgoal REVIEWCTX of G-V4 (goal `goal.md`, D-980). Requirement IDs from the shared register: FR-122 to FR-127, NFR-031 to NFR-033, NFR-035, STAB-007. Explore decisions D-981, D-982 (questionnaires of 2026-12-13). Research: `research.md`.
 
 **Amendment of 2026-12-13 (D-983), proposed after the Plan spike (`research.md`, S-1):** NFR-033 allows one more step per graph read (the read step counts as a step of the skill). Needs the owner's approval:
-- [ ] Amendment approved by the owner. Date:
+- [x] Amendment approved by the owner. Date: (Mal'Dun Finsterschreck, 2026-12-13)
 
 **Amendment of 2026-12-13 (D-986), proposed after the owner's wish for easy extension:** NFR-035 (a further context joins without changing a skill or workflow). Needs the owner's approval:
-- [ ] Amendment approved by the owner. Date:
+- [x] Amendment approved by the owner. Date: (Mal'Dun Finsterschreck, 2026-12-13)
 
 ## 1. Context and goal
 The owner has no stored context graph yet (the store held none at CONTEXT's deploy), and no skill reads one: the builder and the read stage exist (G-V4.BUILDER, G-V4.CONTEXT) but nothing uses them. This subgoal makes the first real use. The owner's fields of expertise (optimisation, signals, numerical analysis, algebra) get one context graph each, and the review skill gets one of its own. The review's screening and keyword steps, and the escalating web research, then read the confirmed part of these graphs so that they judge and search with the owner's vocabulary. All of it is made with the existing builder and graph editor and by changing stored graphs, workflow graphs and skill files; no program code is changed (owner, D-981).
