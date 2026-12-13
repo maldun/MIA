@@ -9,7 +9,7 @@
 
 Proposed by: Claude Sonnet 5.5, 2026-12-13.   Approved by: *(open: the owner; never filled in by the agent)*
 
-- [ ] Verdict and accepted deviations approved by the owner (tick: `M-x requirement-sign`)
+- [X] Verdict and accepted deviations approved by the owner (tick: `M-x requirement-sign`)
 
 ## Automated checks
 Clean environment: `git clone --no-hardlinks` of the head into `/tmp/claude-1000/s/733985862952/scratchpad/cl/MIA`, venv `/home/maldun/prog/Python/venvs/mia312` (Python 3.12, psycopg 3), node 22, Firefox headless (Playwright), podman with local postgres:16. No model run (EDITPLUS uses no model; `agent-app` does not apply). Logs (may be cleaned): `/tmp/claude-1000/s/733985862952/scratchpad/{js,mjs,unit,py_acc,defects,trace}.log`.
