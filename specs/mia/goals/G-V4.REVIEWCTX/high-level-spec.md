@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.REVIEWCTX – First context graphs for the review skill and the owner's fields of expertise
 
-Status: Draft
+Status: Approved
 **Top-level spec:** `top-level-spec.md` (FR-122 to FR-127, NFR-031 to NFR-033, STAB-007)   **Owner:** Stefan Reiterer   **Date:** 2026-12-13
 **Basis:** `research.md` (R-1 to R-10, spike R-5 with S-1), D-981 to D-984. Nothing here is built yet; the technology is the one that already exists.
 
@@ -41,7 +41,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Text: The review and the research shall read a context graph through new versions of library nodes, library pipelines and skill files only.
 - Rationale: the owner's rule of no program code (D-981 (1), OC-4); library files and skill files are data.
 - Depends on: DEP-1, DEP-2
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-002 – A step gets the confirmed items as data
 - Kind: technology
@@ -49,7 +50,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Text: Each route shall read its graph with the stage `code.read_context@1` and a descriptor of the graph, an optional version and a token budget, and give its model step only the text of that stage.
 - Rationale: the stage already gives confirmed items only, in the order and number of the budget (HR-014 of G-V4.BUILDER); the model step has no other access to the store.
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-003 – Five graphs
 - Kind: design
@@ -57,7 +59,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Text: The store shall hold five context graphs named `ctx.review`, `ctx.optimisation`, `ctx.signals`, `ctx.numerical_analysis` and `ctx.algebra`, each with categories, relations and a budget in its header, the budget of each starting at 800 tokens.
 - Rationale: one graph per field and one for the review (D-982, D-984); two graphs of 800 tokens leave the prompt inside the 8192-token window. The 800 is a guess, settled by the owner's reading in slice 2 (`Provisional`).
 - Depends on: DEP-4, DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-004 – The topic routes the step
 - Kind: design
@@ -65,14 +68,16 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Text: Before it reads, each reading step shall ask one model step for the topic of the research question, with the answers optimisation, signals, numerical analysis, algebra or other, and a branch per answer shall read the review's graph and the graph of that field; the answer other shall read the review's graph alone.
 - Rationale: the owner's design (D-984): the pipeline chooses the graph, the code does not. The topic step uses the light model with a fixed set of answers (constrained output) so that a wrong answer can only be one of the five.
 - Depends on: DEP-2, DEP-3
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-005 – The graph text is marked as data
 - Kind: design
 - Parent: NFR-031
 - Text: The model node shall put the graph's text in a paragraph headed "Background knowledge (confirmed, data):" before the question, and the model step shall get no tool, network or write access that its skill did not have.
 - Rationale: BUILDER's rule that text reaches a prompt only through a slot of the template, as data.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-006 – The record names the graph
 - Kind: rule
@@ -80,21 +85,24 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Text: The done event of each read step shall name the graph and its version; a run that took the route other shall show the review's graph only, and a run of a skill that reads nothing shall show no read step.
 - Rationale: the old runner has no `context_read` event; the done event of the read step carries the stage's first output field, which names graph, version, number of items and tokens (S-1).
 - Depends on: DEP-1
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-007 – Step limit of the skill
 - Kind: rule
 - Parent: NFR-033
 - Text: The step limit of a changed skill shall be its old limit plus the number of steps the new pipeline adds on its longest route, and its time limit shall not change.
 - Rationale: the spike stopped on "budget exceeded: steps" with the old limit of 1 (S-1); the owner accepted a higher step count (D-983 (3)).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-008 – Program files stay as they are
 - Kind: constraint
 - Parent: FR-127
 - Text: The branch shall change no file that the product runs (Python, JavaScript, shell or style files outside `tests/`, `tools/` and `eval/`), and a protected test that counts skills or versions shall be changed only by an amendment the owner approves.
 - Rationale: OC-4. Tests and tools are not the product: the plan's red tests are new files in `tests/`; a count of skill files in an old test moves with every new skill version (A-310 did so for BUILDER).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-009 – Measure: the five graphs (FR-122)
 - Kind: measure
@@ -104,7 +112,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Method: a test on a copy of the owner's store after slice 1: list the graphs, run the rule check on each header and item, list the items without a source or still marked proposed among those a read gives.
 - Metric: 5 of 5 graphs listed and valid; 0 items without a source note in a read; 0 proposed items in a read.
 - Reference: Python 3.12, a copy of the store, never the live data.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-010 – Measure: the route reads the right graphs (FR-123, FR-124)
 - Kind: measure
@@ -114,7 +123,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Method: scripted replies of the topic step; a fixed store with the five graphs, each with confirmed and proposed items; the model records the prompt; the four review skills and the research planning step each run on all five answers.
 - Metric: the confirmed text equals the hand-computed list for 25 of 25 (skill, answer) pairs; 0 proposed items; the answer other has no field text.
 - Reference: Python 3.12, the fake model of the acceptance helpers.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-011 – Measure: the review's graph can be changed and restored (FR-125)
 - Kind: measure
@@ -124,7 +134,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Method: the editor's save and restore path on a copy of the store, then one scripted run.
 - Metric: version count +1 after the change; text after restore equals the first text byte for byte; one refused change with its rule; the run record names the new version.
 - Reference: as HR-009.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-012 – Measure: the record (FR-126)
 - Kind: measure
@@ -134,7 +145,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Method: the runs of HR-010, reading the done events of the read steps.
 - Metric: graph ID and version found in 25 of 25 records; none in the record of an unchanged skill.
 - Reference: as HR-010.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-013 – Measure: no program file changed (FR-127)
 - Kind: measure
@@ -144,7 +156,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Method: `git diff --name-only goal/v4...HEAD`, filtered by extension and folder.
 - Metric: 0 files.
 - Reference: the merge base with `goal/v4` at each task end and at Verify.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-014 – Measure: confirmed items as data (NFR-031)
 - Kind: measure
@@ -154,7 +167,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Method: a graph with one proposed item and one confirmed item whose text reads like an instruction; the run; the tool list of the skill file before and after.
 - Metric: the proposed text is absent in 5 of 5 routes; the tool list and `max_safety` of each changed skill equal those of the previous version.
 - Reference: as HR-010.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-015 – Measure: with and without (NFR-032)
 - Kind: measure
@@ -164,7 +178,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Method: one input, two skill versions on the same store, both runs recorded; the owner reads 3 to 5 real reviews with and without (informative, no pass or fail, D-981 (4)).
 - Metric: the two records differ in the pipeline version and the graph read, and in nothing else the run controls; the owner's notes exist for 3 to 5 reviews.
 - Reference: the pinned light model, `temperature` 0, one run each; a real model run only after the sessions are told.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-016 – Measure: cost (NFR-033)
 - Kind: measure
@@ -174,7 +189,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Method: the runs of HR-015 on the pinned model: seconds per run from the run records, the topic step's seconds and prompt tokens separately, the graph text's tokens from the read step's event.
 - Metric: each run ends inside the skill's `budget.seconds`; graph text tokens at most the budget; the extra seconds of the topic step reported (informative: it is one more model call per screened work, D-984).
 - Reference: MP-light, num_ctx 8192, the host of CLAUDE.md.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ### HR-017 – Measure: rebuild (STAB-007)
 - Kind: measure
@@ -184,7 +200,8 @@ No new part. The subgoal puts **data** into existing parts: five stored context 
 - Method: the accepted cases of HR-010 run on a fresh checkout and a copy of the store.
 - Metric: 0 differences in graph, version and items.
 - Reference: as HR-010.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-13
 
 ## 4. Split proposal
 ### Nodes (decomposition)
