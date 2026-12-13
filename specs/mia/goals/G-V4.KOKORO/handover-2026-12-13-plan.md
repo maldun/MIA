@@ -5,7 +5,7 @@ For a fresh Plan session (Sonnet; load `dev-workflow`, `plan-phase`, `agent-app`
 ## State
 | Item | Value |
 |---|---|
-| Worktree / branch | `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro`, `goal/v4.kokoro`, head `10386091` (cut from `goal/v4` at `7b04de5d`, `explore/kokoro` merged in); not pushed (only the owner pushes: `git push -4`) |
+| Worktree / branch | `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro`, `goal/v4.kokoro`, head `adb3b5a6` (this handover first written at `10386091`) (cut from `goal/v4` at `7b04de5d`, `explore/kokoro` merged in); not pushed (only the owner pushes: `git push -4`) |
 | Phase | Plan. Step 0 (goal record) done, step 1a (HLS) Approved, step 2 interfaces done and accepted, step 3 first part of the test spec done, step 4 (reuse map) written, awaiting the owner's review |
 | Prototype | branch `prototype/g-v4.kokoro` at `47fc9b3b` (code is not merged yet; foundation is rebased when the plan gate is signed) |
 | Test python | `/home/maldun/prog/Python/venvs/mia312/bin/python` |
@@ -18,8 +18,8 @@ For a fresh Plan session (Sonnet; load `dev-workflow`, `plan-phase`, `agent-app`
 | Decisions D-976, D-977, D-978 (1..11) | `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro/specs/mia/review-log.md` | written |
 | Node-shaped model (today's tree and the core/MIA/web cut) | `specs/mia/model/MIA_Nodes.sysml` | adopted, check_sysml 0/0; `architecture.sysml` unchanged |
 | Skill files and library entries by owner (Q-7 decided: core code, MIA skills) | `skills-library-owners.md` | Q-7 rows decided, rest Draft |
-| A-321: contracts IF-406..411, mocks IF-406..410, six suites (22 checks TC-IF-406-01..TC-IF-411-03), IF-102 v10, IF-203 v5, changed `tests/helpers/contract.py` | `specs/mia/amendments/A-321/`, `tools/apply_amendment_a321.sh` | **installed by the owner** (his `--do` run 2026-12-13, all green); install files are still uncommitted in the worktree (20 files: 6 new contracts, IF-102, IF-203, `contract.py`, 5 mocks, 6 suites): commit as `plan: A-321 boundary of the core installed (IF-406 to IF-411, IF-102 v10, IF-203 v5)` |
-| A-322 (D-973): protected tests pass MIA's tables, functions and targets explicitly: new helper `tests/helpers/mia_agent.py` and 43 changed files | `specs/mia/amendments/A-322/`, `tools/apply_amendment_a322.sh`, `A-322-note.md` | staged, **not installed**; checked on today's code and on the prototype with its defaults off |
+| A-321: contracts IF-406..411, mocks IF-406..410, six suites (22 checks TC-IF-406-01..TC-IF-411-03), IF-102 v10, IF-203 v5, changed `tests/helpers/contract.py` | `specs/mia/amendments/A-321/`, `tools/apply_amendment_a321.sh` | **installed and committed** (`ad63b3c5`, owner's `--do` run, all green) |
+| A-322 (D-973): protected tests pass MIA's tables, functions and targets explicitly: new helper `tests/helpers/mia_agent.py` and 43 changed files | `specs/mia/amendments/A-322/`, `tools/apply_amendment_a322.sh`, `A-322-note.md` | **installed and committed** (`adb3b5a6`, owner's `--do` run, all green on today's code); checked on the prototype with its defaults off before |
 | Test spec (22 contract checks, edge inputs, scenarios) and test requirements TR-KOKORO-001..007 | `test-spec.md`, `test-requirements.md` | Draft |
 | Reuse map: 19 groups, 127 files, 46 core modules (38 kept, 8 adapted), provisional T-01..T-06 and T-11..T-17 | `prototype/reuse-map.md` | written; `Reviewed by:` and `Date:` are the owner's (spec_check PT12 shows exactly these two errors) |
 
@@ -34,9 +34,8 @@ For a fresh Plan session (Sonnet; load `dev-workflow`, `plan-phase`, `agent-app`
 8. Carry the remaining protected-test material through amendments only (see below).
 
 ## Owner-side items still open (do not do them)
+(A-321 and A-322 are installed and committed; nothing of them is left.)
 - A new **D number block**: D-960..979 is used up (D-978 holds items (1) to (11)). Do not run past a block, do not use max + 1; the register refuses. The A block still has numbers (A-321, A-322 issued).
-- Install A-322: `bash tools/apply_amendment_a322.sh --report`, then `--do`, commit as `plan: A-322 protected tests pass MIA's parts explicitly (D-973)`.
-- Commit the installed A-321 files (message above).
 - `rounds/01/run.md`: the fingerprint row for `a4281f743763` (spec_check PT9 ERROR) and NFR-034's row in the validation table (PT11 WARN).
 - NFR-034 confirmation (it was added by the agent).
 - Tick the Agreement boxes in `goal.md`.
