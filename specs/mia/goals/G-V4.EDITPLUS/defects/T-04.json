@@ -9,10 +9,19 @@
     ]
   },
   {
+    "name": "a failure leaving the band empty (TC-GA-160)",
+    "file": "graph_app/viewer.js",
+    "old": "    say(`${what}: ${reasonOf(err)}.`);      // any other failure",
+    "new": "    // any other failure",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
     "name": "the arrangement sent before route 9 answers (TC-GA-143)",
     "file": "graph_app/editor.js",
-    "old": "      try {\n        await api.save(s.id, { graph: present().working, expected_version: s.version, changes: entriesSent() });",
-    "new": "      try {\n        api.saveArrangement(s.id, viewer.positions()).catch(() => {});\n        await api.save(s.id, { graph: present().working, expected_version: s.version, changes: entriesSent() });",
+    "old": "      try {\n        kept = await api.save(s.id, { graph: present().working, expected_version: s.version, changes: entriesSent() });",
+    "new": "      try {\n        api.saveArrangement(s.id, viewer.positions()).catch(() => {});\n        kept = await api.save(s.id, { graph: present().working, expected_version: s.version, changes: entriesSent() });",
     "checks": [
       "tests/acceptance/graph_editplus_page.test.mjs"
     ]
@@ -20,8 +29,8 @@
   {
     "name": "the arrangement sent after a refused Keep (TC-GA-143)",
     "file": "graph_app/editor.js",
-    "old": "        if (session !== s) return;\n        s.message = refusal('Keep', err);",
-    "new": "        api.saveArrangement(s.id, viewer.positions()).catch(() => {});\n        if (session !== s) return;\n        s.message = refusal('Keep', err);",
+    "old": "        if (storeAway(err)) return viewer.storeAway();\n        s.message = refusal('Keep', err);",
+    "new": "        if (storeAway(err)) return viewer.storeAway();\n        api.saveArrangement(s.id, viewer.positions()).catch(() => {});\n        s.message = refusal('Keep', err);",
     "checks": [
       "tests/acceptance/graph_editplus_page.test.mjs"
     ]
@@ -29,17 +38,8 @@
   {
     "name": "the button on an earlier version (TC-GA-144)",
     "file": "graph_app/editor.js",
-    "old": "    saveArrangement.hidden = !(owner && opened && opened.version === opened.current && !viewer.playing());",
-    "new": "    saveArrangement.hidden = !(owner && opened && !viewer.playing());",
-    "checks": [
-      "tests/acceptance/graph_editplus_page.test.mjs"
-    ]
-  },
-  {
-    "name": "a failure leaving the band empty (TC-GA-160)",
-    "file": "graph_app/viewer.js",
-    "old": "    say(`${what}: ${reasonOf(err)}.`);      // any other failure",
-    "new": "    // any other failure",
+    "old": "opened && opened.version === opened.current && !viewer.playing());",
+    "new": "opened && !viewer.playing());",
     "checks": [
       "tests/acceptance/graph_editplus_page.test.mjs"
     ]
