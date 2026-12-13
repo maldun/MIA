@@ -32,11 +32,10 @@ The files of these two versions are staged as changed copies: `contracts/IF-102-
 
 Checked in a scratch tree outside the repository: every suite passes on its mock (stage 1) and skips on the real side with its reason; `test_doc_check.py` reports 0 errors; the IF-411 suite ran on a throw-away postgres:16 (two checks ok, the name-space check skipped by design until IF-407 is built in the Storage layer). TC-IF-411-03 and the real sides are red-by-skip, as the existing contract suites are before their node is integrated.
 
-## Still to come
-IF-102 v10 and IF-203 v4 (files, once the owner decides their shapes), the entries of the six interfaces and the per-module code paths in `decomposition.yaml`, the test requirements and the scenarios of the 22 checks (`test-spec.md`), and `tools/apply_amendment_a321.sh`. The D-973 amendment for the protected tests that use MIA's module-level defaults is a separate one (step 5).
+## Install and what is left out
+`bash tools/apply_amendment_a321.sh` shows the diff of the 20 files; `--do` installs them, runs the six suites on their mocks, the readable-tests check and the IF-10x suites (the helper changed), and the owner commits as the script says.
 
-## Open points for the owner
-1. IF-407 name space: spelling is left to the low-level spec; the default (MIA keeps her names) follows D-972.
-2. IF-409: the profiles (`version`, `version_light`, `version_tiny`) are settings of the core, whatever model server is behind it.
-3. IF-410: reading needs only a logged-in account; the agent may refine it.
-4. IF-411: the server is external and the contract suite is the IF-102 suite on it (`tools/contract_postgres.sh`); no new mock.
+**Left out on purpose: the entries of IF-406 to IF-411 in `decomposition.yaml`.** A draft was checked with `decomp_check.py`: it adds 20 errors, because each interface needs a child node in a `boundary` line, an interface requirement in the owner node's `requirements.md` and a port def in the model (M3). Which child of the old tree holds which interface is a guess that REPO makes void (the tree is cut anew there, D-978 (10)). The contracts, mocks and suites do not depend on the entries (the suites run as scripts and by `discover`). The entries, the interface requirements and the ports come with the low-level requirements (step 1b) or at REPO, whichever the owner prefers; the per-module code paths have no field in the decomposition schema, so they wait for REPO too.
+
+## Still to come
+The D-973 amendment for the protected tests that use MIA's module-level defaults (step 5, separate).
