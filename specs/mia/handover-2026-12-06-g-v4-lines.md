@@ -33,10 +33,16 @@ Ways of working (memory): decisions as a questionnaire, recommended option first
 - After REPLAY's merge: I did not re-run the full suites on `goal/v4` itself; they ran on `goal/v4.replay` at `0e797b8f` with `goal/v4` in. `goal_check` shows 358 errors (base 343 plus 15 goal-link rows GL3/GL10 of REPLAY, same class as VIEW, EDIT, CHATPIPE); trace 588 errors unchanged.
 - Process notes for the next Verify: a Sonnet subagent works well when its brief names the exact commits and commands; the verify and implement subagents may stop with interim notifications while their own background runs finish: wait for the hand-back message.
 
-## To merge in the next session (added 2026-12-13)
-- Branch `fix/stack-test-unload` (from `master` `1302e376`), worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/stack-test-unload`: the stack test (TC-VPB-005, `tests/test_delivery_on_stack.py`) now unloads the models it brought into the host's Ollama. Reason: its run on 2026-12-12 at 20:13 left `gemma4:12b-it-qat` on the GPU in place of the tiny model, shortly before a game crashed at 20:30 (a link to the crash is not shown).
-- State: **not committed, not merged.** The next session commits it and merges it into `master`; `goal/v4` gets it with its next merge of `master`.
+## Stack test unload (added and merged 2026-12-13)
+- `fix/stack-test-unload` (`76a2ef78`) is merged into `master` (`9f1c89c2`): the stack test (TC-VPB-005, `tests/test_delivery_on_stack.py`) unloads the models it brought into the host's Ollama. `goal/v4` gets it with its next merge of `master`.
 - Checked: `tests/test_delivery_on_stack.py CheckItself` OK (fake model server). The full stack run with a real model was not run.
+
+## Lines that moved since the table above (read 2026-12-13)
+| Line | Head | State | Next |
+|---|---|---|---|
+| EDITPLUS | `e84af7da` (12 commits not pushed) | implemented, A-272 and A-273 installed | Verify in a fresh Sonnet session: `specs/mia/goals/G-V4.EDITPLUS/handover-2026-12-12-verify-start.md` |
+| KOKORO | `explore/kokoro` `874f89bf` | Explore done | Plan, after the owner confirms FR-121 and the relaxed FR-114: `specs/mia/goals/G-V4.KOKORO/handover-2026-12-11-explore.md` |
+| GRAPHAPI.CODE | `2c871790` | unchanged | Plan step 1 |
 
 ## Owner's open items
 1. `git push -4` for `goal/v4` (and the builder and migration branches if wanted, `-u` if no upstream).
@@ -47,8 +53,7 @@ Ways of working (memory): decisions as a questionnaire, recommended option first
 ```
 Continue coordinating the G-V4 lines. Read CLAUDE.md and
 /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4/specs/mia/handover-2026-12-06-g-v4-lines.md.
-Check git status in the goal-v4, goal-v4-replay, goal-v4-editplus and goal-v4-code worktrees and ListAgents, then ask the
-first commit and merge `fix/stack-test-unload` (section "To merge in the next session"), then ask the
-owner which line comes first (EDITPLUS: merge `goal/v4` in, then T-03; GRAPHAPI.CODE Plan step 1; or a Deploy: BUILDER, MIGRATION, REPLAY). New IDs only through
+Check git status in the goal-v4, goal-v4-replay, goal-v4-editplus, kokoro-explore and goal-v4-code worktrees and ListAgents, then ask the
+owner which line comes first (EDITPLUS Verify; KOKORO Plan; GRAPHAPI.CODE Plan step 1; or a Deploy: BUILDER, MIGRATION, REPLAY). New IDs only through
 /home/maldun/prog/Python/MIA/id_registry.py. Load dev-workflow. Do not push.
 ```
