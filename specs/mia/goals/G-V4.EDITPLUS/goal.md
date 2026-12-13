@@ -81,7 +81,7 @@ The editor core (FR-68 to FR-73, FR-91, FR-92, NFR-18, NFR-19, REQ-GA-002 to REQ
 | Implement | in progress | started 2026-11-30; T-01 done (`implementation-log.md`) |
 | Verify | open | |
 | Commit | done | merged into goal/v4 as `7387efc4` (2026-12-13); node-file moves and owner steps still open, see plan.md "At the merge" |
-| Deploy | open | |
+| Deploy | done | 2026-12-13, living MVP `mia-live` (image `dev-7387efc4`); SMOKE-EDITPLUS-001 and 002 green after A-274 to A-276; results confirmed by the owner; `deployment-record.md` |
 | Validate | open | the first test run, G-V5 (parked, D-386) |
 
 ## Notes for Plan
