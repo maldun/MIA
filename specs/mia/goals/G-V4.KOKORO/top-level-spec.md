@@ -2,14 +2,14 @@
 
 **Status:** Approved
 **Owner:** Stefan Reiterer   **Date:** 2026-12-11
-**Project / deliverable:** MIA, subgoal KOKORO of G-V4 (D-756). Scope widened by the owner on 2026-12-11 to the whole system. IDs FR-112 to FR-121, NFR-027 to NFR-030, STAB-005 and STAB-006 are taken from the register. Facts: `research.md`. The agent's conclusions and the proposed cut: `findings.md`. The owner's Explore decisions of 2026-12-11 (D-960 to D-967, D-971, D-972) are in §6, "Decisions of this Explore". **Changed after the approval:** FR-121 was added on 2026-12-11 by D-972, and the FR-114 outcome relaxed by D-974; the owner confirms both.
+**Project / deliverable:** MIA, subgoal KOKORO of G-V4 (D-756). Scope widened by the owner on 2026-12-11 to the whole system. IDs FR-112 to FR-121, NFR-027 to NFR-030, NFR-034, STAB-005 and STAB-006 are taken from the register. Facts: `research.md`. The agent's conclusions and the proposed cut: `findings.md`. The owner's Explore decisions of 2026-12-11 (D-960 to D-967, D-971, D-972) are in §6, "Decisions of this Explore". **Changed after the approval:** FR-121 (D-972) and the relaxed FR-114 outcome (D-974) were confirmed by the owner on 2026-12-13 (D-976). NFR-034 (code quality) was added on 2026-12-13 by D-977 at the owner's request; the owner confirms it (it is written for his confirmation, not yet part of the approved fingerprint).
 
 ## 1. Context and goal
 MIA's core is the part that runs workflows, keeps and checks graphs, builds and reads context graphs, evaluates workflows, and reaches the store and the model. The owner wants it as a part of its own, so that other agents can be built on it; MIA keeps behaving as before. Today the core and MIA's character, chat and web page are woven together: the core imports a page module, the store carries MIA's records, and the wiring is done by the web page. The goal is a core that knows nothing of MIA, and a MIA that uses the core like any other agent would. Stages (D-756 (3), a given constraint): first a part inside MIA's repository, then a repository of its own.
 
 ## 2. Scope
 ### In scope
-FR-112 to FR-121, NFR-027 to NFR-030, STAB-005, STAB-006. Covers the whole system: store, model access, graphs and their rules and edits, runs, the toolbox and the generic tools (D-965), context graphs and their builder, the evaluation of workflows, run records and their replay, the graph pages as an optional part of the core (D-963), and the line between core, MIA and her web interface.
+FR-112 to FR-121, NFR-027 to NFR-030, NFR-034, STAB-005, STAB-006. Covers the whole system: store, model access, graphs and their rules and edits, runs, the toolbox and the generic tools (D-965), context graphs and their builder, the evaluation of workflows, run records and their replay, the graph pages as an optional part of the core (D-963), and the line between core, MIA and her web interface.
 ### Out of scope (non-goals)
 - New behaviour for MIA's users: new skills, a new chat, the router (G-V4.CHATPIPE).
 - Retiring the old way of running the UI skills (G-V4.GRAPHAPI.SWITCH).
@@ -68,6 +68,8 @@ Split proposal and the reasons: `findings.md` §3. The owner and Plan decide.
   - Outcome: Given only the core and its description, when a developer who has not read MIA builds a minimal agent that runs one workflow and reads one confirmed context item, then they succeed without asking anyone and without reading MIA's code.
 - NFR-030 (Security): What a trusted transform may do is stated for every agent.
   - Outcome: Given the core's description, when an agent's owner reads it, then it says plainly that a transform they mark trusted runs with the agent's own rights. An agent that wants it otherwise can switch trusted code off.
+- NFR-034 (Maintainability, analysability and modifiability): The code of the core meets one written quality standard, and what the code does stays as it was.
+  - Outcome: Given the code that makes up the core after the separation, when the standard's automatic checks (layout, linting, types, size and complexity limits, constants kept apart from the code that uses them, no duplicated logic, documentation of every public part, secure coding) are run on it, then they report nothing, no limit was raised and no exception was granted to get there; and given the same inputs, models and stored graphs, then MIA behaves as in OC-1. A defect found on the way is written down as a finding for a goal of its own, not changed inside KOKORO (D-964).
 
 ### 3.3 Stability criteria
 - STAB-005 (Stages and updates): The product shall keep MIA's accepted results after each stage and after every update of the core.
