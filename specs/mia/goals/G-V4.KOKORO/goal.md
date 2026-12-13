@@ -5,7 +5,7 @@ Proposed 2026-12-01 by the owner (D-756), during BUILDER's Implement. Explore do
 - Kind: subgoal
 - Parent: G-V4
 - Statement: The core of MIA – the runner, the graph tools, the context graph and its builder (the harness), with its access to the database and the model – lives apart from the web interface as MIA-kokoro, so that other agents can be built on it; its code meets one written quality standard; MIA behaves exactly as before.
-- Exit criterion: **the owner asked on 2026-12-13 to change it; his wording is still to come (D-978).** Until then the proposal stands: OC-1 and OC-3 hold after stage 1 and again after stage 2, and OC-2, OC-4 and OC-5 hold after stage 2; each is decided by its measure in the high-level spec (HLS step 1a: the request comparison and the replay of recorded runs for OC-1, the second agent for OC-2, the quality gate with its baseline for OC-3, the import scan for OC-4, the pinned version for OC-5); VAL items are named there
+- Exit criterion: (kept as drafted, owner 2026-12-13, D-978) OC-1 and OC-3 hold after stage 1 and again after stage 2, and OC-2, OC-4 and OC-5 hold after stage 2; each is decided by its measure in the high-level spec (HLS step 1a: the request comparison and the replay of recorded runs for OC-1, the second agent for OC-2, the quality gate with its baseline for OC-3, the import scan for OC-4, the pinned version for OC-5); VAL items are named there
 - Subgoals: –
 - Supervision: supervised
 - Accepted by: [ ] Stefan Reiterer (owner), at the merge into `goal/v4`
