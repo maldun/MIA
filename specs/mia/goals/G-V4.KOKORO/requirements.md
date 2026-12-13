@@ -94,9 +94,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: after two builds in one process the module variables of `storage`, `agent_registry` and `common_operations` equal their values before the first build (equality of a snapshot)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-001
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-003); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-003); Verified by filled in step 3b (2026-12-13)
 
 ## Group RG – Registration and name spaces
 
@@ -148,9 +148,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a graph saved through anna's services is read as the same version through ben's services (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-002
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-009); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-009); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-010 – A change notice goes to the owner of the table
 - Level: low   Subject: KokoroCore
@@ -414,9 +414,9 @@
 - Priority: Must
 - Verification method: Inspection and test
 - Acceptance criterion: the part's code imports no accounts module and stores no account, password or session; a request with a check that always denies is denied for every account (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-003
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-010); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-010); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-030 – A failing access check changes nothing
 - Level: low   Subject: KokoroGraphWebPart
@@ -442,9 +442,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the same change sent as a route request and as a core call gives the same version, the same refusal and the same record of changes (exact, `same_change_both_ways.py` of the prototype)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-004
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-006); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-006); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-032 – A refusal is the same whoever asks
 - Level: low   Subject: KokoroCore
@@ -455,9 +455,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a stale `expected_version` gives `conflict` with `current` through both; a graph with an edge between two data steps gives `rules_broken` with the same rule through both (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-004
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-006); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-006); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-033 – The library restores a graph without the web module
 - Level: low   Subject: KokoroCore
@@ -468,9 +468,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: restore of a snapshot on the core alone, with the web module blocked from import: the graph is restored as a new version (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-005
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-004); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-004); Verified by filled in step 3b (2026-12-13)
 
 ## Group IM – Independence and defaults
 
@@ -483,9 +483,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: `import mia_kokoro` in a fresh interpreter gives the set-up; a call runs a workflow in that process, no socket is opened (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-007
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-001); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-001); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-035 – No import of an agent or web module
 - Level: low   Subject: KokoroCore
@@ -496,9 +496,9 @@
 - Priority: Must
 - Verification method: Analysis
 - Acceptance criterion: the import scan (static and in function bodies, also names loaded by string) over the package finds 0 such modules (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-006
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-004); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-004); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-036 – No web framework outside the graph web part
 - Level: low   Subject: KokoroCore
@@ -509,9 +509,9 @@
 - Priority: Must
 - Verification method: Analysis and test
 - Acceptance criterion: the import scan finds 0 modules importing Flask outside the graph web part; the hello agent runs with Flask not installed (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-006
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-004); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-004); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-037 – A default that names MIA is replaceable
 - Level: low   Subject: KokoroCore
@@ -522,9 +522,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: each default in the list of finding 6 is changed by a setting, and the changed value is the one used (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-008
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-005); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-005); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-038 – Another agent sees none of MIA's defaults
 - Level: low   Subject: KokoroCore
@@ -535,9 +535,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the hello agent's run (store, workflow, graph change, context, evaluation): 0 occurrences of MIA's words from the finding 6 list in its output and records (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-008
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-005); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-005); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-039 – The core's own tests run without MIA
 - Level: low   Subject: KokoroCore
@@ -548,9 +548,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the core's test suite passes with MIA's modules removed from the path (exact: same number of tests run and passed)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-009
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-018); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-018); Verified by filled in step 3b (2026-12-13)
 
 ## Group DA – Stored data, replay and trust
 
@@ -563,9 +563,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a copy of MIA's living store read through the core: every record compares equal to the same record read before the separation, and the store files are byte-equal after the read (exact, record by record)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-010
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-008); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-008); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-041 – A recorded run replays to its recorded result
 - Level: low   Subject: KokoroCore
@@ -576,9 +576,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: every replayable recorded run of the corpus gives its recorded result (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-011
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-014); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-014); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-042 – The trust rules apply to every agent
 - Level: low   Subject: KokoroCore
@@ -589,9 +589,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: an untrusted transform of the hello agent has no internet and stays within its budgets (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-012
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-007); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-007); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-043 – The description names the trusted-code property
 - Level: low   Subject: KokoroCore
@@ -602,9 +602,9 @@
 - Priority: Must
 - Verification method: Inspection
 - Acceptance criterion: the description contains that statement in the chapter on trust (inspection, exact words listed in the test requirement)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-013
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-007); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-007); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-044 – A run that was not replayable is named
 - Level: low   Subject: KokoroCore
@@ -615,9 +615,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a run recorded without stored texts is named not replayable (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-011
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-014); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-014); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-045 – Trusted code can be switched off
 - Level: low   Subject: KokoroCore
@@ -628,9 +628,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with trusted code switched off a trusted transform is refused (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-012
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-007); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-007); Verified by filled in step 3b (2026-12-13)
 
 ## Group QV – Quality, description and version
 
@@ -643,9 +643,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the one check command over `mia_kokoro` gives 0 findings with the configuration files as installed, and the files list no per-line exception (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-015
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-012); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-012); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-047 – The quality configuration is protected
 - Level: low   Subject: KokoroCore
@@ -656,9 +656,9 @@
 - Priority: Must
 - Verification method: Inspection
 - Acceptance criterion: the files are in the protected set of the project's settings, no agent edit of them exists, and a diff against the installed amendment shows 0 changes at Verify (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-015
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-012); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-012); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-048 – A description that is enough to build an agent
 - Level: low   Subject: KokoroCore
@@ -669,9 +669,9 @@
 - Priority: Must
 - Verification method: Demonstration
 - Acceptance criterion: a developer who has read only the description builds the hello agent (OC-2); the description names IF-406 to IF-411 (inspection and the hello agent's run)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-014
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-013); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-013); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-049 – The examples of the description run as written
 - Level: low   Subject: KokoroCore
@@ -682,9 +682,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: each example of the description is run by a script and its output equals the stated one (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-013
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-013); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-013); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-050 – MIA names one version of the core
 - Level: low   Subject: KokoroCore
@@ -695,9 +695,9 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: MIA's dependency file names one tag or commit; the core reports the same version at run time (equality)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-016
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-011); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-011); Verified by filled in step 3b (2026-12-13)
 
 ### REQ-KOK-051 – MIA moves to another version only on purpose
 - Level: low   Subject: KokoroCore
@@ -708,6 +708,6 @@
 - Priority: Must
 - Verification method: Inspection and test
 - Acceptance criterion: a change of the named version without a decision record is reported by the stage check (exact)
-- Verified by: TC to be named in step 3 (behaviour checks)
+- Verified by: TC-KOK-016
 - Status: Draft
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-011); Verified by to be filled in step 3b
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-011); Verified by filled in step 3b (2026-12-13)

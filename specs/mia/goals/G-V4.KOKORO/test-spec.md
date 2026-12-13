@@ -2,7 +2,7 @@
 
 **Requirements:** `requirements.md` (REQ-KOK-001 to 051, Draft, Plan step 1b), under the high-level spec `high-level-spec.md` (HR-001 to HR-020, Approved 2026-12-13); the checks below name the requirements they verify and, through them, the interfaces IF-406 to IF-411   **Status:** Draft, first part: the contract checks of the core's boundary (Plan step 4, A-321)   **Date:** 2026-12-13
 
-The checks of the interfaces come first because the parent decides interfaces, mocks and contract suites before any child starts (decomposition). The scenarios and test cases of the behaviour checks (OC-1 comparison, the hello agent, the import scan, the quality gate) are added in step 3b: 24 of the 51 requirements say "to be named in step 3" as their check until then.
+The checks of the interfaces come first because the parent decides interfaces, mocks and contract suites before any child starts (decomposition). The scenarios and test cases of the behaviour checks (OC-1 comparison, the hello agent, the import scan, the quality gate) are the checks TC-KOK-001 to 019 (step 3b), written after the contract checks; they are red until the task of SEAMS or FOLDER that builds what they check (TR-KOKORO-015).
 
 Where they live: the suites are `tests/acceptance/contract/test_if_406_…` to `test_if_411_…` (staged in `specs/mia/amendments/A-321/`, installed by the owner); each runs on its mock (stage 1) and on the real provider (stage 2, skipped with a stated reason until SEAMS builds it). Their test requirements are TR-KOKORO-001 to 007 (`test-requirements.md`).
 
@@ -31,6 +31,25 @@ Where they live: the suites are `tests/acceptance/contract/test_if_406_…` to `
 | TC-IF-411-01 | REQ-KOK-010, REQ-KOK-013 | contract | 3 | two backends on one throw-away server, the second listening | the second hears it within 3 seconds | 3 s |
 | TC-IF-411-02 | REQ-KOK-015 | contract | 3 | an empty store and a version 1 of one record | a conflict; exactly one version exists | exact |
 | TC-IF-411-03 | REQ-KOK-008 | contract | 3 | two agents on one server, a table of one name and one record id | each reads its own; skipped until the name space is in the Storage layer | exact; skipped by design until SEAMS |
+| TC-KOK-001 | REQ-KOK-005 | unit | 1 | the variables of the modules the core loads (`storage`, `agent_registry`, `common_operations`, `pipeline_model`, `core_tables`) copied as a snapshot | two set-up calls in one process, with different agents' parts | the snapshot after both calls equals the snapshot before the first |
+| TC-KOK-002 | REQ-KOK-009 | integration | 1 | one throw-away files store; services for agents anna and ben built on it | anna saves graph `g` (version 1); ben reads `g` | ben reads version 1 with the document anna saved, and ben's listener is told of it |
+| TC-KOK-003 | REQ-KOK-029 | integration | 1 | the graph web part built with an access check that denies every account, and an empty store | requests of three accounts, a read and a write each; an import scan of the part | every request is denied; the store holds no account, password or session record; the part imports no accounts module |
+| TC-KOK-004 | REQ-KOK-031, REQ-KOK-032 | integration | 1 | the golden store with `cp2.multi` version 4; `same_change_both_ways.py` of the prototype as the start | one change list as a route request (IF-104 v3 test client) and as a core call; then a stale `expected_version`; then a graph with an edge between two data steps | the same new version number and the same record of changes; the same refusal code and fields (`conflict` with `current`, `rules_broken` with the same rule) |
+| TC-KOK-005 | REQ-KOK-033 | integration | 1 | a snapshot that names a stored graph; the import of `graph_api_v2` and Flask blocked | `restore_snapshot` on the core alone | the graph is back as a new version; the number of blocked imports is 0 |
+| TC-KOK-006 | REQ-KOK-035, REQ-KOK-036 | static analysis | 0 | the package `mia_kokoro`; the scan of the prototype extended to names loaded by string | a scan of the static imports, the imports inside functions and the names given to `import_module` and `__import__` | 0 modules of MIA's agent or web part; 0 modules importing Flask outside the graph web part |
+| TC-KOK-007 | REQ-KOK-034 | integration | 1 | a fresh interpreter; `socket.socket` replaced by a function that fails; a scripted model | `import mia_kokoro`, the set-up, one workflow run | the run gives its scripted result; no socket was opened |
+| TC-KOK-008 | REQ-KOK-037, REQ-KOK-038 | integration | 1 | the hello agent on the core alone; the list of MIA words in the core (finding 6: names, authors, fallback texts) | the hello agent's run (store, workflow, graph change, context build and read, evaluation); each default changed by a setting | 0 occurrences of the listed words in its output, records and log; a changed setting is the value used |
+| TC-KOK-009 | REQ-KOK-039 | integration | 1 | the core's test suite; an import path without MIA's agent and web modules | the suite run once with and once without those modules on the path | the same number of tests run and pass |
+| TC-KOK-010 | REQ-KOK-040 | acceptance | 2 | a read-only copy of the golden store and one of MIA's living store (never the live one); records read on `goal/v4` before the separation, saved as the reference | every record of both copies read through the core | each record equals the reference record; the store files are byte-equal after the read |
+| TC-KOK-011 | REQ-KOK-041, REQ-KOK-044 | acceptance | 2 | the corpus of recorded runs with stored texts, and one recorded without | each run replayed | every replayable run gives its recorded result; the run without texts is named not replayable |
+| TC-KOK-012 | REQ-KOK-042, REQ-KOK-045 | integration | 1 | the hello agent with an untrusted and a trusted transform | each transform run; then with the agent's setting that switches trusted code off | the untrusted transform has no internet and stays within its budgets; with trusted code off the trusted transform is refused |
+| TC-KOK-013 | REQ-KOK-043, REQ-KOK-049 | integration | 1 | the developer description; the examples cut out of it by a script | every example run as written; a search for the statement on trusted transforms | each example gives the output the description states; the statement is in the chapter on trust |
+| TC-KOK-014 | REQ-KOK-048 | validation | 4 | a developer who has not seen the core's code; the description; the scripted model | the developer builds an agent that runs workflows, changes graphs, builds a context, evaluates and opens the store | the agent runs the six steps beside MIA on one store |
+| TC-KOK-015 | REQ-KOK-046, REQ-KOK-047 | static analysis | 1 | the one check command of DEP-5 over `mia_kokoro`; the configuration files as installed by the amendment | the check command; a diff of the configuration files against the amendment; a search for per-line exceptions | 0 findings; 0 differences; 0 exceptions |
+| TC-KOK-016 | REQ-KOK-050, REQ-KOK-051 | integration | 1 | MIA's dependency file and the decision records of the repository | the stage check; then a changed version without a decision record | the file names one tag or commit equal to the version the core reports; the unrecorded change is reported |
+| TC-KOK-017 | HR-015 | acceptance | 2 | the corpus of MIA scenarios on a scripted model (TR-KOKORO-008), run on `goal/v4` at the cut and after each stage | every scenario run; its model requests and results compared with the run before the separation | 0 differences in the model requests and the results; every replayable recorded run gives its recorded result |
+| TC-KOK-018 | HR-016 | acceptance | 2 | the hello agent and MIA on one store; the scripted model | the hello agent's six steps, with MIA's services running on the same store | the six steps give their results; MIA's records are untouched |
+| TC-KOK-019 | HR-020 | validation | 4 | a core module rebuilt from the specification by a fresh agent without the code; MIA's accepted cases | the accepted cases run on the rebuilt module | every accepted case keeps its result |
 
 ## Edge inputs
 | Requirement | Edge | Test ID | Expected result |
@@ -43,6 +62,10 @@ Where they live: the suites are `tests/acceptance/contract/test_if_406_…` to `
 | REQ-KOK-022 | the holder of the model turn calls again; a chat call arrives with background calls waiting | TC-IF-409-03 | chat first |
 | REQ-KOK-027, REQ-KOK-030 | no account; a check that raises | TC-IF-410-02 | 401, 500 |
 | REQ-KOK-015 | two writers of one version | TC-IF-411-02 | exactly one version |
+| REQ-KOK-035 | a module loaded by a string, not an import | TC-KOK-006 | found |
+| REQ-KOK-005 | a second build after a failed first one | TC-KOK-001 | the snapshot still equals |
+| REQ-KOK-040 | a record of a table the agent does not register | TC-KOK-010 | read unchanged, not dropped |
+| REQ-KOK-041 | a run recorded without stored texts | TC-KOK-011 | named not replayable |
 
 ## Statistical checks (M19)
 None: the contract checks are deterministic. TC-IF-409-03 waits for the queue state, not for time (TR-KOKORO-006).
@@ -190,3 +213,117 @@ Written with the requirements of step 1b (OC-2: a developer builds an agent from
 - Given: two agents on one server, a table of one name and one record id
 - When: both write
 - Then: each reads its own; skipped until the name space is in the Storage layer
+
+### TC-KOK-001 – The set-up changes no other module's state
+- Verifies: REQ-KOK-005
+- Given: exact
+- When: the module variables of the core's loaded modules, copied before anything is built
+- Then: an agent builds the core twice in one process, once with the parts "ping" and once with "pong"
+
+### TC-KOK-002 – Two agents share the core's records
+- Verifies: REQ-KOK-009
+- Given: exact
+- When: one files store and two sets of services, anna's and ben's, each with a listener on the store
+- Then: anna saves the workflow `g` as version 1 and ben reads `g`
+
+### TC-KOK-003 – The graph web part keeps no accounts
+- Verifies: REQ-KOK-029
+- Given: exact
+- When: the graph web part on a store with no accounts, and an agent check that denies every request
+- Then: three different accounts send a read and a write each
+
+### TC-KOK-004 – The same change gives the same result as a route and as a core call
+- Verifies: REQ-KOK-031, REQ-KOK-032
+- Given: exact
+- When: the golden store (twice, a copy for each way) with `cp2.multi` at version 4
+- Then: the same change is sent as a route request and as a core call, then each way is given a stale version and a graph that breaks a rule
+
+### TC-KOK-005 – The library restores a graph without the web module
+- Verifies: REQ-KOK-033
+- Given: exact
+- When: a snapshot that names a stored graph, and an import hook that fails on any web module
+- Then: the snapshot is restored on the core alone
+
+### TC-KOK-006 – The import scan finds no agent, web module or Flask
+- Verifies: REQ-KOK-035, REQ-KOK-036
+- Given: exact
+- When: the package `mia_kokoro` and the list of MIA's agent and web modules
+- Then: the scan reads every import, also inside function bodies and in strings given to `import_module`
+
+### TC-KOK-007 – The core runs as one package in the same process
+- Verifies: REQ-KOK-034
+- Given: exact
+- When: a fresh interpreter in which opening a socket fails the test
+- Then: an agent imports `mia_kokoro`, builds the services and runs a workflow with a scripted model
+
+### TC-KOK-008 – MIA's defaults are replaceable and a second agent sees none of them
+- Verifies: REQ-KOK-037, REQ-KOK-038
+- Given: exact (the list is that of finding 6)
+- When: the hello agent and the list of the core's defaults that name MIA
+- Then: the agent runs its six steps, then each default is replaced by a setting and used once
+
+### TC-KOK-009 – The core's own tests run without MIA
+- Verifies: REQ-KOK-039
+- Given: exact (equal counts)
+- When: the core's own tests and an import path that holds none of MIA's agent or web modules
+- Then: the suite runs with MIA's modules on the path and again without them
+
+### TC-KOK-010 – Records written before the separation are read unchanged
+- Verifies: REQ-KOK-040
+- Given: exact, record by record
+- When: a copy of MIA's store and the reference reading of each record made before the separation
+- Then: the core reads every record
+
+### TC-KOK-011 – A recorded run replays to its recorded result
+- Verifies: REQ-KOK-041, REQ-KOK-044
+- Given: exact
+- When: the corpus of recorded runs, one of them recorded without stored texts
+- Then: every run is replayed on the core
+
+### TC-KOK-012 – The trust rules hold for every agent, and trusted code can be switched off
+- Verifies: REQ-KOK-042, REQ-KOK-045
+- Given: exact
+- When: the hello agent with one untrusted and one trusted transform
+- Then: both transforms run, then the agent switches trusted code off and runs them again
+
+### TC-KOK-013 – The description states the trust property and its examples run
+- Verifies: REQ-KOK-043, REQ-KOK-049
+- Given: exact
+- When: the developer description of the core
+- Then: every example is run as written and the chapter on trust is read for the statement
+
+### TC-KOK-014 – A developer builds the hello agent from the description alone
+- Verifies: REQ-KOK-048
+- Given: demonstration (once, in Verify; a person)
+- When: a developer who has only the developer description and a scripted model
+- Then: the developer builds an agent from the description
+
+### TC-KOK-015 – The quality gate is clean and its configuration is unchanged
+- Verifies: REQ-KOK-046, REQ-KOK-047
+- Given: exact
+- When: the package and the configuration files as the owner installed them
+- Then: the quality tools run over the package and the configuration is compared with the amendment
+
+### TC-KOK-016 – MIA names one version and moves only on purpose
+- Verifies: REQ-KOK-050, REQ-KOK-051
+- Given: exact
+- When: MIA's dependency file that names one tag and the core that reports its version
+- Then: the stage check runs; then the named version is changed without a decision record
+
+### TC-KOK-017 – MIA gives the same results as before (OC-1)
+- Verifies: HR-015
+- Given: exact
+- When: the corpus of MIA scenarios (each skill, a workflow run, a graph change, a context build, an evaluation run) with scripted model replies and their recorded requests and results from before the separation
+- Then: the corpus runs on MIA on the separated core
+
+### TC-KOK-018 – A second agent runs on the core alone beside MIA (OC-2)
+- Verifies: HR-016
+- Given: exact
+- When: the hello agent and MIA's services on one store
+- Then: the hello agent runs workflows, changes a graph, builds and reads a context, evaluates and opens the store
+
+### TC-KOK-019 – A rebuilt core keeps the accepted results (STAB-006)
+- Verifies: HR-020
+- Given: exact (once per rebuilt module, in Verify)
+- When: a core module that a fresh agent rebuilt from the specification, and MIA's accepted cases
+- Then: the accepted cases run on the rebuilt module
