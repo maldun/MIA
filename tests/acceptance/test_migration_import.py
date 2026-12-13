@@ -36,8 +36,19 @@ from library import Library                                        # noqa: E402
 from storage import Storage                                        # noqa: E402
 
 # the six skills with an equivalence suite and the stored graph `<pipeline>@<version>` of each (the fixtures of RUN, D-490, D-495)
-SIX = {"verify_claim": "verify.single@1", "research": "research.escalate@1", "plan_question": "plan.free@1",
+# A-332 (G-V4.REVIEWCTX): the research skill runs research.escalate@4 now (three reads before the planning step); no fixture of RUN exists for it, so its
+# stored graph is compared with the converter's graph of the same pipeline, built now (RESEARCH_GRAPH below)
+SIX = {"verify_claim": "verify.single@1", "research": "research.escalate@4", "plan_question": "plan.free@1",
        "verify_computable": "verify.computable@2", "extract_claims": "extract.llm@1", "extract_claims_rules": "extract.rules@1"}
+def RESEARCH_GRAPH(core):
+    """the stored form the converter makes of the research skill's pipeline with the skill's seconds, built here from the converter and not by graph_import (A-332)"""
+    skill = core.skills.get("research")
+    pipeline = core.library.resolve(skill["pipeline"], "pipeline")
+    nodes = skill_converter._latest_nodes(os.path.join(core.library.shipped_dir, "nodes"))
+    found = pipeline_graph.convert({k: v for k, v in pipeline.items() if not k.startswith("_")}, nodes, skill["budget"]["seconds"])
+    return pipeline_graph.bind_skill(found["graph"], nodes, skill, None)
+
+
 NUMBER_SKILL = """---
 name: number_test
 version: 1
@@ -86,7 +97,7 @@ class FirstImport(ImportCase):
         for skill, graph_id in sorted(SIX.items()):
             with self.subTest(skill=skill):
                 # Given: the skill's fixture as RUN used it (unchanged against 45260553)
-                fixture = ms.fixture_at_commit(graph_id)
+                fixture = RESEARCH_GRAPH(self.core) if skill == "research" else ms.fixture_at_commit(graph_id)
                 # When: the skill is imported the first time
                 answer = graph_import.import_skill(self.core, skill, self.store)
                 # Then: version 1 of <pipeline>@<version>, equal in steps and connections to the fixture

@@ -26,4 +26,4 @@ git commit -m "test: A-332 two protected tests follow the new review and researc
 ```
 
 ## Approval
-- [ ] A-332 approved by the owner
+- [X] A-332 approved by the owner
