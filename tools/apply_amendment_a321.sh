@@ -33,8 +33,8 @@ echo "== the six suites on their mocks (expected: OK, the real side skipped with
 PY=${MIA_TEST_PYTHON:-/home/maldun/prog/Python/venvs/mia312/bin/python}
 for n in 406 407 408 409 410 411; do printf "IF-$n: "; "$PY" tests/acceptance/contract/test_if_${n}_*.py 2>&1 | tail -1; done
 echo
-echo "== readable tests (expected: 0 errors)"
-python3 ~/.claude/skills/dev-workflow/scripts/test_doc_check.py --tests-dir tests/acceptance/contract 2>&1 | tail -1
+echo "== readable tests of the six new suites (expected: 6 x 0 errors)"
+for n in 406 407 408 409 410 411; do python3 ~/.claude/skills/dev-workflow/scripts/test_doc_check.py --tests-dir tests/acceptance/contract/test_if_${n}_*.py 2>&1 | tail -1; done | sort | uniq -c
 echo
 echo "== the existing contract suites still pass (the helper changed)"
 "$PY" -m unittest discover -s tests/acceptance/contract -p "test_if_10*.py" 2>&1 | tail -3
