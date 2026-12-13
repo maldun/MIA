@@ -9,8 +9,8 @@ Proposed 2026-12-01 by the owner (D-756), during BUILDER's Implement. Explore ha
 - Subgoals: – (two stages, see below; Plan decides whether they become subgoals)
 - Supervision: to be decided in Plan
 - Accepted by: [ ] Stefan Reiterer (owner), at the merge into `goal/v4`
-- Line of work: `goal/v4.kokoro`, cut from `goal/v4` at `7b04de5d` on 2026-12-13 (Plan; `explore/kokoro` merged in; D-976)
-- Worktree: `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro`
+- Line of work: goal/v4.kokoro
+- Worktree: `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro` (branch cut from `goal/v4` at `7b04de5d` on 2026-12-13, `explore/kokoro` merged in; D-976)
 - Depends on: every other G-V4 subgoal merged into `goal/v4` (D-756 (2): done in one go after them), **except G-V4.CHATPIPE and its subgoals EMOTION, RECORD, LEARN, which come after KOKORO's two stages** (owner 2026-12-05, D-TBD; changes D-756 (2) for these four)
 - Note: written by the agent 2026-12-01 from the owner's words; the read-only first look below is not Explore
 - Status: Proposed
