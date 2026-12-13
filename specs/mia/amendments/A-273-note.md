@@ -1,6 +1,6 @@
 # A-273: TC-GA-156 (EDITPLUS) enables the fake clock before the page opens, so "route 2 asked by a timer" can be caught (TR-EDITPLUS-011) (G-V4.EDITPLUS, 2026-12-11)
 
-Status: **Proposed** (Plan step 4, written by the agent outside any implementing session; staged under `specs/mia/amendments/A-273/`, nothing installed). The owner approves it and installs it with `tools/apply_amendment_a273.sh --do`. EDITPLUS's own check, so no agreement table.
+Status: **Installed** (Plan step 4, written by the agent outside any implementing session; staged under `specs/mia/amendments/A-273/`, nothing installed). The owner approves it and installs it with `tools/apply_amendment_a273.sh --do`. EDITPLUS's own check, so no agreement table.
 
 - From: T-06 planted defects (`specs/mia/goals/G-V4.EDITPLUS/defects/T-06.json`), entry "route 2 asked by a timer (TC-GA-156)"; finding TR-EDITPLUS-011.
 - Requirement: REQ-GA-156, "Try again" asks route 2 once; nothing asks it by a timer. The requirement stands; only the check is changed.
