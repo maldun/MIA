@@ -74,7 +74,7 @@ Inside the scope of G-V4 (`../G-V4/goal.md`). Items come from the top-level item
 ## Agreement
 | Subgoal | Agreed by | Date |
 |---|---|---|
-| G-V4.REVIEWCTX | [ ] Stefan Reiterer (owner) | |
+| G-V4.REVIEWCTX | [X] Stefan Reiterer (owner) |2026-12-13 |
 
 ## Phases
 | Phase | State | Record or reason |
