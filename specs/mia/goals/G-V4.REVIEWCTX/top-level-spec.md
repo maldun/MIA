@@ -1,6 +1,6 @@
 # Top-Level Specification: First context graphs for the review skill and the owner's fields of expertise (G-V4.REVIEWCTX)
 
-Status: Draft
+Status: Approved
 **Owner:** Stefan Reiterer   **Date:** 2026-12-13
 **Project / deliverable:** MIA, subgoal REVIEWCTX of G-V4 (goal `goal.md`, D-980). Requirement IDs from the shared register: FR-122 to FR-127, NFR-031 to NFR-033, STAB-007. Explore decisions D-981, D-982 (questionnaires of 2026-12-13). Research: `research.md`.
 
