@@ -122,3 +122,60 @@
 | REQ-KOK-049 | requirement | 01ede83018cb | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: re-logged after the status change to Approved (fingerprint) |
 | REQ-KOK-050 | requirement | 3add9835b353 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: re-logged after the status change to Approved (fingerprint) |
 | REQ-KOK-051 | requirement | bc4a4d951152 | Mal'Dun Finsterschreck | 2026-12-14 | approved | group verdict group:QV: re-logged after the status change to Approved (fingerprint) |
+| TC-IF-406-01 | check | c7c849503972 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-406-02 | check | d8bd89fdeb27 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-406-03 | check | f4d3021fe456 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-406-04 | check | c0c3d54796b7 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-407-01 | check | eeb8f09a6017 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-407-02 | check | c9ec8edd1372 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-407-03 | check | e12c727cb659 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-407-04 | check | c49945bbbd52 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-408-01 | check | a91b18c4a7a9 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-408-02 | check | 4192724f4dfd | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-408-03 | check | 50162c5ca287 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-408-04 | check | dae5e090bc9f | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-409-01 | check | 3c819488ca8a | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-409-02 | check | 5cc0a3f200ed | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-409-03 | check | 3e3274146f3b | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-409-04 | check | 8a381aa96ecd | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-410-01 | check | 94069c82141f | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-410-02 | check | f7dd1bc0526b | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-410-03 | check | 2d48f943fde4 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-411-01 | check | 792decc50f5f | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-411-02 | check | eae624785d26 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-IF-411-03 | check | d3ea876bb662 | Mal'Dun Finsterschreck | 2026-12-14 | approved | contract checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-001 | check | e80f595cfd9b | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-002 | check | 75e6b06c056c | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-003 | check | 63ec4be97933 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-004 | check | d87c7d963f3b | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-005 | check | 4fd31e50d8a8 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-006 | check | 745bb1b9d046 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-007 | check | 8b2975c97b55 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-008 | check | f92a95113df9 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-009 | check | 6ab280d180df | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-010 | check | a63902cd0e73 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-011 | check | 2277d5bbcea9 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-012 | check | f570fc46593b | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-013 | check | c2e262829961 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-014 | check | fb12de352cea | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-015 | check | d4ec697574db | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-016 | check | ff5e52a117cb | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-017 | check | e72e7be91449 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-018 | check | 519dd151c809 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TC-KOK-019 | check | 6a34090b0c77 | Mal'Dun Finsterschreck | 2026-12-14 | approved | behaviour checks approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-001 | test requirement | 052559b08731 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-002 | test requirement | 3e023d1a305e | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-003 | test requirement | 4850cd0add60 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-004 | test requirement | 77214d29f49f | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-005 | test requirement | ff6dbf8ff8fb | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-006 | test requirement | 868736a2160d | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-007 | test requirement | b110bb1a130c | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-008 | test requirement | a4fe205d5b37 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-009 | test requirement | c0bc8be7f3e9 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-010 | test requirement | d3ae62d825fa | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-011 | test requirement | d0efb30f6b62 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-012 | test requirement | 5c2237403c3c | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-013 | test requirement | 7cbef7a9d810 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-014 | test requirement | 1e3d6233fe50 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-015 | test requirement | 65d662e6f713 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
+| TR-KOKORO-016 | test requirement | fe35f8d4bba5 | Mal'Dun Finsterschreck | 2026-12-14 | approved | test requirements approved as a group (questionnaire 2026-12-14) |
