@@ -1,6 +1,6 @@
 # A-272: TC-GA-051 (CONTEXT) and TC-GA-201 (BUILDER) count the arrangement save after Keep (REQ-GA-143) (G-V4.EDITPLUS, 2026-12-11)
 
-Status: **Proposed** (Plan step 4, written by the agent outside any implementing session; staged under `specs/mia/amendments/A-272/`, nothing installed). The owner approves it and installs it with `tools/apply_amendment_a272.sh --do`; the consumers agree in G-V4's Joint amendments table (row A-272).
+Status: **Installed** (Plan step 4, written by the agent outside any implementing session; staged under `specs/mia/amendments/A-272/`, nothing installed). The owner approves it and installs it with `tools/apply_amendment_a272.sh --do`; the consumers agree in G-V4's Joint amendments table (row A-272).
 
 - From: T-04 (commit `091e0666`), REQ-GA-143 "Keep saves the places once": after a successful Keep, one route 11 request `PUT /api/v2/graphs/<id>/arrangement` follows route 9's answer. Same treatment as A-270 gave TC-GA-057 and TC-GA-072.
 - Joint amendment (M35): two checks of other goals are changed; CONTEXT and BUILDER agree.

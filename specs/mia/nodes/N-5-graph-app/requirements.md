@@ -228,9 +228,9 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Verification method: Test
 - Acceptance criterion: VIEW's page shows for `cp2.multi` version 4 `cp2.multi`, version 4, ben, its time and `read-only`; the editor's page as the owner shows `editable` on `cp2.multi` version 4, `editing` after Edit and after a change, `editable` after Discard and on version 5 after Keep, and `read-only` on version 2, on `demo.one`, for the second account and while route 2 answers `live_reachable: false`; each time exactly one of the three words (exact)
 - Verified by: TC-GA-021, TC-GA-075 (changed)
-- Status: Approved
+- Status: Verified
 - Detail: The version reads `version n` for the current one and `version n of m` for an earlier one.
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Verify, 2026-11-29, changed by A-213 (D-682, V-5), re-approved in 6cab4776, Verified with G-V4.EDIT; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed (HR-009, goal.md Open points: `read-only` while the live store does not answer; `ctx.one` replaced by `demo.one` because CONTEXT's A-230 makes context graphs editable, D-785), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Verify, 2026-11-29, changed by A-213 (D-682, V-5), re-approved in 6cab4776, Verified with G-V4.EDIT; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed (HR-009, goal.md Open points: `read-only` while the live store does not answer; `ctx.one` replaced by `demo.one` because CONTEXT's A-230 makes context graphs editable, D-785), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-018 – Which store is shown
 - Level: low   Subject: GraphApp
@@ -282,10 +282,8 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Verification method: Test
 - Acceptance criterion: choosing `cp2.multi` draws version 4; choosing `cp2.multi` and then `plan.b` with the mock answering `plan.b` first and `cp2.multi` 200 ms later: `plan.b` is drawn and stays drawn, and the status bar names `plan.b` (exact)
 - Verified by: TC-GA-017 (witness of AC-009), TC-GA-161 (TD-94's target check)
-- Status: Approved
-- Relaxed: TD-94
-- Target: the requirement as written, without the known gap (answers that arrive out of order when two graphs are opened quickly are not guarded (V-14 item 11); see TD-94)
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-94; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-94's Target (HR-011, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-94; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-94's Target (HR-011, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); at the merge 2026-12-13 TD-94 closed and its Relaxed and Target lines removed (G-V4.EDITPLUS, plan.md "At the merge"); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-022 – Not logged in
 - Level: low   Subject: GraphApp
@@ -323,10 +321,8 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Verification method: Test
 - Acceptance criterion: with the mock answering 404 for a listed graph, 500, and no answer, on opening `cp2.multi` and on "Save arrangement": the band names each time what failed ("The graph could not be loaded" or "The arrangement could not be saved") and the reason (`not_found`, `500`, "MIA does not answer"); the picture and the places shown before stay (exact)
 - Verified by: TC-GA-160 (TD-91's target check)
-- Status: Approved
-- Relaxed: TD-91
-- Target: the requirement as written (see TD-91)
-- History: D-502 (merge of G-V4.VIEW, 2026-11-25), new (Verify V-11); deferred to the Plan of G-V4.EDIT (TD-91), carried by G-V4.EDITPLUS (D-608); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-91's Target, widened to every route (HR-010, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: D-502 (merge of G-V4.VIEW, 2026-11-25), new (Verify V-11); deferred to the Plan of G-V4.EDIT (TD-91), carried by G-V4.EDITPLUS (D-608); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-91's Target, widened to every route (HR-010, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); at the merge 2026-12-13 TD-91 closed and its Relaxed and Target lines removed (G-V4.EDITPLUS, plan.md "At the merge"); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-024 – Every step and connection
 - Level: low   Subject: GraphApp
@@ -379,10 +375,8 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Verification method: Test
 - Acceptance criterion: in sample.code the hostile step carries the marks untrusted and code; step.check and loop.review (trusted) carry none (exact)
 - Verified by: TC-GA-024 (witness of AC-011), TC-GA-162
-- Status: Approved
-- Relaxed: TD-92
-- Target: the requirement as written, without the known gap (the dashed `--danger` border of an untrusted step looks like a missing step's dashes (V-14 item 1); see TD-92)
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-92; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed: the Relaxed mark dropped, the gap closed by REQ-GA-158 (HR-012, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-92; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed: the Relaxed mark dropped, the gap closed by REQ-GA-158 (HR-012, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); at the merge 2026-12-13 TD-92 closed and its Relaxed and Target lines removed (G-V4.EDITPLUS, plan.md "At the merge"); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-028 – A graph of another kind
 - Level: low   Subject: GraphApp
@@ -530,10 +524,8 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Verification method: Test
 - Acceptance criterion: selecting the hostile step of sample.code shows untrusted, no lifecycle, "it is not in the toolbox", not changed, holds code; selecting a transform step whose step data carries no trust shows the same five fields, trust untrusted with its reason (exact)
 - Verified by: TC-GA-029, TC-GA-164 (TD-93's target check)
-- Status: Approved
-- Relaxed: TD-93
-- Target: the requirement as written, without the known gap (a transform step without trust is marked untrusted, but its trust fields are hidden in the left column (V-14 item 10); see TD-93)
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-93; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-93's Target (HR-013, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-93; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-93's Target (HR-013, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); at the merge 2026-12-13 TD-93 closed and its Relaxed and Target lines removed (G-V4.EDITPLUS, plan.md "At the merge"); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-038 – The history list
 - Level: low   Subject: GraphApp
@@ -612,8 +604,8 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Verification method: Test
 - Acceptance criterion: during a session of opening, dragging, history, Edit, ten changes, Undo, Redo and Discard the page sends only GET requests and `check` requests to IF-104; Keep sends one `PUT` save followed by one `PUT` arrangement; Restore one `POST` restore; "Save arrangement" one `PUT` arrangement; Copy one `POST` copy-step (exact)
 - Verified by: TC-GA-039 (changed), TC-GA-057 (changed), TC-GA-159
-- Status: Approved
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Plan step 1b, 2026-11-28, changed (D-626), Verified with G-V4.EDIT; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed (D-788, D-789, D-790: the arrangement save, the save after Keep and the copy), the change decided D-798, wording for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; G-V4.EDIT Plan step 1b, 2026-11-28, changed (D-626), Verified with G-V4.EDIT; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed (D-788, D-789, D-790: the arrangement save, the save after Keep and the copy), the change decided D-798, wording for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ## Iteration 4 (goal G-V4.EDIT, the graph editor and the IF-104 v3 backend; moved at the merge 2026-11-29)
 Requirements of the subgoal G-V4.EDIT (goal record `specs/mia/goals/G-V4.EDIT/`: plan, test requirements TR-EDIT-001 to 010, page interface note, verification report). Verified 2026-11-29 (both boxes ticked by the owner, the first Verify and the re-verify of T-08 and A-213); Verify findings decided in D-680 to D-685: V-1 and V-2 deferred as TD-120, V-3 closed by A-213 and T-08, V-4 to V-9 decided in D-683 and D-684, V-10 and V-11 written down at the merge (D-685), V-12 records for the owner. The routes are offered through IF-104 v3 (`contracts/`, A-210 with A-226, A-213). The texts are those of the goal file with the approved changes in force (A-210 to A-213, the plan gate); the Status lines stay Approved until the owner sets Verified. Terms (editing session, working copy, kinds answer, profile, field, other fields, editable kind, rule report, entry, side panel, actions row, edit state): see the section "Terms of G-V4.EDIT" in `specs/mia/nodes/N-2-backend/nodes/N-2.1-api-and-accounts/requirements.md`.
@@ -1239,8 +1231,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: on the IF-104 v3 JS mock as `owner`: the button is offered on `cp2.multi` version 4, on `cp2.multi` version 4 after Edit, and on `demo.one`; as `guest` on `cp2.multi` version 4 there is no such button (exact)
 - Verified by: TC-GA-140
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788, D-611 (3)); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788, D-611 (3)); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified confirmed in Emacs on 2026-12-13
 
 ### REQ-GA-141 – All drawn places in one request
 - Level: low   Subject: GraphApp
@@ -1252,8 +1244,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: on the JS mock, `cp2.multi` version 4 with `var.in` dragged to (120, −40): pressing the button sends exactly one `PUT /api/v2/graphs/cp2.multi/arrangement` whose `positions` has the keys `var.in`, `step.write`, `var.out`, `var.in` at (120, −40) and the other two at their drawn places (±1 px); route 5 lists the same versions before and after (exact)
 - Verified by: TC-GA-141, TC-GA-165
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, AC-3, round 02 R6 `arrangement.js`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, AC-3, round 02 R6 `arrangement.js`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified confirmed in Emacs on 2026-12-13
 
 ### REQ-GA-142 – The save is said
 - Level: low   Subject: GraphApp
@@ -1265,8 +1257,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: the mock answering `{"version": 1, "saved": 3}`: the band reads "Arrangement saved: 3 places." (exact)
 - Verified by: TC-GA-142
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); 2026-11-29 text narrowed to the button by D-905 (Q-3 of Plan step 4: the arrangement save that follows a Keep says nothing, the Keep's band line stays, TC-GA-158), for the owner; approved by the owner on 2026-11-29 (D-904, D-905; A-270 note signed).; moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-001, D-788); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); 2026-11-29 text narrowed to the button by D-905 (Q-3 of Plan step 4: the arrangement save that follows a Keep says nothing, the Keep's band line stays, TC-GA-158), for the owner; approved by the owner on 2026-11-29 (D-904, D-905; A-270 note signed).; moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified confirmed in Emacs on 2026-12-13
 
 ### REQ-GA-143 – Keep saves the places once
 - Level: low   Subject: GraphApp
@@ -1278,8 +1270,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: on the JS mock, Edit on `cp2.multi` version 4, a step `step.new` added and placed at (300, 80), Keep: after route 9 answers version 5, exactly one route 11 request follows, whose `positions` holds `step.new` at (300, 80) (±1 px) and the three other steps; a Keep the mock refuses (409 `conflict`) sends no route 11 request (exact)
 - Verified by: TC-GA-143, TC-GA-165
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002, D-789; HR-002's two "shall"s split into REQ-GA-143 to 145 and 153); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); criterion's refusal word corrected from `version_conflict` to IF-104's `conflict` (D-806), the approval stands; moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002, D-789; HR-002's two "shall"s split into REQ-GA-143 to 145 and 153); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); criterion's refusal word corrected from `version_conflict` to IF-104's `conflict` (D-806), the approval stands; moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-144 – No save on an earlier version
 - Level: low   Subject: GraphApp
@@ -1291,8 +1283,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: as `owner` on `cp2.multi` version 2 of 4 there is no such button; back on version 4 it is offered again (exact)
 - Verified by: TC-GA-144
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-002); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-145 – No save during a playback or comparison
 - Level: low   Subject: GraphApp
@@ -1317,8 +1309,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: on the JS mock as `owner`, `step.write` of `cp2.multi` selected: the form is offered on version 4 and on version 2; after Edit it is not offered; as `guest` it is not offered (exact)
 - Verified by: TC-GA-146
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, D-790, R8 `copy-panel.js`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, D-790, R8 `copy-panel.js`); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-147 – Only graphs a copy can go to
 - Level: low   Subject: GraphApp
@@ -1330,8 +1322,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: on the golden store of IF-104 v3 with `demo.one` added: for `step.write` of `cp2.multi` the targets are exactly the other workflow graphs (`plan.b` among them, `cp2.multi` not); `ctx.one` and `demo.one` are not listed; for a step of `demo.one` the form lists no target (exact)
 - Verified by: TC-GA-147
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, `copyTargets` of R8); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, `copyTargets` of R8); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-148 – The step's ID as the proposed name
 - Level: low   Subject: GraphApp
@@ -1343,8 +1335,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: the form for `step.write` shows `step.write` in the name field; the owner can replace it (exact)
 - Verified by: TC-GA-148
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-149 – One copy request
 - Level: low   Subject: GraphApp
@@ -1356,8 +1348,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: on the JS mock, `step.write` of `cp2.multi` version 4, target `plan.b`, name `step.write`: exactly one `POST /api/v2/graphs/cp2.multi/copy-step` with body `{"step": "step.write", "target": "plan.b", "name": "step.write", "version": 4}`; with no target chosen the button is inactive and nothing is sent (exact)
 - Verified by: TC-GA-149, TC-GA-166
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, IF-104 v3 route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, IF-104 v3 route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-150 – A copy made is said
 - Level: low   Subject: GraphApp
@@ -1369,8 +1361,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: the mock answering `{"graph": "plan.b", "step": "step.write", "version": 3, "changed": true}`: the band reads "Copied "step.write" into plan.b as "step.write": plan.b is now version 3."; the picture still shows `cp2.multi` version 4 (exact)
 - Verified by: TC-GA-150, TC-GA-166
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, R8 `copyMessage`); the owner's answer D-799 (stay on the source graph), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-006, R8 `copyMessage`); the owner's answer D-799 (stay on the source graph), as drafted; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-151 – A refused copy is named in words
 - Level: low   Subject: GraphApp
@@ -1382,8 +1374,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: the mock refusing with 409 `name_taken` (`name: "step.write"`), 422 `same_graph`, 422 `kinds_differ` (`from_kind: "workflow"`, `to_kind: "context"`) and 422 `not_editable` (with its reason): each time the form shows one sentence naming the refusal (the name; both kinds; the reason), the chosen target and the typed name stay, and no version is shown as written (exact)
 - Verified by: TC-GA-151, TC-GA-166
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, HR-010, IF-104 v3 errors of route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-004, HR-010, IF-104 v3 errors of route 14); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-152 – Copy form, notices and band as text
 - Level: low   Subject: GraphApp
@@ -1395,8 +1387,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: copying the step `<img src=x onerror=alert(1)> step "quoted" & more` of `sample.code` into a graph that already has it: the form, the target list and the refusal show the ID exactly as stored; no `img` element is created and no dialog opens (exact)
 - Verified by: TC-GA-152
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-014, VIEW golden 3); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-014, VIEW golden 3); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-153 – No change offered while the live store does not answer
 - Level: low   Subject: GraphApp
@@ -1408,8 +1400,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: on the JS mock as `owner`, route 2 answering `{"shown": "copy", "reachable": true, "live_reachable": false, ...}`: `cp2.multi` version 4 is drawn, and the page has no Edit, Restore, "Save arrangement" or copy form; with `live_reachable: true` all four are offered (exact)
 - Verified by: TC-GA-153, TC-GA-167
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, HR-002, D-471 (3); FB-2 of the prototype as its scenario); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, HR-002, D-471 (3); FB-2 of the prototype as its scenario); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-154 – The reason in the status band
 - Level: low   Subject: GraphApp
@@ -1421,8 +1413,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: in the state of REQ-GA-153's mock the band holds exactly that sentence once, followed by a "Try again" button (REQ-GA-156, D-795); with `live_reachable: true` both are gone (exact)
 - Verified by: TC-GA-154, TC-GA-167
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-155 – A write refused for the store keeps the working copy
 - Level: low   Subject: GraphApp
@@ -1434,8 +1426,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: on the JS mock, Edit on `cp2.multi` version 4, two changes, Keep answered 503 `store_unreachable`: the working copy deep-equals the one before the Keep, the drawn places are unchanged, the edit state says `read-only`, the band holds the sentence of REQ-GA-154, and no further write request is sent (exact)
 - Verified by: TC-GA-155
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-156 – "Try again" asks the store once
 - Level: low   Subject: GraphApp
@@ -1447,8 +1439,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: on the JS mock with a fake clock, in the state after REQ-GA-155: no route 2 request is sent during 60 s without a press; one press sends exactly one route 2 request; when it answers `live_reachable: true`, Keep is offered, the edit state says `editing`, the notice is gone, and a Keep sends the working copy of before (exact)
 - Verified by: TC-GA-156, TC-GA-167
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791); rewritten after the owner's answer D-795 (a "Try again" button, not route 2 every 10 s); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-009, D-791); rewritten after the owner's answer D-795 (a "Try again" button, not route 2 every 10 s); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-159 – The store still does not answer
 - Level: low   Subject: GraphApp
@@ -1460,8 +1452,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: in the state after REQ-GA-155, route 2 answering `live_reachable: false` to a press at 12:00:05: the notice reads the sentence of REQ-GA-154 and "Tried again at 12:00:05: the live store still does not answer.", the "Try again" button is still offered, no Keep is offered, and the working copy deep-equals the one before (exact)
 - Verified by: TC-GA-157
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new by the owner's answer D-795; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new by the owner's answer D-795; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-157 – A copy that lags is said
 - Level: low   Subject: GraphApp
@@ -1473,8 +1465,8 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: the mock answering a Keep with `{"version": 5, "changed": true, "logged": true, "entries": 2, "copy": "behind"}`: the band reads "Kept in the live store as version 5; MIA's copy gets it at the next sync." (exact)
 - Verified by: TC-GA-158
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the answer key by D-794; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-008, D-787); the answer key by D-794; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13
 
 ### REQ-GA-158 – Untrusted and missing steps differ by their border
 - Level: low   Subject: GraphApp
@@ -1486,5 +1478,5 @@ Requirements of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDI
 - Verification method: Test
 - Acceptance criterion: the drawing options of the hostile step of `sample.code` have `borderDashes: false` and the border colour of `--danger`, width 2; those of the missing step `var.gone` of `sample.broken` have dashes and the colour of `--text-muted`; the hexagon renderer strokes an untrusted loop-controlling step solid in `--danger` (exact)
 - Verified by: TC-GA-162, TC-GA-163 (TD-92's target checks; the owner's close look of D-797 at the viewer-fixes task)
-- Status: Approved
-- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-012, TD-92's Target, D-793); the owner's answers D-796 (the look as drafted) and D-797 (seen in the real page at the viewer-fixes task, a change then by amendment; no throw-away page); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- Status: Verified
+- History: G-V4.EDITPLUS Plan step 1b, 2026-11-29, new (basis: HR-012, TD-92's Target, D-793); the owner's answers D-796 (the look as drafted) and D-797 (seen in the real page at the viewer-fixes task, a change then by amendment; no throw-away page); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); Verified by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-13

@@ -83,7 +83,8 @@ def main(argv=None):
     results, timings = [], {}
     copy_folder, people = tempfile.mkdtemp(prefix="mia-smoke-copy-"), tempfile.mkdtemp(prefix="mia-smoke-accounts-")
     database = None
-    address = {"url": with_database(url, TARGET)}
+    real_url = with_database(url, TARGET)
+    address = {"url": real_url}
     try:
         database = PostgresBackend(address["url"])
         ts.sample_store(database)
@@ -92,7 +93,12 @@ def main(argv=None):
         transfer.sync_store(database, copy)
         accounts_store = Storage(FileBackend(people))
         accounts.create(accounts_store, "owner", "pw-smoke-owner", "smoke")
-        app = graph_api_v2.create_app(copy, accounts_store, "database", allowed_origins=(ORIGIN,), live=lambda: PostgresBackend(address["url"]))
+
+        def live():
+            # one backend while the database answers, as web_app's _LiveStore keeps one (D-544); a new backend per call left a connection open per
+            # write and mia_smoke could not be dropped (A-274). With the address away a new one is made, as before: it cannot connect.
+            return database if address["url"] == real_url else PostgresBackend(address["url"])
+        app = graph_api_v2.create_app(copy, accounts_store, "database", allowed_origins=(ORIGIN,), live=live)
         web = app.test_client()
         web.post("/api/login", json={"user": "owner", "password": "pw-smoke-owner"}, headers={"Origin": ORIGIN})
 
@@ -136,7 +142,7 @@ def main(argv=None):
         shutil.rmtree(copy_folder, True)
         shutil.rmtree(people, True)
         with psycopg.connect(admin, autocommit=True, connect_timeout=5) as conn:
-            conn.execute("DROP DATABASE IF EXISTS " + TARGET)
+            conn.execute("DROP DATABASE IF EXISTS " + TARGET + " WITH (FORCE)")     # FORCE: a session left open must not keep the throw-away database
     for name, ok in results:
         print("%s  %s" % ("PASS" if ok else "FAIL", name))
     for name, seconds in timings.items():         # for the deployment record (ASM-EDITPLUS-1): median and spread of five, in ms
