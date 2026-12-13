@@ -1,0 +1,29 @@
+[
+  {
+    "name": "the last answer drawn instead of the last choice (TC-GA-161)",
+    "file": "graph_app/viewer.js",
+    "old": "    if (mine !== latestAsked) return;\n    answered();\n    say('');",
+    "new": "    answered();\n    say('');",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
+    "name": "the untrusted border dashed (TC-GA-162)",
+    "file": "graph_app/drawing.js",
+    "old": "const dashed = n.missing || n.change === 'removed';",
+    "new": "const dashed = n.missing || untrusted || n.change === 'removed';",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
+    "name": "the trust fields hidden without trust data (TC-GA-164)",
+    "file": "graph_app/panel.js",
+    "old": "  if (kind === 'processing' || kind === 'loop-controlling') {",
+    "new": "  if ((kind === 'processing' || kind === 'loop-controlling') && info && 'trust' in info) {",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  }
+]

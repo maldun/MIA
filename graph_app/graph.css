@@ -5,8 +5,8 @@
    replay row, the status bar. */
 html, body { margin: 0; height: 100%; }
 body { font-family: var(--font-sans); font-size: var(--text-base); line-height: var(--leading); color: var(--text); background: var(--page-bg); }
-#app { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); grid-template-rows: auto 11rem minmax(0, 1fr) auto auto auto;
-  grid-template-areas: "list band" "list picture" "left picture" "left actions" "history history" "status status";
+#app { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); grid-template-rows: auto 11rem minmax(0, 1fr) auto auto auto auto;
+  grid-template-areas: "list band" "list picture" "left picture" "left actions" "left msg" "history history" "status status";
   gap: var(--space-3); height: 100vh; padding: var(--space-3); box-sizing: border-box; }
 .graph-list { grid-area: list; display: flex; flex-direction: column; min-height: 0; contain: size; }      /* its entries scroll; it does not stretch the band's row */
 .band { grid-area: band; display: flex; gap: var(--space-3); min-width: 0; }
@@ -115,3 +115,7 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .build-result td { padding-right: var(--space-2); vertical-align: top; }
 [data-original] { border-left: 3px solid var(--warn); padding-left: var(--space-2); }
 [data-original-field][data-changed] { color: var(--warn); }
+/* the status band under the actions row: one line; while empty it takes back the grid gap above it (REQ-GA-045) */
+.status-band { grid-area: msg; margin: 0; font-size: var(--text-sm); color: var(--text); overflow-wrap: anywhere; }
+.status-band:empty { margin-top: calc(-1 * var(--space-3)); }
+.band-line { margin: 0; }

@@ -8,8 +8,10 @@
 import { profileOf, kindOf, workingCopy, addStep, removeStep, removeConnection, addConnection, changeData, profileFor, connectionFields,
   headerText, setHeader, copyDefinitions, proposedCount, confirmProposed } from './edit-model.js';
 import { fieldControl, itemForm, option, headerPart } from './edit-panel.js';
+import { LIVE_AWAY_SENTENCE, keptLine } from './store-note.js';
 import { start, push, undo as undone, redo as redone, canUndo, canRedo } from './undo-stack.js';
 
+const ARRANGEMENT_FAILED = 'The arrangement could not be saved';
 const KEEP_NOTE = 'Fix the rules above to keep';
 const WORDS = { add_step: 'added step', remove_step: 'removed step', change_step: 'changed step', add_connection: 'added connection',
   remove_connection: 'removed connection', change_connection: 'changed connection', change_header: 'changed header field' };
@@ -26,6 +28,30 @@ const reasonsOf = (refused) => {
   for (const r of refused) counts.set(r.reason, (counts.get(r.reason) ?? 0) + 1);
   return [...counts].map(([reason, n]) => `${reason} ${n}`).join(', ') || 'none';
 };
+
+/** the band line of a copy made (REQ-GA-150) */
+export const copyDone = (step, answer) => `Copied "${step}" into ${answer.graph} as "${answer.step}": ${answer.graph} is now version ${answer.version}.`;
+
+/** the words of a refused copy (REQ-GA-151): one sentence, the parts of the refusal as text */
+export function copyRefusal(target, err) {
+  const d = err?.detail ?? {};
+  switch (err?.code) {
+    case 'name_taken': return `${target} already has a step named "${d.name}": choose another name for the copy.`;
+    case 'same_graph': return 'A step is copied into another graph, not into the same graph: choose another graph.';
+    case 'kinds_differ': return `A step is copied only into a graph of the same kind: this is a ${d.from_kind} graph, ${target} is a ${d.to_kind} graph. Nothing was copied.`;
+    case 'not_editable': return `${d.reason ?? `The kind ${d.kind} cannot be changed.`} Nothing was copied.`;
+    case 'unknown_kind': return `The program does not know the kind "${d.kind}" of ${target}: nothing was copied.`;
+    case 'rules_broken': return `The copy would break a rule in ${target} and was not made: ${(d.rules ?? []).map(ruleText).join('; ')}`;
+    case 'refused': return `The copy was refused by the check ${d.rule}: ${d.detail ?? ''} Nothing was copied.`;
+    case 'not_found': return 'The step or a graph was not found: nothing was copied.';
+    case 'store_unreachable': return `${LIVE_AWAY_SENTENCE} Nothing was copied.`;
+    case 'invalid': return `The copy request is not valid${d.detail ? ` (${d.detail})` : ''}: nothing was copied.`;
+    default: return `The copy did not work (${err?.code ?? err?.status ?? 'no answer'}): nothing was copied.`;
+  }
+}
+
+/** a write refused because the live store does not answer (IF-104 v3 503 `store_unreachable`) */
+const storeAway = (err) => err?.status === 503 && err?.code === 'store_unreachable';
 
 export function createEditor({ document, viewer, api }) {
   const el = (tag, attrs = {}, ...children) => {
@@ -44,6 +70,7 @@ export function createEditor({ document, viewer, api }) {
   const redoButton = button('edit-redo', 'Redo');
   const kindNote = el('span', { 'data-kind-note': '', class: 'kind-note' });
   const restoreShown = button('restore-shown', 'Restore this version');
+  const saveArrangement = button('arrangement-save', 'Save arrangement');
   const actionMessage = el('p', { class: 'edit-message', role: 'alert' });
   const hint = el('p', { 'data-edit-hint': '', class: 'hint' }, 'The form is in the side panel on the right.');
   offer(editButton, false);
@@ -51,6 +78,7 @@ export function createEditor({ document, viewer, api }) {
   redoButton.hidden = true;
   kindNote.hidden = true;
   restoreShown.hidden = true;
+  saveArrangement.hidden = true;
   let confirm = async () => true;     // the in-page confirmation, made for the owner only
   let confirmAll = async () => true;  // the question of 'confirm all proposed' (REQ-GA-207)
   let running = false;                // a build is being asked for (REQ-GA-202)
@@ -80,11 +108,26 @@ export function createEditor({ document, viewer, api }) {
     owner = true;
     root.insertBefore(actionsRow, leftColumn);
     // the [data-later=EDIT] line stays beside Edit: VIEW's protected TC-GA-033 asks for it (D-677)
-    actionsRow.append(editButton, kindNote, undoButton, redoButton, restoreShown, actionMessage, build.part);
+    actionsRow.append(editButton, kindNote, undoButton, redoButton, restoreShown, saveArrangement, actionMessage, build.part);
     confirm = confirmation();
     confirmAll = confirmation({ 'data-confirm-all': '' }, { 'data-answer': 'yes' }, { 'data-answer': 'no' });
     showOffers();
   }
+
+  // the copy form (REQ-GA-146 to 152): one form in the left column, built again for each step selected on a shown stored version
+  const copy = {
+    target: el('select', { 'data-copy-target': '' }),
+    name: el('input', { 'data-copy-name': '', type: 'text' }),
+    go: button('copy-step', 'Copy'),
+    message: el('p', { 'data-copy-message': '', class: 'edit-message', role: 'alert' }),
+  };
+  copy.form = el('section', { 'data-copy-form': '', class: 'copy-form' }, el('h3', {}, 'Copy this step'),
+    el('label', {}, 'Into graph ', copy.target), el('label', {}, 'As ', copy.name), copy.go, copy.message);
+  let copyStepId = null;   // the selected step the form is for; null: none selected
+  let copyKey = '';        // graph, version and step the form was last built for
+  let graphList = [];      // route 3's list, for the targets
+  let listed = null;       // the graph the list was read for
+  let sending = false;
 
   let owner = false;       // route 1 said the account is the owner (REQ-GA-086)
   let kinds = null;        // the promise of the kinds answer (route 12), read once
@@ -93,6 +136,7 @@ export function createEditor({ document, viewer, api }) {
   let session = null;      // the editing session: see edit()
   let panel = null;        // the side panel's elements while a session runs
   let unloadWatched = false;
+  let saving = false;      // an arrangement save is being sent
   let restoring = false;   // a restore is being written: the history entry's own click must not show another version meanwhile
   let historyItems = new Map();   // version -> history entry of the open graph, for its Restore button (REQ-GA-070)
   const present = () => session.history.present;
@@ -124,19 +168,79 @@ export function createEditor({ document, viewer, api }) {
   /** Edit, Restore, the kind note and the status bar's edit state for the version shown (REQ-GA-056, 070, 071, 078, 017 changed); before
    *  the kinds answer nothing is offered. Once the kinds are known it runs at once, so the edit state follows a newly drawn version directly. */
   async function showOffers() {
+    showSave();
+    showCopy();
     if (!kindsAnswer) await theKinds();
+    showCopy();
     const { editable, reason } = profileOf(kindsAnswer, opened ? kindOf(opened.graph) : null);
     const older = Boolean(opened) && opened.version !== opened.current;
-    const editOffered = Boolean(opened) && editable && !older;
-    viewer.showEditState(session ? 'editing' : owner && editOffered ? 'editable' : 'read-only');
+    const live = viewer.liveReachable();
+    const editOffered = Boolean(opened) && editable && !older && live;
+    viewer.showEditState(session ? (live ? 'editing' : 'read-only') : owner && editOffered ? 'editable' : 'read-only');
     // during a session Edit stays a tab stop, so Tab goes Edit, Undo, Redo (REQ-GA-083); it says it is not available instead
     offer(editButton, editOffered);
     editButton.setAttribute('aria-disabled', String(Boolean(session)));
     kindNote.hidden = !opened || editable;
     kindNote.textContent = kindNote.hidden ? '' : `Kind: ${kindOf(opened.graph)}. ${reason ?? 'The kinds of graphs could not be read.'}`;
-    restoreShown.hidden = !(editable && older && !session);
+    restoreShown.hidden = !(editable && older && !session && live);
     showRestoreButtons();
     showBuild();
+    if (session) render();       // Keep follows the live store (REQ-GA-153)
+  }
+
+  /** the copy form for the selected step of the shown stored version, for the owner outside an editing session (REQ-GA-146); built again only
+   *  when graph, version or step change, so a refusal keeps the owner's choices (REQ-GA-151) */
+  function showCopy() {
+    if (!owner || !viewer.liveReachable() || session || !opened || copyStepId === null || !kindsAnswer) {
+      copy.form.remove();
+      copyKey = '';
+      return;
+    }
+    const key = JSON.stringify([opened.graph.id, opened.version, copyStepId]);
+    if (key !== copyKey) {
+      copyKey = key;
+      const kind = kindOf(opened.graph);
+      const ids = profileOf(kindsAnswer, kind).editable
+        ? graphList.filter((g) => g.id !== opened.graph.id && kindOf(g) === kind).map((g) => g.id) : [];
+      copy.target.replaceChildren(option(el, '', 'no target'), ...ids.map((id) => option(el, id, id)));
+      copy.target.value = '';
+      copy.name.value = copyStepId;
+      copy.message.textContent = '';
+      offer(copy.go, false);
+    }
+    const selection = leftColumn.querySelector('.selection');
+    if (copy.form.parentElement !== leftColumn) leftColumn.insertBefore(copy.form, selection?.nextSibling ?? null);
+  }
+
+  /** one route 14 request once a target is chosen; the source graph stays shown (REQ-GA-149, 150, D-799) */
+  async function copyStepOut() {
+    if (sending || !copy.target.value || copyStepId === null || !opened) return;
+    sending = true;
+    const { id } = opened.graph;
+    const step = copyStepId;
+    const target = copy.target.value;
+    copy.message.textContent = '';
+    try {
+      const answer = await api.copyStep(id, { step, target, name: copy.name.value, version: opened.version });
+      viewer.say(copyDone(step, answer));
+    } catch (err) {
+      if (storeAway(err)) viewer.storeAway();
+      copy.message.textContent = copyRefusal(target, err);
+    } finally {
+      sending = false;
+    }
+  }
+
+  /** "Save arrangement" is the owner's on the current version, also while editing and for a kind the editor cannot change (REQ-GA-140); not on an
+   *  earlier version (REQ-GA-144), whose places would overwrite the current arrangement with fewer steps, nor during a playback or comparison (REQ-GA-145) */
+  function showSave() {
+    saveArrangement.hidden = !(owner && viewer.liveReachable() && opened && opened.version === opened.current && !viewer.playing());
+  }
+
+  /** a refused arrangement save: for the store, read-only (REQ-GA-155); else named in the band (REQ-GA-045) */
+  function failedSave(err) {
+    if (storeAway(err)) viewer.storeAway();
+    else viewer.fail(ARRANGEMENT_FAILED, err);
   }
 
   /** the build part is offered for the current version of a context graph, and disabled with its hint while the working copy holds unkept
@@ -148,7 +252,7 @@ export function createEditor({ document, viewer, api }) {
     offer(build.start, !unkept && !running);
   }
 
-  const restoreOffered = () => owner && Boolean(opened) && !session && kindsAnswer !== null && profileOf(kindsAnswer, kindOf(opened.graph)).editable;
+  const restoreOffered = () => owner && viewer.liveReachable() && Boolean(opened) && !session && kindsAnswer !== null && profileOf(kindsAnswer, kindOf(opened.graph)).editable;
 
   /** Restore beside every history entry but the current one, only outside a session and for an editable kind (REQ-GA-070) */
   function showRestoreButtons() {
@@ -344,7 +448,7 @@ export function createEditor({ document, viewer, api }) {
 
   /** Keep is offered once something changed, while the last check answered with no broken rule and no refusal of the record check
    *  (REQ-GA-062; D-656) */
-  const keepOffered = () => session.changedOnce && !session.pending && !session.checkProblem && session.report.length === 0 && !session.refused;
+  const keepOffered = () => viewer.liveReachable() && session.changedOnce && !session.pending && !session.checkProblem && session.report.length === 0 && !session.refused;
 
   /** the connection form's ends: exactly the working copy's steps (REQ-GA-060), a chosen end kept while it is there */
   function renderEnds(working) {
@@ -458,6 +562,7 @@ export function createEditor({ document, viewer, api }) {
 
   function endSession(redraw) {
     session = null;
+    copyStepId = null;     // the redraw after a session clears the selection
     panel?.aside.remove();
     panel = null;
     root.classList.remove('editing');
@@ -474,7 +579,7 @@ export function createEditor({ document, viewer, api }) {
     /** an editing session on the shown current version of an editable kind, with empty inputs (REQ-GA-056); resolves once the start check
      *  of the stored graph answered (REQ-GA-090) */
     async edit() {
-      if (!owner || session || !opened || opened.version !== opened.current) return;
+      if (!owner || session || !opened || opened.version !== opened.current || !viewer.liveReachable()) return;
       const { editable, profile } = profileOf(await theKinds(), kindOf(opened.graph));
       if (!editable || session) return;
       const graph = opened.graph;
@@ -594,16 +699,38 @@ export function createEditor({ document, viewer, api }) {
       if (!session || !keepOffered()) return;
       const s = session;
       s.message = '';
+      let kept;
       try {
-        await api.save(s.id, { graph: present().working, expected_version: s.version, changes: entriesSent() });
+        kept = await api.save(s.id, { graph: present().working, expected_version: s.version, changes: entriesSent() });
       } catch (err) {
         if (session !== s) return;
+        // the working copy and the places stay; the band gives the reason, "Try again" brings Keep back (REQ-GA-155, 156)
+        if (storeAway(err)) return viewer.storeAway();
         s.message = refusal('Keep', err);
         render();
         return;
       }
+      // route 9 has answered, so route 11 knows every kept step; sent before the graph is read again, which would draw the new steps afresh
+      const places = viewer.positions();
       endSession(false);
+      const failed = await api.saveArrangement(s.id, places).then(() => null, (err) => err);
       await viewer.reopen();
+      // after the reading, which empties the band; one line only: a failure goes before the note that the copy lags
+      if (failed) failedSave(failed);
+      else if (keptLine(kept)) viewer.say(keptLine(kept));
+    },
+    /** one route 11 request with the places of every drawn step; said in the band (REQ-GA-141, 142, 045) */
+    async saveArrangement() {
+      if (saveArrangement.hidden || saving) return;
+      saving = true;
+      try {
+        const { saved } = await api.saveArrangement(opened.graph.id, viewer.positions());
+        viewer.say(`Arrangement saved: ${saved} places.`);
+      } catch (err) {
+        failedSave(err);
+      } finally {
+        saving = false;
+      }
     },
     /** leaves the session, after asking when changes are not kept (REQ-GA-068) */
     async discard() {
@@ -617,7 +744,8 @@ export function createEditor({ document, viewer, api }) {
       try {
         await api.restore(opened.graph.id, version, null);
       } catch (err) {
-        actionMessage.textContent = refusal('Restore', err);
+        if (storeAway(err)) viewer.storeAway();
+        else actionMessage.textContent = refusal('Restore', err);
         return;
       } finally {
         restoring = false;
@@ -634,6 +762,12 @@ export function createEditor({ document, viewer, api }) {
   viewer.onOpened((answer) => {
     if (opened?.graph.id !== answer.graph.id) historyItems = new Map();   // entries drawn again later replace theirs, by version
     opened = answer;
+    copyStepId = null;
+    // route 3 again only when another graph is opened, not for each version shown, so a playback sends only the reads it needs (REQ-GA-126)
+    if (!listed || listed !== answer.graph.id) {
+      listed = answer.graph.id;
+      api.listGraphs().then((list) => { graphList = list; copyKey = ''; showCopy(); }, () => {});
+    }
     if (session) endSession(false);       // the guard let the viewer go on, or Keep read the graph again
     actionMessage.textContent = '';
     showOffers();
@@ -642,7 +776,11 @@ export function createEditor({ document, viewer, api }) {
     historyItems.set(version, { item, current });
     showRestoreButtons();
   });
+  viewer.onPlayed(() => showSave());
+  viewer.onLive(() => showOffers());      // the live store answers or not (REQ-GA-153, 156)
   viewer.onSelection((selected) => {
+    copyStepId = selected.step ?? null;
+    showCopy();
     if (!session) return;
     session.selected = selected;
     renderForm();
@@ -654,6 +792,9 @@ export function createEditor({ document, viewer, api }) {
   undoButton.addEventListener('click', () => controller.undo());
   redoButton.addEventListener('click', () => controller.redo());
   build.start.addEventListener('click', () => controller.build());
+  copy.target.addEventListener('change', () => offer(copy.go, copy.target.value !== ''));
+  copy.go.addEventListener('click', () => copyStepOut());
+  saveArrangement.addEventListener('click', () => controller.saveArrangement());
   restoreShown.addEventListener('click', () => controller.restore(opened.version));
   installForOwner();
   return controller;

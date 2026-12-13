@@ -1,7 +1,7 @@
 // The graph viewer page (N-5, G-V4.VIEW, page-interface-note.md): the frame of the owner's layout (D-425) and the controller the page and the
 // checks drive. Everything is read-only; the areas of later subgoals are present and empty (REQ-GA-013). An editor added to it (G-V4.EDIT) works
 // through the editor interface at the end of the controller (G-V4.EDIT page-interface-note.md section 2); without one the page is VIEW's.
-import { storeEntry, graphStatus } from './store-note.js';
+import { storeEntry, graphStatus, LIVE_AWAY_SENTENCE, liveReachable, triedAgain } from './store-note.js';
 import { filterGraphs, entryLabel } from './list-filter.js';
 import { pictureOf } from './adapter.js';
 import { legendOf, showLegend } from './legend.js';
@@ -36,6 +36,11 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   const store = el('p', { 'data-store': '', class: 'store' }, 'store: asking ...');
   const status = el('p', { class: 'status-line', role: 'status' }, 'No graph open · read-only');
   const notice = el('p', { 'data-notice': 'store_unreachable', class: 'notice', role: 'alert' }, 'The store does not answer now; what is shown stays as it was.');
+  const tried = el('p', { 'data-tried-again': '', class: 'notice-tried' });
+  const tryAgain = el('button', { id: 'store-try-again', type: 'button' }, 'Try again');
+  // the read-only notice of the live store (REQ-GA-154): in the band, but not one of its message lines, so say() leaves it be; not VIEW's store_unreachable
+  const liveNotice = el('div', { 'data-notice': 'live_unreachable', class: 'notice', role: 'alert' }, el('p', {}, LIVE_AWAY_SENTENCE), tried, tryAgain);
+  const band = el('div', { 'data-status-band': '', class: 'status-band', 'aria-live': 'polite' });      // the one-line message area under the actions row (REQ-GA-045)
   const canvas = el('div', { class: 'drawing', 'data-drawing': '' });
   const legend = el('ul', { class: 'legend', 'data-legend': '', 'aria-label': 'legend of the picture' });      // REQ-GA-053 (G-V4.CONTEXT)
   legend.hidden = true;
@@ -66,6 +71,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     area('aside', 'left-column', 'Selection', problemList, selection, el('h3', {}, 'Steps'), stepList),
     area('main', 'picture', 'Picture', el('div', { class: 'picture-tools' }, settingsOpen, settingsPlace), canvas, legend),
     area('section', 'actions-row', 'Actions', later('EDIT')),
+    band,
     area('section', 'history-row', 'History and replay',
       el('div', { class: 'history' }, el('div', { class: 'history-buttons' }, historyOpen, previousButton, nextButton), historyList),
       el('div', { class: 'later-parts' }, later('REPLAY'), later('RUN'))),
@@ -82,14 +88,16 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   let shown = null;        // the read answer of the version shown (REQ-GA-036, 039)
   let versions = null;     // the versions of the open graph, once its history is opened (REQ-GA-038)
   let storeAnswer = null;  // what the store route said at start (REQ-GA-018)
+  let live = true;         // route 2: the live store answers; false makes the page read-only (REQ-GA-153)
   let storeFailed = false; // a later route answered 503: the entry says so until a route answers again (V-10)
   let records = null;      // the record of changes of the open graph, read once for who confirmed an item (REQ-GA-206)
   let working = null;      // the editor's working copy, drawn in place of the shown version (G-V4.EDIT)
   let selected = {};       // {step} or {connection} the owner selected, or {} (kept through a playback, G-V4.REPLAY REQ-GA-120)
   let playPlaces = null;   // the places of the steps of a playback or comparison, null outside one (G-V4.REPLAY REQ-GA-121, 122, D-696)
+  let latestAsked = 0;         // the number of the last graph or version asked for: an answer for an earlier one is dropped (REQ-GA-021)
   let editState = null;    // the editor's last edit state word (REPLAY reads it, REQ-GA-127)
   // what an editor listens to or decides; with no editor nothing is called and the page stays VIEW's
-  const editor = { opened: [], selection: [], connect: [], decorate: [], history: [], editState: [], guard: null };
+  const editor = { opened: [], selection: [], connect: [], decorate: [], history: [], editState: [], played: [], live: [], guard: null };
   const tell = (listeners, ...args) => listeners.forEach((fn) => fn(...args));
   const graphShown = () => working ?? shown?.graph;
 
@@ -119,8 +127,27 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     }
   }
 
+  /** the one message line of the band, replacing the last; an empty text leaves the band empty (REQ-GA-045) */
+  function say(text) {
+    for (const line of band.querySelectorAll('[data-band-line]')) line.remove();
+    if (text) band.append(el('p', { 'data-band-line': '', class: 'band-line' }, text));
+  }
+
+  /** the live store answers or not: the notice with its button in the band, and the editor told (REQ-GA-153, 154, 156) */
+  function setLive(on, triedAt = null) {
+    const changed = on !== live;
+    live = on;
+    tried.textContent = !on && triedAt ? triedAgain(triedAt) : '';
+    if (on) liveNotice.remove();
+    else if (!liveNotice.isConnected) band.insertBefore(liveNotice, band.children[0] ?? null);
+    if (changed) tell(editor.live, on);
+  }
+
+  /** what a failed route says: its error code, else its status, else that MIA did not answer at all (REQ-GA-045) */
+  const reasonOf = (err) => err?.code ?? (err?.status ? String(err.status) : 'MIA does not answer');
+
   /** a refusal of IF-104 v2: no session asks for the login (REQ-GA-022), a store that does not answer keeps what is shown (REQ-GA-023) */
-  function refused(err) {
+  function refused(err, what) {
     if (err?.status === 401) {
       graphs = [];
       openId = null;
@@ -145,7 +172,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       if (!notice.isConnected) statusBar.append(notice);
       return;
     }
-    throw err;
+    say(`${what}: ${reasonOf(err)}.`);      // any other failure, with the picture and the places kept (REQ-GA-045)
   }
 
   function noteStore(reachable) {
@@ -350,6 +377,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   nextButton.addEventListener('click', () => controller.next());
   showSettings();
 
+  tryAgain.addEventListener('click', () => controller.tryAgain());
+
   const controller = {
     /** who is logged in, which store is read, and the list (REQ-GA-018, 019, 022, 023) */
     async start() {
@@ -357,14 +386,33 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
         await api.me();
         storeAnswer = await api.store();
         noteStore(storeAnswer.reachable);
+        setLive(liveReachable(storeAnswer));
         graphs = await api.listGraphs();
       } catch (err) {
-        return refused(err);
+        return refused(err, 'The list of graphs could not be loaded');
       }
       answered();
       list.replaceChildren(...graphs.map(entry));
       showList();
       markOpen();
+    },
+    /** whether the live store answered at the last asking (route 2); the editor offers changes only then (REQ-GA-153) */
+    liveReachable() { return live; },
+    /** the editor's write was answered 503 store_unreachable: read-only with the reason, the work kept (REQ-GA-155) */
+    storeAway() { setLive(false); },
+    /** fn(on) each time the live store's state changes */
+    onLive(fn) { editor.live.push(fn); },
+    /** "Try again": route 2 once, no timer (REQ-GA-156, 159, D-795); a route 2 that fails itself is named in the band (REQ-GA-045) */
+    async tryAgain() {
+      let answer;
+      try {
+        answer = await api.store();
+      } catch (err) {
+        return say(`The store could not be asked: ${reasonOf(err)}.`);
+      }
+      storeAnswer = answer;
+      noteStore(answer.reachable);
+      setLive(liveReachable(answer), new Date());
     },
     /** only the graphs whose ID or description holds every typed word (REQ-GA-020) */
     filter(text) {
@@ -415,7 +463,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       try {
         versions = await api.versions(openId);
       } catch (err) {
-        return refused(err);
+        return refused(err, 'The history could not be loaded');
       }
       answered();
       showHistory();
@@ -424,11 +472,13 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     async showVersion(version) {
       if (!(await mayLeave())) return;
       let answer;
+      const mine = ++latestAsked;
       try {
         answer = await api.readGraph(openId, version);
       } catch (err) {
-        return refused(err);
+        return mine === latestAsked ? refused(err, 'The version could not be loaded') : undefined;
       }
+      if (mine !== latestAsked) return;
       answered();
       shown = answer;
       draw();
@@ -473,7 +523,12 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       if (!shown) return;
       if (played) drawPlayedGraph(played);
       else draw();
+      tell(editor.played, playPlaces !== null);
     },
+    /** true while a playback or comparison is drawn (G-V4.EDITPLUS REQ-GA-145: no arrangement is saved from it) */
+    playing() { return playPlaces !== null; },
+    /** fn(on) each time a played graph or the shown version is drawn in its place */
+    onPlayed(fn) { editor.played.push(fn); },
     /** the drawing's places, whole pixels */
     positions() { return drawing ? drawing.positions() : {}; },
     /** the open graph's current version read again (after Keep and Restore); asks no guard */
@@ -494,6 +549,9 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     onEditState(fn) { editor.editState.push(fn); },
     /** the editor's last edit state word: `editing` while a session runs */
     editState() { return editState; },
+    /** the one band line (REQ-GA-045): `say(text)` replaces it, `fail(what, err)` names a failed route and its reason; both for the editor's writes too */
+    say,
+    fail(what, err) { say(`${what}: ${reasonOf(err)}.`); },
     /** the elements an editor or the replay part adds to */
     areas() { return { actionsRow: areaOf('actions-row'), leftColumn: areaOf('left-column'), picture: areaOf('picture'), historyRow: areaOf('history-row') }; },
     /** fn(answer) each time the history list is drawn, with the read answer of the version shown, or null while no history is open (G-V4.REPLAY,
@@ -509,12 +567,15 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   async function openGraph(id) {
     let answer;
     let arrangement;
+    const mine = ++latestAsked;
     try {
       [answer, arrangement] = await Promise.all([api.readGraph(id), api.readArrangement(id)]);
     } catch (err) {
-      return refused(err);
+      return mine === latestAsked ? refused(err, 'The graph could not be loaded') : undefined;
     }
+    if (mine !== latestAsked) return;
     answered();
+    say('');
     if (id !== openId) moved = {};
     openId = id;
     shown = answer;

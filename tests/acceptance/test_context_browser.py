@@ -329,7 +329,8 @@ class ContextBrowserCheck(unittest.TestCase):
         self.assertEqual([(e["from"], e["to"], e["data"]) for e in version2["edges"] if e["from"] == claim],
                          [(claim, "t.water", {"relation": "about", "source": "owner"})])
         writes = [(m, u) for m, u in self.requests[before_keep:] if m != "GET" and not u.split("?")[0].endswith("/check")]
-        self.assertEqual([m for m, u in writes], ["PUT"])
+        # the version save, then the arrangement save that follows it (REQ-GA-143, A-272)
+        self.assertEqual([(m, u.split("?")[0].endswith("/arrangement")) for m, u in writes], [("PUT", False), ("PUT", True)])
         # When the owner restores version 1 from the history
         if not page.locator('[data-version="1"]').is_visible():
             page.click("#history-open")

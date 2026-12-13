@@ -1,6 +1,7 @@
 """
 Acceptance tests of the copy setting in the backend (group AS of G-V4.GRAPHSTORE.TRANSFER): TC-API-060 to TC-API-067 (REQ-API-060 to 066;
-HR-002, HR-004, HR-006), under TR-TRANSFER-001, -009, -010. TC-API-065 to 067 came with amendment A-195 (D-543 to D-545).
+HR-002, HR-004, HR-006), under TR-TRANSFER-001, -009, -010. TC-API-065 to 067 came with amendment A-195 (D-543 to D-545). TC-API-066 was
+changed by amendment A-270 (G-V4.EDITPLUS, REQ-API-066 changed, D-787): the move into the copy replaced by a recording stand-in, three more writes.
 MIA's real web_app runs from a copy of the checkout with its own configuration (`store`, `copy`, `autosync`) in a separate process, started
 through `start_backend()` and stopped through `graceful_shutdown(stop_list())` of MIA's `__main__` module, the two functions `python -m MIA`
 calls (TR-TRANSFER-009), and asked through Flask's test client. The live store is the data folder of that copy (`store: files`) or, for
@@ -259,33 +260,64 @@ print(json.dumps(out))
 
     @mark.req("REQ-API-066")
     def test_TC_API_066_while_a_copy_is_set_a_save_goes_to_the_live_store(self):
-        """TC-API-066: with `copy` set, a save through IF-104 v2 is written to the live store and the copy is left as it is.
+        """TC-API-066 (changed by A-270): with `copy` set, every write of IF-104 v3 goes to the live store and none to the copy directly; the move into the copy
+        (REQ-API-102) is replaced by a stand-in that records its calls.
+        Example: AC-006 (live 6, copy 4) + plan.b; save on 6 -> 7, live 7 versions; restore 2 -> live 8; arrangement and copied step in the live store;
+        the copy's graph group unchanged; the stand-in called with cp2.multi, cp2.multi, cp2.multi, plan.b."""
+        import edit_fixtures as fx
+        import editplus_stores as es
 
-        Example: AC-006 (live 6, copy 4), a save of cp2.multi on version 6 -> 200 version 7; live holds 7 versions; the copy's graph group unchanged.
-        """
-        # Given: AC-006 with `copy` set, no AutoSync
-        folder, live, copy = backend_with(self, {"accounts_enabled": True, "store": "files"})
+        def case(live, copy):
+            ts.ac006(live, copy)
+            fx.save_graph(live, fx.plan_b())
+            es.copy_graph(live, copy, "plan.b")
+        # Given: AC-006 with plan.b in both stores, `copy` set, no AutoSync; the move into the copy replaced by a stand-in that records the graph
+        folder, live, copy = backend_with(self, {"accounts_enabled": True, "store": "files"}, case=case)
         before = as_json(ts.graph_group(FileBackend(copy)))
-        # When: the owner saves cp2.multi on the live version 6 with one value changed
+        # When: the owner saves cp2.multi on the live version 6, restores version 2, saves an arrangement and copies step.write into plan.b
         out = started(self, folder, live, copy, """
 out = {}
+from MIA import graph_store_transfer as moves
+moved = []
+def stand_in(source, target, graph_id):
+    moved.append(graph_id)
+    return {"graphs": 1, "records": 0}
+moves.move_graph = stand_in
 main.start_backend()
 """ + LOGIN + """
 from MIA.storage import Storage as Store
 from MIA.graph_model import GraphModel as Model
+H = {"Origin": wa.allowed_origins[0]}
+def send(method, path, body):
+    answer = web.open(path, method=method, json=body, headers=H)
+    return [answer.status_code, answer.get_json(silent=True)]
 graph = Model(Store(FileBackend(LIVE))).read_graph("cp2.multi")
 next(n for n in graph["nodes"] if n["id"] == "var.in")["data"]["value"] = "saved"
-answer = web.put("/api/v2/graphs/cp2.multi", headers={"Origin": wa.allowed_origins[0]},
-                 json={"graph": {"description": graph["description"], "nodes": graph["nodes"], "edges": graph["edges"]}, "expected_version": 6})
-out["save"] = [answer.status_code, answer.get_json(silent=True)]
+out["save"] = send("PUT", "/api/v2/graphs/cp2.multi", {"graph": {"description": graph["description"], "nodes": graph["nodes"], "edges": graph["edges"]}, "expected_version": 6})
+out["live_after_save"] = len(FileBackend(LIVE).versions("graphs", "cp2.multi"))
+out["restore"] = send("POST", "/api/v2/graphs/cp2.multi/restore", {"version": 2})
+out["live_after_restore"] = len(FileBackend(LIVE).versions("graphs", "cp2.multi"))
+out["arrangement"] = send("PUT", "/api/v2/graphs/cp2.multi/arrangement", {"positions": {"var.in": {"x": 10, "y": 20}}})
+out["copy"] = send("POST", "/api/v2/graphs/cp2.multi/copy-step", {"step": "step.write", "target": "plan.b"})
+out["moved"] = moved
 print(json.dumps(out))
 """)
-        # Then: version 7 is written to the live store
+        # Then: the save answers version 7 and the live store holds 7 versions, 8 after the restore
         self.assertEqual(out["save"][0], 200, out["save"])
         self.assertEqual(out["save"][1]["version"], 7)
-        self.assertEqual(len(FileBackend(live).versions("graphs", ts.MULTI)), 7)
-        # And: the copy is unchanged
+        self.assertEqual(out["live_after_save"], 7)
+        self.assertEqual(out["restore"][0], 200, out["restore"])
+        self.assertEqual(out["live_after_restore"], 8)
+        # And: the arrangement and the copied step are in the live store
+        self.assertEqual(out["arrangement"][0], 200, out["arrangement"])
+        self.assertEqual(FileBackend(live).versions("arrangements", ts.MULTI)[-1]["doc"]["positions"]["var.in"], {"x": 10, "y": 20})
+        self.assertEqual(out["copy"][0], 200, out["copy"])
+        header = FileBackend(live).versions("graphs", "plan.b")[-1]["doc"]["data"]
+        self.assertIn("plan.b/step.write", [n["id"] for n in header["nodes"]])
+        # And: the copy's graph group is unchanged entry by entry
         self.assertEqual(as_json(ts.graph_group(FileBackend(copy))), before)
+        # And: the stand-in was called once per write, with the written graph
+        self.assertEqual(out["moved"], [ts.MULTI, ts.MULTI, ts.MULTI, "plan.b"])
 
     @mark.req("REQ-API-064")
     def test_TC_API_067_the_store_answer_while_the_live_store_does_not_answer(self):

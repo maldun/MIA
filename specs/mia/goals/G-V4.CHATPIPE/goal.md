@@ -72,6 +72,12 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 | 5a | Retiring the punishment changes tests and requirements: `tests/test_chat_backend.py`, `test_converse_behaviours.py`, `test_behaviour.py` mention penalties (5 places, not protected); CT-3 and BF-2 of `baseline-requirements.md` already say penalties never show as user messages and never stay in the history; I did not check the wording of IF-101 and IF-201 for it | amendment only if a protected test names the penalty; otherwise ordinary tasks |
 | 6 | Labels: about 40 to 60 routing cases and the answer-quality cases | the owner labels; drafts go to `specs/mia/eval-drafts/` |
 
+## Findings for Plan (noted for this goal, not yet a requirement or test)
+| # | Finding | Evidence |
+|---|---|---|
+| F-1 | A chat turn waits without a limit when the model server hangs: the owner saw MIA hang for about 4 minutes with no answer and no error. Plan should state a timeout for model calls of the chat and what the owner sees when it fires (and a failing test first, per the project rules). The hang itself was a GPU driver reset, not MIA code | 2026-12-12 (from `journalctl`): chat request at 17:23:33; `llama-server` task 42 never finished; amdgpu ring timeout at 17:27:16, MES hang, two GPU resets (MODE1) 17:27:18 to 17:27:28, `llama-server` aborted (core dump); after Ollama reloaded the model at 17:27:30, the next calls worked |
+| F-2 | `speak.py:437` still sets `os.environ["HSA_OVERRIDE_GFX_VERSION"] = "11.0.0"` hard-coded in its `--debug` start; remove it (the override is now opt-in only, see branch `fix/rocm-gfx-override`) | 2026-12-12: the 11.0.0 override ran gfx1100 code on the gfx1101 card and was the likely cause of the GPU hangs of 2026-12-05 and 2026-12-12; the debug start runs Kokoro on the CPU, so this line is dead weight, not a live risk |
+
 ## Phases
 | Phase | State | Record or reason |
 |---|---|---|

@@ -1046,7 +1046,7 @@ Test requirements of the checks TC-SLY-009, TC-SLY-016 to 040, TC-API-060 to 067
 - Credibility aspect: measurement conditions
 - Verified by: inspection
 - Status: Approved
-- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge")
+- History: moved here unchanged at the merge 2026-11-27 (G-V4.GRAPHSTORE.TRANSFER, plan.md "At the merge"); 2026-11-29 amendment A-270 (G-V4.EDITPLUS) changes TC-API-066 (REQ-API-066 changed, D-787): a recording stand-in for the move, three more writes; it still writes only to new temporary folders; this text unchanged, Status unchanged
 
 ### TR-TRANSFER-008 – Each check is shown able to fail
 - Applies to: TC-SLY-017, TC-SLY-018, TC-SLY-019, TC-SLY-023, TC-SLY-026, TC-SLY-029, TC-SLY-038, TC-SLY-031
@@ -1335,7 +1335,7 @@ Test requirements of the checks TC-IF-104-28 to 32, TC-API-071 to 080, TC-WFM-19
 - Credibility aspect: reviewer independence
 - Verified by: the diff of the protected folders against `goal/v4` and `plan-baseline-edit` at Verify
 - Status: Approved
-- History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again; 2026-11-29 TC-GA-074, TC-GA-075 and TC-IF-104-32 with the two v3 suite files and the two v3 mocks added to the exceptions by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge"); approved again by the owner in 6cab4776 (A-213); earlier re-approved in 8f5c9bcd (A-212).
+- History: was Approved; 2026-11-29 TC-GA-067 and 069 added to the exceptions by amendment A-212 (D-679, T-06's stop condition), back to Draft for the owner to approve again; 2026-11-29 TC-GA-074, TC-GA-075 and TC-IF-104-32 with the two v3 suite files and the two v3 mocks added to the exceptions by amendment A-213 (D-681, D-682), back to Draft for the owner to approve again; moved here unchanged at the merge 2026-11-29 (G-V4.EDIT, plan.md "At the merge"); approved again by the owner in 6cab4776 (A-213); earlier re-approved in 8f5c9bcd (A-212).; 2026-11-29 amendment A-270 (G-V4.EDITPLUS, joint amendment of G-V4) changes TC-GA-057 and TC-GA-075 in `graph_edit_page.test.mjs`, TC-GA-072's one assertion on Keep's requests in `test_graph_edit_browser.py`, the two v3 suite files (TC-IF-104-33, 34, the fixture `plan.b`) and the two v3 mocks (route 14's order) as TR-EDITPLUS-012 names them; this text unchanged, Status unchanged
 
 ### TR-EDIT-008 – The injected text
 - Applies to: TC-GA-071

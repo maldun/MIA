@@ -1,0 +1,47 @@
+[
+  {
+    "name": "only the dragged steps sent (TC-GA-141)",
+    "file": "graph_app/editor.js",
+    "old": "        const { saved } = await api.saveArrangement(opened.graph.id, viewer.positions());",
+    "new": "        const { saved } = await api.saveArrangement(opened.graph.id, viewer.moved ? viewer.moved() : { 'var.in': viewer.positions()['var.in'] });",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
+    "name": "a failure leaving the band empty (TC-GA-160)",
+    "file": "graph_app/viewer.js",
+    "old": "    say(`${what}: ${reasonOf(err)}.`);      // any other failure",
+    "new": "    // any other failure",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
+    "name": "the arrangement sent before route 9 answers (TC-GA-143)",
+    "file": "graph_app/editor.js",
+    "old": "      try {\n        kept = await api.save(s.id, { graph: present().working, expected_version: s.version, changes: entriesSent() });",
+    "new": "      try {\n        api.saveArrangement(s.id, viewer.positions()).catch(() => {});\n        kept = await api.save(s.id, { graph: present().working, expected_version: s.version, changes: entriesSent() });",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
+    "name": "the arrangement sent after a refused Keep (TC-GA-143)",
+    "file": "graph_app/editor.js",
+    "old": "        if (storeAway(err)) return viewer.storeAway();\n        s.message = refusal('Keep', err);",
+    "new": "        if (storeAway(err)) return viewer.storeAway();\n        api.saveArrangement(s.id, viewer.positions()).catch(() => {});\n        s.message = refusal('Keep', err);",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
+    "name": "the button on an earlier version (TC-GA-144)",
+    "file": "graph_app/editor.js",
+    "old": "opened && opened.version === opened.current && !viewer.playing());",
+    "new": "opened && !viewer.playing());",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  }
+]

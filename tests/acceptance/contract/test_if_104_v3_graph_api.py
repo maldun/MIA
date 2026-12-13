@@ -6,10 +6,10 @@ postgres:16 image or psycopg 3 is missing, TR-EDIT-003). The real provider is VI
 guard that G-V4.EDIT adds; until they exist the real variants fail with the route or the refusal that is missing (red).
 The cases here are golden 9, 10, 14 and 15 (TC-IF-104-28, 29, 31, 32), and since A-230 (G-V4.CONTEXT, D-655, D-656) golden 16 in place of golden 13
 (TC-IF-104-30: a context graph is editable after CONTEXT's merge, a header change makes a version) and golden 17 (TC-IF-104-35: route 8 names the
-record check's refusal, TD-120's target); golden 9 gives the context entry of REQ-API-067. Golden 11 and 12 (copy-step) are written by
-G-V4.EDITPLUS's plan against the same mocks; they are not in this file.
+record check's refusal, TD-120's target); golden 9 gives the context entry of REQ-API-067. Golden 11 and 12 (copy-step of `step.write`; TC-IF-104-33, 34) were added by amendment A-270
+(G-V4.EDITPLUS, D-673, D-800, D-803), corrected to a step `cp2.multi` has.
 The golden store (TR-EDIT-002): v2's store as the v2 suite builds it (`small`, sample.code, sample.broken, cp2.multi with four versions) plus
-`ctx.one`, `plan.b` and `odd.plan`. Accounts: `anna` is made first and is the owner (the golden text's `owner`), `ben` is a second account
+`ctx.one`, `plan.b` (the one data step `var.b`, as the page helper's, A-270) and `odd.plan`. Accounts: `anna` is made first and is the owner (the golden text's `owner`), `ben` is a second account
 (`guest`).
 Run with: python tests/acceptance/contract/test_if_104_v3_graph_api.py
 """
@@ -131,6 +131,13 @@ def put_unknown(backend, gid, kind, versions):
     for v in range(1, versions + 1):
         nodes = [{"id": "%s/n1" % gid, "version": 1}] + ([{"id": "%s/n2" % gid, "version": 1}] if v > 1 else [])
         put("graphs", gid, v, {"id": gid, "data": {"kind": kind, "context_graph_id": "", "testbench_id": "", "description": "a kind from a newer program", "nodes": nodes, "edges": []}})
+
+
+def plan_b():
+    """plan.b, a second workflow graph with the one data step var.b and no connection, as EDIT_VERSIONS of tests/helpers/graph_edit_page.mjs
+    (A-270, D-803: the step copied by golden 11 must not be a step of plan.b already)"""
+    return {"id": "plan.b", "context_graph_id": "ctx", "testbench_id": "tb", "description": "a second workflow graph",
+            "nodes": [{"id": "var.b", "data": {"type": "data", "value": "b"}}], "edges": []}
 
 
 def body(graph):
@@ -275,6 +282,15 @@ class RealV3:
     def save_arrangement(self, s, graph_id, positions):
         return self._call(s, "PUT", "/api/v2/graphs/%s/arrangement" % graph_id, {"positions": positions})
 
+    def copy_step(self, s, graph_id, step, target, name=None, version=None):
+        """route 14 (A-270): the body as the mock's arguments; `name` and `version` sent only when given"""
+        sent = {"step": step, "target": target}
+        if name is not None:
+            sent["name"] = name
+        if version is not None:
+            sent["version"] = version
+        return self._call(s, "POST", "/api/v2/graphs/%s/copy-step" % graph_id, sent)
+
 
 def each_store(test):
     """marks a case; the class decorator turns it into <name>_mock, <name>_files and <name>_postgres"""
@@ -300,16 +316,14 @@ def three_ways(cls):
 
 def golden_store(api):
     """the golden store of IF-104 v3 (TR-EDIT-002): v2's graphs, cp2.multi with four versions (version n names the tool t<n>; 1 and 3 by anna,
-    2 and 4 by ben), ctx.one with two versions, plan.b, and odd.plan (kind plan, two versions by `newer`)"""
+    2 and 4 by ben), ctx.one with two versions, plan.b (one data step var.b, A-270), and odd.plan (kind plan, two versions by `newer`)"""
     api.seed(SAMPLE_CODE, "anna")
     api.seed(SAMPLE_BROKEN, "anna")
     for n, author in ((1, "anna"), (2, "ben"), (3, "anna"), (4, "ben")):
         api.seed(small("cp2.multi", "t%d" % n), author)
     api.seed(ctx_one("water boils at 100 C"), "anna")
     api.seed(ctx_one("water boils at 100 C at sea level"), "anna")
-    plan_b = small("plan.b", "tool.a")
-    plan_b["description"] = "a second workflow"
-    api.seed(plan_b, "anna")
+    api.seed(plan_b(), "anna")
     if isinstance(api, RealV3):
         api.seed_unknown()
     else:
@@ -474,6 +488,70 @@ class GraphApiV3Contract(unittest.TestCase):
         last = api.changes(anna, "cp2.multi")[-1]
         self.assertEqual((last["version"], last["kind"], last["from_version"]), (6, "editor", 5))
         self.assertEqual(last["entries"], [dict(entry, n=1)])
+
+    @mark.req("IF-104", "REQ-API-096", "REQ-API-097", "REQ-API-101")
+    @each_store
+    def test_copy_of_a_step_is_an_independent_new_version_of_the_target(self, api):
+        """TC-IF-104-33 golden 11 (corrected by A-270): the owner copies step.write of cp2.multi into plan.b: plan.b gets version 2 with the step, no
+        connection and one add_step entry of an editor's record; the answer has no copy key; a later change of the source leaves the copy as it was.
+        Example: copy -> {"graph": "plan.b", "step": "step.write", "version": 2, "changed": true}; plan.b v2 steps var.b, step.write (tool t4);
+        changes of plan.b: version 2, kind editor, from 1, [add_step step.write]; cp2.multi saved with tool.a as version 5 -> plan.b's step still t4."""
+        # Given the golden store (plan.b at version 1 with the one step var.b, cp2.multi at version 4 whose step.write names the tool t4), no copy set
+        golden_store(api)
+        anna = api.login("anna", "pw-anna")
+        source = api.read_graph(anna, "cp2.multi")["graph"]
+        written = next(n for n in source["nodes"] if n["id"] == "step.write")["data"]
+        self.assertEqual(written, {"type": "transform", "toolbox_id": "t4"})        # the value compared below, so the check can fail
+        # When anna copies step.write of cp2.multi into plan.b
+        answer = api.copy_step(anna, "cp2.multi", "step.write", "plan.b")
+        # Then the answer is exactly the new version of plan.b, with no `copy` key (no copy is set)
+        self.assertEqual(answer, {"graph": "plan.b", "step": "step.write", "version": 2, "changed": True})
+        # And plan.b version 2 holds var.b and step.write with cp2.multi's data, and no connection at it
+        shown = api.read_graph(anna, "plan.b")
+        self.assertEqual((shown["version"], shown["current"]), (2, 2))
+        self.assertEqual([(n["id"], n["data"]) for n in shown["graph"]["nodes"]],
+                         [("var.b", {"type": "data", "value": "b"}), ("step.write", written)])
+        self.assertEqual(shown["graph"]["edges"], [])
+        # And the record of changes of plan.b names version 2 as an editor's record from version 1 with one add_step entry
+        last = api.changes(anna, "plan.b")[-1]
+        self.assertEqual((last["version"], last["kind"], last["from_version"]), (2, "editor", 1))
+        self.assertEqual([(e["op"], e["target"], e["before"], e["after"]) for e in last["entries"]], [("add_step", "step.write", None, written)])
+        # And cp2.multi kept its versions 1 to 4
+        self.assertEqual(sorted(v["version"] for v in api.versions(anna, "cp2.multi")), [1, 2, 3, 4])
+        # When anna later saves cp2.multi with step.write's tool changed to tool.a
+        self.assertEqual(api.save(anna, "cp2.multi", body(small("cp2.multi", "tool.a")), expected_version=4)["version"], 5)
+        # Then plan.b's step.write still names t4: the copy is independent
+        after = api.read_graph(anna, "plan.b")
+        self.assertEqual(after["version"], 2)
+        self.assertEqual(next(n for n in after["graph"]["nodes"] if n["id"] == "step.write")["data"], written)
+
+    @mark.req("IF-104", "REQ-API-098", "REQ-API-099", "REQ-API-101")
+    @each_store
+    def test_copy_refusals_write_nothing(self, api):
+        """TC-IF-104-34 golden 12 (corrected by A-270): after golden 11, copying step.write into plan.b again is 409 name_taken; into cp2.multi 422
+        same_graph; into ctx.one 422 kinds_differ with both kinds, also with an empty name; no store holds a new version.
+        Example: name_taken {"name": "step.write"}; same_graph; kinds_differ {"from_kind": "workflow", "to_kind": "context"} for name None and "";
+        versions afterwards: plan.b 2, cp2.multi 4, ctx.one 2."""
+        # Given the store after golden 11 (plan.b at version 2 with step.write)
+        golden_store(api)
+        anna = api.login("anna", "pw-anna")
+        api.copy_step(anna, "cp2.multi", "step.write", "plan.b")
+        before = {g: len(api.versions(anna, g)) for g in ("plan.b", "cp2.multi", "ctx.one")}
+        self.assertEqual(before, {"plan.b": 2, "cp2.multi": 4, "ctx.one": 2})
+        # When anna copies step.write into plan.b again, into cp2.multi itself, and into the context graph ctx.one without a name and with ""
+        taken = error_of(lambda: api.copy_step(anna, "cp2.multi", "step.write", "plan.b"), "second copy of step.write into plan.b")
+        same = error_of(lambda: api.copy_step(anna, "cp2.multi", "step.write", "cp2.multi"), "copy into the graph itself")
+        kinds = error_of(lambda: api.copy_step(anna, "cp2.multi", "step.write", "ctx.one"), "copy into a context graph")
+        kinds_empty = error_of(lambda: api.copy_step(anna, "cp2.multi", "step.write", "ctx.one", name=""), "copy into a context graph with an empty name")
+        # Then each is refused with its status, signal and fields
+        self.assertEqual((taken.status, taken.code, taken.detail), (409, "name_taken", {"name": "step.write"}))
+        self.assertEqual((same.status, same.code), (422, "same_graph"))
+        both = {"from_kind": "workflow", "to_kind": "context"}
+        self.assertEqual((kinds.status, kinds.code, kinds.detail), (422, "kinds_differ", both))
+        # And two kinds are refused before the name is looked at (REQ-API-098, the order of A-270)
+        self.assertEqual((kinds_empty.status, kinds_empty.code, kinds_empty.detail), (422, "kinds_differ", both))
+        # And no version was written
+        self.assertEqual({g: len(api.versions(anna, g)) for g in before}, before)
 
     @mark.req("IF-104", "HR-008")
     @each_store

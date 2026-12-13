@@ -91,11 +91,13 @@ test('REQ-GA-023: the store notice is one line and goes away once the store answ
   assert.equal(root.querySelectorAll('[data-graph-id]').length, 2);
 });
 
-test('REQ-GA-022: other failures are not swallowed', async () => {
-  // Example: a 500 on the list rejects start.
+test('REQ-GA-022, REQ-GA-045 (changed): other failures are not swallowed; one band line names them', async () => {
+  // Example: a 500 on the list -> start does not reject; the band reads "The list of graphs could not be loaded: 500." (was: start rejected, TD-91).
   // Given a list route answering 500
-  const { viewer } = page({ listGraphs: refused(500, null) });
+  const { root, viewer } = page({ listGraphs: refused(500, null) });
   // When the page starts
-  // Then the failure reaches the caller
-  await assert.rejects(viewer.start(), (err) => err.status === 500);
+  await viewer.start();
+  // Then the failure is said in the band
+  const lines = root.querySelectorAll('[data-status-band] [data-band-line]').map((l) => l.textContent);
+  assert.deepEqual(lines, ['The list of graphs could not be loaded: 500.']);
 });

@@ -16,6 +16,8 @@ import graph_model                           # noqa: E402
 from markers import mark                     # noqa: E402
 from storage import Storage                  # noqa: E402
 from storage_files import FileBackend        # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))
+from editplus_stores import put_raw          # noqa: E402
 
 ORIGIN = "http://localhost"
 
@@ -510,6 +512,71 @@ class RecordOfChanges(Stored):
         self.assertEqual(self.web.get("/api/v2/graphs/g.none/changes").status_code, 404)
 
 
+class CopyStepRoute(Stored):
+    """route 14 beyond the contract and acceptance cases (G-V4.EDITPLUS T-01): the defaults, an unknown graph or version, a name that is no text"""
+
+    def setUp(self):
+        super().setUp()
+        two = small("g.two")
+        two["nodes"], two["edges"] = two["nodes"][:1], []
+        graph_model.GraphModel(Storage(self.backend), author="anna").save_graph(two)
+
+    def copy(self, payload, source="g.one"):
+        answer = self.web.post("/api/v2/graphs/%s/copy-step" % source, json=payload, headers={"Origin": ORIGIN})
+        return answer.status_code, answer.get_json()
+
+    def counts(self):
+        return {g: len(Storage(self.backend).history("graphs", g)) for g in ("g.one", "g.two")}
+
+    @mark.req("REQ-API-096")
+    def test_copy_takes_the_steps_id_and_the_current_version_by_default(self):
+        """Example: copy {step: step.a, target: g.two} -> {graph: g.two, step: step.a, version: 2, changed: true}; g.two's step.a names tool.a."""
+        # Given g.one (var.in -> step.a) and g.two holding only var.in
+        # When step.a is copied into g.two without name and version
+        status, answer = self.copy({"step": "step.a", "target": "g.two"})
+        # Then g.two version 2 holds step.a with g.one's data and no connection; g.one is unchanged
+        self.assertEqual((status, answer), (200, {"graph": "g.two", "step": "step.a", "version": 2, "changed": True}))
+        shown = self.web.get("/api/v2/graphs/g.two").get_json()
+        self.assertEqual([(n["id"], n["data"]) for n in shown["graph"]["nodes"]],
+                         [("var.in", {"type": "data", "value": "x"}), ("step.a", {"type": "transform", "toolbox_id": "tool.a"})])
+        self.assertEqual((shown["graph"]["edges"], self.counts()), ([], {"g.one": 1, "g.two": 2}))
+
+    @mark.req("REQ-API-099")
+    def test_unknown_graph_version_or_name_type_writes_nothing(self):
+        """Example: target g.none -> 404 not_found; version 9 -> 404 not_found {detail: version}; name 5 -> 422 invalid {detail: name}."""
+        # Given g.one and g.two at one version each
+        # When a copy names an unknown target, an unknown source version, and a name that is no text
+        rows = [self.copy({"step": "step.a", "target": "g.none"}), self.copy({"step": "step.a", "target": "g.two"}, source="g.none"),
+                self.copy({"step": "step.a", "target": "g.two", "version": 9}), self.copy({"step": "step.a", "target": "g.two", "name": 5})]
+        # Then each is refused with its row and nothing is written
+        self.assertEqual(rows, [(404, {"error": "not_found"}), (404, {"error": "not_found"}), (404, {"error": "not_found", "detail": "version"}),
+                                (422, {"error": "invalid", "detail": "name"})])
+        self.assertEqual(self.counts(), {"g.one": 1, "g.two": 1})
+
+    def store_kinds(self):
+        for gid, kind in (("d.one", "demo"), ("d.two", "demo"), ("p.one", "plan")):
+            graph = small(gid)
+            graph["kind"] = kind
+            put_raw(self.backend, graph)                 # around the Storage layer: a kind the rules refuse can not be saved; not_editable has its acceptance case
+
+    @mark.req("REQ-API-099")
+    def test_kind_refusals_come_before_the_version_is_read(self):
+        """Example: d.one (kind demo, not in the registry here) step.a -> d.two with version 5: 422 unknown_kind, not 404; kinds differ with version 5: 422 kinds_differ; editable with version 5: 404 version."""
+        # Given graphs of the kinds demo, plan (both unknown to this registry) and workflow, each at one version
+        self.store_kinds()
+        before = {g: len(Storage(self.backend).history("graphs", g)) for g in ("d.one", "d.two", "p.one", "g.one", "g.two")}
+        # When copies name a version the source graph does not have
+        rows = [self.copy({"step": "step.a", "target": "d.two", "version": 5}, source="d.one"),
+                self.copy({"step": "step.a", "target": "p.one", "version": 5}, source="d.one"),
+                self.copy({"step": "step.a", "target": "g.two", "version": 5}, source="d.one"),
+                self.copy({"step": "step.a", "target": "g.two", "version": 5}, source="g.one")]
+        # Then the kind refusals of IF-104 v3 come first, an editable pair still answers 404 version, and nothing is written
+        self.assertEqual([r[0] for r in rows], [422, 422, 422, 404])
+        self.assertEqual([r[1]["error"] for r in rows], ["unknown_kind", "kinds_differ", "kinds_differ", "not_found"])
+        self.assertEqual(rows[3][1].get("detail"), "version")
+        self.assertEqual(before, {g: len(Storage(self.backend).history("graphs", g)) for g in before})
+
+
 class CopySet(unittest.TestCase):
     """create_app(copy, ..., live=open_live): reads from the copy, writes to the live store, the real store answer (T-06, D-470)"""
 
@@ -545,14 +612,16 @@ class CopySet(unittest.TestCase):
         self.assertEqual(web.get("/api/v2/store").get_json(),
                          {"store": "files", "reachable": True, "shown": "copy", "live_reachable": True, "lag": {"graphs": 1, "since": since}})
 
-    @mark.req("REQ-API-060")
+    @mark.req("REQ-API-060", "REQ-API-102")
     def test_a_save_goes_to_the_live_store(self):
-        """Example: a save on live version 2 -> live version 3, the copy stays at 1 (writes go to the live store, D-544)."""
+        """Example: a save on live version 2 -> live version 3, then moved into the copy: the copy at 3 too, the answer says copy "moved"
+        (writes go to the live store, D-544; the copy follows by the move, D-787 changed REQ-API-066)."""
         graph = small("g.one")
         graph["nodes"][1]["data"]["toolbox_id"] = "tool.c"
         answer = self.web().put("/api/v2/graphs/g.one", json={"graph": sent(graph), "expected_version": 2}, headers={"Origin": ORIGIN})
         self.assertEqual(answer.status_code, 200, answer.get_json())
-        self.assertEqual((len(self.live.versions("graphs", "g.one")), len(self.copy.versions("graphs", "g.one"))), (3, 1))
+        self.assertEqual(answer.get_json()["copy"], "moved")
+        self.assertEqual((len(self.live.versions("graphs", "g.one")), len(self.copy.versions("graphs", "g.one"))), (3, 3))
 
     @mark.req("REQ-API-063", "REQ-API-064")
     def test_a_live_store_that_does_not_answer(self):
