@@ -8,7 +8,7 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 | Order | Group | What it covers | Requirements | Review |
 |---|---|---|---|---|
 | 1 | GR | Five graphs, their headers, sources, edits (FR-122, FR-125) | REQ-RCX-001, REQ-RCX-002, REQ-RCX-003, REQ-RCX-004, REQ-RCX-005, REQ-RCX-030, REQ-RCX-031 | discuss – the owner sees the graphs and the editor |
-| 2 | RT | The registry of fields, the choice of the graph, the failure cases, a new field (HR-004, HR-019) | REQ-RCX-006, REQ-RCX-007, REQ-RCX-008, REQ-RCX-009, REQ-RCX-010, REQ-RCX-011, REQ-RCX-033 | discuss – the owner designed the routing |
+| 2 | RT | The registry of fields, the choice of the graph, the failure cases, a new field (HR-004, HR-019) | REQ-RCX-006, REQ-RCX-007, REQ-RCX-008, REQ-RCX-009, REQ-RCX-010, REQ-RCX-011, REQ-RCX-033, REQ-RCX-034 | discuss – the owner designed the routing |
 | 3 | RD | The read, what reaches the prompt, permissions (HR-002, HR-005) | REQ-RCX-012, REQ-RCX-013, REQ-RCX-014, REQ-RCX-015, REQ-RCX-016, REQ-RCX-017 | accept – the existing read stage, checked by the same helpers |
 | 4 | SK | The five skills and their versions (HR-001, HR-004) | REQ-RCX-018, REQ-RCX-019, REQ-RCX-020, REQ-RCX-021, REQ-RCX-022, REQ-RCX-023, REQ-RCX-032 | discuss – decides what the owner's skills do |
 | 5 | RC | Record, limits and the comparison (HR-006, HR-007, NFR-032, NFR-033) | REQ-RCX-024, REQ-RCX-025, REQ-RCX-026, REQ-RCX-027, REQ-RCX-028 | discuss – the owner reads the record and sees the limits |
@@ -509,3 +509,19 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Binding: fixed
 - Status: Approved
 - History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new (D-986); Approved in batch in Emacs on 2026-12-13
+
+### REQ-RCX-034 – A registry without a confirmed item leaves no field text
+- Level: low   Subject: TaskRuntime
+- Node: N-2.4.1
+- Group: RT
+- Text: If ctx.fields holds no confirmed item, then the Pipeline runner shall run the model step with an empty field paragraph.
+- Rationale: an emptied or still unconfirmed registry must not stop a review; spike S-4 (research.md)
+- Parent: HR-004
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with a registry that has no item, and with a registry whose only item is marked proposed, the run ends done and the field paragraph is empty (exact)
+- Verified by: TC-RCX-004
+- Binding: fixed
+- Status: Draft
+- History: G-V4.REVIEWCTX Plan step 3, 2026-12-13, new (edge case found while writing the test spec)
+

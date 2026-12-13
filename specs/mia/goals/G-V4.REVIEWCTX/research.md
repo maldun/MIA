@@ -37,3 +37,8 @@ Throwaway, in memory, fake model, as S-1; nothing kept. Pipeline copy with four 
 - **Finding S-3:** `code.pick_field` is not available on the old runner (it is registered for converted pipelines only); the dotted reference replaces it. The read stage ranks by word overlap and keeps ties in graph order (`context_builder.py:636-650`), which is why the item `other` must come first.
 - **Not shown:** real questions and real keywords; two fields with equal overlap beyond the tie rule; the converted path.
 
+## Spike S-4 (Plan step 3, 2026-12-13): the failure cases of the registry route
+Throwaway, in memory, as S-2, with `"on_error": "default"` and a default value on each of the three read nodes (empty text; for the registry the default item list names `ctx.none`).
+- **Result:** the run ended `done` in all seven cases. Normal: both paragraphs filled. Registry with no item, registry with only a proposed item, registry read raising, field graph read raising, field graph missing: the field paragraph empty, the review paragraph filled. Review graph read raising: the review paragraph empty, the field paragraph filled. A wire reference that cannot be resolved (`$registry.items.0.graph` on an empty registry) is caught by the `on_error` of the node that holds it (`pipeline.py`, the try around the node, lines 452 to 462).
+- **Consequence:** REQ-RCX-010, 011 and the new REQ-RCX-034 are met by library data (`on_error` and `default` in the pipeline file); no code.
+
