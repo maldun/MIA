@@ -18,10 +18,10 @@ Six new contracts in `contracts/` (protected; the owner installs them), numbers 
 
 ## Four lifted interfaces keep their numbers (owner's choice, 2026-12-13)
 - **IF-202 Run** and **IF-105 Evaluation:** content unchanged; provider and consumers are named the core and the agents instead of N-2.4 and N-4.1. No new version.
-- **IF-102 Storage, v10 (proposal):** no new operation. The layer is built with the agent's table sets (`Storage(backend, tables=[…])`, IF-407) instead of MIA's record tables; `categories()` is read from the registered sets; own records per agent name space (IF-407, FR-121); the layer owns its clock and imports nothing of MIA (finding 3). Consumers: every agent.
-- **IF-203 Workflow library, v4 (proposal):** the edit semantics of a graph change (rule problems, derive, apply, playback, restore) and the graph read and write services (`GraphReader`, `GraphWriter`) are services of the core without HTTP; the IF-104 routes translate to them and add no rule (FR-116, HR-006); `restore_graph` no longer imports the web module (finding 2). Results, refusals and records are those of today's routes.
+- **IF-102 Storage, v10 (accepted 2026-12-13):** no new operation. The layer is built with the agent's table sets (`Storage(backend, tables=[…])`, IF-407) instead of MIA's record tables; `categories()` is read from the registered sets; own records per agent name space (IF-407, FR-121); the layer owns its clock and imports nothing of MIA (finding 3). Consumers: every agent.
+- **IF-203 Workflow library, v5 (accepted 2026-12-13; v4 is CONTEXT's draft):** the edit semantics of a graph change (rule problems, derive, apply, playback, restore) and the graph read and write services (`GraphReader`, `GraphWriter`) are services of the core without HTTP; the IF-104 routes translate to them and add no rule (FR-116, HR-006); `restore_graph` no longer imports the web module (finding 2). Results, refusals and records are those of today's routes.
 
-The files of these two versions are written when the owner has decided the shapes below; they are changes of existing protected files.
+The files of these two versions are staged as changed copies: `contracts/IF-102-storage-interface.md` (new section and version row) and `contracts/IF-203-workflow-library.md` (new section and version row).
 
 ## Second batch: mocks and suites (staged, not installed)
 | File (staged under `specs/mia/amendments/A-321/`, installs to the same path) | What |
