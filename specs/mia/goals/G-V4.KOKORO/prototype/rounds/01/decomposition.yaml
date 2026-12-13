@@ -1,0 +1,56 @@
+# Light decomposition of the KOKORO prototype, round 01 (D-968: nodes are closed systems, they talk only through their interfaces; rule 7 of the decomposition skill).
+# Prototype record: not checked by decomp_check.py, not an amendment of specs/mia/decomposition.yaml. Interface IDs are the existing ones of specs/mia (IF-101 to IF-107, IF-203, IF-301, IF-302)
+# plus names of this prototype's own boundary (P-1 to P-3, no register ID yet; Plan reserves real ones).
+prototype: G-V4.KOKORO round 01
+status: Draft (prototype)
+nodes:
+  - id: K-core
+    name: Core (the library every agent builds on)
+    modules: [storage, storage_files, storage_postgres, core_tables, graph_tables, graph_model, graph_rules, graph_rule_set, graph_edit, graph_service, pipeline, pipeline_model, core, toolbox, workflow_library, context_builder, harness, agent_registry, kokoro_setup]
+    provides:
+      - {interface: IF-102, what: store (put, get, history, ids, delete, categories, subscribe)}
+      - {interface: IF-103, what: model chat (chat(messages, schema, model, profile, options))}
+      - {interface: IF-301, what: graph tables and rules}
+      - {interface: IF-302, what: core record tables}
+      - {interface: P-1, what: "set-up function: settings in, services out (kokoro_setup.build)"}
+      - {interface: P-2, what: "registration: storage.register_tables / TableSet, agent_registry.AgentParts"}
+      - {interface: P-3, what: "graph services without HTTP (GraphReader, GraphWriter, BuilderRuns) and pure edit semantics (graph_edit)"}
+    consumes: []
+    why: the part another agent reuses; it must be importable with no MIA, web or voice module (checked by the import scan).
+  - id: K-mia
+    name: MIA (the first agent)
+    modules: [record_tables, mia_registrations, persona, behaviour, skill_digest, digest_score, communicator, chat_log, chat_service]
+    provides: []
+    consumes:
+      - {interface: P-1, from: K-core}
+      - {interface: P-2, from: K-core, what: "her tables (record_tables.table_set), her speech rules as functions and her two scorers as targets (mia_registrations.parts)"}
+    why: everything that makes her MIA; today still loaded by name as the default registration (agent_registry.DEFAULT_AGENT, storage.DEFAULT_AGENT_TABLES) so that nothing changes for existing callers.
+  - id: K-web
+    name: Web (MIA's interface)
+    modules: [web_app, accounts_api, chat_api, items_api, files_api, presets_api, trust_persona_api]
+    provides: [{interface: IF-101, what: chat API}]
+    consumes:
+      - {interface: P-1, from: K-core}
+      - {interface: P-3, from: K-core}
+      - {interface: IF-104, from: K-graphweb}
+    why: transport, sessions, sockets; untouched in this round (web_app.py still wires everything itself).
+  - id: K-graphweb
+    name: Graph web part (optional, D-963)
+    modules: [graph_api_v2, graph_api, graph_app]
+    provides: [{interface: IF-104, what: "graph routes under /api/v2 and builder routes under /api/builder (IF-106)"}]
+    consumes:
+      - {interface: P-3, from: K-core, what: "the services the routes translate to HTTP"}
+      - {interface: guard, from: the agent, what: "g.account and is_owner(account): who may read, who may change"}
+    why: the pages keep no accounts; any agent mounts the routes behind its own login (graph-pages-walkthrough.md).
+  - id: K-hello
+    name: Hello Agent (the second agent)
+    modules: [prototype/hello_agent.py]
+    provides: []
+    consumes:
+      - {interface: P-1, from: K-core}
+      - {interface: P-2, from: K-core}
+      - {interface: P-3, from: K-core}
+    why: shows that the core alone is enough; imports no module of K-mia, K-web or K-graphweb.
+rules:
+  - nodes are closed: K-core imports nothing of K-mia, K-web or K-graphweb (import scan before and after in prototype-report.md).
+  - known holes, not closed in this round: agent_registry.DEFAULT_AGENT and storage.DEFAULT_AGENT_TABLES name MIA's module as a string (the default for existing callers); Communicator keeps its own profile table beside ModelProfiles; web_app.py does not call kokoro_setup.
