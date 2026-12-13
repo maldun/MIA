@@ -283,9 +283,7 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Acceptance criterion: choosing `cp2.multi` draws version 4; choosing `cp2.multi` and then `plan.b` with the mock answering `plan.b` first and `cp2.multi` 200 ms later: `plan.b` is drawn and stays drawn, and the status bar names `plan.b` (exact)
 - Verified by: TC-GA-017 (witness of AC-009), TC-GA-161 (TD-94's target check)
 - Status: Approved
-- Relaxed: TD-94
-- Target: the requirement as written, without the known gap (answers that arrive out of order when two graphs are opened quickly are not guarded (V-14 item 11); see TD-94)
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-94; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-94's Target (HR-011, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-94; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-94's Target (HR-011, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); at the merge 2026-12-13 TD-94 closed and its Relaxed and Target lines removed (G-V4.EDITPLUS, plan.md "At the merge")
 
 ### REQ-GA-022 – Not logged in
 - Level: low   Subject: GraphApp
@@ -324,9 +322,7 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Acceptance criterion: with the mock answering 404 for a listed graph, 500, and no answer, on opening `cp2.multi` and on "Save arrangement": the band names each time what failed ("The graph could not be loaded" or "The arrangement could not be saved") and the reason (`not_found`, `500`, "MIA does not answer"); the picture and the places shown before stay (exact)
 - Verified by: TC-GA-160 (TD-91's target check)
 - Status: Approved
-- Relaxed: TD-91
-- Target: the requirement as written (see TD-91)
-- History: D-502 (merge of G-V4.VIEW, 2026-11-25), new (Verify V-11); deferred to the Plan of G-V4.EDIT (TD-91), carried by G-V4.EDITPLUS (D-608); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-91's Target, widened to every route (HR-010, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- History: D-502 (merge of G-V4.VIEW, 2026-11-25), new (Verify V-11); deferred to the Plan of G-V4.EDIT (TD-91), carried by G-V4.EDITPLUS (D-608); G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-91's Target, widened to every route (HR-010, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); at the merge 2026-12-13 TD-91 closed and its Relaxed and Target lines removed (G-V4.EDITPLUS, plan.md "At the merge")
 
 ### REQ-GA-024 – Every step and connection
 - Level: low   Subject: GraphApp
@@ -380,9 +376,7 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Acceptance criterion: in sample.code the hostile step carries the marks untrusted and code; step.check and loop.review (trusted) carry none (exact)
 - Verified by: TC-GA-024 (witness of AC-011), TC-GA-162
 - Status: Approved
-- Relaxed: TD-92
-- Target: the requirement as written, without the known gap (the dashed `--danger` border of an untrusted step looks like a missing step's dashes (V-14 item 1); see TD-92)
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-92; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed: the Relaxed mark dropped, the gap closed by REQ-GA-158 (HR-012, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-92; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed: the Relaxed mark dropped, the gap closed by REQ-GA-158 (HR-012, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); at the merge 2026-12-13 TD-92 closed and its Relaxed and Target lines removed (G-V4.EDITPLUS, plan.md "At the merge")
 
 ### REQ-GA-028 – A graph of another kind
 - Level: low   Subject: GraphApp
@@ -531,9 +525,7 @@ Terms (store setting, owner, record of changes, entry, what cannot be drawn): se
 - Acceptance criterion: selecting the hostile step of sample.code shows untrusted, no lifecycle, "it is not in the toolbox", not changed, holds code; selecting a transform step whose step data carries no trust shows the same five fields, trust untrusted with its reason (exact)
 - Verified by: TC-GA-029, TC-GA-164 (TD-93's target check)
 - Status: Approved
-- Relaxed: TD-93
-- Target: the requirement as written, without the known gap (a transform step without trust is marked untrusted, but its trust fields are hidden in the left column (V-14 item 10); see TD-93)
-- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-93; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-93's Target (HR-013, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13)
+- History: G-V4.VIEW Plan step 1b, 2026-11-22, new; Verified with G-V4.VIEW; D-502 (2026-11-25): Relaxed TD-93; G-V4.EDITPLUS Plan step 1b, 2026-11-29, change proposed to TD-93's Target (HR-013, D-600 (2)), for the owner's approval; Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); moved here from `specs/mia/goals/G-V4.EDITPLUS/requirements.md` at the merge (2026-12-13); at the merge 2026-12-13 TD-93 closed and its Relaxed and Target lines removed (G-V4.EDITPLUS, plan.md "At the merge")
 
 ### REQ-GA-038 – The history list
 - Level: low   Subject: GraphApp

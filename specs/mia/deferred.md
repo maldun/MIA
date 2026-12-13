@@ -572,8 +572,11 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
 - Target check: TC-GA-160 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (2), 2026-11-25
+- Closed by: G-V4.EDITPLUS, REQ-GA-045 (changed), D-608, D-783
 - Sign-off: [X]
-- Status: open
+- Closing sign-off: [x] (Mal'Dun Finsterschreck, 2026-12-13)
+- Status: done
+- Closed: 2026-12-13, at G-V4.EDITPLUS's Commit (staged by `tools/apply_merge_g_v4_editplus.sh`, installed by the owner; done with the merge of `goal/v4.editplus` into `goal/v4`, `7387efc4`): the target is built (REQ-GA-045 widened to every route, one status-band line names the failure and its reason, the picture stays) and its target check is green on `goal/v4.editplus`: TC-GA-160; verified by the Verify of G-V4.EDITPLUS (`verification-report.md`, approved by the owner 2026-12-13)
 
 ## TD-92 – An untrusted step's dashed border looks like a missing step
 - Kind: defer
@@ -587,8 +590,11 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
 - Target check: TC-GA-162, TC-GA-163 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (3), 2026-11-25
+- Closed by: G-V4.EDITPLUS, REQ-GA-027 (changed), REQ-GA-158, D-608, D-783, D-796
 - Sign-off: [X]
-- Status: open
+- Closing sign-off: [x] (Mal'Dun Finsterschreck, 2026-12-13)
+- Status: done
+- Closed: 2026-12-13, at G-V4.EDITPLUS's Commit (staged by `tools/apply_merge_g_v4_editplus.sh`, installed by the owner; done with the merge of `goal/v4.editplus` into `goal/v4`, `7387efc4`): the target is built (an untrusted step is told from a missing one by its border colour, `--danger` in both themes) and its target checks are green on `goal/v4.editplus`: TC-GA-162 (page) and TC-GA-163 (Firefox, light and dark); verified by the Verify of G-V4.EDITPLUS (`verification-report.md`, approved by the owner 2026-12-13); the owner's Firefox look at REQ-GA-158 (F-4) is done, no change wanted (`merge-request.md`)
 
 ## TD-93 – A transform step without trust hides its trust fields
 - Kind: defer
@@ -602,8 +608,11 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
 - Target check: TC-GA-164 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (3), 2026-11-25
+- Closed by: G-V4.EDITPLUS, REQ-GA-037 (changed), D-608, D-783
 - Sign-off: [X]
-- Status: open
+- Closing sign-off: [x] (Mal'Dun Finsterschreck, 2026-12-13)
+- Status: done
+- Closed: 2026-12-13, at G-V4.EDITPLUS's Commit (staged by `tools/apply_merge_g_v4_editplus.sh`, installed by the owner; done with the merge of `goal/v4.editplus` into `goal/v4`, `7387efc4`): the target is built (the trust fields of every processing step are shown, also of a transform step without trust data of its own) and its target check is green on `goal/v4.editplus`: TC-GA-164; verified by the Verify of G-V4.EDITPLUS (`verification-report.md`, approved by the owner 2026-12-13)
 
 ## TD-94 – Answers that arrive out of order when two graphs are opened quickly
 - Kind: defer
@@ -617,8 +626,11 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
 - Target check: TC-GA-161 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (3), 2026-11-25
+- Closed by: G-V4.EDITPLUS, REQ-GA-021 (changed), D-608, D-783
 - Sign-off: [X]
-- Status: open
+- Closing sign-off: [x] (Mal'Dun Finsterschreck, 2026-12-13)
+- Status: done
+- Closed: 2026-12-13, at G-V4.EDITPLUS's Commit (staged by `tools/apply_merge_g_v4_editplus.sh`, installed by the owner; done with the merge of `goal/v4.editplus` into `goal/v4`, `7387efc4`): the target is built (only the graph chosen last is drawn; an answer for an earlier choice is dropped) and its target check is green on `goal/v4.editplus`: TC-GA-161; verified by the Verify of G-V4.EDITPLUS (`verification-report.md`, approved by the owner 2026-12-13)
 
 ## TD-95 – An empty toolbox reason becomes "it is in the toolbox"
 - Kind: defer
