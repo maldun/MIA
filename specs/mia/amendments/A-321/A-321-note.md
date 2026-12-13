@@ -4,7 +4,7 @@
 **Proposed by:** agent, 2026-12-13   **Decided by:** owner (D-978; numbering and order: questionnaire 2026-12-13)
 **Kind:** none (new interfaces and two widened versions; no fixed requirement changes yet)
 
-## What it contains (first batch: contracts only)
+## What it contains (first batch: contracts accepted 2026-12-13; mocks and suites drafted the same day)
 Six new contracts in `contracts/` (protected; the owner installs them), numbers from the register (IF-406 to IF-411):
 
 | IF | Port of the core (preview name) | Provider | Consumers | Source in the prototype |
@@ -23,8 +23,17 @@ Six new contracts in `contracts/` (protected; the owner installs them), numbers 
 
 The files of these two versions are written when the owner has decided the shapes below; they are changes of existing protected files.
 
-## Still to come, only for what the owner accepts
-Mocks (`tests/helpers/mocks/if_4nn_*.py`) and contract suites (`tests/acceptance/contract/test_if_4nn_*.py`), the entries of the six interfaces and the per-module code paths in `decomposition.yaml`, the test requirements, scenarios and the `apply_amendment_a321.sh` script. The D-973 amendment for the protected tests that use MIA's module-level defaults is a separate one (step 5).
+## Second batch: mocks and suites (staged, not installed)
+| File (staged under `specs/mia/amendments/A-321/`, installs to the same path) | What |
+|---|---|
+| `tests/helpers/mocks/if_406_core_setup.py` to `if_410_access_check.py` | five mocks, complexity 1 to 3; IF-411 has none (an external server) |
+| `tests/acceptance/contract/test_if_406_…` to `test_if_411_…` | six suites, 22 checks `TC-IF-406-01` to `TC-IF-411-03`, IDs from the register; each runs on the mock (stage 1, green) and on the real provider (stage 2, skipped with a stated reason until SEAMS builds it) |
+| `tests/helpers/contract.py` | a changed copy of the protected helper: the mock branches and the "not ready" reasons of IF-406 to IF-410 (22 changed lines) |
+
+Checked in a scratch tree outside the repository: every suite passes on its mock (stage 1) and skips on the real side with its reason; `test_doc_check.py` reports 0 errors; the IF-411 suite ran on a throw-away postgres:16 (two checks ok, the name-space check skipped by design until IF-407 is built in the Storage layer). TC-IF-411-03 and the real sides are red-by-skip, as the existing contract suites are before their node is integrated.
+
+## Still to come
+IF-102 v10 and IF-203 v4 (files, once the owner decides their shapes), the entries of the six interfaces and the per-module code paths in `decomposition.yaml`, the test requirements and the scenarios of the 22 checks (`test-spec.md`), and `tools/apply_amendment_a321.sh`. The D-973 amendment for the protected tests that use MIA's module-level defaults is a separate one (step 5).
 
 ## Open points for the owner
 1. IF-407 name space: spelling is left to the low-level spec; the default (MIA keeps her names) follows D-972.
