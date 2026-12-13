@@ -4,6 +4,9 @@ Status: Approved
 **Owner:** Stefan Reiterer   **Date:** 2026-12-13
 **Project / deliverable:** MIA, subgoal REVIEWCTX of G-V4 (goal `goal.md`, D-980). Requirement IDs from the shared register: FR-122 to FR-127, NFR-031 to NFR-033, STAB-007. Explore decisions D-981, D-982 (questionnaires of 2026-12-13). Research: `research.md`.
 
+**Amendment of 2026-12-13 (D-983), proposed after the Plan spike (`research.md`, S-1):** NFR-033 allows one more step per graph read (the read step counts as a step of the skill). Needs the owner's approval:
+- [ ] Amendment approved by the owner. Date:
+
 ## 1. Context and goal
 The owner has no stored context graph yet (the store held none at CONTEXT's deploy), and no skill reads one: the builder and the read stage exist (G-V4.BUILDER, G-V4.CONTEXT) but nothing uses them. This subgoal makes the first real use. The owner's fields of expertise (optimisation, signals, numerical analysis, algebra) get one context graph each, and the review skill gets one of its own. The review's screening and keyword steps, and the escalating web research, then read the confirmed part of these graphs so that they judge and search with the owner's vocabulary. All of it is made with the existing builder and graph editor and by changing stored graphs, workflow graphs and skill files; no program code is changed (owner, D-981).
 
@@ -51,8 +54,8 @@ Decided by the owner (D-982 (2)): three slices inside this one subgoal, each che
   - Outcome: Given a graph with a proposed item and an item whose text reads like an instruction, when a step reads the graph, then the proposed item is absent and the instruction-like text only informs the answer; the skill's tools and permissions are unchanged.
 - NFR-032 (Reproducibility): The owner shall be able to compare a review with and without a graph on the same input.
   - Outcome: Given one review input, when the owner runs it once with the graph named and once without, then both runs are recorded, differ only in the graph read, and can be shown side by side.
-- NFR-033 (Cost): Reading a graph shall not push a review or research run beyond the time and token limits it has without a graph.
-  - Outcome: Given a run with a graph, when it ends, then it finished within the same limits as before and the graph's text stayed within its budget.
+- NFR-033 (Cost): Reading a graph shall not push a review or research run beyond the time and token limits it has without a graph; the number of steps of a run may rise by the step that reads the graph.
+  - Outcome: Given a run with a graph, when it ends, then it finished within the same time and token limits as without the graph, with at most one more step per graph read, and the graph's text stayed within its budget.
 ### 3.3 Stability criteria
 - STAB-007 (Rebuild): A product rebuilt from this specification shall reproduce the accepted results.
   - Outcome: Given the stored graphs, the skill versions and this specification, when the owner reruns the accepted with-and-without cases on a rebuilt product, then each run reads the same graph and version and the same items.
