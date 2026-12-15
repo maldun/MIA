@@ -10,7 +10,7 @@ import ollama
 WORK, DOCS = sys.argv[1], os.path.expanduser("~/Documents")
 S = DOCS + "/skripten/"
 SOURCES = {
- "ctx.review": [DOCS + "/mia-reviews/2026-11-29-devops-impact/review-2026-11-29-what-is-the-impact-of-devops.md"],
+ "ctx.review": [DOCS + "/mia-reviews/2026-11-29-devops-impact/review-2026-11-29-what-is-the-impact-of-devops-2.md"],  # the owner's choice 2026-12-15; the file without -2 is a 115 byte stub
  "ctx.optimisation": [S + "Optimierung.pdf", S + "nonlin-opt.pdf", S + "Introduction to the Theory of Nonlinear Optimization, Jahn, Springer 2007.pdf"],
  "ctx.signals": [S + "zid_ebooks/A Student's Guide to Fourier Transforms/A Student's Guide to Fourier Transforms.pdf", S + "Analysis/fourieranalysis.pdf"],
  "ctx.numerical_analysis": [S + "Numerik Skriptum.pdf", S + "spektral_elements.pdf", S + "PDE-Skriptum.pdf"],
