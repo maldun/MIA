@@ -1,0 +1,6 @@
+light1 la1: 105 proposals, 7 calls, 198s, keys=['chunks', 'document', 'flag', 'limit', 'model', 'proposals', 'refused', 'unmeasured', 'version', 'workflow']
+light1 nlo: 54 proposals, 5 calls, 88s, keys=['chunks', 'document', 'flag', 'limit', 'model', 'proposals', 'refused', 'unmeasured', 'version', 'workflow']
+gptoss1 la1: 122 proposals, 7 calls, 194s, keys=['chunks', 'document', 'flag', 'limit', 'model', 'proposals', 'refused', 'unmeasured', 'version', 'workflow']
+gptoss1 nlo: 56 proposals, 5 calls, 52s, keys=['chunks', 'document', 'flag', 'limit', 'model', 'proposals', 'refused', 'unmeasured', 'version', 'workflow']
+gptoss2 la1: 126 proposals, 7 calls, 89s, keys=['chunks', 'document', 'flag', 'limit', 'model', 'proposals', 'refused', 'unmeasured', 'version', 'workflow']
+gptoss2 nlo: 68 proposals, 5 calls, 47s, keys=['chunks', 'document', 'flag', 'limit', 'model', 'proposals', 'refused', 'unmeasured', 'version', 'workflow']
