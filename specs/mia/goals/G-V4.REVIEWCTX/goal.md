@@ -81,9 +81,9 @@ Inside the scope of G-V4 (`../G-V4/goal.md`). Items come from the top-level item
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | 2026-12-13: `research.md`, two questionnaires (D-981, D-982), `top-level-spec.md` (FR-122 to FR-127, NFR-031 to NFR-033, STAB-007) signed by the owner with `requirement-sign` the same day, `architecture.sysml` checked; no prototype (D-982 (4)) |
-| Plan | open | started 2026-12-13: spike R-5, high-level spec (approved), requirements REQ-RCX-001 to 034 (approved), the model (step 2), test spec (step 3), test requirements staged as A-330 (installed), red tests staged as A-331 (step 4, not installed), spikes S-1 to S-5; `plan.md` (step 5) written, waits for the plan gate |
-| Implement | open | – |
-| Verify | open | – |
-| Commit | open | – |
+| Plan | done | 2026-12-13: spike R-5, high-level spec (approved), requirements REQ-RCX-001 to 034 (approved), the model (step 2), test spec (step 3), test requirements A-330 (installed), red tests A-331, spikes S-1 to S-5, `plan.md` (step 5); plan gate signed by the owner (`613b84cb`); goal agreement signed (`ec325b14`) |
+| Implement | done | 2026-12-13: T-01 to T-06, `implementation-log.md`, handover `handover-2026-12-13-implement-done.md` (`1bd334c8`); A-333 installed (`f98913ba`); the graphs of slice 1 are no task (owner's work, moved to G-V4.CTXQUALITY on 2026-12-19) |
+| Verify | done | 2026-12-13: `verification-report.md`, verified with open items (F-1 to F-6), approved by the owner (`07b5a126`) |
+| Commit | open | 2026-12-14: prepared, not merged: `goal/v4` merged into the branch (`ed39aecb`), `merge-request.md` (`9cbc05e0`), handover `handover-2026-12-14-commit-prepared.md`; waits for the owner's push and `git merge --no-ff goal/v4.reviewctx` in `goal-v4` |
 | Deploy | open | waits for G-V4.CTXQUALITY slice S3 (the five graphs, D-1003 (2)); the slice 1 run of 2026-12-19 is superseded there |
 | Validate | open | waits for Deploy (VAL-017 to 019 and INFO-RCX-001 need confirmed graphs) |
