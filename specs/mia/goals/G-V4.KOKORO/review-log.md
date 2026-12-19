@@ -198,3 +198,4 @@
 | TC-KOK-017 | check | c33ada3b48b5 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
 | TC-KOK-018 | check | 6170ea7a3872 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
 | TC-KOK-019 | check | e7f5203a469a | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
+| TC-KOK-012 | check | 916e6a400cfd | Mal'Dun Finsterschreck | 2026-12-19 | approved | approved again after the rewording to today's trust rules (owner 2026-12-19, A-327) |
