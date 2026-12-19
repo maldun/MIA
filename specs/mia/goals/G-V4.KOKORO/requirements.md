@@ -94,6 +94,7 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: after two builds in one process the module variables of `storage`, `agent_registry` and `common_operations` equal their values before the first build (equality of a snapshot)
+- Binding: fixed
 - Verified by: TC-KOK-001
 - Status: Approved
 - History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-003); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
@@ -213,6 +214,7 @@
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: anna saves a graph: ben's listener hears it (exact)
+- Binding: fixed
 - Verified by: TC-IF-407-03
 - Status: Approved
 - History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-009); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
