@@ -75,11 +75,22 @@ class ScriptedModel:
         return "hello"
 
 
-def build(test, work, *, tables=(), parts=(), model=None, is_owner=None, **settings):
-    """IF-406 `build` with the core's own folders for skills and library; the check fails with its task while the set-up is missing"""
+class Access:
+    """an IF-410 v2 check for core-only tests: no request logs anybody in; `is_owner` as handed in"""
+    def __init__(self, is_owner):
+        self.is_owner = is_owner
+
+    def account_of(self, request):
+        return None
+
+
+def build(test, work, *, tables=(), parts=(), model=None, is_owner=None, access=None, **settings):
+    """IF-406 v2 `build` with the core's own folders for skills and library; the check fails with its task while the set-up is missing.
+    `is_owner` alone is wrapped into an `Access` (IF-410 v2), so the checks that only name the owner stay as written"""
     setup = need(test, module("kokoro_setup"), "the set-up of the core (kokoro_setup.build)", "SEAMS T-02")
     settings = dict({"data_dir": work, "root": work, "skills_dir": os.path.join(REPO, "skills"), "library_dir": os.path.join(REPO, "library")}, **settings)
-    return setup.build(settings, model=model or ScriptedModel(), tables=list(tables), parts=list(parts), is_owner=is_owner)
+    return setup.build(settings, model=model or ScriptedModel(), tables=list(tables), parts=list(parts),
+                       access=access if access is not None or is_owner is None else Access(is_owner))
 
 
 # ---- the import scan (TC-KOK-006) -------------------------------------------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-"""Mock of IF-410 v1, the agent's access check, with the guard of the graph web part that asks it (protected, A-321). Complexity 1: two functions and the
+"""Mock of IF-410 v2, the agent's access check (one object `access`, A-325), with the guard of the graph web part that asks it (protected, A-321). Complexity 1: two functions and the
 guard's answers (the status and code of IF-104). Fidelity: no HTTP, no sessions; the guard is the consumer side of the contract."""
 
 
