@@ -167,6 +167,23 @@ class RuleSetUnit(unittest.TestCase):
                               {"id": "e3", "from": "a", "to": "t", "data": {"role": ["x"]}}, connection("e2", "t", "out")])
         self.assertEqual(rules_of(rule_report(twice)), [("duplicate_connection", ["e3"])])
 
+    @mark.req("REQ-GTB-044")
+    def test_two_relation_types_between_the_same_two_steps_are_not_duplicates(self):
+        """A-334 (slice 1 finding): the context builder proposed 'causes' and 'part of' between the same two items and the store refused the whole graph.
+
+        Example: c1 -> c2 twice, relation 'causes' and 'part of': no item; the same relation twice: duplicate_connection naming the second.
+        """
+        # Given: a context graph with two connections c1 -> c2 of different relation types
+        a = {"id": "c1", "data": {"type": "item", "name": "A", "source": "s"}}
+        b = {"id": "c2", "data": {"type": "item", "name": "B", "source": "s"}}
+        different = graph([a, b], [{"id": "e1", "from": "c1", "to": "c2", "data": {"relation": "causes"}},
+                                   {"id": "e2", "from": "c1", "to": "c2", "data": {"relation": "part of"}}], kind="context")
+        same = graph([a, b], [{"id": "e1", "from": "c1", "to": "c2", "data": {"relation": "causes"}},
+                              {"id": "e2", "from": "c1", "to": "c2", "data": {"relation": "causes"}}], kind="context")
+        # When / Then: only the repeated relation type is a duplicate
+        self.assertNotIn("duplicate_connection", [r for r, _ in rules_of(rule_report(different))])
+        self.assertIn(("duplicate_connection", ["e2"]), rules_of(rule_report(same)))
+
     @mark.req("REQ-GTB-040", "REQ-GTB-051")
     def test_a_malformed_given_counts_as_no_values_and_never_raises(self):
         """IF-301 v4: run_check never raises; a `given` that is not a list of IDs counts as no values given (T-01 finding, settled by delegation D-423).
