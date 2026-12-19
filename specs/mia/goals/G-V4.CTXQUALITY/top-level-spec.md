@@ -3,7 +3,7 @@
 Status: Draft
 Sign with: the owner ticks the approval box at the end of this file (template of `G-V4.REVIEWCTX/top-level-spec.md`; no sign-off script names this file)
 **Owner:** Stefan Reiterer   **Date:** 2026-12-19
-**Project / deliverable:** MIA, subgoal CTXQUALITY of G-V4 (working name). IDs from the shared register: FR-128 to FR-139, NFR-036 to NFR-040, STAB-008, STAB-009. Explore decisions D-1000 (number blocks D-1000..1019, A-340..349, TD-180..189), D-1001 to D-1003 (questionnaires of 2026-12-19, section 9). Research: `research.md`.
+**Project / deliverable:** MIA, subgoal CTXQUALITY of G-V4 (working name). IDs from the shared register: FR-128 to FR-140, NFR-036 to NFR-040, STAB-008, STAB-009. Explore decisions D-1000 (number blocks D-1000..1019, A-340..349, TD-180..189), D-1001 to D-1003 (questionnaires of 2026-12-19, section 9). Research: `research.md`.
 
 ## 1. Context and goal
 Slice 1 of G-V4.REVIEWCTX built the first real context graphs and showed that the builder's proposals are often not worth the owner's time: from the devops-2 review, which is about 98 % a literature log, it proposed titles of works, works the review had excluded, vague general nouns and relations named by half sentences (`research.md` R-3). It reads each document only from the start until its time is up, so most papers are read only in part (R-1, R-4). And nothing tells whether a graph makes the review better at all (R-2).
@@ -12,6 +12,7 @@ The owner's idea, in five stages: (1) turn the sources into clean text, (2) let 
 
 ## 2. Scope
 ### In scope
+- The owner chooses sources with little off-topic content, helped by the system's assessment of each source (FR-140).
 - Clean text from the sources: no reference lists, running headers or broken words as material for proposals; the kind of document and its claim-bearing parts recognised (FR-128, FR-129).
 - Whole documents read in the background, with safety limits that are named when they act (FR-130).
 - Proposals that are specific to the field, with relations from the graph's own list of relation types (FR-131).
@@ -33,20 +34,22 @@ Measure first (D-1002 (4)). Three slices inside this subgoal, each checked on th
 | Candidate slice | What the owner gets (outcome) | Likely in scope | Why this cut |
 |---|---|---|---|
 | S1: measure and baseline | for a review question with a held-out gold review: the review with no graph, with today's graph, judged pairwise and against the gold review; owner samples and the judge's agreement | FR-135, FR-136, FR-137, FR-138, NFR-039 | every later change is judged on it; also tells early whether a graph helps at all (RK-2) |
-| S2: text, proposals, criteria | stages 1 to 3: clean text, claim-only reading of literature logs, whole documents, closed relation types, scores, near-duplicates, hidden list | FR-128 to FR-133, NFR-036, NFR-037, NFR-040 | biggest change of the owner's effort; judged by the owner's proposal ratings and by S1's measure |
+| S2: text, proposals, criteria | stages 1 to 3: source fit, clean text, claim-only reading of literature logs, whole documents, kinds source / finding / concept, closed relation types, scores, near-duplicates, hidden list | FR-128 to FR-133, FR-140, NFR-036, NFR-037, NFR-040 | biggest change of the owner's effort; judged by the owner's proposal ratings and by S1's measure |
 | S3: second pass and the five graphs | stage 4 and the REVIEWCTX graphs rebuilt and confirmed | FR-134, FR-139, STAB-008 | depends on S2; delivers REVIEWCTX slice 1 |
-Split check: 12 FR, 5 NFR, 2 STAB in one subgoal is above the "about 8" signal. The slices above are the proposed cut; an alternative is to make S1 its own subgoal (the measure is useful beyond this builder, e.g. for model changes), decided at the TLS gate.
+Split check: 13 FR, 5 NFR, 2 STAB in one subgoal is above the "about 8" signal. The slices above are the proposed cut; an alternative is to make S1 its own subgoal (the measure is useful beyond this builder, e.g. for model changes), decided at the TLS gate.
 
 ## 3. Top-level requirements
 ### 3.1 Functional requirements
 - FR-128: The system shall turn each source document into readable text from which reference lists, running headers and footers, and words broken at line ends are removed before any proposal is made from it.
   - Outcome: Given a paper with a reference list and a running header, when the owner builds a graph from it, then no proposal's passage comes from the reference list or a header, broken words appear whole in the passages, and the build record says which parts of the document were set aside and why.
-- FR-129: The system shall recognise when a source is a literature log (a list of works with selection notes) and shall take from it only the claims it reports, each with the work it comes from, never the title of a work or anything from a work the log excluded.
-  - Outcome: Given the devops-2 review, when the owner builds a graph from it, then no proposal is the title of a work, no proposal comes from a work listed as excluded, and every proposal names the work whose claim it reports; given an ordinary paper, the reading is as for any paper.
+- FR-129: The system shall recognise when a source is a literature log (a list of works with selection notes) and shall take from it only the claims it reports, each with the work it comes from, never the title of a work or anything from a work the log excluded. A claim phrased about an unnamed study ("in this study", "this work shows") shall be taken only together with the cited work it belongs to, never on its own.
+  - Outcome: Given the devops-2 review, when the owner builds a graph from it, then no proposal is the title of a work standing for a concept, no proposal comes from a work listed as excluded, every finding names the work whose claim it reports, and no finding reads "this study shows ..." without saying which study; given an ordinary paper, the reading is as for any paper.
 - FR-130: The system shall read every source document completely as a background job, and shall name any safety limit that stopped it and what was not read.
   - Outcome: Given a set of papers and a long report, when the owner starts a build and continues other work, then each document is read to its end, or the record names the limit that stopped it and the part that was not read; the owner sees the progress and can stop the build, keeping what was built so far.
-- FR-131: The system shall propose items that are specific concepts of the graph's field, and relations whose type is one of the graph's own relation types, each with the passage it comes from.
-  - Outcome: Given a graph whose header lists its relation types, when the owner reads the proposals, then every relation has one of those types, no relation is named by a part of a sentence, and items are named as the field names them (not "project teams" or "system reliability" without what distinguishes them).
+- FR-131: The system shall propose items that are clearly one of three kinds, each with the passage it comes from: a **source** (a cited work, recognisable as a work by its name), a **finding** (a claim, recognisable as a claim, linked to the source it comes from) or a **concept** of the graph's field; and relations whose type is one of the graph's own relation types.
+  - Outcome: Given a graph whose header lists its relation types, when the owner reads the proposals, then every proposal shows its kind, a source is named as a work (e.g. "article: Amaro et al. 2025, Mapping DevOps capabilities"), a finding reads as a claim and is linked to its source, a concept is named as the field names it (not "project teams" or "system reliability" without what distinguishes them), every relation has one of the listed types, and no relation is named by a part of a sentence.
+- FR-140: The system shall tell the owner, for each source, how much of its content is on the graph's topic, so that the owner can choose as the basis of a graph sources with as little off-topic content as possible.
+  - Outcome: Given the devops-2 review (most of it entries of works, many off topic) and a DevOps paper, when the owner names both as sources, then the system shows for each the share of content on the topic and its kind, recommends the paper over the review as a basis, and builds from the review only if the owner keeps it.
 - FR-132: The system shall score every proposal by automatic criteria (supported by its passage, specific, on the graph's topic, not already in the graph) and shall show the score with its reasons; proposals below the bar shall be moved to a separate list of hidden proposals with the reason, from which the owner can bring any back.
   - Outcome: Given a build, when the owner opens the proposals, then each shows its score and the reasons, weak ones are in the hidden list with the reason, nothing has been deleted, and a hidden proposal brought back behaves like any other.
 - FR-133: The system shall recognise proposals that name the same thing in different words (an abbreviation, a plural, a synonym) and offer them as one, or as a match to an item already in the graph.
@@ -103,7 +106,8 @@ The owner's machine (Fedora, one 16 GB GPU, podman, the shared Ollama server); t
 | Task / skill | Goal | Who uses the result | Cost of a wrong result |
 |---|---|---|---|
 | document reading (stage 1) | clean text and the claim-bearing parts of each source | the proposal step | medium: junk or missed content |
-| proposal (stage 2) | items and typed relations with passages | the criteria, then the owner | medium: owner's time |
+| source assessment (stage 1) | kind of each source and its share of on-topic content | the owner choosing sources | medium: a poor basis |
+| proposal (stage 2) | items of the kinds source, finding, concept, and typed relations, with passages | the criteria, then the owner | medium: owner's time |
 | scoring (stage 3) | score, reasons, near-duplicates, hidden list | the owner | medium: a good item hidden (recoverable) or junk shown |
 | second pass (stage 4) | definition and further passages for kept proposals | the owner, later the review | low to medium |
 | review comparison judge (stage 5) | pairwise verdict with reasons, coverage of the gold review | the owner's decision about builder versions | high: a wrong "better" keeps a worse builder |
@@ -118,6 +122,7 @@ The owner's machine (Fedora, one 16 GB GPU, podman, the shared Ollama server); t
 **Never:** confirm an item; change or delete a confirmed item; delete a proposal; use a gold review as a graph source; send any source, graph or review to a remote service; give a model step tools, network or write access.
 #### Quality notion (drafts; they become eval cases in Plan after labelling)
 The owner's bar (rough verdict on the sample of 60, 2026-12-19, `research.md` R-3): a good proposal is a **finding on the topic**. Three kinds of bad: it **recites a source** (title, bibliography, selection note), it comes from an **off-topic source** and does not belong in the graph at all, or it is a general term without a finding. A passage that merely mentions a term is not enough.
+Owner's notes after the per-item rating (2026-12-19): a finding phrased "in this study" / "in this work" does not belong in a graph unless the cited work is named with it; sources must be clearly identifiable as sources (the work in the name), findings clearly recognisable as findings; a skill should be able to make this distinction (FR-131). The devops-2 review is not a good source; the basis of a graph should have as little off-topic content as possible (FR-140).
 | Kind | Example input | What a right result looks like |
 |---|---|---|
 | good | a paper sentence reporting that technical debt density lowers deployment frequency | item "technical debt density", relation "lowers" to "deployment frequency", with the sentence as passage |
@@ -159,7 +164,7 @@ Per build: a safety limit of time and proposals per document, named when it acts
 ### 4.1 Overview
 The owner gives source documents, gold reviews, ratings of samples and confirmations; the system turns sources into proposals, scores them, adds context, stores graph versions, and compares reviews with and without a graph against the gold review. Nothing leaves the machine.
 ### 4.2 SysML context model
-`architecture.sysml` (this folder): the system as one part, the owner, the sources, the gold review, the graphs, the comparison report and the run record as items; satisfy links of FR-128 to FR-139, NFR-036 to NFR-040.
+`architecture.sysml` (this folder): the system as one part, the owner, the sources, the gold review, the graphs, the comparison report and the run record as items; satisfy links of FR-128 to FR-140, NFR-036 to NFR-040.
 ### 4.3 Integration with the existing system
 The builder (`context_builder.py`, `skills/context_build.md` v1, pipeline `context.build/1`; `research.md` R-1), the read stage and the review pipelines that read graphs (R-2), the graph editor's confirm flow (proposed items carry `proposed`, confirming removes it), the rule set that refused `ctx.review` before A-334 (R-3). No eval suite covers context graphs today; S1 makes the first.
 
@@ -197,6 +202,8 @@ The builder (`context_builder.py`, `skills/context_build.md` v1, pipeline `conte
 - D-1001: (1) from a literature log only claims, with the work as provenance, never titles or excluded works; (2) the measure is done mostly by a model, the owner looks at drawn samples, and a gold-standard literature review is added; (3) criteria rank and hide, the owner confirms every item.
 - D-1002: (1) both an embedding model and a structure-aware document reader are in scope from the start; (2) the gold review is held out from the graph; (3) whole documents, read in the background; (4) measure first, then stages 1-3, then stage 4.
 - D-1003: (1) ID blocks as in D-1000; (2) REVIEWCTX slice 1 is merged into this goal; (3) the judge model is decided by a spike against the owner's ratings; (4) no prototype.
+
+- Per-item rating of the sample of 60 (2026-12-19) and notes: kinds source / finding / concept (FR-131), no unattributed "this study" findings (FR-129), source fit (FR-140); not a D-number (no option was chosen, the owner's notes are input).
 
 ## Approval
 - [ ] TLS approved by the owner. Date:

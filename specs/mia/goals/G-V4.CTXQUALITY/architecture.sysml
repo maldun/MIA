@@ -32,6 +32,7 @@ package CtxQualityContext {
     requirement def OwnerSamplesJudge      { doc /* FR-137 */ }
     requirement def VersionsCompared       { doc /* FR-138 */ }
     requirement def FiveGraphsRebuilt      { doc /* FR-139 */ }
+    requirement def SourceFitShown         { doc /* FR-140 */ }
     requirement def LessOwnerEffort        { doc /* NFR-036 */ }
     requirement def TextIsData             { doc /* NFR-037 */ }
     requirement def RepeatableResults      { doc /* NFR-038 */ }
@@ -64,6 +65,7 @@ package CtxQualityContext {
     requirement fr137 : OwnerSamplesJudge;
     requirement fr138 : VersionsCompared;
     requirement fr139 : FiveGraphsRebuilt;
+    requirement fr140 : SourceFitShown;
     requirement nfr036 : LessOwnerEffort;
     requirement nfr037 : TextIsData;
     requirement nfr038 : RepeatableResults;
@@ -82,6 +84,7 @@ package CtxQualityContext {
     satisfy fr137 by context.system;
     satisfy fr138 by context.system;
     satisfy fr139 by context.system;
+    satisfy fr140 by context.system;
     satisfy nfr036 by context.system;
     satisfy nfr037 by context.system;
     satisfy nfr038 by context.system;
