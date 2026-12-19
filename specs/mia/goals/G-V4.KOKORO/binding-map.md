@@ -12,7 +12,7 @@
      Step 3: the owner decided both fixed (questionnaire 2026-12-19). Witness "(not written yet)": the check is planned, reasons in A-324-note.md.
      Accepted cases: accepted-cases.md (AC-042, AC-043, from round 01; frozen when the owner ticks their box). -->
 
-Reviewed by: [ ] (the owner ticks)
+Reviewed by: [X] (the owner ticks)
 Date: 2026-12-19
 Iteration: 0 (plan gate)
 Share fixed: 2 of 51 LLS requirements, 4 %; KokoroCore 2 of 46, KokoroGraphWebPart 0 of 5   (binding_check.py BD3)
