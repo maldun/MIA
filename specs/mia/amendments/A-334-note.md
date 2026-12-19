@@ -26,4 +26,4 @@ No change to TC-GTB-042 (its three examples stay true). No other protected test 
 3. Repeat the slice 1 run (`ctx.review` and any graph that was refused); the finished first run's proposals for refused graphs are lost.
 
 ## Approval
-- [ ] A-334 approved by the owner
+- [x] A-334 approved by the owner (Mal'Dun Finsterschreck, 2026-12-19)
