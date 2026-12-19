@@ -9,7 +9,7 @@ Opened 2026-11-20 on the owner's request ("G-V4 starts a bigger rework"). Scope 
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4
-- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own); G-V4.KOKORO (the core apart from the web interface, after all other subgoals except CHATPIPE and its children, D-756); G-V4.CHATPIPE (the chat answers through the pipeline runner and skill files, proposed 2026-12-05, after KOKORO's two stages; children EMOTION, RECORD, LEARN); G-V4.REVIEWCTX (the first context graphs for the review skills and research, data only, no program code, D-980; independent, after CONTEXT and BUILDER)
+- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own); G-V4.KOKORO (the core apart from the web interface, after all other subgoals except CHATPIPE and its children, D-756); G-V4.CHATPIPE (the chat answers through the pipeline runner and skill files, proposed 2026-12-05, after KOKORO's two stages; children EMOTION, RECORD, LEARN); G-V4.REVIEWCTX (the first context graphs for the review skills and research, data only, no program code, D-980; independent, after CONTEXT and BUILDER); G-V4.CTXQUALITY (better context graphs and the review comparison, takes over REVIEWCTX slice 1, D-1003; proposed 2026-12-19, after REVIEWCTX)
 - Status: Proposed
 
 ## Owner's scope of 2026-11-20 (D-360)
@@ -153,8 +153,9 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | G-V4.BUILDER                                | [x] Stefan Reiterer (owner) | 2026-11-20 |
 | G-V4.EDITPLUS (split from G-V4.EDIT, D-608) | [X] Stefan Reiterer (owner) | 2026-11-28 |
 | G-V4.TINY                                   | [X] Stefan Reiterer (owner) | 2026-11-29 |
-| G-V4.KOKORO (D-756, after all others)       | [X] Stefan Reiterer (owner) | 2026-12-01           |
-| G-V4.REVIEWCTX (D-980, independent)         | [X] Stefan Reiterer (owner) | 2026-12-13           |
+| G-V4.KOKORO (D-756, after all others)       | [X] Stefan Reiterer (owner) | 2026-12-01 |
+| G-V4.REVIEWCTX (D-980, independent)         | [X] Stefan Reiterer (owner) | 2026-12-13 |
+| G-V4.CTXQUALITY (D-1003, after REVIEWCTX)   | [X] Stefan Reiterer (owner) | 2026-12-19           |
 
 ## Phases
 | Phase | State | Record or reason |
