@@ -8,6 +8,7 @@ from storage_files import FileBackend
 import ollama
 
 WORK, DOCS = sys.argv[1], os.path.expanduser("~/Documents")
+DONE = sys.argv[2:]      # resume: names of documents already built; their graphs stay as they are
 S = DOCS + "/skripten/"
 SOURCES = {
  "ctx.review": [DOCS + "/mia-reviews/2026-11-29-devops-impact/review-2026-11-29-what-is-the-impact-of-devops-2.md"],  # the owner's choice 2026-12-15; the file without -2 is a 115 byte stub
@@ -34,6 +35,12 @@ class Chat:
         r = self.c.chat(model=self.NAMES[model], messages=messages, format=schema, stream=False, options=o, think=False)
         return {"message": r["message"]["content"], "model": model}
 
+def exists(m, gid):
+    try:
+        return bool(m.read_graph(gid))
+    except Exception:
+        return False
+
 def main():
     m = graph_model.GraphModel(Storage(FileBackend(WORK)), author="builder-claude")
     field_cat = [{"id": "field", "name": "field", "fields": [{"name": "name", "label": "the field", "input": "text", "required": True},
@@ -43,10 +50,14 @@ def main():
     nodes += [{"id": "f%d" % (i + 1), "data": {"type": "field", "name": n, "keywords": k, "graph": g, "source": NOTE}} for i, (n, k, g) in enumerate(FIELDS)]
     for g in [graph("ctx.none", desc="no field: the review reads only ctx.review"), graph("ctx.fields", nodes, field_cat, 400, "registry of the fields"),
               *[graph(gid, desc="knowledge for " + gid) for gid in SOURCES]]:
+        if DONE and exists(m, g["id"]):
+            continue          # resume: the graph exists with what was built
         r = m.save_graph(g); print("create", g["id"], r.saved, r.version, r.rules or r.detail or "", flush=True)
     chat = Chat()
     for gid, files in SOURCES.items():
         for f in files:
+            if os.path.basename(f) in DONE:
+                continue
             t = time.time()
             try:
                 data = open(f, "rb").read()
