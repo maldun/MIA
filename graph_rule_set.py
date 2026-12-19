@@ -165,7 +165,7 @@ def _key(value):
 def _duplicate_connection(view):
     seen_keys, seen_ids, doubled = set(), set(), []
     for edge in view["edges"]:
-        key = tuple(_key(v) for v in (edge.get("from"), edge.get("to"), _data(edge).get("role"), _data(edge).get("as")))
+        key = tuple(_key(v) for v in (edge.get("from"), edge.get("to"), _data(edge).get("role"), _data(edge).get("as"), _data(edge).get("relation")))
         if key in seen_keys or _key(edge.get("id")) in seen_ids:
             doubled.append(_text(edge.get("id")))
         seen_keys.add(key)

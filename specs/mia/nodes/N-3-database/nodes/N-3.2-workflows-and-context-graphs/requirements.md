@@ -645,12 +645,12 @@ Requirements of the subgoal G-V4.GRAPHAPI.RULES (goal record `specs/mia/goals/G-
 ### REQ-GTB-044 – Rule 4, duplicate connection
 - Level: low   Subject: Persistence
 - Group: RD
-- Text: The Graph tables shall report the rule `duplicate_connection` for every connection that repeats the ID, or the start, end, role and name, of an earlier connection, naming those connections.
-- Rationale: refines HR-002 and D-375 (duplicate connections, new against the five older rules); role is the field `role`, name the field `as` of the connection's data; two connections that differ only in `as` hand over two names and are not duplicates
+- Text: The Graph tables shall report the rule `duplicate_connection` for every connection that repeats the ID, or the start, end, role, name and relation type (`data.relation`), of an earlier connection, naming those connections.
+- Rationale: refines HR-002 and D-375 (duplicate connections, new against the five older rules); role is the field `role`, name the field `as` of the connection's data; two connections that differ only in `as` hand over two names and are not duplicates, and two that differ only in `relation` are two relations (A-334)
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: `e1` and `e2` both from `a` to `t` without role and name give `duplicate_connection` naming `e2`; two connections with the ID `e1` name `e1`; the same pair with `as` `x` and `y` gives no item (exact)
+- Acceptance criterion: `e1` and `e2` both from `a` to `t` without role and name give `duplicate_connection` naming `e2`; two connections with the ID `e1` name `e1`; the same pair with `as` `x` and `y` gives no item, and so does a context pair with `relation` `causes` and `part of`; `causes` twice names the second (exact)
 - Binding: fixed
 - Verified by: TC-GTB-042
 - Status: Verified
