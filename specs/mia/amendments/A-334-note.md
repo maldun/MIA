@@ -1,6 +1,6 @@
 # A-334: `duplicate_connection` compares the relation type too (G-V4.REVIEWCTX, 2026-12-19)
 
-Status: **Proposed** (written by the agent; nothing installed, no code changed). Needs the owner's decision: it changes a Verified requirement (REQ-GTB-044) and the protected contract IF-301.
+Status: **Approved** (owner, 2026-12-19; code and REQ-GTB-044 installed in 4f9ec22e; IF-301 rule 4 not yet changed: owner's choice v6 or v7). Changes a Verified requirement (REQ-GTB-044) and the protected contract IF-301.
 
 ## Finding
 Slice 1 of REVIEWCTX: the context builder read `review-2026-11-29-...-devops-2.md` and proposed 244 items. The store refused the whole graph (`saved False`, rule `duplicate_connection`, connections `c1797701043.e43` and `.e53`), so nothing was written for `ctx.review`.
@@ -26,4 +26,4 @@ No change to TC-GTB-042 (its three examples stay true). No other protected test 
 3. Repeat the slice 1 run (`ctx.review` and any graph that was refused); the finished first run's proposals for refused graphs are lost.
 
 ## Approval
-- [ ] A-334 approved by the owner
+- [x] A-334 approved by the owner (Mal'Dun Finsterschreck, 2026-12-19)
