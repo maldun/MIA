@@ -1,6 +1,6 @@
 # Top-Level Specification: Better context graphs, measured by the review they feed (G-V4.CTXQUALITY)
 
-Status: Draft
+Status: Approved
 Sign with: the owner ticks the approval box at the end of this file (template of `G-V4.REVIEWCTX/top-level-spec.md`; no sign-off script names this file)
 **Owner:** Stefan Reiterer   **Date:** 2026-12-19
 **Project / deliverable:** MIA, subgoal CTXQUALITY of G-V4 (working name). IDs from the shared register: FR-128 to FR-140, NFR-036 to NFR-040, STAB-008, STAB-009. Explore decisions D-1000 (number blocks D-1000..1019, A-340..349, TD-180..189), D-1001 to D-1003 (questionnaires of 2026-12-19, section 9). Research: `research.md`.
@@ -209,4 +209,4 @@ The builder (`context_builder.py`, `skills/context_build.md` v1, pipeline `conte
 - D-1005: the three slices S1 to S3 inside this subgoal; the gold review for the DevOps question is amaro-2025, held out from the graph.
 
 ## Approval
-- [ ] TLS approved by the owner. Date:
+- [x] TLS approved by the owner. Date: (Mal'Dun Finsterschreck, 2026-12-19)
