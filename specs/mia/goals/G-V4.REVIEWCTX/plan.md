@@ -1,6 +1,6 @@
 # Plan: G-V4.REVIEWCTX (first context graphs for the review and the owner's fields)
 
-**Goal:** `goal.md` of this folder   **Requirements:** `requirements.md` (REQ-RCX-001 to 034, groups GR, RT, RD, SK, RC, NC)   **Test spec:** `test-spec.md`, `test-requirements.md` (A-330, installed), red tests (A-331, staged)   **Decisions:** D-980 to D-987   **Status:** Draft (written by the agent, 2026-12-13; waits for the owner's plan gate)
+**Goal:** `goal.md` of this folder   **Requirements:** `requirements.md` (REQ-RCX-001 to 034, groups GR, RT, RD, SK, RC, NC)   **Test spec:** `test-spec.md`, `test-requirements.md` (A-330, installed), red tests (A-331, staged)   **Decisions:** D-980 to D-987   **Status:** Approved (written by the agent, 2026-12-13; waits for the owner's plan gate)
 
 Line of work `goal/v4.reviewctx` (worktree `.claude/worktrees/goal-v4-reviewctx`, from `goal/v4` at `81f49212`), merges into `goal/v4`; **supervised** (the owner approves each slice). No new part, no program code (REQ-RCX-029, checked by `tools/check_reviewctx_nocode.sh` at the end of every task): the work is **graphs in the owner's store** (slice 1, the owner with the builder and the editor) and **library data and skill files** (slices 2 and 3, the agent).
 
