@@ -36,7 +36,7 @@ Measure first (D-1002 (4)). Three slices inside this subgoal, each checked on th
 | S1: measure and baseline | for a review question with a held-out gold review: the review with no graph, with today's graph, judged pairwise and against the gold review; owner samples and the judge's agreement | FR-135, FR-136, FR-137, FR-138, NFR-039 | every later change is judged on it; also tells early whether a graph helps at all (RK-2) |
 | S2: text, proposals, criteria | stages 1 to 3: source fit, clean text, claim-only reading of literature logs, whole documents, kinds source / finding / concept, closed relation types, scores, near-duplicates, hidden list | FR-128 to FR-133, FR-140, NFR-036, NFR-037, NFR-040 | biggest change of the owner's effort; judged by the owner's proposal ratings and by S1's measure |
 | S3: second pass and the five graphs | stage 4 and the REVIEWCTX graphs rebuilt and confirmed | FR-134, FR-139, STAB-008 | depends on S2; delivers REVIEWCTX slice 1 |
-Split check: 13 FR, 5 NFR, 2 STAB in one subgoal is above the "about 8" signal. The slices above are the proposed cut; an alternative is to make S1 its own subgoal (the measure is useful beyond this builder, e.g. for model changes), decided at the TLS gate.
+Split check: 13 FR, 5 NFR, 2 STAB in one subgoal is above the "about 8" signal. Decided by the owner (D-1005): the three slices above, inside this one subgoal (the alternative, S1 as its own subgoal, was not chosen).
 
 ## 3. Top-level requirements
 ### 3.1 Functional requirements
@@ -169,7 +169,7 @@ The owner gives source documents, gold reviews, ratings of samples and confirmat
 The builder (`context_builder.py`, `skills/context_build.md` v1, pipeline `context.build/1`; `research.md` R-1), the read stage and the review pipelines that read graphs (R-2), the graph editor's confirm flow (proposed items carry `proposed`, confirming removes it), the rule set that refused `ctx.review` before A-334 (R-3). No eval suite covers context graphs today; S1 makes the first.
 
 ## 5. Acceptance scenarios (end to end)
-- AC-1: The owner names a review question on DevOps and the SLR amaro-2025 as gold review; builds a graph from the other DevOps sources; starts the comparison. A report says "better", "worse" or "not decided" with reasons, shows the coverage of the SLR's findings with and without the graph, and asks the owner to rate 10 drawn verdicts.
+- AC-1: The owner names a review question on DevOps and the SLR amaro-2025 as gold review (D-1005); builds a graph from the other DevOps sources (not amaro-2025); starts the comparison. A report says "better", "worse" or "not decided" with reasons, shows the coverage of the SLR's findings with and without the graph, and asks the owner to rate 10 drawn verdicts.
 - AC-2: The owner builds `ctx.review` again from the devops-2 review: no titles, no excluded works; each item names the work whose claim it reports; the hidden list explains what was set aside.
 - AC-3: The owner starts a build of five PDFs and a 120-page report, chats with MIA meanwhile, and is told when it ends; the record says every document was read to its end, or names the limit and the part not read.
 - AC-4: The owner compares builder versions 1 and 2 on the same sources and question: proposals, discard shares and review comparison side by side.
@@ -182,7 +182,7 @@ The builder (`context_builder.py`, `skills/context_build.md` v1, pipeline `conte
 | RK-3: new dependencies (embedding model, document reader) | maintenance, VRAM | each added only after Plan's choice and the owner's approval; fallback to today's reading |
 | RK-4: a 12B-class judge may not agree with the owner (BUILDER spike C: kappa 0.11; the agent's own verdicts on the sample: kappa 0.27, mostly stricter) | the measure falls back to the owner | judge spike before Plan decides the pin (D-1003 (3)); FR-137; strictness is acceptable, leniency is not (D-1004); the owner's labels are fallible too, disagreements get a second look and the bar is refined in rounds |
 | RK-5: REVIEWCTX slice 1 moves here (D-1003 (2)) | REVIEWCTX's Deploy and Validate wait for S3; REVIEWCTX is not yet merged into `goal/v4` | owner updates REVIEWCTX's goal record; Plan of this goal starts from `goal/v4` after the REVIEWCTX merge |
-| RK-6: which published review is the gold standard per question, and for the four fields | blocks S1 | the owner names them (amaro-2025 or 1909.05409 for DevOps) before S1's Plan task |
+| RK-6: which published review is the gold standard for the four fields | blocks gold comparisons for the fields, not S1 | DevOps decided: amaro-2025 (`amaro-2025-mapping-devops-capabilities-slr.pdf`), never a graph source (D-1005); the owner names gold reviews for the fields when a field graph is compared |
 | RK-7: long background jobs share the model server with other sessions and the living MVP | collisions | announce runs; NFR-040 |
 | RK-8: A-334 is installed on `goal/v4` (`4f9ec22e`) but its approval box is empty | record gap | the owner ticks it |
 
@@ -206,6 +206,7 @@ The builder (`context_builder.py`, `skills/context_build.md` v1, pipeline `conte
 - Per-item rating of the sample of 60 (2026-12-19) and notes: kinds source / finding / concept (FR-131), no unattributed "this study" findings (FR-129), source fit (FR-140); not a D-number (no option was chosen, the owner's notes are input).
 
 - D-1004: a stricter judge is acceptable in a first round; the owner's own judgement is fallible too, so disagreements are looked at again rather than counted as the judge's errors; criteria and judge are refined iteratively.
+- D-1005: the three slices S1 to S3 inside this subgoal; the gold review for the DevOps question is amaro-2025, held out from the graph.
 
 ## Approval
 - [ ] TLS approved by the owner. Date:
