@@ -116,7 +116,8 @@ The owner's machine (Fedora, one 16 GB GPU, podman, the shared Ollama server); t
 | judge a review pair or a proposal | suggests | verdict in the comparison report | used to decide only when the judge's agreement with the owner is high enough |
 | run the review for a comparison | acts | runs recorded like any review | the review's own limits |
 **Never:** confirm an item; change or delete a confirmed item; delete a proposal; use a gold review as a graph source; send any source, graph or review to a remote service; give a model step tools, network or write access.
-#### Quality notion (drafts; the owner confirms them after rating the sample of 60, and they become eval cases in Plan after labelling)
+#### Quality notion (drafts; they become eval cases in Plan after labelling)
+The owner's bar (rough verdict on the sample of 60, 2026-12-19, `research.md` R-3): a good proposal is a **finding on the topic**. Three kinds of bad: it **recites a source** (title, bibliography, selection note), it comes from an **off-topic source** and does not belong in the graph at all, or it is a general term without a finding. A passage that merely mentions a term is not enough.
 | Kind | Example input | What a right result looks like |
 |---|---|---|
 | good | a paper sentence reporting that technical debt density lowers deployment frequency | item "technical debt density", relation "lowers" to "deployment frequency", with the sentence as passage |
