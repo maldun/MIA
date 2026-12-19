@@ -42,7 +42,7 @@ Where they live: the suites are `tests/acceptance/contract/test_if_406_…` to `
 | TC-KOK-009 | REQ-KOK-039 | integration | 1 | the core's test suite; an import path without MIA's agent and web modules; the suite run once with and once without those modules on the path | the same number of tests run and pass | exact (equal counts) |
 | TC-KOK-010 | REQ-KOK-040 | acceptance | 2 | a read-only copy of the golden store and one of MIA's living store (never the live one); records read on `goal/v4` before the separation, saved as the reference; every record of both copies read through the core | each record equals the reference record; the store files are byte-equal after the read | exact, record by record |
 | TC-KOK-011 | REQ-KOK-041, REQ-KOK-044 | acceptance | 2 | the corpus of recorded runs with stored texts, and one recorded without; each run replayed | every replayable run gives its recorded result; the run without texts is named not replayable | exact |
-| TC-KOK-012 | REQ-KOK-042, REQ-KOK-045 | integration | 1 | the hello agent with an untrusted and a trusted transform; each transform run; then with the agent's setting that switches trusted code off | the untrusted transform has no internet and stays within its budgets; with trusted code off the trusted transform is refused | exact |
+| TC-KOK-012 | REQ-KOK-042, REQ-KOK-045 | integration | 1 | the hello agent with an untrusted and a trusted transform; each transform run; then with `trusted_code: False` (IF-406 v2); a script the agent did not write run in the core's sandbox, once reaching for the internet and this machine, once never ending | the trusted transform runs and the untrusted one is refused (`untrusted`); with trusted code off the trusted one is refused (`trusted_code_off`); the script reaches no address and is stopped at its time budget (skipped where no sandbox exists) | exact |
 | TC-KOK-013 | REQ-KOK-043, REQ-KOK-049 | integration | 1 | the developer description; the examples cut out of it by a script; every example run as written; a search for the statement on trusted transforms | each example gives the output the description states; the statement is in the chapter on trust | exact |
 | TC-KOK-014 | REQ-KOK-048 | validation | 4 | a developer who has not seen the core's code; the description; the scripted model; the developer builds an agent that runs workflows, changes graphs, builds a context, evaluates and opens the store | the agent runs the six steps beside MIA on one store | demonstration (once, in Verify; a person) |
 | TC-KOK-015 | REQ-KOK-046, REQ-KOK-047 | static analysis | 1 | the one check command of DEP-5 over `mia_kokoro`; the configuration files as installed by the amendment; the check command; a diff of the configuration files against the amendment; a search for per-line exceptions | 0 findings; 0 differences; 0 exceptions | exact |
@@ -282,9 +282,9 @@ Written with the requirements of step 1b (OC-2: a developer builds an agent from
 
 ### TC-KOK-012 – The trust rules hold for every agent, and trusted code can be switched off
 - Verifies: REQ-KOK-042, REQ-KOK-045
-- Given: the hello agent with one untrusted and one trusted transform
-- When: both transforms run, then the agent switches trusted code off and runs them again
-- Then: the untrusted one has no internet and keeps its budgets in both runs, and the trusted one is refused in the second
+- Given: the hello agent with one untrusted and one trusted transform, and the core's sandbox
+- When: both transforms run, then the agent switches trusted code off and runs them again; a script the agent did not write runs in the sandbox, once reaching for the internet and this machine, once never ending
+- Then: the trusted one runs and the untrusted one is refused in the first run, both are refused in the second, and the script reaches no address and is stopped at its time budget (today's rules, owner 2026-12-19: an untrusted transform does not run; the internet rule and the budgets hold for code in the sandbox)
 
 ### TC-KOK-013 – The description states the trust property and its examples run
 - Verifies: REQ-KOK-043, REQ-KOK-049
