@@ -80,7 +80,7 @@ def library_copy(test, change):
 
 
 def core_store_call(source):
-    """(the function whose result web_app.py gives its Core as graph_store=, or None; the other assignments of core.graph_store)"""
+    """(the function whose result web_app.py gives its Core as graph_store= (directly, or as graphs= of make_services), or None; the other assignments of core.graph_store)"""
     tree = ast.parse(source)
     calls = {}
     for node in tree.body:
@@ -91,9 +91,9 @@ def core_store_call(source):
     name = lambda call: getattr(call.func, "attr", getattr(call.func, "id", None))      # noqa: E731
     found = None
     for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and name(node) == "Core":
+        if isinstance(node, ast.Call) and name(node) in ("Core", "make_services"):      # the app builds its Core through the set-up's make_services (A-358, G-V4.KOKORO T-05)
             for keyword in node.keywords:
-                if keyword.arg == "graph_store":
+                if keyword.arg in ("graph_store", "graphs"):
                     value = calls.get(keyword.value.id) if isinstance(keyword.value, ast.Name) else keyword.value
                     found = name(value) if isinstance(value, ast.Call) else None
     others = [node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assign)
