@@ -513,8 +513,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Evaluation
 - Acceptance criterion: on the four DevOps questions with 3 fresh seeds each on MP-light, the core term is "DevOps" (case ignored) in 12 of 12 runs; the schema refuses a reply without core_term; the prompt and schema change bumps review_keywords
 - Verified by: TC-CTQ-027
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new at the owner's request with the SS verdict; open requirement (D-1018); Approved by the owner in chat on 2026-12-20; change log 2026-12-20: subject named as the model's part ReviewKeywordStep (was KeywordStep); change log 2026-12-20 (owner's answer, D-1018): the core term is the keyword plan's own field core_term, not the first concept's name; change log 2026-12-21 (owner's answer after TC-CTQ-027 gave "DevOps capabilities" in 12 of 12 runs, D-1018): text sharpened to the field's shortest name without the aspect asked about (was: the one to three words that name the field or object), review_keywords 5; back to Draft for the owner's approval
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new at the owner's request with the SS verdict; open requirement (D-1018); Approved by the owner in chat on 2026-12-20; change log 2026-12-20: subject named as the model's part ReviewKeywordStep (was KeywordStep); change log 2026-12-20 (owner's answer, D-1018): the core term is the keyword plan's own field core_term, not the first concept's name; change log 2026-12-21 (owner's answer after TC-CTQ-027 gave "DevOps capabilities" in 12 of 12 runs, D-1018): text sharpened to the field's shortest name without the aspect asked about (was: the one to three words that name the field or object), review_keywords 5; back to Draft for the owner's approval; Approved by the owner in chat on 2026-12-21
 
 ### REQ-CTQ-034 – Keyword with the core concept
 - Level: low   Subject: SearchStep

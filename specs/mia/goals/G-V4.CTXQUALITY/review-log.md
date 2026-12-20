@@ -117,3 +117,4 @@
 | TR-CTQ-016 | test requirement | 01851d3ff432 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
 | TR-CTQ-017 | test requirement | dd8660fae303 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
 | TR-CTQ-018 | test requirement | 9b8b3f47c6b5 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| REQ-CTQ-054 | requirement | 6664b041a0fb | Stefan Reiterer | 2026-12-21 | approved | sharpened text after TC-CTQ-027 (review_keywords 5), approved in chat 2026-12-21 |
