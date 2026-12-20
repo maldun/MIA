@@ -45,10 +45,12 @@ ToolboxError has `code` and `why` (a text for the person).
   text that calls common_operations (T-CV-03b).
 """
 
+import builtins
 import glob
 import inspect
 import json
 import os
+import types
 from collections.abc import Callable, Mapping
 from typing import Any, Protocol
 
@@ -487,10 +489,14 @@ class Toolbox:
                 "trusted_code_off",
                 f"{tid} is trusted, and this agent runs no trusted code.",
             )
-        namespace: Json = {"common_operations": common_operations}
+        namespace: Json = {
+            "common_operations": common_operations,
+            "__builtins__": vars(builtins),
+        }
         # trusted code runs in the MIA process (SC-09 accepted); only here, never on
         # import
-        exec(entry["doc"]["code"], namespace)
+        code = compile(entry["doc"]["code"], "<string>", "exec")
+        types.FunctionType(code, namespace)()
         return namespace
 
     def run(
