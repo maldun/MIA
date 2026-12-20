@@ -4,7 +4,7 @@ Sign with: M-x requirement-sign
 
 **Architecture:** specs/mia/architecture.sysml (agent view, package MIA_AgentView: `ReviewComparison`, `CoverageJudge`, `PairJudge`)   **Checklist:** agent-app/references/threats.md
 
-**Status:** Draft
+**Status:** Approved
 
 Slice S1 only. It adds one trust boundary: review outputs read by the judge. The boundaries of S2 (TB-source: documents read by the new reader, the proposal passes and the scoring) are added with S2's requirements; THR-014 to 016 of G-V4.BUILDER already cover today's builder. These entries move into `specs/mia/threat-model.md` at the merge, as BUILDER's did.
 

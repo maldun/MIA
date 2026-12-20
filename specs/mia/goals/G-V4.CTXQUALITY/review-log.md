@@ -74,3 +74,4 @@
 | TR-CTQ-010 | test requirement | 33fa6461d2dc | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
 | TR-CTQ-011 | test requirement | d8a251975fb2 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
 | TR-CTQ-012 | test requirement | 5afd56845250 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| threat-model | document | b86e9eb9bf83 | Stefan Reiterer | 2026-12-20 | approved | THR-018 to THR-021, RT-030 to RT-034, trust boundaries and out of scope, one group |
