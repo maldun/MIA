@@ -2,7 +2,7 @@
 
 Line of work: branch `goal/v4.ctxquality`, worktree `.claude/worktrees/goal-v4-ctxquality`. Slices: S1a (shared review steps, A-342, D-1017), then S1 (review comparison), S2, S3. This file holds S1a; S1's tasks follow when S1a is merged into the line of work.
 
-Draft by the agent, 2026-12-20, for the owner's approval.
+Draft by the agent, 2026-12-20; S1a approved by the owner (Stefan Reiterer) in chat on 2026-12-20.
 
 ## Slice S1a: shared review steps
 
@@ -10,8 +10,8 @@ Requirements REQ-CTQ-034 to REQ-CTQ-054 (approved, open: D-1018), measure HR-030
 
 | Task | What | Requirements | Green when | Files it may touch | Depends on |
 |---|---|---|---|---|---|
-| T-S1a-01 | OpenAlex access: key from the keyring or a 0600 secret file; sent as a header on OpenAlex requests only; never in URLs, cache keys or the web log; no retry on a used-up daily budget, the reset time kept for the record | REQ-CTQ-050, 051, 052, 053 (budget detection part) | TC-CTQ-019, TC-CTQ-020 green; `tests/test_scholar*.py` still green | `openalex_access.py`, `scholar.py` (ApiHttp, OpenAlexClient) | – |
-| T-S1a-02 | Search step: queries with the core term, two OpenAlex searches per query, empty concepts left out (also in `review_stages.build_queries`), stop at a used-up budget | REQ-CTQ-034, 035, 036, 053 | TC-CTQ-017, TC-CTQ-018 green; the review's existing tests green | `extensions/review/review_steps.py`, `extensions/review/review_stages.py` | T-S1a-01 |
+| T-S1a-01 | OpenAlex access: key from the keyring or a 0600 secret file; sent as a header on OpenAlex requests only; never in URLs, cache keys or the web log; no retry on a used-up daily budget, the reset time kept for the record | REQ-CTQ-050, 051, 052, 053 (budget detection part) | TC-CTQ-020 green; own unit tests of the header, the log and the budget answer green; `tests/test_scholar*.py` still green (TC-CTQ-019 turns green with T-S1a-02, it runs through SearchStep) | `openalex_access.py`, `scholar.py` (ApiHttp, OpenAlexClient) | – |
+| T-S1a-02 | Search step: queries with the core term, two OpenAlex searches per query, empty concepts left out (also in `review_stages.build_queries`), stop at a used-up budget | REQ-CTQ-034, 035, 036, 053 | TC-CTQ-017, TC-CTQ-018, TC-CTQ-019 green; the review's existing tests green | `extensions/review/review_steps.py`, `extensions/review/review_stages.py` | T-S1a-01 |
 | T-S1a-03 | Snowball and order: seeds by the core term, references and citing works by the cut-off, links; the score order and the abstract limit; `collect` = search + snowball + order | REQ-CTQ-037 to 041 | TC-CTQ-021, TC-CTQ-022 green | `extensions/review/review_steps.py` | T-S1a-02 |
 | T-S1a-04 | Reader: Docling (OCR off) through the docling-serve container of DEP-4, pdftotext in the wall as fallback (missing or over 120 s), reader B's rules (small caps, headings, body end with the guard, conclusion), parts of a quarter of the context | REQ-CTQ-043 to 049 | TC-CTQ-025, TC-CTQ-026 green; TC-CTQ-024 green on the owner's host with Docling (19 of 19, 19 of 19) | `paper_reader.py`, `pdf_text.py` (only to reuse the wall), `fulltext.py` (call the reader) | – (Docling image: the owner pulls it) |
 | T-S1a-05 | Core term in the keyword step: schema field `core_term` (required), prompt line, `review_models.plan_keyword_plan`; bump review_keywords and its pipeline | REQ-CTQ-054 | TC-CTQ-027 (schema) green; real part run by the main session afterwards | `library/nodes/view.review_keywords/4.json`, `library/pipelines/review.keywords/4.json`, `skills/review_keywords.md`, `extensions/review/review_models.py` | – |
