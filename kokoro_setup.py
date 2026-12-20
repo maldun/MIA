@@ -68,8 +68,30 @@ class NoAccess:
         return False
 
 
+def make_services(*, settings, backend, store, model, profiles, library, registry, access, runs_dir, skills_dir, graphs=None, core_options=None, workflow_options=None, toolbox_options=None):
+    """the services from objects the caller made: the one composition both `build` and an agent with its own wiring call (IF-406 v3). Nothing is opened or touched here, so a backend that is not up yet
+    (a database that does not answer) may be handed in as it is: it is used when a service first uses it.
+    `backend` is where the graph services (reader, writer, builder runs) work; `store` is the Storage the workflow library keeps its records on (it may be a second one, on another backend);
+    `graphs` the GraphModel the core runs stored skills from (default: one on `store` with the `author` setting); `registry`, `access`: see the module text;
+    `core_options`: more keyword arguments of Core (sandbox, tool_calls, functions, ...), `workflow_options`: of WorkflowLibrary (pins, graphs, ...), `toolbox_options`: of Toolbox (events, trusted_code)."""
+    settings = dict(settings or {})
+    graphs = graphs if graphs is not None else graph_model.GraphModel(store, settings.get("author", "agent"))
+    trusted_code = settings.get("trusted_code", True)
+    workflows = workflow_library.WorkflowLibrary(store, **{"is_owner": access.is_owner, **(workflow_options or {})})
+    core = Core(skills_dir, library, runs_dir, **{"model": model, "graph_store": graphs, "registry": registry, **(core_options or {})})
+    toolbox = Toolbox(workflows, access.is_owner, **{"events": None, "trusted_code": trusted_code, **(toolbox_options or {})})
+    return types.SimpleNamespace(
+        settings=settings, backend=backend, store=store, model=model, profiles=profiles, graphs=graphs, library=library, workflows=workflows,
+        registry=registry, access=access, trusted_code=trusted_code,
+        toolbox=toolbox, core=core, harness=Harness(core, registry=registry),
+        reader=graph_service.GraphReader(backend), writer=graph_service.GraphWriter(backend, graph_service.GraphReader(backend)),
+        builder_runs=graph_service.BuilderRuns(backend, context_builder.core_build(core)),
+        build_context=context_builder.core_build(core), read_context=core.runner.functions["read_context"])
+
+
 def build(settings=None, *, model=None, tables=(), parts=(), access=None):
     """the services of the core for `settings`; `tables`: the agent's storage.TableSet list, `parts`: its agent_registry.AgentParts list, `access`, `model`: see the module text.
+    The default composition: the backend of the settings, a Storage on it, the profiles and model of the settings, the library at its default paths, then `make_services`.
     Nothing of MIA is loaded unless the caller passes it in, and no module-level variable changes: the parts live in `services.registry`."""
     settings = dict(settings or {})
     registry = agent_registry.registry(parts)
@@ -77,20 +99,10 @@ def build(settings=None, *, model=None, tables=(), parts=(), access=None):
     path = lambda key, default: os.path.join(root, settings.get(key, default))      # noqa: E731
     backend = open_backend(settings, root)
     store = storage.Storage(backend, tables=list(tables))
-    graphs = graph_model.GraphModel(store, settings.get("author", "agent"))
     profiles = ModelProfiles.from_settings(settings)
     model = model if model is not None else open_model(settings, profiles)
     runs_dir = path("runs_dir", os.path.join(settings.get("data_dir", "data"), "runs"))
     os.makedirs(runs_dir, exist_ok=True)
     library = Library(path("library_dir", "library"), None, os.path.join(runs_dir, "library.sqlite"))
-    access = access if access is not None else NoAccess()
-    trusted_code = settings.get("trusted_code", True)
-    workflows = workflow_library.WorkflowLibrary(store, is_owner=access.is_owner)
-    core = Core(path("skills_dir", "skills"), library, runs_dir, model=model, graph_store=graphs, registry=registry)
-    return types.SimpleNamespace(
-        settings=settings, backend=backend, store=store, model=model, profiles=profiles, graphs=graphs, library=library, workflows=workflows,
-        registry=registry, access=access, trusted_code=trusted_code,
-        toolbox=Toolbox(workflows, access.is_owner, None, trusted_code=trusted_code), core=core, harness=Harness(core, registry=registry),
-        reader=graph_service.GraphReader(backend), writer=graph_service.GraphWriter(backend, graph_service.GraphReader(backend)),
-        builder_runs=graph_service.BuilderRuns(backend, context_builder.core_build(core)),
-        build_context=context_builder.core_build(core), read_context=core.runner.functions["read_context"])
+    return make_services(settings=settings, backend=backend, store=store, model=model, profiles=profiles, library=library, registry=registry,
+                         access=access if access is not None else NoAccess(), runs_dir=runs_dir, skills_dir=path("skills_dir", "skills"))
