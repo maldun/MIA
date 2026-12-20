@@ -4,7 +4,7 @@ Sign with: M-x requirement-sign
 
 **Goal:** `goal.md` of this folder (subgoals SEAMS, FOLDER, REPO, split D-978; records written after the owner's Agreement boxes)   **Requirements:** `requirements.md` (REQ-KOK-001 to 051, Approved; REQ-KOK-005 and 014 `Binding: fixed`, `binding-map.md`)   **Checks:** `test-spec.md` (TC-IF-406-01 to TC-IF-411-03, TC-KOK-001 to 019), `test-requirements.md` (TR-KOKORO-001 to 016)   **Reuse map:** `prototype/reuse-map.md` (signed 2026-12-13)   **Amendments installed:** A-321 to A-325, A-327, A-328, A-350
 
-**Status:** Draft (2026-12-20, Plan step 5, written by the agent for the owner's plan gate)
+**Status:** Approved (2026-12-20, Plan step 5, written by the agent for the owner's plan gate)
 
 Line of work `goal/v4.kokoro` (worktree `.claude/worktrees/goal-v4-kokoro`), merges into `goal/v4` after REPO; supervised, the quality slices of FOLDER run unsupervised from the start (D-978). KOKORO moves code and does not write it (D-964): every task is **structure only**, MIA's behaviour stays identical (OC-1), a defect found on the way is a finding in `findings.md`, never a fix. Refactorings come in commits of their own, characterization checks first (D-977). No model step changes, no prompt, no eval suite: `agent-app` applies only through OC-1's comparison on a scripted model.
 
