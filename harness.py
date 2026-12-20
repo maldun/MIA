@@ -32,7 +32,7 @@ except ImportError:  # used as plain script / in tests
     from pipeline import Tool
     import web_tools
 
-INPUT_KEY = {"workflow": "input", "checks": "claim", "pipeline": "input", "extraction": "input", "text_rules": "input", "research": "input", "plan": "input", "digest": "input"}
+INPUT_KEY = {"workflow": "input", "checks": "claim", "pipeline": "input", "extraction": "input", "research": "input", "plan": "input"}
 CASE_KEYS = {"id", "tags", "claim", "input", "truth", "expect", "note", "gold"}
 STATUSES = ("pass", "fail", "open", "not_applicable")
 EXPECTATIONS = STATUSES + ("equal",)      # "equal": an equivalence suite (G-V4.BUILDER, EV-builder_equiv) compares two paths, no verifier status; its test runs the comparison itself

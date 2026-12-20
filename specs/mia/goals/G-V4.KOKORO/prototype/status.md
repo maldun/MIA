@@ -12,6 +12,8 @@ Demonstrator deployed at: none (the minimal agent is a script run in the prototy
 | Developer description, one page | NFR-029 | working | – | see the docs commit of the run | 2026-12-11 | draft: `rounds/01/developer-description.md` |
 | Graph pages for another agent, walk-through | FR-120 | mock | – | see the docs commit of the run | 2026-12-11 | text only: `rounds/01/graph-pages-walkthrough.md` |
 | MIA unchanged on the seamed code (indication only) | FR-113 | working | – | eeed4a70 | 2026-12-11 | root unit tests: base 2832 run, 2 failures, 1 error (podman/deploy); after 2835 run, 1 failure (fixed afterwards, test_config scan); protected tests not changed |
+| Edit semantics, builder runs, library restore as services of the core (SEAMS T-03) | REQ-KOK-016 to 019, 031 to 033 | working | T-03 | df023197 | 2026-12-20 | `graph_service`, `graph_edit`; IF-408 real side with A-354 (346b726d); re-exports of `graph_api_v2` out except four kept for protected files |
+| Model access, core and harness without MIA's modules (SEAMS T-04) | REQ-KOK-020 to 025, 035 | working | T-04 | uncommitted at the report | 2026-12-20 | one `ModelProfiles` for MIA's Communicator and the runner (D-975); IF-409 real side drafted as A-355, not installed; two MIA words remain in the harness (finding, hook missing in IF-407); the T-02 bridge for `behaviour.FUNCTIONS` stays (`test_skill_binding.py`) |
 | Trust rules for every agent, data read unchanged, named core version | FR-117, FR-118, FR-119 | not yet | – | – | – | not in round 01 |
 
 ## Refreshes from goal/v4

@@ -1,7 +1,7 @@
 """
-The model of the pipelines: MIA's Ollama server behind the small interface the runner uses, chat(messages, schema, model, profile, options) -> text.
+The model access of the core (IF-409): an Ollama server behind the small interface the runner uses, chat(messages, schema, model, profile, options) -> text.
 The skill names a model profile ("full", "light", "current" = what the chat uses right now) or a model name; answers with a schema are requested as
-constrained JSON (Ollama's `format`). The conversation history of MIA is not touched: the stages are separate, narrow requests.
+constrained JSON (Ollama's `format`). The conversation history of a chat is not touched: the stages are separate, narrow requests.
 
 One model server serves everybody (CON-2: one model loaded on the 16 GB card): ModelTurns lets one call run at a time (REQ-RUN-010), the waiting ones
 in the order they came, and a waiting chat call before any waiting background call, so a long task yields the server between its calls (REQ-RUN-009).
@@ -110,8 +110,8 @@ class TurnClient:
 
 class ModelProfiles:
     """the model profiles as a value (G-V4.KOKORO prototype, finding 4): {profile name: (model name, options)} and the one that is current. `lookup` and `current` are what
-    OllamaModel asks; `switch` is the model switch as an operation (it says whether the profile exists and leaves everything else to the caller, e.g. unloading the old model).
-    MIA's Communicator holds the same table for her chat; an agent without a Communicator builds this one from its settings."""
+    OllamaModel asks; `switch` is the model switch as an operation.
+    MIA's Communicator holds this value for her chat (D-975, no second table); an agent without a Communicator builds it from its settings."""
 
     FULL, LIGHT, TINY = "full", "light", "tiny"
 
@@ -137,11 +137,10 @@ class ModelProfiles:
         return self.profiles[self.profile]
 
     def switch(self, profile):
-        """True when the profile exists and is now the current one"""
+        """the model switch as an operation (REQ-KOK-025): an unknown profile is a ValueError and the current one stays; unloading the old model is left to the caller"""
         if profile not in self.profiles:
-            return False
+            raise ValueError("unknown model profile: %s" % (profile,))
         self.profile = profile
-        return True
 
 
 class OllamaModel:

@@ -1,5 +1,5 @@
 """
-The core of MIA's tasks (ui/REQUIREMENTS_CORE.md): skills (skills/*.md), the library of nodes and pipelines (library.py), the runner and the run log together.
+The core of an agent's tasks (ui/REQUIREMENTS_CORE.md): skills (skills/*.md), the library of nodes and pipelines (library.py), the runner and the run log together.
 `Core.run("research", {"text": ...})` loads the skill, takes its pipeline from the library (the highest tested or trusted version, or the one the skill pins as "id@version"),
 expands it into the graph of the runner, checks that the skill may use what the pipeline needs (web access, code), runs it and logs the run with the library entries it used.
 """
@@ -161,7 +161,7 @@ class Core:
             return None
         return None if step in {node["id"] for node in stored_graph["nodes"]} else _missing_answer_text(step, graph_id, version)
 
-    def _run_converted(self, task, skill, graph, inputs, on_event=None, should_stop=None, ask=None, functions=None, tools=None, started_by="message", user="mia", stored=None, unused=None, **ignored):
+    def _run_converted(self, task, skill, graph, inputs, on_event=None, should_stop=None, ask=None, functions=None, tools=None, started_by="message", stored=None, unused=None, **ignored):
         """the run of an accepted skill on the graph path with the guards and the record of the old runner: the trust rule of REQ-RUN-001, the validation of the pipeline, a run log record, a
         result of the old shape. What it lacks so far: the events of single nodes (only run_start, run_end and the tool events), a stop in the middle of a top-level step, the
         cost of tokens and steps. A pipeline that cannot be converted gives None: the old runner runs the skill. `stored` = (graph ID, version, stored form) runs that graph

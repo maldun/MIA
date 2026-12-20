@@ -1,12 +1,12 @@
 """The common operations of the shipped library nodes (part of the converted skills, G-V2.CONVERT, task T-CV-03b, A-123, D-248).
 
-The functions the library nodes name (the FUNCTIONS registries of research, extraction, behaviour, verification, number_gate and the offline checks) live here once, as the
+The functions the library nodes name (the FUNCTIONS registries of research, extraction, verification, number_gate and the offline checks; an agent's own functions come with its AgentParts) live here once, as the
 same function objects; the thin entries of the toolbox call them by name, so no function exists twice. The old registries stay in their modules and keep working.
 - FUNCTIONS: {name: function}, every function a shipped code node names; call(name, args) runs FUNCTIONS[name](**args). Some functions are built by the app from its
   wiring (the web checks, the script checks, hard_checks_*, converse): FUNCTIONS holds a placeholder for them that raises FunctionUnbound until the app calls
   bind(name, function), so a missing wiring is a clear refusal and never a silent wrong value.
 - A tool or the model reaches a transform as a JSON descriptor in a data node (D-248): {"tool": name, "settings": {...}} or {"model": profile, "options": {...}}. A descriptor
-  is resolved only against what MIA registered (D-248 D): register_tool(name, function, settings=(declared keys,)), register_model(profile, chat), reset() empties both.
+  is resolved only against what the agent registered (D-248 D): register_tool(name, function, settings=(declared keys,)), register_model(profile, chat), reset() empties both.
   resolve_tool(descriptor) -> function with the settings applied; ToolMissing for an unknown name, DescriptorRefused for a setting the tool did not declare;
   resolve_model(descriptor) -> (chat, profile, options); ModelMissing for an unknown profile. Untrusted text never becomes a name: only the registry decides.
 - model_step(system, template, schema, inputs, retries=1) and tool_step(inputs): what a thin entry's `stage(inputs, outputs, node)` calls; the descriptor sits in
@@ -36,7 +36,7 @@ except ImportError:
 
 
 class DescriptorRefused(Exception):
-    """a descriptor names something MIA did not register, or sets what the registered thing did not declare"""
+    """a descriptor names something the agent did not register, or sets what the registered thing did not declare"""
 
 
 class ToolMissing(DescriptorRefused):
