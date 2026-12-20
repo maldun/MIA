@@ -14,7 +14,7 @@ sys.path.insert(0, REPO)
 
 from run_log import RunLog  # noqa: E402
 
-RUN_LOG_CODE = ("run_log.py", "events.py", "run_explain.py", "reproduce.py", "run_events.py")
+RUN_LOG_CODE = ("run_log.py", os.path.join("mia_kokoro", "events.py"), "run_explain.py", "reproduce.py", "run_events.py")
 DRIVERS = ("psycopg", "psycopg2", "asyncpg", "pg8000", "sqlalchemy", "sqlite3", "pymysql", "mysql", "redis", "pymongo")
 
 

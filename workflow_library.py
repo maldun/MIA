@@ -8,11 +8,11 @@ Errors are WorkflowLibraryError with the codes of contracts/IF-203-workflow-libr
 """
 try:
     from .storage import StorageError
-    from .constants import MODEL_KEY, MODEL_LIGHT_KEY
+    from .mia_kokoro.constants import MODEL_KEY, MODEL_LIGHT_KEY
     from . import context_graph, graph_edit, snapshot_store
 except ImportError:
     from storage import StorageError
-    from constants import MODEL_KEY, MODEL_LIGHT_KEY
+    from mia_kokoro.constants import MODEL_KEY, MODEL_LIGHT_KEY
     import context_graph
     import graph_edit
     import snapshot_store

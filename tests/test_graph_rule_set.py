@@ -27,7 +27,7 @@ class RuleSetUnit(unittest.TestCase):
         Example: the import names of graph_rule_set.py contain no graph_model.
         """
         # Given: the source of the module
-        with open(os.path.join(ROOT, "graph_rule_set.py"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "mia_kokoro", "graph_rule_set.py"), encoding="utf-8") as f:
             tree = ast.parse(f.read())
         # When: its imports are collected
         names = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}

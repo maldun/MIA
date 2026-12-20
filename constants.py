@@ -1,3 +1,9 @@
+# the keys of the two models are the core's (mia_kokoro/constants.py): one definition, MIA reads them from there
+try:
+    from .mia_kokoro.constants import MODEL_KEY, MODEL_LIGHT_KEY       # noqa: F401  (inside the package MIA)
+except ImportError:
+    from mia_kokoro.constants import MODEL_KEY, MODEL_LIGHT_KEY        # noqa: F401  (the flat layout)
+
 CFG_FILE = "setup_cfg.json"
 LOG_FNAME = "mia.log"
 
@@ -62,8 +68,6 @@ CHAT_QUEUE_KEY = "chat_queue"                  # how many messages may wait whil
 CHAT_RATE_KEY = "chat_rate_per_minute"         # messages per 60 s of an account (of a connection without accounts), 0 = no limit; 10 by REQ-API-007 (D-149)
 CHAT_TOKEN_KEY = "chat_token"                  # token for deleting the conversation (default: the editor token)
 ACCOUNTS_KEY = "accounts_enabled"              # login, session and logout (N-2.1); off until the other routes are protected too (T-02)
-MODEL_KEY = "version"                        # the full model of the chat (pin MP-full of eval-spec.md)
-MODEL_LIGHT_KEY = "version_light"            # the light model (pin MP-light)
 MODEL_TINY_KEY = "version_tiny"              # the tiny model (pin MP-tiny), optional (REQ-RUN-050)
 OWNER_ACCOUNT_KEY = "owner_account"          # the account that creates accounts and so the only one that takes, lists and restores snapshots (REQ-WFM-066)
 ACCOUNTS_DIR_KEY = "accounts_dir"              # the folder of the file storage that holds the accounts
