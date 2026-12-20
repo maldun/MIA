@@ -34,6 +34,8 @@ calibration.txt
 
 # suites
 eval/suites/verdicts_vitaminc*/
+# results of runs on the VitaminC cases (CC BY-SA 3.0 with Wikipedia terms): never committed, D-1023 / HLS risk line
+eval/baselines/verdicts_vitaminc*
 
 # log of a running MIA (the test runs in the container write it into the checkout)
 mia.log
