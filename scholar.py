@@ -29,8 +29,10 @@ from lxml import etree
 
 try:
     from .web_tools import WebError, WebLog
+    from . import openalex_access
 except ImportError:  # used as plain script / in tests
     from web_tools import WebError, WebLog
+    import openalex_access
 
 USER_AGENT = "MIA-research/1.0"
 OPENALEX = "https://api.openalex.org/works"
@@ -48,6 +50,14 @@ MAX_ABSTRACT = 6000
 
 class ScholarError(WebError):
     pass
+
+
+class BudgetUsedUp(ScholarError):
+    """the daily budget of the service is used up: waiting seconds does not help, `reset` says when it comes back"""
+
+    def __init__(self, message, reset=None):
+        super().__init__(message)
+        self.reset = reset
 
 
 # --- spelling, transliteration, dates (RV43a, RV32) ---------------------------------------------------------------------------------
@@ -418,6 +428,11 @@ class ApiHttp:
                 self.log.record("scholar", url=full, error=str(exc), ms=int((time.time() - started) * 1000))
                 raise ScholarError("%s cannot be reached (%s)" % (host, exc))
             self.requests_made += 1
+            if response.status_code == 429 and "Insufficient budget" in (response.text or ""):
+                self.log.record("scholar", url=full, status=429, budget_used_up=True)
+                found = re.search(r"resets at ([^).;]+)", response.text)
+                reset = found.group(1).strip() if found else None
+                raise BudgetUsedUp("%s: the daily budget is used up%s" % (host, " (resets at %s)" % reset if reset else ""), reset)
             if response.status_code in (429, 503) and attempt < self.retries:
                 wait = min(_retry_after(response), self.max_wait)
                 self.log.record("scholar", url=full, status=response.status_code, retry_in=wait)
@@ -605,8 +620,8 @@ class OpenAlexClient:
     name = "openalex"
     SELECT = "id,doi,title,publication_date,publication_year,cited_by_count,type,is_retracted,primary_location,open_access,authorships,abstract_inverted_index"
 
-    def __init__(self, http, email=None):
-        self.http, self.email = http, email
+    def __init__(self, http, email=None, key=None):
+        self.http, self.email, self.key = http, email, key
 
     def search(self, query, limit=10, until=None, since=None):
         flt = []
@@ -619,7 +634,7 @@ class OpenAlexClient:
             params["filter"] = ",".join(flt)
         if self.email:
             params["mailto"] = self.email
-        return parse_openalex(_json(self.http.get(OPENALEX, params), "api.openalex.org"))[:limit]
+        return parse_openalex(_json(self.http.get(OPENALEX, params, openalex_access.headers(self.key)), "api.openalex.org"))[:limit]
 
 
 class CrossrefClient:
