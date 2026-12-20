@@ -896,7 +896,8 @@ package MIA_Architecture {
             doc /* hard_checks, computable, extraction, verdicts, research, research_compound, plans, web_checks, behaviour, review_toy. */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("eval/suites", "eval/baselines"); }
         }
-        part reviewComparison {
+        private import MIA_AgentView::ReviewComparison;    // N-4.3's part is the agent view's code part (A-341)
+        part reviewComparison : ReviewComparison {
             doc /* N-4.3 (G-V4.CTXQUALITY, A-341, D-1013): the review with and without a context graph on a recorded corpus, the judges
                     CoverageJudge and PairJudge on MP-judge, the decision by the gold findings, the owner's sample and the report
                     (REQ-CTQ-001 to 033; agent view: ReviewComparison, CoverageJudge, PairJudge in MIA_AgentView). */
@@ -1270,6 +1271,8 @@ package MIA_AgentView {
         port goldIn : ~GoldFindingsPort;
         port outputOut : ReviewOutputPort;
         port goldOut : GoldFindingsPort;
+        part coverageJudge : CoverageJudge;     // the two model steps of N-4.3
+        part pairJudge : PairJudge;
     }
     part def CoverageJudge {
         doc /* Per gold finding and review output: covered with a quote from the output, or not covered (REQ-CTQ-011). */
@@ -1318,9 +1321,7 @@ package MIA_AgentView {
         part contextReader : ContextReadStage;
         part digester : SkillDigestStep;
         part corpusRecorder : CorpusRecorder;           // G-V4.CTXQUALITY S1
-        part comparison : ReviewComparison;
-        part coverageJudge : CoverageJudge;
-        part pairJudge : PairJudge;
+        part comparison : ReviewComparison;     // holds coverageJudge and pairJudge
 
         flow of UserMessage from intake.messageOut to chat.userIn;
         flow of UserMessage from intake.messageOut to planner.userIn;
@@ -1349,9 +1350,9 @@ package MIA_AgentView {
         flow of BuilderProposals from definitionProposer.proposalsOut to proposalChecker.proposalsIn;
         flow of ProposedContextItem from proposalChecker.proposedOut to buildRoute.proposedIn;
         flow of RecordedWork from corpusRecorder.workOut to comparison.workIn;                         // TB-corpus
-        flow of ReviewOutputText from comparison.outputOut to coverageJudge.outputIn;                 // TB-review-output
-        flow of ReviewOutputText from comparison.outputOut to pairJudge.outputIn;
-        flow of GoldFindings from comparison.goldOut to coverageJudge.goldIn;
+        flow of ReviewOutputText from comparison.outputOut to comparison.coverageJudge.outputIn;      // TB-review-output
+        flow of ReviewOutputText from comparison.outputOut to comparison.pairJudge.outputIn;
+        flow of GoldFindings from comparison.goldOut to comparison.coverageJudge.goldIn;
         // contextReader.itemsOut feeds the model step of any workflow whose read stage is wired to it (the `{{context}}` slot, D-530); no step reads it yet
     }
 }
@@ -10271,15 +10272,15 @@ package MIA_NodeRequirements {
     satisfy r_req_ctq_008 by mia.evaluation.reviewComparison;
     satisfy r_req_ctq_009 by mia.evaluation.reviewComparison;
     satisfy r_req_ctq_010 by mia.evaluation.reviewComparison;
-    satisfy r_req_ctq_011 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_011 by mia.evaluation.reviewComparison.coverageJudge;
     satisfy r_req_ctq_012 by mia.evaluation.reviewComparison;
-    satisfy r_req_ctq_013 by mia.evaluation.reviewComparison;
-    satisfy r_req_ctq_014 by mia.evaluation.reviewComparison;
-    satisfy r_req_ctq_015 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_013 by mia.evaluation.reviewComparison.pairJudge;
+    satisfy r_req_ctq_014 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_015 by mia.evaluation.reviewComparison.coverageJudge;
     satisfy r_req_ctq_016 by mia.evaluation.reviewComparison;
-    satisfy r_req_ctq_017 by mia.evaluation.reviewComparison;
-    satisfy r_req_ctq_033 by mia.evaluation.reviewComparison;
-    satisfy r_req_ctq_018 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_017 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_033 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_018 by mia.evaluation.reviewComparison.coverageJudge;
     satisfy r_req_ctq_019 by mia.evaluation.reviewComparison;
     satisfy r_req_ctq_020 by mia.evaluation.reviewComparison;
     satisfy r_req_ctq_021 by mia.evaluation.reviewComparison;
@@ -11321,15 +11322,15 @@ package MIA_NodeRequirements {
     allocate r_req_ctq_008 to mia.evaluation.reviewComparison;
     allocate r_req_ctq_009 to mia.evaluation.reviewComparison;
     allocate r_req_ctq_010 to mia.evaluation.reviewComparison;
-    allocate r_req_ctq_011 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_011 to mia.evaluation.reviewComparison.coverageJudge;
     allocate r_req_ctq_012 to mia.evaluation.reviewComparison;
-    allocate r_req_ctq_013 to mia.evaluation.reviewComparison;
-    allocate r_req_ctq_014 to mia.evaluation.reviewComparison;
-    allocate r_req_ctq_015 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_013 to mia.evaluation.reviewComparison.pairJudge;
+    allocate r_req_ctq_014 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_015 to mia.evaluation.reviewComparison.coverageJudge;
     allocate r_req_ctq_016 to mia.evaluation.reviewComparison;
-    allocate r_req_ctq_017 to mia.evaluation.reviewComparison;
-    allocate r_req_ctq_033 to mia.evaluation.reviewComparison;
-    allocate r_req_ctq_018 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_017 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_033 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_018 to mia.evaluation.reviewComparison.coverageJudge;
     allocate r_req_ctq_019 to mia.evaluation.reviewComparison;
     allocate r_req_ctq_020 to mia.evaluation.reviewComparison;
     allocate r_req_ctq_021 to mia.evaluation.reviewComparison;

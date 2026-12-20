@@ -15,8 +15,8 @@ PART = {"MiaSystem": "mia", "WebFrontEnd": "mia.frontEnd", "WebApplication": "mi
         "TaskRuntime": "mia.taskRuntime", "VerificationSuite": "mia.verifier", "VoiceSubsystem": "mia.voice", "Observability": "mia.observability",
         "Evaluation": "mia.evaluation", "Persistence": "mia.persistence", "OperationLayer": "mia.operation",
         "ContextGraphBuilder": "mia.contextGraphBuilder",
-        "ReviewComparison": "mia.evaluation.reviewComparison", "CoverageJudge": "mia.evaluation.reviewComparison",
-        "PairJudge": "mia.evaluation.reviewComparison"}
+        "ReviewComparison": "mia.evaluation.reviewComparison", "CoverageJudge": "mia.evaluation.reviewComparison.coverageJudge",
+        "PairJudge": "mia.evaluation.reviewComparison.pairJudge"}
 HOW = {"test": "test", "measurement": "measurement", "inspection": "inspection", "demonstration": "demonstration"}
 
 
