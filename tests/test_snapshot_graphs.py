@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(HERE, "helpers"))
 from markers import mark                                            # noqa: E402
 import migration_stores as ms                                       # noqa: E402
 from graph_model import GraphModel                                  # noqa: E402
-from storage import Storage                                         # noqa: E402
+from mia_storage import Storage                                         # noqa: E402
 from storage_files import FileBackend                               # noqa: E402
 from workflow_library import WorkflowLibrary, WorkflowLibraryError  # noqa: E402
 

@@ -22,7 +22,8 @@ from graph_model_fakes import (FakeGraphTables, data_node, make_edge, make_graph
 from graph_model import GraphModel, check_graph                                                             # noqa: E402
 from graph_tables import check_record                                                                      # noqa: E402
 from skill_record import SkillCatalog, SkillRecords                                                         # noqa: E402
-from storage import Storage, StorageError                                                                   # noqa: E402
+from mia_storage import Storage                                                                   # noqa: E402
+from storage import StorageError
 from storage_files import FileBackend                                                                       # noqa: E402
 
 AUTHOR = "anna"

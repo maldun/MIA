@@ -10,7 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))
 
 from markers import mark                                             # noqa: E402
-from storage import Storage, StorageError                            # noqa: E402
+from mia_storage import Storage                            # noqa: E402
+from storage import StorageError
 from storage_copy import copy_records, export_library, seed_library  # noqa: E402
 from storage_files import FileBackend                                # noqa: E402
 
@@ -65,8 +66,8 @@ class Copy(unittest.TestCase):
     def test_a_round_trip_through_two_other_folders_is_identical_file_by_file(self):
         """TC-SLY-007 (file side): a to b to c, every file equal in canonical JSON."""
         tables = list(self.store.tables)
-        copy_records(self.store.backend, FileBackend(self.path("b")), tables)
-        copy_records(FileBackend(self.path("b")), FileBackend(self.path("c")), tables)
+        copy_records(self.store.backend, FileBackend(self.path("b")), tables, self.store._sets)
+        copy_records(FileBackend(self.path("b")), FileBackend(self.path("c")), tables, self.store._sets)
         self.assertEqual(tree(self.path("c")), tree(self.path("a")))
         self.assertGreaterEqual(len(tree(self.path("a"))), 5)
 
@@ -75,12 +76,12 @@ class Copy(unittest.TestCase):
         """Idempotent: the same copy twice is a no-op; a source with more versions appends only those."""
         tables = list(self.store.tables)
         target = FileBackend(self.path("b"))
-        self.assertEqual(copy_records(self.store.backend, target, tables)["copied"], 5)       # five records, six versions
+        self.assertEqual(copy_records(self.store.backend, target, tables, self.store._sets)["copied"], 5)       # five records, six versions
         before = tree(self.path("b"))
-        self.assertEqual(copy_records(self.store.backend, target, tables), {"copied": 0, "skipped": 5, "added_versions": 0})
+        self.assertEqual(copy_records(self.store.backend, target, tables, self.store._sets), {"copied": 0, "skipped": 5, "added_versions": 0})
         self.assertEqual(tree(self.path("b")), before)
         self.store.put("workflows", "lookup", LOOKUP, "anna")
-        self.assertEqual(copy_records(self.store.backend, target, tables)["added_versions"], 1)
+        self.assertEqual(copy_records(self.store.backend, target, tables, self.store._sets)["added_versions"], 1)
         self.assertEqual(Storage(target).get("workflows", "lookup")["version"], 3)
 
     @mark.req("REQ-SLY-007")
@@ -89,7 +90,7 @@ class Copy(unittest.TestCase):
         other.put("workflows", "lookup", dict(LOOKUP, note="another"), "carl")
         before = tree(self.path("b"))
         with self.assertRaises(StorageError) as caught:
-            copy_records(self.store.backend, other.backend, list(self.store.tables))
+            copy_records(self.store.backend, other.backend, list(self.store.tables), self.store._sets)
         self.assertEqual(caught.exception.code, "conflict")
         self.assertEqual(tree(self.path("b")), before)
 

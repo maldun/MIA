@@ -16,7 +16,7 @@ from markers import mark
 from chat_log import ChatLog
 from chat_service import ChatService, ChatError
 from moods import MoodTracker
-from storage import Storage
+from mia_storage import Storage
 from storage_files import FileBackend
 
 

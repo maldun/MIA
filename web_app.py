@@ -49,7 +49,7 @@ from .presets_api import init_presets_api
 from .chat_log import ChatLog
 from .chat_service import ChatService, behaviours_from_file, settled
 from .chat_api import create_blueprint as create_chat_blueprint
-from . import accounts, accounts_api
+from . import accounts, accounts_api, mia_registrations
 from .chat_ops_api import create_chat_ops_blueprint
 from .items_api import create_items_blueprint
 from .graph_api import create_graph_blueprint
@@ -642,7 +642,7 @@ def _run_environment():
 
 _db_dir = os.path.join(FPATH, cfg.get(CONST.ACCOUNTS_DIR_KEY, "data/db"))
 _db_backend = FileBackend(_db_dir)
-_votes_store = Storage(_db_backend)                  # the votes table (REQ-CHA-015); the accounts use the same folder
+_votes_store = Storage(_db_backend, tables=mia_registrations.tables())                  # the votes table (REQ-CHA-015); the accounts use the same folder
 
 def _graph_backend():
     if _graph_store == "files":

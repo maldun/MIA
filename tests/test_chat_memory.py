@@ -15,7 +15,7 @@ from task_helper import registry_of                       # noqa: E402
 from chat_log import ChatLog                              # noqa: E402
 from chat_service import ChatService                      # noqa: E402
 from moods import MoodTracker                             # noqa: E402
-from storage import Storage                               # noqa: E402
+from mia_storage import Storage                               # noqa: E402
 from storage_files import FileBackend                     # noqa: E402
 
 

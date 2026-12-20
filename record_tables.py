@@ -6,8 +6,8 @@ source trust, cases, counters and the lifecycle of workflows keep every version.
 categories and the vote value. It never changes a document (a task or memo comes back word for word, FR-28).
 
 G-V4.KOKORO prototype (finding 3): the tables every agent needs are in core_tables.py. This module holds MIA's own (history, memory, votes, tasks, memos, accounts, presets,
-gestures, cases, behaviours) and the union view of both that its callers have always had. MIA's wiring registers them with the Storage layer through table_set() (storage.register_tables), the way any agent does;
-a Storage given no tables loads this module by name (storage.DEFAULT_AGENT_TABLES) so that every existing caller keeps them.
+gestures, cases, behaviours) and the union view of both that its callers have always had. MIA hands them to the Storage layer as a TableSet (table_set(), namespace "": her records keep their plain names);
+any agent does the same: Storage(backend, tables=...) (tests: tests/helpers/mia_agent.py); the layer has no default.
 """
 
 try:
@@ -66,4 +66,4 @@ def validate_mia(table, doc):
 
 def table_set(table_set_class):
     """MIA's tables as the TableSet of the Storage layer (the class is handed in, so this module imports nothing of the layer)"""
-    return table_set_class("mia", mia_definitions(), validate_mia, CATEGORIES)
+    return table_set_class("mia", mia_definitions(), validate_mia, CATEGORIES, namespace="")      # MIA keeps her plain record names (FR-118, REQ-KOK-011)

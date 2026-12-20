@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import constants                                          # noqa: E402
-from storage import Storage                               # noqa: E402
+from mia_storage import Storage                               # noqa: E402
 from storage_files import FileBackend                     # noqa: E402
 from workflow_library import WorkflowLibrary, pins_from_config  # noqa: E402
 

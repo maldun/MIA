@@ -14,7 +14,7 @@ import accounts                              # noqa: E402
 import graph_api_v2                          # noqa: E402
 import graph_model                           # noqa: E402
 from markers import mark                     # noqa: E402
-from storage import Storage                  # noqa: E402
+from mia_storage import Storage                  # noqa: E402
 from storage_files import FileBackend        # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))
 from editplus_stores import put_raw          # noqa: E402

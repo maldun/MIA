@@ -16,7 +16,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "hel
 
 import graph_tables                              # noqa: E402
 from markers import mark                         # noqa: E402
-from storage import Storage, StorageError, _copy  # noqa: E402
+from mia_storage import Storage  # noqa: E402
+from storage import StorageError, _copy
 from storage_files import FileBackend            # noqa: E402
 
 

@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))
 
 from markers import mark                                  # noqa: E402
-from storage import Storage, StorageError                 # noqa: E402
+from mia_storage import Storage                 # noqa: E402
+from storage import StorageError
 from storage_files import FileBackend                     # noqa: E402
 from test_storage import StorageBehaviour, LOOKUP         # noqa: E402
 from test_storage_copy import tree                        # noqa: E402

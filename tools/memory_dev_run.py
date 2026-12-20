@@ -32,6 +32,7 @@ from MIA.library import Library                          # noqa: E402
 from MIA.pipeline_model import OllamaModel              # noqa: E402
 from MIA.memory_records import MemoryRecords, MemoryRefused, _words    # noqa: E402
 from MIA.storage import Storage                          # noqa: E402
+from MIA.mia_registrations import tables as mia_tables  # noqa: E402
 from MIA.storage_files import FileBackend                # noqa: E402
 from MIA.ollama_remote import ollama_url                 # noqa: E402
 from preflight_agent import pins_from                    # noqa: E402  (the one parser of the pin table)
@@ -90,7 +91,7 @@ def matches(kind, text, want_kind, want_text):
 
 
 def run_case(core, case, work):
-    storage = Storage(FileBackend(tempfile.mkdtemp(dir=work)))
+    storage = Storage(FileBackend(tempfile.mkdtemp(dir=work)), tables=mia_tables())
     memory = MemoryRecords(storage)
     seeded = {}
     for kind, _text, old in expected_of(case):

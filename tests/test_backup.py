@@ -28,7 +28,7 @@ class BackupRestore(unittest.TestCase):
         cls.addClassCleanup(tp.stop_database)
 
     def setUp(self):
-        from storage import Storage
+        from mia_storage import Storage
         from storage_postgres import PostgresBackend
         self.base = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.base, True)

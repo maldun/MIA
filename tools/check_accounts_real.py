@@ -37,8 +37,9 @@ def say(*args):
 try:
     import accounts
     from storage import Storage
+    from mia_registrations import tables as mia_tables
     from storage_files import FileBackend
-    accounts.create(Storage(FileBackend(cfg["accounts_dir"])), "anna", "pw-anna-1", "owner")
+    accounts.create(Storage(FileBackend(cfg["accounts_dir"]), tables=mia_tables()), "anna", "pw-anna-1", "owner")
     say("importing the real web_app ...")
     from MIA import web_app as w
     w.play_intro_sound = lambda: None

@@ -7,12 +7,20 @@ import json
 import os
 
 try:
-    from . import behaviour, digest_score, persona, skill_digest
+    from . import behaviour, digest_score, persona, record_tables, skill_digest
+    from .storage import TableSet
 except ImportError:  # used as plain script / in tests
     import behaviour
     import digest_score
     import persona
+    import record_tables
     import skill_digest
+    from storage import TableSet
+
+
+def tables():
+    """MIA's tables as the TableSet list she hands to every Storage that touches them (the layer has no default, D-973)"""
+    return [record_tables.table_set(TableSet)]
 
 
 def text_rules(h, case, variant, suite):

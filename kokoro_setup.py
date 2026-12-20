@@ -63,11 +63,8 @@ def build(settings=None, *, model=None, tables=(), parts=(), is_owner=None):
     Nothing of MIA is loaded unless the caller passes it in (the default of both registries is switched off here, for this process)."""
     settings = dict(settings or {})
     agent_registry.DEFAULT_AGENT = None          # an agent that is not MIA brings its own parts; MIA's wiring passes hers in `parts`
-    storage.DEFAULT_AGENT_TABLES = None
     for part in parts:
         agent_registry.register(part)
-    for table_set in tables:
-        storage.register_tables(table_set)          # the Storage layers the services make for themselves see them too
     root = settings.get("root") or HERE
     path = lambda key, default: os.path.join(root, settings.get(key, default))      # noqa: E731
     backend = open_backend(settings, root)
