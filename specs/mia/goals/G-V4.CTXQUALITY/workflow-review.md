@@ -232,3 +232,17 @@ Keyword plus DevOps with 50 results reaches two thirds of the tuning half with f
 - Search rank alone is the worst ordering; agreement signals (several seeds, several queries) carry the information.
 - Search pipeline so far: keyword plus DevOps on OpenAlex (default 50 and title-and-abstract 200), seeds = DevOps in title, snowball both directions, order by the score, screen the first 800. Requests per question set: about 100 searches and 1000 lists, about $0.25.
 - Still to do: confirm on the check half (once, at the end), keyword sources (12B model, Opus, the standard's process names), query refinement by a model step.
+
+**Experiment 5, keyword sources (2026-12-20, `spikes/search_experiment5.py`, the pipeline of experiments 1 to 4 per source):**
+
+| Source | Keywords | Pool (tuning) | Seeds (tuning) | Candidates (tuning) | First 400 | **First 800** | First 1200 |
+|---|---|---|---|---|---|---|---|
+| 12B model (recorded review_keywords@3, Q4 owner-pruned) | 67 | 2080 (39) | 881 (26) | 11836 (49) | 20 | **32** | 41 |
+| Opus, same prompt, no tools, empty knowledge | 74 | 2157 (39) | 1011 (27) | 12108 (49) | 24 | **34** | 40 |
+| ISO/IEC/IEEE 12207 process names from the questions | 32 | 1064 (19) | 348 (13) | 7068 (44) | 21 | **29** | 39 |
+| union of the three | 165 | 3048 (44) | 1166 (29) | 13889 (50) | 23 | **31** | 42 |
+
+- With the new pipeline the keyword source matters little: 12B 32, Opus 34 within the first 800 (one recorded 12B sample; Opus may know amaro-2025 from training).
+- More keywords raise the candidates (union 50 of 51) but not the first 800: the ordering, not the keywords, is now the bottleneck.
+- The standard's names alone reach 29 from half the pool: the snowball makes up most of a thin start. As a stand-in for the field graph they add no recall at the screening limit; the graph's gain, if any, has to come in later steps (screening, reading, synthesis) or in the ordering.
+- Cost today with the key: $0.67 of $1.
