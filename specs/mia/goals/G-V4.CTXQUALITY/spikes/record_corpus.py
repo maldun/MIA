@@ -117,7 +117,7 @@ def record_step():
             w["full_text"], w["full_text_note"] = texts[key]["text"], texts[key]["note"]
         corpus = {"question_id": qid, "question": q["question"], "until": UNTIL, "keywords": q["keywords"], "works": works,
                   "dropped": collected["dropped"], "gold_left_out": [{"doi": w.get("doi"), "title": w.get("title")} for w in gold],
-                  "found": collected["found"], "duplicates": len(collected["duplicates"])}
+                  "found": collected["found"], "duplicates": collected["duplicates"]}
         path = os.path.join(OUT, qid + ".json")
         data = json.dumps(corpus, ensure_ascii=False, indent=1, default=str).encode("utf-8")
         with open(path, "wb") as fp:
