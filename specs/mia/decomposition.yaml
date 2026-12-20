@@ -66,9 +66,11 @@ decomposition:
       folder: specs/mia/nodes/N-4-evaluation-operation
       status: Draft
       test_stage: 4
-      children: [N-4.1, N-4.2]
+      children: [N-4.1, N-4.2, N-4.3]
       boundary:
         - {interface: IF-105, role: consumes, child: N-4.1}
+        - {interface: IF-105, role: consumes, child: N-4.3}    # A-341 (G-V4.CTXQUALITY, D-1013): review runs and judge calls on pinned models
+        - {interface: IF-102, role: consumes, child: N-4.3}    # A-341: reads graph versions and their build records (read only)
 
     - id: N-5
       name: Graph app
@@ -235,6 +237,18 @@ decomposition:
       tasks: 8
       test_stage: 3
 
+    # A-341 (G-V4.CTXQUALITY, owner 2026-12-20, D-1013): the review comparison as its own node under Evaluation; judges the
+    # builder from outside, testable on scripted verdicts; requirements REQ-CTQ-001 to 033 stay in the goal folder until the merge.
+    - id: N-4.3
+      name: Review comparison
+      level: low
+      subject: ReviewComparison
+      folder: specs/mia/nodes/N-4-evaluation-operation/nodes/N-4.3-review-comparison
+      status: Draft
+      children: []
+      tasks: 6
+      test_stage: 3
+
     - id: N-3.1
       name: Storage layer
       level: low
@@ -305,7 +319,7 @@ decomposition:
     - id: IF-102
       name: Storage interface (state of all apps)
       provider: N-3
-      consumers: [N-2, N-6]         # the graph app goes through the backend API IF-104 (owner, D-47); N-6.1's read stage reads context graphs (A-290)
+      consumers: [N-2, N-6, N-4]    # the graph app goes through the backend API IF-104 (owner, D-47); N-6.1's read stage reads context graphs (A-290); N-4.3 reads graph versions and build records (A-341)
       decided_by: N-0
       version: v1
       mock:
@@ -619,6 +633,7 @@ decomposition:
       order:
         - {child: N-4.1, test: tests/integration/N-4/step_01, reason: "the harness comes first because every model-dependent decision of the later cycles needs it; it runs on the IF-105 mock until N-2 is integrated"}
         - {child: N-4.2, test: tests/integration/N-4/step_02}
+        - {child: N-4.3, test: tests/integration/N-4/step_03, reason: "A-341: the review comparison needs the harness's pins (N-4.1) and judges the builder (N-6) from outside"}
     - node: N-2.4
       skeleton: tests/integration/N-2.4/step_00
       order:
