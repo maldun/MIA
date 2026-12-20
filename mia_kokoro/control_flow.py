@@ -19,11 +19,7 @@ from typing import Any
 from .constants import MIN_PARALLEL_ITEMS
 from .json_types import Json, is_sequence
 
-try:
-    # inside the package MIA (pipeline is not moved yet)
-    from ..pipeline import BudgetExceeded, NodeError, Stopped, resolve, test_condition
-except ImportError:  # the flat layout: the repository on sys.path
-    from pipeline import BudgetExceeded, NodeError, Stopped, resolve, test_condition
+from .pipeline import BudgetExceeded, NodeError, Stopped, resolve, test_condition
 
 Call = Callable[[str, Any], Any]
 

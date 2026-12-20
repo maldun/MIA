@@ -1,7 +1,9 @@
-"""The core of MIA as a package: graph machinery, toolbox, events and control flow.
+"""The core of MIA as a package: graph machinery, pipelines, skills, library, run log.
 
 The graph machinery is model, rules, run, order, profiles and tables; the rest is the
-toolbox, the events of a run, the control flow and the schema check. It names no module
-of MIA's agent, accounts or web part (HR-004); G-V4.KOKORO.FOLDER moves the other parts
-of the core in here.
+toolbox, the events of a run, the control flow and the schema check, and the pipeline
+runner with the library of nodes and pipelines, the snapshots, the skill files, the
+run log and the conversion of a pipeline into a graph. It names no module of MIA's
+agent, accounts or web part (HR-004); G-V4.KOKORO.FOLDER moves the other parts of the
+core in here.
 """

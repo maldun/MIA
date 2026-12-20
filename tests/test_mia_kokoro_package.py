@@ -1,5 +1,5 @@
 """
-The package mia_kokoro and the old names of its modules (G-V4.KOKORO.FOLDER T-11 step 1, REQ-KOK-034, REQ-KOK-036, REQ-KOK-046).
+The package mia_kokoro and the old names of its modules (G-V4.KOKORO.FOLDER T-11 step 1, T-12, REQ-KOK-034, REQ-KOK-036, REQ-KOK-046).
 The graph machinery lives in mia_kokoro/; the root keeps one small module per old name that is the very same module object, so `import graph_model`,
 `from . import graph_model` (package MIA) and `mock.patch.object(graph_model, ...)` work as before. The core's setting keys are in mia_kokoro/constants.py,
 the rest of constants.py is MIA's and stays at the root. Run with the MIA virtualenv: python tests/test_mia_kokoro_package.py
@@ -14,7 +14,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 MOVED = ("graph_model", "graph_rules", "graph_rule_set", "graph_order", "graph_profiles", "graph_run", "graph_tables", "toolbox", "events", "control_flow",
-         "schema_check")
+         "schema_check", "pipeline", "pipeline_graph", "skill_store", "snapshot_store", "library", "run_log")
 # the modules of MIA's agent, accounts and web part: none may be loaded by importing the package (HR-004)
 MIA_MODULES = ("flask", "web_app", "communicator", "persona", "behaviour", "accounts", "mia_registrations", "record_tables")
 

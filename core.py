@@ -175,7 +175,7 @@ class Core:
         if ask is not None and any(node.get("kind") == "ask_user" for node in graph["nodes"]):
             return None
         started = time.monotonic()
-        record = self.run_log.start(task, skill["name"], skill["version"], skill["pipeline"], None, (skill["model"] or {}).get("name") or (skill["model"] or {}).get("profile"), inputs)
+        record = self.run_log.start(task, skill["name"], skill["version"], pipeline=skill["pipeline"], pipeline_version=None, model=(skill["model"] or {}).get("name") or (skill["model"] or {}).get("profile"), input=inputs)
         graph_id, version, stored_graph = stored or (None, None, None)
         if unused:
             record.record.update(graph_unused=unused)

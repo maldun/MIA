@@ -1,188 +1,287 @@
-"""
-The library of nodes and pipelines (ui/REQUIREMENTS_CORE.md 4a): reusable, versioned, documented entries from which a task pulls what it needs.
+"""The library of nodes and pipelines (ui/REQUIREMENTS_CORE.md 4a).
 
-  library/nodes/<id>/<version>.json        a node: one reusable step with a declared interface (check, view, tool, code ...)
-  library/pipelines/<id>/<version>.json    a pipeline: a graph that wires nodes by reference ({"id", "use": "check.x@2", "params", "wire"})
-  data/library/...                         the same structure for the entries of the user and of models, plus status.json (decisions about status)
-  data/library.sqlite                      the index: searchable fields, dependencies, statistics, cases. Built from the files, can be deleted any time.
+Reusable, versioned, documented entries from which a task pulls what it needs.
 
-Files are the truth. A version is immutable (a changed entry is a new version); what can change is the status (draft, tested, trusted, retired), which is kept in
-data/library/status.json, so shipped files never change. expand() turns a pipeline entry into the plain graph the runner executes (pipeline.py).
+  library/nodes/<id>/<version>.json        a node: one reusable step with a declared
+                                           interface (check, view, tool, code ...)
+  library/pipelines/<id>/<version>.json    a pipeline: a graph that wires nodes by
+                                           reference ({"id", "use": "check.x@2",
+                                           "params", "wire"})
+  data/library/...                         the same structure for the entries of the
+                                           user and of models, plus status.json
+                                           (decisions about status)
+  data/library.sqlite                      the index: searchable fields, dependencies,
+                                           statistics, cases. Built from the files, can
+                                           be deleted any time.
+
+Files are the truth. A version is immutable (a changed entry is a new version); what can
+change is the status (draft, tested, trusted, retired), which is kept in
+data/library/status.json, so shipped files never change. expand() turns a pipeline entry
+into the plain graph the runner executes (pipeline.py).
 """
+
 import difflib
-import hashlib
 import json
 import os
-import re
 import sqlite3
 import threading
 import time
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
+from typing import Any, TypedDict, Unpack
 
-NODE_KINDS = ("model", "tool", "code", "script", "ask_user")
-STATUSES = ("draft", "tested", "trusted", "retired")
-USABLE = ("tested", "trusted")            # what a selection and an unversioned reference may use
-COST_CLASSES = ("cheap", "normal", "expensive")
-SAFETY_FLAGS = ("reads_web", "runs_code")
-ID_RE = re.compile(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*")
-LOCAL_ID_RE = re.compile(r"[A-Za-z][\w\-]{0,39}")
-NODE_KEYS = {"id", "version", "kind", "title", "description", "tags", "applies_to", "inputs", "outputs", "params", "body", "needs", "cost", "safety", "status", "origin", "rule"}
-SEVERITIES = ("info", "warn", "error")
-PIPELINE_KEYS = {"id", "version", "title", "description", "goal", "tags", "applies_to", "cost_class", "result", "nodes", "inputs", "needs", "cost", "status", "origin"}
-MIN_RUNS_FOR_STATS = 3
+from .json_types import Json, is_dict
+from .library_constants import (
+    CHILD_KEYS,
+    COST_CLASSES,
+    ID_RE,
+    INDEX_SCHEMA,
+    INSERT_CASE,
+    INSERT_ENTRY,
+    LOCAL_ID_RE,
+    MIN_RUNS_FOR_STATS,
+    NODE_KEYS,
+    NODE_KINDS,
+    PIPELINE_KEYS,
+    SAFETY_FLAGS,
+    SCORE_DIGITS,
+    SECONDS_CAP,
+    SECONDS_SCALE,
+    SELECT_CASES,
+    SELECT_CASES_TASK,
+    SELECT_STATS,
+    SELECT_STATS_TASK,
+    SEVERITIES,
+    SIMILAR_LIMIT,
+    STATUS_FILE,
+    STATUSES,
+    TIME_FORMAT,
+    USABLE,
+)
+from .library_entries import (
+    LibraryError,
+    content_hash,
+    ref_of,
+    split_ref,
+    validate_node,
+    validate_pipeline_entry,
+)
+from .library_expand import expand_pipeline
 
+__all__ = [
+    "CHILD_KEYS",
+    "COST_CLASSES",
+    "ID_RE",
+    "LOCAL_ID_RE",
+    "MIN_RUNS_FOR_STATS",
+    "NODE_KEYS",
+    "NODE_KINDS",
+    "PIPELINE_KEYS",
+    "SAFETY_FLAGS",
+    "SEVERITIES",
+    "STATUSES",
+    "USABLE",
+    "Library",
+    "LibraryError",
+    "content_hash",
+    "ref_of",
+    "split_ref",
+    "validate_node",
+    "validate_pipeline_entry",
+]
 
-class LibraryError(Exception):
-    pass
-
-
-def ref_of(entry_id, version):
-    return "%s@%d" % (entry_id, version)
-
-
-def split_ref(ref):
-    """"check.x@2" -> ("check.x", 2); "check.x" -> ("check.x", None)"""
-    name, at, version = str(ref).partition("@")
-    if not ID_RE.fullmatch(name) or (at and not version.isdigit()):
-        raise LibraryError("'%s' is not a valid reference (id or id@version)" % ref)
-    return name, int(version) if version else None
-
-
-# --- validation of entries ----------------------------------------------------------------------------------------------------
-
-def _common_problems(entry, allowed_keys, label):
-    problems = []
-    if not isinstance(entry, dict):
-        return ["%s: an entry must be a JSON object" % label]
-    for key in entry:
-        if key not in allowed_keys:
-            problems.append("%s: unknown field '%s'" % (label, key))
-    if not isinstance(entry.get("id"), str) or not ID_RE.fullmatch(entry.get("id", "")):
-        problems.append("%s: 'id' must be lower case words separated by dots (for example check.quote_in_source)" % label)
-    if not isinstance(entry.get("version"), int) or isinstance(entry.get("version"), bool) or entry.get("version", 0) < 1:
-        problems.append("%s: 'version' must be a whole number from 1" % label)
-    if not isinstance(entry.get("title"), str) or not entry["title"].strip():
-        problems.append("%s: 'title' is needed" % label)
-    if not isinstance(entry.get("tags", []), list) or not all(isinstance(t, str) for t in entry.get("tags", [])):
-        problems.append("%s: 'tags' must be a list of words" % label)
-    applies = entry.get("applies_to", {})
-    if not isinstance(applies, dict) or not all(isinstance(v, list) and all(isinstance(i, str) for i in v) for v in applies.values()):
-        problems.append("%s: 'applies_to' must map names (claim_types, tasks, ...) to lists of words" % label)
-    if entry.get("status", "draft") not in STATUSES:
-        problems.append("%s: 'status' must be one of %s" % (label, ", ".join(STATUSES)))
-    if not isinstance(entry.get("origin", {}), dict):
-        problems.append("%s: 'origin' must be an object" % label)
-    cost = entry.get("cost", {})
-    if not isinstance(cost, dict) or not all(isinstance(v, (int, float, dict)) and not isinstance(v, bool) for v in cost.values()):
-        problems.append("%s: 'cost' must be an object with numbers (tokens, seconds, calls)" % label)
-    return problems
-
-
-def validate_node(entry, label="node"):
-    problems = _common_problems(entry, NODE_KEYS, label)
-    if problems and not isinstance(entry, dict):
-        return problems
-    kind, body = entry.get("kind"), entry.get("body")
-    if kind not in NODE_KINDS:
-        problems.append("%s: 'kind' must be one of %s" % (label, ", ".join(NODE_KINDS)))
-    if not isinstance(body, dict):
-        problems.append("%s: 'body' is needed" % label)
-    else:
-        needed = {"model": "template", "tool": "tool", "code": "function", "script": "script", "ask_user": "question"}.get(kind)
-        if needed and not isinstance(body.get(needed), str):
-            problems.append("%s: a %s node needs body.%s" % (label, kind, needed))
-        if kind == "model" and body.get("schema") is not None and not isinstance(body["schema"], dict):
-            problems.append("%s: body.schema must be a JSON schema object" % label)
-    for io in ("inputs", "outputs"):
-        spec = entry.get(io, {})
-        if not isinstance(spec, dict) or not isinstance(spec.get("schema", {}), dict):
-            problems.append("%s: '%s' must be {\"schema\": {...}}" % (label, io))
-    params = entry.get("params", {})
-    if not isinstance(params, dict) or not all(isinstance(v, dict) for v in params.values()):
-        problems.append("%s: 'params' must map names to {\"default\": ...}" % label)
-    safety = entry.get("safety", {})
-    if not isinstance(safety, dict) or any(k not in SAFETY_FLAGS or not isinstance(v, bool) for k, v in safety.items()):
-        problems.append("%s: 'safety' may only contain true/false for %s" % (label, ", ".join(SAFETY_FLAGS)))
-    if kind == "script" and not entry.get("safety", {}).get("runs_code"):
-        problems.append("%s: a script node must declare safety.runs_code" % label)
-    if kind == "script" and isinstance(body, dict) and body.get("web") and not entry.get("safety", {}).get("reads_web"):
-        problems.append("%s: a script with web access must declare safety.reads_web" % label)
-    needs = entry.get("needs", {})
-    if not isinstance(needs, dict) or not isinstance(needs.get("tools", []), list):
-        problems.append("%s: 'needs' must be an object, 'tools' a list" % label)
-    rule = entry.get("rule")
-    if rule is not None:
-        if not isinstance(rule, dict) or rule.get("severity") not in SEVERITIES or not isinstance(rule.get("wanted"), str) or not rule.get("wanted", "").strip():
-            problems.append("%s: 'rule' needs a severity (%s) and a text 'wanted' (the behaviour that is wanted)" % (label, ", ".join(SEVERITIES)))
-        elif not all(isinstance(rule.get(k, []), list) for k in ("bad", "good")):
-            problems.append("%s: rule.bad and rule.good must be lists of example texts" % label)
-        if "rule" not in entry.get("tags", []):
-            problems.append("%s: a node with a 'rule' block must carry the tag 'rule'" % label)
-    return problems
+type Table = dict[tuple[str, int], Json]
+type Check = Callable[[object, str], list[str]]
 
 
-def validate_pipeline_entry(entry, label="pipeline"):
-    problems = _common_problems(entry, PIPELINE_KEYS, label)
-    if not isinstance(entry, dict):
-        return problems
-    if entry.get("cost_class", "normal") not in COST_CLASSES:
-        problems.append("%s: 'cost_class' must be one of %s" % (label, ", ".join(COST_CLASSES)))
-    if not isinstance(entry.get("nodes"), list) or not entry.get("nodes"):
-        problems.append("%s: 'nodes' must be a non-empty list" % label)
-    if not entry.get("result"):
-        problems.append("%s: 'result' (the context name of the answer) is needed" % label)
-    return problems
+class Wanted(TypedDict, total=False):
+    """What a selection asks for besides the kind of entry (see `Library.select`)."""
+
+    tags: Sequence[str]
+    applies_to: Json | None
+    max_seconds: float | None
+    max_tokens: float | None
+    tools: Iterable[str] | None
+    sandbox: bool
+    allow_web: bool
+    allow_code: bool
+    task: str | None
+    statuses: Sequence[str]
 
 
-def _canonical(entry):
-    return json.dumps(entry, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+class CaseResult(TypedDict, total=False):
+    """What was decided and what came out of a case (see `Library.add_case`)."""
+
+    verdict: str | None
+    outcome: object
 
 
-def content_hash(entry):
-    """identifies the content of an entry; the status is not part of it (it is what may change, see Library.set_status). "2:" marks this form of the hash"""
-    return "2:" + hashlib.sha256(_canonical({k: v for k, v in entry.items() if k != "status"}).encode("utf-8")).hexdigest()[:16]
+@dataclass(frozen=True)
+class _Criteria:
+    """The hard filters and the context of a selection."""
+
+    tags: Sequence[str] = ()
+    applies_to: Json | None = None
+    max_seconds: float | None = None
+    max_tokens: float | None = None
+    tools: Iterable[str] | None = None
+    sandbox: bool = False
+    allow_web: bool = True
+    allow_code: bool = True
+    task: str | None = None
+    statuses: Sequence[str] = USABLE
 
 
-# --- the library --------------------------------------------------------------------------------------------------------------------
+@dataclass
+class _Tally:
+    """The runs of one entry in one task, counted from the run log."""
+
+    runs: int = 0
+    ok: int = 0
+    errors: int = 0
+    seconds: float = 0.0
+
+
+def _now(clock: Callable[[], float]) -> str:
+    return time.strftime(TIME_FORMAT, time.gmtime(clock()))
+
+
+def _tally_event(
+    table: dict[tuple[str, str], _Tally],
+    run: Json,
+    starts: dict[tuple[Any, Any], float],
+    event: Json,
+) -> None:
+    """Count a done or error event of a library node; remember when a node started."""
+    library = event.get("library")
+    if not library:
+        return
+    key = (event.get("node"), event.get("item"))
+    if event.get("kind") == "start":
+        starts[key] = event.get("at", 0.0)
+    elif event.get("kind") in ("done", "error"):
+        at = event.get("at", 0.0)
+        seconds = max(0.0, at - starts.get(key, at))
+        _tally_add(
+            table, library, run.get("task") or "", event["kind"] == "done", seconds
+        )
+
+
+def _tally_add(
+    table: dict[tuple[str, str], _Tally],
+    ref: str,
+    task: str,
+    ok: bool,
+    seconds: float | None,
+) -> None:
+    row = table.setdefault((ref, task), _Tally())
+    row.runs += 1
+    row.ok += 1 if ok else 0
+    row.errors += 0 if ok else 1
+    row.seconds += seconds or 0.0
+
+
+def _tally_runs(runs: Iterable[Json]) -> dict[tuple[str, str], _Tally]:
+    """Per entry version and task: runs, ok, errors and seconds of the run records."""
+    table: dict[tuple[str, str], _Tally] = {}
+    for run in runs:
+        if run.get("pipeline") and run.get("pipeline_version"):
+            ref = ref_of(run["pipeline"], run["pipeline_version"])
+            done = run.get("status") == "done"
+            _tally_add(table, ref, run.get("task") or "", done, run.get("seconds"))
+        starts: dict[tuple[Any, Any], float] = {}
+        for event in run.get("events", []):
+            _tally_event(table, run, starts, event)
+    return table
+
+
+def _is_retired(entry: Json) -> bool:
+    return entry["status"] == "retired"
+
 
 class Library:
-    def __init__(self, shipped_dir, user_dir=None, index_path=None, clock=time.time):
-        self.shipped_dir, self.user_dir, self.index_path = shipped_dir, user_dir, index_path
+    """The shipped entries and those of the user, with the index and the statistics."""
+
+    def __init__(
+        self,
+        shipped_dir: str,
+        user_dir: str | None = None,
+        index_path: str | None = None,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
+        """Read the entries of `shipped_dir` and, if given, `user_dir`.
+
+        Args:
+            shipped_dir: The folder of the entries that ship with the app.
+            user_dir: The folder of the entries of the user and of models; it also
+                holds the status decisions.
+            index_path: The SQLite file of the index (none: no index, no statistics).
+            clock: The time in seconds.
+        """
+        self.shipped_dir, self.user_dir, self.index_path = (
+            shipped_dir,
+            user_dir,
+            index_path,
+        )
         self._clock = clock
         self._lock = threading.RLock()
-        self.nodes, self.pipelines = {}, {}          # (id, version) -> entry (with "_path", "_source", "_hash")
-        self.errors, self.warnings = {}, []
-        self.status_file = os.path.join(user_dir, "status.json") if user_dir else None
+        # (id, version) -> entry (with "_path", "_source", "_hash")
+        self.nodes: Table = {}
+        self.pipelines: Table = {}
+        self.errors: dict[str, str] = {}
+        self.warnings: list[str] = []
+        self.status_file = os.path.join(user_dir, STATUS_FILE) if user_dir else None
         self.reload()
 
     # -- loading --
-    def reload(self):
+    def reload(self) -> None:
+        """Read the files again and rebuild the index."""
         with self._lock:
             self.nodes, self.pipelines, self.errors, self.warnings = {}, {}, {}, []
             overrides = self._read_status_file()
-            for source, root in (("shipped", self.shipped_dir), ("user", self.user_dir)):
-                if root:
-                    for entry_type, table, check in (("nodes", self.nodes, validate_node), ("pipelines", self.pipelines, validate_pipeline_entry)):
-                        self._load_folder(os.path.join(root, entry_type), source, table, check)
-            for table in (self.nodes, self.pipelines):
-                for key, entry in table.items():
-                    override = overrides.get(ref_of(*key))
-                    if override and override.get("status") in STATUSES:
-                        entry["status"] = override["status"]
-                        entry["_status_note"] = override.get("note", "")
+            self._load_all()
+            self._apply_overrides(overrides)
             self._check_references()
             self._index()
 
-    def _read_status_file(self):
+    def _load_all(self) -> None:
+        for source, root in (("shipped", self.shipped_dir), ("user", self.user_dir)):
+            if not root:
+                continue
+            nodes, pipelines = (
+                os.path.join(root, "nodes"),
+                os.path.join(root, "pipelines"),
+            )
+            self._load_folder(nodes, source, self.nodes, validate_node)
+            self._load_folder(
+                pipelines, source, self.pipelines, validate_pipeline_entry
+            )
+
+    def _apply_overrides(self, overrides: Json) -> None:
+        """The decisions about the status that the user made (status.json)."""
+        for table in (self.nodes, self.pipelines):
+            for key, entry in table.items():
+                override = overrides.get(ref_of(*key))
+                if override and override.get("status") in STATUSES:
+                    entry["status"] = override["status"]
+                    entry["_status_note"] = override.get("note", "")
+
+    def _read_status_file(self) -> Json:
         if self.status_file and os.path.exists(self.status_file):
             try:
                 with open(self.status_file, encoding="utf-8") as fp:
                     data = json.load(fp)
-                return data if isinstance(data, dict) else {}
+                return data if is_dict(data) else {}
             except (OSError, ValueError):
-                self.warnings.append("%s cannot be read, the status decisions in it are ignored" % self.status_file)
+                self.warnings.append(
+                    f"{self.status_file} cannot be read,"
+                    " the status decisions in it are ignored"
+                )
         return {}
 
-    def _load_folder(self, folder, source, table, check):
+    def _load_folder(
+        self, folder: str, source: str, table: Table, check: Check
+    ) -> None:
         if not os.path.isdir(folder):
             return
         for entry_id in sorted(os.listdir(folder)):
@@ -190,31 +289,60 @@ class Library:
             if not os.path.isdir(sub):
                 continue
             for name in sorted(os.listdir(sub)):
-                path = os.path.join(sub, name)
-                if not name.endswith(".json"):
-                    continue
-                try:
-                    with open(path, encoding="utf-8") as fp:
-                        entry = json.load(fp)
-                except (OSError, ValueError) as exc:
-                    self.errors[path] = "cannot be read (%s)" % exc
-                    continue
-                problems = check(entry, os.path.relpath(path, os.path.dirname(os.path.dirname(folder))))
-                if not problems and (entry["id"] != entry_id or name != "%d.json" % entry["version"]):
-                    problems = ["the file must be %s/%d.json" % (entry["id"], entry["version"])]
-                if problems:
-                    self.errors[path] = "; ".join(problems)
-                    continue
-                key = (entry["id"], entry["version"])
-                if key in table:
-                    self.errors[path] = "%s exists already in %s (versions are immutable, give the change a new version)" % (ref_of(*key), table[key]["_path"])
-                    continue
-                entry.setdefault("status", "draft")
-                entry["_path"], entry["_source"], entry["_hash"] = path, source, content_hash(entry)
-                table[key] = entry
+                if name.endswith(".json"):
+                    self._load_file(
+                        os.path.join(sub, name),
+                        (folder, entry_id, name),
+                        source,
+                        table,
+                        check,
+                    )
 
-    def _check_references(self):
-        """pipelines whose nodes do not resolve are reported and removed (S1: a broken entry does not stop MIA)"""
+    def _load_file(
+        self,
+        path: str,
+        where: tuple[str, str, str],
+        source: str,
+        table: Table,
+        check: Check,
+    ) -> None:
+        """Load one entry file into `table`, or note why it cannot be used."""
+        folder, entry_id, name = where
+        try:
+            with open(path, encoding="utf-8") as fp:
+                entry = json.load(fp)
+        except (OSError, ValueError) as exc:
+            self.errors[path] = f"cannot be read ({exc})"
+            return
+        label = os.path.relpath(path, os.path.dirname(os.path.dirname(folder)))
+        problems = check(entry, label)
+        if not problems and (
+            entry["id"] != entry_id or name != f"{entry['version']}.json"
+        ):
+            problems = [f"the file must be {entry['id']}/{entry['version']}.json"]
+        if problems:
+            self.errors[path] = "; ".join(problems)
+            return
+        key = (entry["id"], entry["version"])
+        if key in table:
+            self.errors[path] = (
+                f"{ref_of(*key)} exists already in {table[key]['_path']}"
+                " (versions are immutable, give the change a new version)"
+            )
+            return
+        entry.setdefault("status", "draft")
+        entry["_path"], entry["_source"], entry["_hash"] = (
+            path,
+            source,
+            content_hash(entry),
+        )
+        table[key] = entry
+
+    def _check_references(self) -> None:
+        """Report and remove pipelines whose nodes do not resolve.
+
+        S1: a broken entry does not stop MIA.
+        """
         for key in list(self.pipelines):
             entry = self.pipelines[key]
             try:
@@ -224,361 +352,506 @@ class Library:
                 del self.pipelines[key]
 
     # -- looking up --
-    def versions(self, entry_id, entry_type="pipeline"):
-        table = self.pipelines if entry_type == "pipeline" else self.nodes
-        return sorted(v for (i, v) in table if i == entry_id)
+    def _table(self, entry_type: str) -> Table:
+        return self.pipelines if entry_type == "pipeline" else self.nodes
 
-    def resolve(self, ref, entry_type="pipeline", allow_draft=False):
-        """the entry for "id" (the highest usable version) or "id@version" (that version, unless it is retired)"""
-        table = self.pipelines if entry_type == "pipeline" else self.nodes
+    def versions(self, entry_id: str, entry_type: str = "pipeline") -> list[int]:
+        """The versions of an entry, ascending."""
+        return sorted(v for (i, v) in self._table(entry_type) if i == entry_id)
+
+    def resolve(
+        self, ref: str, entry_type: str = "pipeline", allow_draft: bool = False
+    ) -> Json:
+        """The entry for a reference.
+
+        Args:
+            ref: "id" (the highest usable version) or "id@version" (that version,
+                unless it is retired).
+            entry_type: "pipeline" or "node".
+            allow_draft: Whether a draft counts as usable for an "id" without version.
+
+        Raises:
+            LibraryError: If there is no such entry or it is retired.
+        """
+        table = self._table(entry_type)
         name, version = split_ref(ref)
         if version is not None:
             entry = table.get((name, version))
             if entry is None:
-                raise LibraryError("there is no %s '%s'" % (entry_type, ref))
-            if entry["status"] == "retired":
-                raise LibraryError("%s is retired" % ref)
+                raise LibraryError(f"there is no {entry_type} '{ref}'")
+            if _is_retired(entry):
+                raise LibraryError(f"{ref} is retired")
             return entry
         allowed = USABLE + (("draft",) if allow_draft else ())
-        for number in reversed(self.versions(name, entry_type)):
+        known = self.versions(name, entry_type)
+        for number in reversed(known):
             if table[(name, number)]["status"] in allowed:
                 return table[(name, number)]
-        known = self.versions(name, entry_type)
-        raise LibraryError("there is no usable %s '%s'%s" % (entry_type, name, " (only drafts or retired versions: use id@version)" if known else ""))
+        hint = " (only drafts or retired versions: use id@version)" if known else ""
+        raise LibraryError(f"there is no usable {entry_type} '{name}'{hint}")
 
-    # -- expanding a pipeline entry into the graph of the runner --
-    def expand(self, pipeline):
-        """(graph, uses, safety): the graph for pipeline.Runner, the node refs it uses, and the safety flags it needs (the maximum of its nodes)"""
-        uses, safety = [], {flag: False for flag in SAFETY_FLAGS}
+    def expand(self, pipeline: Json) -> tuple[Json, list[str], dict[str, bool]]:
+        """Expand a pipeline entry.
 
-        def leaf(node):
-            ref = node["use"]
-            if "@" not in str(ref):
-                raise LibraryError("%s: node '%s' must pin the version ('%s@1'): runs and evaluations refer to exact versions"
-                                   % (ref_of(pipeline["id"], pipeline["version"]), node.get("id"), ref))
-            try:
-                entry = self.resolve(ref, "node", allow_draft=True)
-            except LibraryError as exc:
-                raise LibraryError("%s: %s" % (ref_of(pipeline["id"], pipeline["version"]), exc))
-            where = "%s, node '%s' (%s)" % (ref_of(pipeline["id"], pipeline["version"]), node.get("id"), ref)
-            if not isinstance(node.get("id"), str) or not LOCAL_ID_RE.fullmatch(node["id"]):
-                raise LibraryError("%s: every node needs an id" % where)
-            for key in node:
-                if key not in ("id", "use", "params", "wire", "output", "plain", "on_error", "default", "tainted", "stakes"):
-                    raise LibraryError("%s: unknown field '%s'" % (where, key))
-            declared = (entry.get("params") or {})
-            for name in node.get("params", {}):
-                if name not in declared:
-                    raise LibraryError("%s: the node has no parameter '%s' (it has: %s)" % (where, name, ", ".join(declared) or "none"))
-            values = {name: spec.get("default") for name, spec in declared.items()}
-            values.update(node.get("params", {}))
-            schema = (entry.get("inputs") or {}).get("schema", {})
-            inputs = schema.get("properties")
-            wire = node.get("wire", {})
-            if inputs is not None:
-                for name in wire:
-                    if name not in inputs:
-                        raise LibraryError("%s: the node has no input '%s' (it has: %s)" % (where, name, ", ".join(inputs) or "none"))
-            for name in schema.get("required", []):
-                if name not in wire and name not in values:
-                    raise LibraryError("%s: the required input '%s' is not wired" % (where, name))
-            for name in wire:
-                if name in values and name in declared:
-                    raise LibraryError("%s: '%s' is both a parameter and a wired input" % (where, name))
-            variables = {**values, **wire}
-            body = entry["body"]
-            out = {"id": node["id"], "kind": entry["kind"], "library": ref_of(entry["id"], entry["version"])}
-            if entry["kind"] == "model":
-                out.update(template=body["template"], inputs=variables)
-                for key, target in (("system", "system"), ("schema", "schema_def"), ("retries", "retries")):
-                    if body.get(key) is not None:
-                        out[target] = body[key]
-            elif entry["kind"] == "tool":
-                out.update(tool=body["tool"], args=variables)
-            elif entry["kind"] == "code":
-                out.update(function=body["function"], args=variables)
-            elif entry["kind"] == "script":
-                out.update(script=body["script"], data=variables, limits=body.get("limits") or {}, web=bool(body.get("web")),
-                           operation={"kind": "web_script" if body.get("web") else "compute", "origin": "library" if entry["status"] in USABLE else "model",
-                                      "tainted": bool(node.get("tainted")), "stakes": node.get("stakes", "normal")})
-            elif entry["kind"] == "ask_user":
-                out.update(question=body["question"], options=variables.get("options"))
-            if "plain" not in node:
-                out["plain"] = body.get("plain") or entry["title"]
-            for key in ("output", "plain", "on_error", "default"):
-                if key in node:
-                    out[key] = node[key]
-            uses.append(out["library"])
-            for flag in SAFETY_FLAGS:
-                safety[flag] = safety[flag] or bool((entry.get("safety") or {}).get(flag))
-            return out
-
-        def walk(nodes):
-            result = []
-            for node in nodes:
-                if isinstance(node, dict) and "use" in node:
-                    result.append(leaf(node))
-                elif isinstance(node, dict):
-                    copy = dict(node)
-                    for key in ("body", "then", "else"):
-                        if isinstance(copy.get(key), list):
-                            copy[key] = walk(copy[key])
-                    result.append(copy)
-                else:
-                    result.append(node)
-            return result
-
-        graph = {"name": pipeline["id"], "version": pipeline["version"], "result": pipeline["result"], "nodes": walk(pipeline["nodes"]),
-                 "uses": [], "safety": safety}
-        graph["uses"] = sorted(set(uses))
-        return graph, graph["uses"], safety
+        Returns:
+            The graph for pipeline.Runner, the node refs it uses, and the safety flags
+            it needs (the maximum of its nodes).
+        """
+        return expand_pipeline(self.resolve, pipeline)
 
     # -- the index (SQLite): rebuilt from the files, statistics and cases stay --
-    def _connect(self):
+    def _connect(self) -> sqlite3.Connection:
+        if not self.index_path:
+            raise LibraryError("this library has no index file")
         connection = sqlite3.connect(self.index_path)
         connection.row_factory = sqlite3.Row
         return connection
 
-    def _index(self):
+    def _index(self) -> None:
         if not self.index_path:
             return
         os.makedirs(os.path.dirname(os.path.abspath(self.index_path)), exist_ok=True)
         with self._connect() as db:
-            db.executescript("""
-                CREATE TABLE IF NOT EXISTS entries (ref TEXT PRIMARY KEY, id TEXT, version INTEGER, type TEXT, kind TEXT, title TEXT, status TEXT, tags TEXT,
-                    applies_to TEXT, cost TEXT, safety TEXT, source TEXT, path TEXT);
-                CREATE TABLE IF NOT EXISTS deps (pipeline TEXT, node TEXT);
-                CREATE TABLE IF NOT EXISTS seen (ref TEXT PRIMARY KEY, hash TEXT);
-                CREATE TABLE IF NOT EXISTS stats (ref TEXT, task TEXT, runs INTEGER, ok INTEGER, errors INTEGER, seconds REAL, PRIMARY KEY (ref, task));
-                CREATE TABLE IF NOT EXISTS cases (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, task TEXT, text TEXT, tags TEXT, applied TEXT, verdict TEXT, outcome TEXT);
-            """)
+            db.executescript(INDEX_SCHEMA)
             db.execute("DELETE FROM entries")
             db.execute("DELETE FROM deps")
-            seen = {row["ref"]: row["hash"] for row in db.execute("SELECT ref, hash FROM seen")}
-            for entry_type, table in (("node", self.nodes), ("pipeline", self.pipelines)):
+            seen = {
+                row["ref"]: row["hash"]
+                for row in db.execute("SELECT ref, hash FROM seen")
+            }
+            for entry_type, table in (
+                ("node", self.nodes),
+                ("pipeline", self.pipelines),
+            ):
                 for key, entry in sorted(table.items()):
-                    ref = ref_of(*key)
-                    db.execute("INSERT INTO entries VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                               (ref, key[0], key[1], entry_type, entry.get("kind", "pipeline"), entry["title"], entry["status"], json.dumps(entry.get("tags", [])),
-                                json.dumps(entry.get("applies_to", {})), json.dumps(entry.get("cost", {})), json.dumps(self._entry_safety(entry_type, entry)),
-                                entry["_source"], entry["_path"]))
-                    if ref in seen and seen[ref].startswith("2:") and seen[ref] != entry["_hash"]:
-                        self.warnings.append("%s changed after it was first indexed: versions are immutable, give the change a new version" % ref)
-                    db.execute("INSERT OR REPLACE INTO seen VALUES (?,?)", (ref, entry["_hash"]))
-                    if entry_type == "pipeline":
-                        for node_ref in self.expand(entry)[1]:
-                            db.execute("INSERT INTO deps VALUES (?,?)", (ref, node_ref))
+                    self._index_entry(db, entry_type, key, entry, seen)
 
-    def _entry_safety(self, entry_type, entry):
+    def _index_entry(
+        self,
+        db: sqlite3.Connection,
+        entry_type: str,
+        key: tuple[str, int],
+        entry: Json,
+        seen: dict[str, str],
+    ) -> None:
+        ref = ref_of(*key)
+        safety = self._entry_safety(entry_type, entry)
+        db.execute(
+            INSERT_ENTRY,
+            (
+                ref,
+                key[0],
+                key[1],
+                entry_type,
+                entry.get("kind", "pipeline"),
+                entry["title"],
+                entry["status"],
+                json.dumps(entry.get("tags", [])),
+                json.dumps(entry.get("applies_to", {})),
+                json.dumps(entry.get("cost", {})),
+                json.dumps(safety),
+                entry["_source"],
+                entry["_path"],
+            ),
+        )
+        if ref in seen and seen[ref].startswith("2:") and seen[ref] != entry["_hash"]:
+            self.warnings.append(
+                f"{ref} changed after it was first indexed: versions are immutable,"
+                " give the change a new version"
+            )
+        db.execute("INSERT OR REPLACE INTO seen VALUES (?,?)", (ref, entry["_hash"]))
+        if entry_type == "pipeline":
+            for node_ref in self.expand(entry)[1]:
+                db.execute("INSERT INTO deps VALUES (?,?)", (ref, node_ref))
+
+    def _entry_safety(self, entry_type: str, entry: Json) -> dict[str, bool]:
         if entry_type == "node":
-            return {flag: bool((entry.get("safety") or {}).get(flag)) for flag in SAFETY_FLAGS}
+            declared: Json = entry.get("safety") or {}
+            return {flag: bool(declared.get(flag)) for flag in SAFETY_FLAGS}
         return self.expand(entry)[2]
 
-    def used_by(self, node_ref):
-        """the pipelines that use a node version"""
+    def used_by(self, node_ref: str) -> list[str]:
+        """The pipelines that use a node version."""
         if not self.index_path:
             return []
         with self._connect() as db:
-            return [row["pipeline"] for row in db.execute("SELECT pipeline FROM deps WHERE node=? ORDER BY pipeline", (node_ref,))]
+            rows = db.execute(
+                "SELECT pipeline FROM deps WHERE node=? ORDER BY pipeline", (node_ref,)
+            )
+            return [row["pipeline"] for row in rows]
 
-    def rules(self):
-        """the behaviour rules of the library (nodes with a `rule` block that are usable), by id"""
-        return [e for e in self.entries("node") if e.get("rule") and e["status"] in USABLE]
+    def rules(self) -> list[Json]:
+        """The behaviour rules of the library: usable nodes with a `rule` block."""
+        return [
+            e for e in self.entries("node") if e.get("rule") and e["status"] in USABLE
+        ]
 
     # -- searching and selecting --
-    def entries(self, entry_type="pipeline"):
-        table = self.pipelines if entry_type == "pipeline" else self.nodes
+    def entries(self, entry_type: str = "pipeline") -> list[Json]:
+        """All entries of a type, ordered by ID and version."""
+        table = self._table(entry_type)
         return [table[k] for k in sorted(table)]
 
-    def search(self, text=None, entry_type="pipeline", tags=(), kind=None, status=None):
-        """entries whose title, description, id or tags contain the text and that have all the tags"""
-        found = []
+    def search(
+        self,
+        text: str | None = None,
+        entry_type: str = "pipeline",
+        tags: Sequence[str] = (),
+        kind: str | None = None,
+        status: str | None = None,
+    ) -> list[Json]:
+        """Entries whose title, description, id or tags contain the text.
+
+        They must also have all the tags, the kind and the status that are asked for.
+        """
+        found: list[Json] = []
         for entry in self.entries(entry_type):
-            haystack = " ".join([entry["id"], entry["title"], entry.get("description", ""), " ".join(entry.get("tags", []))]).lower()
+            parts = [entry["id"], entry["title"], entry.get("description", "")]
+            haystack = " ".join([*parts, " ".join(entry.get("tags", []))]).lower()
             if text and not all(word in haystack for word in text.lower().split()):
                 continue
-            if any(tag not in entry.get("tags", []) for tag in tags) or (kind and entry.get("kind") != kind) or (status and entry["status"] != status):
+            missing_tag = any(tag not in entry.get("tags", []) for tag in tags)
+            if missing_tag or (kind and entry.get("kind") != kind):
+                continue
+            if status and entry["status"] != status:
                 continue
             found.append(entry)
         return found
 
-    def stats(self, ref, task=None):
-        """{"runs", "ok", "errors", "seconds" (mean per run)} summed over the tasks (or one task); None when there is nothing yet"""
+    def stats(self, ref: str, task: str | None = None) -> Json | None:
+        """The measured results of an entry version, summed over the tasks (or one).
+
+        Returns:
+            {"runs", "ok", "errors", "seconds" (mean per run)}; None when there is
+            nothing yet.
+        """
         if not self.index_path:
             return None
         with self._connect() as db:
-            row = db.execute("SELECT SUM(runs) r, SUM(ok) o, SUM(errors) e, SUM(seconds) s FROM stats WHERE ref=?" + (" AND task=?" if task else ""),
-                             (ref, task) if task else (ref,)).fetchone()
+            if task:
+                row = db.execute(SELECT_STATS_TASK, (ref, task)).fetchone()
+            else:
+                row = db.execute(SELECT_STATS, (ref,)).fetchone()
         if not row or not row["r"]:
             return None
-        return {"runs": row["r"], "ok": row["o"], "errors": row["e"], "seconds": row["s"] / row["r"]}
+        return {
+            "runs": row["r"],
+            "ok": row["o"],
+            "errors": row["e"],
+            "seconds": row["s"] / row["r"],
+        }
 
-    def select(self, entry_type="pipeline", tags=(), applies_to=None, max_seconds=None, max_tokens=None, tools=None, sandbox=False,
-               allow_web=True, allow_code=True, task=None, statuses=USABLE):
-        """{"selected": [{"ref", "title", "score", "why"}], "dropped": [{"ref", "reason"}]}: candidates by hard filters first, then specificity, status, measured results and cost.
-        tools: names of the tools that exist (None = not checked); sandbox: whether scripts can run; allow_web / allow_code: what the asking skill may use"""
-        selected, dropped = [], []
+    def select(self, entry_type: str = "pipeline", **wanted: Unpack[Wanted]) -> Json:
+        """Choose candidates by hard filters first, then by score.
+
+        The score counts specificity, status, measured results and cost.
+
+        Args:
+            entry_type: "pipeline" or "node".
+            **wanted: `tags` (all needed), `applies_to` ({key: value} the entry must
+                not exclude), `max_seconds`, `max_tokens`, `tools` (names of the
+                tools that exist; None = not checked), `sandbox` (whether scripts can
+                run), `allow_web` / `allow_code` (what the asking skill may use),
+                `task` (whose measurements count) and `statuses` (default: USABLE).
+
+        Returns:
+            {"selected": [{"ref", "title", "score", "why"}], "dropped": [{"ref",
+            "reason"}]}
+        """
+        criteria = _Criteria(**wanted)
+        selected: list[Json] = []
+        dropped: list[Json] = []
         for entry in self.entries(entry_type):
             ref = ref_of(entry["id"], entry["version"])
-            reason = self._reject(entry_type, entry, tags, applies_to or {}, max_seconds, max_tokens, tools, sandbox, allow_web, allow_code, statuses, task)
+            reason = self._reject(entry_type, entry, criteria)
             if reason:
                 dropped.append({"ref": ref, "reason": reason})
-                continue
-            score, why = 0.0, []
-            matched = [k for k in (applies_to or {}) if k in entry.get("applies_to", {})]
-            if matched:
-                score += len(matched)
-                why.append("declares " + ", ".join(matched))
-            if entry["status"] == "trusted":
-                score += 1
-                why.append("trusted")
-            measured = self.stats(ref, task)
-            if measured and measured["runs"] >= MIN_RUNS_FOR_STATS:
-                rate = measured["ok"] / measured["runs"]
-                score += 2 * rate
-                why.append("%d of %d runs ok, %.1f s" % (measured["ok"], measured["runs"], measured["seconds"]))
             else:
-                why.append("no measurements yet")
-            seconds = (measured["seconds"] if measured else None) or (entry.get("cost") or {}).get("seconds") or 0
-            selected.append({"ref": ref, "title": entry["title"], "score": round(score - min(seconds, 600) / 6000.0, 4), "why": why})
+                selected.append(self._rank(entry, ref, criteria))
         selected.sort(key=lambda c: (-c["score"], c["ref"]))
         return {"selected": selected, "dropped": dropped}
 
-    def _reject(self, entry_type, entry, tags, applies_to, max_seconds, max_tokens, tools, sandbox, allow_web, allow_code, statuses, task):
-        if entry["status"] not in statuses:
-            return "status is %s" % entry["status"]
-        missing = [t for t in tags if t not in entry.get("tags", [])]
+    def _rank(self, entry: Json, ref: str, criteria: _Criteria) -> Json:
+        """The candidate with its score and the reasons for it."""
+        score, why = 0.0, list[str]()
+        matched = [
+            k for k in (criteria.applies_to or {}) if k in entry.get("applies_to", {})
+        ]
+        if matched:
+            score += len(matched)
+            why.append("declares " + ", ".join(matched))
+        if entry["status"] == "trusted":
+            score += 1
+            why.append("trusted")
+        measured = self.stats(ref, criteria.task)
+        if measured and measured["runs"] >= MIN_RUNS_FOR_STATS:
+            score += 2 * (measured["ok"] / measured["runs"])
+            why.append(
+                f"{measured['ok']} of {measured['runs']} runs ok,"
+                f" {measured['seconds']:.1f} s"
+            )
+        else:
+            why.append("no measurements yet")
+        cost: Json = entry.get("cost") or {}
+        seconds = (
+            (measured["seconds"] if measured else None) or cost.get("seconds") or 0
+        )
+        score -= min(seconds, SECONDS_CAP) / SECONDS_SCALE
+        return {
+            "ref": ref,
+            "title": entry["title"],
+            "score": round(score, SCORE_DIGITS),
+            "why": why,
+        }
+
+    @staticmethod
+    def _reject_declared(entry: Json, criteria: _Criteria) -> str | None:
+        """The reason the status, the tags or what it applies to rule an entry out."""
+        if entry["status"] not in criteria.statuses:
+            return f"status is {entry['status']}"
+        missing = [t for t in criteria.tags if t not in entry.get("tags", [])]
         if missing:
             return "lacks tag " + ", ".join(missing)
-        for key, wanted in applies_to.items():
+        for key, wanted in (criteria.applies_to or {}).items():
             declared = entry.get("applies_to", {}).get(key)
             if declared is not None and wanted not in declared:
-                return "does not apply to %s=%s" % (key, wanted)
-        ref = ref_of(entry["id"], entry["version"])
-        measured = self.stats(ref, task)
-        seconds = (measured["seconds"] if measured else None) or (entry.get("cost") or {}).get("seconds")
-        if max_seconds is not None and seconds and seconds > max_seconds:
-            return "takes about %.1f s, more than %.1f s" % (seconds, max_seconds)
-        tokens = (entry.get("cost") or {}).get("tokens")
-        if max_tokens is not None and tokens and tokens > max_tokens:
-            return "needs about %d tokens, more than %d" % (tokens, max_tokens)
-        safety = self._entry_safety(entry_type, entry)
-        if safety["reads_web"] and not allow_web:
-            return "reads the web"
-        if safety["runs_code"] and not allow_code:
-            return "runs code"
+                return f"does not apply to {key}={wanted}"
+        return None
+
+    def _reject_cost(self, entry: Json, criteria: _Criteria) -> str | None:
+        """The reason the time or the tokens it needs rule an entry out."""
+        measured = self.stats(ref_of(entry["id"], entry["version"]), criteria.task)
+        cost: Json = entry.get("cost") or {}
+        seconds = (measured["seconds"] if measured else None) or cost.get("seconds")
+        limit = criteria.max_seconds
+        if limit is not None and seconds and seconds > limit:
+            return f"takes about {seconds:.1f} s, more than {limit:.1f} s"
+        tokens = cost.get("tokens")
+        if criteria.max_tokens is not None and tokens and tokens > criteria.max_tokens:
+            return (
+                f"needs about {int(tokens)} tokens,"
+                f" more than {int(criteria.max_tokens)}"
+            )
+        return None
+
+    def _reject_tools(
+        self, entry_type: str, entry: Json, criteria: _Criteria, runs_code: bool
+    ) -> str | None:
+        """The reason the tools or the sandbox it needs rule an entry out."""
         if entry_type == "node":
-            needed_tools = (entry.get("needs") or {}).get("tools", [])
-            sandboxed = (entry.get("needs") or {}).get("sandbox", False)
+            needs: Json = entry.get("needs") or {}
+            needed_tools: list[str] = needs.get("tools", [])
+            sandboxed = needs.get("sandbox", False)
         else:
             needed_tools = sorted(set(self._pipeline_tools(entry)))
-            sandboxed = safety["runs_code"]
-        if tools is not None and any(t not in tools for t in needed_tools):
-            return "needs the tool " + ", ".join(t for t in needed_tools if t not in tools)
-        if sandboxed and not sandbox:
+            sandboxed = runs_code
+        if criteria.tools is not None:
+            available = set(criteria.tools)
+            absent = [t for t in needed_tools if t not in available]
+            if absent:
+                return "needs the tool " + ", ".join(absent)
+        if sandboxed and not criteria.sandbox:
             return "needs the sandbox, which is not available"
         return None
 
-    def _pipeline_tools(self, pipeline):
-        names = []
+    def _reject_needs(
+        self, entry_type: str, entry: Json, criteria: _Criteria
+    ) -> str | None:
+        """The reason what it uses (web, code, tools, sandbox) rules an entry out."""
+        safety = self._entry_safety(entry_type, entry)
+        if safety["reads_web"] and not criteria.allow_web:
+            return "reads the web"
+        if safety["runs_code"] and not criteria.allow_code:
+            return "runs code"
+        return self._reject_tools(entry_type, entry, criteria, safety["runs_code"])
+
+    def _reject(self, entry_type: str, entry: Json, criteria: _Criteria) -> str | None:
+        """Why an entry is no candidate, or None."""
+        return (
+            self._reject_declared(entry, criteria)
+            or self._reject_cost(entry, criteria)
+            or self._reject_needs(entry_type, entry, criteria)
+        )
+
+    def _pipeline_tools(self, pipeline: Json) -> list[str]:
+        names: list[str] = []
         for ref in self.expand(pipeline)[1]:
             node = self.resolve(ref, "node", allow_draft=True)
             if node["kind"] == "tool":
                 names.append(node["body"]["tool"])
-            names += (node.get("needs") or {}).get("tools", [])
+            needs: Json = node.get("needs") or {}
+            names += needs.get("tools", [])
         return names
 
     # -- statistics from the run log --
-    def recompute_stats(self, runs):
-        """rebuilds the statistics from run records (RunLog.read()): per pipeline and node version and task, runs / ok / errors / seconds"""
+    def recompute_stats(self, runs: Iterable[Json]) -> None:
+        """Rebuild the statistics from run records (RunLog.read()).
+
+        Counted are runs, ok, errors and seconds per pipeline and node version and
+        task.
+        """
         if not self.index_path:
             return
-        table = {}
-
-        def add(ref, task, ok, seconds):
-            row = table.setdefault((ref, task), [0, 0, 0, 0.0])
-            row[0] += 1
-            row[1] += 1 if ok else 0
-            row[2] += 0 if ok else 1
-            row[3] += seconds or 0.0
-
-        for run in runs:
-            if run.get("pipeline") and run.get("pipeline_version"):
-                add(ref_of(run["pipeline"], run["pipeline_version"]), run.get("task") or "", run.get("status") == "done", run.get("seconds"))
-            starts = {}
-            for event in run.get("events", []):
-                library = event.get("library")
-                if not library:
-                    continue
-                key = (event.get("node"), event.get("item"))
-                if event.get("kind") == "start":
-                    starts[key] = event.get("at", 0.0)
-                elif event.get("kind") in ("done", "error"):
-                    add(library, run.get("task") or "", event["kind"] == "done", max(0.0, event.get("at", 0.0) - starts.get(key, event.get("at", 0.0))))
+        table = _tally_runs(runs)
         with self._connect() as db:
             db.execute("DELETE FROM stats")
-            db.executemany("INSERT INTO stats VALUES (?,?,?,?,?,?)", [(ref, task, *row) for (ref, task), row in table.items()])
+            db.executemany(
+                "INSERT INTO stats VALUES (?,?,?,?,?,?)",
+                [
+                    (ref, task, row.runs, row.ok, row.errors, row.seconds)
+                    for (ref, task), row in table.items()
+                ],
+            )
 
     # -- cases: what was checked and what came out --
-    def add_case(self, task, text, tags=(), applied=(), verdict=None, outcome=None):
+    def add_case(
+        self,
+        task: str,
+        text: str,
+        tags: Iterable[str] = (),
+        applied: Iterable[str] = (),
+        **result: Unpack[CaseResult],
+    ) -> int | None:
+        """Keep a case: what was checked, with which entries, and what came out.
+
+        Args:
+            task: The task the case came from.
+            text: The text that was checked.
+            tags: The words that describe it.
+            applied: The entry refs that were applied.
+            **result: `verdict` and `outcome`.
+
+        Returns:
+            The ID of the case.
+        """
         with self._connect() as db:
-            cursor = db.execute("INSERT INTO cases (at, task, text, tags, applied, verdict, outcome) VALUES (?,?,?,?,?,?,?)",
-                                (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self._clock())), task, text, json.dumps(list(tags)), json.dumps(list(applied)), verdict,
-                                 json.dumps(outcome)))
+            cursor = db.execute(
+                INSERT_CASE,
+                (
+                    _now(self._clock),
+                    task,
+                    text,
+                    json.dumps(list(tags)),
+                    json.dumps(list(applied)),
+                    result.get("verdict"),
+                    json.dumps(result.get("outcome")),
+                ),
+            )
             return cursor.lastrowid
 
-    def similar_cases(self, tags, limit=5, task=None):
-        """cases with the most tags in common (embeddings come later), newest first among equals"""
+    def similar_cases(
+        self, tags: Iterable[str], limit: int = SIMILAR_LIMIT, task: str | None = None
+    ) -> list[Json]:
+        """The cases with the most tags in common (embeddings come later).
+
+        Newest first among equals.
+        """
         wanted = set(tags)
         with self._connect() as db:
-            rows = db.execute("SELECT * FROM cases" + (" WHERE task=?" if task else "") + " ORDER BY id DESC", (task,) if task else ()).fetchall()
+            if task:
+                rows = db.execute(SELECT_CASES_TASK, (task,)).fetchall()
+            else:
+                rows = db.execute(SELECT_CASES).fetchall()
         scored = [(len(wanted & set(json.loads(r["tags"]))), r) for r in rows]
         scored = [(s, r) for s, r in scored if s > 0]
         scored.sort(key=lambda p: -p[0])
-        return [{"id": r["id"], "task": r["task"], "text": r["text"], "tags": json.loads(r["tags"]), "applied": json.loads(r["applied"]), "verdict": r["verdict"],
-                 "outcome": json.loads(r["outcome"]) if r["outcome"] else None, "common": s} for s, r in scored[:limit]]
+        return [
+            {
+                "id": r["id"],
+                "task": r["task"],
+                "text": r["text"],
+                "tags": json.loads(r["tags"]),
+                "applied": json.loads(r["applied"]),
+                "verdict": r["verdict"],
+                "outcome": json.loads(r["outcome"]) if r["outcome"] else None,
+                "common": s,
+            }
+            for s, r in scored[:limit]
+        ]
 
     # -- status: the decision of the user, kept outside the immutable files --
-    def set_status(self, ref, status, note="", by="user"):
+    def set_status(
+        self, ref: str, status: str, note: str = "", by: str = "user"
+    ) -> None:
+        """Record the decision about the status of an entry version.
+
+        Raises:
+            LibraryError: If the status or the reference is not valid, or the library
+                has no user folder to keep the decision in.
+        """
         if status not in STATUSES:
-            raise LibraryError("status must be one of %s" % ", ".join(STATUSES))
+            raise LibraryError(f"status must be one of {', '.join(STATUSES)}")
         name, version = split_ref(ref)
-        if version is None or ((name, version) not in self.nodes and (name, version) not in self.pipelines):
-            raise LibraryError("there is no entry '%s' (use id@version)" % ref)
+        known = (name, version) in self.nodes or (name, version) in self.pipelines
+        if version is None or not known:
+            raise LibraryError(f"there is no entry '{ref}' (use id@version)")
         if not self.status_file:
             raise LibraryError("this library has no user folder for status decisions")
         data = self._read_status_file()
-        data[ref] = {"status": status, "note": note, "by": by, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self._clock()))}
+        data[ref] = {"status": status, "note": note, "by": by, "at": _now(self._clock)}
         os.makedirs(os.path.dirname(self.status_file), exist_ok=True)
         with open(self.status_file, "w", encoding="utf-8") as fp:
             json.dump(data, fp, indent=1, ensure_ascii=False, sort_keys=True)
         self.reload()
 
-    def diff(self, ref_a, ref_b):
-        """a unified diff of two entries (same type)"""
-        def get(ref):
-            name, version = split_ref(ref)
-            entry = self.nodes.get((name, version)) or self.pipelines.get((name, version))
-            if entry is None:
-                raise LibraryError("there is no entry '%s'" % ref)
-            return json.dumps({k: v for k, v in entry.items() if not k.startswith("_")}, indent=1, sort_keys=True, ensure_ascii=False).splitlines()
-        return "\n".join(difflib.unified_diff(get(ref_a), get(ref_b), ref_a, ref_b, lineterm=""))
+    def _entry_lines(self, ref: str) -> list[str]:
+        name, version = split_ref(ref)
+        key = (name, version or 0)
+        entry = (
+            None if version is None else self.nodes.get(key) or self.pipelines.get(key)
+        )
+        if entry is None:
+            raise LibraryError(f"there is no entry '{ref}'")
+        shown = {k: v for k, v in entry.items() if not k.startswith("_")}
+        return json.dumps(
+            shown, indent=1, sort_keys=True, ensure_ascii=False
+        ).splitlines()
+
+    def diff(self, ref_a: str, ref_b: str) -> str:
+        """A unified diff of two entries (same type)."""
+        lines = difflib.unified_diff(
+            self._entry_lines(ref_a),
+            self._entry_lines(ref_b),
+            ref_a,
+            ref_b,
+            lineterm="",
+        )
+        return "\n".join(lines)
 
     # -- writing drafts (by hand, by a model): always a new version, always a draft --
-    def add_draft(self, entry_type, entry, by="user"):
-        """stores a new entry as a draft in the user folder; returns its ref"""
+    def add_draft(self, entry_type: str, entry: Json, by: str = "user") -> str:
+        """Store a new entry as a draft in the user folder.
+
+        Returns:
+            Its reference.
+
+        Raises:
+            LibraryError: If the library has no user folder, the entry is not valid or
+                that version exists.
+        """
         if not self.user_dir:
             raise LibraryError("this library has no user folder")
         entry = json.loads(json.dumps(entry))
         entry["status"] = "draft"
-        entry["origin"] = {**entry.get("origin", {}), "by": by, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self._clock()))}
-        problems = (validate_node if entry_type == "node" else validate_pipeline_entry)(entry, entry_type)
+        entry["origin"] = {
+            **entry.get("origin", {}),
+            "by": by,
+            "created": _now(self._clock),
+        }
+        check = validate_node if entry_type == "node" else validate_pipeline_entry
+        problems = check(entry, entry_type)
         if problems:
             raise LibraryError("; ".join(problems))
+        ref = ref_of(entry["id"], entry["version"])
         table = self.nodes if entry_type == "node" else self.pipelines
         if (entry["id"], entry["version"]) in table:
-            raise LibraryError("%s exists already: versions are immutable, use the next version number" % ref_of(entry["id"], entry["version"]))
-        path = os.path.join(self.user_dir, entry_type + "s", entry["id"], "%d.json" % entry["version"])
+            raise LibraryError(
+                f"{ref} exists already: versions are immutable,"
+                " use the next version number"
+            )
+        path = os.path.join(
+            self.user_dir, entry_type + "s", entry["id"], f"{entry['version']}.json"
+        )
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as fp:
             json.dump(entry, fp, indent=1, ensure_ascii=False)
@@ -589,4 +862,4 @@ class Library:
             message = self.errors[path]
             self.reload()
             raise LibraryError(message)
-        return ref_of(entry["id"], entry["version"])
+        return ref

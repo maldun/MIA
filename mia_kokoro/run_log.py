@@ -1,145 +1,305 @@
+"""The log of the runs (ui/REQUIREMENTS_CORE.md 9, EL1).
+
+Every run of a skill is stored as one JSON line with its input, the events of all nodes
+with timings, the result and (later) the feedback of the user. The file is append-only,
+one file per month (`runs-YYYY-MM.jsonl`); feedback is a separate line that refers to
+the run, read() joins both. This is the data for the evaluation harness and for
+everything that learns.
 """
-The log of the runs (ui/REQUIREMENTS_CORE.md 9, EL1): every run of a skill is stored as one JSON line with its input, the events of all nodes with timings,
-the result and (later) the feedback of the user. The file is append-only, one file per month (`runs-YYYY-MM.jsonl`); feedback is a separate line that refers to the
-run, read() joins both. This is the data for the evaluation harness and for everything that learns.
-"""
+
 import contextlib
 import json
 import os
 import secrets
 import threading
 import time
+from collections.abc import Callable, Generator, Iterator
+from typing import Any, TypedDict, Unpack
 
-MAX_TEXT = 20000       # longer texts in the log are cut (the page texts of research runs can be huge)
+from .json_types import Json, is_dict, is_sequence
+from .run_log_constants import (
+    FILE_PREFIX,
+    FILE_SUFFIX,
+    ID_RANDOM_BYTES,
+    ID_STAMP_FORMAT,
+    KIND_FEEDBACK,
+    KIND_RUN,
+    KIND_SIGNAL,
+    MAX_TEXT,
+    MONTH_FORMAT,
+    PENALTY,
+    SECONDS_DIGITS,
+    STAMP_FORMAT,
+)
+
+__all__ = ["MAX_TEXT", "Run", "RunLog", "StartOptions", "utc_stamp"]
+
+type Clipped = str | int | float | bool | list[Clipped] | dict[str, Clipped] | None
 
 
-def _clip(value, limit=MAX_TEXT):
-    if isinstance(value, str):
-        return value if len(value) <= limit else value[:limit] + "…[+%d characters]" % (len(value) - limit)
-    if isinstance(value, dict):
+class StartOptions(TypedDict, total=False):
+    """The details of a run that `RunLog.start` takes besides the skill."""
+
+    pipeline: str | None
+    pipeline_version: object
+    model: str | None
+    input: object
+    uses: list[str] | None
+
+
+def _clip_text(text: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    return text[:limit] + f"…[+{len(text) - limit} characters]"
+
+
+def _clip(value: object, limit: int = MAX_TEXT) -> Clipped:
+    """A copy of the value for the log: texts cut at `limit`, other types as text."""
+    if is_dict(value):
         return {str(k): _clip(v, limit) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
+    if is_sequence(value):
         return [_clip(v, limit) for v in value]
-    if value is None or isinstance(value, (bool, int, float)):
+    if value is None or isinstance(value, bool | int | float):
         return value
-    return _clip(str(value), limit)
+    return _clip_text(str(value), limit)
 
 
-def utc_stamp(now=None):
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now if now is not None else time.time()))
+def utc_stamp(now: float | None = None) -> str:
+    """The time (default: now) as a stamp in UTC, to the second."""
+    return time.strftime(
+        STAMP_FORMAT, time.gmtime(now if now is not None else time.time())
+    )
 
 
 class Run:
-    """one run in progress: collects the events and writes the record when it ends"""
+    """One run in progress: collects the events and writes the record when it ends."""
 
-    def __init__(self, log, record):
+    def __init__(self, log: "RunLog", record: Json) -> None:
+        """Hold the record of the run that `log` writes at the end."""
         self._log = log
         self.record = record
         self.id = record["id"]
-        self.events = record["events"]
+        self.events: list[Any] = record["events"]
         self._lock = threading.Lock()
 
-    def event(self, event):
+    def event(self, event: object) -> None:
+        """Append one event (clipped) to the record."""
         with self._lock:
             self.events.append(_clip(event))
 
-    def finish(self, status, output=None, seconds=0.0, error=None):
-        self.record.update({"status": status, "output": _clip(output), "seconds": round(seconds, 3), "error": error})
-        self._log._write(self.record)
+    def finish(
+        self,
+        status: str,
+        output: object = None,
+        seconds: float = 0.0,
+        error: str | None = None,
+    ) -> None:
+        """End the run: add the outcome to the record and write it to the log."""
+        self.record.update(
+            {
+                "status": status,
+                "output": _clip(output),
+                "seconds": round(seconds, SECONDS_DIGITS),
+                "error": error,
+            }
+        )
+        self._log.write(self.record)
 
 
 class RunLog:
-    def __init__(self, folder, clock=time.time):
+    """The folder of the run files: starts runs, adds feedback, reads all."""
+
+    def __init__(self, folder: str, clock: Callable[[], float] = time.time) -> None:
+        """Log into `folder`; `clock` gives the time in seconds."""
         self.folder = folder
         self._clock = clock
         self._lock = threading.Lock()
         self._next = threading.local()
 
     @contextlib.contextmanager
-    def next_run_fields(self, **fields):
-        """fields for the record of the next run started in this thread inside the block, and only that one (a nested sub-run gets none):
-        how the Core names `graph_unused` on a run of the old runner, whose code does not know the field (REQ-RUN-061 to 063)"""
+    def next_run_fields(self, **fields: Any) -> Generator[None]:
+        """Name fields for the next run started in this thread inside the block.
+
+        Only that run gets them (a nested sub-run gets none): how the Core names
+        `graph_unused` on a run of the old runner, whose code does not know the field
+        (REQ-RUN-061 to 063).
+
+        Args:
+            **fields: The fields of the record of that run.
+
+        Yields:
+            Nothing; the fields are cleared when the block ends.
+        """
         self._next.fields = fields
         try:
             yield
         finally:
             self._next.fields = None
 
-    def _file(self, when=None):
-        return os.path.join(self.folder, "runs-%s.jsonl" % time.strftime("%Y-%m", time.gmtime(when if when is not None else self._clock())))
+    def _file(self, when: float | None = None) -> str:
+        stamp = time.gmtime(when if when is not None else self._clock())
+        name = FILE_PREFIX + time.strftime(MONTH_FORMAT, stamp) + FILE_SUFFIX
+        return os.path.join(self.folder, name)
 
-    def _write(self, record):
+    def write(self, record: Json) -> None:
+        """Append one record as a line to the file of the month."""
         os.makedirs(self.folder, exist_ok=True)
         line = json.dumps(record, ensure_ascii=False)
         with self._lock, open(self._file(), "a", encoding="utf-8") as fp:
             fp.write(line + "\n")
 
-    def start(self, task, skill=None, skill_version=None, pipeline=None, pipeline_version=None, model=None, input=None, uses=None):
+    def start(
+        self,
+        task: str,
+        skill: str | None = None,
+        skill_version: object = None,
+        **details: Unpack[StartOptions],
+    ) -> Run:
+        """Begin a run; nothing is written before `Run.finish`.
+
+        Args:
+            task: What the run does.
+            skill: The name of the skill, if it runs one.
+            skill_version: The version of that skill.
+            **details: `pipeline`, `pipeline_version`, `model`, `input` and `uses`
+                (the library entries the run used).
+
+        Returns:
+            The run, which collects events until it is finished.
+        """
         now = self._clock()
-        record = {"kind": "run", "id": "r-%s-%s" % (time.strftime("%Y%m%d%H%M%S", time.gmtime(now)), secrets.token_hex(2)),
-                  "created": utc_stamp(now), "task": task, "skill": skill, "skill_version": skill_version,
-                  "pipeline": pipeline, "pipeline_version": pipeline_version, "uses": list(uses or []), "model": model, "input": _clip(input), "events": []}
+        stamp = time.strftime(ID_STAMP_FORMAT, time.gmtime(now))
+        record: Json = {
+            "kind": KIND_RUN,
+            "id": f"r-{stamp}-{secrets.token_hex(ID_RANDOM_BYTES)}",
+            "created": utc_stamp(now),
+            "task": task,
+            "skill": skill,
+            "skill_version": skill_version,
+            "pipeline": details.get("pipeline"),
+            "pipeline_version": details.get("pipeline_version"),
+            "uses": list(details.get("uses") or []),
+            "model": details.get("model"),
+            "input": _clip(details.get("input")),
+            "events": [],
+        }
         record.update(getattr(self._next, "fields", None) or {})
         self._next.fields = None
         return Run(self, record)
 
-    def add_feedback(self, run_id, kind, value=None, note=""):
-        """thumbs up/down, a correction, a free note ... refers to the run by its id"""
-        self._write({"kind": "feedback", "run": run_id, "created": utc_stamp(self._clock()), "type": kind, "value": _clip(value), "note": _clip(note)})
+    def add_feedback(
+        self, run_id: str, kind: str, value: object = None, note: str = ""
+    ) -> None:
+        """Add thumbs up/down, a correction, a free note ... to the run `run_id`."""
+        self.write(
+            {
+                "kind": KIND_FEEDBACK,
+                "run": run_id,
+                "created": utc_stamp(self._clock()),
+                "type": kind,
+                "value": _clip(value),
+                "note": _clip(note),
+            }
+        )
 
-    def add_signal(self, run_id, rule, sign="penalty", node=None, detail="", **fields):
-        """a reward or a penalty for a rule (ui/REQUIREMENTS_CORE.md 13a, BF2): which run, which node, which rule, which sign; read() joins the signals to their run as "signals"
-        and signals_by_rule() counts them. Extra fields (span, text, severity) are kept."""
-        self._write({"kind": "signal", "run": run_id, "created": utc_stamp(self._clock()), "rule": rule, "sign": sign, "node": node, "detail": _clip(detail), **{k: _clip(v) for k, v in fields.items()}})
+    def add_signal(
+        self,
+        run_id: str,
+        rule: str,
+        sign: str = PENALTY,
+        node: str | None = None,
+        detail: str = "",
+        **fields: object,
+    ) -> None:
+        """Add a reward or a penalty for a rule (ui/REQUIREMENTS_CORE.md 13a, BF2).
 
-    def signals_by_rule(self):
-        """{rule: {"penalty": n, "reward": n, "runs": number of runs}} over the whole log"""
-        table, runs = {}, {}
+        It names the run, the node, the rule and the sign; read() joins the signals to
+        their run as "signals" and signals_by_rule() counts them.
+
+        Args:
+            run_id: The run the signal is about.
+            rule: The rule that was kept or broken.
+            sign: "penalty" or "reward".
+            node: The node of the run it was seen at.
+            detail: A text that says what happened.
+            **fields: More fields (span, text, severity) that are kept.
+        """
+        self.write(
+            {
+                "kind": KIND_SIGNAL,
+                "run": run_id,
+                "created": utc_stamp(self._clock()),
+                "rule": rule,
+                "sign": sign,
+                "node": node,
+                "detail": _clip(detail),
+                **{k: _clip(v) for k, v in fields.items()},
+            }
+        )
+
+    @staticmethod
+    def _file_records(path: str) -> Iterator[Json]:
+        """The records of one file; a line that is no JSON object is skipped."""
+        with open(path, encoding="utf-8") as fp:
+            for line in fp:
+                try:
+                    record = json.loads(line)
+                except ValueError:
+                    continue
+                if is_dict(record):
+                    yield record
+
+    def _records(self) -> Iterator[Json]:
+        """Every readable record of every file, in file order.
+
+        A half written last line must not hide the rest.
+        """
         if not os.path.isdir(self.folder):
-            return table
+            return
         for name in sorted(os.listdir(self.folder)):
-            if not (name.startswith("runs-") and name.endswith(".jsonl")):
+            if name.startswith(FILE_PREFIX) and name.endswith(FILE_SUFFIX):
+                yield from self._file_records(os.path.join(self.folder, name))
+
+    def signals_by_rule(self) -> dict[str, dict[str, int]]:
+        """Count the signals over the whole log.
+
+        Returns:
+            {rule: {"penalty": n, "reward": n, "runs": number of runs}}
+        """
+        table: dict[str, dict[str, int]] = {}
+        runs: dict[str, set[object]] = {}
+        for record in self._records():
+            if record.get("kind") != KIND_SIGNAL:
                 continue
-            with open(os.path.join(self.folder, name), encoding="utf-8") as fp:
-                for line in fp:
-                    try:
-                        record = json.loads(line)
-                    except ValueError:
-                        continue
-                    if record.get("kind") == "signal":
-                        row = table.setdefault(record["rule"], {"penalty": 0, "reward": 0, "runs": 0})
-                        row[record.get("sign", "penalty")] = row.get(record.get("sign", "penalty"), 0) + 1
-                        runs.setdefault(record["rule"], set()).add(record.get("run"))
+            row = table.setdefault(record["rule"], {PENALTY: 0, "reward": 0, "runs": 0})
+            sign = record.get("sign", PENALTY)
+            row[sign] = row.get(sign, 0) + 1
+            runs.setdefault(record["rule"], set()).add(record.get("run"))
         for rule, ids in runs.items():
             table[rule]["runs"] = len(ids)
         return table
 
-    def read(self, limit=None):
-        """the runs (oldest first) with their feedback joined as "feedback": [..]"""
-        runs, order, feedback, signals = {}, [], [], []
-        if not os.path.isdir(self.folder):
-            return []
-        for name in sorted(os.listdir(self.folder)):
-            if not (name.startswith("runs-") and name.endswith(".jsonl")):
-                continue
-            with open(os.path.join(self.folder, name), encoding="utf-8") as fp:
-                for line in fp:
-                    try:
-                        record = json.loads(line)
-                    except ValueError:
-                        continue          # a half written last line must not hide the rest
-                    if record.get("kind") == "run":
-                        runs[record["id"]] = record
-                        order.append(record["id"])
-                    elif record.get("kind") == "feedback":
-                        feedback.append(record)
-                    elif record.get("kind") == "signal":
-                        signals.append(record)
-        for item in feedback:
+    def read(self, limit: int | None = None) -> list[Json]:
+        """Read the runs, oldest first, with their feedback and signals joined.
+
+        Args:
+            limit: Keep only this many of the newest runs.
+
+        Returns:
+            The run records; feedback is joined as "feedback", signals as "signals".
+        """
+        runs: dict[str, Json] = {}
+        order: list[str] = []
+        joined: list[Json] = []
+        for record in self._records():
+            if record.get("kind") == KIND_RUN:
+                runs[record["id"]] = record
+                order.append(record["id"])
+            elif record.get("kind") in (KIND_FEEDBACK, KIND_SIGNAL):
+                joined.append(record)
+        for item in joined:
+            key = "feedback" if item["kind"] == KIND_FEEDBACK else "signals"
             if item.get("run") in runs:
-                runs[item["run"]].setdefault("feedback", []).append(item)
-        for item in signals:
-            if item.get("run") in runs:
-                runs[item["run"]].setdefault("signals", []).append(item)
+                runs[item["run"]].setdefault(key, []).append(item)
         result = [runs[i] for i in order]
         return result[-limit:] if limit else result
