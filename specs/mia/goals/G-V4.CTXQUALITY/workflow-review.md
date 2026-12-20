@@ -128,7 +128,7 @@ Where they come from: (1) PDF to text (`pdf_text`, pypdf): columns, split letter
 
 **Test set:** the 20 references give per paper where the introduction and conclusion really are (`sections_read`) and what is wrong with the text (`notes`); deterministic tests for measures 1 to 3 take their expected values from them, checked by the owner.
 
-**Recommendation:** 1 to 3 first (plain code, clear tests), 4 as the fallback inside stage A. Measure 5 decided together with S2: if the builder gets the Docling reader, the review's full texts use the same reader rather than a second one. That extends S2's reader (FR-128, clean text) from the builder's documents to the review's full texts: a scope decision for the owner (open).
+**Recommendation:** 1 to 3 first (plain code, clear tests), 4 as the fallback inside stage A. Measure 5 decided together with S2: if the builder gets the Docling reader, the review's full texts use the same reader rather than a second one. That extends S2's reader (FR-128, clean text) from the builder's documents to the review's full texts: decided by the owner, D-1016 (section 9).
 
 ## 9. Reader comparison on the 9 papers with a wrong conclusion guess (2026-12-20)
 
@@ -144,4 +144,4 @@ B's fixes: small caps rejoined ("C ONCLUSION" to "CONCLUSION"); numbered ("VI.",
 
 What only Docling fixes: the column order (w06) and most split letters in tables (w17).
 
-**Recommendation (owner to decide):** Docling becomes the PDF reader of the review's full texts as well as of the builder (one reader, S2, D-1009 already approves it); B's rules run on top of whichever reader is used; pdftotext with B's rules stays as the fallback when Docling is not available or a paper takes too long. For the comparison the texts are read once at recording, so the review runs pay nothing; a live review reading 100 full texts takes about 35 minutes longer.
+**Decided (D-1016, owner 2026-12-20):** Docling becomes the PDF reader of the review's full texts as well as of the builder (one reader, S2, D-1009 already approves it); B's rules run on top of whichever reader is used; pdftotext with B's rules stays as the fallback when Docling is not available or a paper takes too long. For the comparison the texts are read once at recording, so the review runs pay nothing; a live review reading 100 full texts takes about 35 minutes longer.
