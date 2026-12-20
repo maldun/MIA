@@ -129,3 +129,19 @@ Where they come from: (1) PDF to text (`pdf_text`, pypdf): columns, split letter
 **Test set:** the 20 references give per paper where the introduction and conclusion really are (`sections_read`) and what is wrong with the text (`notes`); deterministic tests for measures 1 to 3 take their expected values from them, checked by the owner.
 
 **Recommendation:** 1 to 3 first (plain code, clear tests), 4 as the fallback inside stage A. Measure 5 decided together with S2: if the builder gets the Docling reader, the review's full texts use the same reader rather than a second one. That extends S2's reader (FR-128, clean text) from the builder's documents to the review's full texts: a scope decision for the owner (open).
+
+## 9. Reader comparison on the 9 papers with a wrong conclusion guess (2026-12-20)
+
+Papers w01, w03, w06, w07, w08, w11, w13, w17, w19 of the Q1 sample (all PDFs; fetched again from their recorded sources). Expected values: the real introduction and conclusion headings and the first eight words after them (`~/.local/state/mia-live/ctxquality/reader/expected.json`, from the raw text and the Opus notes; owner to check). Script: `spikes/reader_compare.py`.
+
+| Reader | Introduction found | Conclusion found where it starts | Reference list inside the conclusion | Split letters left | Time per paper |
+|---|---|---|---|---|---|
+| A today (pdftotext in the wall + `cut_sections`) | 2 of 9 | **0 of 9** | 5 papers (1 to 16 citation hits) | 1 to 78 | about 1 s |
+| B today's text + small fixes in the cutter | **9 of 9** | **9 of 9** | w06 (25 hits: two columns mixed by pdftotext) | 0 to 58 | about 1 s |
+| C Docling without OCR, same end and conclusion rules as B | **9 of 9** | **9 of 9** | none | 0 to 7 | 4 to 66 s, about 20 s |
+
+B's fixes: small caps rejoined ("C ONCLUSION" to "CONCLUSION"); numbered ("VI.", "7.", "4.1") and all-caps headings accepted, table and figure captions not; the body ends at References, Acknowledgements, Appendix or author biographies; the conclusion is chosen by name, not as the last part.
+
+What only Docling fixes: the column order (w06) and most split letters in tables (w17).
+
+**Recommendation (owner to decide):** Docling becomes the PDF reader of the review's full texts as well as of the builder (one reader, S2, D-1009 already approves it); B's rules run on top of whichever reader is used; pdftotext with B's rules stays as the fallback when Docling is not available or a paper takes too long. For the comparison the texts are read once at recording, so the review runs pay nothing; a live review reading 100 full texts takes about 35 minutes longer.
