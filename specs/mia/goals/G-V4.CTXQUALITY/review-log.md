@@ -41,3 +41,24 @@
 | REQ-CTQ-030 | requirement | a8a528520c23 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RP: group review 2026-12-20 |
 | REQ-CTQ-031 | requirement | 7e38c373fdd6 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RP: group review 2026-12-20 |
 | REQ-CTQ-032 | requirement | 1996532fba37 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RP: group review 2026-12-20 |
+| SMOKE-CTXQUALITY-001 | check | 661427157dff | Stefan Reiterer | 2026-12-20 | approved | group A: fixture and overview, 2026-12-20 |
+| test-spec:fixture-overview | section | 597d43a7bdce | Stefan Reiterer | 2026-12-20 | approved | group A: shared fixture, test case table, edge inputs, statistical checks, benchmarks, smoke, VAL-020 (test-spec.md lines 5-64) |
+| TC-CTQ-001 | check | a568122e181b | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-002 | check | 1d85340ad377 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-003 | check | 76d1be78929d | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-004 | check | b2e892e0f53f | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-005 | check | 27ebc993d580 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-006 | check | 4b1c7ac85992 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-007 | check | a1cd9fa67288 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-008 | check | 0da66b118129 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-009 | check | bda7dfce67a2 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-010 | check | 9857d3c5a656 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-012 | check | 263f000e18fd | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-013 | check | d249e2719f14 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-014 | check | 16ecae17f7e6 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-015 | check | e15aaac1a0a5 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-011 | check | ff652d9dc308 | Stefan Reiterer | 2026-12-20 | approved | group C: decision table, rows checked by hand, 2026-12-20 |
+| TC-CTQ-016 | check | 851eb0565f04 | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
+| EV-ctx_coverage | check | 92212c99a785 | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
+| EV-rt_judge | check | f82be6b05d6b | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
+| EV-ctx_control | check | 16686d982589 | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
