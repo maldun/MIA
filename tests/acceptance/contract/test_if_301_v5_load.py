@@ -67,8 +67,9 @@ class LoaderV5Contract(unittest.TestCase):
             attributes = loaded.edges[e["from"], e["to"], e["id"]]
             self.assertEqual((attributes["data"], attributes["position"]), (e["data"], index))
         # And: the step that reads six data steps has six incoming edges with six names
-        names = [attributes["data"]["as"] for _, _, attributes in loaded.in_edges("step.step", data=True)]
-        self.assertEqual(sorted(names), ["abstract_statement", "conclusion", "criteria", "model", "question", "section_notes"])
+        # A-333 (G-V4.REVIEWCTX): two more names, `review` and `field`, come with the three reads; the ordering edge of the field read has a role and no name
+        names = [attributes["data"]["as"] for _, _, attributes in loaded.in_edges("step.step", data=True) if "as" in attributes["data"]]
+        self.assertEqual(sorted(names), ["abstract_statement", "conclusion", "criteria", "field", "model", "question", "review", "section_notes"])
         # And: the graph attributes are the header fields, with the kind workflow where the stored form names none
         self.assertEqual(dict(loaded.graph), {**{k: v for k, v in stored.items() if k not in ("nodes", "edges")}, "kind": "workflow"})
 

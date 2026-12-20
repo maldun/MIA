@@ -20,6 +20,9 @@ sys.path.insert(0, os.path.join(REPO, "tests", "helpers", "mocks"))
 
 from markers import mark                                                        # noqa: E402
 from rules_graphs import ADDED_SINCE_ORACLE, SKILL_COUNT, connection, converted_skills, data, graph, step, transform   # noqa: E402
+# A-332 (G-V4.REVIEWCTX): the four review skills got a new pipeline version with three read steps in front; the oracle of goal/v4 holds the old graphs,
+# so they are not compared with it; they must still pass every rule and the run check (TC-GTB-052, second half)
+CHANGED_SINCE_ORACLE = ("review_abstract.md", "review_full.md", "review_section.md", "review_keywords.md", "research.md")
 from run_graphs import random_graphs                                            # noqa: E402
 from run_store import oracle                                                    # noqa: E402
 import graph_rule_set as rules                                                  # noqa: E402
@@ -60,7 +63,7 @@ class LoadedGraph(unittest.TestCase):
 
     @mark.req("REQ-GTB-054", "REQ-GTB-055", "REQ-GTB-056")
     def test_everything_the_run_needs_is_on_the_loaded_graph(self):
-        """TC-GTB-049: data and position of every step and connection, six names on one step of review_full, the header fields as graph attributes.
+        """TC-GTB-049: data and position of every step and connection, eight names on one step of review_full, the header fields as graph attributes.
 
         Example: G.graph == {"id": "g1", "description": "test", "kind": "workflow"} for a form without kind.
         """
@@ -75,10 +78,11 @@ class LoadedGraph(unittest.TestCase):
                 for index, e in enumerate(stored["edges"]):
                     attributes = loaded.edges[e["from"], e["to"], e["id"]]
                     self.assertEqual((attributes["data"], attributes["position"]), (e["data"], index))
-        # And: the step of review_full that reads six data steps has six incoming edges with six different names
+        # And: the step of review_full that reads eight data steps has eight incoming edges with eight different names
         loaded = rules.load(skills()["review_full.md"])
-        names = sorted(a["data"]["as"] for _, _, a in loaded.in_edges("step.step", data=True))
-        self.assertEqual(names, ["abstract_statement", "conclusion", "criteria", "model", "question", "section_notes"])
+        names = sorted(a["data"]["as"] for _, _, a in loaded.in_edges("step.step", data=True) if "as" in a["data"])      # A-332: the ordering edge of the field read has a role, no name
+        # A-332 (G-V4.REVIEWCTX): review_full's step also reads the review's and the field's graphs, so two more names (`review`, `field`) come with the three reads
+        self.assertEqual(names, ["abstract_statement", "conclusion", "criteria", "field", "model", "question", "review", "section_notes"])
         # And: the graph attributes hold the header fields, with the kind workflow where none is named
         with_kind = {"id": "g1", "kind": "workflow", "description": "test", "nodes": [], "edges": []}
         self.assertEqual(dict(rules.load(with_kind).graph), {"id": "g1", "kind": "workflow", "description": "test"})
@@ -160,6 +164,11 @@ class AnswersAsBefore(unittest.TestCase):
         differences = []
         for name, stored in built.items():
             if name in ADDED_SINCE_ORACLE:                  # A-300: the oracle was recorded before this skill existed
+                continue
+            if name in CHANGED_SINCE_ORACLE:                # A-332: a new pipeline version; no rule broken and the run check accepts it
+                supplied = {n["id"] for n in stored["nodes"] if n["id"].startswith("input.")}
+                if rules.rule_report(stored) or rules.run_check(stored, supplied)["status"] == "refused":
+                    differences.append(name)
                 continue
             if (rules.rule_report(stored), rules.run_check(stored)) != (recorded["converted"][name]["rule_report"], recorded["converted"][name]["run_check"]):
                 differences.append(name)

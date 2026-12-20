@@ -26,6 +26,9 @@ from rules_graphs import converted_skills                                     # 
 from run_store import INPUTS, LIBRARY, SIX, SKILLS, ThrowAwayStore, old_run, oracle, run_record, scripted_tools, stored_run   # noqa: E402
 import skill_converter                                                        # noqa: E402
 
+# the two headings of the context paragraphs with nothing under them (G-V4.REVIEWCTX), as json.dumps writes them
+EMPTY_PARAGRAPHS = "Review knowledge (confirmed, data):\\n\\n\\nField knowledge (confirmed, data):\\n\\n\\n"
+
 GRAPHS = dict(converted_skills())     # built at test time (TR-RUN-004)
 VERIFY = GRAPHS["verify_claim.md"]
 
@@ -78,7 +81,9 @@ class RunFromTheStore(StoreCase):
                 # When: the skill runs its scripted input
                 result, rec, _ = stored_run(skill, self.store, self.runs)
                 # Then: the recorded model calls (order, prompt, options) and the recorded answer, 0 differences
-                self.assertEqual(json.loads(json.dumps(rec.model_calls())), recorded[skill]["model_calls"])
+                # A-333 (G-V4.REVIEWCTX): research's planning prompt starts with the two headings of the context paragraphs, empty with an empty store; the recorded calls have none
+                calls = json.dumps(rec.model_calls()).replace(EMPTY_PARAGRAPHS, "")
+                self.assertEqual(json.loads(calls), recorded[skill]["model_calls"])
                 self.assertEqual(json.loads(json.dumps(result.answer)), recorded[skill]["answer"])
         self.assertEqual(self.store.reads, [])      # an empty store: nothing was found, and the run did not need a stored graph
 
@@ -182,7 +187,8 @@ class RunFromTheStore(StoreCase):
                 twin.save(variant_graph(skill, variant))
                 stored_run(skill, twin, tempfile.mkdtemp(prefix="run-log-"))
                 own = GRAPHS[skill + ".md"]["id"]
-                self.assertEqual((twin.asked, twin.reads), ([own], [(own, None)]))
+                # A-333 (G-V4.REVIEWCTX): the reads of research ask the store for the context graphs too; only the skill's own graph is counted here
+                self.assertEqual(([g for g in twin.asked if not g.startswith("ctx.")], [r for r in twin.reads if not r[0].startswith("ctx.")]), ([own], [(own, None)]))
 
 
 class AskCountingStore(ThrowAwayStore):

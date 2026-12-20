@@ -64,7 +64,9 @@ class OrderOfSteps(unittest.TestCase):
         self.assertEqual(order_of(steps("x", "y", "z", reads=[("x", "y")])), ["y", "z", "x"])
         # And: the order of every converted and every acyclic random graph equals the order recorded at goal/v4 (0 differences)
         recorded = oracle()
-        differences = [name for name, stored in converted_skills() if name not in ADDED_SINCE_ORACLE and order_of(stored) != recorded["converted"][name]["order"]]    # A-300
+        # A-333 (G-V4.REVIEWCTX): the five skills with the three new reads in front have a new graph; their order is not compared with the oracle of goal/v4
+        changed = ("review_abstract.md", "review_full.md", "review_section.md", "review_keywords.md", "research.md")
+        differences = [name for name, stored in converted_skills() if name not in ADDED_SINCE_ORACLE and name not in changed and order_of(stored) != recorded["converted"][name]["order"]]    # A-300
         differences += ["random-%03d" % i for i, (stored, was) in enumerate(zip(random_graphs(), recorded["random"])) if was["order"] is not None and order_of(stored) != was["order"]]
         self.assertEqual(differences, [])
 
