@@ -69,6 +69,8 @@ CONSUMERS = {
 UNCHANGED = {"review_summary": {"question": Q_OPT, "figures": "FIGURES-MARK-1", "works": "WORKS-MARK-1", "gap_keywords": "GAP-MARK-1"}}
 PREVIOUS = {"review_abstract": "review.abstract@1", "review_full": "review.full@2", "review_section": "review.section@1",
             "review_keywords": "review.keywords@2", "research": "research.escalate@1"}
+# A-343: the "new" side of TC-RCX-012 where a later goal changed the prompt again; REVIEWCTX's own version
+CURRENT = {"review_keywords": "review.keywords@3"}
 INPUT_MARKS = {"review_abstract": ["CRITERIA-MARK-1", "TITLE-MARK-1", "ABSTRACT-MARK-1"],
                "review_full": ["CRITERIA-MARK-1", "STATEMENT-MARK-1", "NOTES-MARK-1", "CONCLUSION-MARK-1"],
                "review_section": ["SECTION-MARK-1", "TEXT-MARK-1"], "review_keywords": []}
