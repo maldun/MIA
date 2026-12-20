@@ -55,3 +55,9 @@ def make_summarizer(run_skill, question, max_works=30):
         return run_skill("review_summary", {"question": question, "figures": "; ".join("%s: %s" % item for item in figures.items()), "works": "\n".join(lines) or "(none)",
                                             "gap_keywords": ", ".join(report["gaps"]) or "(none)"})
     return summarize
+
+
+def plan_keyword_plan(run_skill, question):
+    """-> {"core_term", "concepts", "criteria"} from the skill review_keywords (G-V4.CTXQUALITY S1a, REQ-CTQ-054). Stub of the red phase."""
+    concepts, criteria = plan_keywords(run_skill, question)
+    return {"core_term": "", "concepts": concepts, "criteria": criteria}
