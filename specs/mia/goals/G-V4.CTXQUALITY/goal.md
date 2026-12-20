@@ -55,7 +55,7 @@ The owner's five-stage idea of 2026-12-19 and the findings of REVIEWCTX slice 1 
 |---|---|---|---|
 | size | 13 FR, 5 NFR, 2 STAB: above the "about 8 top-level items" signal | three slices S1 (measure, baseline), S2 (stages 1 to 3), S3 (second pass, five graphs) inside one subgoal; S1 as its own subgoal not chosen | 2026-12-19 (owner, D-1005) |
 | outcome nobody can try before the end | the measure (S1) is tried first and judges S2 and S3 | measure first | 2026-12-19 (owner, D-1002 (4)) |
-| the measure as its own node | the comparison and judge may be a node of its own beside the builder (TLS 3.6) | open: proposed in the HLS split proposal | |
+| the measure as its own node | the comparison and judge may be a node of its own beside the builder (TLS 3.6) | own node N-4.3 Review comparison under Evaluation (HLS section 4) | 2026-12-20 (owner, D-1013) |
 
 ## Scope
 Inside the scope of G-V4 (`../G-V4/goal.md`); takes over slice 1 of G-V4.REVIEWCTX (its OC-1, D-1003 (2)).
@@ -111,7 +111,7 @@ None new. The read stage `code.read_context@1` and the descriptor `descriptor.co
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | 2026-12-19: `research.md`, questionnaires D-1001 to D-1005, `top-level-spec.md` (FR-128 to FR-140, NFR-036 to NFR-040, STAB-008, STAB-009) approved by the owner, `architecture.sysml` checked; no prototype (D-1003 (4)); handover `handover-2026-12-19-explore-done.md` |
-| Plan | open | 2026-12-19: step 0 (this record) agreed by the owner; next the spikes (judge model, document reader), then the HLS |
+| Plan | open | 2026-12-19: step 0 (this record) agreed by the owner. 2026-12-20: spikes done (`spikes.md`, ASM-CTQ-001 to 004, D-1007 to 1009); HLS drafted (`high-level-spec.md`, HR-001 to 029, D-1010 to 1013), waiting for the owner's approval |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |
