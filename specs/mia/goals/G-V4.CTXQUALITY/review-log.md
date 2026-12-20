@@ -75,3 +75,14 @@
 | TR-CTQ-011 | test requirement | d8a251975fb2 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
 | TR-CTQ-012 | test requirement | 5afd56845250 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
 | threat-model | document | b86e9eb9bf83 | Stefan Reiterer | 2026-12-20 | approved | THR-018 to THR-021, RT-030 to RT-034, trust boundaries and out of scope, one group |
+| group:SS | group | eead634726a9 | Stefan Reiterer | 2026-12-20 | approved | open requirements (D-1018) |
+| REQ-CTQ-034 | requirement | 4f88a4c631fe | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-035 | requirement | 6a709d18f76d | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-036 | requirement | a84dd8d25c88 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-037 | requirement | 341d5fb691a8 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-038 | requirement | 63536e66c782 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-039 | requirement | 7de72ef9216f | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-040 | requirement | f82ae8407338 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-041 | requirement | ec7c2178377d | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-042 | requirement | 718338bcb1e4 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-053 | requirement | 293d557021b1 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |

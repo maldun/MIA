@@ -18,7 +18,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 | 4 | DR | The decision rule per question (HR-010, NFR-039) | REQ-CTQ-019, REQ-CTQ-020, REQ-CTQ-021, REQ-CTQ-022, REQ-CTQ-023 | discuss – decides what "better" means |
 | 5 | SM | Owner sample, stricter and lenient, judge not trusted (HR-021, FR-137) | REQ-CTQ-024, REQ-CTQ-025, REQ-CTQ-026, REQ-CTQ-027 | discuss – the owner's time and the trust rule |
 | 6 | RP | Report, record, reproducibility, job (HR-019, HR-022, HR-026, NFR-040) | REQ-CTQ-028, REQ-CTQ-029, REQ-CTQ-030, REQ-CTQ-031, REQ-CTQ-032 | discuss – what the owner reads |
-| 7 | SS | Shared search steps: keyword with the core concept, two OpenAlex searches, snowball, order, screening limit (HR-030, HR-031, D-1017; proposed with A-342) | REQ-CTQ-034, REQ-CTQ-035, REQ-CTQ-036, REQ-CTQ-053, REQ-CTQ-037, REQ-CTQ-038, REQ-CTQ-039, REQ-CTQ-040, REQ-CTQ-041, REQ-CTQ-042 | discuss – changes what every review finds |
+| 7 | SS | Shared search steps: keyword with the core concept, two OpenAlex searches, snowball, order, screening limit (HR-030, HR-031, D-1017; proposed with A-342) | REQ-CTQ-054, REQ-CTQ-034, REQ-CTQ-035, REQ-CTQ-036, REQ-CTQ-053, REQ-CTQ-037, REQ-CTQ-038, REQ-CTQ-039, REQ-CTQ-040, REQ-CTQ-041, REQ-CTQ-042 | discuss – changes what every review finds |
 | 8 | RD | Shared reader: Docling, fallback, cutter rules, texts without headings (FR-128, D-1016; proposed with A-342) | REQ-CTQ-043, REQ-CTQ-044, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048, REQ-CTQ-049 | accept – checked on the owner-checked expected values of 20 papers |
 | 9 | OA | OpenAlex access with the owner's key (proposed with A-342) | REQ-CTQ-050, REQ-CTQ-051, REQ-CTQ-052 | discuss – where a secret lives |
 
@@ -502,6 +502,20 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 
 The owner decided on 2026-12-20 that the improved search and reading become steps shared by the review workflow and the CTXQUALITY workflows, built before the S1 baseline (D-1017). Evidence: `workflow-review.md` sections 9 to 11. A-342 was installed on 2026-12-20. They are open requirements (D-1018): a change that improves the review is a change-log line, not an amendment; their subject parts enter `architecture.sysml` next.
 
+### REQ-CTQ-054 – Core concept first
+- Level: low   Subject: KeywordStep
+- Node: N-2.3
+- Group: SS
+- Text: The review's KeywordStep shall list first the concept that names the field or object the research question is about.
+- Rationale: REQ-CTQ-034, 037 and 040 use the first concept's name (here DevOps); for other questions the step has to put the core concept first. Owner 2026-12-20.
+- Parent: HR-030
+- Priority: Must
+- Verification method: Evaluation
+- Acceptance criterion: on the four DevOps questions with 3 fresh seeds each on MP-light, the first concept's name contains "DevOps" in 12 of 12 runs; a prompt change bumps review_keywords
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new at the owner's request with the SS verdict; open requirement (D-1018)
+
 ### REQ-CTQ-034 – Keyword with the core concept
 - Level: low   Subject: SearchStep
 - Node: N-2.3
@@ -513,8 +527,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: first concept "DevOps": keyword "risk management" gives the query '"risk management" DevOps'; keyword "DevOps practices" gives '"DevOps practices"'
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-035 – Two OpenAlex searches per query
 - Level: low   Subject: SearchStep
@@ -527,12 +541,12 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: with a scripted OpenAlex, one query leads to exactly two requests: search=<q>, per-page 50, and filter title_and_abstract.search:<q>, per-page 200, both with to_publication_date of the cut-off
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-036 – Empty concepts left out
 - Level: low   Subject: SearchStep
-- Node: N-2.3
+- Node: N-2
 - Group: SS
 - Text: If a concept of the keyword plan has no keyword, then SearchStep shall leave that concept out of every query.
 - Rationale: finding of experiment 1: Q4's empty concept gave the combined query 'AND ()'
@@ -541,8 +555,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: concepts {A: ["x"], B: []}: the combined query is '("x")' and no query contains '()'
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-037 – Seeds
 - Level: low   Subject: SnowballStep
@@ -555,8 +569,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: of three found works titled "DevOps adoption", "devops in banks" and "Agile teams", the first two are seeds
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-038 – Snowball both ways
 - Level: low   Subject: SnowballStep
@@ -569,22 +583,22 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: with a scripted OpenAlex, a seed citing W1 (2020) and W2 (2023) and cited by W3 (2021) and W4 (2024) gives W1 and W3 at cut-off 2022-11-30
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-039 – Links counted
 - Level: low   Subject: SnowballStep
 - Node: N-2.3
 - Group: SS
 - Text: SnowballStep shall count for each collected work the number of distinct seeds that it cites or that cite it.
-- Rationale: experiment 3: works linked to at least 3 seeds hold most of the gain
+- Rationale: experiment 3: works linuked to at least 3 seeds hold most of the gain
 - Parent: HR-030
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: W1 cited by seeds S1 and S2 and citing S1 has the count 2
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-040 – Order of the candidates
 - Level: low   Subject: OrderStep
@@ -597,8 +611,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: work A: 3 links, 1 query, no name in title (score 5); work B: 0 links, 1 query, name in title (score 7): B comes first; equal scores by work id
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-041 – Screening limit applied to the order
 - Level: low   Subject: OrderStep
@@ -611,8 +625,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: 1000 candidates and limit 800: the screening receives the first 800 in order, and the record says 200 left out
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-042 – One step version for both workflows
 - Level: low   Subject: WorkflowLibrary
@@ -625,8 +639,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Inspection
 - Acceptance criterion: the library lists each step once; both workflow entries name the same step versions
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-043 – Reader
 - Level: low   Subject: ReadStep
@@ -779,5 +793,5 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: a scripted 429 with "Insufficient budget" on query 3 of 10: queries 4 to 10 send no OpenAlex request; the run's record names the limit and its reset time (REQ-WFM-018 report)
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
