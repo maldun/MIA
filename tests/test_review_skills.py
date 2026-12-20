@@ -51,7 +51,7 @@ class ReviewSkills(unittest.TestCase):
                 self.assertIn("profile: light", skill)
                 self.assertIn("tools: []", skill)
                 # G-V4.REVIEWCTX: the four review skills run the pipeline version that reads the context graphs (review_summary is unchanged)
-                version = {"review_keywords": 4, "review_full": 3, "review_abstract": 2, "review_section": 2}.get(name, 1)
+                version = {"review_keywords": 5, "review_full": 3, "review_abstract": 2, "review_section": 2}.get(name, 1)
                 self.assertIn("pipeline: review.%s@%d" % (name.split("_")[1], version), skill)
 
     def test_the_abstract_is_delimited_as_data_and_grade_and_decision_are_asked_apart(self):
