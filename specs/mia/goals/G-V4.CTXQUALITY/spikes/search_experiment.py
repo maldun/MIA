@@ -54,6 +54,16 @@ def matcher(gold):
     return match
 
 
+def openalex_key():
+    """the owner's key from the GNOME keyring (secret-tool store --label="OpenAlex API key" service openalex user mia); never printed"""
+    import subprocess
+    try:
+        out = subprocess.run(["secret-tool", "lookup", "service", "openalex", "user", "mia"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return out.stdout.strip() or None
+
+
 def queries(plan, form):
     out = {}
     for qid, q in plan["questions"].items():
@@ -92,6 +102,8 @@ def main():
     gold = json.load(open(os.path.join(D, "search", "gold-amaro-included.json"), encoding="utf-8"))["works"]
     match = matcher(gold)
     split = {g["ref"]: g.get("split", "tune") for g in gold}
+    key = openalex_key()
+    print("OpenAlex key:", "from the keyring" if key else "none (free budget per IP)", flush=True)
     cache = {}                                                    # (source, query, limit) -> works, so variants share requests
     results = []
     for src in args.sources.split(","):
@@ -99,6 +111,9 @@ def main():
         for name in SOURCES[src]:
             c = dict(cfg, scholar_backends=[name])
             clients[name] = scholar.build_scholar(c, tempfile.mkdtemp())[0]
+            if name == "openalex" and key:                         # sent as a header on OpenAlex's own session only: never in the URL, the cache key or the web log
+                for client in clients[name].clients:
+                    client.http.session.headers["Authorization"] = "Bearer " + key
         for form in args.only.split(","):
             for limit in map(int, args.limits.split(",")):
                 started, errors, union = time.time(), {}, {}
