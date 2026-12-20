@@ -95,7 +95,7 @@ def draw_entry(rng, graph, fresh):
 
 def draw_entries(rng, graph, fresh):
     """1 to 8 entries applied one after the other, each with a reason with probability one half; (entries, the graph they give)"""
-    import graph_api_v2
+    import graph_edit
     want = rng.randint(1, 8)
     entries = []
     while len(entries) < want:
@@ -103,7 +103,7 @@ def draw_entries(rng, graph, fresh):
         if entry is None:
             continue
         entry["reason"] = "reason %d" % fresh() if rng.random() < 0.5 else None
-        graph = graph_api_v2.apply_change(graph, entry)
+        graph = graph_edit.apply_change(graph, entry)
         entries.append(entry)
     return entries, graph
 
@@ -114,7 +114,7 @@ def _body(graph):
 
 def generate(api, session, seed):
     """writes seq.<seed> through `api` as the owner `session`; returns its counts (kinds of record, change_header entries, reasons)"""
-    import graph_api_v2
+    import graph_edit
     import graph_model
     from errors import ApiError
     from mia_agent import Storage
@@ -136,7 +136,7 @@ def generate(api, session, seed):
             try:
                 if kind == "restore":
                     earlier = [v for v in range(1, current["version"])
-                               if graph_api_v2.content(api.read_graph(session, gid, v)["graph"]) != graph_api_v2.content(current["graph"])]
+                               if graph_edit.content(api.read_graph(session, gid, v)["graph"]) != graph_edit.content(current["graph"])]
                     if not earlier:
                         continue
                     answer = api.restore(session, gid, rng.choice(earlier), "reason %d" % fresh() if rng.random() < 0.5 else None)

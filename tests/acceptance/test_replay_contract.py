@@ -108,7 +108,7 @@ class ReplayContract(unittest.TestCase):
         the page's difference module give the same list in the same order (op, target, before, after, a removed step's connections; JSON with
         sorted keys).
         Example: golden cp2.multi 4 -> 5: [change_step step.write {"type": "transform", "toolbox_id": "t4"} -> {... "t5"}] on both sides."""
-        import graph_api_v2
+        import graph_edit
         # Given the golden store and the 20 seeded graphs
         pairs = [(gid, a, b, g["contents"][a], g["contents"][b]) for gid, g in sorted({**GOLDEN, **SEEDED}.items())
                  for a in g["contents"] for b in g["contents"] if a < b]
@@ -116,7 +116,7 @@ class ReplayContract(unittest.TestCase):
         answers = rc.run_js([{"op": "difference", "before": x, "after": y} for _, _, _, x, y in pairs])
         # Then both lists are the same for every pair
         differing = ["%s %d -> %d" % (gid, a, b) for (gid, a, b, x, y), js in zip(pairs, answers)
-                     if rc.difference_key(graph_api_v2.derive(x, y)) != rc.difference_key(js["entries"])]
+                     if rc.difference_key(graph_edit.derive(x, y)) != rc.difference_key(js["entries"])]
         print("TC-GA-106: %d pairs compared" % len(pairs), file=sys.stderr)
         self.assertGreater(len(pairs), 0, "nothing compared (TR-REPLAY-009)")
         self.assertEqual(differing, [])

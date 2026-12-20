@@ -52,8 +52,12 @@ class ModelAccessContract(unittest.TestCase):
         with self.assertRaises(ModelServerUnreachable) as caught:
             model.chat([{"role": "user", "content": "hi"}])
         self.assertIn("brain", str(caught.exception))
-        model.turns.acquire("chat")
-        model.turns.release()
+        # the turn must be free for ANOTHER thread: a holder does not wait for itself, so the same thread would pass even with a turn the failed call kept
+        served = []
+        other = threading.Thread(target=lambda: (model.turns.acquire("chat"), model.turns.release(), served.append(True)))
+        other.start()
+        other.join(2)
+        self.assertEqual(served, [True])
         self.assertEqual(model.turns.waiting(), {"chat": 0, "background": 0})
 
     @mark.req("IF-409", "REQ-KOK-022")
