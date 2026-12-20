@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """Graph model of a workflow graph (N-2.3, G-V2.MODEL T-01): the stored graph.
 
 It is checked with the rule set of its kind (G-V4.GRAPHAPI.RULES T-02).

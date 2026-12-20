@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """The field language of IF-301 v6 (D-633): the schema of a node from its field list.
 
 One description of a type of step: a field list. The schema follows from it, for the

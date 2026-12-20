@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """The events of a run: envelope, typed domain events, removal of secrets, run context.
 
 Requirements: ui/REQUIREMENTS_CORE.md 13d, CG11 to CG16. The envelope of the pipeline

@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """The pipeline runner (ui/REQUIREMENTS_CORE.md 4, 5).
 
 A pipeline is a tree of nodes in JSON (pipeline_validate.py describes the file); the

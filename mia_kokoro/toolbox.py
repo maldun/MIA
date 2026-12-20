@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """The toolbox of the Workflow management (N-2.3, G-V2.TOOLBOX T-01 to T-05).
 
 One entry per transform ID, with a trust status and a lifecycle. The toolbox keeps no

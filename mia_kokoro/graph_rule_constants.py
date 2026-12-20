@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """The table of the rules of a stored graph: the name of a rule and its function.
 
 It lives here, apart from graph_rule_checks, as the constants live apart from the code

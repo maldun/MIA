@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """Snapshots of the skill set (part snapshotStore, FR-47, G-V2.SNAPSHOT, T-SN-01).
 
 Requirements REQ-WFM-061 to 066. A snapshot is a named record that is written once:

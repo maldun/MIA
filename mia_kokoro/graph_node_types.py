@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """The objects of the node records of a workflow and of a context graph (REQ-GTB-009).
 
 The type ID of a record alone decides its class (graph_schema_constants.CLASSES), so a

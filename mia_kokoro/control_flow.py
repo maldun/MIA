@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """The controllers of the converted skills: control.branch, control.map, control.loop.
 
 Requirements: G-V2.CONVERT, D-258, REQ-WFM-058. A pipeline's construct (the JSON of a

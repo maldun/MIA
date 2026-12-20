@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """Pipeline-to-graph converter of the converted skills.
 
 G-V2.CONVERT, task T-CV-03d, A-123 P2 and P3, D-246, D-252.

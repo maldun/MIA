@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """The profile table of IF-104 v3 route 12 `kinds`: what the editor needs per kind.
 
 Requirements: N-2.1, G-V4.EDIT, A-210. Per kind of graph what the editor needs to build

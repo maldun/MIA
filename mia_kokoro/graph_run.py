@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """Run of a workflow graph in topological order (N-2.4.1, G-V2.MODEL T-03 and T-04).
 
 Also G-V2.CONVERT T-CV-03a. REQ-RUN-016 to 019 (order, refusals, failure) and

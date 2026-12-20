@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """The rules of a stored graph, one function each (N-3.2, IF-301 v4 and v6).
 
 graph_rule_set holds the registry of kinds, which rules each kind has, and the report.

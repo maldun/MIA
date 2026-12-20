@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """Expand a pipeline entry into the plain graph the runner executes (pipeline.py).
 
 A pipeline entry wires library nodes by reference ({"id", "use": "check.x@2", "params",

@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """Order rule of the converted skills (G-V2.CONVERT, task T-CV-03c, A-123 P4, D-251).
 
 The old runner runs the steps of a pipeline in the order of the pipeline; a graph orders

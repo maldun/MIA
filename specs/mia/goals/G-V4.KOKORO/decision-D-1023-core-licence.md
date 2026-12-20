@@ -1,6 +1,6 @@
 # D-1023 (draft for the owner, 2026-12-21): the core is licensed MPL-2.0, MIA stays GPL-3.0-or-later
 
-Status: DECIDED by the owner 2026-12-21 (signed below). Applied: review-log row D-1023, CON-1 and Sharing in the high-level spec, licence lines of the KOKORO top-level spec. Open: header pass and check (T-18).
+Status: DECIDED by the owner 2026-12-21 (signed below). Applied: review-log row D-1023, CON-1 and Sharing in the high-level spec, licence lines of the KOKORO top-level spec. Headers and `mia_kokoro/LICENSE` applied 2026-12-21 (owner asked to do it at once, not at T-18); `tools/check_licence_headers.py` and `tests/test_licence_headers.py` keep it so: every file that moves into the package in T-13 to T-17 must get the header (`python3 tools/check_licence_headers.py --fix`).
 
 ## Question
 CON-1 and the top-level spec of KOKORO say the core inherits GPL-3.0-or-later. Other projects of the owner should be able to use the core without becoming GPL-3. Which licence for `mia_kokoro/`?

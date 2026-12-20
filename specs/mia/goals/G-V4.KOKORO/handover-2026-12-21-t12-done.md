@@ -10,7 +10,7 @@ For a fresh session. Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/go
 | FOLDER T-12 | `pipeline`, `pipeline_graph`, `skill_store`, `snapshot_store`, `library`, `run_log` moved; `skill_converter` STAYS with MIA (owner) |
 | Next | T-13 context graphs, T-14 storage backends, T-15 generic tools (TC-KOK-008 first), T-16 plan and research code + sandbox, T-17 graph web part, T-18 description and closing checks |
 | Quality gate over `mia_kokoro` | ok: pep8, format, nesting, cognitive, sast, secrets, exceptions. Open: lint (N999 only), constants (C1 `KINDS`), types (14 pyright at the border to modules not moved yet and networkx), types-ty (5, the `..x` fallbacks), audit (dependency goal) |
-| Licence | D-1023: core files MPL-2.0 per file, MIA GPL-3.0-or-later; header pass and check at T-18; `.gitignore` for VitaminC results on master (`fcf2eb40`) and this branch |
+| Licence | D-1023: core files MPL-2.0 per file, MIA GPL-3.0-or-later; header pass DONE 2026-12-21 (`mia_kokoro/LICENSE`, SPDX header in every file, `tools/check_licence_headers.py --fix` for each module that moves in later; `tests/test_licence_headers.py` fails when one lacks it); `.gitignore` for VitaminC results on master (`fcf2eb40`) and this branch |
 | Pushed | `master` only (`fcf2eb40`). The goal branches are local only |
 
 ## Owner decisions still open
