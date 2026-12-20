@@ -87,3 +87,11 @@
 | REQ-CTQ-042 | requirement | 718338bcb1e4 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
 | REQ-CTQ-053 | requirement | 293d557021b1 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
 | REQ-CTQ-054 | requirement | 6d90b98473b4 | Stefan Reiterer | 2026-12-20 | approved | open requirement (D-1018) |
+| group:RD | group | ed3adc2490fb | Stefan Reiterer | 2026-12-20 | approved | open requirements (D-1018) |
+| REQ-CTQ-043 | requirement | f07a922e2630 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-044 | requirement | 9e95f6db0cec | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-045 | requirement | e6875ee98a65 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-046 | requirement | b873fac92b5e | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-047 | requirement | 7afe5cebae5e | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-048 | requirement | b96a52a301a4 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-049 | requirement | d23ac3d5e314 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |

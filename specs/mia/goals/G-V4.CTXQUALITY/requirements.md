@@ -651,10 +651,11 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Parent: FR-128
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the sample PDF w03 gives text with "CONCLUSION" as a heading and no split letters in it
+- Acceptance criterion: the sampley
+   PDF w03 gives text with "CONCLUSION" as a heading and no split letters in it
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-044 – Reader fallback
 - Level: low   Subject: ReadStep
@@ -667,8 +668,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: with Docling stopped, w03 is read by pdftotext and the record names the fallback and the reason
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-045 – Split small caps rejoined
 - Level: low   Subject: ReadStep
@@ -681,8 +682,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: "VII. C ONCLUSION" becomes "VII. CONCLUSION"; "A B" (two single letters) stays
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-046 – Headings recognised
 - Level: low   Subject: ReadStep
@@ -695,8 +696,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: on the 20 sample papers with expected.json (owner-checked, w20 an outlier), 19 of 19 introductions are found where they start
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-047 – Body end
 - Level: low   Subject: ReadStep
@@ -709,8 +710,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: w09 keeps "VII. CONCLUSION" in the body; w03's body ends at "REFERENCES"
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-048 – Conclusion chosen
 - Level: low   Subject: ReadStep
@@ -723,8 +724,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: on the 20 sample papers, 19 of 19 conclusions start where expected.json says (w20 an outlier)
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-049 – Texts without headings
 - Level: low   Subject: ReadStep
@@ -737,8 +738,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: a 10000-token text without headings for a model with 8192 tokens gives parts of at most 2048 tokens, each ending at a paragraph end
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-050 – OpenAlex key sent as a header
 - Level: low   Subject: OpenAlexAccess
