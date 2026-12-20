@@ -16,7 +16,7 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 | Similarity (inside N-6) | near-duplicates, topic share | an embedding model through Ollama | new | D-1012 (spike before S2) |
 | Review comparison (proposed N-4.3) | review runs with and without a graph on a recorded corpus, judge, gold coverage, owner sample, report | Python tool beside `tools/eval.py`, `ReviewRun` with recorded works (as `review_toy`), judge MP-judge | new | D-1010, D-1011, D-1013 |
 | Graph app (N-5) | kind, score, reasons, hidden list, bring back | existing web page | existing, changed | TLS FR-132 |
-| Graph tables (N-3.2) | proposals and hidden proposals of a graph version | existing tables; a hidden proposal is a proposed item with a hidden reason | existing, possibly changed | HR-006 |
+| Graph tables (N-3.2) | proposals and hidden proposals of a graph version; the new field graph `ctx.devops` with its item in `ctx.fields`; `ctx.review` for review methods only | existing tables; a hidden proposal is a proposed item with a hidden reason | existing, possibly changed | HR-006, D-1014 |
 | Model server | proposals, review steps, judge, embeddings | Ollama 0.40.5 in podman, `OLLAMA_MAX_LOADED_MODELS=1` | existing | MIA |
 
 ### Key decisions and alternatives
@@ -234,7 +234,7 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Parent: FR-135, FR-136
 - Text: A comparison shall report per question "better", "worse", "no difference" or "not decided" by HR-010, with the judge's verdicts in both orders, the reasons, and the coverage of each gold finding with and without the graph.
 - Rationale: FR-135, FR-136 and AC-1 with the decision rule of D-1011; amaro-2025's research questions give several questions with one gold review.
-- Method: the DevOps questions taken from amaro-2025's research questions, the recorded corpus without amaro-2025, the review with no graph and with the DevOps graph; MP-judge decides per gold finding whether each review covers it, and compares the two reviews in both orders.
+- Method: the DevOps questions taken from amaro-2025's research questions, the recorded corpus without amaro-2025, the review with no graph and with the field graph `ctx.devops` (built from the DevOps sources without amaro-2025, chosen through its item in `ctx.fields`, D-1014); MP-judge decides per gold finding whether each review covers it, and compares the two reviews in both orders.
 - Metric: the decision rule of HR-010; the report lists every gold finding with two coverage verdicts; a gold review that is a graph source is refused (HR-008) in 1 of 1 attempt.
 - Reference: MP-light for the reviews, MP-judge, temperature 0, DEP-6 and DEP-7 digests.
 - Detail in: eval-spec (comparison suite), test-spec (decision rule on scripted verdicts).
@@ -246,7 +246,7 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Parent: NFR-039
 - Text: A graph with no relation to the question shall never come out "better".
 - Rationale: NFR-039: a measure that cannot say 'no' is not a measure; an unrelated graph is the control that should change nothing.
-- Method: control comparisons: the DevOps questions with the algebra field graph (or another unrelated graph) in place of the DevOps graph, run like HR-019.
+- Method: control comparisons: the DevOps questions with `ctx.fields` pointing to `ctx.algebra`, `ctx.signals` or `ctx.numerical_analysis` in place of `ctx.devops`, run like HR-019.
 - Metric: 0 "better" results over all control questions; the result is "no difference" or "not decided".
 - Reference: as HR-019.
 - Detail in: eval-spec.
@@ -280,10 +280,10 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 ### HR-023 – Measure: the five graphs (FR-139)
 - Kind: measure
 - Parent: FR-139
-- Text: The four field graphs and the review's graph shall have a new version from the improved builder, confirmed by the owner.
-- Rationale: FR-139 (REVIEWCTX FR-122, D-1003 (2)); confirmation is the owner's act, the title check is code.
+- Text: The four field graphs and the review's graph shall have a new version from the improved builder, confirmed by the owner, the review's graph holding review methods only.
+- Rationale: FR-139 (REVIEWCTX FR-122, D-1003 (2)); confirmation is the owner's act, the title check is code. `ctx.review` holds how to review (methods, screening criteria), topic knowledge lives in the field graphs (D-1014); which documents it is built from is open for S3 (the devops-2 review gives few method items).
 - Method: the owner's documents per field (REVIEWCTX), built in S3; title check as HR-013 on the review's graph; the owner confirms.
-- Metric: 5 of 5 graphs with a new version from the new builder version; 0 titles in the review's graph; 0 unconfirmed items readable by a step.
+- Metric: 5 of 5 graphs with a new version from the new builder version; 0 titles in the review's graph; 0 items in the review's graph that the owner marks as topic knowledge rather than a review method; 0 unconfirmed items readable by a step.
 - Reference: the S3 builder versions, MP-light.
 - Detail in: plan (S3 tasks).
 - Status: Approved
@@ -392,6 +392,7 @@ No new subgoal (D-1005): the three slices stay inside this subgoal, each checked
 ## 6. Risks and open questions
 | Risk / question | Impact | Mitigation / owner |
 |---|---|---|
+| `ctx.review` today holds DevOps claims from slice 1 (devops-2 review) | it would leak topic knowledge into every review, also in the without condition's comparison of a field | S1 compares through `ctx.devops`; until S3 the with condition gives the `ctx.review` read no items, so the conditions differ only in `ctx.devops`; the without condition gives every read step no items (REQ-CTQ-008); S3 rebuilds `ctx.review` with methods only (D-1014) |
 | amaro-2025 may list few main findings, so the sign test has little power | many "not decided" (RK-2) | the owner lists the findings at the finest level that is still a finding; `false_alarm.py` in the eval spec states the power for the real count; several questions from amaro's research questions |
 | The recorded corpus holds copyrighted texts | must never enter the repository | stored privately (DEP-6); the suite holds only digests and IDs |
 | The judge is calibrated on one sample of 60 from one review | agreement may be lower on review pairs | HR-021 on every comparison; "judge not trusted" stops a decision |
@@ -402,6 +403,7 @@ No new subgoal (D-1005): the three slices stay inside this subgoal, each checked
 
 ## 7. Decisions (2026-12-20)
 - D-1007: judge pin gpt-oss:20b. D-1008: statistics count items at temperature 0; repeats only check determinism. D-1009: Docling without OCR in its own podman container.
+- D-1014: a new field graph `ctx.devops` (DevOps sources without amaro-2025, an item in `ctx.fields`) is what S1 compares; `ctx.review` holds review methods only, topic knowledge lives in the field graphs.
 - D-1010: the comparison runs on a recorded corpus without the gold review. D-1011: gold-finding coverage decides (paired sign test, alpha 0.05), the pairwise judge in both orders must not contradict, otherwise "not decided". D-1012: embedding model by a spike at the start of S2. D-1013: the review comparison is its own node under Evaluation.
 
 ## Approval

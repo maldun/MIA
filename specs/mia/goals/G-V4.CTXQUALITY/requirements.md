@@ -342,7 +342,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Node: N-4.3
 - Group: DR
 - Text: ReviewComparison shall give no control comparison of EV-ctx_control the outcome "better".
-- Rationale: HR-020, NFR-039; a control is the DevOps questions with an unrelated field graph (algebra, signals, numerical analysis) in place of the DevOps graph; miss 13 % at a true pass rate of 80 % (`false_alarm.py`, re-run once)
+- Rationale: HR-020, NFR-039; a control is the DevOps questions with `ctx.fields` pointing to an unrelated field graph (`ctx.algebra`, `ctx.signals`, `ctx.numerical_analysis`) in place of `ctx.devops` (D-1014); miss 13 % at a true pass rate of 80 % (`false_alarm.py`, re-run once)
 - Parent: HR-020
 - Priority: Must
 - Verification method: Evaluation
