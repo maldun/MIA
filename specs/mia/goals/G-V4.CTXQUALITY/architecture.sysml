@@ -33,6 +33,7 @@ package CtxQualityContext {
     requirement def VersionsCompared       { doc /* FR-138 */ }
     requirement def FiveGraphsRebuilt      { doc /* FR-139 */ }
     requirement def SourceFitShown         { doc /* FR-140 */ }
+    requirement def ReviewReachesStudies   { doc /* FR-141 (A-342) */ }
     requirement def LessOwnerEffort        { doc /* NFR-036 */ }
     requirement def TextIsData             { doc /* NFR-037 */ }
     requirement def RepeatableResults      { doc /* NFR-038 */ }
@@ -66,6 +67,7 @@ package CtxQualityContext {
     requirement fr138 : VersionsCompared;
     requirement fr139 : FiveGraphsRebuilt;
     requirement fr140 : SourceFitShown;
+    requirement fr141 : ReviewReachesStudies;
     requirement nfr036 : LessOwnerEffort;
     requirement nfr037 : TextIsData;
     requirement nfr038 : RepeatableResults;
@@ -85,6 +87,7 @@ package CtxQualityContext {
     satisfy fr138 by context.system;
     satisfy fr139 by context.system;
     satisfy fr140 by context.system;
+    satisfy fr141 by context.system;
     satisfy nfr036 by context.system;
     satisfy nfr037 by context.system;
     satisfy nfr038 by context.system;

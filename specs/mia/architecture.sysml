@@ -638,6 +638,20 @@ package MIA_Architecture {
         port llm : LlmPort;
         port events : ~EventSink;
 
+        // G-V4.CTXQUALITY S1a (A-342, D-1017): the review's keyword step and the shared review steps, the agent view's parts (HR-031)
+        private import MIA_AgentView::ReviewKeywordStep;
+        private import MIA_AgentView::SearchStep;
+        private import MIA_AgentView::SnowballStep;
+        private import MIA_AgentView::OrderStep;
+        private import MIA_AgentView::ReadStep;
+        private import MIA_AgentView::OpenAlexAccess;
+        part keywordStep : ReviewKeywordStep { @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("skills/review_keywords.md", "library/nodes/view.review_keywords"); } }
+        part searchStep : SearchStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part snowballStep : SnowballStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part orderStep : OrderStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part readStep : ReadStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part openAlexAccess : OpenAlexAccess { @Implementation { :>> status = ImplementationStatus::proposed; } }
+
         part skillStore {
             doc /* skills/*.md with front matter, schemas, prompts, status block lines. */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("skill_store.py", "skills/chat.md", "skills/research.md"); }
@@ -1095,6 +1109,12 @@ package MIA_AgentView {
     part def MessageIntake { doc /* Code: validation, rate limit, command recognition (chat_service.py). */ port messageOut : UserTextPort; }
     part def PageFetcher { doc /* Code: search and fetch tools with safety rules (web_tools.py). */ port pageOut : PageTextPort; }
     part def ScholarReader { doc /* Code: scholarly APIs, PDF to text inside a wall (scholar.py, pdf_text.py). */ port paperOut : PaperTextPort; }
+    // G-V4.CTXQUALITY S1a (A-342, D-1017): shared review steps, code; used by the review workflow and the CTXQUALITY workflows (HR-031)
+    part def SearchStep { doc /* Code: keyword with the core concept, two OpenAlex searches per query, empty concepts left out, stop at a used-up budget (REQ-CTQ-034 to 036, 053). */ }
+    part def SnowballStep { doc /* Code: seeds with the core concept in the title, references and citing works by the cut-off, links counted (REQ-CTQ-037 to 039). */ }
+    part def OrderStep { doc /* Code: order by links, queries and the core concept in the title; the first works up to the abstract limit go to the screening (REQ-CTQ-040, 041). */ }
+    part def ReadStep { doc /* Code: PDF to text with Docling (OCR off), pdftotext in the wall as fallback, cutter rules, chunks for texts without headings (REQ-CTQ-043 to 049). */ port paperOut : PaperTextPort; }
+    part def OpenAlexAccess { doc /* Code: the owner's OpenAlex key from the keyring or a 0600 secret file, sent as a header only, never in URLs, cache keys or the web log (REQ-CTQ-050 to 052). */ }
     part def HistoryStore { doc /* Code: memories.json (communicator.py). */ port historyOut : HistoryPort; }
     part def GraphEditor { doc /* Code: the graph app; sends the edited node or graph as JSON (nodeEditor). */ port editOut : EditPort; }
     part def WorkflowValidator { doc /* Code, boundary TB-edit: checks graph rules and schemas, stores a new version, refuses a broken edit (pipeline_model.py, library.py). */ port editIn : ~EditPort; }
@@ -1321,6 +1341,11 @@ package MIA_AgentView {
         part contextReader : ContextReadStage;
         part digester : SkillDigestStep;
         part corpusRecorder : CorpusRecorder;           // G-V4.CTXQUALITY S1
+        part searchStep : SearchStep;                   // G-V4.CTXQUALITY S1a, shared review steps (A-342)
+        part snowballStep : SnowballStep;
+        part orderStep : OrderStep;
+        part readStep : ReadStep;
+        part openAlexAccess : OpenAlexAccess;
         part comparison : ReviewComparison;     // holds coverageJudge and pairJudge
 
         flow of UserMessage from intake.messageOut to chat.userIn;
@@ -4328,7 +4353,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-018'> ReviewReport_Wfm018 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall deliver the example workflow review (keywords, search per keyword, collection, screening, review of each work, report) as a library entry that produces a report with the keywords and the query of each search, a flow count (found, duplicates, dropped before screening, excluded at the abstract and at the full text with reasons, included), for each work its keywords, decision, grade and notes with verbatim anchors, and the open gaps (keywords without an included work). */
+        doc /* The Workflow management shall deliver the example workflow review (keywords, search per keyword with the question's core concept, snowballing from the found works, ordering, collection, screening, review of each work, report) as a library entry that produces a report with the keywords and the query of each search, a flow count (found, duplicates, dropped before screening, excluded at the abstract and at the full text with reasons, included), for each work its keywords, decision, grade and notes with verbatim anchors, and the open gaps (keywords without an included work). */
         @Trace { :>> verifiedBy = (HowVerified::measurement); }
     }
     requirement def <'REQ-WFM-019'> ReviewInStagesRunModeAndSlices_Wfm019 {
@@ -7881,6 +7906,111 @@ package MIA_NodeRequirements {
         doc /* When a comparison ends, stops or fails, ReviewComparison shall send the owner a notice that names the comparison and links its report. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-CTQ-054'> CoreConceptFirst_Ctq054 {
+        subject s : ReviewKeywordStep;
+        doc /* ReviewKeywordStep shall list first the concept that names the field or object the research question is about. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-034'> KeywordWithTheCoreConcept_Ctq034 {
+        subject s : SearchStep;
+        doc /* When SearchStep searches for a keyword that does not contain the name of the question's first concept, SearchStep shall send the keyword as a phrase followed by that name. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-035'> TwoOpenAlexSearchesPerQuery_Ctq035 {
+        subject s : SearchStep;
+        doc /* SearchStep shall send each query to OpenAlex twice, with the default search for 50 results and with the title-and-abstract search for 200 results, both limited to the cut-off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-036'> EmptyConceptsLeftOut_Ctq036 {
+        subject s : SearchStep;
+        doc /* If a concept of the keyword plan has no keyword, then SearchStep shall leave that concept out of every query. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-037'> Seeds_Ctq037 {
+        subject s : SnowballStep;
+        doc /* SnowballStep shall take as seeds the found works whose title contains the name of the question's first concept, case ignored. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-038'> SnowballBothWays_Ctq038 {
+        subject s : SnowballStep;
+        doc /* SnowballStep shall collect, for each seed, the works the seed cites and the works citing the seed, each published by the cut-off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-039'> LinksCounted_Ctq039 {
+        subject s : SnowballStep;
+        doc /* SnowballStep shall count for each collected work the number of distinct seeds that it cites or that cite it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-040'> OrderOfTheCandidates_Ctq040 {
+        subject s : OrderStep;
+        doc /* OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title names the first concept. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-041'> ScreeningLimitAppliedToTheOrder_Ctq041 {
+        subject s : OrderStep;
+        doc /* OrderStep shall pass the first works of the order up to the run's abstract limit to the abstract screening and record how many it left out. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-042'> OneStepVersionForBothWorkflows_Ctq042 {
+        subject s : TaskRuntime;
+        doc /* The review workflow and the CTXQUALITY workflows shall call the same versions of SearchStep, SnowballStep, OrderStep and ReadStep. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CTQ-043'> Reader_Ctq043 {
+        subject s : ReadStep;
+        doc /* ReadStep shall turn a PDF into text with Docling with OCR off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-044'> ReaderFallback_Ctq044 {
+        subject s : ReadStep;
+        doc /* If Docling is not available or takes longer than 120 s for one document, then ReadStep shall read it with pdftotext in the sandbox and name the fallback in the record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-045'> SplitSmallCapsRejoined_Ctq045 {
+        subject s : ReadStep;
+        doc /* ReadStep shall join a single capital letter and the capital word that follows it after one space into one word. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-046'> HeadingsRecognised_Ctq046 {
+        subject s : ReadStep;
+        doc /* ReadStep shall take as a heading a line that is numbered (Roman or Arabic) or in capitals or a usual section name, unless it starts with Table or Fig or ends with a punctuation mark. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-047'> BodyEnd_Ctq047 {
+        subject s : ReadStep;
+        doc /* ReadStep shall end the body at the first References, Bibliography, Acknowledgements, Appendix or biography heading after which no introduction, method, results, discussion or conclusion heading follows. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-048'> ConclusionChosen_Ctq048 {
+        subject s : ReadStep;
+        doc /* ReadStep shall mark as the conclusion the last heading containing "conclu", else the last summary, concluding or discussion heading, else the last part of the body. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-049'> TextsWithoutHeadings_Ctq049 {
+        subject s : ReadStep;
+        doc /* If a text has no recognised heading, then ReadStep shall split it at paragraph ends into parts of at most a quarter of the reading model's context length. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-050'> OpenAlexKeySentAsAHeader_Ctq050 {
+        subject s : OpenAlexAccess;
+        doc /* Where the owner has stored an OpenAlex key, OpenAlexAccess shall send it in the Authorization header of every OpenAlex request. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-051'> KeyKeptOutOfURLsCacheAndLog_Ctq051 {
+        subject s : OpenAlexAccess;
+        doc /* OpenAlexAccess shall keep the OpenAlex key out of request URLs, response cache keys and the web log. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-052'> WhereTheKeyIsStored_Ctq052 {
+        subject s : OpenAlexAccess;
+        doc /* OpenAlexAccess shall read the key from the keyring entry service openalex, user mia, or, where no keyring is reachable, from a secret file readable only by its owner. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-053'> OpenAlexBudgetUsedUp_Ctq053 {
+        subject s : SearchStep;
+        doc /* If OpenAlex answers that the daily budget is used up, then SearchStep shall send no further OpenAlex request for the rest of the run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-GA-091'> TheEntriesOfTheShownVersion_Ga091 {
         subject s : GraphApp;
         doc /* While the history of a graph is open, the Graph app shall list in the replay part every entry of the shown version's record, in the order of its `n`. */
@@ -9244,6 +9374,27 @@ package MIA_NodeRequirements {
     requirement r_req_ctq_030 : ARepeatedComparison_Ctq030;
     requirement r_req_ctq_031 : AComparisonRunsAsABackgroundJob_Ctq031;
     requirement r_req_ctq_032 : TellTheOwnerWhenItEnds_Ctq032;
+    requirement r_req_ctq_054 : CoreConceptFirst_Ctq054;
+    requirement r_req_ctq_034 : KeywordWithTheCoreConcept_Ctq034;
+    requirement r_req_ctq_035 : TwoOpenAlexSearchesPerQuery_Ctq035;
+    requirement r_req_ctq_036 : EmptyConceptsLeftOut_Ctq036;
+    requirement r_req_ctq_037 : Seeds_Ctq037;
+    requirement r_req_ctq_038 : SnowballBothWays_Ctq038;
+    requirement r_req_ctq_039 : LinksCounted_Ctq039;
+    requirement r_req_ctq_040 : OrderOfTheCandidates_Ctq040;
+    requirement r_req_ctq_041 : ScreeningLimitAppliedToTheOrder_Ctq041;
+    requirement r_req_ctq_042 : OneStepVersionForBothWorkflows_Ctq042;
+    requirement r_req_ctq_043 : Reader_Ctq043;
+    requirement r_req_ctq_044 : ReaderFallback_Ctq044;
+    requirement r_req_ctq_045 : SplitSmallCapsRejoined_Ctq045;
+    requirement r_req_ctq_046 : HeadingsRecognised_Ctq046;
+    requirement r_req_ctq_047 : BodyEnd_Ctq047;
+    requirement r_req_ctq_048 : ConclusionChosen_Ctq048;
+    requirement r_req_ctq_049 : TextsWithoutHeadings_Ctq049;
+    requirement r_req_ctq_050 : OpenAlexKeySentAsAHeader_Ctq050;
+    requirement r_req_ctq_051 : KeyKeptOutOfURLsCacheAndLog_Ctq051;
+    requirement r_req_ctq_052 : WhereTheKeyIsStored_Ctq052;
+    requirement r_req_ctq_053 : OpenAlexBudgetUsedUp_Ctq053;
     requirement r_req_ga_091 : TheEntriesOfTheShownVersion_Ga091;
     requirement r_req_ga_092 : WhoWhenAndFromWhichVersion_Ga092;
     requirement r_req_ga_093 : WhatAnEntryDid_Ga093;
@@ -10295,6 +10446,27 @@ package MIA_NodeRequirements {
     satisfy r_req_ctq_030 by mia.evaluation.reviewComparison;
     satisfy r_req_ctq_031 by mia.evaluation.reviewComparison;
     satisfy r_req_ctq_032 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_054 by mia.taskRuntime.keywordStep;
+    satisfy r_req_ctq_034 by mia.taskRuntime.searchStep;
+    satisfy r_req_ctq_035 by mia.taskRuntime.searchStep;
+    satisfy r_req_ctq_036 by mia.taskRuntime.searchStep;
+    satisfy r_req_ctq_037 by mia.taskRuntime.snowballStep;
+    satisfy r_req_ctq_038 by mia.taskRuntime.snowballStep;
+    satisfy r_req_ctq_039 by mia.taskRuntime.snowballStep;
+    satisfy r_req_ctq_040 by mia.taskRuntime.orderStep;
+    satisfy r_req_ctq_041 by mia.taskRuntime.orderStep;
+    satisfy r_req_ctq_042 by mia.taskRuntime;
+    satisfy r_req_ctq_043 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_044 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_045 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_046 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_047 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_048 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_049 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_050 by mia.taskRuntime.openAlexAccess;
+    satisfy r_req_ctq_051 by mia.taskRuntime.openAlexAccess;
+    satisfy r_req_ctq_052 by mia.taskRuntime.openAlexAccess;
+    satisfy r_req_ctq_053 by mia.taskRuntime.searchStep;
     satisfy r_req_ga_091 by mia.graphApp;
     satisfy r_req_ga_092 by mia.graphApp;
     satisfy r_req_ga_093 by mia.graphApp;
@@ -11345,6 +11517,27 @@ package MIA_NodeRequirements {
     allocate r_req_ctq_030 to mia.evaluation.reviewComparison;
     allocate r_req_ctq_031 to mia.evaluation.reviewComparison;
     allocate r_req_ctq_032 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_054 to mia.taskRuntime.keywordStep;
+    allocate r_req_ctq_034 to mia.taskRuntime.searchStep;
+    allocate r_req_ctq_035 to mia.taskRuntime.searchStep;
+    allocate r_req_ctq_036 to mia.taskRuntime.searchStep;
+    allocate r_req_ctq_037 to mia.taskRuntime.snowballStep;
+    allocate r_req_ctq_038 to mia.taskRuntime.snowballStep;
+    allocate r_req_ctq_039 to mia.taskRuntime.snowballStep;
+    allocate r_req_ctq_040 to mia.taskRuntime.orderStep;
+    allocate r_req_ctq_041 to mia.taskRuntime.orderStep;
+    allocate r_req_ctq_042 to mia.taskRuntime;
+    allocate r_req_ctq_043 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_044 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_045 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_046 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_047 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_048 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_049 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_050 to mia.taskRuntime.openAlexAccess;
+    allocate r_req_ctq_051 to mia.taskRuntime.openAlexAccess;
+    allocate r_req_ctq_052 to mia.taskRuntime.openAlexAccess;
+    allocate r_req_ctq_053 to mia.taskRuntime.searchStep;
     allocate r_req_ga_091 to mia.graphApp;
     allocate r_req_ga_092 to mia.graphApp;
     allocate r_req_ga_093 to mia.graphApp;

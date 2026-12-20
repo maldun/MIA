@@ -503,10 +503,10 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 The owner decided on 2026-12-20 that the improved search and reading become steps shared by the review workflow and the CTXQUALITY workflows, built before the S1 baseline (D-1017). Evidence: `workflow-review.md` sections 9 to 11. A-342 was installed on 2026-12-20. They are open requirements (D-1018): a change that improves the review is a change-log line, not an amendment; their subject parts enter `architecture.sysml` next.
 
 ### REQ-CTQ-054 – Core concept first
-- Level: low   Subject: KeywordStep
+- Level: low   Subject: ReviewKeywordStep
 - Node: N-2.3
 - Group: SS
-- Text: The review's KeywordStep shall list first the concept that names the field or object the research question is about.
+- Text: ReviewKeywordStep shall list first the concept that names the field or object the research question is about.
 - Rationale: REQ-CTQ-034, 037 and 040 use the first concept's name (here DevOps); for other questions the step has to put the core concept first. Owner 2026-12-20.
 - Parent: HR-030
 - Priority: Must
@@ -514,7 +514,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Acceptance criterion: on the four DevOps questions with 3 fresh seeds each on MP-light, the first concept's name contains "DevOps" in 12 of 12 runs; a prompt change bumps review_keywords
 - Verified by: TC-CTQ-tbd
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new at the owner's request with the SS verdict; open requirement (D-1018); Approved by the owner in chat on 2026-12-20
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new at the owner's request with the SS verdict; open requirement (D-1018); Approved by the owner in chat on 2026-12-20; change log 2026-12-20: subject named as the model's part ReviewKeywordStep (was KeywordStep)
 
 ### REQ-CTQ-034 – Keyword with the core concept
 - Level: low   Subject: SearchStep
@@ -629,7 +629,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
 ### REQ-CTQ-042 – One step version for both workflows
-- Level: low   Subject: WorkflowLibrary
+- Level: low   Subject: TaskRuntime
 - Node: N-2.3
 - Group: SS
 - Text: The review workflow and the CTXQUALITY workflows shall call the same versions of SearchStep, SnowballStep, OrderStep and ReadStep.
@@ -640,7 +640,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Acceptance criterion: the library lists each step once; both workflow entries name the same step versions
 - Verified by: TC-CTQ-tbd
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; change log 2026-12-20: subject TaskRuntime, the part that holds the library (was WorkflowLibrary)
 
 ### REQ-CTQ-043 – Reader
 - Level: low   Subject: ReadStep

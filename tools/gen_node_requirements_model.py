@@ -16,7 +16,9 @@ PART = {"MiaSystem": "mia", "WebFrontEnd": "mia.frontEnd", "WebApplication": "mi
         "Evaluation": "mia.evaluation", "Persistence": "mia.persistence", "OperationLayer": "mia.operation",
         "ContextGraphBuilder": "mia.contextGraphBuilder",
         "ReviewComparison": "mia.evaluation.reviewComparison", "CoverageJudge": "mia.evaluation.reviewComparison.coverageJudge",
-        "PairJudge": "mia.evaluation.reviewComparison.pairJudge"}
+        "PairJudge": "mia.evaluation.reviewComparison.pairJudge",
+        "ReviewKeywordStep": "mia.taskRuntime.keywordStep", "SearchStep": "mia.taskRuntime.searchStep", "SnowballStep": "mia.taskRuntime.snowballStep",
+        "OrderStep": "mia.taskRuntime.orderStep", "ReadStep": "mia.taskRuntime.readStep", "OpenAlexAccess": "mia.taskRuntime.openAlexAccess"}
 HOW = {"test": "test", "measurement": "measurement", "inspection": "inspection", "demonstration": "demonstration"}
 
 
