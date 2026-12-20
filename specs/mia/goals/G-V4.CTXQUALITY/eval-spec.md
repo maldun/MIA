@@ -109,7 +109,7 @@ Estimates until the first baseline run measures them (spike a: 1.1 s median per 
 | EV-ctx_coverage holdout | 40 × 1 | about 2 | about 1.5 min | Verify only |
 | EV-rt_judge dev / holdout | 12 × 2 calls (and both orders for pairs) | about 2 | under 1 min each | as above |
 | EV-ctx_control | 12 review runs (the 4 without runs are shared with the comparison) + about 200 judge calls | about 1800 per review run | about 6 hours | once before Verify, once in Verify |
-| One S1 comparison (4 questions, with and without) | 8 review runs + about 130 judge calls | about 1800 per review run | about 4 hours | per builder version |
+| One S1 comparison (4 questions, with and without) | 8 review runs + about 130 judge calls | about 1800 per review run | about 7 hours (D-1015: 800 abstracts, 100 full texts, 2 h cap per run; A-342) | per builder version |
 
 ## Validation criteria that need real use
 | VAL | Criterion | Method | Who | Settles (provisional) |

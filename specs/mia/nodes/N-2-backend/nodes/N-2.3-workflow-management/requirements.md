@@ -212,7 +212,7 @@ The library of workflows and skills as versioned data, the graph rules, specific
 
 ### REQ-WFM-018 – Review report
 - Level: low   Subject: TaskRuntime
-- Text: The Workflow management shall deliver the example workflow review (keywords, search per keyword, collection, screening, review of each work, report) as a library entry that produces a report with the keywords and the query of each search, a flow count (found, duplicates, dropped before screening, excluded at the abstract and at the full text with reasons, included), for each work its keywords, decision, grade and notes with verbatim anchors, and the open gaps (keywords without an included work).
+- Text: The Workflow management shall deliver the example workflow review (keywords, search per keyword with the question's core concept, snowballing from the found works, ordering, collection, screening, review of each work, report) as a library entry that produces a report with the keywords and the query of each search, a flow count (found, duplicates, dropped before screening, excluded at the abstract and at the full text with reasons, included), for each work its keywords, decision, grade and notes with verbatim anchors, and the open gaps (keywords without an included work).
 - Rationale: refines REQ-BE-053
 - Parent: REQ-BE-053
 - Priority: Should
@@ -220,7 +220,7 @@ The library of workflows and skills as versioned data, the graph rules, specific
 - Acceptance criterion: AC-3: per tier source recall and precision against the baseline
 - Verified by: TC-WFM-018
 - Status: Verified
-- History: A-18 reworded (narrow variant: a literature review in fixed stages, flow count as in PRISMA 2020; was: findings per sub-question, conflicts)
+- History: A-18 reworded (narrow variant: a literature review in fixed stages, flow count as in PRISMA 2020; was: findings per sub-question, conflicts); A-342 search steps shared with G-V4.CTXQUALITY (D-1017; was: search per keyword), TC-WFM-018 to be re-verified
 
 ### REQ-WFM-019 – Review in stages, run mode and slices
 - Level: low   Subject: TaskRuntime

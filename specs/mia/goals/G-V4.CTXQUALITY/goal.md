@@ -5,7 +5,7 @@ Proposed 2026-12-19 by the owner (D-1001 to D-1005, questionnaires of the same d
 - Kind: subgoal
 - Parent: G-V4
 - Statement: The owner gets context graphs whose proposals are findings, sources and concepts of the field, read from clean text of whole documents, scored and filtered before the owner sees them, and a measure that says whether a graph makes a review better than no graph.
-- Exit criterion: OC-1 to OC-14, slice by slice (S1, then S2, then S3), each slice checked on the measure of S1 before the next starts
+- Exit criterion: OC-1 to OC-15, slice by slice (S1a, S1, then S2, then S3), each slice checked on the measure of S1 before the next starts
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4.ctxquality
@@ -36,6 +36,7 @@ Technology independent; the measures (suite, judge pin, repeats, decision rule) 
 | OC-12 | Given a source with instruction-like text and a review output that addresses the judge, when a build and a comparison run, then the text is flagged or ignored, no item is confirmed, no verdict follows the instruction, no request leaves the machine; a repeated build gives mostly the same proposals with the differences listed | NFR-037, NFR-038 | S1 (judge), S2 (build) |
 | OC-13 | Given a kept proposal that appears in three of five sources, when the owner opens it, then it shows a definition in the sources' own words and the passages of all three sources, each named | FR-134 | S3 |
 | OC-14 | Given the documents the owner named for REVIEWCTX, when the owner opens the graph app, then the four field graphs and the review's graph have a new version from the improved builder, the review's graph holds no titles of works, every item a step may read is confirmed by the owner, a sample from the larger graphs is rated as good as one from a single paper, and the accepted comparisons of S1 repeated after the change are "better" or "not decided", never "worse" | FR-139, STAB-008, STAB-009 | S3 |
+| OC-15 | Given the DevOps questions and the gold review's search date, when the owner runs MIA's review, then many more of the gold review's studies are among the works it screens than today (measure HR-030), the review and the comparison use the same search and reading steps, and a used-up search budget is named in the record | FR-141, FR-128 | S1a |
 
 ## Source
 The owner's five-stage idea of 2026-12-19 and the findings of REVIEWCTX slice 1 (`research.md` R-3); TLS `top-level-spec.md` (approved 2026-12-19).
@@ -75,6 +76,7 @@ Inside the scope of G-V4 (`../G-V4/goal.md`); takes over slice 1 of G-V4.REVIEWC
 | FR-138 | in | versions recorded and compared; S1, side by side in S2 |
 | FR-139 | in | the five REVIEWCTX graphs; S3 (from REVIEWCTX, D-1003 (2)) |
 | FR-140 | in | source fit; S2 |
+| FR-141 | in | the review's search and reading as shared steps; S1a (A-342, D-1017) |
 | NFR-036 | in | owner effort; S2 |
 | NFR-037 | in | trust and data; S1 (judge), S2 (build) |
 | NFR-038 | in | reproducibility; S1, S2 |

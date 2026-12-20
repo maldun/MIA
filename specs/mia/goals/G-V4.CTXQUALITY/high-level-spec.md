@@ -43,6 +43,7 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 | DEP-8 | interface | review pipelines `review.*`, `ReviewRun`, the read stage `code.read_context@1` | as on `goal/v4` (REVIEWCTX merged, A-334) | the review that is measured | the comparison waits; a change is a joint amendment at G-V4 | HR-007, HR-019 | exact pin: node and pipeline versions | REVIEWCTX's protected tests |
 | DEP-9 | interface | builder pipeline `context.build` and the graph store's proposed items (N-3.2, N-6) | `context.build/1`, store as on `goal/v4` | stages 1 to 4 build on them | new versions are this goal's work | HR-006, HR-012 to HR-018 | new versions with this goal | BUILDER's protected tests (amended where this goal changes behaviour) |
 | DEP-10 | library | pypdf, today's reader and the fallback | 7.2.0 (`requirements.txt`) | fallback when the reader is down | the fallback is lost; a reader failure stops that source with the reason | HR-004 | as MIA | existing builder tests |
+| DEP-12 | service | OpenAlex API with the owner's free key ($1 a day; a search $0.001, a list $0.0001, a single lookup free) | key in the GNOME keyring (service openalex, user mia) or a secret file with mode 0600 | search, snowball and order steps | without a key about 100 searches a day per IP address; a used-up budget stops OpenAlex requests for the run and the record names it | HR-030 | track the service; prices read from its rate-limit endpoint | the tests of REQ-CTQ-050 to REQ-CTQ-053 with a scripted OpenAlex |
 | DEP-11 | people | the owner: rates drawn samples, lists the gold findings, confirms items, labels eval cases | n/a | truth for every eval suite and the judge's agreement | the measure stops at the owner's queue | HR-019 to HR-021, HR-028 | n/a | n/a |
 
 ## 3. High-level requirements
@@ -360,6 +361,27 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Detail in: eval-spec (regression rows).
 - Status: Approved
 - History: Approved in batch in Emacs on 2026-12-20
+
+### HR-030 – Measure: the review reaches the gold review's studies (FR-141)
+- Kind: measure
+- Parent: FR-141
+- Text: The review's search steps shall bring at least 45 of amaro-2025's 102 included studies within the first 800 ordered works of Q1 to Q4 together, with the cut-off 2022-11-30.
+- Rationale: workflow-review section 10: today's review 8 of 102; the new steps 54 (32 on the tuning half, 22 on the check half, which was looked at once). 45 leaves room for OpenAlex changing over time. A guess with a basis; a second gold review (benchmark per graph, section 7) settles it.
+- Method: the private gold list `search/gold-amaro-included.json` (SHA-256 332bef21…92b2), the search steps on OpenAlex with the recorded 12B keywords of corpus-2022-11, works matched by DOI or title.
+- Metric: matched studies within the first 800 ordered works ≥ 45 of 102.
+- Reference: OpenAlex on the day of the run with the owner's key, keywords of corpus-2022-11, MP-light.
+- Detail in: REQ-CTQ-034 to REQ-CTQ-041, REQ-CTQ-053.
+- Status: Draft
+- History: proposed with A-342 (D-1017), 2026-12-20
+
+### HR-031 – One version of each shared review step
+- Kind: constraint
+- Parent: FR-141, FR-128
+- Text: The review workflow and the CTXQUALITY workflows shall use one version of each shared step (search, snowball, order, read).
+- Rationale: D-1017: workflows rely on steps; the improved steps are re-used, not copied.
+- Detail in: REQ-CTQ-042.
+- Status: Draft
+- History: proposed with A-342 (D-1017), 2026-12-20
 
 ## 4. Split proposal
 ### Nodes (decomposition)
