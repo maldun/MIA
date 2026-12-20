@@ -10,8 +10,8 @@ Sign with: M-x requirement-agree-goal (agree the goal, point on its heading), M-
 - Accepted by: –
 - Line of work: goal/v4.kokoro.repo
 - Subgoals: –
-- Status: Proposed
-- History: –
+- Status: Agreed
+- History: Agreed confirmed in Emacs on 2026-12-20
 
 Written by the agent 2026-12-20 from the parent's split (D-978, Agreement ticked by the owner 2026-12-20) and the approved `plan.md` (tag `plan-baseline-kokoro`). Stage 2; starts after FOLDER is merged into `goal/v4.kokoro`. Repository `https://github.com/maldun/MIA-Kokoro.git`, branch `main`: nothing pushed before this goal, only the owner pushes.
 

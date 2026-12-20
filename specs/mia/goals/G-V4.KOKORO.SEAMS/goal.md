@@ -10,8 +10,8 @@ Sign with: M-x requirement-agree-goal (agree the goal, point on its heading), M-
 - Accepted by: –
 - Line of work: goal/v4.kokoro.seams
 - Subgoals: –
-- Status: Proposed
-- History: –
+- Status: Agreed
+- History: Agreed confirmed in Emacs on 2026-12-20
 
 Written by the agent 2026-12-20 from the parent's split (D-978, Agreement ticked by the owner 2026-12-20) and the approved `plan.md` (tag `plan-baseline-kokoro`). Stage 1, first part: no file moves (that is FOLDER).
 
