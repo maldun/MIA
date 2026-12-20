@@ -513,8 +513,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Evaluation
 - Acceptance criterion: on the four DevOps questions with 3 fresh seeds each on MP-light, the first concept's name contains "DevOps" in 12 of 12 runs; a prompt change bumps review_keywords
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new at the owner's request with the SS verdict; open requirement (D-1018)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new at the owner's request with the SS verdict; open requirement (D-1018); Approved by the owner in chat on 2026-12-20
 
 ### REQ-CTQ-034 – Keyword with the core concept
 - Level: low   Subject: SearchStep
