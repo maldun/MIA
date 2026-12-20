@@ -25,7 +25,7 @@ Public material (published papers, the recorded corpus, the gold list of a publi
 
 Every model step also reads `ctx.review` and the field graph (up to 800 tokens each); that is where a context graph acts.
 
-Budget correction: in today's default mode "run" the limits are 400 abstracts, 100 full texts, 1500 calls and a hard time cap of 30 minutes (not 40 / 10, which is the slice mode). D-1015 (the comparison's review budget) is held until the Q4 measurement shows what limits a run.
+Budget correction: in today's default mode "run" the limits are 400 abstracts, 100 full texts, 1500 calls and a hard time cap of 30 minutes (not 40 / 10, which is the slice mode). D-1015 (recorded in `spikes.md`): the comparison's review runs use 800 abstracts, 100 full texts and a 2-hour cap, the same in both conditions; the Q4 measurement (277 works, 22.5 minutes, ended normally) gave the numbers.
 
 ## 3. Full-text screening today
 
