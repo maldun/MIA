@@ -157,3 +157,24 @@ What only Docling fixes: the column order (w06) and most split letters in tables
 The one miss of B and C is w20: no conclusion heading, only a closing paragraph "In conclusion"; that case is for stage A's fallback (it picks its sections itself, measure 4).
 
 **Expected values checked by the owner (2026-12-20):** all 20 entries of `reader/expected.json` ok; w20 ok with the caveat that its structure is hard even for a human reader, so it is treated as an outlier (not counted against a reader). File locked read only, SHA-256 `5b4d40f2578352c077dd6510e3d996e196b9ab747dce70bdf2860bc2dc51a5b5`. These are the truth for the reader's tests: B and C find 19 of 19 introductions and 19 of 19 conclusions without the outlier.
+
+## 10. Search step (2026-12-20)
+
+**Gold for the search:** amaro-2025's 102 included studies (the references cited in its Tables 3 to 6; IEEE 2675 left out), private file `search/gold-amaro-included.json`, read only, SHA-256 `332bef21…92b2`. 99 carry a DOI. Split by the owner's rule: sorted by reference number, every second study tunes (51), the rest checks (51); variants are compared on the tuning half only.
+
+**The index is not the gap:** OpenAlex holds 100 of the 102 (80 with an abstract, 61 open access); the two missing are one paper without DOI in two versions. Google Scholar would add little coverage; the queries are the gap.
+
+**Experiment 1** (`spikes/search_experiment.py`, today's four sources, owner-checked keywords, cut-off 2022-11-30; tuning recall of 51):
+
+| Query form | Results per source and query | Tuning recall | Works | Mention DevOps |
+|---|---|---|---|---|
+| each keyword alone (today) | 10 | 5 | 1775 | 6 % |
+| each keyword alone | 50 | 11 | 8136 | 4 % |
+| keyword plus "DevOps" | 10 | **16** (lower bound) | 580 | 76 % |
+| keyword plus "DevOps" | 50 | 17 (lower bound) | 1276 | 47 % |
+| concepts ANDed | 10 / 50 | not valid | | |
+
+- Keyword plus DevOps triples recall with a third of the works: the clearest gain so far.
+- **OpenAlex budget:** without an API key OpenAlex grants a free daily budget per IP address (1000 credits, a search costs 10: about 100 searches a day). It ran out during this experiment: 17 of 67 OpenAlex queries failed in the third row, 48 in the fourth, all in the combined rows, so those rows are lower bounds or invalid. **Product finding:** one live review makes about 80 OpenAlex searches, so a second review the same day (any session on this machine) gets 429 answers; `scholar.OpenAlexClient` takes no API key yet (free keys carry their own budget).
+- **Product finding:** an empty concept (Q4's "categories" after the owner dropped its terms) makes `review_stages.build_queries` write `AND ()` into the combined query.
+- The combined form ANDs four or five concepts and finds almost nothing even where OpenAlex answered; it needs a looser form (core concept AND one facet) before it can be judged.
