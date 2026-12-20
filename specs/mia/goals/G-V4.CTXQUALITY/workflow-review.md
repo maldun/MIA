@@ -179,3 +179,15 @@ The one miss of B and C is w20: no conclusion heading, only a closing paragraph 
 - **Product finding:** an empty concept (Q4's "categories" after the owner dropped its terms) makes `review_stages.build_queries` write `AND ()` into the combined query.
 - The combined form ANDs four or five concepts and finds almost nothing even where OpenAlex answered; it needs a looser form (core concept AND one facet) before it can be judged.
 - **Owner decision (2026-12-20): no OpenAlex key for now; wait for the daily reset.** Tomorrow's re-run serves every answered query from the response cache (7 days) and spends the budget only on the missing ones: 17 + 48 anchored queries and the combined ones, about 70 searches. Later experiments are planned so that one day's run stays under about 100 OpenAlex searches.
+
+**Experiment 1 complete (2026-12-20, with the owner's OpenAlex key from the GNOME keyring; no errors in any row):** tuning recall of 51.
+
+| Query form | Results | Tuning recall | Works | Mention DevOps |
+|---|---|---|---|---|
+| keyword alone (today) | 10 | 5 (10 %) | 1775 | 6 % |
+| keyword alone | 50 | 11 (22 %) | 8136 | 4 % |
+| keyword plus "DevOps" | 10 | 17 (33 %) | 681 | 76 % |
+| **keyword plus "DevOps"** | **50** | **34 (67 %)** | **2458** | **52 %** |
+| concepts ANDed (empty concept left out) | 10 / 50 | 2 / 5 | 79 / 375 | 24 % / 22 % |
+
+Keyword plus DevOps with 50 results reaches two thirds of the tuning half with fewer works than today's 50-result search finds about a fifth with. The AND of all concepts is too narrow and drops out. OpenAlex key: `secret-tool store --label="OpenAlex API key" service openalex user mia`, sent only to OpenAlex as a header; $1 a day (search $0.001, list $0.0001, single lookup free).
