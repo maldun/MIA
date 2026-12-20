@@ -58,3 +58,4 @@ Time per document: pypdf 0.5–14 s, GROBID 2–26 s, Docling 13–107 s (CPU; D
 ## Open for the HLS
 1. The owner's second look at the 6 judge disagreements (stricter 24, 31, 54; more lenient 1, 35, 42).
 2. The Docling container: image, pinned weights, and a time budget of about 2 minutes per long document, in the background (D-1002).
+- **D-1017 (owner, 2026-12-20):** the findings of the search experiments (workflow-review section 10) and the reader comparison (D-1016) go into **shared steps** that both the review workflow and the CTXQUALITY workflows use, not into two copies ("workflows rely on steps; re-use the improved steps in both"). They are built **before** the S1 baseline comparison, so the comparison runs on the improved review (today's search reaches about 9 % of amaro's studies, the comparison would mostly end "not decided").

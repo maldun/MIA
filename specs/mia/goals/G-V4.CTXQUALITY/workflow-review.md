@@ -257,3 +257,17 @@ Keyword plus DevOps with 50 results reaches two thirds of the tuning half with f
 - The gain holds on the check half (3 to 22 within the screening limit, seven times today's), but it is smaller than on the tuning half: 22 against 32 at 800, 43 % against 63 %.
 - The gap is already there before the ordering (pool 33 against 39, candidates 43 against 49): the check studies are harder to find, and part of the tuning figure is fit or luck (one half of 51 has a standard error of about 3.5 studies). The honest figure for the pipeline is the check half's: **about 22 of 51 within 800 abstracts; 54 of 102 over both halves.**
 - The check half has now been looked at; it is not used again to choose variants. A fresh confirmation needs a second gold review (the benchmark per graph, section 7).
+
+## 11. Shared steps (D-1017, 2026-12-20)
+
+The owner decided that the improved search and reading become shared steps, used by the review workflow and by the CTXQUALITY workflows, and that they are built before the S1 baseline. Steps and what fixes them:
+
+| Step | Content (from) | Used by |
+|---|---|---|
+| search | keyword plus core concept on OpenAlex, default search 50 and title-and-abstract 200, empty concepts skipped (experiments 1, 2) | review workflow, comparison |
+| snowball | seeds = core concept in the title; references and citing works by the cut-off; links counted (experiment 3) | review workflow, comparison |
+| order | links + 2 x queries + 5 x core concept in the title; the first 800 go to the abstract screening (experiment 4, D-1015) | review workflow, comparison |
+| read | Docling without OCR plus reader B's rules, pdftotext plus the rules as fallback (D-1016, section 9) | review full text, graph builder (FR-128) |
+| OpenAlex access | the owner's key from the GNOME keyring or a secret file, sent as a header only; budget shown in the run record | every OpenAlex use |
+
+Changes of approved items this needs: N-2.3's review requirement ("search per keyword") by amendment; the scope of CTXQUALITY for the search, snowball and order steps (TLS and goal record); the eval-spec cost estimate (D-1015).
