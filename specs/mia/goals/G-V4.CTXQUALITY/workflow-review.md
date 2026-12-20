@@ -155,3 +155,5 @@ What only Docling fixes: the column order (w06) and most split letters in tables
 | C Docling + B's rules | 19 | 19 | a heading Docling made a list item ("- 1 INTRODUCTION", w05) is caught by B's rule; 5 to 21 s per paper |
 
 The one miss of B and C is w20: no conclusion heading, only a closing paragraph "In conclusion"; that case is for stage A's fallback (it picks its sections itself, measure 4).
+
+**Expected values checked by the owner (2026-12-20):** all 20 entries of `reader/expected.json` ok; w20 ok with the caveat that its structure is hard even for a human reader, so it is treated as an outlier (not counted against a reader). File locked read only, SHA-256 `5b4d40f2578352c077dd6510e3d996e196b9ab747dce70bdf2860bc2dc51a5b5`. These are the truth for the reader's tests: B and C find 19 of 19 introductions and 19 of 19 conclusions without the outlier.
