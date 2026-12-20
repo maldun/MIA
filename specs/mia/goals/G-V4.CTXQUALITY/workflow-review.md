@@ -246,3 +246,14 @@ Keyword plus DevOps with 50 results reaches two thirds of the tuning half with f
 - More keywords raise the candidates (union 50 of 51) but not the first 800: the ordering, not the keywords, is now the bottleneck.
 - The standard's names alone reach 29 from half the pool: the snowball makes up most of a thin start. As a stand-in for the field graph they add no recall at the screening limit; the graph's gain, if any, has to come in later steps (screening, reading, synthesis) or in the ordering.
 - Cost today with the key: $0.67 of $1.
+
+**Check half, once (2026-12-20, 12B keywords, from the cache):** the 51 studies not used for any choice.
+
+| Half | Today's search (10 per keyword) | New pipeline: pool | Candidates | First 400 | **First 800** | First 1200 |
+|---|---|---|---|---|---|---|
+| tuning | 5 | 39 | 49 | 20 | **32** | 41 |
+| check | 3 | 33 | 43 | 19 | **22** | 29 |
+
+- The gain holds on the check half (3 to 22 within the screening limit, seven times today's), but it is smaller than on the tuning half: 22 against 32 at 800, 43 % against 63 %.
+- The gap is already there before the ordering (pool 33 against 39, candidates 43 against 49): the check studies are harder to find, and part of the tuning figure is fit or luck (one half of 51 has a standard error of about 3.5 studies). The honest figure for the pipeline is the check half's: **about 22 of 51 within 800 abstracts; 54 of 102 over both halves.**
+- The check half has now been looked at; it is not used again to choose variants. A fresh confirmation needs a second gold review (the benchmark per graph, section 7).
