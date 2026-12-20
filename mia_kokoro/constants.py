@@ -1,5 +1,62 @@
-"""The setting keys the core reads. MIA's own keys (character, chat, accounts, ports, routes ...) are in constants.py of MIA, which imports these."""
+"""The constants of the core.
+
+The setting keys the core reads. MIA's own keys (character, chat, accounts, ports,
+routes ...) are in constants.py of MIA, which imports these.
+"""
+
+from types import MappingProxyType
 from typing import Final
 
-MODEL_KEY: Final = "version"                        # the full model of the chat (pin MP-full of eval-spec.md)
-MODEL_LIGHT_KEY: Final = "version_light"            # the light model (pin MP-light)
+# the full model of the chat (pin MP-full of eval-spec.md)
+MODEL_KEY: Final = "version"
+MODEL_LIGHT_KEY: Final = "version_light"  # the light model (pin MP-light)
+
+# control_flow.py: a map with fewer items than this runs them one after the other
+MIN_PARALLEL_ITEMS: Final = 2
+
+# toolbox.py: trust and lifecycle of a transform, the shipped entries, the exchange form
+TRUST: Final = ("untrusted", "trusted")
+LIFECYCLE: Final = ("draft", "tested", "retired")
+# Why a transform is untrusted (REQ-WFM-090): every import is untrusted, so this is the
+# one reason that exists.
+SHIPPED_AUTHOR: Final = "MIA"
+SHIPPED_EVIDENCE: Final = "shipped with MIA"
+REASON_IMPORTED: Final = "It came from outside MIA and was not reviewed."
+REASON_UNTRUSTED_BY_OWNER: Final = "The owner took its trust back."
+REASON_UNTRUSTED_BY_ACCOUNT: Final = "An account took its trust back."
+# The exchange form (REQ-WFM-055). Extra fields such as `status` are allowed and
+# dropped on import.
+EXCHANGE_SCHEMA: Final = MappingProxyType(
+    {
+        "type": "object",
+        "required": ["id", "version", "inputs", "outputs", "code"],
+        "properties": {
+            "id": {"type": "string", "minLength": 1},
+            "version": {"type": "integer", "minimum": 1},
+            "inputs": {"type": "object"},
+            "outputs": {"type": "object"},
+            "code": {"type": "string"},
+        },
+    }
+)
+# F-7: the toolbox that runs the code (only `_code_namespace` runs it) hands it its own
+# common_operations, the module run_converted registers model and tools in; importing
+# one could give a second module once both MIA.common_operations and common_operations
+# are importable.
+IMPORT_OPS: Final = "ops = common_operations\n"
+# Kinds without a common function (script: its sandbox runs only in the old runner)
+# still define the function, so a call is a clear refusal and not a KeyError.
+REFUSED: Final = """
+
+def run(args):
+    raise RuntimeError({why!r})
+
+
+def stage(inputs, outputs, node):
+    raise RuntimeError({why!r})
+"""
+CONTROLS: Final = ("control.branch", "control.map", "control.loop")
+CONTROL_CODE: Final = (
+    IMPORT_OPS + "\n\ndef stage(inputs, outputs, node):\n"
+    "    return ops.control_step(inputs, outputs, node)\n"
+)
