@@ -75,3 +75,33 @@ The summary then works from B's findings instead of 300-character notes; that is
 - Corpus recorded (`~/.local/state/mia-live/ctxquality/corpus-2022-11/`, read only): Q1 656 works (184 full texts), Q2 765 (220), Q3 647 (192), Q4 277 (91); amaro-2025 not found (after the cut-off).
 - Gold list (`~/.local/state/mia-live/ctxquality/gold-findings-amaro-2025.txt`, read only): 47 findings, Q1 15, Q2 13, Q3 12, Q4 7; SHA-256 `b5818cb69c28dcce03dde7da5613c6a49770944bde53f56ba21abddadaad1c3c`.
 - Running: one local review run on Q4 without a graph (today's settings, time cap raised to 4 h), for the time per step and the screening decisions.
+
+## 7. A benchmark per context graph (owner's proposal, 2026-12-20; placement open)
+
+Every context graph gets a gold benchmark, to improve it and to measure its quality objectively.
+
+**Two measures:**
+1. **Intrinsic (the graph itself):** a list of the field's key concepts and findings from an authoritative public source (a survey, a textbook chapter), checked by the owner. Recall: how many gold items the graph holds. Precision: how many items of a drawn sample of the graph the owner rates correct. Cheap; run on every build.
+2. **Extrinsic (what the graph does for the review):** the S1 comparison as for DevOps: a published review of the field as gold, questions from its research questions, a corpus recorded with a cut-off before it, its gold findings checked by the owner; review with and without the graph. Expensive; run before a graph version is accepted.
+
+**Workflow for one benchmark:**
+
+| # | Step | Who | Result |
+|---|---|---|---|
+| 1 | Choose the gold source: a public review or survey of the field, **not** used to build the graph | owner; agent proposes candidates | source, kept out of the graph by its digest |
+| 2 | Questions from its research questions; cut-off before its publication | agent proposes, owner decides | questions |
+| 3 | Record the corpus | recorder script | frozen corpus with digest |
+| 4 | Gold findings: agent drafts, owner checks line by line | both | locked list with digest |
+| 5 | Intrinsic gold: key concepts and findings with definitions | agent drafts, owner checks | locked list |
+| 6 | Split into dev and holdout (e.g. every second finding or question), rule fixed beforehand, the owner chooses | owner | dev part for tuning, holdout for the final verdict |
+| 7 | Measure every new graph version: intrinsic on every build, extrinsic before a version is accepted | automatic plus the owner's sample ratings | entry in the graph's build record |
+
+Step 6 keeps the benchmark honest: what is tuned against becomes a target, so the verdict comes from the part not used for tuning.
+
+**Cost per field:** about 1 to 2 hours of the owner's time (checking the lists), about 30 minutes of recording, a few hours of model runs per extrinsic comparison.
+
+**Special case `ctx.review`:** it holds review methods, not topic knowledge. Its gold would be a methods guideline (e.g. PRISMA, Kitchenham's guidelines for systematic reviews), measured by whether the review steps follow the methods; that measure needs its own design.
+
+**Placement (owner to decide):** today only DevOps has a gold benchmark; S3 rebuilds the four field graphs but measures them only by rated samples. A benchmark for every graph changes the TLS and HLS, so it is an amendment.
+- **In S3:** S3 grows by four fields × (source, questions, corpus, two gold lists).
+- **A goal of its own after CTXQUALITY** (agent's recommendation): S1 to S3 stay on DevOps; the new goal applies the proven workflow to all graphs, after the DevOps work has shown which steps are worth keeping.
