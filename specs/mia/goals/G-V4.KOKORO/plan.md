@@ -132,7 +132,7 @@ Every check in exactly one task's "Green when"; the OC-1 checks TC-KOK-010, 011,
 ### T-11 to T-16: FOLDER, one slice per part (unsupervised, accepted at FOLDER's gate, D-978)
 Each moves its reuse-map row into `mia_kokoro/` (structure only), brings the moved modules to zero gate findings (refactorings in commits of their own, characterization checks first), keeps the flat-layout import fallback only where a protected check needs it, and leaves the whole suite as before. `kc.module(...)` finds the moved modules without a change of any check.
 - **T-11** graph machinery (`graph_model` … `schema_check`, keep+tests: unit tests for `schema_check`; `constants` is split: the names the core uses move to `mia_kokoro/constants.py`, MIA's stay in the root `constants.py`, owner 2026-12-20); creates the package; TC-KOK-015's gate test runs from here on (red only on `audit`).
-- **T-12** pipelines and skills conversion (keep+tests: unit tests for `skill_converter`, `skill_store`, `run_log`).
+- **T-12** pipelines and skills conversion (keep+tests: unit tests for `skill_store`, `run_log`; `skill_converter` stays with MIA, it holds MIA's skill tables, owner 2026-12-21; its unit tests `tests/test_skill_converter.py` exist now).
 - **T-13** context graphs (keep); TC-IF-408 real side stays green.
 - **T-14** storage backends (keep); TC-IF-411 and the IF-102 suite on PostgreSQL stay green.
 - **T-15** generic tools (keep; D-965); TC-KOK-008 (installed before the task).
