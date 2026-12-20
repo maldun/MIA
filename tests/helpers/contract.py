@@ -24,7 +24,7 @@ REAL_NOT_READY = {
     "IF-406": "the core's set-up is not built yet (G-V4.KOKORO.SEAMS, A-321)",
     "IF-407": "the registration of an agent's parts is not built yet (G-V4.KOKORO.SEAMS, A-321)",
     "IF-408": "unused: real_subject gives the core's context graphs (G-V4.KOKORO.SEAMS T-03, A-354)",
-    "IF-409": "the model access of the core is not built yet (G-V4.KOKORO.SEAMS, A-321)",
+    "IF-409": "unused: real_subject gives the core's model access (G-V4.KOKORO.SEAMS T-04, A-355)",
     "IF-410": "the access check of an agent is not handed to the graph web part yet (G-V4.KOKORO.SEAMS, A-321)",
     "IF-405": "the real scholarly APIs are only used in stage 2",
 }
@@ -184,6 +184,38 @@ class _KokoroSetupAdapter:
         run = core.run
         core.run = lambda task, inputs, **more: run(task, inputs, **{"functions": {"converse": lambda text: model.chat([{"role": "user", "content": text}])}, **more})
         return services
+
+
+class _KokoroModelAdapter:
+    """IF-409 real side (G-V4.KOKORO.SEAMS T-04, A-355): the core's own `pipeline_model` objects, ModelProfiles, ModelTurns and OllamaModel behind a TurnClient, over a scripted
+    client that stands for the model server (no server, no tokens). `replies`, `unreachable` and `calls` are the scripted client's, as the mock has them; the core's
+    `ModelServerUnreachable` is turned into the mock's class, the only thing the adapter translates."""
+    def __init__(self):
+        import pipeline_model
+        adapter = self
+
+        class Client:
+            def chat(self, model=None, messages=None, format=None, options=None, **more):
+                if adapter.unreachable:
+                    raise ConnectionError("no model server")
+                adapter.calls.append({"model": model, "options": options or {}, "messages": messages, "schema": format})
+                text = adapter.replies.pop(0) if len(adapter.replies) > 1 else adapter.replies[0]
+                return {"message": {"content": text}, "prompt_eval_count": sum(len(str(m)) // 4 + 1 for m in messages), "eval_count": len(text) // 4 + 1}
+        self.replies, self.unreachable, self.calls = ["scripted reply"], False, []
+        self.turns = pipeline_model.ModelTurns()
+        self.profiles = pipeline_model.ModelProfiles({"light": ("light-model", {"temperature": 0}), "full": ("full-model", {"temperature": 0}), "tiny": ("tiny-model", {})}, "light")
+        self._model = pipeline_model.OllamaModel.from_profiles(pipeline_model.TurnClient(Client(), self.turns, "chat"), self.profiles)
+        self._unreachable = pipeline_model.ModelServerUnreachable
+
+    def chat(self, messages, schema=None, model=None, profile=None, options=None):
+        return self.chat_with_usage(messages, schema, model, profile, options)[0]
+
+    def chat_with_usage(self, messages, schema=None, model=None, profile=None, options=None):
+        from if_409_model_access import ModelServerUnreachable      # the contract's error class: the adapter only turns the core's into it
+        try:
+            return self._model.chat_with_usage(messages, schema, model, profile, options)
+        except self._unreachable as err:
+            raise ModelServerUnreachable() from err
 
 
 class _KokoroContextAdapter:
@@ -1074,4 +1106,6 @@ def real_subject(interface, **options):
         return _KokoroRegistryAdapter()
     if interface == "IF-408":
         return _KokoroContextAdapter()
+    if interface == "IF-409":
+        return _KokoroModelAdapter()
     return None
