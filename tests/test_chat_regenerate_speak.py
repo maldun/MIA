@@ -14,7 +14,7 @@ from markers import mark                                  # noqa: E402
 from chat_log import ChatLog                              # noqa: E402
 from chat_service import ChatError, ChatService           # noqa: E402
 from moods import MoodTracker                             # noqa: E402
-from storage import Storage                               # noqa: E402
+from mia_storage import Storage                               # noqa: E402
 from storage_files import FileBackend                     # noqa: E402
 
 FIRST, SECOND = "First try. It has two sentences.", "Second try. And a third sentence. Here."

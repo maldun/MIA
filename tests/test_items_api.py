@@ -11,7 +11,7 @@ sys.path.insert(0, ROOT)
 
 from flask import Flask, g                                  # noqa: E402
 from items_api import create_items_blueprint                # noqa: E402
-from storage import Storage                                 # noqa: E402
+from mia_storage import Storage                                 # noqa: E402
 from storage_files import FileBackend                       # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))
 from markers import mark                                  # noqa: E402

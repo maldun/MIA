@@ -36,6 +36,7 @@ from MIA.core import Core  # noqa: E402
 from MIA.events import environment, model_digests  # noqa: E402
 from MIA.graph_model import GraphModel  # noqa: E402
 from MIA.library import Library  # noqa: E402
+from MIA.mia_registrations import registry as mia_registry  # noqa: E402
 from MIA.run_workflow import WorkflowRuns  # noqa: E402
 from MIA.sandbox import create_router  # noqa: E402
 from MIA.storage import Storage  # noqa: E402
@@ -67,7 +68,7 @@ def build_core(cfg, need_model, need_sandbox):
         model = OllamaModel(client, lambda p: profiles.get(p) if profiles.get(p, (None,))[0] else None, lambda: current, keep_alive=cfg.get("keep_alive"))
     work = tempfile.mkdtemp(prefix="mia-eval-")
     library = Library(own(cfg, "library_dir", "library"), None, os.path.join(work, "library.sqlite"))
-    return Core(own(cfg, "skills_dir", "skills"), library, work, model=model, sandbox=create_router(cfg) if need_sandbox else None)
+    return Core(own(cfg, "skills_dir", "skills"), library, work, model=model, sandbox=create_router(cfg) if need_sandbox else None, registry=mia_registry())
 
 
 def core_needs(kind, with_pipeline):

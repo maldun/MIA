@@ -49,7 +49,7 @@ from .presets_api import init_presets_api
 from .chat_log import ChatLog
 from .chat_service import ChatService, behaviours_from_file, settled
 from .chat_api import create_blueprint as create_chat_blueprint
-from . import accounts, accounts_api
+from . import accounts, accounts_api, mia_registrations
 from .chat_ops_api import create_chat_ops_blueprint
 from .items_api import create_items_blueprint
 from .graph_api import create_graph_blueprint
@@ -76,8 +76,8 @@ from . import source_trust
 from . import broker as broker_module
 from . import checks
 from . import sandbox as sandbox_module
-from .core import Core
 from .library import Library
+from .kokoro_setup import make_services
 from .pipeline_model import ModelTurns, OllamaModel, TurnClient
 from .run_events import RunEvents
 from .tool_calls import build_tool_calls
@@ -90,7 +90,7 @@ from .model_class import ModelClasses
 from .model_gate import make_model_command, make_prepare
 from .task_registry import TaskRegistry
 from .workflow_voice import speaker_for
-from .workflow_library import WorkflowLibrary, pins_from_config
+from .workflow_library import pins_from_config
 from .scholar import build_scholar
 from . import tailscale_serve
 FPATH = os.path.split(__file__)[0]
@@ -642,7 +642,7 @@ def _run_environment():
 
 _db_dir = os.path.join(FPATH, cfg.get(CONST.ACCOUNTS_DIR_KEY, "data/db"))
 _db_backend = FileBackend(_db_dir)
-_votes_store = Storage(_db_backend)                  # the votes table (REQ-CHA-015); the accounts use the same folder
+_votes_store = Storage(_db_backend, tables=mia_registrations.tables())                  # the votes table (REQ-CHA-015); the accounts use the same folder
 
 def _graph_backend():
     if _graph_store == "files":
@@ -704,14 +704,25 @@ _core_graphs = graph_model.live_store(_live_store)
 # the runner reaches the tools only through IF-402 and writes its events also through IF-401 (REQ-RUN-012, D-120, D-122)
 tool_calls = build_tool_calls(_web_tools, _scholar, _source_trust, sandbox_router)
 run_events = RunEvents(os.path.join(_runs_dir, "events"))
-core = Core(_own_path(CONST.SKILLS_DIR_KEY, CONST.DEFAULT_SKILLS_DIR), library, _runs_dir, model=pipeline_model, sandbox=sandbox_router, environment=_run_environment,
-            store=content_store, store_texts=(lambda skill: True) if cfg.get("store_chat_texts") else None,
-            broker_factory=lambda: broker_module.WebBroker(broker_module.web_handlers(_web_search, _web_client)),
-            tool_calls=tool_calls, door_tools={name: budget_key for name, (_, budget_key) in _web_tools.items()}, run_events=run_events,
-            conversion_dir=_own_path(CONST.CONVERSION_DIR_KEY, CONST.DEFAULT_CONVERSION_DIR),
-            graph_store=_core_graphs,
-            functions={"chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals,
-                       **checks.build_web_checks(_web_tools["web_search"][0], _web_tools["fetch_page"][0])})
+# the services come from the core's composition (kokoro_setup.make_services, as for any agent), with MIA's own objects: her lazy live store as the graph backend, the votes store
+# on the files folder as the workflow library's store, the Core's extras, the library's pins and the database-side graphs (IF-203 on the same storage: the owner of the snapshots
+# is `owner_account`, else the first account; with "store": "database" the stored graphs are in the database while the library stays on files, A-243, REQ-WFM-232, 233)
+_account_service = None          # set when the accounts are installed below; the check asks for it at each request, so with the accounts switch off nobody is logged in
+_access = accounts_api.AccessCheck(accounts.owner_check(cfg, _votes_store), lambda: _account_service)        # her AccessCheck (IF-410 v2): the session of her guard and her owner rule
+_core_options = dict(
+    sandbox=sandbox_router, environment=_run_environment, store=content_store, store_texts=(lambda skill: True) if cfg.get("store_chat_texts") else None,
+    broker_factory=lambda: broker_module.WebBroker(broker_module.web_handlers(_web_search, _web_client)),
+    tool_calls=tool_calls, door_tools={name: budget_key for name, (_, budget_key) in _web_tools.items()}, run_events=run_events,
+    conversion_dir=_own_path(CONST.CONVERSION_DIR_KEY, CONST.DEFAULT_CONVERSION_DIR),
+    functions={"chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals,
+               **checks.build_web_checks(_web_tools["web_search"][0], _web_tools["fetch_page"][0])})
+_set_up = make_services(
+    settings={"author": "mia"}, backend=_live_store, store=_votes_store, model=pipeline_model, profiles=comm.model_profiles, library=library,
+    registry=mia_registrations.registry(),         # MIA's parts are handed to the core, it has no default agent
+    access=_access, runs_dir=_runs_dir, skills_dir=_own_path(CONST.SKILLS_DIR_KEY, CONST.DEFAULT_SKILLS_DIR), graphs=_core_graphs,
+    core_options=_core_options,
+    workflow_options={"pins": lambda: pins_from_config(cfg), "graphs": Storage(_live_store) if _graph_store == "database" else None})
+core = _set_up.core
 for _name, _problems in core.check(functions={"converse": None}).items():
     logger.warning("skill %s: %s", _name, "; ".join(_problems))
 
@@ -740,10 +751,7 @@ def sync_copy(when):
     if _autosync is not None:
         _autosync.run(when)
 
-# IF-203 on the same storage; the owner of the snapshots is `owner_account`, else the first account. With "store": "database" the stored graphs
-# are in the database while the library stays on files: the library names them through `graphs` (A-243, REQ-WFM-232, 233)
-_library_graphs = Storage(_live_store) if _graph_store == "database" else None
-_workflow_library = WorkflowLibrary(_votes_store, is_owner=accounts.owner_check(cfg, _votes_store), pins=lambda: pins_from_config(cfg), graphs=_library_graphs)
+_workflow_library = _set_up.workflows
 
 def run_memory_skill(inputs):
     """the skill memory_write: what to remember from one message of the user. In tiny mode it runs on the tiny model with its options: on its pinned light

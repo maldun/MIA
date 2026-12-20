@@ -17,6 +17,7 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 from core import Core                                  # noqa: E402
 from library import Library                            # noqa: E402
+from mia_registrations import registry as mia_registry  # noqa: E402
 from run_workflow import sync_skills                   # noqa: E402
 from storage import Storage                            # noqa: E402
 from storage_files import FileBackend                  # noqa: E402
@@ -28,7 +29,7 @@ def main(argv=None, show=print):
     parser.add_argument("--dir", default=os.path.join(REPO, "data", "db"))
     args = parser.parse_args(argv)
     library = WorkflowLibrary(Storage(FileBackend(args.dir)))
-    core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library"), os.path.join(REPO, "data", "library")), os.path.join(REPO, "data", "runs"))
+    core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library"), os.path.join(REPO, "data", "library")), os.path.join(REPO, "data", "runs"), registry=mia_registry())
     report = sync_skills(library, core)
     for name in sorted(report["graphs"]):
         show("%-22s %-28s %s" % (name, report["graphs"][name], "stored" if name in report["stored"] else "not imported yet"))

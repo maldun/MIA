@@ -17,6 +17,7 @@ sys.path.insert(0, sys.argv[1])
 log_file, pause = sys.argv[2], float(sys.argv[3])
 from MIA.shutdown import install_term_handler, stop_process, graceful_shutdown, close_database  # noqa: E402
 from MIA.storage import Storage  # noqa: E402
+from MIA import mia_registrations  # noqa: E402
 from MIA.storage_files import FileBackend  # noqa: E402
 from MIA.memory_records import MemoryRecords  # noqa: E402
 
@@ -54,7 +55,7 @@ def close_the_database():
     note("database closed")
 
 
-store = Storage(FileBackend(os.path.join(DATA, "db"))) if DATA else None
+store = Storage(FileBackend(os.path.join(DATA, "db")), tables=mia_registrations.tables()) if DATA else None
 if store:
     MemoryRecords(store).add("owner", "msg-1", [{"kind": "fact", "text": "the door is blue"}], "user")
 speak = proxy = None

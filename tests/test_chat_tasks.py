@@ -232,7 +232,7 @@ class ChatTasks(unittest.TestCase):
         from_storage = importlib.import_module("MIA.storage")
         backend = importlib.import_module("MIA.storage_files")
         file_store = importlib.import_module("MIA.file_store")
-        store = from_storage.Storage(backend.FileBackend(os.path.join(self.tmp.name, "db")))
+        store = from_storage.Storage(backend.FileBackend(os.path.join(self.tmp.name, "db")), tables=importlib.import_module("MIA.mia_registrations").tables())
         files = file_store.FileStore(os.path.join(self.tmp.name, "files"))
 
         def run(argument, on_delta, on_emotion, should_stop, files=None, reports=None):

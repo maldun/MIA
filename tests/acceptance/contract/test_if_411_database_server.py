@@ -65,10 +65,31 @@ class DatabaseServerContract(unittest.TestCase):
             backend.close()
 
     @mark.req("IF-411", "REQ-KOK-008")
-    @unittest.skip("the name space of IF-407 is not in the Storage layer yet (G-V4.KOKORO.SEAMS, A-321)")
     def test_two_agents_with_a_table_of_the_same_name_keep_separate_records(self):
         """TC-IF-411-03 golden 3: two agents on one server, a table of the same name and the same record id: each reads its own.
         Example: anna's memory m1 and ben's memory m1 hold different documents."""
+        # Given: an empty server and two Storage layers (agents anna and ben) on it, each with a table `memory`
+        _backend().close()          # puts the repository on the path (the layer imports its siblings by plain name)
+        from contract import _real_storage_module
+        layer = _real_storage_module("storage")
+        sets = {name: [layer.TableSet(name, {"memory": {"versioned": True, "deletable": True}})] for name in ("anna", "ben")}
+        first, second = _backend(), _backend()
+        try:
+            first._query("TRUNCATE records")
+            anna, ben = layer.Storage(first, tables=sets["anna"]), layer.Storage(second, tables=sets["ben"])
+            # When: both write record m1 of `memory`, each through its own connection
+            anna.put("memory", "m1", {"owner": "anna"}, "anna")
+            ben.put("memory", "m1", {"owner": "ben"}, "ben")
+            # Then: each reads its own document at version 1, each table lists one record, and a second Storage of anna sees anna's, not ben's
+            self.assertEqual((anna.get("memory", "m1")["doc"], anna.get("memory", "m1")["version"]), ({"owner": "anna"}, 1))
+            self.assertEqual((ben.get("memory", "m1")["doc"], ben.get("memory", "m1")["version"]), ({"owner": "ben"}, 1))
+            self.assertEqual((anna.ids("memory"), ben.ids("memory")), (["m1"], ["m1"]))
+            again = layer.Storage(_backend(), tables=sets["anna"])
+            self.assertEqual(again.get("memory", "m1")["doc"], {"owner": "anna"})
+            again.backend.close()
+        finally:
+            first.close()
+            second.close()
 
 
 if __name__ == "__main__":

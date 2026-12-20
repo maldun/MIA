@@ -7,7 +7,7 @@ Sign with: M-x requirement-agree-goal (agree the goal, point on its heading), M-
 - Statement: The core of MIA takes every agent's tables, functions, model access and evaluation targets handed in by the agent, holds none of them itself and imports nothing of MIA, while MIA behaves exactly as at the cut.
 - Exit criterion: OC-1 to OC-3 below, each decided by the checks named for it (`../G-V4.KOKORO/test-spec.md`, task cut in `../G-V4.KOKORO/plan.md`, T-00 to T-06)
 - Supervision: supervised
-- Accepted by: –
+- Accepted by: Mal'Dun Finsterschreck, 2026-12-20
 - Line of work: goal/v4.kokoro.seams
 - Subgoals: –
 - Status: Agreed

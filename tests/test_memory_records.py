@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "helpers"))
 
 from markers import mark                                  # noqa: E402
 from memory_records import MemoryRecords, MemoryRefused, memory_hooks, tokens   # noqa: E402
-from storage import Storage                               # noqa: E402
+from mia_storage import Storage                               # noqa: E402
 from storage_files import FileBackend                     # noqa: E402
 
 DAY = 86400

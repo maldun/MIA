@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 
 import harness as H                       # noqa: E402
+import mia_registrations                  # noqa: E402
 from markers import mark                  # noqa: E402
 
 PIN = {"id": "MP-light", "name": "m", "digest": "sha256:x", "seed": 7, "temperature": 0, "num_ctx": 8192}
@@ -40,7 +41,7 @@ class RunStops(unittest.TestCase):
             path = os.path.join(d, "t.txt")
             open(path, "w").write("abc")
             model = Model()
-            harness = H.Harness(types.SimpleNamespace(runner=types.SimpleNamespace(model=model), skills={}))
+            harness = H.Harness(types.SimpleNamespace(runner=types.SimpleNamespace(model=model), skills={}), registry=mia_registrations.registry())
             bad = case("late", path=path, sha256=hashlib.sha256(b"abd").hexdigest())
             with self.assertRaises(H.SuiteError) as caught:
                 harness.run(suite_of([case("first"), bad]), pin=PIN)
@@ -50,7 +51,7 @@ class RunStops(unittest.TestCase):
     @mark.req("REQ-EVL-013")
     def test_the_header_holds_the_context_length_of_the_pin(self):
         model = Model()
-        harness = H.Harness(types.SimpleNamespace(runner=types.SimpleNamespace(model=model), skills={}))
+        harness = H.Harness(types.SimpleNamespace(runner=types.SimpleNamespace(model=model), skills={}), registry=mia_registrations.registry())
         run = harness.run(suite_of([case("first")]), pin=PIN)
         self.assertEqual(run.header["pin"]["num_ctx"], 8192)
 

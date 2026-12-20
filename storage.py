@@ -14,15 +14,14 @@ instances also offers publish(event) and listen(callback): the notices of the ot
 import logging
 import math
 import threading
+import time
 import uuid
 
 try:
-    from . import graph_tables, record_tables
-    from .chat_log import utc_now
+    from . import core_tables, graph_tables
 except ImportError:  # used as plain script / in tests
+    import core_tables
     import graph_tables
-    import record_tables
-    from chat_log import utc_now
 
 log = logging.getLogger("storage")
 
@@ -34,11 +33,38 @@ class StorageError(Exception):
         self.code, self.rule, self.detail = code, rule, detail
 
 
-def table_definitions():
-    tables = graph_tables.definitions()
-    tables.update(graph_tables.record_definitions())
-    tables.update(record_tables.definitions())
-    return tables
+def utc_now():
+    """the time of a version; the Storage layer owns its clock (it took it from MIA's chat log before, G-V4.KOKORO finding 3)"""
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+class TableSet:
+    """the tables of one agent: `definitions` {table: {"versioned", "deletable"}}, `validate(table, doc)` -> None or {"rule", "detail"}, the vote-like `categories` it offers.
+    `namespace` keeps the agent's records apart from another agent's of the same table name on one store (IF-407, D-972): None = the agent's `name`, "" = none (MIA: her
+    records keep their plain table names, FR-118). The backend holds them as "<namespace>.<table>"; the agent addresses them by the plain name. The core's own tables
+    (graph tables, core_tables) are shared and need no set. An agent hands her sets to Storage(backend, tables=[...]); there is no registry and no default."""
+
+    def __init__(self, name, definitions, validate=None, categories=(), namespace=None):
+        self.name, self.definitions, self.categories = name, {t: dict(r) for t, r in definitions.items()}, tuple(categories)
+        self.validate = validate or (lambda table, doc: None)
+        self.namespace = name if namespace is None else namespace
+
+    def key(self, table):
+        """the table's name in the backend"""
+        return "%s.%s" % (self.namespace, table) if self.namespace else table
+
+
+def table_definitions(tables=()):
+    """the core's tables and those of the TableSets in `tables`; a table that two sets or a set and the core define is a ValueError (REQ-KOK-007)"""
+    out = graph_tables.definitions()
+    out.update(graph_tables.record_definitions())
+    out.update(core_tables.definitions())
+    for table_set in tables:
+        clash = sorted(set(out) & set(table_set.definitions))
+        if clash:
+            raise ValueError("tables of another set: %s" % ", ".join(clash))
+        out.update(table_set.definitions)
+    return out
 
 
 MAX_DEPTH = 200                                 # levels of a document for every table, the document itself is level 1 (REQ-SLY-013)
@@ -132,7 +158,7 @@ def check_names(record_id, author):
     refuse_unstorable(record_id, author)
 
 
-def validate(table, doc):
+def validate(table, doc, tables=()):
     """Raises StorageError("invalid", rule, detail) for a document the table definitions refuse (REQ-SLY-004); put and the copies use it."""
     # a record of the graphs that is too deep or too large is refused by check_record with its rule (schema_break, data), after the identity checks
     # (REQ-GTB-027, REQ-GTB-028); its walk stops at the limits, so it never expands a structure that shares sub-objects
@@ -141,13 +167,21 @@ def validate(table, doc):
     if table in graph_tables.RECORD_TABLES:         # the records of the graphs: put calls check_record again with what is stored
         broken = graph_tables.check_record(table, doc)
     else:
-        validator = graph_tables if table in graph_tables.TABLES else record_tables
+        validator = graph_tables if table in graph_tables.TABLES else core_tables if table in core_tables.TABLES else _agent_validator(table, tables)
         try:
             broken = validator.validate(table, doc)
         except RecursionError:                      # the rules of the document tables recurse; a document this deep is refused, not raised (F-15)
             raise StorageError("invalid", rule="schema", detail="nested too deep") from None
     if broken:
         raise StorageError("invalid", rule=broken["rule"], detail=broken["detail"])
+
+
+def _agent_validator(table, tables):
+    """an object with validate(table, doc) for the agent's table; a table nobody defines is a ValueError (ask the tables' owner)"""
+    for table_set in tables:
+        if table in table_set.definitions:
+            return table_set
+    raise ValueError("not a table of the Storage layer: %s" % (table,))
 
 
 def _named_ids(table, doc):
@@ -164,13 +198,20 @@ def _named_ids(table, doc):
 
 
 class Storage:
-    def __init__(self, backend):
+    def __init__(self, backend, tables=()):
+        """`tables`: the agent's TableSets (none: the core's tables only)"""
         self.backend = backend
-        self.tables = table_definitions()
+        self._sets = list(tables)
+        self.tables = table_definitions(self._sets)
+        self._keys = {table: (table_set.namespace + "." + table if table_set.namespace else table) for table_set in self._sets for table in table_set.definitions}      # the agent's tables in the backend, from the namespace alone: any object with the attributes of IF-407 is a set
+        self._plain = {key: table for table, key in self._keys.items()}
         self._lock = threading.Lock()
         self._listeners = {table: [] for table in self.tables}
         self._listening = False
         self._id = uuid.uuid4().hex             # tells the notices of this instance from those of the others
+
+    def _key(self, table):
+        return self._keys.get(table, table)
 
     def _check(self, table):
         if table not in self.tables:
@@ -180,15 +221,15 @@ class Storage:
         """Write a new version; returns {"version": n}."""
         self._check(table)
         check_names(record_id, author)
-        validate(table, doc)
+        validate(table, doc, self._sets)
         with self._lock:                      # one writer at a time per process: the numbers of the versions have no gap
             self._check_graph_record(table, record_id, doc)
-            current = len(self.backend.versions(table, record_id))
+            current = len(self.backend.versions(self._key(table), record_id))
             if expected_version is not None and expected_version != current:
                 raise StorageError("conflict", detail={"current": current})
             try:
                 entry = {"id": record_id, "version": current + 1, "author": author, "time": utc_now(), "doc": _copy(doc)}
-                self.backend.append(table, record_id, entry)
+                self.backend.append(self._key(table), record_id, entry)
             except RecursionError:              # a caller nearly out of stack: the copy of a dict subclass or the backend's encoder ran out; the backends
                 # write atomically, so nothing is stored; the document cannot be stored from here, so it is refused, never raised (F-27)
                 raise StorageError("invalid", rule="schema", detail="nested too deep") from None
@@ -215,11 +256,12 @@ class Storage:
     def _tell(self, event):
         self._dispatch(event)                   # the subscribers of this instance hear it at once ...
         if hasattr(self.backend, "publish"):    # ... the other instances of a shared database through its channel
-            self.backend.publish(dict(event, origin=self._id))
+            self.backend.publish(dict(event, table=self._key(event["table"]), origin=self._id))      # another agent's Storage does not know the key and ignores it
 
     def _on_remote(self, event):
-        if event.get("origin") != self._id:     # this instance has told its own subscribers already
-            self._dispatch({k: v for k, v in event.items() if k != "origin"})
+        table = self._plain.get(event["table"], event["table"])      # a notice without a table is a bad one: the listener logs it
+        if event.get("origin") != self._id and table in self.tables and self._keys.get(table, table) == event.get("table"):      # this instance has told its own subscribers already
+            self._dispatch({k: v for k, v in event.items() if k != "origin"} | {"table": table})
 
     def _dispatch(self, event):
         for listener in list(self._listeners.get(event["table"], ())):
@@ -230,34 +272,34 @@ class Storage:
 
     def get(self, table, record_id, version=None):
         self._check(table)
-        versions = self.backend.versions(table, record_id)
+        versions = self.backend.versions(self._key(table), record_id)
         if not versions or (version is not None and not 1 <= version <= len(versions)):
             raise StorageError("not_found")
         return _copy(versions[-1 if version is None else version - 1])
 
     def history(self, table, record_id):
         self._check(table)
-        versions = self.backend.versions(table, record_id)
+        versions = self.backend.versions(self._key(table), record_id)
         if not versions:
             raise StorageError("not_found")
         return [{"version": v["version"], "author": v["author"], "time": v["time"]} for v in versions]
 
     def ids(self, table):
         self._check(table)
-        return sorted(self.backend.ids(table))
+        return sorted(self.backend.ids(self._key(table)))
 
     def delete(self, table, record_id, author):
         self._check(table)
         if not self.tables[table]["deletable"]:
             raise StorageError("immutable")
-        if not self.backend.versions(table, record_id):
+        if not self.backend.versions(self._key(table), record_id):
             raise StorageError("not_found")
-        self.backend.remove(table, record_id)
+        self.backend.remove(self._key(table), record_id)
         self._tell({"table": table, "id": record_id, "version": None, "author": author})
 
     def categories(self):
         """The vote categories, in their order (IF-102, D-162): the consumers ask the storage instead of importing the list of IF-302."""
-        return list(record_tables.CATEGORIES)
+        return [c for table_set in self._sets for c in table_set.categories]
 
     def subscribe(self, table, callback):
         """callback({"table", "id", "version", "author"}) after every write of the table, a delete with version None; returns a function that

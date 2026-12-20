@@ -27,15 +27,15 @@ def ordered_tables(names):
     return [t for t in GRAPH_GROUP if t in names] + [t for t in names if t not in GRAPH_GROUP]
 
 
-def library_tables():
+def library_tables(sets=()):
     """What export and seed carry (REQ-SLY-009): the graph group, as far as its tables are defined, and the library entries."""
-    defined = table_definitions()
+    defined = table_definitions(sets)
     return ordered_tables([t for t in GRAPH_GROUP if t in defined] + list(LIBRARY_TABLES))
 
 
-def copy_records(source, target, tables):
+def copy_records(source, target, tables, sets=()):
     """Returns {"copied": records new in the target, "skipped": records already equal, "added_versions": versions appended to existing records}."""
-    known = table_definitions()
+    known = table_definitions(sets)
     for table in tables:
         if table not in known:
             raise StorageError("unknown_table", detail=table)
@@ -43,7 +43,7 @@ def copy_records(source, target, tables):
     for table in tables:
         for record_id in source.ids(table):
             wanted, have = source.versions(table, record_id), target.versions(table, record_id)
-            _check_entries(table, record_id, wanted)
+            _check_entries(table, record_id, wanted, sets)
             if have != wanted[:len(have)]:
                 raise StorageError("conflict", detail={"table": table, "id": record_id})
             if len(have) == len(wanted):
@@ -60,7 +60,7 @@ def copy_records(source, target, tables):
     return counts
 
 
-def _check_entries(table, record_id, entries):
+def _check_entries(table, record_id, entries, sets=()):
     """Raises StorageError("invalid") with the table and id of the record when its versions could not have come from put."""
     def refuse(rule, detail):
         raise StorageError("invalid", rule=rule, detail={"table": table, "id": record_id, "detail": detail})
@@ -75,16 +75,16 @@ def _check_entries(table, record_id, entries):
             refuse("versions", [e.get("version") for e in entries])
         try:
             check_names(record_id, entry.get("author"))
-            validate(table, entry.get("doc"))
+            validate(table, entry.get("doc"), sets)
         except StorageError as err:
             refuse(err.rule, err.detail)
 
 
 def export_library(store, folder):
     """The library of the store (the graph group, workflows and context graphs) as files in a folder (the file backend format)."""
-    return copy_records(store.backend, FileBackend(folder), library_tables())
+    return copy_records(store.backend, FileBackend(folder), library_tables(store._sets), store._sets)
 
 
 def seed_library(store, folder):
     """The library of a folder into the store; an existing library with other versions is a conflict."""
-    return copy_records(FileBackend(folder), store.backend, library_tables())
+    return copy_records(FileBackend(folder), store.backend, library_tables(store._sets), store._sets)

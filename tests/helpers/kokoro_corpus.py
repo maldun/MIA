@@ -92,7 +92,7 @@ class PlainModel:
 def mia_core(folder, model, tools=None, conversion_dir=None):
     """MIA's core as `run_explain` and the app build it today: her skills and library, a throw-away run log, the given conversion records"""
     library = kc.module("library").Library(os.path.join(kc.REPO, "library"), os.path.join(folder, "user_library"), os.path.join(folder, "library.sqlite"))
-    return kc.module("core").Core(os.path.join(kc.REPO, "skills"), library, os.path.join(folder, "runs"), model=model, tools=tools, conversion_dir=conversion_dir)
+    return kc.module("core").Core(os.path.join(kc.REPO, "skills"), library, os.path.join(folder, "runs"), model=model, tools=tools, conversion_dir=conversion_dir, registry=kc.module("mia_registrations").registry())
 
 
 def skill_scenario(skill, conversion_dir=None):

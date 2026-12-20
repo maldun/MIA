@@ -17,7 +17,7 @@ import graph_model                           # noqa: E402
 import graph_profiles                        # noqa: E402
 import graph_rule_set                        # noqa: E402
 from markers import mark                     # noqa: E402
-from storage import Storage                  # noqa: E402
+from mia_storage import Storage                  # noqa: E402
 from storage_files import FileBackend        # noqa: E402
 
 ORIGIN = "http://localhost"

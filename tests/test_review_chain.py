@@ -37,7 +37,7 @@ class Chain(unittest.TestCase):
     def setUp(self):
         mod = lambda name: importlib.import_module("MIA." + name)
         self.tmp = tempfile.TemporaryDirectory()
-        self.store = mod("storage").Storage(mod("storage_files").FileBackend(os.path.join(self.tmp.name, "db")))
+        self.store = mod("storage").Storage(mod("storage_files").FileBackend(os.path.join(self.tmp.name, "db")), tables=mod("mia_registrations").tables())
         self.files = mod("file_store").FileStore(os.path.join(self.tmp.name, "files"))
         self.events, self.calls = [], []
         skills = T.skills(self.calls)

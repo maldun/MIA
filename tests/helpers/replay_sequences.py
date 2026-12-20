@@ -25,10 +25,10 @@ def steps(name):
 
 
 def played(graph, entries):
-    """the graph after `entries`, as the backend plays them (graph_api_v2.apply_change)"""
-    import graph_api_v2
+    """the graph after `entries`, as the backend plays them (graph_edit.apply_change)"""
+    import graph_edit
     for entry in entries:
-        graph = graph_api_v2.apply_change(graph, entry)
+        graph = graph_edit.apply_change(graph, entry)
     return graph
 
 

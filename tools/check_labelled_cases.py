@@ -21,6 +21,7 @@ from MIA.config import default_path                      # noqa: E402
 from MIA.core import Core                                # noqa: E402
 from MIA.library import Library                          # noqa: E402
 from MIA.pipeline_model import OllamaModel              # noqa: E402
+from MIA.mia_registrations import registry as mia_registry                # noqa: E402
 from MIA.extensions.review import review_models, review_stages            # noqa: E402
 
 CASES = os.path.join(REPO, "specs", "mia", "eval-drafts", "review_proposed_cases.jsonl")
@@ -51,7 +52,7 @@ def main():
     profiles = {"light": (light, cfg.get("llm_options_light"))}
     model = OllamaModel(client, lambda p: profiles.get(p), lambda: profiles["light"], keep_alive=cfg.get("keep_alive"))
     work_dir = tempfile.mkdtemp()
-    core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library"), os.path.join(work_dir, "user"), os.path.join(work_dir, "library.sqlite")), work_dir, model=model)
+    core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library"), os.path.join(work_dir, "user"), os.path.join(work_dir, "library.sqlite")), work_dir, model=model, registry=mia_registry())
 
     def run_skill(name, inputs):
         result = core.run(name, inputs, started_by="command")

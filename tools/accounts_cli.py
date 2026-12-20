@@ -19,13 +19,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import accounts                                        # noqa: E402
 from storage import Storage                            # noqa: E402
+from mia_registrations import tables as mia_tables      # noqa: E402
 from storage_files import FileBackend                  # noqa: E402
 
 MIN_PASSWORD = 8
 
 
 def run(args, ask=getpass.getpass, show=print):
-    store = Storage(FileBackend(args.dir))
+    store = Storage(FileBackend(args.dir), tables=mia_tables())
     if args.command == "list":
         show("\n".join(sorted(store.ids("accounts"))) or "no accounts")
         return 0

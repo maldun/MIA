@@ -92,7 +92,7 @@ class SavedOnEveryStop(unittest.TestCase):
         """what a new start finds: (the saved history, the texts of the memory records in the database)"""
         with open(os.path.join(data, "memories.json")) as fp:
             history = json.load(fp)
-        storage = importlib.import_module("MIA.storage").Storage(importlib.import_module("MIA.storage_files").FileBackend(os.path.join(data, "db")))
+        storage = importlib.import_module("MIA.storage").Storage(importlib.import_module("MIA.storage_files").FileBackend(os.path.join(data, "db")), tables=importlib.import_module("MIA.mia_registrations").tables())
         texts = [storage.get("memory", record_id)["doc"]["text"] for record_id in storage.ids("memory")]
         return history, texts
 

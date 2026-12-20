@@ -1,5 +1,5 @@
 """
-The core of MIA's tasks (ui/REQUIREMENTS_CORE.md): skills (skills/*.md), the library of nodes and pipelines (library.py), the runner and the run log together.
+The core of an agent's tasks (ui/REQUIREMENTS_CORE.md): skills (skills/*.md), the library of nodes and pipelines (library.py), the runner and the run log together.
 `Core.run("research", {"text": ...})` loads the skill, takes its pipeline from the library (the highest tested or trusted version, or the one the skill pins as "id@version"),
 expands it into the graph of the runner, checks that the skill may use what the pipeline needs (web access, code), runs it and logs the run with the library entries it used.
 """
@@ -7,7 +7,7 @@ import logging
 import time
 
 try:
-    from . import behaviour, checks, context_builder, extraction, number_gate, research, verification
+    from . import agent_registry, checks, context_builder, extraction, number_gate, research, verification
     from . import graph_rule_set, skill_converter
     from .library import LibraryError
     from .pipeline import PipelineError, RunResult, Runner, Tool, reaches_internet, validate_pipeline
@@ -19,7 +19,7 @@ except ImportError:  # used as plain script / in tests
     import skill_converter
     import checks
     import extraction
-    import behaviour
+    import agent_registry
     import context_builder
     import number_gate
     import research
@@ -35,8 +35,9 @@ log = logging.getLogger("core")
 
 class Core:
     def __init__(self, skills_dir, library, runs_dir, model=None, tools=None, functions=None, rng=None, sandbox=None, broker_factory=None, environment=None, store=None, store_texts=None,
-                 tool_calls=None, door_tools=None, run_events=None, conversion_dir=None, graph_store=None):
+                 tool_calls=None, door_tools=None, run_events=None, conversion_dir=None, graph_store=None, registry=None):
         """conversion_dir: the folder of the acceptance records (accept_conversion.py, D-256): a skill with a record runs on the graph path, see run; None = every skill on the old runner;
+        registry: the agent_registry.Registry of the agent's parts (None = the core's own functions only, no default agent);
         sandbox: a sandbox.SandboxRouter (None = no scripts can run); broker_factory: makes a web broker per script (broker.WebBroker), None = scripts have no web"""
         self.skills = SkillStore(skills_dir)
         self.conversion_dir = conversion_dir
@@ -47,7 +48,8 @@ class Core:
         tools.setdefault("library_select", Tool(self._select, None))
         tools.setdefault("library_describe", Tool(self._describe, None))
         self.sandbox = sandbox
-        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS, **context_builder.build_read_context(graph_store), **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
+        self.registry = registry or agent_registry.Registry()
+        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **self.registry.functions(), **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS, **context_builder.build_read_context(graph_store), **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
         self.runner = Runner(model=model, tools=tools, functions=functions, run_log=self.run_log, rng=rng, sandbox=sandbox, broker_factory=broker_factory,
                              environment=environment, store=store,
                              store_texts=store_texts,
@@ -159,7 +161,7 @@ class Core:
             return None
         return None if step in {node["id"] for node in stored_graph["nodes"]} else _missing_answer_text(step, graph_id, version)
 
-    def _run_converted(self, task, skill, graph, inputs, on_event=None, should_stop=None, ask=None, functions=None, tools=None, started_by="message", user="mia", stored=None, unused=None, **ignored):
+    def _run_converted(self, task, skill, graph, inputs, on_event=None, should_stop=None, ask=None, functions=None, tools=None, started_by="message", stored=None, unused=None, **ignored):
         """the run of an accepted skill on the graph path with the guards and the record of the old runner: the trust rule of REQ-RUN-001, the validation of the pipeline, a run log record, a
         result of the old shape. What it lacks so far: the events of single nodes (only run_start, run_end and the tool events), a stop in the middle of a top-level step, the
         cost of tokens and steps. A pipeline that cannot be converted gives None: the old runner runs the skill. `stored` = (graph ID, version, stored form) runs that graph

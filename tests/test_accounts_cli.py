@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(REPO, "tools"))
 
 import accounts                                       # noqa: E402
 import accounts_cli as C                              # noqa: E402
-from storage import Storage                           # noqa: E402
+from mia_storage import Storage                           # noqa: E402
 from storage_files import FileBackend                 # noqa: E402
 
 

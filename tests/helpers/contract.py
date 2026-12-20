@@ -23,8 +23,8 @@ REAL_NOT_READY = {
     "IF-404": "the real web client and SearXNG are only used in stage 2",
     "IF-406": "the core's set-up is not built yet (G-V4.KOKORO.SEAMS, A-321)",
     "IF-407": "the registration of an agent's parts is not built yet (G-V4.KOKORO.SEAMS, A-321)",
-    "IF-408": "the context graphs as a service of the core are not built yet (G-V4.KOKORO.SEAMS, A-321)",
-    "IF-409": "the model access of the core is not built yet (G-V4.KOKORO.SEAMS, A-321)",
+    "IF-408": "unused: real_subject gives the core's context graphs (G-V4.KOKORO.SEAMS T-03, A-354)",
+    "IF-409": "unused: real_subject gives the core's model access (G-V4.KOKORO.SEAMS T-04, A-355)",
     "IF-410": "the access check of an agent is not handed to the graph web part yet (G-V4.KOKORO.SEAMS, A-321)",
     "IF-405": "the real scholarly APIs are only used in stage 2",
 }
@@ -129,6 +129,183 @@ def subject_for(interface, kind, **options):
     if real is not None:
         return real
     raise unittest.SkipTest(REAL_NOT_READY[interface])
+
+
+class _KokoroRegistryAdapter:
+    """IF-407 real side (G-V4.KOKORO.SEAMS T-02, A-353): the registration of an agent's parts and tables on a shared files store. `store()` is one backend several
+    agents view with their own table sets; `records` lists (backend table name, record id) so a test sees how the name space is kept."""
+    def __init__(self):
+        import agent_registry
+        import storage
+        self.AgentParts, self.TableSet, self.StoreError = agent_registry.AgentParts, storage.TableSet, storage.StorageError
+        self._registry, self._storage = agent_registry, storage
+
+    def registry(self, parts=()):
+        return self._registry.registry(parts)
+
+    def store(self):
+        import tempfile
+        from urllib.parse import unquote
+        import storage_files
+        storage, root = self._storage, tempfile.mkdtemp()
+        backend = storage_files.FileBackend(root)
+
+        class Shared:
+            def view(self, sets):
+                return storage.Storage(backend, sets)
+
+            @property
+            def records(self):
+                found = set()
+                for table in os.listdir(root):
+                    folder = os.path.join(root, table)
+                    if os.path.isdir(folder):
+                        found |= {(table, unquote(name[:-5])) for name in os.listdir(folder) if name.endswith(".json")}
+                return found
+        return Shared()
+
+
+class _KokoroSetupAdapter:
+    """IF-406 real side (A-353): `build` is kokoro_setup.build on a temporary folder, with an `echo` skill (the chat pipeline) whose `converse` is the model the test hands in"""
+    def build(self, settings=None, **kw):
+        import tempfile
+        import kokoro_setup
+        settings = dict(settings or {})
+        root = settings.setdefault("root", tempfile.mkdtemp())
+        skills = os.path.join(root, "skills")
+        os.makedirs(skills, exist_ok=True)
+        with open(os.path.join(skills, "echo.md"), "w") as fp:
+            fp.write("---\nname: echo\nversion: 1\ndescription: answer with the model's plain reply\ntriggers: []\nmodel: {profile: light}\npipeline: chat\ntools: []\n"
+                     "budget: {steps: 5, seconds: 60}\nstatus_block: false\nvariant: default\n---\n## lines\n### converse\n- Thinking…\n")
+        settings.setdefault("skills_dir", "skills")
+        settings.setdefault("library_dir", os.path.join(REPO, "library"))
+        services = kokoro_setup.build(settings, **kw)
+        model, core = services.model, services.core
+        run = core.run
+        core.run = lambda task, inputs, **more: run(task, inputs, **{"functions": {"converse": lambda text: model.chat([{"role": "user", "content": text}])}, **more})
+        return services
+
+
+class _KokoroModelAdapter:
+    """IF-409 real side (G-V4.KOKORO.SEAMS T-04, A-355): the core's own `pipeline_model` objects, ModelProfiles, ModelTurns and OllamaModel behind a TurnClient, over a scripted
+    client that stands for the model server (no server, no tokens). `replies`, `unreachable` and `calls` are the scripted client's, as the mock has them; the core's
+    `ModelServerUnreachable` is turned into the mock's class, the only thing the adapter translates."""
+    def __init__(self):
+        import pipeline_model
+        adapter = self
+
+        class Client:
+            def chat(self, model=None, messages=None, format=None, options=None, **more):
+                if adapter.unreachable:
+                    raise ConnectionError("no model server")
+                adapter.calls.append({"model": model, "options": options or {}, "messages": messages, "schema": format})
+                text = adapter.replies.pop(0) if len(adapter.replies) > 1 else adapter.replies[0]
+                return {"message": {"content": text}, "prompt_eval_count": sum(len(str(m)) // 4 + 1 for m in messages), "eval_count": len(text) // 4 + 1}
+        self.replies, self.unreachable, self.calls = ["scripted reply"], False, []
+        self.turns = pipeline_model.ModelTurns()
+        self.profiles = pipeline_model.ModelProfiles({"light": ("light-model", {"temperature": 0}), "full": ("full-model", {"temperature": 0}), "tiny": ("tiny-model", {})}, "light")
+        self._model = pipeline_model.OllamaModel.from_profiles(pipeline_model.TurnClient(Client(), self.turns, "chat"), self.profiles)
+        self._unreachable = pipeline_model.ModelServerUnreachable
+
+    def chat(self, messages, schema=None, model=None, profile=None, options=None):
+        return self.chat_with_usage(messages, schema, model, profile, options)[0]
+
+    def chat_with_usage(self, messages, schema=None, model=None, profile=None, options=None):
+        from if_409_model_access import ModelServerUnreachable      # the contract's error class: the adapter only turns the core's into it
+        try:
+            return self._model.chat_with_usage(messages, schema, model, profile, options)
+        except self._unreachable as err:
+            raise ModelServerUnreachable() from err
+
+
+class _KokoroContextAdapter:
+    """IF-408 real side (G-V4.KOKORO.SEAMS T-03, A-354): the services `kokoro_setup.build` returns on a temporary folder, with a scripted model that finds one item per
+    line of the document (the stored workflow `context.build` runs for real, with its quote checks). The mock's synchronous runs are the real runs plus a wait;
+    `graphs[id]["version"]` is the stored current version, `confirm` is a change through the graph model that removes the `proposed` mark, `build` is the runs' builder."""
+    def __init__(self):
+        import json
+        import tempfile
+        import kokoro_setup
+        adapter = self
+
+        class Model:
+            def chat(self, messages, schema=None, model=None, profile=None, options=None, **more):
+                props = (schema or {}).get("properties", {})
+                if "entities" in props:
+                    return json.dumps({"entities": [{"name": line, "quote": line} for line in adapter.lines], "relations": []})
+                if "definitions" in props:
+                    return json.dumps({"definitions": [], "facts": []})
+                if "verdict" in props:
+                    return json.dumps({"verdict": "supported", "reason": "scripted", "confidence": 0.9})
+                return "ok"
+        self.lines = []
+        root = tempfile.mkdtemp()
+        self.services = kokoro_setup.build({"root": root, "data_dir": root, "skills_dir": os.path.join(REPO, "skills"), "library_dir": os.path.join(REPO, "library")},
+                                           model=Model())
+        self.builder_runs = _ContextRuns(self)
+        self.graphs = _ContextGraphs(self.services)
+
+    @property
+    def build(self):
+        return self.services.builder_runs.build
+
+    @build.setter
+    def build(self, value):
+        self.services.builder_runs.build = value
+
+    def add_graph(self, graph_id, kind="context", nodes=(), budget=None):
+        doc = {"id": graph_id, "kind": kind, "context_graph_id": "", "testbench_id": "", "description": "", "nodes": [], "edges": []}
+        if kind == "context":
+            doc.update(categories=[], relations=[])
+            if nodes:
+                doc["categories"] = [{"id": "item", "fields": [{"name": "name", "input": "text", "required": True}, {"name": "source", "input": "text", "required": True}]}]
+                doc["nodes"] = [{"id": n["id"], "data": {"type": "item", "source": "contract: " + n["data"]["name"], **n["data"]}} for n in nodes]
+            if budget is not None:
+                doc["budget"] = budget
+        saved = self.services.graphs.save_graph(doc)
+        assert saved.saved, saved
+
+    def confirm(self, graph_id, node_id):
+        graph = self.services.graphs.read_graph(graph_id)
+        for node in graph["nodes"]:
+            if node_id in (node["id"], (node["data"].get("proposed") or {}).get("original", {}).get("id")):
+                node["data"].pop("proposed")
+        return self.services.graphs.save_graph(graph).version
+
+    def read_context(self, descriptor, question):
+        return self.services.read_context(descriptor, question)
+
+
+class _ContextRuns:
+    """`builder_runs` of the real services; `start` tells the scripted model the document's lines, `result` waits for a run in the background"""
+    def __init__(self, owner):
+        self._owner, self._runs = owner, owner.services.builder_runs
+
+    def start(self, name, data, graph_id, model, account):
+        self._owner.lines = [x.strip() for x in data.decode("utf-8", "replace").splitlines() if x.strip()]
+        import graph_service
+        from if_408_context_graphs import BuilderRefused      # the contract's error class: the adapter only turns the core's into it
+        try:
+            return self._runs.start(name, data, graph_id, model, account)
+        except graph_service.BuilderRefused as err:
+            raise BuilderRefused(err.status, err.code, err.detail) from err
+
+    def result(self, run):
+        import time
+        for _ in range(600):
+            found = self._runs.result(run)
+            if found is None or found["state"] != "running":
+                return found
+            time.sleep(0.05)
+        return self._runs.result(run)
+
+
+class _ContextGraphs:
+    def __init__(self, services):
+        self._services = services
+
+    def __getitem__(self, graph_id):
+        return {"version": self._services.reader.read_graph(graph_id)["current"]}
 
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -923,4 +1100,12 @@ def real_subject(interface, **options):
         return _ToolCallsAdapter()
     if interface == "IF-104":
         return _GraphApiAdapter()
+    if interface == "IF-406":
+        return _KokoroSetupAdapter()
+    if interface == "IF-407":
+        return _KokoroRegistryAdapter()
+    if interface == "IF-408":
+        return _KokoroContextAdapter()
+    if interface == "IF-409":
+        return _KokoroModelAdapter()
     return None

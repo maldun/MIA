@@ -1,7 +1,7 @@
 """
-The model of the pipelines: MIA's Ollama server behind the small interface the runner uses, chat(messages, schema, model, profile, options) -> text.
+The model access of the core (IF-409): an Ollama server behind the small interface the runner uses, chat(messages, schema, model, profile, options) -> text.
 The skill names a model profile ("full", "light", "current" = what the chat uses right now) or a model name; answers with a schema are requested as
-constrained JSON (Ollama's `format`). The conversation history of MIA is not touched: the stages are separate, narrow requests.
+constrained JSON (Ollama's `format`). The conversation history of a chat is not touched: the stages are separate, narrow requests.
 
 One model server serves everybody (CON-2: one model loaded on the 16 GB card): ModelTurns lets one call run at a time (REQ-RUN-010), the waiting ones
 in the order they came, and a waiting chat call before any waiting background call, so a long task yields the server between its calls (REQ-RUN-009).
@@ -108,7 +108,47 @@ class TurnClient:
             self._turns.release()
 
 
+class ModelProfiles:
+    """the model profiles as a value (G-V4.KOKORO prototype, finding 4): {profile name: (model name, options)} and the one that is current. `lookup` and `current` are what
+    OllamaModel asks; `switch` is the model switch as an operation.
+    MIA's Communicator holds this value for her chat (D-975, no second table); an agent without a Communicator builds it from its settings."""
+
+    FULL, LIGHT, TINY = "full", "light", "tiny"
+
+    def __init__(self, profiles, current=None):
+        if not profiles:
+            raise ValueError("at least one model profile")
+        self.profiles = {name: (model, options) for name, (model, options) in profiles.items()}
+        self.profile = current if current in self.profiles else next(iter(self.profiles))
+
+    @classmethod
+    def from_settings(cls, cfg):
+        """the table of the settings `version`, `llm_options` (the full model), `version_light`, `llm_options_light`, `version_tiny`, `llm_options_tiny`, and `default_profile`"""
+        found = {cls.FULL: (cfg.get("version", "llama3.2"), cfg.get("llm_options"))}
+        for name, suffix in ((cls.LIGHT, "_light"), (cls.TINY, "_tiny")):
+            if cfg.get("version" + suffix) is not None:
+                found[name] = (cfg["version" + suffix], cfg.get("llm_options" + suffix))
+        return cls(found, cfg.get("default_profile"))
+
+    def lookup(self, profile):
+        return self.profiles.get(profile)
+
+    def current(self):
+        return self.profiles[self.profile]
+
+    def switch(self, profile):
+        """the model switch as an operation (REQ-KOK-025): an unknown profile is a ValueError and the current one stays; unloading the old model is left to the caller"""
+        if profile not in self.profiles:
+            raise ValueError("unknown model profile: %s" % (profile,))
+        self.profile = profile
+
+
 class OllamaModel:
+    @classmethod
+    def from_profiles(cls, client, profiles, **kwargs):
+        """a model that reads its profiles from a ModelProfiles value, so a switch of the value counts at the next call; no Communicator needed"""
+        return cls(client, profiles.lookup, profiles.current, **kwargs)
+
     def __init__(self, client, profile_lookup, current, keep_alive=None, think=False):
         """client: ollama Client; profile_lookup(profile) -> (model name, options) or None; current() -> (model name, options)"""
         self.client = client

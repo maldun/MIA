@@ -21,13 +21,13 @@ import tempfile
 from datetime import datetime, timezone
 
 try:
-    from . import graph_rule_set, record_tables
+    from . import core_tables, graph_rule_set
     from .graph_model import GraphModel
     from .storage import Storage, StorageError, table_definitions
     from .storage_files import FileBackend
 except ImportError:  # used as plain script / in tests
     import graph_rule_set
-    import record_tables
+    import core_tables
     from graph_model import GraphModel
     from storage import Storage, StorageError, table_definitions
     from storage_files import FileBackend
@@ -133,7 +133,7 @@ def _problems(model, table, record_id, n, entry):
         return None, [converted["refused"]]
     problems = _check(model, converted["graph"])
     if not problems:
-        refused = record_tables.validate("graph_changes", _migrate_record(record_id, n, table, n, entry))
+        refused = core_tables.validate("graph_changes", _migrate_record(record_id, n, table, n, entry))
         problems = [refused] if refused else []
     return converted["graph"], problems
 
