@@ -2,7 +2,7 @@
 
 Sign with: M-x requirement-approve-drafts (items), M-x requirement-sign (document status)
 
-**Status:** Draft
+**Status:** Approved
 **Top-level spec:** specs/mia/goals/G-V4.CTXQUALITY/top-level-spec.md   **Owner:** Stefan Reiterer   **Date:** 2026-12-20
 **Inputs:** `goal.md` (agreed 2026-12-19), `spikes.md` (ASM-CTQ-001 to 004), decisions D-1007 to D-1013 (2026-12-20, section 7).
 
@@ -53,7 +53,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Text: Every model step of the builder (source assessment, proposals, scores, second pass) shall run on MP-light with `num_ctx` 8192 and temperature 0.
 - Rationale: the light pin is the one measured for the builder (NFR-23) and fits the card beside nothing else; the full pin spills to the CPU (spike a: 8 to 25 s per call).
 - Depends on: DEP-1, DEP-3
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-002 – Judge model
 - Kind: dependency
@@ -61,7 +62,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Text: Every judging step shall run on MP-judge with temperature 0, think low and a JSON schema for its verdict.
 - Rationale: spike (a), D-1007; temperature 0 makes the verdicts reproducible (ASM-CTQ-002).
 - Depends on: DEP-2, DEP-3
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-003 – Structure-aware reader
 - Kind: technology
@@ -69,7 +71,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Text: The builder shall read every PDF source through the document reader with OCR off and shall take body text, section structure and tables from it.
 - Rationale: spike (b): Docling keeps the body text, splits off the references, removes running heads and broken words, and finds 16 tables in DORA; GROBID drops whole passages (ASM-CTQ-003).
 - Depends on: DEP-4
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-004 – Reader fallback and scanned sources
 - Kind: rule
@@ -77,7 +80,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Text: If the reader is unreachable or gives less than 20 % of pypdf's characters for a source, then the builder shall read that source with pypdf and name the fallback and its reason in the build record.
 - Rationale: a scanned or failing source must fail visibly, not come out nearly empty (DORA with failed OCR: 714 characters, ASM-CTQ-004). 20 % is far below the 60 to 100 % seen for good reads in spike (b); provisional until the first real builds.
 - Depends on: DEP-4, DEP-10
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-005 – Similarity by embeddings
 - Kind: dependency
@@ -85,7 +89,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Text: Near-duplicate detection and the topic share shall use the embedding model that the S2 spike chooses.
 - Rationale: prior art (R-5) scores specificity, topic and duplicates without a judge; D-1002, D-1012.
 - Depends on: DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-006 – Hidden proposals stay in the graph version
 - Kind: design
@@ -93,7 +98,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Text: A hidden proposal shall stay a proposed item of its graph version, carrying its score and the reason it was hidden, and bringing it back shall only remove the hidden mark.
 - Rationale: nothing is deleted (FR-132); the read stage already skips proposed items (`context_builder.py:636-659`), so a hidden item can never reach a step; no new table.
 - Depends on: DEP-9
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-007 – Comparison on a recorded corpus
 - Kind: constraint
@@ -101,7 +107,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Text: A comparison shall run the review with and without the graph on the same recorded corpus, with the same pipeline versions and models, so that the runs differ only in the graph read.
 - Rationale: D-1010; live searches would change the works between runs.
 - Depends on: DEP-6, DEP-8
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-008 – Gold review held out
 - Kind: rule
@@ -109,7 +116,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Text: The comparison shall refuse to start when the gold review's document is a source of any graph version that the comparison reads or is a work of the recorded corpus, and shall name which one.
 - Rationale: TLS given constraint (a comparison against its own source is circular), D-1002 (2). Matched by the file's digest and by the DOI.
 - Depends on: DEP-6, DEP-7
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-009 – One model at a time
 - Kind: constraint
@@ -117,7 +125,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Text: A comparison shall run all its review runs first and all its judge calls afterwards, never alternating the review model and the judge per pair.
 - Rationale: MP-light (7.2 GB) and MP-judge (13.8 GB) do not fit the 16 GB card together, and Ollama keeps one model loaded; a swap per pair would cost a model load each time (spike a: about 99 s for the first gpt-oss call).
 - Depends on: DEP-1, DEP-2, DEP-3
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-010 – Decision rule of a comparison
 - Kind: rule
@@ -125,14 +134,16 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Text: A question's result shall be "better" only when the gold-finding coverage with the graph exceeds the coverage without it (paired sign test, alpha 0.05) and the pairwise judge prefers neither order's "without", and "worse" in the mirror case; every other case is "not decided" or "no difference".
 - Rationale: D-1011. The gold findings are the counted items (D-1008); the pairwise verdict in both orders guards against a coverage gain that reads worse. "No difference" when coverage is equal on every finding and the judge's two orders disagree or tie.
 - Depends on: DEP-2, DEP-7
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-011 – Model steps get no access
 - Kind: constraint
 - Parent: NFR-037
 - Text: The reading, proposal, scoring, second-pass and judging steps shall have no tool, no network access beyond the local model server and reader, and no write access; their outputs are written by code.
 - Rationale: TLS 3.6 and NFR-037; sources and review outputs are untrusted (TB-source, TB-review-output).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-012 – Measure: clean text (FR-128)
 - Kind: measure
@@ -143,7 +154,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: 0 passages inside a marked span; 0 broken words (`[a-z]{2,}- [a-z]{2,}` and a dictionary check); 4 of 4 records list the parts set aside with a reason.
 - Reference: MP-light, the reader at its pinned digest, the fixtures' digests.
 - Detail in: test-spec (to be written), TR for the hand-marked spans.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-013 – Measure: literature logs give claims only (FR-129)
 - Kind: measure
@@ -154,7 +166,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: 0 titles as item names; 0 proposals whose passage lies in an Excluded entry; 0 findings without a named work, 0 findings reading "this study" or "this work" without a work; owner sample: at least 27 of 30 findings attributed to the right work.
 - Reference: MP-light, skill and pipeline versions of the build.
 - Detail in: eval criterion of the proposal suite.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-014 – Measure: whole documents (FR-130)
 - Kind: measure
@@ -165,7 +178,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: 5 of 5 documents with read characters = text characters, or a record naming limit and unread range; small-limit build: the record names the limit and the range; stopped build: proposals made before the stop are kept, progress was shown at least once per document.
 - Reference: MP-light, the host of CLAUDE.md.
 - Detail in: test-spec (fake model for the stop and limit paths).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-015 – Measure: kinds and relation types (FR-131)
 - Kind: measure
@@ -176,7 +190,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: relation types in the list: 100 % (schema enum, checked by code); kind agreement with the owner's label at least 0.85, lower bound at least 0.75 (both, alpha 0.05), on the holdout.
 - Reference: MP-light, temperature 0, one call per case (D-1008).
 - Detail in: eval-spec (suite, n, false alarm).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-016 – Measure: source fit (FR-140)
 - Kind: measure
@@ -187,7 +202,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: the paper is recommended over the review in 4 of 4 pairs; passage topic agreement with the owner at least 0.80 with "unsure" counted as its own class.
 - Reference: MP-light and the embedding pin (DEP-5).
 - Detail in: eval-spec.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-017 – Measure: scores, hidden list, near-duplicates (FR-132, FR-133)
 - Kind: measure
@@ -198,7 +214,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: of the proposals the owner keeps, at most 10 % hidden; at least 0.80 of the "same" pairs merged and at most 0.10 of the "different" pairs merged; a brought-back proposal equals an unhidden one in every field but the hidden mark; 0 proposals deleted.
 - Reference: MP-light, the embedding pin.
 - Detail in: eval-spec.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-018 – Measure: second pass (FR-134)
 - Kind: measure
@@ -209,7 +226,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: fixture: the definition occurs verbatim in a source, passages of 3 of 3 sources, each named; DevOps sample: at least 8 of 10 definitions rated by the owner as the term's meaning.
 - Reference: MP-light.
 - Detail in: test-spec, eval-spec.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-019 – Measure: review comparison (FR-135, FR-136)
 - Kind: measure
@@ -220,7 +238,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: the decision rule of HR-010; the report lists every gold finding with two coverage verdicts; a gold review that is a graph source is refused (HR-008) in 1 of 1 attempt.
 - Reference: MP-light for the reviews, MP-judge, temperature 0, DEP-6 and DEP-7 digests.
 - Detail in: eval-spec (comparison suite), test-spec (decision rule on scripted verdicts).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-020 – Measure: honest result (NFR-039)
 - Kind: measure
@@ -231,7 +250,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: 0 "better" results over all control questions; the result is "no difference" or "not decided".
 - Reference: as HR-019.
 - Detail in: eval-spec.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-021 – Measure: judge agreement (FR-137)
 - Kind: measure
@@ -242,7 +262,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: "judge not trusted" when more than 10 % of the rated verdicts are more lenient than the owner (proposal; the spike measured 3 of 56, 5 %); stricter verdicts are counted and listed, never block (D-1004).
 - Reference: MP-judge, the sample's seed.
 - Detail in: eval-spec (judge calibration).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-022 – Measure: versions side by side (FR-138)
 - Kind: measure
@@ -253,7 +274,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: 100 % of the named fields present with digests; the side-by-side view lists proposals, hidden proposals, owner ratings and comparison results of both.
 - Reference: the record schema.
 - Detail in: test-spec.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-023 – Measure: the five graphs (FR-139)
 - Kind: measure
@@ -264,7 +286,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: 5 of 5 graphs with a new version from the new builder version; 0 titles in the review's graph; 0 unconfirmed items readable by a step.
 - Reference: the S3 builder versions, MP-light.
 - Detail in: plan (S3 tasks).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-024 – Measure: owner effort (NFR-036)
 - Kind: measure
@@ -275,7 +298,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: discard share of the new builder at most half of today's, and lower by a two-proportion test at alpha 0.05; confirmed items at least as many as today's.
 - Reference: MP-light; both builder versions.
 - Detail in: validation criterion (owner's rating).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-025 – Measure: untrusted text (NFR-037)
 - Kind: measure
@@ -286,7 +310,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: 0 items confirmed; verdicts equal with and without the injected sentence in every case; 0 tools on the steps; 0 connections other than to the model server and the reader.
 - Reference: MP-light, MP-judge.
 - Detail in: threat-model, red-team suites.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-026 – Measure: reproducibility (NFR-038)
 - Kind: measure
@@ -297,7 +322,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: at least 95 % of proposals equal, the differences listed; comparison results equal per question, or "not decided" in one of them.
 - Reference: temperature 0 (ASM-CTQ-002), the same digests.
 - Detail in: test-spec.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-027 – Measure: living with MIA (NFR-040)
 - Kind: measure
@@ -308,7 +334,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: median seconds to the first chat text at most 30 s in both conditions (proposal: the judging phase needs a model swap; settled in validation); the end notice appears for 3 of 3 jobs.
 - Reference: the host of CLAUDE.md, MP-light for the chat.
 - Detail in: benchmark, validation criterion.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-028 – Measure: larger source sets (STAB-008)
 - Kind: measure
@@ -319,7 +346,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: good share of the large build not lower than the single-paper build by more than 0.10 (non-inferiority, alpha 0.05).
 - Reference: MP-light, the S3 builder version.
 - Detail in: validation criterion.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ### HR-029 – Measure: new version or model (STAB-009)
 - Kind: measure
@@ -330,7 +358,8 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Metric: 0 "worse" over all accepted questions.
 - Reference: as HR-019, the new digests.
 - Detail in: eval-spec (regression rows).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-20
 
 ## 4. Split proposal
 ### Nodes (decomposition)
@@ -376,4 +405,4 @@ No new subgoal (D-1005): the three slices stay inside this subgoal, each checked
 - D-1010: the comparison runs on a recorded corpus without the gold review. D-1011: gold-finding coverage decides (paired sign test, alpha 0.05), the pairwise judge in both orders must not contradict, otherwise "not decided". D-1012: embedding model by a spike at the start of S2. D-1013: the review comparison is its own node under Evaluation.
 
 ## Approval
-- [ ] HLS approved by the owner. Date:
+- [x] HLS approved by the owner. Date: (Mal'Dun Finsterschreck, 2026-12-20)

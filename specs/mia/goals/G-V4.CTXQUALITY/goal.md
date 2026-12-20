@@ -111,7 +111,7 @@ None new. The read stage `code.read_context@1` and the descriptor `descriptor.co
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | 2026-12-19: `research.md`, questionnaires D-1001 to D-1005, `top-level-spec.md` (FR-128 to FR-140, NFR-036 to NFR-040, STAB-008, STAB-009) approved by the owner, `architecture.sysml` checked; no prototype (D-1003 (4)); handover `handover-2026-12-19-explore-done.md` |
-| Plan | open | 2026-12-19: step 0 (this record) agreed by the owner. 2026-12-20: spikes done (`spikes.md`, ASM-CTQ-001 to 004, D-1007 to 1009); HLS drafted (`high-level-spec.md`, HR-001 to 029, D-1010 to 1013), waiting for the owner's approval |
+| Plan | open | 2026-12-19: step 0 (this record) agreed by the owner. 2026-12-20: spikes done (`spikes.md`, ASM-CTQ-001 to 004, D-1007 to 1009); HLS (`high-level-spec.md`, HR-001 to 029, D-1010 to 1013) approved by the owner 2026-12-20; next step 1b (requirements, S1 first) |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |
