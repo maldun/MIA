@@ -1,0 +1,25 @@
+# Plan of G-V4.CTXQUALITY
+
+Line of work: branch `goal/v4.ctxquality`, worktree `.claude/worktrees/goal-v4-ctxquality`. Slices: S1a (shared review steps, A-342, D-1017), then S1 (review comparison), S2, S3. This file holds S1a; S1's tasks follow when S1a is merged into the line of work.
+
+Draft by the agent, 2026-12-20, for the owner's approval.
+
+## Slice S1a: shared review steps
+
+Requirements REQ-CTQ-034 to REQ-CTQ-054 (approved, open: D-1018), measure HR-030, red tests `tests/acceptance/test_review_search_steps.py`, `test_read_step.py`, `test_review_core_term_and_measure.py` (commit 3d68a6da). Each task is test first, implemented by `mia-implementer` (Sonnet) with a full brief, reviewed and committed by the main session. Model runs and live OpenAlex only by the main session after `ListAgents`.
+
+| Task | What | Requirements | Green when | Files it may touch | Depends on |
+|---|---|---|---|---|---|
+| T-S1a-01 | OpenAlex access: key from the keyring or a 0600 secret file; sent as a header on OpenAlex requests only; never in URLs, cache keys or the web log; no retry on a used-up daily budget, the reset time kept for the record | REQ-CTQ-050, 051, 052, 053 (budget detection part) | TC-CTQ-019, TC-CTQ-020 green; `tests/test_scholar*.py` still green | `openalex_access.py`, `scholar.py` (ApiHttp, OpenAlexClient) | – |
+| T-S1a-02 | Search step: queries with the core term, two OpenAlex searches per query, empty concepts left out (also in `review_stages.build_queries`), stop at a used-up budget | REQ-CTQ-034, 035, 036, 053 | TC-CTQ-017, TC-CTQ-018 green; the review's existing tests green | `extensions/review/review_steps.py`, `extensions/review/review_stages.py` | T-S1a-01 |
+| T-S1a-03 | Snowball and order: seeds by the core term, references and citing works by the cut-off, links; the score order and the abstract limit; `collect` = search + snowball + order | REQ-CTQ-037 to 041 | TC-CTQ-021, TC-CTQ-022 green | `extensions/review/review_steps.py` | T-S1a-02 |
+| T-S1a-04 | Reader: Docling (OCR off) through the docling-serve container of DEP-4, pdftotext in the wall as fallback (missing or over 120 s), reader B's rules (small caps, headings, body end with the guard, conclusion), parts of a quarter of the context | REQ-CTQ-043 to 049 | TC-CTQ-025, TC-CTQ-026 green; TC-CTQ-024 green on the owner's host with Docling (19 of 19, 19 of 19) | `paper_reader.py`, `pdf_text.py` (only to reuse the wall), `fulltext.py` (call the reader) | – (Docling image: the owner pulls it) |
+| T-S1a-05 | Core term in the keyword step: schema field `core_term` (required), prompt line, `review_models.plan_keyword_plan`; bump review_keywords and its pipeline | REQ-CTQ-054 | TC-CTQ-027 (schema) green; real part run by the main session afterwards | `library/nodes/view.review_keywords/4.json`, `library/pipelines/review.keywords/4.json`, `skills/review_keywords.md`, `extensions/review/review_models.py` | – |
+| T-S1a-06 | Library entries and wiring: `code.review_search`, `code.review_snowball`, `code.review_order`, `code.read_paper` as library nodes; the review workflow and the CTXQUALITY corpus recording use them with one version; REQ-WFM-018's report names the new flow (TC-WFM-018 re-verified) | REQ-CTQ-042, REQ-WFM-018 | TC-CTQ-023 green; the review's tests and TC-WFM-018 green | `library/nodes/code.*`, `library/pipelines/review.*`, `extensions/review/review_stages.py`, `review_run` wiring | T-S1a-03, 04, 05 |
+| T-S1a-07 | Deploy and measure: the key as a podman secret (`/run/secrets/openalex_key`) and the docling-serve image in the setup; then the main session runs TC-CTQ-027 (MP-light) and TC-CTQ-028 (live OpenAlex, at most $0.50) | HR-030, REQ-CTQ-052, 054 | TC-CTQ-027 12 of 12; TC-CTQ-028 at least 45 of 102 | setup scripts, `setup_cfg.example.json` (no secret in it) | T-S1a-06 |
+
+Order: 01 → 02 → 03; 04 and 05 in parallel with them; 06 after 03, 04, 05; 07 last.
+
+**Demonstrator after S1a:** a live review on a DevOps question finds and orders the field's studies (about half of amaro's within the screening limit instead of about one in ten), reads their PDFs with correct introduction and conclusion, and names a used-up OpenAlex budget in its report.
+
+**Needs from the owner:** approval of this task cut; pulling the docling-serve image pinned in DEP-4 (podman, before T-S1a-04's host check); the podman secret with the OpenAlex key (T-S1a-07).
