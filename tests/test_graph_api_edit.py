@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "helpers"))
 
 import accounts                              # noqa: E402
 import graph_api_v2                          # noqa: E402
+import graph_edit                            # noqa: E402
 import graph_model                           # noqa: E402
 from markers import mark                     # noqa: E402
 from mia_storage import Storage                  # noqa: E402
@@ -143,7 +144,7 @@ class HeaderEntriesUnit(Stored):
         before = {"id": "c", "kind": "context", "description": "a", "budget": {"steps": 1}, "categories": [], "nodes": [], "edges": []}
         after = dict(before, description="b", budget={"steps": 2}, nodes=[{"id": "x", "data": {"type": "claim"}}])
         # When the entries are derived
-        entries = graph_api_v2.derive(before, after)
+        entries = graph_edit.derive(before, after)
         # Then the header entries come last, description first, with before and after
         self.assertEqual([(e["op"], e["target"]) for e in entries], [("add_step", "x"), ("change_header", "description"), ("change_header", "budget")])
         self.assertEqual((entries[2]["before"], entries[2]["after"]), ({"steps": 1}, {"steps": 2}))
@@ -157,7 +158,7 @@ class HeaderEntriesUnit(Stored):
         # Given a workflow graph without a description and one with it
         before = {"id": "w", "nodes": [], "edges": []}
         # When / Then
-        self.assertEqual(graph_api_v2.derive(before, dict(before, description="now")),
+        self.assertEqual(graph_edit.derive(before, dict(before, description="now")),
                          [{"op": "change_header", "target": "description", "before": None, "after": "now", "reason": None}])
 
     @mark.req("REQ-API-078")

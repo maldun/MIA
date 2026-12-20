@@ -665,9 +665,14 @@ class StoredContexts:
         self.graphs = graphs
 
     def read(self, graph, version=None):
-        if version is None:      # the number first, then that version: a save in between does not mix two versions
-            version = self.graphs.graph_versions(graph)[-1]["version"]
-        found = self.graphs.read_graph(graph, version)
+        try:
+            if version is None:      # the number first, then that version: a save in between does not mix two versions
+                version = self.graphs.graph_versions(graph)[-1]["version"]
+            found = self.graphs.read_graph(graph, version)
+        except Exception as err:      # the storage layer's StorageError, matched by its code: this module needs no storage layer
+            if getattr(err, "code", None) != "not_found":
+                raise
+            raise ValueError("no such context graph: %s" % graph) from err      # REQ-KOK-019: a plain error
         return {"version": version, "header": {k: found[k] for k in _CONTEXT_HEADER if k in found}, "nodes": found["nodes"], "edges": found["edges"]}
 
 

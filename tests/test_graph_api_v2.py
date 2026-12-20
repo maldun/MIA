@@ -12,6 +12,8 @@ from flask import Flask                      # noqa: E402
 
 import accounts                              # noqa: E402
 import graph_api_v2                          # noqa: E402
+import graph_edit                            # noqa: E402
+import graph_service                         # noqa: E402
 import graph_model                           # noqa: E402
 from markers import mark                     # noqa: E402
 from mia_storage import Storage                  # noqa: E402
@@ -175,7 +177,7 @@ class Reading(Stored):
         graph["nodes"] += [dict(graph["nodes"][1]), dict(graph["nodes"][1])]
         graph["edges"].append({"id": "e2", "from": "step.a", "to": "var.gone", "data": {}})
         # When its problems are named
-        found = graph_api_v2.problems_of(graph)
+        found = graph_edit.problems_of(graph)
         # Then the duplicate is named once and the missing end once
         self.assertEqual(found, [{"problem": "duplicate_step", "step": "step.a"},
                                  {"problem": "missing_step", "connection": "e2", "step": "var.gone", "end": "to"}])
@@ -186,7 +188,7 @@ class Reading(Stored):
         # Given a context graph
         graph = {"kind": "context", "nodes": [{"id": "c.a", "data": {"type": "transform", "toolbox_id": "tool.a"}}, {"id": "c.b", "data": None}], "edges": []}
         # When its steps are described
-        steps = graph_api_v2.steps_of(graph, toolbox=None)
+        steps = graph_service.steps_of(graph, toolbox=None)
         # Then only the kind is given, unknown where none is stored
         self.assertEqual(steps, {"c.a": {"kind": "transform"}, "c.b": {"kind": "unknown"}})
 
@@ -247,7 +249,7 @@ class Saving(Stored):
         after = {**before, "nodes": [before["nodes"][1], {"id": "var.new", "data": {"type": "data"}}],
                  "edges": [{"id": "e2", "from": "var.new", "to": "step.a", "data": {}}]}
         # When the entries are derived
-        entries = graph_api_v2.derive(before, after)
+        entries = graph_edit.derive(before, after)
         # Then the step removal carries its connection, then the addition, then the new connection
         self.assertEqual([(e["op"], e["target"]) for e in entries], [("remove_step", "var.in"), ("add_step", "var.new"), ("add_connection", "e2")])
         self.assertEqual(entries[0]["connections"], [{"id": "e1", "from": "var.in", "to": "step.a", "data": {}}])
@@ -401,7 +403,7 @@ class CheckRestoreArrange(Stored):
         self.assertEqual(answers, [(422, {"error": "invalid", "detail": d}) for d in ("positions", "positions", "var.in", "var.in")])
         self.assertEqual(self.web.get("/api/v2/graphs/g.one/arrangement").get_json(), {"positions": None})
         # And an infinite number is refused by the place check itself (JSON cannot carry it)
-        self.assertFalse(graph_api_v2.a_place({"x": float("inf"), "y": 0}))
+        self.assertFalse(graph_service.a_place({"x": float("inf"), "y": 0}))
 
 
 
