@@ -191,3 +191,17 @@ The one miss of B and C is w20: no conclusion heading, only a closing paragraph 
 | concepts ANDed (empty concept left out) | 10 / 50 | 2 / 5 | 79 / 375 | 24 % / 22 % |
 
 Keyword plus DevOps with 50 results reaches two thirds of the tuning half with fewer works than today's 50-result search finds about a fifth with. The AND of all concepts is too narrow and drops out. OpenAlex key: `secret-tool store --label="OpenAlex API key" service openalex user mia`, sent only to OpenAlex as a header; $1 a day (search $0.001, list $0.0001, single lookup free).
+
+**Experiment 2 (2026-12-20, `spikes/search_experiment2.py`, OpenAlex only, keyword plus "DevOps", 51 queries, $0.33):** tuning recall of 51.
+
+| OpenAlex variant | Results | Tuning recall | Works | Mention DevOps |
+|---|---|---|---|---|
+| default search (today's client) | 50 | **32** | 1512 | 65 % |
+| title and abstract only | 50 | 15 | 728 | 96 % |
+| title and abstract only | 200 | 27 | 1178 | 96 % |
+| title and abstract, 5 topics from a first pass | 50 / 200 | 16 / 27 | 701 / 1115 | 96 % |
+
+- OpenAlex alone gives 32 of the 34 that all four sources found in experiment 1, with 1512 instead of 2458 works: the other three sources add little.
+- Title-and-abstract search is cleaner (96 % about DevOps) but misses studies that name DevOps only in the full text; at 200 results it finds 27.
+- The topic filter changes nothing: the search already stays inside those topics.
+- The two best variants find partly different studies: default 50 and title-and-abstract 200 together reach 39 of 51 (12 only by default, 7 only by title and abstract).
