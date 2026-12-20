@@ -19,6 +19,7 @@ services:
       MIA_PUBLIC_HTTPS_PORT: ${MIA_HTTPS_PORT:-8586}      # the pages that come through the https service may use the socket
       MIA_PUBLIC_HOSTS: ${MIA_PUBLIC_HOSTS:-}              # addresses of this machine for other devices (up.sh fills it with MIA_BIND=0.0.0.0)
       MIA_OLLAMA_HOST: ${OLLAMA_URL:-http://ollama:11434}      # OLLAMA_URL in .env: an Ollama that exists already, see README
+      MIA_DOCLING_URL: http://docling:5001      # the PDF reader (DEP-4 of G-V4.CTXQUALITY); without it the reader falls back to pdftotext and says so
       MIA_DATABASE_URL: ${MIA_DATABASE_URL:-}                  # set by  deploy/up.sh db; read by the Graph app routes (IF-104 v2) when setup_cfg says  "store": "database"  (REQ-API-018); the other tables stay on files (D-139)
     ports:
       - "127.0.0.1:${MIA_PORT:-8585}:8585"        # loopback only, whatever MIA_BIND says: the network gets the https front (REQ-OPR-008)
@@ -90,6 +91,11 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+  # The PDF reader of the review (G-V4.CTXQUALITY DEP-4, D-1016): docling-serve on the CPU, OCR off per request. No published port: only mia calls it.
+  docling:
+    image: quay.io/docling-project/docling-serve-cpu@sha256:9d7a8094bec7f079b086eefb50a58e7bd3e6a03532b8f480af2da9958351ad53      # docling-serve 1.43.0, docling 2.159.0
+    restart: unless-stopped
 
   searxng:
     image: docker.io/searxng/searxng:latest@sha256:2fc7a1ee644edac36b7ab2b7885b83b991720da8d81a03838ddf8c228893ca4e

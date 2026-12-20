@@ -246,6 +246,8 @@ fi
 case "${1:-}" in
   rocm|nvidia) FILES+=(-f "compose.$1.yaml"); shift ;;
 esac
+# the owner's OpenAlex key for the review, only when the podman secret exists (compose.openalex.yaml says how to make it)
+if command -v podman >/dev/null 2>&1 && podman secret exists openalex_key 2>/dev/null; then FILES+=(-f compose.openalex.yaml); fi
 # deploy/up.sh db  (or  deploy/up.sh rocm db): also the PostgreSQL service; the password is made once and kept in .env
 # deploy/up.sh db-only: only the database, started and left alone (no page to wait for); stop it with  deploy/up.sh db down
 DB_ONLY=""
