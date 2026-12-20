@@ -42,6 +42,8 @@ def build_queries(concepts):
     """concepts: {concept: [keyword, ...]} -> {"per_keyword": {keyword: query}, "combined": text}"""
     per_keyword, groups = {}, []
     for words in concepts.values():
+        if not words:
+            continue            # an empty concept would add "()" and break the combined query
         for word in words:
             per_keyword[word] = '"%s"' % word
         groups.append("(" + " OR ".join('"%s"' % w for w in words) + ")")
