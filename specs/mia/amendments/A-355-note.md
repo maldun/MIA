@@ -1,0 +1,11 @@
+# A-355 – real side of IF-409 (model access of the core)
+
+G-V4.KOKORO.SEAMS T-04 (product changes uncommitted at the report, on top of `346b726d`). One protected helper changes: `tests/helpers/contract.py` gets `_KokoroModelAdapter` and a `real_subject` branch for IF-409, so TC-IF-409-01..04 run on the core's own objects instead of skipping. The adapter wraps `pipeline_model`: a `ModelProfiles` with the mock's table, a `ModelTurns`, and an `OllamaModel` behind a `TurnClient` over a scripted client (`replies`, `unreachable`, `calls`, as the mock has them; no server). It translates one thing: the core's `ModelServerUnreachable` into the contract's class. Draft staged outside the repository (`tmp/A-355/tests/helpers/contract.py` of the job, to be copied to `specs/mia/amendments/A-355/tests/helpers/contract.py`), installed by `bash tools/apply_amendment_a355.sh --do`.
+
+## Validity (export of `HEAD` with the T-04 product files and the draft laid over)
+- TC-IF-409: 8 run, OK, none skipped.
+- Planted in `pipeline_model.py`, one at a time: chat queue after background fails -03; `_unreachable` never true fails -02; `switch` of an unknown profile ignored fails -04; a named model that loses to the profile fails -01; no usage counts fails -01.
+- Not caught: a turn that a failed call does not free. The test calls `acquire` from the thread of the failed call, and the holder calling again does not wait for itself, so a leaked turn passes (planted: `finally: pass` in `TurnClient._call` stays green on both sides). REQ-KOK-024 is covered by `tests/test_model_access.py` instead, which takes the turn from another thread (red with the plant, green without). Suggest for the owner: TC-IF-409-02 should take the turn from a second thread (a small amendment of the protected test).
+
+## The product change the real side needed
+- `ModelProfiles.switch` raised nothing for an unknown profile (it returned `False`); REQ-KOK-023 and 025 and the contract want a `ValueError` and an unchanged current profile. It raises now; nothing in the product called the old return value (MIA's `Communicator.set_profile` keeps its own `False`). Unit test `tests/test_model_access.py::Profiles.test_lookup_current_and_switch` (red, then green).
