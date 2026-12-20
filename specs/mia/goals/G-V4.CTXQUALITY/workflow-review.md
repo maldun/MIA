@@ -145,3 +145,13 @@ B's fixes: small caps rejoined ("C ONCLUSION" to "CONCLUSION"); numbered ("VI.",
 What only Docling fixes: the column order (w06) and most split letters in tables (w17).
 
 **Decided (D-1016, owner 2026-12-20):** Docling becomes the PDF reader of the review's full texts as well as of the builder (one reader, S2, D-1009 already approves it); B's rules run on top of whichever reader is used; pdftotext with B's rules stays as the fallback when Docling is not available or a paper takes too long. For the comparison the texts are read once at recording, so the review runs pay nothing; a live review reading 100 full texts takes about 35 minutes longer.
+
+**All 20 Q1 sample papers (the 11 others added, 2026-12-20):** introduction found / conclusion found where it starts.
+
+| Reader | Introduction (19 with a heading) | Conclusion (20) | Notes |
+|---|---|---|---|
+| A today | 11 | 9 | also cut w09 at an early "References" line (a table row): the "truncated text" was the cutter, not the fetch |
+| B small fixes | 19 | 19 | stop rule guarded: References ends the body only when no main section follows; no regression where A was right |
+| C Docling + B's rules | 19 | 19 | a heading Docling made a list item ("- 1 INTRODUCTION", w05) is caught by B's rule; 5 to 21 s per paper |
+
+The one miss of B and C is w20: no conclusion heading, only a closing paragraph "In conclusion"; that case is for stage A's fallback (it picks its sections itself, measure 4).
