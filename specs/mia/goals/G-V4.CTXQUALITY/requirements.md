@@ -18,6 +18,9 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 | 4 | DR | The decision rule per question (HR-010, NFR-039) | REQ-CTQ-019, REQ-CTQ-020, REQ-CTQ-021, REQ-CTQ-022, REQ-CTQ-023 | discuss – decides what "better" means |
 | 5 | SM | Owner sample, stricter and lenient, judge not trusted (HR-021, FR-137) | REQ-CTQ-024, REQ-CTQ-025, REQ-CTQ-026, REQ-CTQ-027 | discuss – the owner's time and the trust rule |
 | 6 | RP | Report, record, reproducibility, job (HR-019, HR-022, HR-026, NFR-040) | REQ-CTQ-028, REQ-CTQ-029, REQ-CTQ-030, REQ-CTQ-031, REQ-CTQ-032 | discuss – what the owner reads |
+| 7 | SS | Shared search steps: keyword with the core concept, two OpenAlex searches, snowball, order, screening limit (HR-030, HR-031, D-1017; proposed with A-342) | REQ-CTQ-034, REQ-CTQ-035, REQ-CTQ-036, REQ-CTQ-053, REQ-CTQ-037, REQ-CTQ-038, REQ-CTQ-039, REQ-CTQ-040, REQ-CTQ-041, REQ-CTQ-042 | discuss – changes what every review finds |
+| 8 | RD | Shared reader: Docling, fallback, cutter rules, texts without headings (FR-128, D-1016; proposed with A-342) | REQ-CTQ-043, REQ-CTQ-044, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048, REQ-CTQ-049 | accept – checked on the owner-checked expected values of 20 papers |
+| 9 | OA | OpenAlex access with the owner's key (proposed with A-342) | REQ-CTQ-050, REQ-CTQ-051, REQ-CTQ-052 | discuss – where a secret lives |
 
 ### REQ-CTQ-001 – Record a corpus once
 - Level: low   Subject: ReviewComparison
@@ -494,3 +497,287 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Verified by: TC-CTQ-015
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new; Approved in batch in Emacs on 2026-12-20
+
+## Slice S1a: shared review steps (proposed with A-342, D-1017)
+
+The owner decided on 2026-12-20 that the improved search and reading become steps shared by the review workflow and the CTXQUALITY workflows, built before the S1 baseline (D-1017). Evidence: `workflow-review.md` sections 9 to 11. These requirements stay Draft until A-342 (scope, N-2.3, eval-spec cost) is approved; their subject parts enter `architecture.sysml` with it.
+
+### REQ-CTQ-034 – Keyword with the core concept
+- Level: low   Subject: SearchStep
+- Node: N-2.3
+- Group: SS
+- Text: When SearchStep searches for a keyword that does not contain the name of the question's first concept, SearchStep shall send the keyword as a phrase followed by that name.
+- Rationale: experiment 1: tuning recall 5 to 17 of 51 at 10 results, 76 % of the works about DevOps
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: first concept "DevOps": keyword "risk management" gives the query '"risk management" DevOps'; keyword "DevOps practices" gives '"DevOps practices"'
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-035 – Two OpenAlex searches per query
+- Level: low   Subject: SearchStep
+- Node: N-2.3
+- Group: SS
+- Text: SearchStep shall send each query to OpenAlex twice, with the default search for 50 results and with the title-and-abstract search for 200 results, both limited to the cut-off.
+- Rationale: experiment 2: the two find different studies, 32 and 27, 39 of 51 together
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with a scripted OpenAlex, one query leads to exactly two requests: search=<q>, per-page 50, and filter title_and_abstract.search:<q>, per-page 200, both with to_publication_date of the cut-off
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-036 – Empty concepts left out
+- Level: low   Subject: SearchStep
+- Node: N-2.3
+- Group: SS
+- Text: If a concept of the keyword plan has no keyword, then SearchStep shall leave that concept out of every query.
+- Rationale: finding of experiment 1: Q4's empty concept gave the combined query 'AND ()'
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: concepts {A: ["x"], B: []}: the combined query is '("x")' and no query contains '()'
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-037 – Seeds
+- Level: low   Subject: SnowballStep
+- Node: N-2.3
+- Group: SS
+- Text: SnowballStep shall take as seeds the found works whose title contains the name of the question's first concept, case ignored.
+- Rationale: experiment 3: 881 seeds held 26 of 51; chosen from the search results, never from a gold list
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: of three found works titled "DevOps adoption", "devops in banks" and "Agile teams", the first two are seeds
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-038 – Snowball both ways
+- Level: low   Subject: SnowballStep
+- Node: N-2.3
+- Group: SS
+- Text: SnowballStep shall collect, for each seed, the works the seed cites and the works citing the seed, each published by the cut-off.
+- Rationale: experiment 3: backward 14, forward 17 of 51 beyond the seeds
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with a scripted OpenAlex, a seed citing W1 (2020) and W2 (2023) and cited by W3 (2021) and W4 (2024) gives W1 and W3 at cut-off 2022-11-30
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-039 – Links counted
+- Level: low   Subject: SnowballStep
+- Node: N-2.3
+- Group: SS
+- Text: SnowballStep shall count for each collected work the number of distinct seeds that it cites or that cite it.
+- Rationale: experiment 3: works linked to at least 3 seeds hold most of the gain
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: W1 cited by seeds S1 and S2 and citing S1 has the count 2
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-040 – Order of the candidates
+- Level: low   Subject: OrderStep
+- Node: N-2.3
+- Group: SS
+- Text: OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title names the first concept.
+- Rationale: experiment 4: this order brings 32 of 51 within 800, search rank alone 19; weights set once, not tuned
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: work A: 3 links, 1 query, no name in title (score 5); work B: 0 links, 1 query, name in title (score 7): B comes first; equal scores by work id
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-041 – Screening limit applied to the order
+- Level: low   Subject: OrderStep
+- Node: N-2.3
+- Group: SS
+- Text: OrderStep shall pass the first works of the order up to the run's abstract limit to the abstract screening and record how many it left out.
+- Rationale: D-1015: 800 abstracts per comparison run; live reviews keep their own limit
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: 1000 candidates and limit 800: the screening receives the first 800 in order, and the record says 200 left out
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-042 – One step version for both workflows
+- Level: low   Subject: WorkflowLibrary
+- Node: N-2.3
+- Group: SS
+- Text: The review workflow and the CTXQUALITY workflows shall call the same versions of SearchStep, SnowballStep, OrderStep and ReadStep.
+- Rationale: D-1017: the improved steps are re-used, not copied
+- Parent: HR-031
+- Priority: Must
+- Verification method: Inspection
+- Acceptance criterion: the library lists each step once; both workflow entries name the same step versions
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-043 – Reader
+- Level: low   Subject: ReadStep
+- Node: N-2.3
+- Group: RD
+- Text: ReadStep shall turn a PDF into text with Docling with OCR off.
+- Rationale: D-1016, D-1009: 19 of 19 introductions and conclusions on the sample, today's reader 11 and 9
+- Parent: FR-128
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the sample PDF w03 gives text with "CONCLUSION" as a heading and no split letters in it
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-044 – Reader fallback
+- Level: low   Subject: ReadStep
+- Node: N-2.3
+- Group: RD
+- Text: If Docling is not available or takes longer than 120 s for one document, then ReadStep shall read it with pdftotext in the sandbox and name the fallback in the record.
+- Rationale: D-1016; Docling took 4 to 66 s per sample paper; 120 s leaves room for long papers
+- Parent: FR-128
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with Docling stopped, w03 is read by pdftotext and the record names the fallback and the reason
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-045 – Split small caps rejoined
+- Level: low   Subject: ReadStep
+- Node: N-2.3
+- Group: RD
+- Text: ReadStep shall join a single capital letter and the capital word that follows it after one space into one word.
+- Rationale: section 9: pdftotext splits IEEE small caps ("C ONCLUSION", "R EFERENCES")
+- Parent: FR-128
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: "VII. C ONCLUSION" becomes "VII. CONCLUSION"; "A B" (two single letters) stays
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-046 – Headings recognised
+- Level: low   Subject: ReadStep
+- Node: N-2.3
+- Group: RD
+- Text: ReadStep shall take as a heading a line that is numbered (Roman or Arabic) or in capitals or a usual section name, unless it starts with Table or Fig or ends with a punctuation mark.
+- Rationale: section 9, reader B; captions and sentences are not headings
+- Parent: FR-128
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the 20 sample papers with expected.json (owner-checked, w20 an outlier), 19 of 19 introductions are found where they start
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-047 – Body end
+- Level: low   Subject: ReadStep
+- Node: N-2.3
+- Group: RD
+- Text: ReadStep shall end the body at the first References, Bibliography, Acknowledgements, Appendix or biography heading after which no introduction, method, results, discussion or conclusion heading follows.
+- Rationale: section 9: w09 had an early "References" line inside a table; the guard keeps the rest
+- Parent: FR-128
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: w09 keeps "VII. CONCLUSION" in the body; w03's body ends at "REFERENCES"
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-048 – Conclusion chosen
+- Level: low   Subject: ReadStep
+- Node: N-2.3
+- Group: RD
+- Text: ReadStep shall mark as the conclusion the last heading containing "conclu", else the last summary, concluding or discussion heading, else the last part of the body.
+- Rationale: section 9: today's fallback took the reference list as the conclusion in 9 of 9 papers
+- Parent: FR-128
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: on the 20 sample papers, 19 of 19 conclusions start where expected.json says (w20 an outlier)
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-049 – Texts without headings
+- Level: low   Subject: ReadStep
+- Node: N-2.3
+- Group: RD
+- Text: If a text has no recognised heading, then ReadStep shall split it at paragraph ends into parts of at most a quarter of the reading model's context length.
+- Rationale: owner 2026-12-20 (section 5 a): chunks sized for the model; MP-light 8192 tokens gives 2048
+- Parent: FR-128
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a 10000-token text without headings for a model with 8192 tokens gives parts of at most 2048 tokens, each ending at a paragraph end
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-050 – OpenAlex key sent as a header
+- Level: low   Subject: OpenAlexAccess
+- Node: N-2.3
+- Group: OA
+- Text: Where the owner has stored an OpenAlex key, OpenAlexAccess shall send it in the Authorization header of every OpenAlex request.
+- Rationale: OpenAlex without a key: about 100 searches a day per IP, one review makes about 80; with the owner's free key $1 a day
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with a stored key "k1", every scripted OpenAlex request carries "Authorization: Bearer k1"; with none, no such header
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-051 – Key kept out of URLs, cache and log
+- Level: low   Subject: OpenAlexAccess
+- Node: N-2.3
+- Group: OA
+- Text: OpenAlexAccess shall keep the OpenAlex key out of request URLs, response cache keys and the web log.
+- Rationale: the cache key and the web log hold the full URL; a key there would be stored in plain text
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after a run with key "k1", no cache file name, cache key or web-log line contains "k1"
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-052 – Where the key is stored
+- Level: low   Subject: OpenAlexAccess
+- Node: N-2.3
+- Group: OA
+- Text: OpenAlexAccess shall read the key from the keyring entry service openalex, user mia, or, where no keyring is reachable, from a secret file readable only by its owner.
+- Rationale: owner 2026-12-20: stored in the GNOME keyring; the podman container reaches no keyring
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a secret file with mode 0644 is refused with a message naming the file; mode 0600 is read
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
+
+### REQ-CTQ-053 – OpenAlex budget used up
+- Level: low   Subject: SearchStep
+- Node: N-2.3
+- Group: SS
+- Text: If OpenAlex answers that the daily budget is used up, then SearchStep shall send no further OpenAlex request for the rest of the run.
+- Rationale: experiment 1: the budget ran out mid-run; each further query waited and failed
+- Parent: HR-030
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a scripted 429 with "Insufficient budget" on query 3 of 10: queries 4 to 10 send no OpenAlex request; the run's record names the limit and its reset time (REQ-WFM-018 report)
+- Verified by: TC-CTQ-tbd
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; proposed with A-342 (D-1017), Draft until A-342 is approved
