@@ -95,3 +95,7 @@
 | REQ-CTQ-047 | requirement | 7afe5cebae5e | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
 | REQ-CTQ-048 | requirement | b96a52a301a4 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
 | REQ-CTQ-049 | requirement | d23ac3d5e314 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| group:OA | group | a920ce6de5a1 | Stefan Reiterer | 2026-12-20 | approved | open requirements (D-1018); secret file as podman secret decided in the deploy task |
+| REQ-CTQ-050 | requirement | 1bc1247433d6 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:OA: open requirements (D-1018); secret file as podman secret decided in the deploy task |
+| REQ-CTQ-051 | requirement | bd1f6764f735 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:OA: open requirements (D-1018); secret file as podman secret decided in the deploy task |
+| REQ-CTQ-052 | requirement | ecac16ae867e | Stefan Reiterer | 2026-12-20 | approved | group verdict group:OA: open requirements (D-1018); secret file as podman secret decided in the deploy task |
