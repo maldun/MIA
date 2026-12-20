@@ -25,6 +25,7 @@ from MIA.config import default_path as default_config  # noqa: E402
 from MIA import checks, web_tools  # noqa: E402
 from MIA.core import Core  # noqa: E402
 from MIA.library import Library  # noqa: E402
+from MIA.mia_registrations import registry as mia_registry  # noqa: E402
 from MIA.pipeline import Tool  # noqa: E402
 
 SOURCE = "The Eiffel Tower is 330 metres tall, including its antennas. It was completed in 1889 for the World's Fair in Paris."
@@ -65,7 +66,7 @@ def main():
     library = Library(os.path.join(REPO, "library"))
     tools, _, _ = web_tools.build_web_tools(cfg, work)
     core = Core(os.path.join(REPO, "skills"), library, work, tools={n: Tool(*pair) for n, pair in tools.items()},
-                functions=checks.build_web_checks(tools["web_search"][0], tools["fetch_page"][0]))
+                functions=checks.build_web_checks(tools["web_search"][0], tools["fetch_page"][0]), registry=mia_registry())
     if args.list:
         for entry in library.entries("node"):
             if "check" in entry["tags"] and entry.get("applies_to", {}).get("claim_types"):

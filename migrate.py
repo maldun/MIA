@@ -265,11 +265,13 @@ def _skill_core(work):
     try:
         from .core import Core
         from .library import Library
+        from .mia_registrations import registry
     except ImportError:
         from core import Core
         from library import Library
+        from mia_registrations import registry
     here = os.path.dirname(os.path.abspath(__file__))
-    return Core(os.path.join(here, "skills"), Library(os.path.join(here, "library"), None, os.path.join(work, "library.sqlite")), work)
+    return Core(os.path.join(here, "skills"), Library(os.path.join(here, "library"), None, os.path.join(work, "library.sqlite")), work, registry=registry())
 
 
 def _readable_report(path):

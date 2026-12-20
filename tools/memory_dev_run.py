@@ -32,7 +32,7 @@ from MIA.library import Library                          # noqa: E402
 from MIA.pipeline_model import OllamaModel              # noqa: E402
 from MIA.memory_records import MemoryRecords, MemoryRefused, _words    # noqa: E402
 from MIA.storage import Storage                          # noqa: E402
-from MIA.mia_registrations import tables as mia_tables  # noqa: E402
+from MIA.mia_registrations import registry as mia_registry, tables as mia_tables  # noqa: E402
 from MIA.storage_files import FileBackend                # noqa: E402
 from MIA.ollama_remote import ollama_url                 # noqa: E402
 from preflight_agent import pins_from                    # noqa: E402  (the one parser of the pin table)
@@ -139,7 +139,8 @@ def main():
     chosen = (name, options)              # every profile of the skill resolves to the pinned model, as memory_write in tiny mode does (REQ-RUN-059)
     model = OllamaModel(client, lambda p: chosen, lambda: chosen, keep_alive=cfg.get("keep_alive"))
     work = tempfile.mkdtemp()
-    core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library"), os.path.join(work, "user"), os.path.join(work, "library.sqlite")), work, model=model)
+    core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library"), os.path.join(work, "user"), os.path.join(work, "library.sqlite")), work, model=model,
+                registry=mia_registry())
     digest = None
     try:
         digest = next((m.get("digest") for m in client.list().get("models", []) if name in (m.get("model"), m.get("name"))), None)

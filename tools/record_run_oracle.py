@@ -29,6 +29,7 @@ from graph_rule_set import rule_report, run_check                               
 from call_recording import Recording, RecordingModel, RecordingTool, ScriptedModel     # noqa: E402
 from core import Core                                                                  # noqa: E402
 from library import Library                                                           # noqa: E402
+from mia_registrations import registry as mia_registry                                # noqa: E402
 
 INPUTS = {"research": {"question": "When did the Rivertown Bridge open to traffic?"},
           "plan_question": {"question": "Which is older, the Tarn Museum or the company that built the Rivertown Bridge?"},
@@ -79,7 +80,7 @@ def golden():
 def old_run(skill, folder):
     rec = Recording()
     tools = {"web_search": RecordingTool("web_search", lambda **kw: [], rec), "fetch_page": RecordingTool("fetch_page", lambda **kw: {"text": ""}, rec)}
-    core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library")), folder, model=RecordingModel(ScriptedModel(), rec), tools=tools)
+    core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library")), folder, model=RecordingModel(ScriptedModel(), rec), tools=tools, registry=mia_registry())
     result = core.run(skill, INPUTS[skill], started_by="command")
     if result.status != "done":
         sys.exit("the scripted old run of %s ended with %s: %s" % (skill, result.status, result.error))

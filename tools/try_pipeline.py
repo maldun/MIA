@@ -28,6 +28,7 @@ from MIA.library import Library  # noqa: E402
 from MIA.sandbox import create_router  # noqa: E402
 from MIA.pipeline import PipelineError  # noqa: E402
 from MIA.pipeline_model import OllamaModel  # noqa: E402
+from MIA.mia_registrations import registry as mia_registry  # noqa: E402
 
 
 def show(event):
@@ -58,7 +59,7 @@ def main():
     work = tempfile.mkdtemp()
     library = Library(os.path.join(REPO, cfg.get("library_dir", "library")), os.path.join(REPO, cfg.get("user_library_dir", "data/library")),
                       os.path.join(work, "library.sqlite"))
-    core = Core(os.path.join(REPO, cfg.get("skills_dir", "skills")), library, args.runs or work, model=model, functions={"converse": None}, sandbox=create_router(cfg))
+    core = Core(os.path.join(REPO, cfg.get("skills_dir", "skills")), library, args.runs or work, model=model, functions={"converse": None}, sandbox=create_router(cfg), registry=mia_registry())
     problems = core.check()
     for name, found in problems.items():
         print("PROBLEM %s: %s" % (name, "; ".join(found)))
