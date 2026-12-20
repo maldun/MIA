@@ -23,7 +23,7 @@ REAL_NOT_READY = {
     "IF-404": "the real web client and SearXNG are only used in stage 2",
     "IF-406": "the core's set-up is not built yet (G-V4.KOKORO.SEAMS, A-321)",
     "IF-407": "the registration of an agent's parts is not built yet (G-V4.KOKORO.SEAMS, A-321)",
-    "IF-408": "the context graphs as a service of the core are not built yet (G-V4.KOKORO.SEAMS, A-321)",
+    "IF-408": "unused: real_subject gives the core's context graphs (G-V4.KOKORO.SEAMS T-03, A-354)",
     "IF-409": "the model access of the core is not built yet (G-V4.KOKORO.SEAMS, A-321)",
     "IF-410": "the access check of an agent is not handed to the graph web part yet (G-V4.KOKORO.SEAMS, A-321)",
     "IF-405": "the real scholarly APIs are only used in stage 2",
@@ -184,6 +184,96 @@ class _KokoroSetupAdapter:
         run = core.run
         core.run = lambda task, inputs, **more: run(task, inputs, **{"functions": {"converse": lambda text: model.chat([{"role": "user", "content": text}])}, **more})
         return services
+
+
+class _KokoroContextAdapter:
+    """IF-408 real side (G-V4.KOKORO.SEAMS T-03, A-354): the services `kokoro_setup.build` returns on a temporary folder, with a scripted model that finds one item per
+    line of the document (the stored workflow `context.build` runs for real, with its quote checks). The mock's synchronous runs are the real runs plus a wait;
+    `graphs[id]["version"]` is the stored current version, `confirm` is a change through the graph model that removes the `proposed` mark, `build` is the runs' builder."""
+    def __init__(self):
+        import json
+        import tempfile
+        import kokoro_setup
+        adapter = self
+
+        class Model:
+            def chat(self, messages, schema=None, model=None, profile=None, options=None, **more):
+                props = (schema or {}).get("properties", {})
+                if "entities" in props:
+                    return json.dumps({"entities": [{"name": line, "quote": line} for line in adapter.lines], "relations": []})
+                if "definitions" in props:
+                    return json.dumps({"definitions": [], "facts": []})
+                if "verdict" in props:
+                    return json.dumps({"verdict": "supported", "reason": "scripted", "confidence": 0.9})
+                return "ok"
+        self.lines = []
+        root = tempfile.mkdtemp()
+        self.services = kokoro_setup.build({"root": root, "data_dir": root, "skills_dir": os.path.join(REPO, "skills"), "library_dir": os.path.join(REPO, "library")},
+                                           model=Model())
+        self.builder_runs = _ContextRuns(self)
+        self.graphs = _ContextGraphs(self.services)
+
+    @property
+    def build(self):
+        return self.services.builder_runs.build
+
+    @build.setter
+    def build(self, value):
+        self.services.builder_runs.build = value
+
+    def add_graph(self, graph_id, kind="context", nodes=(), budget=None):
+        doc = {"id": graph_id, "kind": kind, "context_graph_id": "", "testbench_id": "", "description": "", "nodes": [], "edges": []}
+        if kind == "context":
+            doc.update(categories=[], relations=[])
+            if nodes:
+                doc["categories"] = [{"id": "item", "fields": [{"name": "name", "input": "text", "required": True}, {"name": "source", "input": "text", "required": True}]}]
+                doc["nodes"] = [{"id": n["id"], "data": {"type": "item", "source": "contract: " + n["data"]["name"], **n["data"]}} for n in nodes]
+            if budget is not None:
+                doc["budget"] = budget
+        saved = self.services.graphs.save_graph(doc)
+        assert saved.saved, saved
+
+    def confirm(self, graph_id, node_id):
+        graph = self.services.graphs.read_graph(graph_id)
+        for node in graph["nodes"]:
+            if node_id in (node["id"], (node["data"].get("proposed") or {}).get("original", {}).get("id")):
+                node["data"].pop("proposed")
+        return self.services.graphs.save_graph(graph).version
+
+    def read_context(self, descriptor, question):
+        return self.services.read_context(descriptor, question)
+
+
+class _ContextRuns:
+    """`builder_runs` of the real services; `start` tells the scripted model the document's lines, `result` waits for a run in the background"""
+    def __init__(self, owner):
+        self._owner, self._runs = owner, owner.services.builder_runs
+
+    def start(self, name, data, graph_id, model, account):
+        self._owner.lines = [x.strip() for x in data.decode("utf-8", "replace").splitlines() if x.strip()]
+        import graph_service
+        from if_408_context_graphs import BuilderRefused      # the contract's error class: the adapter only turns the core's into it
+        try:
+            return self._runs.start(name, data, graph_id, model, account)
+        except graph_service.BuilderRefused as err:
+            raise BuilderRefused(err.status, err.code, err.detail) from err
+
+    def result(self, run):
+        import time
+        for _ in range(600):
+            found = self._runs.result(run)
+            if found is None or found["state"] != "running":
+                return found
+            time.sleep(0.05)
+        return self._runs.result(run)
+
+
+class _ContextGraphs:
+    def __init__(self, services):
+        self._services = services
+
+    def __getitem__(self, graph_id):
+        return {"version": self._services.reader.read_graph(graph_id)["current"]}
 
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -982,4 +1072,6 @@ def real_subject(interface, **options):
         return _KokoroSetupAdapter()
     if interface == "IF-407":
         return _KokoroRegistryAdapter()
+    if interface == "IF-408":
+        return _KokoroContextAdapter()
     return None
