@@ -512,7 +512,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Evaluation
 - Acceptance criterion: on the four DevOps questions with 3 fresh seeds each on MP-light, the first concept's name contains "DevOps" in 12 of 12 runs; a prompt change bumps review_keywords
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-027
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new at the owner's request with the SS verdict; open requirement (D-1018); Approved by the owner in chat on 2026-12-20; change log 2026-12-20: subject named as the model's part ReviewKeywordStep (was KeywordStep)
 
@@ -526,7 +526,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: first concept "DevOps": keyword "risk management" gives the query '"risk management" DevOps'; keyword "DevOps practices" gives '"DevOps practices"'
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-017, TC-CTQ-028
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -540,7 +540,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with a scripted OpenAlex, one query leads to exactly two requests: search=<q>, per-page 50, and filter title_and_abstract.search:<q>, per-page 200, both with to_publication_date of the cut-off
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-017, TC-CTQ-028
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -554,7 +554,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: concepts {A: ["x"], B: []}: the combined query is '("x")' and no query contains '()'
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-017
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -568,7 +568,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: of three found works titled "DevOps adoption", "devops in banks" and "Agile teams", the first two are seeds
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-021, TC-CTQ-028
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -582,7 +582,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with a scripted OpenAlex, a seed citing W1 (2020) and W2 (2023) and cited by W3 (2021) and W4 (2024) gives W1 and W3 at cut-off 2022-11-30
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-021, TC-CTQ-028
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -596,7 +596,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: W1 cited by seeds S1 and S2 and citing S1 has the count 2
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-021, TC-CTQ-028
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -610,7 +610,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: work A: 3 links, 1 query, no name in title (score 5); work B: 0 links, 1 query, name in title (score 7): B comes first; equal scores by work id
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-022, TC-CTQ-028
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -624,7 +624,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: 1000 candidates and limit 800: the screening receives the first 800 in order, and the record says 200 left out
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-022, TC-CTQ-028
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -638,7 +638,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Inspection
 - Acceptance criterion: the library lists each step once; both workflow entries name the same step versions
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-023
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; change log 2026-12-20: subject TaskRuntime, the part that holds the library (was WorkflowLibrary)
 
@@ -653,7 +653,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: the sampley
    PDF w03 gives text with "CONCLUSION" as a heading and no split letters in it
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-024
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -667,7 +667,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with Docling stopped, w03 is read by pdftotext and the record names the fallback and the reason
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-026
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -681,7 +681,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: "VII. C ONCLUSION" becomes "VII. CONCLUSION"; "A B" (two single letters) stays
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-024, TC-CTQ-025
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -695,7 +695,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the 20 sample papers with expected.json (owner-checked, w20 an outlier), 19 of 19 introductions are found where they start
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-024, TC-CTQ-025
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -709,7 +709,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: w09 keeps "VII. CONCLUSION" in the body; w03's body ends at "REFERENCES"
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-024, TC-CTQ-025
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -723,7 +723,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: on the 20 sample papers, 19 of 19 conclusions start where expected.json says (w20 an outlier)
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-024
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -737,7 +737,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a 10000-token text without headings for a model with 8192 tokens gives parts of at most 2048 tokens, each ending at a paragraph end
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-025
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
 
@@ -751,7 +751,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with a stored key "k1", every scripted OpenAlex request carries "Authorization: Bearer k1"; with none, no such header
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-019
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved by the owner in chat on 2026-12-20 (group OA)
 
@@ -765,7 +765,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: after a run with key "k1", no cache file name, cache key or web-log line contains "k1"
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-019
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved by the owner in chat on 2026-12-20 (group OA)
 
@@ -779,7 +779,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a secret file with mode 0644 is refused with a message naming the file; mode 0600 is read
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-020
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved by the owner in chat on 2026-12-20 (group OA)
 
@@ -793,6 +793,6 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a scripted 429 with "Insufficient budget" on query 3 of 10: queries 4 to 10 send no OpenAlex request; the run's record names the limit and its reset time (REQ-WFM-018 report)
-- Verified by: TC-CTQ-tbd
+- Verified by: TC-CTQ-018
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20

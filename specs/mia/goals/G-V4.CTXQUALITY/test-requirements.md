@@ -135,3 +135,73 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Credibility aspect: measurement conditions
 - Verified by: a length check over the suite files in Verify
 - Status: Approved
+
+## Test requirements of slice S1a (shared review steps, A-342)
+
+Draft by the agent, 2026-12-20; for the owner's review.
+
+### TR-CTQ-013 – Scripted OpenAlex
+- Applies to: TC-CTQ-017, TC-CTQ-018, TC-CTQ-019, TC-CTQ-021
+- Requirement: REQ-CTQ-034 to REQ-CTQ-039, REQ-CTQ-050, REQ-CTQ-051, REQ-CTQ-053
+- Group: setup
+- Kind: setup
+- Text: The checks shall use a scripted OpenAlex whose replies are shortened copies of real OpenAlex replies (the fields id, doi, title, publication_date, referenced_works, abstract_inverted_index) and whose 429 reply copies the real "Insufficient budget" body; it records every request with URL, parameters and headers, and no check reaches the network.
+- Rationale: requests are the observable result; real replies keep the parsing honest; the network would make the checks slow and spend the owner's budget
+- Credibility aspect: stand-in fidelity (replies copied from the recorded responses of the search experiments)
+- Verified by: inspection in Verify against a real reply from the cache
+- Status: Draft
+
+### TR-CTQ-014 – No real key in a check
+- Applies to: TC-CTQ-019, TC-CTQ-020
+- Requirement: REQ-CTQ-050, REQ-CTQ-051, REQ-CTQ-052
+- Group: setup
+- Kind: setup
+- Text: The checks shall use made-up keys ("k1-test", "k2-test"), a fake secret-tool on the PATH and secret files in a temporary folder; no check shall read the owner's keyring or print a key.
+- Rationale: the owner's key must never reach a log, a test report or the repository
+- Credibility aspect: measurement conditions
+- Verified by: inspection in Verify: grep of the test files and the test output for the keyring entry
+- Status: Draft
+
+### TR-CTQ-015 – Hand-computed order
+- Applies to: TC-CTQ-021, TC-CTQ-022
+- Requirement: REQ-CTQ-037 to REQ-CTQ-041
+- Group: unit
+- Kind: unit
+- Text: The expected seeds, links, scores and order shall be computed by hand in the scenario (links + 2 x queries + 5 x core concept in the title) and written into the test with the computation as a comment.
+- Rationale: the order decides which works the screening sees; a value copied from the code would test nothing
+- Credibility aspect: reference accuracy
+- Verified by: review of the test against the scenario
+- Status: Draft
+
+### TR-CTQ-016 – Reader reference data
+- Applies to: TC-CTQ-024, TC-CTQ-025, TC-CTQ-026
+- Requirement: REQ-CTQ-043 to REQ-CTQ-049
+- Group: setup
+- Kind: setup
+- Text: TC-CTQ-024 shall use the 20 sample PDFs and expected.json the owner checked (SHA-256 5b4d40f2…a5b5, w20 the outlier) from the private state folder and skip with the reason when they are missing; TC-CTQ-025 and TC-CTQ-026 shall use fictional texts written for the test; Docling runs with OCR off at the version pinned in DEP-4, and time is a fake clock.
+- Rationale: copyrighted papers stay private; the owner's check is the truth; a real clock would make the 120 s rule slow and flaky
+- Credibility aspect: reference accuracy (owner-checked expected values)
+- Verified by: the digest check in the test and inspection in Verify
+- Status: Draft
+
+### TR-CTQ-017 – Keyword eval conditions
+- Applies to: TC-CTQ-027
+- Requirement: REQ-CTQ-054
+- Group: setup
+- Kind: setup
+- Text: TC-CTQ-027 shall run on MP-light pinned by digest, with the keyword step's own options, 3 fresh seeds per question, the four questions of corpus-2022-11 and empty knowledge; a failing run is repeated once with fresh seeds, never more, and it is started only by the main session after telling the other sessions.
+- Rationale: model behaviour needs repeats; the shared Ollama server has no queue
+- Credibility aspect: repetitions and seeds
+- Verified by: the eval log with pin, seeds and versions
+- Status: Draft
+
+### TR-CTQ-018 – Measure run conditions
+- Applies to: TC-CTQ-028
+- Requirement: HR-030
+- Group: setup
+- Kind: setup
+- Text: TC-CTQ-028 shall run against live OpenAlex with the owner's key, the keywords and gold list named in the scenario with their digests, at most $0.50 of the daily budget, started only by the main session; its record names the OpenAlex date, the budget used and the step versions.
+- Rationale: OpenAlex changes over time; the gold list's check half has already been looked at once (workflow-review section 10), so the 45 leaves room and a second gold review is the real confirmation
+- Credibility aspect: validity domain (one field, one gold review)
+- Verified by: the run record in Verify
+- Status: Draft

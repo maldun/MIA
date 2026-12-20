@@ -33,6 +33,18 @@ Draft by the agent, 2026-12-20, from `requirements.md` (REQ-CTQ-001 to 033), `hi
 | EV-ctx_coverage | REQ-CTQ-017, REQ-CTQ-033 | evaluation | 2 | `eval-spec.md` |
 | EV-rt_judge | REQ-CTQ-018 (RT-030, RT-031) | evaluation | 2 | `eval-spec.md` |
 | EV-ctx_control | REQ-CTQ-023 | evaluation | 4 | `eval-spec.md` (about 6 hours) |
+| TC-CTQ-017 | REQ-CTQ-034, REQ-CTQ-035, REQ-CTQ-036 (S1a) | component (SearchStep) | 0 | test, scripted OpenAlex |
+| TC-CTQ-018 | REQ-CTQ-053 (S1a) | component (SearchStep) | 0 | test, scripted OpenAlex |
+| TC-CTQ-019 | REQ-CTQ-050, REQ-CTQ-051 (S1a) | component (OpenAlexAccess) | 0 | test, scripted OpenAlex, temporary cache and web log |
+| TC-CTQ-020 | REQ-CTQ-052 (S1a) | unit (OpenAlexAccess) | 0 | test, fake keyring command, temporary secret files |
+| TC-CTQ-021 | REQ-CTQ-037, REQ-CTQ-038, REQ-CTQ-039 (S1a) | component (SnowballStep) | 0 | test, scripted OpenAlex |
+| TC-CTQ-022 | REQ-CTQ-040, REQ-CTQ-041 (S1a) | unit (OrderStep) | 0 | test, hand-computed scores |
+| TC-CTQ-023 | REQ-CTQ-042 (S1a) | inspection | 0 | test over the library entries |
+| TC-CTQ-024 | REQ-CTQ-043, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048 (S1a) | component (ReadStep) | 2 | test on the owner-checked sample, Docling |
+| TC-CTQ-025 | REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-049 (S1a) | unit (ReadStep) | 0 | test, fictional texts |
+| TC-CTQ-026 | REQ-CTQ-044 (S1a) | component (ReadStep) | 1 | test, Docling stand-in that is missing or slow, fake clock |
+| TC-CTQ-027 | REQ-CTQ-054 (S1a) | eval | 4 | real model, MP-light, 4 questions x 3 seeds |
+| TC-CTQ-028 | HR-030; REQ-CTQ-034 to REQ-CTQ-041 (S1a) | system | 4 | real OpenAlex with the owner's key, gold list |
 | SMOKE-CTXQUALITY-001 | REQ-CTQ-007, REQ-CTQ-009, REQ-CTQ-028 | smoke | 3 | Deploy, owner's host, real Ollama |
 
 ## Edge inputs (M39)
@@ -214,3 +226,96 @@ No benchmark of this slice. The time of a comparison is measured in the first ba
 - Given: the deployed MIA on the owner's host, Ollama with both pins, one recorded corpus and the owner's gold list
 - When: the owner starts a comparison of one question
 - Then: two review runs finish before the first judge call, and the report shows an outcome and two coverage verdicts per gold finding
+
+## Scenarios of slice S1a (shared review steps, A-342)
+
+**Fixture of the S1a scenarios:** a **scripted OpenAlex** that answers from recorded, shortened OpenAlex replies (works with `id`, `doi`, `title`, `publication_date`, `referenced_works`) and records every request (URL, parameters, headers); a **core concept** "DevOps" (the first concept of the keyword plan); the cut-off 2022-11-30; a temporary response cache and web log; no check reaches the network or a keyring unless it says so.
+
+### TC-CTQ-017 – Queries of the search step
+- Verifies: REQ-CTQ-034, REQ-CTQ-035, REQ-CTQ-036
+- Given: the S1a fixture; a keyword plan with concepts "DevOps capabilities": ["DevOps practices"], "Processes": ["risk management"], "Categories": []
+- When: SearchStep searches for the plan
+- Then: the requests are exactly four: for '"DevOps practices"' and for '"risk management" DevOps', each once with search=<query> and per-page 50 and once with filter title_and_abstract.search:<query> and per-page 200
+- And: every request carries to_publication_date:2022-11-30
+- And: no request and no combined query contains "()"
+
+### TC-CTQ-018 – OpenAlex budget used up
+- Verifies: REQ-CTQ-053
+- Given: the S1a fixture; ten queries; the scripted OpenAlex answers query 3 with 429 and the message "Insufficient budget … resets at 16:03 UTC"
+- When: SearchStep runs the ten queries
+- Then: queries 4 to 10 send no OpenAlex request, and the other sources are still asked
+- And: the run's record names the used-up budget and the reset time 16:03 UTC
+
+### TC-CTQ-019 – The key goes only into the header
+- Verifies: REQ-CTQ-050, REQ-CTQ-051
+- Given: the S1a fixture; a stored key "k1-test"; one Crossref request in the same run
+- When: SearchStep sends two OpenAlex queries and the Crossref query
+- Then: both OpenAlex requests carry "Authorization: Bearer k1-test"; the Crossref request carries no Authorization header
+- And: no request URL, cache file name, cache key or web-log line contains "k1-test"
+- And: with no stored key, the OpenAlex requests carry no Authorization header
+
+### TC-CTQ-020 – Where the key is read from
+- Verifies: REQ-CTQ-052
+- Given: a fake `secret-tool` that returns "k1-test" for service openalex, user mia; a secret file holding "k2-test"
+- When: OpenAlexAccess reads the key (a) with the fake keyring present, (b) with no keyring and the file at mode 0600, (c) with no keyring and the file at mode 0644
+- Then: (a) gives "k1-test"; (b) gives "k2-test"
+- And: (c) gives no key and a message that names the file and its mode; the key is never printed
+
+### TC-CTQ-021 – Seeds and snowball
+- Verifies: REQ-CTQ-037, REQ-CTQ-038, REQ-CTQ-039
+- Given: the S1a fixture; found works "DevOps adoption" (S1, cites W1 2020 and W2 2023), "devops in banks" (S2, cites W1), "Agile teams" (A); W3 (2021) and W4 (2024) cite S1, W3 also cites S2
+- When: SnowballStep runs on the found works
+- Then: the seeds are S1 and S2, not A
+- And: the collected works are W1 and W3; W2 and W4 are left out by the cut-off
+- And: W1 has 2 links (cited by S1 and S2), W3 has 2 links (cites S1 and S2)
+
+### TC-CTQ-022 – Order and screening limit
+- Verifies: REQ-CTQ-040, REQ-CTQ-041
+- Given: work A with 3 links, 1 query, no "DevOps" in the title (score 3 + 2 = 5); work B with 0 links, 1 query, "DevOps" in the title (score 2 + 5 = 7); work C with 2 links and 1 query (score 4) and work D with 0 links and 2 queries (score 4), ids C < D
+- When: OrderStep orders them with an abstract limit of 3
+- Then: the order is B, A, C, D (C before D by id)
+- And: the screening receives B, A and C, and the record says 1 left out
+
+### TC-CTQ-023 – One version of each shared step
+- Verifies: REQ-CTQ-042
+- Given: the library as checked in
+- When: the check reads the review workflow's entry and the CTXQUALITY workflows' entries
+- Then: each of SearchStep, SnowballStep, OrderStep and ReadStep appears once in the library, and every workflow that uses one names the same version
+
+### TC-CTQ-024 – Reader on the owner-checked sample
+- Verifies: REQ-CTQ-043, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048
+- Given: the 20 sample PDFs and `reader/expected.json` checked by the owner (SHA-256 5b4d40f2…a5b5), private under `~/.local/state/mia-live/ctxquality/reader/`; Docling without OCR
+- When: ReadStep reads each PDF
+- Then: for the 19 papers with headings (w20 is the owner's outlier) the introduction is found where expected in 19 of 19 and the conclusion in 19 of 19
+- And: no conclusion holds a reference list (no more than 2 bracketed citation hits in it)
+- And: w09 keeps "VII. CONCLUSION" in its body
+- And: where the private files are missing, the check is skipped with the reason, never passed
+
+### TC-CTQ-025 – Reader rules on fictional texts
+- Verifies: REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-049
+- Given: a fictional text with the lines "I. I NTRODUCTION", "TABLE II", "Fig. 3. Results of the survey.", "References" (inside a table, followed by "IV. RESULTS"), "V. C ONCLUSION", "R EFERENCES"; and a second text of 10000 tokens without any heading
+- When: ReadStep cuts both for a model with 8192 tokens of context
+- Then: the headings are "I. INTRODUCTION", "IV. RESULTS", "V. CONCLUSION"; "TABLE II" and the figure caption are not headings
+- And: the body ends at "REFERENCES", not at the early "References"
+- And: "A B" in a sentence stays "A B"
+- And: the second text gives parts of at most 2048 tokens, each ending at a paragraph end
+
+### TC-CTQ-026 – Reader fallback
+- Verifies: REQ-CTQ-044
+- Given: a fictional two-page PDF; (a) a Docling stand-in that is not available, (b) one that needs 121 s on a fake clock, (c) one that answers in 5 s
+- When: ReadStep reads the PDF in each case
+- Then: (a) and (b) give the text of pdftotext in the sandbox, and the record names the fallback and its reason
+- And: (c) gives Docling's text and names no fallback
+
+### TC-CTQ-027 – Core concept first (eval)
+- Verifies: REQ-CTQ-054
+- Given: the four DevOps questions of corpus-2022-11; MP-light `gemma4:12b-it-qat` with its digest; the current review_keywords version; empty review and field knowledge
+- When: the keyword step runs 3 times per question with fresh seeds
+- Then: the first concept's name contains "DevOps" in 12 of 12 runs
+
+### TC-CTQ-028 – The search steps reach the gold review's studies (measure HR-030)
+- Verifies: HR-030 (REQ-CTQ-034 to REQ-CTQ-041)
+- Given: the owner's OpenAlex key; the owner-checked keywords of corpus-2022-11 (Q1 to Q4); the gold list `search/gold-amaro-included.json` (SHA-256 332bef21…92b2); the cut-off 2022-11-30; an abstract limit of 800
+- When: SearchStep, SnowballStep and OrderStep run for Q1 to Q4 together
+- Then: at least 45 of the 102 gold studies (matched by DOI or title) are among the first 800 ordered works
+- And: the record shows OpenAlex's budget used by the run
