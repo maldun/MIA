@@ -217,3 +217,18 @@ Keyword plus DevOps with 50 results reaches two thirds of the tuning half with f
 
 - Seeds plus works linked by at least 3 seeds beat the whole pool (41 against 39) with fewer works (1803 against 2080): the citation links rank better than a longer result list.
 - Pool plus snowball (at least 3) reaches 47 of 51 (92 %) with 2882 works; the number of works is now the limit, not the recall, so the next lever is ordering the works for the 800-abstract screening (votes, DevOps in title, then the rest).
+
+**Experiment 4, ordering before the screening (2026-12-20, `spikes/search_experiment4.py`, from the cache, no requests):** candidates = pool plus every snowballed work (11836, holding 49 of the 51 tuning studies). Tuning studies within the first n works:
+
+| Ordering | First 200 | First 400 | **First 800** | First 1200 |
+|---|---|---|---|---|
+| search rank, then links | 9 | 12 | 19 | 28 |
+| seeds linked | 13 | 21 | 30 | 36 |
+| DevOps in title, then links | 16 | 22 | 31 | 33 |
+| queries that found it | 10 | 18 | 30 | 37 |
+| **score: links + 2 x queries + 5 x DevOps title** | 15 | 20 | **32** | **41** |
+
+- Within the 800 abstracts of D-1015 the plain score brings 32 of 51 (63 %) to the screening; today's search brings 5 in total. The weights were set once and not tuned.
+- Search rank alone is the worst ordering; agreement signals (several seeds, several queries) carry the information.
+- Search pipeline so far: keyword plus DevOps on OpenAlex (default 50 and title-and-abstract 200), seeds = DevOps in title, snowball both directions, order by the score, screen the first 800. Requests per question set: about 100 searches and 1000 lists, about $0.25.
+- Still to do: confirm on the check half (once, at the end), keyword sources (12B model, Opus, the standard's process names), query refinement by a model step.
