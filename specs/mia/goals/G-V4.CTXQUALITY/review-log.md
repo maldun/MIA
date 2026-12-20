@@ -86,3 +86,4 @@
 | REQ-CTQ-041 | requirement | ec7c2178377d | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
 | REQ-CTQ-042 | requirement | 718338bcb1e4 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
 | REQ-CTQ-053 | requirement | 293d557021b1 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-054 | requirement | 6d90b98473b4 | Stefan Reiterer | 2026-12-20 | approved | open requirement (D-1018) |
