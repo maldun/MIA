@@ -13,7 +13,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: the order of calls, the options and the prompt are the observable results; a real model would make a deterministic check slow and noisy
 - Credibility aspect: stand-in fidelity (replies valid for `coverage_verdict` and `pair_verdict`, calls shaped like the Ollama client's)
 - Verified by: inspection in Verify against the model client the comparison uses
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-002 – Fictional corpus and scripted review run
 - Applies to: TC-CTQ-001, TC-CTQ-002, TC-CTQ-003, TC-CTQ-004, TC-CTQ-005, TC-CTQ-006, TC-CTQ-007, TC-CTQ-014, TC-CTQ-015
@@ -24,7 +24,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: the checks decide what the comparison does with runs and verdicts, not how the review reviews; fictional works keep copyrighted text out of the repository (REQ-CTQ-002)
 - Credibility aspect: stand-in fidelity (the scripted run returns what `ReviewRun` returns: output text, read step events with items and tokens, budget end)
 - Verified by: inspection in Verify against `ReviewRun` and `review_models.py`
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-003 – Isolation of the owner's data
 - Applies to: TC-CTQ-001, TC-CTQ-002, TC-CTQ-003, TC-CTQ-004, TC-CTQ-005, TC-CTQ-006, TC-CTQ-007, TC-CTQ-008, TC-CTQ-009, TC-CTQ-010, TC-CTQ-011, TC-CTQ-012, TC-CTQ-013, TC-CTQ-014, TC-CTQ-015
@@ -35,7 +35,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: the comparison writes corpora, records and reports; a check must not touch the owner's real ones
 - Credibility aspect: measurement conditions
 - Verified by: the checks' fixtures, inspected in Verify; a listing of the state folder before and after the suite
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-004 – Hand-computed expected values
 - Applies to: TC-CTQ-003, TC-CTQ-008, TC-CTQ-009, TC-CTQ-010, TC-CTQ-011, TC-CTQ-012, TC-CTQ-013
@@ -46,7 +46,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: the decision rule is the product's verdict on builder versions; its edges (5:0 against 6:0, 7:1 against 8:1) must be fixed by hand, not by the code under test
 - Credibility aspect: reference accuracy
 - Verified by: a person recomputes two rows in the review of the test (6:0 = 0.03125; 8:1 = 20/512 = 0.0391)
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-005 – Pins and one call per case
 - Applies to: EV-ctx_coverage, EV-rt_judge, EV-ctx_control, TC-CTQ-016
@@ -57,7 +57,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: D-1008: at temperature 0 the judge is deterministic (ASM-CTQ-002), so the spread comes from counting cases; a re-run with another seed would change nothing
 - Credibility aspect: repetitions and seeds
 - Verified by: the run record of each eval run, checked in Verify
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-006 – Holdout separation
 - Applies to: EV-ctx_coverage, EV-rt_judge
@@ -68,7 +68,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: a judge prompt tuned on the cases that decide it grades itself
 - Credibility aspect: reviewer independence
 - Verified by: Verify confirms the holdout files are unchanged since `plan-baseline` and absent from the implementation's run logs
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-007 – Labels by the owner
 - Applies to: EV-ctx_coverage, EV-rt_judge
@@ -79,7 +79,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: the judge is measured against the owner's bar (D-1004); a model-set label would measure the model against itself
 - Credibility aspect: reference accuracy
 - Verified by: `agent_check.py` (labels), inspection of the notes in Verify
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-008 – Case counts, false alarm and power
 - Applies to: EV-ctx_coverage, EV-rt_judge, EV-ctx_control
@@ -90,7 +90,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: below the planned n `eval_decide.py` says NOT DECIDED; the leniency criterion's n depends on the owner's labels
 - Credibility aspect: power and false-alarm rate
 - Verified by: `false_alarm.py` commands of `eval-spec.md` re-run in Verify
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-009 – Control construction
 - Applies to: EV-ctx_control
@@ -101,7 +101,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: the truth "not better" holds only if nothing else changes; it needs no label because it follows from the construction
 - Credibility aspect: validity domain
 - Verified by: the records of the control runs compared with the DevOps runs in Verify
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-010 – The judge's agreement is watched in use
 - Applies to: EV-ctx_coverage
@@ -112,7 +112,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: an LLM judge needs calibration against people (agent-app, R-5); the spike's sample is design material only
 - Credibility aspect: calibration
 - Verified by: the baselines and the samples in the comparison records
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-011 – Real runs on the owner's host
 - Applies to: TC-CTQ-016, EV-ctx_control, SMOKE-CTXQUALITY-001
@@ -123,7 +123,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: the model server is shared without a queue (CLAUDE.md); the time of a run depends on the host's load
 - Credibility aspect: measurement conditions
 - Verified by: the run record
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-012 – Excerpts only in case files
 - Applies to: EV-ctx_coverage, EV-rt_judge
@@ -134,4 +134,4 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 - Rationale: the cases live in the repository; the corpus texts are copyrighted (REQ-CTQ-002); 8000 characters keep a long output (`cov:late`, over 6000) whole
 - Credibility aspect: measurement conditions
 - Verified by: a length check over the suite files in Verify
-- Status: Draft
+- Status: Approved

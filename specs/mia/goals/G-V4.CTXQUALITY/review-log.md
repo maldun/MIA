@@ -62,3 +62,15 @@
 | EV-ctx_coverage | check | 92212c99a785 | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
 | EV-rt_judge | check | f82be6b05d6b | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
 | EV-ctx_control | check | 16686d982589 | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
+| TR-CTQ-001 | test requirement | e6136a617ff3 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-002 | test requirement | 276389d5ed61 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-003 | test requirement | bffb8424b0e2 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-004 | test requirement | 1345931f575e | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-005 | test requirement | 27a9c6a0373a | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-006 | test requirement | dcf8ae39b1fa | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-007 | test requirement | 1f799adbc031 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-008 | test requirement | 16f00cbc69f4 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-009 | test requirement | bb8f4fe7b6ae | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-010 | test requirement | 33fa6461d2dc | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-011 | test requirement | d8a251975fb2 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-012 | test requirement | 5afd56845250 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
