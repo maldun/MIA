@@ -14,7 +14,9 @@ END = "// END GENERATED: node requirements"
 PART = {"MiaSystem": "mia", "WebFrontEnd": "mia.frontEnd", "WebApplication": "mia.webApp", "GraphApp": "mia.graphApp", "ConversationCore": "mia.conversation",
         "TaskRuntime": "mia.taskRuntime", "VerificationSuite": "mia.verifier", "VoiceSubsystem": "mia.voice", "Observability": "mia.observability",
         "Evaluation": "mia.evaluation", "Persistence": "mia.persistence", "OperationLayer": "mia.operation",
-        "ContextGraphBuilder": "mia.contextGraphBuilder"}
+        "ContextGraphBuilder": "mia.contextGraphBuilder",
+        "ReviewComparison": "mia.evaluation.reviewComparison", "CoverageJudge": "mia.evaluation.reviewComparison",
+        "PairJudge": "mia.evaluation.reviewComparison"}
 HOW = {"test": "test", "measurement": "measurement", "inspection": "inspection", "demonstration": "demonstration"}
 
 
@@ -76,7 +78,8 @@ def read(root):
 
 def block(reqs, known):
     ids = {r["id"] for r in reqs}
-    L = [BEGIN, "package MIA_NodeRequirements {", "    private import MIA_Common::*;", "    private import MIA_Architecture::*;", "    private import MIA_Requirements::*;", ""]
+    L = [BEGIN, "package MIA_NodeRequirements {", "    private import MIA_Common::*;", "    private import MIA_Architecture::*;", "    private import MIA_Requirements::*;",
+         "    private import MIA_AgentView::*;     // subjects that are agent-view steps (G-V4.CTXQUALITY: ReviewComparison, CoverageJudge, PairJudge)", ""]
     names = set()
     for r in reqs:
         name = camel(r["title"], r["id"])
