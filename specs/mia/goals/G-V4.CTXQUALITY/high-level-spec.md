@@ -239,7 +239,7 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Reference: MP-light for the reviews, MP-judge, temperature 0, DEP-6 and DEP-7 digests.
 - Detail in: eval-spec (comparison suite), test-spec (decision rule on scripted verdicts).
 - Status: Approved
-- History: Approved in batch in Emacs on 2026-12-20
+- History: Approved in batch in Emacs on 2026-12-20; changed for D-1014 (ctx.devops, ctx.review methods only, commit 6226a243) and re-approved by the owner in Emacs on 2026-12-20
 
 ### HR-020 – Measure: honest result (NFR-039)
 - Kind: measure
@@ -251,7 +251,7 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Reference: as HR-019.
 - Detail in: eval-spec.
 - Status: Approved
-- History: Approved in batch in Emacs on 2026-12-20
+- History: Approved in batch in Emacs on 2026-12-20; changed for D-1014 (ctx.devops, ctx.review methods only, commit 6226a243) and re-approved by the owner in Emacs on 2026-12-20
 
 ### HR-021 – Measure: judge agreement (FR-137)
 - Kind: measure
@@ -287,7 +287,7 @@ The goal changes two existing parts and adds two. The **context-graph builder** 
 - Reference: the S3 builder versions, MP-light.
 - Detail in: plan (S3 tasks).
 - Status: Approved
-- History: Approved in batch in Emacs on 2026-12-20
+- History: Approved in batch in Emacs on 2026-12-20; changed for D-1014 (ctx.devops, ctx.review methods only, commit 6226a243) and re-approved by the owner in Emacs on 2026-12-20
 
 ### HR-024 – Measure: owner effort (NFR-036)
 - Kind: measure
