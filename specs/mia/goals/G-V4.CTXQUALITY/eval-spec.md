@@ -4,7 +4,7 @@ Sign with: M-x requirement-sign
 
 **Requirements:** specs/mia/goals/G-V4.CTXQUALITY/requirements.md (REQ-CTQ-001 to 032)   **Threat model:** specs/mia/goals/G-V4.CTXQUALITY/threat-model.md (to be written: TB-review-output)
 
-**Status:** Draft
+**Status:** Approved
 
 Slice S1 only. The suites of S2 (proposals, passages, near-duplicates) and S3 are added after the embedding spike (D-1012). Decisions: D-1007 (judge pin), D-1008 (statistics count items, temperature 0), D-1010 (recorded corpus), D-1011 (decision rule), D-1014 (`ctx.devops`).
 

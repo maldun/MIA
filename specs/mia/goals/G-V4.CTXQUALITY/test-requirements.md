@@ -1,6 +1,6 @@
 # Test requirements of G-V4.CTXQUALITY, slice S1
 
-Status: Draft
+Status: Approved
 
 Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No catalog of shared test requirements exists in this project (M43), so every item is product specific. They apply to the checks of `test-spec.md` and the suites of `eval-spec.md` of this folder.
 
