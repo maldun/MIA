@@ -19,11 +19,10 @@ import time
 import requests
 
 try:
-    from . import agent_registry, checks, eval_platform, extraction, metrics, plans, research_score, skill_converter, web_tools
+    from . import checks, eval_platform, extraction, metrics, plans, research_score, skill_converter, web_tools
     from .pipeline import Tool
 except ImportError:  # used as plain script / in tests
     import eval_platform
-    import agent_registry
     import checks
     import extraction
     import metrics
@@ -329,13 +328,16 @@ class _PinnedChat:
 
 
 class Harness:
-    def __init__(self, core=None, clock=time.time, targets=None, platform=None):
-        """core: a Core (for the targets 'checks' and 'pipeline'); platform: a provider of IF-105 (for the target 'workflow'); targets: more kinds, {kind: function(case, variant, context) -> (status, output)}, for tests and new tasks"""
+    def __init__(self, core=None, clock=time.time, targets=None, platform=None, registry=None):
+        """core: a Core (for the targets 'checks' and 'pipeline'); platform: a provider of IF-105 (for the target 'workflow'); registry: the agent_registry.Registry whose targets join (default: the Core's);
+        targets: more kinds, {kind: function(case, variant, context) -> (status, output)}, for tests and new tasks"""
         self.core, self._clock = core, clock
         self.targets = {"checks": self._checks, "pipeline": self._pipeline, "extraction": self._extraction, "research": self._research, "plan": self._plan}
         if platform is not None:
             self.targets["workflow"] = eval_platform.WorkflowTarget(platform, lambda: self.pin)
-        self.targets.update(agent_registry.targets(self))       # the kinds an agent registered (MIA's text_rules and digest, mia_registrations.py)
+        registry = registry or getattr(core, "registry", None)
+        if registry is not None:
+            self.targets.update(registry.targets(self))       # the kinds an agent registered (MIA's text_rules and digest, mia_registrations.py)
         self.targets.update(targets or {})
         self.calibrations = {}                                       # {judge id: calibration record}, see load_calibrations
         self.counter = None

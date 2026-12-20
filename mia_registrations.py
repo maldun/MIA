@@ -1,21 +1,27 @@
 """
 MIA's registrations with the core (G-V4.KOKORO prototype, finding 6): the functions of her speech rules for the library nodes, and the two evaluation targets that score
-what only MIA has, text_rules (behaviour.py) and digest (persona and the skill digest). The core imports none of these modules; it asks agent_registry, which loads this
-module while nothing else is registered. The two targets are the bodies they had in Harness, with `h` for the harness.
+what only MIA has, text_rules (behaviour.py) and digest (persona and the skill digest). The core imports none of these modules; MIA's wiring hands the Registry of registry() to
+the Core and the Harness (web_app.py, tools/eval.py), as any agent hands its own. The two targets are the bodies they had in Harness, with `h` for the harness.
 """
 import json
 import os
 
 try:
-    from . import behaviour, digest_score, persona, record_tables, skill_digest
+    from . import behaviour, common_operations, digest_score, persona, record_tables, skill_digest
     from .storage import TableSet
 except ImportError:  # used as plain script / in tests
     import behaviour
+    import common_operations
     import digest_score
     import persona
     import record_tables
     import skill_digest
     from storage import TableSet
+
+# MIA's shipped library nodes (rule.speech.*, code.apply_rules) call her function through the toolbox's process-wide table `ops.call`; the entries are seeded
+# without a registry in hand, so her function joins that table when her module is loaded. Not a registration with a Core: a Core hears only the Registry it is
+# handed. To go when the shipped nodes of the agents are per agent (the library of K-mia).
+common_operations.FUNCTIONS.update(behaviour.FUNCTIONS)
 
 
 def tables():
@@ -40,7 +46,7 @@ def text_rules(h, case, variant, suite):
 def digest(h, case, variant, suite):
     """the production SkillDigestStep (never a copy of its prompt) on the pin, scored by digest_score.py with the labels of the owner (G-V3.CHAT T-04, note eval-target-note.md);
     every call carries the model of the pin, the options of the step with the seed, temperature and context length of the pin (REQ-EVL-012, 013) and no tool (REQ-CHA-048)"""
-    try:      # harness imports the registry that loads this module: imported here, not at the top
+    try:      # harness is imported here, not at the top: it is the module that asks for these targets
         from .harness import SuiteError, read_reference
     except ImportError:
         from harness import SuiteError, read_reference
@@ -84,3 +90,12 @@ def parts(parts_class):
     """MIA's AgentParts: `parts_class` is agent_registry.AgentParts (handed in, so that this module is the only one that knows both sides)"""
     return parts_class("mia", functions=behaviour.FUNCTIONS,
                        targets=lambda h: {"text_rules": lambda *a: text_rules(h, *a), "digest": lambda *a: digest(h, *a)})
+
+
+def registry():
+    """the Registry of MIA's parts, for the Core and the Harness of her process (the core has no default agent)"""
+    try:
+        from .agent_registry import AgentParts, Registry
+    except ImportError:
+        from agent_registry import AgentParts, Registry
+    return Registry([parts(AgentParts)])

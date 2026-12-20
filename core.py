@@ -35,8 +35,9 @@ log = logging.getLogger("core")
 
 class Core:
     def __init__(self, skills_dir, library, runs_dir, model=None, tools=None, functions=None, rng=None, sandbox=None, broker_factory=None, environment=None, store=None, store_texts=None,
-                 tool_calls=None, door_tools=None, run_events=None, conversion_dir=None, graph_store=None):
+                 tool_calls=None, door_tools=None, run_events=None, conversion_dir=None, graph_store=None, registry=None):
         """conversion_dir: the folder of the acceptance records (accept_conversion.py, D-256): a skill with a record runs on the graph path, see run; None = every skill on the old runner;
+        registry: the agent_registry.Registry of the agent's parts (None = the core's own functions only, no default agent);
         sandbox: a sandbox.SandboxRouter (None = no scripts can run); broker_factory: makes a web broker per script (broker.WebBroker), None = scripts have no web"""
         self.skills = SkillStore(skills_dir)
         self.conversion_dir = conversion_dir
@@ -47,7 +48,8 @@ class Core:
         tools.setdefault("library_select", Tool(self._select, None))
         tools.setdefault("library_describe", Tool(self._describe, None))
         self.sandbox = sandbox
-        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **agent_registry.functions(), **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS, **context_builder.build_read_context(graph_store), **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
+        self.registry = registry or agent_registry.Registry()
+        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **self.registry.functions(), **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS, **context_builder.build_read_context(graph_store), **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
         self.runner = Runner(model=model, tools=tools, functions=functions, run_log=self.run_log, rng=rng, sandbox=sandbox, broker_factory=broker_factory,
                              environment=environment, store=store,
                              store_texts=store_texts,

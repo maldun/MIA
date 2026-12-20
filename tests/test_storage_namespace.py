@@ -58,6 +58,15 @@ class Namespace(unittest.TestCase):
         self.assertEqual(caught.exception.code, "unknown_table")
         self.assertFalse(hasattr(storage, "register_tables") or hasattr(storage, "DEFAULT_AGENT_TABLES"))
 
+    @mark.req("REQ-KOK-006", "REQ-KOK-010")
+    def test_a_table_set_of_another_class_is_read_by_its_attributes(self):
+        """Example: an object with name, definitions, validate, categories and namespace (IF-407; the contract mock's TableSet has no `key`) stores under "<namespace>.<table>"."""
+        class Plain:
+            name, definitions, categories, namespace = "plain", MEMORY, (), "plain"
+            validate = staticmethod(lambda table, doc: None)
+        Storage(self.backend, [Plain()]).put("memory", "m1", {"t": "a"}, "plain")
+        self.assertEqual(self.backend.ids("plain.memory"), ["m1"])
+
 
 if __name__ == "__main__":
     unittest.main()

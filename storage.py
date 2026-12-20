@@ -203,7 +203,7 @@ class Storage:
         self.backend = backend
         self._sets = list(tables)
         self.tables = table_definitions(self._sets)
-        self._keys = {table: table_set.key(table) for table_set in self._sets for table in table_set.definitions}      # the agent's tables in the backend
+        self._keys = {table: (table_set.namespace + "." + table if table_set.namespace else table) for table_set in self._sets for table in table_set.definitions}      # the agent's tables in the backend, from the namespace alone: any object with the attributes of IF-407 is a set
         self._plain = {key: table for table, key in self._keys.items()}
         self._lock = threading.Lock()
         self._listeners = {table: [] for table in self.tables}

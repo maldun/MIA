@@ -17,6 +17,7 @@ so the real library of T-06 replaces the mock without a change here. T-01 is don
   of a check and has the owner's allowance (REQ-WFM-091); a retired one raises ToolboxError("retired") unless as_baseline (REQ-WFM-068).
 - run_stage(id, inputs, outputs, node) -> the result of the code text's stage(inputs, outputs, node), under the same trust and lifecycle rules as run (A-124); an entry
   without stage raises ToolboxError("no_stage").
+- Toolbox(..., trusted_code=False) refuses the run of every trusted transform with ToolboxError("trusted_code_off") (IF-406 v2, REQ-KOK-045); an untrusted one is "untrusted" as before.
 ToolboxError has `code` and `why` (a text for the person).
 - seed_shipped(nodes_dir): see the method (REQ-WFM-056); shipped entries hold thin code text that calls common_operations (T-CV-03b).
 """
@@ -80,8 +81,10 @@ def shipped_code(node):
     """the thin code text of a shipped node (T-CV-03b): code nodes call the common module by name, models and tools run as steps with the node's data.
     The `params` defaults of the node are embedded as data and a value in the call wins (T-CV-04a, D-253)."""
     kind, body = node.get("kind"), node.get("body", {})
-    if kind == "code" and body.get("function") in common_operations.FUNCTIONS:
-        defaults = _defaults(node, _accepted(common_operations.FUNCTIONS[body["function"]]))
+    if kind == "code" and body.get("function"):
+        # an agent's function (MIA's apply_rules) is not in the core's table when the entry is seeded; the name is looked up when the entry runs
+        function = common_operations.FUNCTIONS.get(body["function"])
+        defaults = _defaults(node, _accepted(function) if function is not None else None)
         return IMPORT_OPS + "\nDEFAULTS = %r\n\n\ndef run(args, settings=None):\n    return ops.call(%r, {**DEFAULTS, **(settings or {}), **args})\n" % (defaults, body["function"])
     if kind == "model":
         return IMPORT_OPS + "\nDEFAULTS = %r\n\n\ndef stage(inputs, outputs, node):\n    return ops.model_step(%r, %r, %r, {**DEFAULTS, **inputs}, retries=%r)\n" % (
@@ -103,8 +106,9 @@ class ToolboxError(Exception):
 
 
 class Toolbox:
-    def __init__(self, library, is_owner, events):
-        self.library, self.is_owner, self.events = library, is_owner, events
+    def __init__(self, library, is_owner, events, trusted_code=True):
+        """`trusted_code` False (the setting of kokoro_setup, REQ-KOK-045): no trusted transform runs in this agent's process; the untrusted rules are unchanged"""
+        self.library, self.is_owner, self.events, self.trusted_code = library, is_owner, events, trusted_code
 
     def _latest(self, tid):
         self._known(tid)
@@ -220,6 +224,8 @@ class Toolbox:
         # An untrusted transform runs only as the baseline of a check, retired, and with the owner's allowance (REQ-WFM-091).
         if entry["trust"] != "trusted" and not (as_baseline and retired and meta.get("baseline_allowed")):
             raise ToolboxError("untrusted", "%s is not trusted and does not run." % tid)
+        if not self.trusted_code:
+            raise ToolboxError("trusted_code_off", "%s is trusted, and this agent runs no trusted code." % tid)
         namespace = {"common_operations": common_operations}
         exec(entry["doc"]["code"], namespace)       # trusted code runs in the MIA process (SC-09 accepted); only here, never on import
         return namespace

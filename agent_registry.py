@@ -1,14 +1,10 @@
 """
-What an agent adds to the core from outside (G-V4.KOKORO prototype, finding 6): functions for the pipelines' library nodes (the `FUNCTIONS` of a module, by name) and
-evaluation targets for the harness (a kind of suite and the function that scores a case of it). The core names none of them; it asks this registry.
+What an agent adds to the core from outside (G-V4.KOKORO, finding 6, IF-407): functions for the pipelines' library nodes (by name) and evaluation targets for the
+harness (a kind of suite and the function that scores a case of it). The core names none of them; it asks the Registry it was built with.
 
-An agent registers one AgentParts with register(). MIA's parts live in mia_registrations.py. While nothing is registered the registry loads the module named in
-DEFAULT_AGENT (MIA's), so every existing caller and test keeps its behaviour; an agent that is not MIA sets DEFAULT_AGENT to None (kokoro_setup does) or registers
-its own parts first, and no MIA module is imported.
+One Registry belongs to one set-up (kokoro_setup.build) or one Core and Harness: there is no module-level registry, no default agent and no listener (D-973), so two
+agents in one process see only their own parts. MIA's parts come from mia_registrations.registry().
 """
-import importlib
-
-DEFAULT_AGENT = "mia_registrations"      # the module with `parts(AgentParts)`; to go in stage 1, once MIA's wiring registers her parts itself
 
 
 class AgentParts:
@@ -18,48 +14,29 @@ class AgentParts:
         self.name, self.functions, self.targets = name, dict(functions or {}), targets
 
 
-_registered = []
-_listeners = []      # callables(functions): a module that keeps its own table of functions (common_operations.FUNCTIONS) hears every registration
+class Registry:
+    """the parts of the agents of one set-up: the union of their functions and targets; the same name twice keeps the first"""
+
+    def __init__(self, parts=()):
+        self.parts = []
+        for one in parts:
+            if all(known.name != one.name for known in self.parts):
+                self.parts.append(one)
+
+    def functions(self):
+        out = {}
+        for one in self.parts:
+            out.update(one.functions)
+        return out
+
+    def targets(self, harness=None):
+        """the evaluation targets of every agent, bound to `harness`"""
+        out = {}
+        for one in self.parts:
+            if one.targets is not None:
+                out.update(one.targets(harness))
+        return out
 
 
-def register(parts):
-    """adds an agent's parts; the same name again is ignored"""
-    if all(known.name != parts.name for known in _registered):
-        _registered.append(parts)
-        for listener in _listeners:
-            listener(parts.functions)
-
-
-def on_register(listener):
-    """`listener(functions)` now for the parts registered so far (MIA's default is not loaded by this) and for every later registration"""
-    _listeners.append(listener)
-    for parts in _registered:
-        listener(parts.functions)
-
-
-def load_default():
-    """loads the default agent's parts (MIA's) while nothing is registered and a default is named; a no-op otherwise"""
-    if DEFAULT_AGENT and not _registered:
-        module = importlib.import_module(DEFAULT_AGENT if not __package__ else "." + DEFAULT_AGENT, __package__ or None)
-        register(module.parts(AgentParts))
-
-
-def _all():
-    load_default()
-    return list(_registered)
-
-
-def functions():
-    out = {}
-    for parts in _all():
-        out.update(parts.functions)
-    return out
-
-
-def targets(harness):
-    """the evaluation targets of every registered agent, bound to `harness`"""
-    out = {}
-    for parts in _all():
-        if parts.targets is not None:
-            out.update(parts.targets(harness))
-    return out
+def registry(parts=()):
+    return Registry(parts)
