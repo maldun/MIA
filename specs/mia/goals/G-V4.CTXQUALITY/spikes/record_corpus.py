@@ -1,7 +1,7 @@
 """Throwaway recorder of the DevOps corpus for G-V4.CTXQUALITY S1 (DEP-6; owner 2026-12-20: Q1 to Q4 from amaro-2025's research questions, cut-off
-2022-11-30, recorded by a script before ReviewComparison exists). It uses the review's own steps unchanged: the skill review_keywords on MP-light,
-scholar.Scholar.search per keyword with the retraction check, review_stages.collect with the cut-off, and fulltext.FullTextSource (open access only,
-PDF only inside the wall). The recorder built later for REQ-CTQ-001 only reads what this writes.
+2022-11-30, recorded by a script before ReviewComparison exists). It uses the review's own steps unchanged: the skill review_keywords on MP-light (with its core term),
+the shared steps of review_steps_core (search, snowball, order: the code of code.review_search@1 and the next two, as in ctxquality.corpus@1) with the retraction check,
+review_stages.collect with the cut-off, and fulltext.FullTextSource (open access only, PDFs through paper_reader). The recorder built later for REQ-CTQ-001 only reads what this writes.
 
   <venv python> record_corpus.py keywords     the keyword step per question; writes keywords.json for the owner to check (model only, no search)
   <venv python> record_corpus.py record       searches with the checked keywords, reads full texts, writes q1..q4.json and manifest.json, read only
@@ -25,7 +25,7 @@ from ollama import Client                                         # noqa: E402
 from MIA.core import Core                                         # noqa: E402
 from MIA.library import Library                                   # noqa: E402
 from MIA.pipeline_model import OllamaModel                        # noqa: E402
-from MIA import scholar                                           # noqa: E402
+from MIA import review_steps_core, scholar                                           # noqa: E402
 from MIA.web_tools import WebClient                               # noqa: E402
 from MIA.extensions.review import review_models, review_stages    # noqa: E402
 from MIA.extensions.review.fulltext import FullTextSource         # noqa: E402
@@ -83,8 +83,9 @@ def keywords_step():
     run_skill, model = run_skill_with(cfg)
     out = {"until": UNTIL, "model": model, "skill": "review_keywords@" + skill_version("review_keywords"), "questions": {}}
     for qid, question in QUESTIONS.items():
-        concepts, criteria = review_models.plan_keywords(run_skill, question)
-        out["questions"][qid] = {"question": question, "concepts": concepts, "criteria": criteria, "keywords": [k for ws in concepts.values() for k in ws]}
+        plan = review_models.plan_keyword_plan(run_skill, question)
+        concepts, criteria = plan["concepts"], plan["criteria"]
+        out["questions"][qid] = {"question": question, "core_term": plan["core_term"], "concepts": concepts, "criteria": criteria, "keywords": [k for ws in concepts.values() for k in ws]}
         print("%s: %s" % (qid, out["questions"][qid]["keywords"]), flush=True)
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "keywords.json"), "w", encoding="utf-8") as fp:
@@ -96,16 +97,22 @@ def record_step():
     cfg = config()
     plan = json.load(open(os.path.join(OUT, "keywords.json"), encoding="utf-8"))
     finder, _http = scholar.build_scholar(cfg, tempfile.mkdtemp())
+    openalex = next(c for c in finder.clients if c.name == "openalex")
     full_text = FullTextSource(WebClient().get)
     per_keyword = cfg.get("review_results_per_keyword") or 10
     texts = {}                                                    # one fetch per work across the questions
     manifest = {"recorded": time.strftime("%Y-%m-%d %H:%M"), "until": UNTIL, "keywords_file": plan, "results_per_keyword": per_keyword,
                 "backends": cfg.get("scholar_backends"), "gold_left_out": GOLD, "files": {}}
     for qid, q in plan["questions"].items():
-        found = {}
+        queries = {k: review_steps_core.search_queries({"core_term": q["core_term"], "concepts": {"k": [k]}})[0] for k in q["keywords"]}
+        shared = review_steps_core.collect({"core_term": q["core_term"], "concepts": {"k": q["keywords"]}}, openalex.http, UNTIL, per_keyword * len(q["keywords"]),
+                                           key=review_steps_core.openalex_access.read_key()[0], others=[c for c in finder.clients if c is not openalex])
+        errors = {}
+        for w in shared["passed"]:
+            finder.verify_retraction(w, errors)
+        found = {k: [w for w in shared["passed"] if queries[k] in shared["found_by"].get(w["id"], ())] for k in q["keywords"]}
+        found[q["keywords"][0]] += [w for w in shared["passed"] if not shared["found_by"].get(w["id"])]       # works found only by snowballing
         for keyword in q["keywords"]:
-            query = review_stages.build_queries({"k": [keyword]})["per_keyword"][keyword]
-            found[keyword] = finder.search(query, limit=per_keyword, until=UNTIL, check_retraction=True)["works"]
             print("%s  %-40s %3d" % (qid, keyword, len(found[keyword])), flush=True)
         collected = review_stages.collect(found, until=UNTIL)
         gold = [w for w in collected["kept"] if is_gold(w)]

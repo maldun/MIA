@@ -1,0 +1,89 @@
+{
+ "id": "code.read_paper",
+ "version": 1,
+ "kind": "code",
+ "title": "Read a PDF into sections",
+ "description": "Docling (OCR off, through docling-serve) reads the PDF, pdftotext in its wall is the fallback (the record says why); the text is cut into sections with the conclusion chosen by name.",
+ "tags": [
+  "review",
+  "literature"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "path"
+   ],
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "path of the PDF file"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "sections",
+    "text",
+    "fallback"
+   ],
+   "properties": {
+    "sections": {
+     "type": "array"
+    },
+    "introduction": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "conclusion": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "body_end": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "text": {
+     "type": "string"
+    },
+    "fallback": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  }
+ },
+ "params": {
+  "timeout": {
+   "default": 120,
+   "description": "seconds Docling may take before pdftotext reads the file"
+  }
+ },
+ "body": {
+  "function": "read_paper",
+  "plain": "reading the paper"
+ },
+ "cost": {
+  "seconds": 30
+ },
+ "safety": {
+  "reads_web": true,
+  "runs_code": false
+ },
+ "status": "trusted",
+ "origin": {
+  "by": "manual",
+  "note": "G-V4.CTXQUALITY T-S1a-06, REQ-CTQ-042"
+ }
+}

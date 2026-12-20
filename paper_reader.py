@@ -178,3 +178,11 @@ def read_pdf(path, docling=None, pdftotext=None, timeout=120, clock=time.monoton
     if text is None:
         text = (pdftotext or _pdftotext)(path)
     return dict(cut(text), text=text, fallback=fallback)
+
+
+def read_paper(path, timeout=120):
+    """the code node code.read_paper: read_pdf under a name the library knows"""
+    return read_pdf(path, timeout=timeout)
+
+
+FUNCTIONS = {"read_paper": read_paper}

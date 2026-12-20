@@ -17,9 +17,11 @@ from .review_request import ReviewRequest, RequestError
 try:
     from ...report_tex import report_tex
     from ...run_report import defang
+    from ... import review_steps_core
 except ImportError:  # used as plain script / in tests
     from report_tex import report_tex
     from run_report import defang
+    import review_steps_core
 
 YES = {"yes", "y", "ok", "okay", "go", "continue", "sure", "ja", "all"}
 NO = {"no", "n", "stop", "none", "nein", "cancel"}
@@ -169,14 +171,23 @@ def _head(report, question, until):
     return out
 
 
+def _search_note(report):
+    """a used-up OpenAlex budget is told: the search after it had only the other sources (REQ-CTQ-053)"""
+    budget = (report.get("search") or {}).get("openalex_budget") or {}
+    if not budget.get("used_up"):
+        return []
+    return ["", "OpenAlex's daily budget was used up during the search, so later queries had only the other sources (it comes back %s)." % (budget.get("reset") or "later")]
+
+
 def format_result(report, question, until):
     """the result of the run (REQ-WFM-142, A-160): the head and the flow count, no list of works; the end message is worded from it, the whole report is in the run report and the files"""
-    return "\n".join(_head(report, question, until) + ["", "### How the works were selected", _flow_line(report["flow"]) + "."])
+    return "\n".join(_head(report, question, until) + ["", "### How the works were selected", _flow_line(report["flow"]) + "."] + _search_note(report))
 
 
 def format_report(report, question, until):
     out = _head(report, question, until)
-    out += ["", "### How the works were selected", _flow_line(report["flow"]) + ".", "", "| Keyword | Origin | Hits |", "|---|---|---|"]
+    out += ["", "### How the works were selected", _flow_line(report["flow"]) + "."] + _search_note(report)
+    out += ["", "| Keyword | Origin | Hits |", "|---|---|---|"]
     out += ["| %s | %s | %d |" % (_md(k["keyword"]), _md(k["origin"]), k["hits"]) for k in report["keywords"]]
     if report["gaps"]:
         out.append("\nKeywords without an included work: %s." % _md(", ".join(report["gaps"])))
@@ -227,9 +238,9 @@ def _keep(report, question, until, files, reports, run_report=None):
 # --- the task --------------------------------------------------------------------------------------------------------------------------
 
 def run_review(text, run_skill, scholar, full_text_source, ask, on_event=None, should_stop=None, cfg=None, today=None, min_works=3, speak=None, options=None, monitor=None,
-               files=None, reports=None, run_report=None):
+               files=None, reports=None, run_report=None, openalex_key=None):
     """the review of `text` ("question [until YYYY-MM-DD]") as markdown. scholar.search(query, limit, until, since, check_retraction) is Scholar.search; full_text_source(work) is a
-    FullTextSource; ask(text) -> the reply text or None; speak(text) says a short text aloud (None: silent). The model steps run through run_skill(name, inputs) (core.run); on_event gets {"kind": "step", "plain": text} per stage."""
+    FullTextSource; openalex_key is the owner's OpenAlex key (None: the free budget); ask(text) -> the reply text or None; speak(text) says a short text aloud (None: silent). The model steps run through run_skill(name, inputs) (core.run); on_event gets {"kind": "step", "plain": text} per stage."""
     cfg = cfg or {}
     question, until = parse_request(text)
     options = options or {}
@@ -268,7 +279,8 @@ def run_review(text, run_skill, scholar, full_text_source, ask, on_event=None, s
         on_event({"kind": "step", "plain": plain})
 
     progress("choosing keywords", "choosing keywords")
-    concepts, criteria = review_models.plan_keywords(run_skill, question)
+    plan = review_models.plan_keyword_plan(run_skill, question)
+    concepts, criteria = plan["concepts"], plan["criteria"]
     keywords = [k for words in concepts.values() for k in words]
     say(spoken_keywords(keywords))
     reply = parse_reply(ask(keywords_prompt(keywords, criteria)))
@@ -277,10 +289,35 @@ def run_review(text, run_skill, scholar, full_text_source, ask, on_event=None, s
     if reply["answer"] == "items":
         keywords = reply["items"]
 
+    by_keyword, searches = {}, []
+    openalex = next((c for c in getattr(scholar, "clients", []) if getattr(c, "name", "") == "openalex" and getattr(c, "http", None)), None)
+
+    def search_shared(todo):
+        """the steps of review.search@1 (same code as code.review_search@1, code.review_snowball@1, code.review_order@1; the corpus recording uses the same versions, REQ-CTQ-042):
+        search per keyword with the core term, snowball from the works that name it, order, and the best as many as the run screens (REQ-WFM-018)"""
+        queries = {k: review_steps_core.search_queries({"core_term": plan["core_term"], "concepts": {"k": [k]}})[0] for k in todo}
+        others = [c for c in scholar.clients if c is not openalex]
+        found = review_steps_core.collect({"core_term": plan["core_term"], "concepts": {"k": list(todo)}}, openalex.http, request.until.isoformat(),
+                                         request.budget.limits["screen"], key=openalex_key, others=others)
+        errors = {}
+        for work in found["passed"]:
+            if hasattr(scholar, "verify_retraction"):
+                scholar.verify_retraction(work, errors)
+        searches.append(found["record"])
+        lists = {k: [w for w in found["passed"] if queries[k] in found["found_by"].get(w["id"], ())] for k in todo}
+        lists[todo[0]] += [w for w in found["passed"] if not found["found_by"].get(w["id"])]       # works found by snowballing only come with the first keyword
+        return lists
+
     def search(keyword, query):
         progress("searching for %s" % keyword, "searching")
-        found = scholar.search(query, limit=cfg.get("review_results_per_keyword", 10), until=request.until, since=request.since, check_retraction=True)
-        return found["works"]
+        if openalex is None:                       # a scholar without an OpenAlex client (a test double): the search per keyword of scholar.py
+            found = scholar.search(query, limit=cfg.get("review_results_per_keyword", 10), until=request.until, since=request.since, check_retraction=True)
+            return found["works"]
+        if keyword not in by_keyword:              # the first call searches for every keyword of the plan at once, later ones (approved terms) for their own
+            todo = [k for k in keywords if k not in by_keyword] if not by_keyword else [keyword]
+            todo = todo if keyword in todo else todo + [keyword]
+            by_keyword.update(search_shared(todo))
+        return by_keyword[keyword]
 
     def screen_abstract_noted(work):
         progress("reading the abstract: %s" % (work.get("title") or work.get("doi")), "screening")
@@ -311,6 +348,8 @@ def run_review(text, run_skill, scholar, full_text_source, ask, on_event=None, s
                                   screen_full=screen_full_noted, full_text=full_text_source, agree=agree, approve_terms=approve_terms, min_works=min_works,
                                   summarize=review_models.make_summarizer(run_skill, question), should_stop=should_stop, monitor=monitor, at_cap=at_cap)
     report = run.run()
+    report["search"] = {"queries": sum((r["queries"] for r in searches), []), "left_out": sum(r["left_out"] for r in searches),
+                        "openalex_budget": next((r["openalex_budget"] for r in searches if r["openalex_budget"]["used_up"]), {"used_up": False, "reset": ""})}
     progress("writing the report", "writing the report")
     say(spoken_result(report))
     return format_result(report, question, request.until.isoformat()) + _keep(report, question, request.until.isoformat(), files, reports, run_report)

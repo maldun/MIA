@@ -53,7 +53,10 @@ class SearchQueries(unittest.TestCase):
             # When
             result = review_steps.SearchStep(stack(session, folder), "2022-11-30").run(plan)
         # Then
-        self.assertEqual(result["works"]["W1"], {"id": "W1", "doi": "10.1/x", "title": "DevOps study", "date": "2020-01-01", "refs": ["W9"]})
+        # the record is the full scholar.py record (abstract, link, ...) plus id and refs: the review screens from it
+        self.assertEqual({k: result["works"]["W1"][k] for k in ("id", "doi", "title", "date", "refs")},
+                         {"id": "W1", "doi": "10.1/x", "title": "DevOps study", "date": "2020-01-01", "refs": ["W9"]})
+        self.assertIn("abstract", result["works"]["W1"])
         self.assertEqual(result["query_hits"], {"W1": 2})
 
 

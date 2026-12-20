@@ -1,0 +1,73 @@
+{
+ "id": "code.review_snowball",
+ "version": 1,
+ "kind": "code",
+ "title": "Snowball from the works that name the core term",
+ "description": "The seeds are the works with the core term in the title; their references and the works citing them are collected, cut off at `until`, and the links to the seeds are counted.",
+ "tags": [
+  "review",
+  "literature"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "works",
+    "core_term",
+    "until"
+   ],
+   "properties": {
+    "works": {
+     "type": "object"
+    },
+    "core_term": {
+     "type": "string"
+    },
+    "until": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "seeds",
+    "collected",
+    "links"
+   ],
+   "properties": {
+    "seeds": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "collected": {
+     "type": "object"
+    },
+    "links": {
+     "type": "object"
+    }
+   }
+  }
+ },
+ "params": {},
+ "body": {
+  "function": "review_snowball",
+  "plain": "following references and citations of the seeds"
+ },
+ "cost": {
+  "seconds": 20
+ },
+ "safety": {
+  "reads_web": true,
+  "runs_code": false
+ },
+ "status": "trusted",
+ "origin": {
+  "by": "manual",
+  "note": "G-V4.CTXQUALITY T-S1a-06, REQ-CTQ-042"
+ }
+}

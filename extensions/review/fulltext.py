@@ -6,11 +6,14 @@ Open access only: a work without a link, or one that cannot be read, stays at ab
   F2  the text before the first heading is the section "Start"; References, Bibliography and Acknowledgements and everything after them are dropped
   F3  a section longer than max_chars is cut at blank lines into parts "Name (1)", "Name (2)" (one paragraph longer than max_chars is cut hard); without any heading the parts are "Part n"
   F4  the conclusion is the section Conclusion(s), else the last section, else ""
-  F5  a PDF is converted only by pdf_text.pdf_to_text (inside the wall, W1 to W3); without the wall the work stays at abstract level
+  F5  a PDF is read by paper_reader.read_pdf (Docling, and pdftotext inside the wall of pdf_text.py, W1 to W3, as fallback); its sections are used when it has headings;
+      a pdf_to_text handed in replaces the reader; without the wall and without Docling the work stays at abstract level
   F6  the page is untrusted (TB-paper): phrases that look like instructions are listed in `signals`; the model prompts delimit the text as data
 """
 import importlib
+import os
 import re
+import tempfile
 
 HEADINGS = {"abstract", "introduction", "background", "related work", "methods", "method", "materials and methods", "methodology", "results", "discussion", "results and discussion",
             "conclusion", "conclusions", "limitations", "summary"}
@@ -87,9 +90,18 @@ def _core(name):
             pass
     return importlib.import_module(name)
 
+def _from_reader(read, max_chars):
+    """the cut of paper_reader.read_pdf in the form of cut_sections; a text without headings is cut by cut_sections (parts)"""
+    if not any(name != "Start" for name, _ in read["sections"]):
+        return cut_sections(read["text"], max_chars)
+    sections = [part for name, text in read["sections"] for part in _parts(name, text, max_chars)]
+    conclusion = next((t for n, t in read["sections"] if n == read["conclusion"]), sections[-1][1] if sections else "")
+    return {"sections": [{"name": n, "text": t} for n, t in sections], "conclusion": conclusion[:max_chars]}
+
+
 class FullTextSource:
     """full_text(work) for ReviewRun: the cut text of the open access link of the work, or None (the reason is in notes[id]). get(url, accept, max_bytes) is WebClient.get;
-    pdf_to_text(bytes) is pdf_text.pdf_to_text; extract_text (gives {"title", "text"}) and injection_signals are those of web_tools (the defaults are loaded only when needed)"""
+    pdf_to_text(bytes) replaces the reader of PDFs (paper_reader.read_pdf, Docling with the pdftotext fallback) when given; extract_text (gives {"title", "text"}) and injection_signals are those of web_tools (the defaults are loaded only when needed)"""
 
     def __init__(self, get, pdf_to_text=None, extract_text=None, injection_signals=None, max_chars=6000):
         self.get, self.max_chars, self.notes = get, max_chars, {}
@@ -97,6 +109,15 @@ class FullTextSource:
 
     def _note(self, work, why):
         self.notes[work.get("doi") or work.get("title") or ""] = why
+
+    @staticmethod
+    def _read_pdf(body):
+        """the reader takes a file: the bytes go to a temporary one, removed at once"""
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "paper.pdf")
+            with open(path, "wb") as fp:
+                fp.write(body)
+            return _core("paper_reader").read_pdf(path)
 
     def __call__(self, work):
         url = work.get("oa_url")
@@ -108,15 +129,18 @@ class FullTextSource:
             self._extract, self._signals = web_tools.extract_text, web_tools.injection_signals
         try:
             page = self.get(url, accept=tuple(ALLOWED_TYPES) + (PDF_TYPE,), max_bytes=MAX_PDF_BYTES)
-            if page["content_type"] == PDF_TYPE:
-                if self._pdf is None:
-                    self._pdf = _core("pdf_text").pdf_to_text
+            cut = None
+            if page["content_type"] == PDF_TYPE and self._pdf is None:
+                read = self._read_pdf(page["body"])
+                text, cut = read["text"], _from_reader(read, self.max_chars)
+                cut["fallback"] = read["fallback"]
+            elif page["content_type"] == PDF_TYPE:
                 text = self._pdf(page["body"])["text"]
             else:
                 text = self._extract(page["text"])["text"]
         except Exception as exc:                  # WebError, PdfError, PdfUnavailable: the work stays at abstract level
             return self._note(work, "%s: %s" % (type(exc).__name__, exc))
-        cut = cut_sections(text, self.max_chars)
+        cut = cut or cut_sections(text, self.max_chars)
         if not cut["sections"]:
             return self._note(work, "the page has no text")
         cut["source"] = page["url"]
