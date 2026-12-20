@@ -25,6 +25,7 @@ NUMBERED = re.compile(r"^(?:[IVX]+|\d+(?:\.\d+)*)\.?\s+(\S.*)$")
 STOP = re.compile(r"^(references|bibliography|acknowledge?ments?|acknowledgment|appendix|appendices|biograph|about the authors?)\b", re.I)
 CONCLUSION = re.compile(r"conclu", re.I)
 SUMMARY = re.compile(r"summary|concluding|discussion", re.I)
+MAIN = re.compile(r"introduction|method|results|evaluation|discussion|conclu", re.I)
 CITATION = re.compile(r"(doi\.org|doi:|\bet al\.,?\s*\(?\d{4}|\bIn Proceedings\b|\bpp\.\s*\d+|\barXiv:\d|\bvol\.\s*\d+)", re.I)
 SPLIT = re.compile(r"\b[A-Z] [A-Z]{2,}\b")
 SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "with", "vs", "via"}
@@ -56,8 +57,9 @@ def heading_b(line):
 def sections_from(blocks):
     """blocks: [(name, text)] in document order -> B/C result: sections up to the end of the body, conclusion by name"""
     body, ended_by = [], None
-    for name, text in blocks:
-        if name and STOP.match(name):
+    main = [i for i, (n, _) in enumerate(blocks) if n and MAIN.search(n)]
+    for i, (name, text) in enumerate(blocks):
+        if name and STOP.match(name) and not any(j > i for j in main):   # an early "References" (a table row, w09) must not end the body
             ended_by = name
             break
         body.append((name or "Start", text.strip()))
@@ -93,6 +95,9 @@ def reader_c(md):
     blocks, name, lines = [], None, []
     for line in md.splitlines():
         m = re.match(r"^#{1,6}\s+(.*)$", line)
+        if not m:                                            # Docling sometimes makes a heading a list item ("- 1 INTRODUCTION", w05): B's rule decides
+            item = re.match(r"^-\s+((?:[IVX]+|\d+(?:\.\d+)*)\.?\s+[A-Z][A-Z &/-]{3,})$", line.strip())
+            m = item if item and heading_b(item.group(1)) else None
         if not m:
             lines.append(line)
             continue
@@ -111,10 +116,10 @@ def score(result, exp):
     names = [s["name"] for s in result["sections"]]
     text_all = "\n".join(s["text"] for s in result["sections"])
     intro = [s for s in result["sections"] if "introduction" in rejoin(s["name"]).lower()]
-    intro_ok = any(norm(exp["intro_starts"])[:40] in norm(s["text"])[:400] for s in intro)
+    intro_ok = None if not exp["intro_starts"] else any(norm(exp["intro_starts"])[:40] in norm(s["text"])[:400] for s in intro)
     concl = result.get("conclusion", "")
     concl_ok = norm(exp["conclusion_starts"])[:40] in norm(concl)[:300]
-    return {"intro": "yes" if intro_ok else "no", "conclusion": "yes" if concl_ok else "no", "citations_in_conclusion": len(CITATION.findall(concl)),
+    return {"intro": "n/a" if intro_ok is None else "yes" if intro_ok else "no", "conclusion": "yes" if concl_ok else "no", "citations_in_conclusion": len(CITATION.findall(concl)),
             "split_letters": len(SPLIT.findall(text_all)), "labels": len({re.sub(r" \(\d+\)$", "", n) for n in names}), "parts": len(names)}
 
 
@@ -144,7 +149,8 @@ def main():
             tot[k][0] += s["intro"] == "yes"; tot[k][1] += s["conclusion"] == "yes"
             cells.append("%-5s %-5s %3d %5d" % (s["intro"], s["conclusion"], s["citations_in_conclusion"], s["split_letters"]))
         print("%-4s | %-26s | %-26s | %-26s" % (f, *cells))
-    print("found | " + " | ".join("intro %d/9, conclusion %d/9" % tuple(tot[k]) for k in "ABC"))
+    n_i = sum(1 for f in out if exp[f]["intro_starts"]); n_c = len(out)
+    print("found | " + " | ".join("intro %d/%d, conclusion %d/%d" % (tot[k][0], n_i, tot[k][1], n_c) for k in "ABC"))
 
 
 if __name__ == "__main__":
