@@ -131,6 +131,61 @@ def subject_for(interface, kind, **options):
     raise unittest.SkipTest(REAL_NOT_READY[interface])
 
 
+class _KokoroRegistryAdapter:
+    """IF-407 real side (G-V4.KOKORO.SEAMS T-02, A-353): the registration of an agent's parts and tables on a shared files store. `store()` is one backend several
+    agents view with their own table sets; `records` lists (backend table name, record id) so a test sees how the name space is kept."""
+    def __init__(self):
+        import agent_registry
+        import storage
+        self.AgentParts, self.TableSet, self.StoreError = agent_registry.AgentParts, storage.TableSet, storage.StorageError
+        self._registry, self._storage = agent_registry, storage
+
+    def registry(self, parts=()):
+        return self._registry.registry(parts)
+
+    def store(self):
+        import tempfile
+        from urllib.parse import unquote
+        import storage_files
+        storage, root = self._storage, tempfile.mkdtemp()
+        backend = storage_files.FileBackend(root)
+
+        class Shared:
+            def view(self, sets):
+                return storage.Storage(backend, sets)
+
+            @property
+            def records(self):
+                found = set()
+                for table in os.listdir(root):
+                    folder = os.path.join(root, table)
+                    if os.path.isdir(folder):
+                        found |= {(table, unquote(name[:-5])) for name in os.listdir(folder) if name.endswith(".json")}
+                return found
+        return Shared()
+
+
+class _KokoroSetupAdapter:
+    """IF-406 real side (A-353): `build` is kokoro_setup.build on a temporary folder, with an `echo` skill (the chat pipeline) whose `converse` is the model the test hands in"""
+    def build(self, settings=None, **kw):
+        import tempfile
+        import kokoro_setup
+        settings = dict(settings or {})
+        root = settings.setdefault("root", tempfile.mkdtemp())
+        skills = os.path.join(root, "skills")
+        os.makedirs(skills, exist_ok=True)
+        with open(os.path.join(skills, "echo.md"), "w") as fp:
+            fp.write("---\nname: echo\nversion: 1\ndescription: answer with the model's plain reply\ntriggers: []\nmodel: {profile: light}\npipeline: chat\ntools: []\n"
+                     "budget: {steps: 5, seconds: 60}\nstatus_block: false\nvariant: default\n---\n## lines\n### converse\n- Thinking…\n")
+        settings.setdefault("skills_dir", "skills")
+        settings.setdefault("library_dir", os.path.join(REPO, "library"))
+        services = kokoro_setup.build(settings, **kw)
+        model, core = services.model, services.core
+        run = core.run
+        core.run = lambda task, inputs, **more: run(task, inputs, **{"functions": {"converse": lambda text: model.chat([{"role": "user", "content": text}])}, **more})
+        return services
+
+
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -923,4 +978,8 @@ def real_subject(interface, **options):
         return _ToolCallsAdapter()
     if interface == "IF-104":
         return _GraphApiAdapter()
+    if interface == "IF-406":
+        return _KokoroSetupAdapter()
+    if interface == "IF-407":
+        return _KokoroRegistryAdapter()
     return None
