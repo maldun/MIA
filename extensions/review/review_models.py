@@ -58,6 +58,7 @@ def make_summarizer(run_skill, question, max_works=30):
 
 
 def plan_keyword_plan(run_skill, question):
-    """-> {"core_term", "concepts", "criteria"} from the skill review_keywords (G-V4.CTXQUALITY S1a, REQ-CTQ-054). Stub of the red phase."""
-    concepts, criteria = plan_keywords(run_skill, question)
-    return {"core_term": "", "concepts": concepts, "criteria": criteria}
+    """-> {"core_term", "concepts", "criteria"} from the skill review_keywords (G-V4.CTXQUALITY S1a, REQ-CTQ-054); the plan_keywords result is reused as it is"""
+    answer = run_skill("review_keywords", {"question": question})
+    concepts, criteria = plan_keywords(lambda name, inputs: answer, question)
+    return {"core_term": (answer.get("core_term") or "").strip(), "concepts": concepts, "criteria": criteria}

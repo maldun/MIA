@@ -51,7 +51,7 @@ class ReviewSkills(unittest.TestCase):
                 self.assertIn("profile: light", skill)
                 self.assertIn("tools: []", skill)
                 # G-V4.REVIEWCTX: the four review skills run the pipeline version that reads the context graphs (review_summary is unchanged)
-                version = {"review_keywords": 3, "review_full": 3, "review_abstract": 2, "review_section": 2}.get(name, 1)
+                version = {"review_keywords": 4, "review_full": 3, "review_abstract": 2, "review_section": 2}.get(name, 1)
                 self.assertIn("pipeline: review.%s@%d" % (name.split("_")[1], version), skill)
 
     def test_the_abstract_is_delimited_as_data_and_grade_and_decision_are_asked_apart(self):
@@ -63,7 +63,7 @@ class ReviewSkills(unittest.TestCase):
         self.assertIn("two separate judgements", model.prompts[0] + open(os.path.join(ROOT, "library/nodes/view.review_abstract/1.json"), encoding="utf-8").read())
 
     def test_the_keywords_come_back_as_concepts(self):
-        reply = {"concepts": [{"name": "method", "keywords": ["graph colouring", "timetabling"]}], "criteria": CRITERIA}
+        reply = {"core_term": "scheduling", "concepts": [{"name": "method", "keywords": ["graph colouring", "timetabling"]}], "criteria": CRITERIA}
         concepts, criteria = review_models.plan_keywords(run_skill_with(Scripted(reply)), "How to schedule?")
         self.assertEqual(concepts, {"method": ["graph colouring", "timetabling"]})
         self.assertEqual([c["code"] for c in criteria], ["outdated", "off_topic"])
@@ -132,7 +132,7 @@ class ReviewSkills(unittest.TestCase):
 
 
     def test_version_2_prompts_carry_the_rules_of_the_labelled_cases(self):          # RVP-001, RVP-002
-        keywords = Scripted({"concepts": [{"name": "m", "keywords": ["graph"]}], "criteria": CRITERIA})
+        keywords = Scripted({"core_term": "graph", "concepts": [{"name": "m", "keywords": ["graph"]}], "criteria": CRITERIA})
         run_skill_with(keywords)("review_keywords", {"question": "q?"})
         self.assertIn("cannot be read in another sense", keywords.prompts[0])
         full = Scripted({"fits": True, "decision": "include", "reason": "", "quote": "colouring wins", "statement": "c"})
