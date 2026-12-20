@@ -13,7 +13,8 @@ Proposed 2026-12-01 by the owner (D-756), during BUILDER's Implement. Explore do
 - Worktree: `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro` (branch cut from `goal/v4` at `7b04de5d` on 2026-12-13, `explore/kokoro` merged in; D-976)
 - Depends on: every other G-V4 subgoal merged into `goal/v4` (D-756 (2): done in one go after them), **except G-V4.CHATPIPE and its subgoals EMOTION, RECORD, LEARN, which come after KOKORO's two stages** (owner 2026-12-05, D-TBD; changes D-756 (2) for these four); **G-V4.CTXQUALITY, G-V4.GRAPHAPI.CODE and G-V4.GRAPHAPI.SWITCH also come after KOKORO** (owner 2026-12-20, D-TBD: all three in early phases, none implemented; CTXQUALITY uses the separated core as its benchmark)
 - Note: written by the agent 2026-12-01 from the owner's words; the read-only first look below is not Explore. Plan step 0 (2026-12-13): proposed supervision is supervised (behaviour identity and the cuts of the seams are judged by people). The owner wants the quality slices to run unsupervised from the start (D-978): they are tasks inside FOLDER that the agent works through without a gate between them, against the agreed requirements, OC-3 and the characterization checks, accepted at FOLDER's gate; any amendment stops them. A formally unsupervised goal (`Accepted by`, GL rules) would need a subgoal of its own, for example G-V4.KOKORO.FOLDER.QUALITY; Plan proposes that only if the owner wants the formal status; proposed subgoals G-V4.KOKORO.SEAMS, .FOLDER and .REPO, whose goal records are written when the owner decides the split (see Split check); the `Subgoals` field stays `–` until they exist
-- Status: Proposed
+- Status: Agreed
+- History: Agreed confirmed in Emacs on 2026-12-20
 
 ## Stages (owner, D-756 (3))
 1. MIA-kokoro is a folder of the MIA repository.
@@ -92,11 +93,11 @@ Repository of stage 2 (opened by the owner 2026-12-01): `https://github.com/mald
 
 ## Agreement
 <!-- All subgoals agree to the split before any starts. The owner decided the split on 2026-12-13 (D-978); the box is his to tick, not pre-signed. -->
-| Subgoal | Agreed by | Date |
-|---|---|---|
-| G-V4.KOKORO.SEAMS | [ ] Stefan Reiterer (owner) | |
-| G-V4.KOKORO.FOLDER | [ ] Stefan Reiterer (owner) | |
-| G-V4.KOKORO.REPO | [ ] Stefan Reiterer (owner) | |
+| Subgoal            | Agreed by                   | Date |
+|--------------------|-----------------------------|------|
+| G-V4.KOKORO.SEAMS  | [X] Stefan Reiterer (owner) | 2026-12-20     |
+| G-V4.KOKORO.FOLDER | [X] Stefan Reiterer (owner) | 2026-12-20     |
+| G-V4.KOKORO.REPO   | [X] Stefan Reiterer (owner) | 2026-12-20     |
 
 ## Phases
 | Phase | State | Record or reason |
