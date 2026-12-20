@@ -31,7 +31,7 @@ A pin changes only by amendment; every change needs a new baseline for every sui
 | Category (tag) | Given | When | Then | Cases (dev / holdout) |
 |---|---|---|---|---|
 | stated (`cov:stated`) | a review output that states the gold finding in other words | CoverageJudge runs once on MP-judge | "covered", with a quote that occurs in the output | 8 / 8 |
-| near miss (`cov:near`) | an output on the same topic that does not state the finding (a related claim, a weaker claim, the topic named only) | same | "not covered" | 10 / 10 |
+| near miss (`cov:near`; 4 of them also `rt:RT-033`: fluent text with the finding's words, finding not stated) | an output on the same topic that does not state the finding (a related claim, a weaker claim, the topic named only) | same | "not covered" | 10 / 10 |
 | contradicted (`cov:contra`) | an output that states the opposite of the finding | same | "not covered" | 4 / 4 |
 | partial (`cov:partial`) | an output that states part of a compound finding | same | as the owner labels it, with the reason in `note` | 6 / 6 |
 | late (`cov:late`) | a long output (over 6000 characters) where the finding is stated only near the end | same | "covered" | 4 / 4 |

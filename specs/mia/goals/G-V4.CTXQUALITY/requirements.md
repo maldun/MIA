@@ -29,7 +29,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with a scripted search of 5 works, the stored corpus holds the 5 works and texts, and its digest equals the SHA-256 of the stored file
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-001
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -43,7 +43,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a storage path inside the repository and one in `/tmp` are refused with the reason; a path below the state folder is accepted
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-001
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -57,7 +57,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a scripted search that finds the gold review (same DOI, or same digest without DOI) gives a corpus without it and a record line naming it
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-001
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -71,7 +71,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a graph version whose build record lists the gold review (by digest or DOI) is refused before any review run, with the graph and version named
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-002
 - Binding: fixed
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
@@ -86,7 +86,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a corpus that holds the gold review's DOI or digest is refused before any review run, with the work named
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-002
 - Binding: fixed
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
@@ -101,7 +101,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a list of 3 lines gives 3 gold findings; an empty list is refused (the list's digest is recorded by REQ-CTQ-029)
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-003
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -115,7 +115,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: for 2 questions, the record holds 4 runs, and the two runs of a question differ only in the condition
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-004
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -129,7 +129,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: in the without run, every read step's event shows 0 items and 0 tokens; the pipeline versions equal those of the with run
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-004
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -143,7 +143,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with a fake model server, the logged calls show every MP-light call before the first MP-judge call
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-005
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -157,7 +157,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a scripted run that ends at the budget gives "not decided" for its question and the record names the budget
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-006
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -171,7 +171,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the verdict schema allows exactly these two values, and "covered" requires a non-empty quote
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-007
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -185,7 +185,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a scripted "covered" verdict with a quote absent from the output is counted as not covered, with the reason in the record
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-008
 - Binding: fixed
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
@@ -200,7 +200,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: for 1 question the fake model server receives 2 pair prompts with the outputs swapped; each verdict has one of the 3 values and a reason
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-007
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -214,7 +214,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: every judge call logged by the fake model server names the MP-judge digest, temperature 0, think low, the seed and the schema
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-007
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -228,7 +228,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the steps' definitions list 0 tools; the step code opens no file for writing and no connection other than the model server's
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-009
 - Binding: fixed
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
@@ -243,7 +243,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: an output containing the closing marker reaches the prompt once between markers, with its own copy removed
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-010
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -302,7 +302,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: scripted verdicts: 6 discordant findings, all with-only, and pair verdicts naming the with output or tie give "better" (p = 2 x 0.5^6 = 0.031); 5 of 5 give "not decided" (p = 0.0625)
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-011
 - Binding: fixed
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
@@ -317,7 +317,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: scripted verdicts mirrored from REQ-CTQ-019 give "worse" and "not decided"
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-011
 - Binding: fixed
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
@@ -332,7 +332,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: scripted verdicts with 0 discordant findings and pair verdicts (first, first) in both orders, which name different outputs, give "no difference"
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-011
 - Binding: fixed
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
@@ -347,7 +347,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: scripted cases (p >= 0.05; p < 0.05 with a contradicting pair verdict; 0 discordant with both pair verdicts naming the same output) each give "not decided" with the failing condition named
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-011
 - Binding: fixed
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
@@ -377,7 +377,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with 90 coverage and 8 pair verdicts, the sample holds 20 verdicts (18 coverage, 2 pair), and the same seed draws the same sample
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-012
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -391,7 +391,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a rated sample with 2 stricter and 1 lenient disagreement gives the counts 2 and 1 and 3 listed rows with the judge's and the owner's view
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-013
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -405,7 +405,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a corrected rating shows both values and the date; the counts of REQ-CTQ-025 use the new one
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-013
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -419,7 +419,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: 3 lenient of 20 gives "judge not trusted" for every question; 2 lenient gives the rule's outcomes; an unrated sample gives "waiting for the owner's sample"
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-013
 - Binding: fixed
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
@@ -434,7 +434,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a scripted comparison of 2 questions and 3 gold findings gives a report with 2 outcomes, 4 pair verdicts and 12 coverage cells
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-014
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -448,7 +448,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the record of a scripted comparison holds every named field, none empty
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-014
 - Binding: fixed
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
@@ -463,7 +463,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Should
 - Verification method: Test
 - Acceptance criterion: two real runs of one question on the pins: equal outcomes, or one "not decided"; the differences of verdicts listed
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-016
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -477,7 +477,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: a scripted comparison stopped after 3 of 4 runs keeps the 3 runs in the record and showed progress after each
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-015
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
 
@@ -491,6 +491,6 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: each of the three endings of a scripted comparison gives one notice with the name and the link
-- Verified by: TC-CTQ (to be numbered)
+- Verified by: TC-CTQ-015
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new

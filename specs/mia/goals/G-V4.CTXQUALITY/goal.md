@@ -111,7 +111,7 @@ None new. The read stage `code.read_context@1` and the descriptor `descriptor.co
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | 2026-12-19: `research.md`, questionnaires D-1001 to D-1005, `top-level-spec.md` (FR-128 to FR-140, NFR-036 to NFR-040, STAB-008, STAB-009) approved by the owner, `architecture.sysml` checked; no prototype (D-1003 (4)); handover `handover-2026-12-19-explore-done.md` |
-| Plan | open | 2026-12-19: step 0 (this record) agreed by the owner. 2026-12-20: spikes done (`spikes.md`, ASM-CTQ-001 to 004, D-1007 to 1009); HLS (`high-level-spec.md`, HR-001 to 029, D-1010 to 1013) approved by the owner 2026-12-20; next step 1b (requirements, S1 first) |
+| Plan | open | 2026-12-19: step 0 (this record) agreed by the owner. 2026-12-20: spikes done (`spikes.md`, ASM-CTQ-001 to 004, D-1007 to 1009); HLS (`high-level-spec.md`, HR-001 to 029, D-1010 to 1013) approved by the owner 2026-12-20. S1 drafts: `requirements.md` (REQ-CTQ-001 to 033), `eval-spec.md`, `threat-model.md` (THR-018 to 021, RT-030 to 034), `test-spec.md` (TC-CTQ-001 to 016), `test-requirements.md` (TR-CTQ-001 to 012), agent view of N-4.3 in `specs/mia/architecture.sysml`; waiting for the owner's group review |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |

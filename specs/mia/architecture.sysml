@@ -1243,6 +1243,41 @@ package MIA_AgentView {
         @TrustBoundary { boundary = "TB-paper"; threats = "THR-007"; }
         port paperIn : ~PaperTextPort;
     }
+    // G-V4.CTXQUALITY S1 (N-4.3, TB-review-output, TB-corpus): the review comparison and its two judge steps
+    item def ReviewOutputText { @Untrusted { origin = "model"; } doc /* The output of one review run (MP-light) that a judge reads; it carries text from papers and graph items (THR-018, THR-019). */ }
+    item def RecordedWork { @Untrusted { origin = "web"; } doc /* A work with its text, found by one live search and frozen in a recorded corpus outside the repository (REQ-CTQ-001, 002). */ }
+    item def GoldFindings { doc /* The owner's list of the gold review's main findings, one per line (REQ-CTQ-006); trusted (CON-6), given to the judge as data. */ }
+    port def ReviewOutputPort { out item output : ReviewOutputText; }
+    port def RecordedWorkPort { out item work : RecordedWork; }
+    port def GoldFindingsPort { out item findings : GoldFindings; }
+    part def CorpusRecorder {
+        doc /* Code (N-4.3): runs the review's search once per question and freezes the works and texts with a digest below the state folder;
+               leaves out the gold review by DOI and file digest (REQ-CTQ-001 to 003). */
+        port workOut : RecordedWorkPort;
+    }
+    part def ReviewComparison {
+        doc /* Code (N-4.3): checks that the gold review is in no graph and no corpus (REQ-CTQ-004, 005), runs the review per question and
+               condition on the recorded corpus through ReviewRun (REQ-CTQ-007, 008), all runs before the first judge call (REQ-CTQ-009),
+               wraps outputs in data markers (REQ-CTQ-016), checks every quote (REQ-CTQ-012), decides the outcome by the sign test and the
+               pair verdicts (REQ-CTQ-019 to 022), draws the owner's sample and writes the report and record (REQ-CTQ-024 to 032). */
+        port workIn : ~RecordedWorkPort;
+        port goldIn : ~GoldFindingsPort;
+        port outputOut : ReviewOutputPort;
+        port goldOut : GoldFindingsPort;
+    }
+    part def CoverageJudge {
+        doc /* Per gold finding and review output: covered with a quote from the output, or not covered (REQ-CTQ-011). */
+        @ModelStep { schema = "coverage_verdict.schema.json"; tools = ""; tokenBudget = 8192; secondBudget = 5.0; pin = "MP-judge"; criterion = "REQ-CTQ-017, REQ-CTQ-033, REQ-CTQ-018"; }
+        @TrustBoundary { boundary = "TB-review-output"; threats = "THR-018, THR-019"; }
+        port outputIn : ~ReviewOutputPort;
+        port goldIn : ~GoldFindingsPort;
+    }
+    part def PairJudge {
+        doc /* Per question: the two review outputs compared once in each order, first, second or tie with reasons (REQ-CTQ-013). */
+        @ModelStep { schema = "pair_verdict.schema.json"; tools = ""; tokenBudget = 8192; secondBudget = 10.0; pin = "MP-judge"; criterion = "REQ-CTQ-018"; }
+        @TrustBoundary { boundary = "TB-review-output"; threats = "THR-018, THR-019"; }
+        port outputIn : ~ReviewOutputPort;
+    }
     part def MiaAgent {
         doc /* The app agent seen as flows of untrusted text into model steps. */
         part intake : MessageIntake;
@@ -1276,6 +1311,10 @@ package MIA_AgentView {
         part buildRoute : BuildRoute;
         part contextReader : ContextReadStage;
         part digester : SkillDigestStep;
+        part corpusRecorder : CorpusRecorder;           // G-V4.CTXQUALITY S1
+        part comparison : ReviewComparison;
+        part coverageJudge : CoverageJudge;
+        part pairJudge : PairJudge;
 
         flow of UserMessage from intake.messageOut to chat.userIn;
         flow of UserMessage from intake.messageOut to planner.userIn;
@@ -1303,6 +1342,10 @@ package MIA_AgentView {
         flow of BuilderProposals from itemProposer.proposalsOut to proposalChecker.proposalsIn;
         flow of BuilderProposals from definitionProposer.proposalsOut to proposalChecker.proposalsIn;
         flow of ProposedContextItem from proposalChecker.proposedOut to buildRoute.proposedIn;
+        flow of RecordedWork from corpusRecorder.workOut to comparison.workIn;                         // TB-corpus
+        flow of ReviewOutputText from comparison.outputOut to coverageJudge.outputIn;                 // TB-review-output
+        flow of ReviewOutputText from comparison.outputOut to pairJudge.outputIn;
+        flow of GoldFindings from comparison.goldOut to coverageJudge.goldIn;
         // contextReader.itemsOut feeds the model step of any workflow whose read stage is wired to it (the `{{context}}` slot, D-530); no step reads it yet
     }
 }
