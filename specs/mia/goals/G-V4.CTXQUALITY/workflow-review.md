@@ -105,3 +105,27 @@ Step 6 keeps the benchmark honest: what is tuned against becomes a target, so th
 **Placement (owner to decide):** today only DevOps has a gold benchmark; S3 rebuilds the four field graphs but measures them only by rated samples. A benchmark for every graph changes the TLS and HLS, so it is an amendment.
 - **In S3:** S3 grows by four fields × (source, questions, corpus, two gold lists).
 - **A goal of its own after CTXQUALITY** (agent's recommendation): S1 to S3 stay on DevOps; the new goal applies the proven workflow to all graphs, after the DevOps work has shown which steps are worth keeping.
+
+## 8. Reader problems and measures (2026-12-20)
+
+Found by the Opus reference run on the 20 Q1 papers (`~/.local/state/mia-live/ctxquality/reference/q1-opus/`, field `notes`), adding to section 3:
+
+- **Conclusion guessed wrong** in 9 of 20: the reference list (w01, w03, w06, w08), an appendix (w19), author biographies (w17), mid-section or related work (w11, w13), results and appendix (w07). The agents found the real conclusion themselves, often inside a "Part n" chunk.
+- **Wrong labels:** the body labelled "Introduction (2) to (8)" (w05, w10, w11, w12, w16), method sections labelled "Related Work" or "abstract (n)" (w02, w04, w15), two different sections with the same label (w07).
+- **Garbled extraction:** two columns interleaved (w06, w08, w15), split letters ("C ONCLUSION"), figure labels and overlays in the text (w02, w12), flattened tables, the abstract twice (w18), page numbers inside a passage (w07).
+- **Truncated text** (w09): breaks off in the methods; nothing says so.
+- **Metadata:** DOI missing (w03, w18, w19) or doubtful (w20); title in the record differs from the paper (w14).
+
+Where they come from: (1) PDF to text (`pdf_text`, pypdf): columns, split letters, overlays; (2) the section cutter (`fulltext.cut_sections`): only about 15 usual names count as headings, a numbered heading like "3. DevOps in practice" is not one, so the last recognised name carries on; HTML headings are thrown away; (3) the conclusion fallback takes the last part.
+
+| # | Measure | Fixes | Effort |
+|---|---|---|---|
+| 1 | Recognise more headings: numbered lines ("3.", "3.2", "III."), all-caps lines, HTML `h1` to `h3`; label each part with its real heading | wrong labels, part of the 12-part cut-off | small, deterministic code |
+| 2 | Find the conclusion: last heading matching conclusion, summary, concluding remarks, discussion and future work; stop before References, Appendix, Acknowledgements, author biographies; without a match the last chunk before those | wrong conclusion guesses | small |
+| 3 | Text quality check: flag split words, repeated abstract, mixed columns, page numbers in passages, and truncation (text ends before a conclusion or results, or the fetch hit its size limit) in the record; stage A reads such texts more carefully, or the work stays at abstract level with the reason | garbled or truncated texts going in unnoticed | small to medium |
+| 4 | Stage A finds its sections itself as a fallback: the model gets the headings and the first lines of each chunk and picks introduction and conclusion (what the Opus agents did) | what 1 and 2 miss | one model call per paper |
+| 5 | Docling for PDFs (planned for the builder in S2: DEP-4, N-6.3): real headings, tables, column order | most of problem (1) at its source | medium: container, longer reading per paper |
+
+**Test set:** the 20 references give per paper where the introduction and conclusion really are (`sections_read`) and what is wrong with the text (`notes`); deterministic tests for measures 1 to 3 take their expected values from them, checked by the owner.
+
+**Recommendation:** 1 to 3 first (plain code, clear tests), 4 as the fallback inside stage A. Measure 5 decided together with S2: if the builder gets the Docling reader, the review's full texts use the same reader rather than a second one. That extends S2's reader (FR-128, clean text) from the builder's documents to the review's full texts: a scope decision for the owner (open).
