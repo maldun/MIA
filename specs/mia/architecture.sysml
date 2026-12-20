@@ -7906,14 +7906,14 @@ package MIA_NodeRequirements {
         doc /* When a comparison ends, stops or fails, ReviewComparison shall send the owner a notice that names the comparison and links its report. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
-    requirement def <'REQ-CTQ-054'> CoreConceptFirst_Ctq054 {
+    requirement def <'REQ-CTQ-054'> CoreTermGiven_Ctq054 {
         subject s : ReviewKeywordStep;
-        doc /* ReviewKeywordStep shall list first the concept that names the field or object the research question is about. */
+        doc /* ReviewKeywordStep shall give the research question's core term: the one to three words that name the field or object the question is about. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CTQ-034'> KeywordWithTheCoreConcept_Ctq034 {
         subject s : SearchStep;
-        doc /* When SearchStep searches for a keyword that does not contain the name of the question's first concept, SearchStep shall send the keyword as a phrase followed by that name. */
+        doc /* When SearchStep searches for a keyword that does not contain the keyword plan's core term, SearchStep shall send the keyword as a phrase followed by the core term. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CTQ-035'> TwoOpenAlexSearchesPerQuery_Ctq035 {
@@ -7928,7 +7928,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-CTQ-037'> Seeds_Ctq037 {
         subject s : SnowballStep;
-        doc /* SnowballStep shall take as seeds the found works whose title contains the name of the question's first concept, case ignored. */
+        doc /* SnowballStep shall take as seeds the found works whose title contains the keyword plan's core term, case ignored. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CTQ-038'> SnowballBothWays_Ctq038 {
@@ -7943,7 +7943,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-CTQ-040'> OrderOfTheCandidates_Ctq040 {
         subject s : OrderStep;
-        doc /* OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title names the first concept. */
+        doc /* OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title contains the core term. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CTQ-041'> ScreeningLimitAppliedToTheOrder_Ctq041 {
@@ -9374,7 +9374,7 @@ package MIA_NodeRequirements {
     requirement r_req_ctq_030 : ARepeatedComparison_Ctq030;
     requirement r_req_ctq_031 : AComparisonRunsAsABackgroundJob_Ctq031;
     requirement r_req_ctq_032 : TellTheOwnerWhenItEnds_Ctq032;
-    requirement r_req_ctq_054 : CoreConceptFirst_Ctq054;
+    requirement r_req_ctq_054 : CoreTermGiven_Ctq054;
     requirement r_req_ctq_034 : KeywordWithTheCoreConcept_Ctq034;
     requirement r_req_ctq_035 : TwoOpenAlexSearchesPerQuery_Ctq035;
     requirement r_req_ctq_036 : EmptyConceptsLeftOut_Ctq036;

@@ -502,33 +502,33 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 
 The owner decided on 2026-12-20 that the improved search and reading become steps shared by the review workflow and the CTXQUALITY workflows, built before the S1 baseline (D-1017). Evidence: `workflow-review.md` sections 9 to 11. A-342 was installed on 2026-12-20. They are open requirements (D-1018): a change that improves the review is a change-log line, not an amendment; their subject parts enter `architecture.sysml` next.
 
-### REQ-CTQ-054 – Core concept first
+### REQ-CTQ-054 – Core term given
 - Level: low   Subject: ReviewKeywordStep
 - Node: N-2.3
 - Group: SS
-- Text: ReviewKeywordStep shall list first the concept that names the field or object the research question is about.
-- Rationale: REQ-CTQ-034, 037 and 040 use the first concept's name (here DevOps); for other questions the step has to put the core concept first. Owner 2026-12-20.
+- Text: ReviewKeywordStep shall give the research question's core term: the one to three words that name the field or object the question is about.
+- Rationale: REQ-CTQ-034, 037 and 040 anchor queries, seeds and order on the core term (here DevOps); a concept name such as "DevOps capabilities" would lose most of the gain. Owner 2026-12-20.
 - Parent: HR-030
 - Priority: Must
 - Verification method: Evaluation
-- Acceptance criterion: on the four DevOps questions with 3 fresh seeds each on MP-light, the first concept's name contains "DevOps" in 12 of 12 runs; a prompt change bumps review_keywords
+- Acceptance criterion: on the four DevOps questions with 3 fresh seeds each on MP-light, the core term is "DevOps" (case ignored) in 12 of 12 runs; the schema refuses a reply without core_term; the prompt and schema change bumps review_keywords
 - Verified by: TC-CTQ-027
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new at the owner's request with the SS verdict; open requirement (D-1018); Approved by the owner in chat on 2026-12-20; change log 2026-12-20: subject named as the model's part ReviewKeywordStep (was KeywordStep)
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new at the owner's request with the SS verdict; open requirement (D-1018); Approved by the owner in chat on 2026-12-20; change log 2026-12-20: subject named as the model's part ReviewKeywordStep (was KeywordStep); change log 2026-12-20 (owner's answer, D-1018): the core term is the keyword plan's own field core_term, not the first concept's name
 
 ### REQ-CTQ-034 – Keyword with the core concept
 - Level: low   Subject: SearchStep
 - Node: N-2.3
 - Group: SS
-- Text: When SearchStep searches for a keyword that does not contain the name of the question's first concept, SearchStep shall send the keyword as a phrase followed by that name.
+- Text: When SearchStep searches for a keyword that does not contain the keyword plan's core term, SearchStep shall send the keyword as a phrase followed by the core term.
 - Rationale: experiment 1: tuning recall 5 to 17 of 51 at 10 results, 76 % of the works about DevOps
 - Parent: HR-030
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: first concept "DevOps": keyword "risk management" gives the query '"risk management" DevOps'; keyword "DevOps practices" gives '"DevOps practices"'
+- Acceptance criterion: core term "DevOps" (first concept "DevOps capabilities"): keyword "risk management" gives the query '"risk management" DevOps'; keyword "DevOps practices" gives '"DevOps practices"'
 - Verified by: TC-CTQ-017, TC-CTQ-028
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; change log 2026-12-20 (owner's answer, D-1018): the core term is the keyword plan's own field core_term, not the first concept's name
 
 ### REQ-CTQ-035 – Two OpenAlex searches per query
 - Level: low   Subject: SearchStep
@@ -562,7 +562,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Level: low   Subject: SnowballStep
 - Node: N-2.3
 - Group: SS
-- Text: SnowballStep shall take as seeds the found works whose title contains the name of the question's first concept, case ignored.
+- Text: SnowballStep shall take as seeds the found works whose title contains the keyword plan's core term, case ignored.
 - Rationale: experiment 3: 881 seeds held 26 of 51; chosen from the search results, never from a gold list
 - Parent: HR-030
 - Priority: Must
@@ -570,7 +570,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Acceptance criterion: of three found works titled "DevOps adoption", "devops in banks" and "Agile teams", the first two are seeds
 - Verified by: TC-CTQ-021, TC-CTQ-028
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; change log 2026-12-20 (owner's answer, D-1018): the core term is the keyword plan's own field core_term, not the first concept's name
 
 ### REQ-CTQ-038 – Snowball both ways
 - Level: low   Subject: SnowballStep
@@ -604,7 +604,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Level: low   Subject: OrderStep
 - Node: N-2.3
 - Group: SS
-- Text: OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title names the first concept.
+- Text: OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title contains the core term.
 - Rationale: experiment 4: this order brings 32 of 51 within 800, search rank alone 19; weights set once, not tuned
 - Parent: HR-030
 - Priority: Must
@@ -612,7 +612,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Acceptance criterion: work A: 3 links, 1 query, no name in title (score 5); work B: 0 links, 1 query, name in title (score 7): B comes first; equal scores by work id
 - Verified by: TC-CTQ-022, TC-CTQ-028
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; change log 2026-12-20 (owner's answer, D-1018): the core term is the keyword plan's own field core_term, not the first concept's name
 
 ### REQ-CTQ-041 – Screening limit applied to the order
 - Level: low   Subject: OrderStep

@@ -229,11 +229,11 @@ No benchmark of this slice. The time of a comparison is measured in the first ba
 
 ## Scenarios of slice S1a (shared review steps, A-342)
 
-**Fixture of the S1a scenarios:** a **scripted OpenAlex** that answers from recorded, shortened OpenAlex replies (works with `id`, `doi`, `title`, `publication_date`, `referenced_works`) and records every request (URL, parameters, headers); a **core concept** "DevOps" (the first concept of the keyword plan); the cut-off 2022-11-30; a temporary response cache and web log; no check reaches the network or a keyring unless it says so.
+**Fixture of the S1a scenarios:** a **scripted OpenAlex** that answers from recorded, shortened OpenAlex replies (works with `id`, `doi`, `title`, `publication_date`, `referenced_works`) and records every request (URL, parameters, headers); the keyword plan's **core term** "DevOps" (its field core_term); the cut-off 2022-11-30; a temporary response cache and web log; no check reaches the network or a keyring unless it says so.
 
 ### TC-CTQ-017 – Queries of the search step
 - Verifies: REQ-CTQ-034, REQ-CTQ-035, REQ-CTQ-036
-- Given: the S1a fixture; a keyword plan with concepts "DevOps capabilities": ["DevOps practices"], "Processes": ["risk management"], "Categories": []
+- Given: the S1a fixture; a keyword plan with core term "DevOps" and concepts "DevOps capabilities": ["DevOps practices"], "Processes": ["risk management"], "Categories": []
 - When: SearchStep searches for the plan
 - Then: the requests are exactly four: for '"DevOps practices"' and for '"risk management" DevOps', each once with search=<query> and per-page 50 and once with filter title_and_abstract.search:<query> and per-page 200
 - And: every request carries to_publication_date:2022-11-30
@@ -263,7 +263,7 @@ No benchmark of this slice. The time of a comparison is measured in the first ba
 
 ### TC-CTQ-021 – Seeds and snowball
 - Verifies: REQ-CTQ-037, REQ-CTQ-038, REQ-CTQ-039
-- Given: the S1a fixture; found works "DevOps adoption" (S1, cites W1 2020 and W2 2023), "devops in banks" (S2, cites W1), "Agile teams" (A); W3 (2021) and W4 (2024) cite S1, W3 also cites S2
+- Given: the S1a fixture (core term "DevOps"); found works "DevOps adoption" (S1, cites W1 2020 and W2 2023), "devops in banks" (S2, cites W1), "Agile teams" (A); W3 (2021) and W4 (2024) cite S1, W3 also cites S2
 - When: SnowballStep runs on the found works
 - Then: the seeds are S1 and S2, not A
 - And: the collected works are W1 and W3; W2 and W4 are left out by the cut-off
@@ -307,15 +307,16 @@ No benchmark of this slice. The time of a comparison is measured in the first ba
 - Then: (a) and (b) give the text of pdftotext in the sandbox, and the record names the fallback and its reason
 - And: (c) gives Docling's text and names no fallback
 
-### TC-CTQ-027 – Core concept first (eval)
+### TC-CTQ-027 – Core term given (eval)
 - Verifies: REQ-CTQ-054
 - Given: the four DevOps questions of corpus-2022-11; MP-light `gemma4:12b-it-qat` with its digest; the current review_keywords version; empty review and field knowledge
 - When: the keyword step runs 3 times per question with fresh seeds
-- Then: the first concept's name contains "DevOps" in 12 of 12 runs
+- Then: the core term is "DevOps" (case ignored) in 12 of 12 runs
+- And: a scripted reply without core_term is refused by the schema
 
 ### TC-CTQ-028 – The search steps reach the gold review's studies (measure HR-030)
 - Verifies: HR-030 (REQ-CTQ-034 to REQ-CTQ-041)
-- Given: the owner's OpenAlex key; the owner-checked keywords of corpus-2022-11 (Q1 to Q4); the gold list `search/gold-amaro-included.json` (SHA-256 332bef21…92b2); the cut-off 2022-11-30; an abstract limit of 800
+- Given: the owner's OpenAlex key; the owner-checked keywords of corpus-2022-11 (Q1 to Q4, core term "DevOps" added and confirmed by the owner on 2026-12-20); the gold list `search/gold-amaro-included.json` (SHA-256 332bef21…92b2); the cut-off 2022-11-30; an abstract limit of 800
 - When: SearchStep, SnowballStep and OrderStep run for Q1 to Q4 together
 - Then: at least 45 of the 102 gold studies (matched by DOI or title) are among the first 800 ordered works
 - And: the record shows OpenAlex's budget used by the run
