@@ -108,7 +108,48 @@ class TurnClient:
             self._turns.release()
 
 
+class ModelProfiles:
+    """the model profiles as a value (G-V4.KOKORO prototype, finding 4): {profile name: (model name, options)} and the one that is current. `lookup` and `current` are what
+    OllamaModel asks; `switch` is the model switch as an operation (it says whether the profile exists and leaves everything else to the caller, e.g. unloading the old model).
+    MIA's Communicator holds the same table for her chat; an agent without a Communicator builds this one from its settings."""
+
+    FULL, LIGHT, TINY = "full", "light", "tiny"
+
+    def __init__(self, profiles, current=None):
+        if not profiles:
+            raise ValueError("at least one model profile")
+        self.profiles = {name: (model, options) for name, (model, options) in profiles.items()}
+        self.profile = current if current in self.profiles else next(iter(self.profiles))
+
+    @classmethod
+    def from_settings(cls, cfg):
+        """the table of the settings `version`, `llm_options` (the full model), `version_light`, `llm_options_light`, `version_tiny`, `llm_options_tiny`, and `default_profile`"""
+        found = {cls.FULL: (cfg.get("version", "llama3.2"), cfg.get("llm_options"))}
+        for name, suffix in ((cls.LIGHT, "_light"), (cls.TINY, "_tiny")):
+            if cfg.get("version" + suffix) is not None:
+                found[name] = (cfg["version" + suffix], cfg.get("llm_options" + suffix))
+        return cls(found, cfg.get("default_profile"))
+
+    def lookup(self, profile):
+        return self.profiles.get(profile)
+
+    def current(self):
+        return self.profiles[self.profile]
+
+    def switch(self, profile):
+        """True when the profile exists and is now the current one"""
+        if profile not in self.profiles:
+            return False
+        self.profile = profile
+        return True
+
+
 class OllamaModel:
+    @classmethod
+    def from_profiles(cls, client, profiles, **kwargs):
+        """a model that reads its profiles from a ModelProfiles value, so a switch of the value counts at the next call; no Communicator needed"""
+        return cls(client, profiles.lookup, profiles.current, **kwargs)
+
     def __init__(self, client, profile_lookup, current, keep_alive=None, think=False):
         """client: ollama Client; profile_lookup(profile) -> (model name, options) or None; current() -> (model name, options)"""
         self.client = client

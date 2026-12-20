@@ -7,7 +7,7 @@ import logging
 import time
 
 try:
-    from . import behaviour, checks, context_builder, extraction, number_gate, research, verification
+    from . import agent_registry, checks, context_builder, extraction, number_gate, research, verification
     from . import graph_rule_set, skill_converter
     from .library import LibraryError
     from .pipeline import PipelineError, RunResult, Runner, Tool, reaches_internet, validate_pipeline
@@ -19,7 +19,7 @@ except ImportError:  # used as plain script / in tests
     import skill_converter
     import checks
     import extraction
-    import behaviour
+    import agent_registry
     import context_builder
     import number_gate
     import research
@@ -47,7 +47,7 @@ class Core:
         tools.setdefault("library_select", Tool(self._select, None))
         tools.setdefault("library_describe", Tool(self._describe, None))
         self.sandbox = sandbox
-        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **behaviour.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS, **context_builder.build_read_context(graph_store), **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
+        functions = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **agent_registry.functions(), **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS, **context_builder.build_read_context(graph_store), **checks.build_script_checks(sandbox, broker_factory), **(functions or {})}
         self.runner = Runner(model=model, tools=tools, functions=functions, run_log=self.run_log, rng=rng, sandbox=sandbox, broker_factory=broker_factory,
                              environment=environment, store=store,
                              store_texts=store_texts,
