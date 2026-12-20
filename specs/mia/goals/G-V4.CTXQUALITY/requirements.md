@@ -752,8 +752,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: with a stored key "k1", every scripted OpenAlex request carries "Authorization: Bearer k1"; with none, no such header
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved by the owner in chat on 2026-12-20 (group OA)
 
 ### REQ-CTQ-051 – Key kept out of URLs, cache and log
 - Level: low   Subject: OpenAlexAccess
@@ -766,8 +766,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: after a run with key "k1", no cache file name, cache key or web-log line contains "k1"
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved by the owner in chat on 2026-12-20 (group OA)
 
 ### REQ-CTQ-052 – Where the key is stored
 - Level: low   Subject: OpenAlexAccess
@@ -780,8 +780,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: a secret file with mode 0644 is refused with a message naming the file; mode 0600 is read
 - Verified by: TC-CTQ-tbd
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved by the owner in chat on 2026-12-20 (group OA)
 
 ### REQ-CTQ-053 – OpenAlex budget used up
 - Level: low   Subject: SearchStep
