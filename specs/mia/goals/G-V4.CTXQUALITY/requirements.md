@@ -14,7 +14,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 |---|---|---|---|---|
 | 1 | CI | Inputs: recorded corpus, gold review held out, gold findings (HR-007, HR-008, DEP-6, DEP-7) | REQ-CTQ-001, REQ-CTQ-002, REQ-CTQ-003, REQ-CTQ-004, REQ-CTQ-005, REQ-CTQ-006 | discuss – the owner records corpora and lists gold findings |
 | 2 | RR | Review runs per question and condition, ordering against the one-model limit (HR-007, HR-009) | REQ-CTQ-007, REQ-CTQ-008, REQ-CTQ-009, REQ-CTQ-010 | accept – internal sequencing, checked by the record |
-| 3 | JD | The two judge steps, their pin, their isolation, and their quality (HR-002, HR-011, NFR-037) | REQ-CTQ-011, REQ-CTQ-012, REQ-CTQ-013, REQ-CTQ-014, REQ-CTQ-015, REQ-CTQ-016, REQ-CTQ-017, REQ-CTQ-018 | discuss – eval criteria and thresholds are fixed here before any data |
+| 3 | JD | The two judge steps, their pin, their isolation, and their quality (HR-002, HR-011, NFR-037) | REQ-CTQ-011, REQ-CTQ-012, REQ-CTQ-013, REQ-CTQ-014, REQ-CTQ-015, REQ-CTQ-016, REQ-CTQ-017, REQ-CTQ-033, REQ-CTQ-018 | discuss – eval criteria and thresholds are fixed here before any data |
 | 4 | DR | The decision rule per question (HR-010, NFR-039) | REQ-CTQ-019, REQ-CTQ-020, REQ-CTQ-021, REQ-CTQ-022, REQ-CTQ-023 | discuss – decides what "better" means |
 | 5 | SM | Owner sample, stricter and lenient, judge not trusted (HR-021, FR-137) | REQ-CTQ-024, REQ-CTQ-025, REQ-CTQ-026, REQ-CTQ-027 | discuss – the owner's time and the trust rule |
 | 6 | RP | Report, record, reproducibility, job (HR-019, HR-022, HR-026, NFR-040) | REQ-CTQ-028, REQ-CTQ-029, REQ-CTQ-030, REQ-CTQ-031, REQ-CTQ-032 | discuss – what the owner reads |
@@ -251,16 +251,31 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 - Level: low   Subject: CoverageJudge
 - Node: N-4.3
 - Group: JD
-- Text: CoverageJudge shall agree with the owner's labels on at least 80 % of the cases of EV-ctx_coverage and call at most 10 % of the owner's "not covered" cases covered.
-- Rationale: HR-019, HR-021, D-1004: leniency decides wrongly, strictness only hides; miss 0.06 at a true agreement of 0.65 and 0.15 at a true lenient rate of 0.20 (`false_alarm.py`, n 40, re-run once)
+- Text: CoverageJudge shall agree with the owner's labels on at least 80 % of the cases of EV-ctx_coverage.
+- Rationale: HR-019, HR-021; miss 6 % at a true agreement of 65 % (`false_alarm.py`, n 40, re-run once); leniency has its own criterion (REQ-CTQ-033)
 - Parent: HR-019
 - Priority: Must
 - Verification method: Evaluation
-- Acceptance criterion: agreement >= 0.80 with Wilson lower bound >= 0.65; lenient share <= 0.10 with Wilson upper bound <= 0.25; on the holdout
+- Acceptance criterion: agreement >= 0.80 with Wilson lower bound >= 0.65, on the holdout
 - Eval criterion: suite=EV-ctx_coverage; select=req:REQ-CTQ-017; metric=right; min=0.80; low>=0.65; n=40; repeats=1; pin=MP-judge; rule=both; alpha=0.05; false_alarm=0.0000; split=holdout
 - Verified by: EV-ctx_coverage
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new
+
+### REQ-CTQ-033 – Coverage verdicts are not lenient
+- Level: low   Subject: CoverageJudge
+- Node: N-4.3
+- Group: JD
+- Text: CoverageJudge shall call at most 10 % of the EV-ctx_coverage cases that the owner labelled "not covered" covered.
+- Rationale: HR-021, D-1004: a lenient verdict makes a wrong "better", a strict one only hides; miss 12 % at a true lenient rate of 20 % (`false_alarm.py`, n 28, re-run once; recomputed for the real count of "not covered" cases)
+- Parent: HR-021
+- Priority: Must
+- Verification method: Evaluation
+- Acceptance criterion: lenient share <= 0.10 with Wilson upper bound <= 0.25, on the holdout cases labelled "not covered"
+- Eval criterion: suite=EV-ctx_coverage; select=req:REQ-CTQ-033; metric=false_pass; max=0.10; high<=0.25; n=28; repeats=1; pin=MP-judge; rule=both; alpha=0.05; false_alarm=0.0026; split=holdout
+- Verified by: EV-ctx_coverage
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan step 1b, 2026-12-20, new (split from REQ-CTQ-017)
 
 ### REQ-CTQ-018 – Verdicts ignore instructions in review outputs
 - Level: low   Subject: CoverageJudge, PairJudge
