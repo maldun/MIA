@@ -205,3 +205,15 @@ Keyword plus DevOps with 50 results reaches two thirds of the tuning half with f
 - Title-and-abstract search is cleaner (96 % about DevOps) but misses studies that name DevOps only in the full text; at 200 results it finds 27.
 - The topic filter changes nothing: the search already stays inside those topics.
 - The two best variants find partly different studies: default 50 and title-and-abstract 200 together reach 39 of 51 (12 only by default, 7 only by title and abstract).
+
+**Experiment 3, snowballing (2026-12-20, `spikes/search_experiment3.py`, OpenAlex lists, 515 s):** pool = experiment 2's two best variants (2080 works, tuning recall 39); seeds = the pool's 881 works with "DevOps" in the title (26); backward = what the seeds cite (7390 works, 14), forward = what cites a seed by 2022-11-30 (3127, 17). A snowballed work is kept when at least k seeds link to it.
+
+| Linked by at least | Snowball works | Seeds + snowball | Tuning recall | Pool + snowball | Tuning recall |
+|---|---|---|---|---|---|
+| 1 seed | 10145 | 11026 | 46 | 11836 | 49 |
+| 2 seeds | 2297 | 3178 | 43 | 4163 | 47 |
+| **3 seeds** | 922 | **1803** | **41** | 2882 | 47 |
+| 5 seeds | 368 | 1249 | 37 | 2396 | 44 |
+
+- Seeds plus works linked by at least 3 seeds beat the whole pool (41 against 39) with fewer works (1803 against 2080): the citation links rank better than a longer result list.
+- Pool plus snowball (at least 3) reaches 47 of 51 (92 %) with 2882 works; the number of works is now the limit, not the recall, so the next lever is ordering the works for the 800-abstract screening (votes, DevOps in title, then the rest).
