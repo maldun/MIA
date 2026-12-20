@@ -48,7 +48,11 @@ Time per document: pypdf 0.5–14 s, GROBID 2–26 s, Docling 13–107 s (CPU; D
 - **ASM-CTQ-003:** Docling with OCR off reads text-layer PDFs without measurable body loss, keeps tables, and removes running heads and hyphen breaks. GROBID silently drops whole passages, so it is not used as the only reader. Docling is proposed as the HLS reader; it is a new dependency (torch CPU, model weights) that the owner approves in the HLS.
 - **ASM-CTQ-004:** The review sources are PDFs with a text layer; scanned PDFs are out of scope until an OCR path loads safely (Docling's EasyOCR does not, under torch ≥ 2.6). A scanned source must fail visibly, not come out nearly empty as DORA did.
 
+## Owner decisions (2026-12-20)
+- **D-1007:** The judge pin is gpt-oss:20b (ASM-CTQ-001).
+- **D-1008:** The eval statistics count items: one call per item at temperature 0. Repeats only check determinism (ASM-CTQ-002).
+- **D-1009:** Docling without OCR is approved as a new dependency and runs in its own podman container on a local port, outside MIA's requirements (ASM-CTQ-003).
+
 ## Open for the HLS
-1. Judge pin gpt-oss:20b (ASM-CTQ-001) and how the eval spec gets spread at temperature 0 (ASM-CTQ-002).
-2. Reader: Docling without OCR as a dependency (owner approval); container or venv; time budget of about 2 minutes per long document, in the background (D-1002).
-3. The owner's second look at the 6 judge disagreements.
+1. The owner's second look at the 6 judge disagreements (stricter 24, 31, 54; more lenient 1, 35, 42).
+2. The Docling container: image, pinned weights, and a time budget of about 2 minutes per long document, in the background (D-1002).
