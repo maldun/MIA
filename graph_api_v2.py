@@ -19,7 +19,7 @@ from flask import Blueprint, Flask, g, jsonify, request
 
 try:
     from . import accounts, accounts_api, context_builder, graph_model, graph_profiles, graph_rule_set, graph_store_transfer
-    from .graph_edit import NotFound, Refused, apply_change, content, derive, restore_version      # noqa: F401  protected tests and helpers still read these four here (to go with an amendment of them)
+    from .graph_edit import NotFound, Refused
     from .graph_service import BuilderRefused, BuilderRuns, GraphReader, GraphWriter
     from .graph_store_transfer import lag_summary
     from .storage import Storage, StorageError
@@ -31,7 +31,7 @@ except ImportError:
     import graph_profiles
     import graph_rule_set
     import graph_store_transfer
-    from graph_edit import NotFound, Refused, apply_change, content, derive, restore_version      # noqa: F401
+    from graph_edit import NotFound, Refused
     from graph_service import BuilderRefused, BuilderRuns, GraphReader, GraphWriter
     from graph_store_transfer import lag_summary
     from storage import Storage, StorageError

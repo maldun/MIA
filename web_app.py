@@ -707,7 +707,8 @@ run_events = RunEvents(os.path.join(_runs_dir, "events"))
 # the services come from the core's composition (kokoro_setup.make_services, as for any agent), with MIA's own objects: her lazy live store as the graph backend, the votes store
 # on the files folder as the workflow library's store, the Core's extras, the library's pins and the database-side graphs (IF-203 on the same storage: the owner of the snapshots
 # is `owner_account`, else the first account; with "store": "database" the stored graphs are in the database while the library stays on files, A-243, REQ-WFM-232, 233)
-_access = types.SimpleNamespace(account_of=lambda request: None, is_owner=accounts.owner_check(cfg, _votes_store))        # her check of the request is T-06; the graph web part takes the owner check
+_account_service = None          # set when the accounts are installed below; the check asks for it at each request, so with the accounts switch off nobody is logged in
+_access = accounts_api.AccessCheck(accounts.owner_check(cfg, _votes_store), lambda: _account_service)        # her AccessCheck (IF-410 v2): the session of her guard and her owner rule
 _core_options = dict(
     sandbox=sandbox_router, environment=_run_environment, store=content_store, store_texts=(lambda skill: True) if cfg.get("store_chat_texts") else None,
     broker_factory=lambda: broker_module.WebBroker(broker_module.web_handlers(_web_search, _web_client)),

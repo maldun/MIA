@@ -637,5 +637,13 @@ class CopySet(unittest.TestCase):
         self.assertEqual((answer.status_code, answer.get_json()["error"]), (503, "store_unreachable"))
 
 
+class NoReExportsOfTheEditing(unittest.TestCase):
+    def test_the_editing_functions_are_read_from_graph_edit_not_from_the_web_module(self):
+        """G-V4.KOKORO T-06 (D-975): the web module is a provider of routes; apply_change, content, derive and restore_version live in graph_edit"""
+        for name in ("apply_change", "content", "derive", "restore_version"):
+            self.assertFalse(hasattr(graph_api_v2, name), name)
+            self.assertTrue(hasattr(graph_edit, name), name)
+
+
 if __name__ == "__main__":
     unittest.main()

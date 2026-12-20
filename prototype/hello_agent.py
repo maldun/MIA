@@ -1,5 +1,5 @@
 """
-A second agent on the core alone (G-V4.KOKORO prototype run 01, FR-112). It imports core modules only: no Flask, web_app, Communicator, persona, behaviour,
+A second agent on the core alone (G-V4.KOKORO, prototype run 01, made real in SEAMS T-06; tests/test_hello_agent.py and TC-KOK-018 check it, FR-112). It imports core modules only: no Flask, web_app, Communicator, persona, behaviour,
 chat, speech or voice. The model is scripted, the store is a temporary folder of files. It does six things and prints what it did:
   (a) runs one stored workflow graph, (b) changes and versions a graph and shows one rule break refused, (c) builds a context graph from one short document
   (proposals only), (d) confirms one item and reads it back, (e) evaluates one workflow on three dev cases with the harness, (f) opens the store.
@@ -13,7 +13,8 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)          # the modules fall back to plain imports, as the tests do
 
-import kokoro_setup                                     # noqa: E402  (first: it switches MIA's default registrations off)
+import agent_registry                                   # noqa: E402
+import kokoro_setup                                     # noqa: E402
 import graph_import                                     # noqa: E402
 import harness                                          # noqa: E402
 from graph_edit import Refused                          # noqa: E402
@@ -50,7 +51,7 @@ def main():
     model = ScriptedModel()
     # (f) opens the store: the core's tables and the agent's own one, no table of MIA
     s = kokoro_setup.build({"data_dir": work, "root": work, "skills_dir": os.path.join(ROOT, "skills"), "library_dir": os.path.join(ROOT, "library")},
-                           model=model, tables=[notes])
+                           model=model, tables=[notes], parts=[agent_registry.AgentParts("hello")])      # its own table and parts; no check of access: nobody logs in here
     s.store.put("notes", "n1", {"text": "the agent's own table"}, "hello")
     tables = sorted(s.store.tables)
     say("(f)", "store opened at %s; %d tables, the agent's own 'notes' %s, MIA's 'votes' %s; note read back: %r" % (

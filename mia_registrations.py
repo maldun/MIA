@@ -19,8 +19,9 @@ except ImportError:  # used as plain script / in tests
     from storage import TableSet
 
 # MIA's shipped library nodes (rule.speech.*, code.apply_rules) call her function through the toolbox's process-wide table `ops.call`; the entries are seeded
-# without a registry in hand, so her function joins that table when her module is loaded. Not a registration with a Core: a Core hears only the Registry it is
-# handed. To go when the shipped nodes of the agents are per agent (the library of K-mia).
+# without a registry in hand, and the protected tests/acceptance/test_skill_binding.py builds `Toolbox(library, is_owner, events)` with no functions of an agent and runs them,
+# so her function must be in that table when her module is loaded (T-06 checked: a Toolbox cannot be handed her functions without an edit of that test). Not a registration with
+# a Core: a Core hears only the Registry it is handed. It goes with a protected change that gives that test's Toolbox `mia_agent.functions()`.
 common_operations.FUNCTIONS.update(behaviour.FUNCTIONS)
 
 

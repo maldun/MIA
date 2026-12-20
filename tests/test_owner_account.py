@@ -69,7 +69,7 @@ class OwnerFromConfig(unittest.TestCase):
         decides who is owner (the library and the toolbox take its is_owner) and is made from the configuration and the votes store"""
         text = open(os.path.join(os.path.dirname(HERE), "web_app.py"), encoding="utf-8").read()
         access = re.search(r"^_access = ([^\n]*)", text, re.M).group(1)
-        self.assertIn("is_owner=accounts.owner_check(cfg, _votes_store)", access)
+        self.assertIn("AccessCheck(accounts.owner_check(cfg, _votes_store)", access)
         self.assertIn("access=_access", re.search(r"make_services\((.*?)\n    workflow_options", text, re.S).group(1))
 
 
