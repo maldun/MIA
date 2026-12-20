@@ -83,8 +83,13 @@ REF_HEAD = re.compile(r"^#+\s*(\d+\.?\s*)?(references|bibliography|literature ci
 
 
 def read_docling(src_dir, out_dir):
-    from docling.document_converter import DocumentConverter
-    conv = DocumentConverter()
+    from docling.document_converter import DocumentConverter, PdfFormatOption
+    from docling.datamodel.base_models import InputFormat
+    from docling.datamodel.pipeline_options import PdfPipelineOptions
+    # OCR off: all sources have a text layer, and EasyOCR's checkpoint does not load under
+    # torch >= 2.6 with weights_only=True (first run 2026-12-20 lost DORA to it).
+    opts = PdfPipelineOptions(do_ocr=False)
+    conv = DocumentConverter(format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=opts)})
     for pdf in sources(src_dir):
         t0 = time.monotonic()
         doc = conv.convert(str(pdf)).document
