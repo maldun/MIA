@@ -138,7 +138,7 @@ Draft by the agent, 2026-12-20. Protected like the tests after the plan gate. No
 
 ## Test requirements of slice S1a (shared review steps, A-342)
 
-Draft by the agent, 2026-12-20; for the owner's review.
+Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 
 ### TR-CTQ-013 – Scripted OpenAlex
 - Applies to: TC-CTQ-017, TC-CTQ-018, TC-CTQ-019, TC-CTQ-021
@@ -149,7 +149,7 @@ Draft by the agent, 2026-12-20; for the owner's review.
 - Rationale: requests are the observable result; real replies keep the parsing honest; the network would make the checks slow and spend the owner's budget
 - Credibility aspect: stand-in fidelity (replies copied from the recorded responses of the search experiments)
 - Verified by: inspection in Verify against a real reply from the cache
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-014 – No real key in a check
 - Applies to: TC-CTQ-019, TC-CTQ-020
@@ -160,7 +160,7 @@ Draft by the agent, 2026-12-20; for the owner's review.
 - Rationale: the owner's key must never reach a log, a test report or the repository
 - Credibility aspect: measurement conditions
 - Verified by: inspection in Verify: grep of the test files and the test output for the keyring entry
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-015 – Hand-computed order
 - Applies to: TC-CTQ-021, TC-CTQ-022
@@ -171,7 +171,7 @@ Draft by the agent, 2026-12-20; for the owner's review.
 - Rationale: the order decides which works the screening sees; a value copied from the code would test nothing
 - Credibility aspect: reference accuracy
 - Verified by: review of the test against the scenario
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-016 – Reader reference data
 - Applies to: TC-CTQ-024, TC-CTQ-025, TC-CTQ-026
@@ -182,7 +182,7 @@ Draft by the agent, 2026-12-20; for the owner's review.
 - Rationale: copyrighted papers stay private; the owner's check is the truth; a real clock would make the 120 s rule slow and flaky
 - Credibility aspect: reference accuracy (owner-checked expected values)
 - Verified by: the digest check in the test and inspection in Verify
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-017 – Keyword eval conditions
 - Applies to: TC-CTQ-027
@@ -193,7 +193,7 @@ Draft by the agent, 2026-12-20; for the owner's review.
 - Rationale: model behaviour needs repeats; the shared Ollama server has no queue
 - Credibility aspect: repetitions and seeds
 - Verified by: the eval log with pin, seeds and versions
-- Status: Draft
+- Status: Approved
 
 ### TR-CTQ-018 – Measure run conditions
 - Applies to: TC-CTQ-028
@@ -204,4 +204,4 @@ Draft by the agent, 2026-12-20; for the owner's review.
 - Rationale: OpenAlex changes over time; the gold list's check half has already been looked at once (workflow-review section 10), so the 45 leaves room and a second gold review is the real confirmation
 - Credibility aspect: validity domain (one field, one gold review)
 - Verified by: the run record in Verify
-- Status: Draft
+- Status: Approved

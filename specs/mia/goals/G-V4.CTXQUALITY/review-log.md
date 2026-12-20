@@ -99,3 +99,21 @@
 | REQ-CTQ-050 | requirement | 1bc1247433d6 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:OA: open requirements (D-1018); secret file as podman secret decided in the deploy task |
 | REQ-CTQ-051 | requirement | bd1f6764f735 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:OA: open requirements (D-1018); secret file as podman secret decided in the deploy task |
 | REQ-CTQ-052 | requirement | ecac16ae867e | Stefan Reiterer | 2026-12-20 | approved | group verdict group:OA: open requirements (D-1018); secret file as podman secret decided in the deploy task |
+| TC-CTQ-017 | check | fd8cc2042499 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-018 | check | f67227d9dfc0 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-019 | check | cdee83f5ded9 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-020 | check | 65ccb4952de1 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-021 | check | fcab6915ce4d | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-022 | check | ee03e9a5dc13 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-023 | check | 7e2e4bd0b0d7 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-024 | check | 0d87a4a329f3 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-025 | check | 472595e239c9 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-026 | check | 2ba3819b1ad1 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-027 | check | 00bb8397e16d | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-028 | check | 7f7d78a93876 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-013 | test requirement | 48f39bfa784e | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-014 | test requirement | 499fd9748176 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-015 | test requirement | 1c8decd87d25 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-016 | test requirement | 01851d3ff432 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-017 | test requirement | dd8660fae303 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-018 | test requirement | 9b8b3f47c6b5 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
