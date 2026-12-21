@@ -102,3 +102,27 @@ In a literature study it is better to be inclusive (review skill); for the conte
 | >= 3 (relation stated) | 0 works | 0 works |
 
 Reading: against Opus the facet check separates well (no "out" among the 8 passes, 13 of 22 fails are "out"); against the owner it separates only weakly (4 of 6 decided passes are "in" = 67%, against 11 of 21 = 52% among the fails; n is too small to call it) and it drops 11 of the owner's 15 "in". So the facet grade at >= 2 is a strictness knob that follows Opus's strict reading, not the owner's inclusive one. The relation check never fired (0 of 30, 0 of 4 questions on the earlier runs), so grade 3 is unused as built. Limits: the sample holds only works the 12B skill let through (selected on its leniency), no gold positives; the truth asked was "screen in for the review", not "belongs in the graph".
+
+## Venue measure (2026-12-21; `spikes/venue_fetch.py`, `screening/venue.json`; OpenAlex source `summary_stats.2yr_mean_citedness`, about $0.001)
+Tune half, 166 works: 163 have a primary source and a value (3 missing, all negatives). The value is today's, not the one at publication. Gold works: 18 journal, 16 conference.
+
+| group | n | median citedness | q25 to q75 |
+|---|---|---|---|
+| gold (amaro included) | 34 | 3.63 | 2.36 to 7.02 |
+| hard negatives (DevOps, not included) | 66 | 1.29 | 0.29 to 2.96 |
+| easy negatives (random) | 66 | 2.82 | 0.85 to 7.69 |
+| owner "in" | 15 | 1.48 | 0.39 to 3.27 |
+| owner "out" | 12 | 0.94 | 0.31 to 9.90 |
+
+Separation (AUC): gold against hard negatives 0.77, gold against easy negatives 0.59, owner "in" against owner "out" 0.50 (no separation).
+
+Floor as a gate (works without a value pass):
+
+| floor | gold lost | hard negatives cut | easy negatives cut | owner "in" lost | owner "out" lost |
+|---|---|---|---|---|---|
+| 0.5 | 3/34 | 28/66 | 15/66 | 4/15 | 5/12 |
+| 1.0 | 4/34 | 30/66 | 18/66 | 4/15 | 5/12 |
+| 2.0 | 7/34 | 38/66 | 27/66 | 10/15 | 6/12 |
+| 3.0 | 12/34 | 51/66 | 34/66 | 11/15 | 7/12 |
+
+Reading: venue citedness is a real but modest signal against the DevOps look-alikes (AUC 0.77, partly because amaro's studies were selected from a published review, so they sit in better venues), and no signal on the owner's own in/out labels. As a gate it costs recall at every useful floor (1.0 already loses 4 of 34 gold and 4 of 15 owner "in"; 2.0 loses 7 of 34 and 10 of 15). So: not a gate for the review (inclusive, recall first). Use it as an ordering feature in OrderStep, where the 100-full-text cap makes the order matter. For the strict graph variant at most a low floor (about 1.0), measured in the two-graph comparison, not decided here.
