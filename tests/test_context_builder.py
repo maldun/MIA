@@ -349,7 +349,7 @@ def by_nodes(name, data, chat, settings=None, clock=None):
                     got[step] = None
         judgements.append(cb.node_check_chunk(doc["text"], ticket, offer, **got))
     merged = cb.node_merge(judgements)
-    return cb.node_collect(name, "sha", doc["text"], doc["format"], flagged, merged, settings)
+    return cb.node_collect(name, "sha", doc["text"], doc["format"], flagged, merged=merged, settings=settings)
 
 
 class StoredWorkflow(unittest.TestCase):
