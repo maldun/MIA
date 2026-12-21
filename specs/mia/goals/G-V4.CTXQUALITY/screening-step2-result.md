@@ -90,3 +90,15 @@ Opus labelled the same 30 works blind (a copy of the sheet without ticks): in 7,
 | owner, second look | 15 | 12 | 3 | 15/27 (56%) | 13/30 | 6 |
 
 The estimate of the 12B's precision does not move with the second look (about 56 to 57%, so about 70% true precision of skill + age check, against 37% by the gold). The six conflicts left are about two things, not about the model: how broad "about DevOps capabilities" is for a literature review (4, 7, 25: the owner is inclusive, Opus strict), and the source-type criterion, which the abstract often cannot decide (12, 22).
+
+## Scope decision (owner, 2026-12-21, in chat)
+In a literature study it is better to be inclusive (review skill); for the context graph builder the screening should be stricter so the graph is not cluttered. Consequence: no single rule for both. The review skill stays as it is (inclusive, recall first); the builder needs its own stricter gate, measured on precision. The facet checklist (same precision as the skill by the gold, far lower recall) is a candidate for the builder, not for the review.
+
+## Facet checklist against the labelled works (2026-12-21, offline; the 30 labelled union false includes, best facet grade over Q1 to Q4)
+| facets best grade | owner (second look) in / out / unsure | Opus blind in / out / unsure |
+|---|---|---|
+| >= 2: pass (8) | 4 / 2 / 2 | 4 / 0 / 4 |
+| < 2: fail (22) | 11 / 10 / 1 | 3 / 13 / 6 |
+| >= 3 (relation stated) | 0 works | 0 works |
+
+Reading: against Opus the facet check separates well (no "out" among the 8 passes, 13 of 22 fails are "out"); against the owner it separates only weakly (4 of 6 decided passes are "in" = 67%, against 11 of 21 = 52% among the fails; n is too small to call it) and it drops 11 of the owner's 15 "in". So the facet grade at >= 2 is a strictness knob that follows Opus's strict reading, not the owner's inclusive one. The relation check never fired (0 of 30, 0 of 4 questions on the earlier runs), so grade 3 is unused as built. Limits: the sample holds only works the 12B skill let through (selected on its leniency), no gold positives; the truth asked was "screen in for the review", not "belongs in the graph".
