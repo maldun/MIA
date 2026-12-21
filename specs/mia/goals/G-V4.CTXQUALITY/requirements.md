@@ -604,15 +604,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Level: low   Subject: OrderStep
 - Node: N-2.3
 - Group: SS
-- Text: OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title contains the core term.
+- Text: OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title contains the core term, plus less than one point for the citedness of the work's venue when OpenAlex gives one (it only separates equal scores).
 - Rationale: experiment 4: this order brings 32 of 51 within 800, search rank alone 19; weights set once, not tuned
 - Parent: HR-030
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: work A: 3 links, 1 query, no name in title (score 5); work B: 0 links, 1 query, name in title (score 7): B comes first; equal scores by work id
 - Verified by: TC-CTQ-022, TC-CTQ-028
-- Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; change log 2026-12-20 (owner's answer, D-1018): the core term is the keyword plan's own field core_term, not the first concept's name
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; change log 2026-12-20 (owner's answer, D-1018): the core term is the keyword plan's own field core_term, not the first concept's name; change log 2026-12-21 (D-1018, venue measure): a venue's 2-year mean citedness (OpenAlex) adds min(value, 10) / 11 to the score, always below 1, so it only separates equal scores; no value, no bonus; chosen before the run in spikes/search_experiment6.py (tuning half within 800: 34 against 32 of 51, not worse at 200, 400, 1200), VenueStep in review_steps_core.py, TC-CTQ-028 OK with it; back to Draft for the owner's approval (text changed, as for REQ-CTQ-054)
 
 ### REQ-CTQ-041 – Screening limit applied to the order
 - Level: low   Subject: OrderStep

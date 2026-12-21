@@ -157,9 +157,59 @@ class SnowballStep:
         return {"seeds": seeds, "collected": collected, "links": {work_id: len(found) for work_id, found in linked.items()}}
 
 
+SOURCES = "https://api.openalex.org/sources"
+
+
+class VenueStep:
+    """The 2-year mean citedness of each work's primary venue (OpenAlex sources, summary_stats), for the tie-break in order(). Two list requests per 100 works (about $0.0001
+    each). A work without a primary source or a value gets no entry; a used-up budget or an error ends the step and keeps what it has (no value, no bonus)."""
+
+    def __init__(self, http, key=None):
+        self.http, self.key = http, key
+        self.budget = {"used_up": False, "reset": ""}
+        self.errors = []
+
+    def _results(self, url, ids, select):
+        params = {"per-page": len(ids), "select": select, "filter": "openalex_id:" + "|".join(ids)}
+        return scholar._json(self.http.get(url, params, openalex_access.headers(self.key)), "api.openalex.org").get("results") or []
+
+    def run(self, work_ids):
+        citedness = {}
+        for start in range(0, len(work_ids), BATCH):
+            batch = work_ids[start:start + BATCH]
+            try:
+                source_of = {}
+                for item in self._results(scholar.OPENALEX, batch, "id,primary_location"):
+                    source = _short(((item.get("primary_location") or {}).get("source") or {}).get("id"))
+                    if source:
+                        source_of[_short(item.get("id"))] = source
+                value = {}
+                sources = sorted(set(source_of.values()))
+                for first in range(0, len(sources), BATCH):
+                    for item in self._results(SOURCES, sources[first:first + BATCH], "id,summary_stats"):
+                        stat = (item.get("summary_stats") or {}).get("2yr_mean_citedness")
+                        if stat is not None:
+                            value[_short(item.get("id"))] = stat
+            except scholar.BudgetUsedUp as exc:
+                self.budget = {"used_up": True, "reset": exc.reset or ""}
+                break
+            except scholar.ScholarError as exc:
+                self.errors.append(str(exc))
+                continue
+            for work_id, source in source_of.items():
+                if source in value:
+                    citedness[work_id] = value[source]
+        return {"citedness": citedness, "budget": self.budget, "errors": self.errors}
+
+
+VENUE_CAP = 10          # a venue's 2-year mean citedness counts up to this value
+
+
 def _score(candidate, core_term):
     named = bool(core_term) and core_term.lower() in (candidate.get("title") or "").lower()
-    return candidate.get("links", 0) + 2 * candidate.get("queries", 0) + (5 if named else 0)
+    # the venue adds less than one point (never enough to pass a whole link, query or title point): it only separates equal scores (spikes/search_experiment6.py, D-1018)
+    venue = min(candidate.get("venue_citedness") or 0, VENUE_CAP) / (VENUE_CAP + 1)
+    return candidate.get("links", 0) + 2 * candidate.get("queries", 0) + (5 if named else 0) + venue
 
 
 def order(candidates, core_term, limit):
@@ -167,12 +217,18 @@ def order(candidates, core_term, limit):
     return {"passed": ranked[:limit], "left_out": max(len(ranked) - limit, 0)}
 
 
-def candidates_of(searched, snowed):
-    """(works, candidates) of the results of the search and the snowball step: all works by id, and what order() scores (title, links to seeds, queries that found it)"""
+def candidates_of(searched, snowed, citedness=None):
+    """(works, candidates) of the results of the search and the snowball step: all works by id, and what order() scores (title, links to seeds, queries that found it,
+    the venue's citedness when VenueStep found one)"""
     works = dict(snowed["collected"])
     works.update(searched["works"])         # the search record wins: it is the one with the query hits
-    return works, {work_id: {"title": work.get("title"), "links": snowed["links"].get(work_id, 0), "queries": searched["query_hits"].get(work_id, 0)}
-                   for work_id, work in works.items()}
+    citedness = citedness or {}
+    candidates = {work_id: {"title": work.get("title"), "links": snowed["links"].get(work_id, 0), "queries": searched["query_hits"].get(work_id, 0)}
+                  for work_id, work in works.items()}
+    for work_id, value in citedness.items():
+        if work_id in candidates:
+            candidates[work_id]["venue_citedness"] = value
+    return works, candidates
 
 
 def collect(plan, http, until, limit, key=None, others=()):
@@ -180,16 +236,19 @@ def collect(plan, http, until, limit, key=None, others=()):
     searched = SearchStep(http, until, key, others).run(plan)
     snow = SnowballStep(http, until, key)
     snowed = snow.run(searched["works"], core)
-    works, candidates = candidates_of(searched, snowed)
+    venue = VenueStep(http, key)
+    venues = venue.run(sorted(set(snowed["collected"]) | set(searched["works"])))
+    works, candidates = candidates_of(searched, snowed, venues["citedness"])
     ordered = order(candidates, core, limit)
     budget = searched["record"]["openalex_budget"]
-    if snow.budget["used_up"] and not budget["used_up"]:
-        budget = snow.budget
+    for later in (snow, venue):
+        if later.budget["used_up"] and not budget["used_up"]:
+            budget = later.budget
     record = {"queries": searched["record"]["queries"], "errors": dict(searched["record"].get("errors", {})),
               "found": len(searched["works"]), "seeds": len(snowed["seeds"]), "collected": len(snowed["collected"]),
               "candidates": len(works), "left_out": ordered["left_out"], "openalex_budget": budget}
-    if snow.errors:
-        record["errors"].setdefault("openalex", []).extend(snow.errors)
+    if snow.errors or venue.errors:
+        record["errors"].setdefault("openalex", []).extend(snow.errors + venue.errors)
     return {"passed": [works[work_id] for work_id in ordered["passed"]], "found_by": searched["found_by"], "record": record}
 
 
