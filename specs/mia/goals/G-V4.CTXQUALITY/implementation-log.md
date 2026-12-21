@@ -21,3 +21,4 @@
 |---|---|---|---|---|
 | 2026-12-21 | TC-CTQ-027, 4 DevOps questions × 3 runs, temperature 0 | review_keywords 4, review.keywords@4 | MP-light gemma4:12b-it-qat 38044be4… | FAIL: 0 of 12 "DevOps", 12 of 12 "DevOps capabilities"; the four outputs proposed as eval cases (`eval-drafts/core_term.jsonl`, to be labelled by the owner); the owner chose to sharpen prompt and requirement |
 | 2026-12-21 | TC-CTQ-027, same | review_keywords 5, review.keywords@5 | MP-light gemma4:12b-it-qat 38044be4… | PASS: 12 of 12 "DevOps" |
+| 2026-12-21 | TC-CTQ-027, same | review_keywords 5 + review_core_term 1 (second look and code check, 12ba93a5) | MP-light gemma4:12b-it-qat | PASS: 12 of 12 "DevOps", 175 s; the run does not say how often the code fallback acted, and the four questions cannot show a gain over @5 (owner's wider eval cases needed) |
