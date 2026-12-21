@@ -57,8 +57,23 @@ def make_summarizer(run_skill, question, max_works=30):
     return summarize
 
 
+MAX_CORE_WORDS = 2
+
+
+def checked_core_term(second, question, first):
+    """the second look is taken only when it is a short phrase of the question; else the first word of the first answer (a small model keeps adding the aspect: "DevOps capabilities")"""
+    second = (second or "").strip()
+    if second and len(second.split()) <= MAX_CORE_WORDS and second.lower() in question.lower():
+        return second
+    words = (first or "").split()
+    return words[0] if words else second
+
+
 def plan_keyword_plan(run_skill, question):
-    """-> {"core_term", "concepts", "criteria"} from the skill review_keywords (G-V4.CTXQUALITY S1a, REQ-CTQ-054); the plan_keywords result is reused as it is"""
+    """-> {"core_term", "concepts", "criteria"} from the skill review_keywords (G-V4.CTXQUALITY S1a, REQ-CTQ-054); the plan_keywords result is reused as it is.
+    The core term gets a second look by review_core_term and a code check"""
     answer = run_skill("review_keywords", {"question": question})
     concepts, criteria = plan_keywords(lambda name, inputs: answer, question)
-    return {"core_term": (answer.get("core_term") or "").strip(), "concepts": concepts, "criteria": criteria}
+    first = (answer.get("core_term") or "").strip()
+    second = run_skill("review_core_term", {"question": question, "first": first}).get("core_term", "") if first else ""
+    return {"core_term": checked_core_term(second, question, first), "concepts": concepts, "criteria": criteria}

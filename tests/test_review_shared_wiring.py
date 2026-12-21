@@ -31,6 +31,8 @@ def skills(calls):
         calls.append(name)
         if name == "review_keywords":
             return {"core_term": "Graph", "concepts": [{"name": "m", "keywords": ["graph colouring", "timetabling"]}], "criteria": []}
+        if name == "review_core_term":
+            return {"core_term": "Graph"}
         if name == "review_abstract":
             return {"grade": 3, "decision": "include", "reason": "", "quote": "", "statement": ""}
         if name == "review_summary":
