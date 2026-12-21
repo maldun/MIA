@@ -56,7 +56,7 @@ class TestWorkflowStorageImports(unittest.TestCase):
         self.assertIn('storage', imported_modules(os.path.join(ROOT, 'workflow_library.py')))
 
     def test_the_storage_client_is_the_one_that_imports_a_driver(self):
-        self.assertIn('psycopg', imported_modules(os.path.join(ROOT, 'storage_postgres.py')))
+        self.assertIn('psycopg', imported_modules(os.path.join(ROOT, 'mia_kokoro', 'storage_postgres.py')))
 
 
 if __name__ == '__main__':

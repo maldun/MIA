@@ -31,11 +31,7 @@ from . import graph_rule_set, graph_tables
 from .graph_constants import CONTEXT_HEADER, HEADER, MEMBER_TABLES, TABLE
 from .json_types import Json
 
-try:
-    # inside the package MIA (the storage is not moved yet)
-    from ..storage import StorageError
-except ImportError:  # the flat layout: the repository on sys.path
-    from storage import StorageError
+from .storage import StorageError
 
 __all__ = [
     "CONTEXT_HEADER",
@@ -124,10 +120,7 @@ def live_store(backend: Any, author: str = "mia") -> "GraphModel":
     TR-MIGRATION-008); nothing is opened here, so a store that is down at the start does
     not stop it (REQ-API-050).
     """
-    try:
-        from ..storage import Storage
-    except ImportError:
-        from storage import Storage
+    from .storage import Storage
     return GraphModel(Storage(backend), author)
 
 

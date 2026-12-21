@@ -14,7 +14,8 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 MOVED = ("graph_model", "graph_rules", "graph_rule_set", "graph_order", "graph_profiles", "graph_run", "graph_tables", "toolbox", "events", "control_flow",
-         "schema_check", "pipeline", "pipeline_graph", "skill_store", "snapshot_store", "library", "run_log", "context_graph", "context_builder")
+         "schema_check", "pipeline", "pipeline_graph", "skill_store", "snapshot_store", "library", "run_log", "context_graph", "context_builder",
+         "core_tables", "storage", "storage_files", "storage_postgres")
 # the modules of MIA's agent, accounts and web part: none may be loaded by importing the package (HR-004)
 MIA_MODULES = ("flask", "web_app", "communicator", "persona", "behaviour", "accounts", "mia_registrations", "record_tables")
 

@@ -75,7 +75,7 @@ class StateOnlyThroughTheStorageInterface(unittest.TestCase):
         Example: storage_postgres.py -> psycopg.
         """
         # Given
-        path = os.path.join(REPO, "storage_postgres.py")
+        path = os.path.join(REPO, "mia_kokoro", "storage_postgres.py")
         # When
         modules = imported_modules(path)
         # Then
