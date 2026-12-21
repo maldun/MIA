@@ -343,7 +343,7 @@ def run_review(text, run_skill, scholar, full_text_source, ask, on_event=None, s
         wanted = {i.lower() for i in reply_["items"]}
         return [p["term"] for p in proposals if p["term"].lower() in wanted]
 
-    abstract, full = review_models.make_screeners(run_skill, question, criteria)
+    abstract, full = review_models.make_screeners(run_skill, question, criteria, review_date=request.until.isoformat())
     run = review_stages.ReviewRun(request, keywords, {c["code"] for c in criteria} or set(review_models.CODES), search=search, screen_abstract=screen_abstract_noted,
                                   screen_full=screen_full_noted, full_text=full_text_source, agree=agree, approve_terms=approve_terms, min_works=min_works,
                                   summarize=review_models.make_summarizer(run_skill, question), should_stop=should_stop, monitor=monitor, at_cap=at_cap)
