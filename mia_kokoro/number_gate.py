@@ -2,125 +2,232 @@
 # This Source Code Form is subject to the terms of the Mozilla Public License,
 # v. 2.0. If a copy of the MPL was not distributed with this file, You can
 # obtain one at https://mozilla.org/MPL/2.0/.
-"""
-The code part of the verification gate verify.number_gate@1 (specs/number-gate: REQ-GATE-001 to REQ-GATE-006, IF-003). The gate is a library pipeline; the decisions that must
-not depend on a model are made here, in plain functions:
+"""The code part of the verification gate verify.number_gate@1.
 
-  gate_prepare(given)        the route of a claim and the evidence cut to EVIDENCE_LIMIT characters: "abstain" (a number and no evidence: REQ-GATE-006), "single" (no
-                             number: as the current release, REQ-GATE-004, or style single) or "cops" (the default for a claim with a number)
-  run_number_check(c, e)     checks.number_check, logged as a check_run event whenever it runs (REQ-GATE-001; not applicable: skipped, D-153)
-  gate_evidence(plan, check) the evidence the judgement steps see: the line of the check result first, then the evidence (REQ-GATE-002, -003); used by verify.number_gate@1
-                             and by the style single; gate_check_line gives the line alone, for the prompts of verify.number_gate@2 that keep it outside the evidence
-  gate_record(...)           the result record of IF-003 from the tally of the judgement style
+(specs/number-gate: REQ-GATE-001 to REQ-GATE-006, IF-003). The gate is a library
+pipeline; the decisions that must not depend on a model are made here, in plain
+functions:
+
+  gate_prepare(given)        the route of a claim and the evidence cut to
+                             EVIDENCE_LIMIT characters: "abstain" (a number and no
+                             evidence: REQ-GATE-006), "single" (no number: as the
+                             current release, REQ-GATE-004, or style single) or
+                             "cops" (the default for a claim with a number)
+  run_number_check(c, e)     checks.number_check, logged as a check_run event whenever
+                             it runs (REQ-GATE-001; not applicable: skipped, D-153)
+  gate_evidence(plan, check) the evidence the judgement steps see: the line of the
+                             check result first, then the evidence (REQ-GATE-002,
+                             -003); used by verify.number_gate@1 and by the style
+                             single; gate_check_line gives the line alone, for the
+                             prompts of verify.number_gate@2 that keep it outside the
+                             evidence
+  gate_record(...)           the result record of IF-003 from the tally of the
+                             judgement style
   gate_abstain(plan)         the same record when nobody was asked
-  limits_of(...)             the limits of a result, made by code (REQ-WFM-023, NFR-4): a list of {code, text}; gate_record_limits and gate_abstain_limits are the records of
-                             verify.number_gate@5, which carry them (the older versions keep their record)
+  limits_of(...)             the limits of a result, made by code (REQ-WFM-023, NFR-4):
+                             a list of {code, text}; gate_record_limits and
+                             gate_abstain_limits are the records of
+                             verify.number_gate@5, which carry them (the older
+                             versions keep their record)
 """
+
 import re
 import time
+from typing import Any
 
 from . import checks
 from . import events as ev
+from .json_types import Json
+from .number_gate_constants import (
+    ABSTAIN_DETAIL,
+    ABSTAIN_REASON,
+    CALLS,
+    CONFIDENCE_BASIS,
+    DEFAULT_STYLE,
+    EVENT_RESULT,
+    EVIDENCE_LIMIT,
+    EVIDENCE_WITH_LINE,
+    LIMIT_CUT,
+    LIMIT_INCONCLUSIVE,
+    LIMIT_JUDGED_BY,
+    LIMIT_NO_EVIDENCE,
+    LIMIT_NO_NUMBER,
+    LIMIT_NOT_CALIBRATED,
+    LIMIT_UNCHECKED,
+    LINE_CONTRADICTION,
+    LINE_NOT_RUN,
+    LINE_NUMBER_CHECK,
+    RESULT_SKIPPED,
+    ROUTE_ABSTAIN,
+    ROUTE_SINGLE,
+    SECONDS_DIGITS,
+    STYLES,
+    TARGET_CHARS,
+)
 
-EVIDENCE_LIMIT = 4000
-STYLES = ("cops", "single")
-EVENT_RESULT = {"pass": "pass", "fail": "fail", "inconclusive": "skipped"}       # the vocabulary of the check_run event
-CALLS = {"abstain": 0, "single": 1, "cops": 3}
 
+def defang(evidence: str) -> str:
+    """Keep the evidence from closing its own block.
 
-def gate_prepare(given):
-    """given: the input of the run {claim, evidence, style (optional)}"""
-    claim, evidence, style = str(given.get("claim", "")), str(given.get("evidence") or ""), given.get("style") or "cops"
-    if style not in STYLES:
-        raise ValueError("style must be one of %s, not %r" % (", ".join(STYLES), style))
-    numbered = bool(re.search(r"\d", claim))
-    if not numbered:
-        route = "single"
-    elif not evidence.strip():
-        route = "abstain"
-    else:
-        route = style
-    shown = defang(evidence)
-    return {"route": route, "numbered": numbered, "evidence": shown[:EVIDENCE_LIMIT], "cut": len(shown) > EVIDENCE_LIMIT, "started": time.monotonic()}
-
-
-def defang(evidence):
-    """the prompts of verify.number_gate@2 quote the evidence between <<<EVIDENCE and EVIDENCE>>>; the evidence must not be able to close that block itself (THR-001)"""
+    The prompts of verify.number_gate@2 quote the evidence between <<<EVIDENCE and
+    EVIDENCE>>>; the evidence must not be able to close that block itself (THR-001).
+    """
     return evidence.replace("<<<", "<<").replace(">>>", ">>")
 
 
-def run_number_check(claim, evidence):
-    """every check that ran is logged, also one that found nothing to compare (result skipped, detail not_applicable: D-153), so the run log shows the
-    code check before the first model call of each claim"""
-    outcome = checks.number_check(claim, evidence)
-    result = "skipped" if outcome["status"] == checks.NOT_APPLICABLE else EVENT_RESULT[outcome["status"]]
-    ev.emit("check_run", {"name": "number_check", "target": str(claim)[:380], "result": result, "detail": "%s: %s" % (outcome["status"], outcome["detail"])[:380]})
+def _route(numbered: bool, evidence: str, style: str) -> str:
+    if not numbered:
+        return ROUTE_SINGLE
+    return ROUTE_ABSTAIN if not evidence.strip() else style
+
+
+def gate_prepare(given: Any) -> Json:
+    """The route of a claim and the evidence cut for the judges.
+
+    given: the input of the run {claim, evidence, style (optional)}
+    """
+    claim = str(given.get("claim", ""))
+    evidence = str(given.get("evidence") or "")
+    style = given.get("style") or DEFAULT_STYLE
+    if style not in STYLES:
+        raise ValueError(f"style must be one of {', '.join(STYLES)}, not {style!r}")
+    numbered = bool(re.search(r"\d", claim))
+    shown = defang(evidence)
+    return {
+        "route": _route(numbered, evidence, style),
+        "numbered": numbered,
+        "evidence": shown[:EVIDENCE_LIMIT],
+        "cut": len(shown) > EVIDENCE_LIMIT,
+        "started": time.monotonic(),
+    }
+
+
+def run_number_check(claim: Any, evidence: Any) -> Json:
+    """Run the number check and log it.
+
+    Every check that ran is logged, also one that found nothing to compare (result
+    skipped, detail not_applicable: D-153), so the run log shows the code check before
+    the first model call of each claim.
+    """
+    outcome: Json = checks.number_check(claim, evidence)
+    if outcome["status"] == checks.NOT_APPLICABLE:
+        result = RESULT_SKIPPED
+    else:
+        result = EVENT_RESULT[outcome["status"]]
+    # the slice cuts the pair, not the text: the detail is kept whole, as it always was
+    detail = f"{outcome['status']}: {outcome['detail']}"
+    ev.emit(
+        "check_run",
+        {
+            "name": "number_check",
+            "target": str(claim)[:TARGET_CHARS],
+            "result": result,
+            "detail": detail,
+        },
+    )
     return outcome
 
 
-def check_line(check):
-    """the line of a check result for the judge; none when the check did not apply"""
+def check_line(check: Json) -> str:
+    """The line of a check result for the judge; none when the check did not apply."""
     if check["status"] == checks.NOT_APPLICABLE:
         return ""
-    line = "Number check: %s - %s" % (check["status"], check["detail"])
+    line = LINE_NUMBER_CHECK.format(status=check["status"], detail=check["detail"])
     if check["status"] == checks.FAIL:
-        line += ". Code found a contradiction between the claim and the evidence."
+        line += LINE_CONTRADICTION
     return line
 
 
-def gate_check_line(check):
-    """the line of the check result as a value of its own, outside the evidence block (verify.number_gate@2)"""
-    return check_line(check) or "not run (the claim has no number to compare)"
+def gate_check_line(check: Json) -> str:
+    """The line of the check result as a value of its own, outside the evidence block.
+
+    (verify.number_gate@2)
+    """
+    return check_line(check) or LINE_NOT_RUN
 
 
-def gate_evidence(plan, check):
+def gate_evidence(plan: Json, check: Json) -> str:
+    """The evidence the judges see: the line of the check first, then the evidence."""
     line = check_line(check)
-    return "%s\n\n---\n%s" % (line, plan["evidence"]) if line else plan["evidence"]
+    if not line:
+        return plan["evidence"]
+    return EVIDENCE_WITH_LINE.format(line=line, evidence=plan["evidence"])
 
 
-def _record(plan, tally, check_status):
-    return dict(tally, calls=CALLS[plan["route"]], seconds=round(time.monotonic() - plan["started"], 3), facts=[], number_check=check_status)
+def _record(plan: Json, tally: Json, check_status: str) -> Json:
+    return dict(
+        tally,
+        calls=CALLS[plan["route"]],
+        seconds=round(time.monotonic() - plan["started"], SECONDS_DIGITS),
+        facts=[],
+        number_check=check_status,
+    )
 
 
-def gate_record(plan, check, verdict):
+def gate_record(plan: Json, check: Json, verdict: Json) -> Json:
+    """The result record of IF-003 from the tally of the judgement style."""
     return _record(plan, verdict, check["status"])
 
 
-def gate_abstain(plan):
-    tally = {"status": "inconclusive", "verdict": "unclear", "agreement": 0.0, "counts": {"supported": 0, "refuted": 0, "unclear": 0},
-             "reasons": ["a claim with a number and no evidence is not decided"], "detail": "no evidence: the gate does not guess"}
+def gate_abstain(plan: Json) -> Json:
+    """The result record when nobody was asked."""
+    tally = {
+        "status": "inconclusive",
+        "verdict": "unclear",
+        "agreement": 0.0,
+        "counts": {"supported": 0, "refuted": 0, "unclear": 0},
+        "reasons": [ABSTAIN_REASON],
+        "detail": ABSTAIN_DETAIL,
+    }
     return _record(plan, tally, checks.NOT_APPLICABLE)
 
 
-def limits_of(plan, check_status, tally):
-    """what a reader must know about a result (REQ-WFM-023): only what code can see here: the evidence came with the claim and was not checked against a source, how much of it
-    was used, whether the number check could compare, and what stands behind the verdict. Sources, fetch failures and dates belong to the
-    pipelines that retrieve sources."""
-    if plan["route"] == "abstain":
-        return [{"code": "no_evidence", "text": "no evidence given: no verdict"}]
-    limits = [{"code": "evidence_unchecked", "text": "the evidence was given with the claim; it was not checked against a source"}]
+def _limit(code: str, text: str) -> Json:
+    return {"code": code, "text": text}
+
+
+def limits_of(plan: Json, check_status: str, tally: Json) -> list[Json]:
+    """What a reader must know about a result (REQ-WFM-023).
+
+    Only what code can see here: the evidence came with the claim and was not checked
+    against a source, how much of it was used, whether the number check could compare,
+    and what stands behind the verdict. Sources, fetch failures and dates belong to the
+    pipelines that retrieve sources.
+    """
+    if plan["route"] == ROUTE_ABSTAIN:
+        return [_limit("no_evidence", LIMIT_NO_EVIDENCE)]
+    limits = [_limit("evidence_unchecked", LIMIT_UNCHECKED)]
     if plan.get("cut"):
-        limits.append({"code": "evidence_cut", "text": "the evidence was cut to %d characters" % EVIDENCE_LIMIT})
+        limits.append(_limit("evidence_cut", LIMIT_CUT.format(limit=EVIDENCE_LIMIT)))
     if not plan["numbered"]:
-        limits.append({"code": "no_number_check", "text": "no number check: the claim has no number"})
+        limits.append(_limit("no_number_check", LIMIT_NO_NUMBER))
     elif check_status == checks.INCONCLUSIVE:
-        limits.append({"code": "number_check_inconclusive", "text": "the number check could not compare the numbers of the claim with the evidence"})
-    # the tally holds one vote in both styles (the judge's ruling, or the single voice), so an "agreement" of 1.0 would suggest a confidence that nothing backs
-    basis = {"cops": "the verdict is the ruling of one judge after the arguments for and against; no vote count stands behind it",
-             "single": "the verdict is the answer of one model voice; no vote count stands behind it"}[plan["route"]]
-    limits.append({"code": "confidence_basis", "text": basis + "; it is not calibrated"})
-    limits.append({"code": "judged_by", "text": "judged by the %s style on one model" % plan["route"]})
+        limits.append(_limit("number_check_inconclusive", LIMIT_INCONCLUSIVE))
+    basis = CONFIDENCE_BASIS[plan["route"]]
+    limits.append(_limit("confidence_basis", basis + LIMIT_NOT_CALIBRATED))
+    limits.append(_limit("judged_by", LIMIT_JUDGED_BY.format(route=plan["route"])))
     return limits
 
 
-def gate_record_limits(plan, check, verdict):
-    return dict(_record(plan, verdict, check["status"]), limits=limits_of(plan, check["status"], verdict))
+def gate_record_limits(plan: Json, check: Json, verdict: Json) -> Json:
+    """The record of verify.number_gate@5: the result record with its limits."""
+    record = _record(plan, verdict, check["status"])
+    return dict(record, limits=limits_of(plan, check["status"], verdict))
 
 
-def gate_abstain_limits(plan):
+def gate_abstain_limits(plan: Json) -> Json:
+    """The abstaining record of verify.number_gate@5, with its limits."""
     record = gate_abstain(plan)
     return dict(record, limits=limits_of(plan, checks.NOT_APPLICABLE, record))
 
 
-FUNCTIONS = {"gate_prepare": gate_prepare, "run_number_check": run_number_check, "gate_check_line": gate_check_line, "gate_evidence": gate_evidence, "gate_record": gate_record, "gate_abstain": gate_abstain,
-             "gate_record_limits": gate_record_limits, "gate_abstain_limits": gate_abstain_limits}
+FUNCTIONS = {
+    "gate_prepare": gate_prepare,
+    "run_number_check": run_number_check,
+    "gate_check_line": gate_check_line,
+    "gate_evidence": gate_evidence,
+    "gate_record": gate_record,
+    "gate_abstain": gate_abstain,
+    "gate_record_limits": gate_record_limits,
+    "gate_abstain_limits": gate_abstain_limits,
+}
