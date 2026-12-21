@@ -18,8 +18,8 @@ UNREACHABLE = "Can't reach my brain right now beep"     # the owner's wording (D
 class ModelServerUnreachable(Exception):
     """the model server does not answer; its message is the plain sentence the user reads (REQ-RUN-003)"""
 
-    def __init__(self):
-        super().__init__(UNREACHABLE)
+    def __init__(self, text=None):
+        super().__init__(text or UNREACHABLE)
 
 
 class ModelTurns:
@@ -71,8 +71,10 @@ def _unreachable(exc):
 class TurnClient:
     """an ollama client whose chat and generate calls wait for a turn of `kind`; a streamed answer holds its turn until it is read to the end or closed"""
 
-    def __init__(self, client, turns, kind):
+    def __init__(self, client, turns, kind, unreachable_text=None):
+        """`unreachable_text`: the sentence of an unreachable server (the setting of that name; none = UNREACHABLE)"""
         self._client, self._turns, self.kind = client, turns, kind
+        self.unreachable_text = unreachable_text
 
     def __getattr__(self, name):
         return getattr(self._client, name)
@@ -91,7 +93,7 @@ class TurnClient:
             return method(*args, **kwargs)
         except Exception as exc:
             if _unreachable(exc):
-                raise ModelServerUnreachable() from exc
+                raise ModelServerUnreachable(self.unreachable_text) from exc
             raise
         finally:
             self._turns.release()
@@ -102,7 +104,7 @@ class TurnClient:
             yield from method(*args, **kwargs)
         except Exception as exc:
             if _unreachable(exc):
-                raise ModelServerUnreachable() from exc
+                raise ModelServerUnreachable(self.unreachable_text) from exc
             raise
         finally:
             self._turns.release()

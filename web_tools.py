@@ -28,7 +28,7 @@ except ImportError:  # used as plain script / in tests
     import events
     import evidence
 
-USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0 MIA-research"
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0 core-research"
 ALLOWED_PORTS = (80, 443, 8080, 8443)
 ALLOWED_TYPES = ("text/html", "application/xhtml+xml", "text/plain", "text/markdown", "text/xml", "application/xml", "application/json")
 LOCAL_SUFFIXES = (".local", ".localhost", ".localdomain", ".internal", ".lan", ".home", ".corp", ".intranet", ".home.arpa", ".ts.net")

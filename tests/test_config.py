@@ -25,7 +25,8 @@ NOT_OPTIONS = {"options", "profile", "EDITOR_TOKEN_INFO",
                "MIA_PROXY_TRUST",          # Flask app.config of accounts_api.py (D-120 Q1)
                "budget", "model_pin",      # options of one workflow run in run_workflow.py, not of the file (D-120 Q1)
                "measured",                 # the settings dict of context_builder.build (a test seam; the pairs are the constant MEASURED, REQ-CGB-030)
-               "root", "data_dir", "database_url", "author", "trusted_code"}      # the settings dict of kokoro_setup.build: an agent's own, not the file of MIA (G-V4.KOKORO prototype)
+               "root", "data_dir", "database_url", "author", "trusted_code",
+               "shipped_author", "shipped_evidence", "reason_imported", "default_user", "unreachable_text", "store_name"}      # the settings dict of kokoro_setup.build: an agent's own, not the file of MIA (G-V4.KOKORO prototype)
 
 
 def options_read_by_the_code():

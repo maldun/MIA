@@ -240,7 +240,8 @@ class RunnerOptions(TypedDict, total=False):
     is IF-401, written beside the run log (REQ-RUN-012). store is a
     content_store.ContentStore; store_texts(skill) says for which skills prompts and
     answers are kept in full (default: all but those marked personal, LG3, D-128; the
-    setting store_chat_texts keeps them all). sandbox is a sandbox.SandboxRouter,
+    setting store_chat_texts keeps them all). default_user is the user of a run that is
+    given none (the setting of that name, REQ-KOK-037). sandbox is a sandbox.SandboxRouter,
     broker_factory makes a web broker per script.
     """
 
@@ -253,6 +254,7 @@ class RunnerOptions(TypedDict, total=False):
     store: ContentPort | None
     store_texts: Callable[[Json], bool] | None
     max_input_tokens: int
+    default_user: str
     tool_calls: ToolCallsPort | None
     door_tools: Mapping[str, str | None] | None
     run_events: RunEventsPort | None
@@ -499,6 +501,7 @@ class Runner:
         self.broker_factory = extra.get("broker_factory")
         self.rng = extra.get("rng") or secrets.SystemRandom()
         self.clock = extra.get("clock", time.monotonic)
+        self.default_user = extra.get("default_user", "mia")
 
     # -- public ----
     def run(
@@ -527,7 +530,7 @@ class Runner:
             extra.get("ask"),
             {**self.functions, **(extra.get("functions") or {})},
             {**self.tools, **_as_tools(extra.get("tools"))},
-            extra.get("user", "mia"),
+            extra.get("user", self.default_user),
         )
         problems = validate_pipeline(
             graph, tools=hooks.tools, functions=hooks.functions, skill=skill

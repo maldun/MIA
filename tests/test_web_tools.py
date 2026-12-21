@@ -122,7 +122,7 @@ class FetchTests(unittest.TestCase):
         call = self.session.calls[0][2]
         self.assertFalse(call["allow_redirects"])
         self.assertTrue(call["stream"])
-        self.assertIn("MIA", call["headers"]["User-Agent"])
+        self.assertIn("core-research", call["headers"]["User-Agent"])
         self.assertNotIn("Cookie", call["headers"])
         record = self.log_lines()[0]
         self.assertEqual((record["kind"], record["url"], record["status"]), ("fetch", "https://example.com/a", 200))

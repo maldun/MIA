@@ -23,7 +23,7 @@ import test_sandbox as TS                             # noqa: E402
 
 PASS, FAIL, INC, NA = C.PASS, C.FAIL, C.INCONCLUSIVE, C.NOT_APPLICABLE
 BWRAP = S.BubblewrapSandbox()
-PODMAN = S.PodmanSandbox()
+PODMAN = S.PodmanSandbox(image="localhost/mia-sandbox:1")
 needs_bwrap = unittest.skipUnless(BWRAP.available, "no bubblewrap sandbox: %s" % BWRAP.reason)
 needs_podman = unittest.skipUnless(PODMAN.available, "no podman sandbox: %s" % PODMAN.reason)
 

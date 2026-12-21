@@ -3,7 +3,7 @@
 The functions the library nodes name (the FUNCTIONS registries of research, extraction, verification, number_gate and the offline checks; an agent's own functions come with its AgentParts) live here once, as the
 same function objects; the thin entries of the toolbox call them by name, so no function exists twice. The old registries stay in their modules and keep working.
 - FUNCTIONS: {name: function}, every function a shipped code node names; call(name, args) runs FUNCTIONS[name](**args). Some functions are built by the app from its
-  wiring (the web checks, the script checks, hard_checks_*, converse): FUNCTIONS holds a placeholder for them that raises FunctionUnbound until the app calls
+  wiring (the web checks, the script checks, hard_checks_*): FUNCTIONS holds a placeholder for them that raises FunctionUnbound until the app calls
   bind(name, function), so a missing wiring is a clear refusal and never a silent wrong value.
 - A tool or the model reaches a transform as a JSON descriptor in a data node (D-248): {"tool": name, "settings": {...}} or {"model": profile, "options": {...}}. A descriptor
   is resolved only against what the agent registered (D-248 D): register_tool(name, function, settings=(declared keys,)), register_model(profile, chat), reset() empties both.
@@ -110,16 +110,26 @@ def pick_field(value, path=""):
 # An agent's own functions are not here: they live in its Registry (agent_registry), one per set-up (D-973).
 FUNCTIONS = {**checks.OFFLINE_FUNCTIONS, **extraction.FUNCTIONS, **verification.FUNCTIONS, **number_gate.FUNCTIONS, **research.FUNCTIONS, **context_builder.FUNCTIONS,
              "pick_field": pick_field, "chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals}
-APP_BUILT = ("citation_check", "web_confirm", "script_check", "script_check_web", "hard_checks_offline", "hard_checks_web", "converse",
+APP_BUILT = ("citation_check", "web_confirm", "script_check", "script_check_web", "hard_checks_offline", "hard_checks_web",
              "read_context")          # read_context: the store is the app's (context_builder.build_read_context, G-V4.BUILDER T-05)
 for _name in APP_BUILT:
     FUNCTIONS[_name] = _late(_name)
 FUNCTIONS["builder_collect"] = _quote_checked(context_builder.node_collect)
 
 
+_APP_DECLARED = set()      # names an agent declares as built by its app (MIA: converse); the core's own list is APP_BUILT
+
+
+def app_built(name):
+    """an agent says that its app builds the function `name` (it is not in the core's APP_BUILT): a run may then bind it, and the returned placeholder raises
+    FunctionUnbound until a run did; the agent puts it into FUNCTIONS and its registry itself"""
+    _APP_DECLARED.add(name)
+    return _late(name)
+
+
 def bind(name, function):
-    """gives a function the app builds (a name of APP_BUILT) its implementation"""
-    if name not in APP_BUILT:
+    """gives a function the app builds (a name of APP_BUILT or one an agent declared) its implementation"""
+    if name not in APP_BUILT and name not in _APP_DECLARED:
         raise ValueError("%s is not a function that waits for the app" % name)
     _state().bound[name] = function
 

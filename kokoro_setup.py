@@ -9,6 +9,8 @@ targets through the `tables` and `parts` arguments (storage.TableSet, agent_regi
 Settings (all optional; the names are those of MIA's configuration where it has one): `root` (base of relative paths, default the folder of this file), `data_dir`
 (default "data"), `skills_dir`, `library_dir`, `runs_dir`, `store` ("files" or "database" with `database_url`), `version`, `llm_options`, `version_light`,
 `llm_options_light`, `version_tiny`, `llm_options_tiny`, `default_profile`, `keep_alive`, `address`, `port`, `author` (who writes the graphs, default "agent"), `trusted_code` (default True; False refuses every trusted transform of this agent, IF-406 v2).
+The names the core would otherwise carry are settings too (REQ-KOK-037), each with a neutral default (REQ-KOK-038): `shipped_author`, `shipped_evidence` (the author and the evidence of the shipped transforms),
+`reason_imported` (why an imported transform is untrusted), `default_user` (the user of a run that has none), `unreachable_text` (the sentence of an unreachable model server), `store_name` (the file name of the files store's format marker).
 `access`: the agent's check, an object with `account_of(request)` and `is_owner(account)` (IF-410 v2; none = nobody is logged in and nobody is owner).
 `model`: any object with chat(messages, schema, model, profile, options) -> text (a scripted one in tests); without it an Ollama model is built from the settings.
 """
@@ -20,6 +22,7 @@ try:
     from .core import Core
     from .harness import Harness
     from .library import Library
+    from .mia_kokoro import constants as core_constants
     from .pipeline_model import ModelProfiles, ModelTurns, OllamaModel, TurnClient
     from .storage_files import FileBackend
     from .toolbox import Toolbox
@@ -33,6 +36,7 @@ except ImportError:  # used as plain script / in tests
     from core import Core
     from harness import Harness
     from library import Library
+    from mia_kokoro import constants as core_constants
     from pipeline_model import ModelProfiles, ModelTurns, OllamaModel, TurnClient
     from storage_files import FileBackend
     from toolbox import Toolbox
@@ -43,7 +47,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def open_backend(settings, root):
     """the backend the settings name: files in `data_dir`/db, or PostgreSQL (psycopg only where it is used)"""
     if settings.get("store", "files") == "files":
-        return FileBackend(os.path.join(root, settings.get("data_dir", "data"), "db"))
+        return FileBackend(os.path.join(root, settings.get("data_dir", "data"), "db"), settings.get("store_name", core_constants.NEUTRAL_STORE_NAME))
     if settings.get("store") != "database" or not settings.get("database_url"):
         raise ValueError('the setting "store" is "files" or "database" (with "database_url")')
     try:
@@ -56,7 +60,8 @@ def open_backend(settings, root):
 def open_model(settings, profiles):
     from ollama import Client      # only an agent that has no model of its own needs it
     host = settings.get("ollama_host") or "http://%s:%s" % (settings.get("address", "localhost"), settings.get("port", 11434))
-    return OllamaModel.from_profiles(TurnClient(Client(host=host), ModelTurns(), "background"), profiles, keep_alive=settings.get("keep_alive"))
+    client = TurnClient(Client(host=host), ModelTurns(), "background", settings.get("unreachable_text", core_constants.NEUTRAL_UNREACHABLE_TEXT))
+    return OllamaModel.from_profiles(client, profiles, keep_alive=settings.get("keep_alive"))
 
 
 class NoAccess:
@@ -78,8 +83,13 @@ def make_services(*, settings, backend, store, model, profiles, library, registr
     graphs = graphs if graphs is not None else graph_model.GraphModel(store, settings.get("author", "agent"))
     trusted_code = settings.get("trusted_code", True)
     workflows = workflow_library.WorkflowLibrary(store, **{"is_owner": access.is_owner, **(workflow_options or {})})
-    core = Core(skills_dir, library, runs_dir, **{"model": model, "graph_store": graphs, "registry": registry, **(core_options or {})})
-    toolbox = Toolbox(workflows, access.is_owner, **{"events": None, "trusted_code": trusted_code, **(toolbox_options or {})})
+    core = Core(skills_dir, library, runs_dir, **{"model": model, "graph_store": graphs, "registry": registry,
+                                                  "default_user": settings.get("default_user", core_constants.NEUTRAL_DEFAULT_USER), **(core_options or {})})
+    toolbox = Toolbox(workflows, access.is_owner, **{
+        "events": None, "trusted_code": trusted_code,
+        "shipped_author": settings.get("shipped_author", core_constants.NEUTRAL_SHIPPED_AUTHOR),
+        "shipped_evidence": settings.get("shipped_evidence", core_constants.NEUTRAL_SHIPPED_EVIDENCE),
+        "reason_imported": settings.get("reason_imported", core_constants.NEUTRAL_REASON_IMPORTED), **(toolbox_options or {})})
     return types.SimpleNamespace(
         settings=settings, backend=backend, store=store, model=model, profiles=profiles, graphs=graphs, library=library, workflows=workflows,
         registry=registry, access=access, trusted_code=trusted_code,

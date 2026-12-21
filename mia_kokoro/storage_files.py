@@ -98,9 +98,13 @@ def bus_of(root: str) -> NoticeBus:
 class FileBackend:
     """One JSON file per record below a root folder."""
 
-    def __init__(self, root: str) -> None:
-        """Open the set of files in `root`; a later format than ours is refused."""
+    def __init__(self, root: str, marker: str = MARKER) -> None:
+        """Open the set of files in `root`; a later format than ours is refused.
+
+        `marker` is the name of the format marker file (the setting `store_name`).
+        """
         self.root = root
+        self.marker = marker
         self.bus = bus_of(root)
         found = self.format()
         if found is not None and found > FORMAT:
@@ -120,7 +124,9 @@ class FileBackend:
     def format(self) -> int | None:
         """The format the set's marker names, None for a set without one."""
         try:
-            with open(os.path.join(self.root, MARKER), encoding=ENCODING) as handle:
+            with open(
+                os.path.join(self.root, self.marker), encoding=ENCODING
+            ) as handle:
                 return json.load(handle).get("format")
         except FileNotFoundError:
             return None
@@ -130,7 +136,7 @@ class FileBackend:
 
         Called before the first write of a record or file.
         """
-        marker = os.path.join(self.root, MARKER)
+        marker = os.path.join(self.root, self.marker)
         if not os.path.exists(marker):
             self._replace(marker, json.dumps({"format": FORMAT}))
 

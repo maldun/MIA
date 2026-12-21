@@ -628,7 +628,7 @@ library = Library(_own_path(CONST.LIBRARY_DIR_KEY, CONST.DEFAULT_LIBRARY_DIR), _
 for _path, _problem in library.errors.items():
     logger.warning("library entry %s: %s", _path, _problem)
 # the sandbox for scripts (bubblewrap for ordinary calculations, podman for exposed ones; probed when first needed) and the broker that gives a script web access through the same safety rules
-sandbox_router = sandbox_module.create_router(cfg)
+sandbox_router = sandbox_module.create_router({"sandbox_image": CONST.MIA_CORE_SETTINGS["sandbox_image"], **cfg})       # her image unless the setup file names another
 _environment_cache = {"at": 0.0, "value": None}
 
 
@@ -717,7 +717,7 @@ _core_options = dict(
     functions={"chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals,
                **checks.build_web_checks(_web_tools["web_search"][0], _web_tools["fetch_page"][0])})
 _set_up = make_services(
-    settings={"author": "mia"}, backend=_live_store, store=_votes_store, model=pipeline_model, profiles=comm.model_profiles, library=library,
+    settings={"author": "mia", **CONST.MIA_CORE_SETTINGS}, backend=_live_store, store=_votes_store, model=pipeline_model, profiles=comm.model_profiles, library=library,
     registry=mia_registrations.registry(),         # MIA's parts are handed to the core, it has no default agent
     access=_access, runs_dir=_runs_dir, skills_dir=_own_path(CONST.SKILLS_DIR_KEY, CONST.DEFAULT_SKILLS_DIR), graphs=_core_graphs,
     core_options=_core_options,

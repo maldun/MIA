@@ -27,9 +27,9 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MARK = "\x01MIA\x01"
-REQUEST = b"\x01MIA-REQ\x01"
-ANSWER = b"\x01MIA-RES\x01"
+MARK = "\x01SBX\x01"
+REQUEST = b"\x01SBX-REQ\x01"
+ANSWER = b"\x01SBX-RES\x01"
 MAX_REQUEST_LINE = 8192
 MAX_SCRIPT_CHARS = 8000
 
@@ -226,8 +226,8 @@ class _Backend:
             payload = json.dumps(data if data is not None else {})
         except (TypeError, ValueError):
             return SandboxResult("rejected", problems=["the input data is not JSON"], script_hash=digest, backend=self.name)
-        work = tempfile.mkdtemp(prefix="mia-sandbox-", dir=self.tmp_root)
-        outputs = tempfile.mkdtemp(prefix="mia-sandbox-out-", dir=self.tmp_root)          # what the sandbox writes to stdout and stderr: not visible inside
+        work = tempfile.mkdtemp(prefix="sandbox-", dir=self.tmp_root)
+        outputs = tempfile.mkdtemp(prefix="sandbox-out-", dir=self.tmp_root)          # what the sandbox writes to stdout and stderr: not visible inside
         try:
             return self._run(work, outputs, code, payload, timeout, memory_mb, cpu_seconds or timeout, max_output, fsize_mb, tmp_mb, broker, raw, started, digest)
         finally:
@@ -393,7 +393,7 @@ class BubblewrapSandbox(_Backend):
         return command, pass_fds, None, cleanup
 
 
-DEFAULT_IMAGE = "localhost/mia-sandbox:1"
+DEFAULT_IMAGE = "localhost/sandbox:1"      # neutral: an agent names its image in the setting `sandbox_image` (MIA: MIA_CORE_SETTINGS)
 PODMAN_PROFILE_SOURCES = ("/etc/containers/seccomp.json", "/usr/share/containers/seccomp.json")
 THREAD_ONLY = {"index": 0, "value": CLONE_THREAD, "valueTwo": CLONE_THREAD, "op": "SCMP_CMP_MASKED_EQ"}       # (flags & CLONE_THREAD) == CLONE_THREAD
 
@@ -454,13 +454,13 @@ class PodmanSandbox(_Backend):
 
     def _profile_path(self):
         if self._profile_dir is None:
-            self._profile_dir = tempfile.mkdtemp(prefix="mia-seccomp-", dir=self.tmp_root)
+            self._profile_dir = tempfile.mkdtemp(prefix="seccomp-", dir=self.tmp_root)
             with open(os.path.join(self._profile_dir, "profile.json"), "w", encoding="utf-8") as fp:
                 json.dump(podman_seccomp_profile(self.profile_source), fp)
         return os.path.join(self._profile_dir, "profile.json")
 
     def _command(self, work, spec, memory_mb, tmp_mb, broker):
-        name = "mia-sbx-" + secrets.token_hex(5)
+        name = "sbx-" + secrets.token_hex(5)
         command = [self.podman, "run", "--rm", "--name", name, "--pull=never", "--network=none", "--read-only", "--cap-drop=all", "--security-opt", "no-new-privileges",
                    "--security-opt", "seccomp=" + self._profile_path(), "--pids-limit=64", "--memory=%dm" % (memory_mb + 128), "--memory-swap=%dm" % (memory_mb + 128), "--cpus=1",
                    "--hostname", "sandbox", "--no-hosts", "--stop-timeout=0",
@@ -517,7 +517,7 @@ class NoSandbox:
     Never available, so script checks stay switched off; the other hard checks are not affected."""
     name = "none"
     available = False
-    reason = "sandbox_backend is none (MIA runs in a container)"
+    reason = "sandbox_backend is none (this agent runs in a container)"
 
     def info(self):
         return {"name": self.name, "available": False, "reason": self.reason}

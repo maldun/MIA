@@ -1337,7 +1337,7 @@ def build_read_context(graph_store: Any) -> dict[str, Callable[[Json, str], Json
 
     def read(descriptor: Json, question: str) -> Json:
         if graph_store is None:
-            raise ValueError("no graph store: this MIA keeps no context graphs")
+            raise ValueError("no graph store: this agent keeps no context graphs")
         return read_context(StoredContexts(graph_store), descriptor, question)
 
     return {"read_context": read}

@@ -141,3 +141,13 @@ TINY_COMMAND = "/tiny!" # switch to the tiny model (REQ-RUN-051)
 MAIN_THREAD_ID_KEY = "MAIN_THREAD_ID"
 
 ALLOWED_ORIGIN_FILE="allowed_origins.txt"
+
+# MIA's values of the settings that replace the core's neutral defaults (REQ-KOK-037): her stored records carry the names, so she hands them to the core's set-up
+MIA_CORE_SETTINGS = {
+    "shipped_author": "MIA",
+    "shipped_evidence": "shipped with MIA",
+    "reason_imported": "It came from outside MIA and was not reviewed.",
+    "default_user": "mia",
+    "unreachable_text": "Can't reach my brain right now beep",
+    "sandbox_image": "localhost/mia-sandbox:1",       # tools/sandbox/build_image.sh builds it
+}

@@ -2,7 +2,7 @@
 The part of the sandbox that runs INSIDE it (started by sandbox.py through bubblewrap; trusted code, not the script). It sets the resource limits, builds the namespace of the script
 (data, a restricted set of builtins and imports, optionally `web`), runs the script, captures what it prints and reports one JSON envelope on the real stdout:
 
-  \\x01MIA\\x01{"status": "ok" | "error", "result": ..., "stdout": "...", "truncated": bool, "error": {"type", "message", "line"} | null}
+  \\x01SBX\\x01{"status": "ok" | "error", "result": ..., "stdout": "...", "truncated": bool, "error": {"type", "message", "line"} | null}
 
 Only the standard library is available here, and only what the allowed-modules list names can be imported by the script. This restriction is a convenience and a second line of
 defence; the wall is the namespaces, the missing files and the seccomp filter around this process (sandbox.py).
@@ -15,9 +15,9 @@ import resource
 import sys
 import traceback
 
-MARK = "\x01MIA\x01"
-REQUEST = "\x01MIA-REQ\x01"
-ANSWER = "\x01MIA-RES\x01"
+MARK = "\x01SBX\x01"
+REQUEST = "\x01SBX-REQ\x01"
+ANSWER = "\x01SBX-RES\x01"
 SAFE_BUILTINS = (
     "abs all any ascii bin bool bytearray bytes callable chr classmethod complex dict divmod enumerate filter float format frozenset hasattr hash hex id int isinstance issubclass "
     "iter len list map max min next object oct ord pow property range repr reversed round set slice sorted staticmethod str sum super tuple type zip "

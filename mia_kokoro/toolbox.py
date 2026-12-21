@@ -241,14 +241,21 @@ class Toolbox:
         is_owner: Callable[[str], bool],
         events: _Events,
         trusted_code: bool = True,
+        shipped_author: str = SHIPPED_AUTHOR,
+        shipped_evidence: str = SHIPPED_EVIDENCE,
+        reason_imported: str = REASON_IMPORTED,
     ) -> None:
         """Make the toolbox on a library.
 
         `trusted_code` False (the setting of kokoro_setup, REQ-KOK-045): no trusted
         transform runs in this agent's process; the untrusted rules are unchanged.
+        `shipped_author`, `shipped_evidence` and `reason_imported` are the settings of
+        that name (REQ-KOK-037).
         """
         self.library, self.is_owner, self.events = library, is_owner, events
         self.trusted_code = trusted_code
+        self.shipped_author, self.shipped_evidence = shipped_author, shipped_evidence
+        self.reason_imported = reason_imported
 
     def _latest(self, tid: str) -> Json:
         self._known(tid)
@@ -299,7 +306,7 @@ class Toolbox:
         # The entry stands after this save (version 1, untrusted); "was not stored"
         # would be false when only the meta record fails (N4).
         try:
-            self.library.set_meta(tid, author, reason=REASON_IMPORTED)
+            self.library.set_meta(tid, author, reason=self.reason_imported)
         except Exception as error:
             raise ToolboxError(
                 "store_failed",
@@ -360,7 +367,7 @@ class Toolbox:
         if self.library.get_meta(tid).get("shipped"):
             raise ToolboxError(
                 "not_exportable",
-                f"{tid} ships with MIA and has no code text to export.",
+                f"{tid} ships with the core and has no code text to export.",
             )
         return json.dumps(self._latest(tid)["doc"], sort_keys=True)
 
@@ -557,14 +564,14 @@ class Toolbox:
 
     def _seed(self, tid: str, doc: Json) -> None:
         """Save a shipped entry as trusted and tested; the evidence says why (D-226)."""
-        self.library.save("transforms", tid, doc, SHIPPED_AUTHOR)
+        self.library.save("transforms", tid, doc, self.shipped_author)
         self.library.set_meta(
             tid,
-            SHIPPED_AUTHOR,
+            self.shipped_author,
             trust="trusted",
             shipped=True,
             lifecycle="tested",
-            evidence=SHIPPED_EVIDENCE,
+            evidence=self.shipped_evidence,
         )
 
     @staticmethod

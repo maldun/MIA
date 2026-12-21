@@ -26,6 +26,15 @@ LIFECYCLE: Final = ("draft", "tested", "retired")
 SHIPPED_AUTHOR: Final = "MIA"
 SHIPPED_EVIDENCE: Final = "shipped with MIA"
 REASON_IMPORTED: Final = "It came from outside MIA and was not reviewed."
+# What an agent that sets nothing gets (REQ-KOK-038): the set-up of the core takes
+# these. The classes made directly keep the three above, which MIA's records carry.
+# Each is replaced by the setting of the same name (REQ-KOK-037).
+NEUTRAL_SHIPPED_AUTHOR: Final = "agent"
+NEUTRAL_SHIPPED_EVIDENCE: Final = "shipped with the core"
+NEUTRAL_REASON_IMPORTED: Final = "It came from outside and was not reviewed."
+NEUTRAL_DEFAULT_USER: Final = "agent"
+NEUTRAL_UNREACHABLE_TEXT: Final = "The model server cannot be reached right now."
+NEUTRAL_STORE_NAME: Final = "store.json"
 REASON_UNTRUSTED_BY_OWNER: Final = "The owner took its trust back."
 REASON_UNTRUSTED_BY_ACCOUNT: Final = "An account took its trust back."
 # The exchange form (REQ-WFM-055). Extra fields such as `status` are allowed and

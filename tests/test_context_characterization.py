@@ -419,7 +419,7 @@ DIGESTS = {
     'build:md': 'd47a88f141e66a2a',
     'build:timed': '41aa2c15db6f96e6',
     'build_defs': '0cf23f4a385a953b',
-    'build_read_context': '0194682233b0087a',
+    'build_read_context': '1bd320a3120b11ff',  # the message of read_context without a store says "this agent" (T-15 step 3, REQ-KOK-038)
     'build_read_context_ok': '94d16ab588547fa9',
     'check': '94a9c88d5710fa77',
     'checked:default': 'b0646e775057a157',

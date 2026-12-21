@@ -24,7 +24,7 @@ master `toolbox_id`; master `stop` ({"max_repetitions": n} and/or {"max_seconds"
 the names of IF-301 v2).
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any, NamedTuple
 
 from . import graph_rule_set, graph_tables
@@ -112,16 +112,21 @@ def check_graph(graph: Any) -> list[Any]:
     return _parts(graph_rule_set.rule_report(graph))
 
 
-def live_store(backend: Any, author: str = "mia") -> "GraphModel":
+def live_store(
+    backend: Any, author: str | None = None, settings: Mapping[str, Any] | None = None
+) -> "GraphModel":
     """The GraphModel on the live graph backend.
 
     The one function web_app.py calls for its Core's `graph_store=` (REQ-RUN-065,
     TR-MIGRATION-008); nothing is opened here, so a store that is down at the start does
-    not stop it (REQ-API-050).
+    not stop it (REQ-API-050). The author is the one given, else the setting
+    `default_user` of `settings`, else "mia".
     """
     from .storage import Storage
 
-    return GraphModel(Storage(backend), author)
+    return GraphModel(
+        Storage(backend), author or (settings or {}).get("default_user", "mia")
+    )
 
 
 # REQ-RUN-047 (A-190): the order lives in the rule set, so the graph run imports nothing
