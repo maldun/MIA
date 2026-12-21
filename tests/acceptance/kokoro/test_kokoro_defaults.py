@@ -1,4 +1,4 @@
-"""TC-KOK-008: MIA's defaults are replaceable and a second agent sees none of them (G-V4.KOKORO, A-359; REQ-KOK-037, REQ-KOK-038).
+"""TC-KOK-008: MIA's defaults are replaceable and a second agent sees none of them (G-V4.KOKORO, A-359, A-360; REQ-KOK-037, REQ-KOK-038).
 The list below is the list of finding 6: MIA's names, authors and fallback texts that live in the core, found by a scan of the string literals (not the docstrings)
 of the core for the whole words in MIA_WORDS. It is held here, exactly; a word of the list in a string of the core that is neither gone nor on the short
 REPLACEABLE list (each entry names the setting that replaces it) fails the scan, so a new default that names MIA cannot slip in.
@@ -88,8 +88,33 @@ def _probe_store_name(test, services, value):
     return value if value in os.listdir(folder) else sorted(os.listdir(folder))
 
 
-PROBES = {"shipped_author": _probe_author, "shipped_evidence": _probe_evidence, "reason_imported": _probe_reason, "unreachable_text": None, "default_user": None,
-          "store_name": _probe_store_name}
+def _probe_default_user(test, services, value):
+    """a skill runs with no `user`; the user of the events of that run is returned (the runner's run log takes the events of IF-401)"""
+    class Events:
+        def __init__(self):
+            self.users = set()
+
+        def emit(self, run_id, type_, payload, user, **where):
+            self.users.add(user)
+    events = Events()
+    services.core.runner.run_events = events
+    services.core.run("verify_claim", {"claim": "Hello Agent runs stored graphs.", "evidence": ""}, started_by="command")
+    return value if events.users == {value} else sorted(events.users)
+
+
+def _probe_unreachable_text(test, services, value):
+    """the model of the set-up (`open_model`) cannot reach its server (a port nobody listens on): the message of the ModelServerUnreachable is returned"""
+    model = kc.module("kokoro_setup").open_model(dict(services.settings, ollama_host="http://127.0.0.1:1"), services.profiles)
+    pipeline_model = kc.module("pipeline_model")
+    try:
+        model.chat([{"role": "user", "content": "hello"}])
+    except pipeline_model.ModelServerUnreachable as err:
+        return str(err)
+    return "no ModelServerUnreachable was raised"
+
+
+PROBES = {"shipped_author": _probe_author, "shipped_evidence": _probe_evidence, "reason_imported": _probe_reason, "unreachable_text": _probe_unreachable_text,
+          "default_user": _probe_default_user, "store_name": _probe_store_name}
 
 
 # ---- the scan --------------------------------------------------------------------------------------------------------------------------------------
