@@ -30,7 +30,6 @@ from typing import Any, NamedTuple
 from . import graph_rule_set, graph_tables
 from .graph_constants import CONTEXT_HEADER, HEADER, MEMBER_TABLES, TABLE
 from .json_types import Json
-
 from .storage import StorageError
 
 __all__ = [
@@ -121,6 +120,7 @@ def live_store(backend: Any, author: str = "mia") -> "GraphModel":
     not stop it (REQ-API-050).
     """
     from .storage import Storage
+
     return GraphModel(Storage(backend), author)
 
 
