@@ -611,8 +611,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: work A: 3 links, 1 query, no name in title (score 5); work B: 0 links, 1 query, name in title (score 7): B comes first; equal scores by work id
 - Verified by: TC-CTQ-022, TC-CTQ-028
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; change log 2026-12-20 (owner's answer, D-1018): the core term is the keyword plan's own field core_term, not the first concept's name; change log 2026-12-21 (D-1018, venue measure): a venue's 2-year mean citedness (OpenAlex) adds min(value, 10) / 11 to the score, always below 1, so it only separates equal scores; no value, no bonus; chosen before the run in spikes/search_experiment6.py (tuning half within 800: 34 against 32 of 51, not worse at 200, 400, 1200), VenueStep in review_steps_core.py, TC-CTQ-028 OK with it; back to Draft for the owner's approval (text changed, as for REQ-CTQ-054)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; change log 2026-12-20 (owner's answer, D-1018): the core term is the keyword plan's own field core_term, not the first concept's name; change log 2026-12-21 (D-1018, venue measure): a venue's 2-year mean citedness (OpenAlex) adds min(value, 10) / 11 to the score, always below 1, so it only separates equal scores; no value, no bonus; chosen before the run in spikes/search_experiment6.py (tuning half within 800: 34 against 32 of 51, not worse at 200, 400, 1200), VenueStep in review_steps_core.py, TC-CTQ-028 OK with it; back to Draft for the owner's approval (text changed, as for REQ-CTQ-054); Approved by the owner in chat on 2026-12-21 (venue tie-break)
 
 ### REQ-CTQ-041 – Screening limit applied to the order
 - Level: low   Subject: OrderStep
