@@ -158,7 +158,7 @@ class InTheCore(unittest.TestCase):
             self.assertTrue(core.runner.store_texts(chat))
             # Then: core.py names no shipped skill (REQ-RUN-013)
             names = {f[:-3] for f in os.listdir(os.path.join(REPO, "skills")) if f.endswith(".md")}
-            tree = ast.parse(open(os.path.join(REPO, "core.py"), encoding="utf-8").read())
+            tree = ast.parse(open(os.path.join(REPO, "mia_kokoro", "core.py"), encoding="utf-8").read())
             self.assertEqual({n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)} & names, set())
 
 

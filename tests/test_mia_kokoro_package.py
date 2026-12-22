@@ -17,7 +17,8 @@ MOVED = ("graph_model", "graph_rules", "graph_rule_set", "graph_order", "graph_p
          "schema_check", "pipeline", "pipeline_graph", "skill_store", "snapshot_store", "library", "run_log", "context_graph", "context_builder",
          "core_tables", "storage", "storage_files", "storage_postgres", "checks", "extraction", "verification", "evidence", "metrics", "number_gate",
          "plans", "research", "research_score", "web_tools", "sandbox", "eval_platform",
-         "pipeline_model", "common_operations", "agent_registry", "graph_edit", "graph_service", "workflow_library")
+         "pipeline_model", "common_operations", "agent_registry", "graph_edit", "graph_service", "workflow_library",
+         "core", "harness", "kokoro_setup")
 # the modules of MIA's agent, accounts and web part: none may be loaded by importing the package (HR-004)
 MIA_MODULES = ("flask", "web_app", "communicator", "persona", "behaviour", "accounts", "mia_registrations", "record_tables")
 
@@ -42,7 +43,7 @@ class Layout(unittest.TestCase):
     def test_the_package_and_its_modules_exist(self):
         """Example: mia_kokoro/__init__.py and mia_kokoro/graph_model.py exist, graph_model.py at the root is a small stand-in for the old name."""
         self.assertTrue(os.path.isfile(os.path.join(REPO, "mia_kokoro", "__init__.py")))
-        for name in MOVED + ("constants",):
+        for name in MOVED + ("constants", "converted_run"):
             self.assertTrue(os.path.isfile(os.path.join(REPO, "mia_kokoro", name + ".py")), name)
         for name in MOVED:
             with open(os.path.join(REPO, name + ".py"), encoding="utf-8") as handle:
@@ -114,6 +115,43 @@ with mock.patch.object(graph_rule_set, "order_of", lambda *a: "patched"):
         self.assertEqual(out.strip(), "patched")
 
 
+# the run machinery of the converted skills that core and harness call: in the package, and reachable under skill_converter (owner 2026-12-22, split the module)
+CONVERTED_RUN = ("ConversionError", "ConvertedRun", "answer_step", "run_converted", "pipeline_ref", "bound_checks", "load_checks", "stages_from_toolbox",
+                 "_latest_nodes", "_node_call", "_NoEvents")
+
+
+class ConvertedRun(unittest.TestCase):
+    def test_the_old_names_of_skill_converter_are_the_objects_of_the_package(self):
+        """Example: skill_converter.run_converted is mia_kokoro.converted_run.run_converted, and importing the latter loads no skill_converter."""
+        out = run_isolated("""
+import json, sys, mia_kokoro.converted_run as c
+loaded = "skill_converter" in sys.modules
+import skill_converter as s
+print(json.dumps([loaded, [n for n in %r if getattr(s, n) is not getattr(c, n)]]))
+""" % (CONVERTED_RUN,))
+        self.assertEqual(json.loads(out), [False, []])
+
+    def test_a_record_and_a_case_file_resolve_against_the_repository(self):
+        """Example: a PASS record whose run is "skills/chat.md" (relative) is bound, and read_reference("skills/chat.md") reads that file of the repository."""
+        out = run_isolated("""
+import hashlib, json, os, tempfile
+import mia_kokoro.converted_run as c, mia_kokoro.harness as h
+from mia_kokoro.skill_store import load_skill
+repo = %r
+skill = load_skill(os.path.join(repo, "skills", "chat.md"))
+folder = tempfile.mkdtemp()
+with open(os.path.join(folder, "chat.json"), "w") as fp:
+    json.dump({"suite": "s", "run": "skills/chat.md", "pins": "p", "verdict": "PASS", "skill_version": skill["version"], "pipeline": skill["pipeline"]}, fp)
+os.chdir(folder)
+bound = c.bound_checks(folder, os.path.join(repo, "skills"), os.path.join(repo, "library"))
+with open(os.path.join(repo, "skills", "chat.md"), "rb") as fp:
+    raw = fp.read()
+text = h.read_reference({"path": "skills/chat.md", "sha256": hashlib.sha256(raw).hexdigest()}, "c1")
+print(json.dumps([sorted(bound), text == raw.decode("utf-8")]))
+""" % REPO)
+        self.assertEqual(json.loads(out), [["chat"], True])
+
+
 class Isolation(unittest.TestCase):
     def test_importing_the_package_loads_none_of_mias_modules(self):
         """Example: after importing mia_kokoro and its modules, flask, web_app, communicator, persona ... are not in sys.modules."""
@@ -122,7 +160,7 @@ import importlib, json, sys
 for name in %r:
     importlib.import_module("mia_kokoro." + name)
 print(json.dumps(sorted(n for n in %r if n in sys.modules)))
-""" % (MOVED + ("constants",), MIA_MODULES))
+""" % (MOVED + ("constants", "converted_run"), MIA_MODULES))
         self.assertEqual(json.loads(out), [])
 
     def test_the_package_imports_none_of_mias_modules_in_its_text(self):

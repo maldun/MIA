@@ -54,7 +54,7 @@ def runner(web):
     return Runner(tools={"web_search": Tool(web.search, "search_calls")}, functions={"say": lambda text: "ok " + text})
 
 
-COMMAND_PATHS = ("research_chat.py", "extensions/review/entry.py", "harness.py", "reproduce.py", "run_workflow.py")
+COMMAND_PATHS = ("research_chat.py", "extensions/review/entry.py", "mia_kokoro/harness.py", "reproduce.py", "run_workflow.py")
 
 
 def runs_without_command(path):

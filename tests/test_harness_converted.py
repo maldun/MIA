@@ -18,6 +18,7 @@ from call_recording import ScriptedModel                  # noqa: E402
 from core import Core                                     # noqa: E402
 from library import Library                              # noqa: E402
 import skill_converter                                    # noqa: E402
+from mia_kokoro import converted_run                     # noqa: E402   where core and harness call it
 from unittest import mock                                 # noqa: E402
 import plain_modules                                       # noqa: E402
 
@@ -60,7 +61,7 @@ class ConvertedVariant(unittest.TestCase):
         """Example: variant {"converted": true} asks the model once per call with model=gemma4:12b-it-qat, seed 7, temperature 0 and gives a status that is no error."""
         # Given the extraction suite of one case and the pin
         # When the converted variant runs
-        with mock.patch.object(skill_converter, "run_converted", wraps=skill_converter.run_converted) as spy:
+        with mock.patch.object(converted_run, "run_converted", wraps=converted_run.run_converted) as spy:
             records = self.records({"name": "conv", "converted": True})
         # Then run_converted ran the skill, the model was asked with the pin's name and options and the case has a score
         self.assertEqual([c.args[0] for c in spy.call_args_list], ["extract_claims"])
@@ -75,7 +76,7 @@ class ConvertedVariant(unittest.TestCase):
         """Example: the default variant makes the same calls as before (model name from the pin, no profile)."""
         # Given the same suite
         # When the default variant runs
-        with mock.patch.object(skill_converter, "run_converted") as spy:
+        with mock.patch.object(converted_run, "run_converted") as spy:
             self.records({"name": "default"})
         # Then run_converted was not used and every call carries the pin's name and no profile (the old path)
         spy.assert_not_called()
@@ -100,7 +101,7 @@ class ConvertedPipelineTarget(unittest.TestCase):
         with open(os.path.join(folder, "cases.jsonl"), "w") as fp:
             fp.write(json.dumps(case) + "\n")
         # When the converted variant runs
-        with mock.patch.object(skill_converter, "run_converted", wraps=skill_converter.run_converted) as spy:
+        with mock.patch.object(converted_run, "run_converted", wraps=converted_run.run_converted) as spy:
             run = H.Harness(core).run(H.load_suite(folder), variant={"name": "conv", "converted": True}, pin=PIN)
         records = run["records"] if isinstance(run, dict) else run.records
         # Then run_converted ran the skill with the case input, the pin's model was used and the status is no error
@@ -126,7 +127,7 @@ class ConvertedPlanTarget(unittest.TestCase):
         with open(os.path.join(folder, "cases.jsonl"), "w") as fp:
             fp.write(json.dumps(case) + "\n")
         # When the converted variant runs
-        with mock.patch.object(skill_converter, "run_converted", wraps=skill_converter.run_converted) as spy:
+        with mock.patch.object(converted_run, "run_converted", wraps=converted_run.run_converted) as spy:
             H.Harness(core).run(H.load_suite(folder), variant={"name": "conv", "converted": True}, pin=PIN)
         # Then run_converted ran the skill with the case input on the pin's model
         self.assertEqual([(c.args[0], c.args[1]) for c in spy.call_args_list], [("plan_question", case["input"])])
@@ -154,7 +155,7 @@ class ConvertedResearchTarget(unittest.TestCase):
         with open(os.path.join(folder, "cases.jsonl"), "w") as fp:
             fp.write(json.dumps(case) + "\n")
         # When the converted variant runs
-        with mock.patch.object(skill_converter, "run_converted", wraps=skill_converter.run_converted) as spy:
+        with mock.patch.object(converted_run, "run_converted", wraps=converted_run.run_converted) as spy:
             H.Harness(core).run(H.load_suite(folder), variant={"name": "conv", "converted": True}, pin=PIN)
         # Then run_converted ran the skill with the case input and the two tools, each with a budget key, and the pin's model
         call = spy.call_args_list[0]
