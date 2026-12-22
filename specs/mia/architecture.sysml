@@ -408,7 +408,7 @@ package MIA_Architecture {
         }
         part graphApi {
             doc /* The workflow and graph API for the graph app (IF-104 over HTTP) on the workflow library (IF-203), behind the session guard (N-2.1 T-04). */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/web/graph_api.py"); }
         }
         part graphApiV2 {
             doc /* Target (G-V4.VIEW, REQ-API-018 to 051): IF-104 v2 under /api/v2 beside v1, a Flask blueprint in graph_api_v2.py (all eleven routes since T-06;
@@ -427,7 +427,7 @@ package MIA_Architecture {
                    the body, header fields refused for a workflow graph, `change_header` entries derived and required in the editor's list
                    (REQ-API-069 to 078). Routes 12 and 13 built in T-01 (profile table in graph_profiles.py); guard (reading
                    graph_profiles.kinds_answer(), ASM-12), header fields and `change_header` built in T-02. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py", "graph_profiles.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/web/graph_api_v2.py", "mia_kokoro/graph_profiles.py"); }
         }
         part copyStepRoute {
             doc /* Target (G-V4.EDITPLUS, HR-003 to HR-005, FR-94): route 14 `copy-step` of IF-104 v3 (A-210) beside the other routes of
@@ -440,7 +440,7 @@ package MIA_Architecture {
                    refusal writes nothing (REQ-API-096 to 100). Golden 11 and 12 copy `step.write` of `cp2.multi` after the joint
                    amendment of D-673 (REQ-API-101, D-800). Adapted from the prototype's copy-step route (reuse map R5). Built in
                    T-01: GraphWriter.copy_step and the route `copy_step` of graph_api_v2.py, kept through route 9's `_keep`. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/web/graph_api_v2.py"); }
         }
         part liveStoreWrites {
             doc /* Target (G-V4.EDITPLUS, HR-007 to HR-009, FR-95): the write path of the write routes 9 `save`, 10 `restore`, 11
@@ -454,7 +454,7 @@ package MIA_Architecture {
                    used unchanged (TRANSFER). Behaviour: MIA_Behavior::LiveStoreWrite. Built in T-02: `kept` and `_moved` of
                    graph_api_v2.py (move_graph looked up in graph_store_transfer when called), a files live store whose folder is
                    missing answered as not reachable in `_opened`; web_app.py hands MIA's log to the blueprint. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py", "web_app.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/web/graph_api_v2.py", "web_app.py"); }
         }
         part variantStore {
             doc /* Target: character variants as data (shown or hidden parts, colours), stored like presets; a workflow names one, the chat has the default. */
@@ -579,11 +579,11 @@ package MIA_Architecture {
         }
         part versionStore {
             doc /* Immutable versions with author and time; history and diff; an edit by a model is a proposal. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("library.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("mia_kokoro/library.py"); }
         }
         part graphValidator {
             doc /* The rules of the process graph model (identity, data nodes only connected through processes, cycles only inside a session) and the pipeline validation. */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("pipeline_model.py", "context_graph.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("mia_kokoro/pipeline_model.py", "mia_kokoro/context_graph.py"); }
         }
         part changeList {
             doc /* Target (G-V4.REPLAY, HR-006, HR-007): the record of the shown version in the replay part of the history row: one line with
@@ -683,7 +683,7 @@ package MIA_Architecture {
 
         part skillStore {
             doc /* skills/*.md with front matter, schemas, prompts, status block lines. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("skill_store.py", "skills/chat.md", "skills/research.md"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/skill_store.py", "skills/chat.md", "skills/research.md"); }
         }
         part skillRunStore {
             doc /* One stored record per skill run in the table skill_runs (skill, version, account, state, phases, figures, answers, result,
@@ -705,18 +705,18 @@ package MIA_Architecture {
                    sync_skills and tools/sync_workflows.py write no derived document any more (REQ-WFM-227). */
             @Implementation {
                 :>> status = ImplementationStatus::built;
-                :>> modules = ("core.py", "pipeline.py", "pipeline_model.py", "schema_check.py", "run_workflow.py", "tools/sync_workflows.py", "graph_run.py");
+                :>> modules = ("mia_kokoro/core.py", "mia_kokoro/pipeline.py", "mia_kokoro/pipeline_model.py", "mia_kokoro/schema_check.py", "run_workflow.py", "tools/sync_workflows.py", "mia_kokoro/graph_run.py");
             }
         }
         part libraryStore {
             doc /* Versioned node and pipeline entries, statuses, SQLite index, selection, statistics.
                    G-V4.REVIEWCTX (planned, data only): new versions of the review nodes and pipelines and of research.escalate read the review's graph and the
                    field graph that the registry ctx.fields names (REQ-RCX-006 to 034). */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("library.py", "tools/library.py", "library/nodes", "library/pipelines"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/library.py", "tools/library.py", "library/nodes", "library/pipelines"); }
         }
         part planner {
             doc /* Plans as data, typed plans, plan checks in code, router in code. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("plans.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/plans.py"); }
         }
         part workflowGraph {
             doc /* Target: workflows and agent sessions stored as process graphs and generated into runner configuration.
@@ -728,7 +728,7 @@ package MIA_Architecture {
                    member from the known table that holds its record (REQ-WFM-172, round 05 finding 7).
                    G-V4.GRAPHAPI.RUN (planned): the order of steps on the loaded graph of IF-301 v5, ties by the position of the step in the
                    stored graph (REQ-WFM-166, 167). */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("context_graph.py", "graph_model.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("mia_kokoro/context_graph.py", "mia_kokoro/graph_model.py"); }
         }
         part scheduler {
             doc /* Target: from the graph and the measured node costs (a session node: its limits times the cost of one cycle) computes order, overlap, critical path and the estimate of time, calls and tokens; refuses a run that exceeds its budget (FR-33). */
@@ -758,14 +758,14 @@ package MIA_Architecture {
                    a restore saves the named content as a new version with a `restore` entry, through the keep path of the graph API v2, and rolls
                    back on a broken rule; an item of an old graph whose row was removed restores the stored version its `migrate` entry names
                    (REQ-WFM-222 to 225). */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("snapshot_store.py", "workflow_library.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("mia_kokoro/snapshot_store.py", "mia_kokoro/workflow_library.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part debateRunner {
             doc /* Target (iteration 2, FR-39): runs the debate definition of a master node on MIA's own runner: agents (models with
                    skill files, or routines), the relation graph, variants per machine, finalization criterion as a function
                    (check, judge or vote, person, budget end), budgets, calibrated judge. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("pipeline.py", "verification.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("mia_kokoro/pipeline.py", "mia_kokoro/verification.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part skillConverter {
@@ -800,15 +800,15 @@ package MIA_Architecture {
 
         part hardChecks {
             doc /* fixed_code, script, citation, web_confirm, injection signals; one result vocabulary. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("checks.py", "library/nodes"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/checks.py", "library/nodes"); }
         }
         part verificationStyles {
             doc /* single, consistency, cops, trial, jury as pipelines (drafts, not yet measured). */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("verification.py", "library/pipelines"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("mia_kokoro/verification.py", "library/pipelines"); }
         }
         part sandbox {
             doc /* bubblewrap and rootless podman tiers; refuses instead of weakening. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("sandbox.py", "sandbox_runner.py", "tools/sandbox"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/sandbox.py", "mia_kokoro/sandbox_runner.py", "tools/sandbox"); }
         }
         part webBroker {
             doc /* The only way a sandboxed script reaches the web, over stdin and stdout. */
@@ -820,7 +820,7 @@ package MIA_Architecture {
         }
         part claimExtractor {
             doc /* Claims out of prose with anchored quotes; rule-based and model-based variants. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("extraction.py", "skills/extract_claims.md"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/extraction.py", "skills/extract_claims.md"); }
         }
     }
 
@@ -832,11 +832,11 @@ package MIA_Architecture {
 
         part webTools {
             doc /* Search with SearXNG and DuckDuckGo fallback; page fetcher with safety rules; web log. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("web_tools.py", "searxng_control.py", "tools/searxng"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/web_tools.py", "searxng_control.py", "tools/searxng"); }
         }
         part lookup {
             doc /* Quick fact check: baseline, decompose, escalate, typed-plan pipelines. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("research.py", "research_chat.py", "research_score.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/research.py", "research_chat.py", "mia_kokoro/research_score.py"); }
         }
         part scholarClients {
             doc /* OpenAlex, Crossref, PubMed, arXiv, Semantic Scholar; cache; cut-off; retraction status. */
@@ -903,7 +903,7 @@ package MIA_Architecture {
 
         part runLog {
             doc /* Typed events with schema, secret removal, run id. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("events.py", "run_log.py", "evidence.py", "run_events.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/events.py", "mia_kokoro/run_log.py", "mia_kokoro/evidence.py", "run_events.py"); }
         }
         part contentStore {
             doc /* Prompts, answers and pages by hash, retention by age. */
@@ -911,7 +911,7 @@ package MIA_Architecture {
         }
         part contextGraph {
             doc /* Replay of events into a process graph, explain, diff, views within a token budget. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("context_graph.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/context_graph.py"); }
         }
         part explainTool {
             doc /* list, show, explain, cost, problems, diff, export, call, reproduce. */
@@ -923,7 +923,7 @@ package MIA_Architecture {
         }
         part webLog {
             doc /* Every query MIA sent to the internet. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("web_tools.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/web_tools.py"); }
         }
     }
 
@@ -932,7 +932,7 @@ package MIA_Architecture {
         part harness {
             doc /* Variants x repeats x suites, cost counting, intervals, paired sign test; workflows through IF-105 (eval_platform.py), the holdout guard
                     around eval_decide.py, the baseline check, and the measurement tools for the first text and the frame rate (N-4.1). */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("harness.py", "metrics.py", "tools/eval.py", "eval_platform.py", "tools/decide_guard.py",
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("mia_kokoro/harness.py", "mia_kokoro/metrics.py", "tools/eval.py", "mia_kokoro/eval_platform.py", "tools/decide_guard.py",
                                                                                        "tools/check_baselines.py", "tools/measure_latency.py", "tools/measure_fps.mjs"); }
         }
         part suites {
@@ -942,7 +942,7 @@ package MIA_Architecture {
         part judgeCalibration {
             doc /* LLM judge with a rubric calibrated on the owner's ratings. Built: the calibration record and the flag that leaves an uncalibrated
                     judge's verdicts out (REQ-EVL-003); no judge and no loading of the records yet. */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("harness.py", "tools/label_agreement.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("mia_kokoro/harness.py", "tools/label_agreement.py"); }
         }
     }
 
@@ -956,7 +956,7 @@ package MIA_Architecture {
         }
         part approvalGate {
             doc /* Model-made changes are proposals shown as diffs and tried on the test set before the owner decides. */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("library.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("mia_kokoro/library.py"); }
         }
     }
 
@@ -983,7 +983,7 @@ package MIA_Architecture {
                    G-V4.GRAPHSTORE.MIGRATION (planned): the owner's removal of the old rows uses the backends' existing remove, which removes every
                    version of a record (REQ-SLY-040); the removal itself touches only workflows and context_graphs (REQ-WFM-228, D-569). */
             @Implementation { :>> status = ImplementationStatus::partly;
-                              :>> modules = ("storage.py", "storage_files.py", "storage_postgres.py", "storage_copy.py", "migrate.py", "accounts.py",
+                              :>> modules = ("mia_kokoro/storage.py", "mia_kokoro/storage_files.py", "mia_kokoro/storage_postgres.py", "storage_copy.py", "migrate.py", "accounts.py",
                                              "graph_store_transfer.py"); }
         }
         part typeRegistry {
@@ -1010,7 +1010,7 @@ package MIA_Architecture {
                    the rest of the iteration-2 target (data classes rebuilt from a type ID) is not.
                    G-V4.GRAPHSTORE.MIGRATION (planned, IF-302 v16, A-241): a `graph_changes` record of kind `migrate` names the old table, ID,
                    version, author and time each moved version came from (REQ-RTB-040). */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_tables.py", "graph_rules.py", "graph_rule_set.py", "record_tables.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("mia_kokoro/graph_tables.py", "mia_kokoro/graph_rules.py", "mia_kokoro/graph_rule_set.py", "record_tables.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part database {
