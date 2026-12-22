@@ -214,10 +214,13 @@ def _model_setting(skill: Json, changes: Json, graph: Json) -> Json:
         None,
     )
     if is_dict(descriptor):
-        return {
+        found: Json = {
             "profile": descriptor.get("model"),
             "options": descriptor.get("options") or {},
         }
+        if descriptor.get("name"):
+            found["name"] = descriptor["name"]
+        return found
     return {**(skill.get("model") or {}), **(changes.get("model") or {})}
 
 
@@ -308,10 +311,7 @@ def _node_call(
         library = library_nodes[tid]
         inputs = dict(args)
         if library.get("kind") == "model":
-            inputs["model"] = {
-                "model": model_setting.get("profile"),
-                "options": model_setting.get("options") or {},
-            }
+            inputs["model"] = pipeline_graph.model_descriptor(model_setting)
         elif library.get("kind") == "tool":
             inputs["tool"] = {"tool": library["body"]["tool"], "settings": {}}
         try:

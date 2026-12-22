@@ -108,7 +108,7 @@ class _State:
         self.functions: dict[str, Callable[..., Any]] = {}
         # name -> (function, declared setting keys)
         self.tools: dict[str, tuple[Callable[..., Any], tuple[str, ...]]] = {}
-        self.models: dict[str, Any] = {}  # profile -> chat object
+        self.models: dict[str | None, Any] = {}  # profile -> chat object
         # the tool budgets, the door and the events; empty outside run_converted:
         # then nothing is counted
         self.run: dict[str, Any] = {}
@@ -252,8 +252,8 @@ def register_tool(
     _state().tools[name] = (function, tuple(settings))
 
 
-def register_model(profile: str, chat: Any) -> None:
-    """Register the chat object of a model profile."""
+def register_model(profile: str | None, chat: Any) -> None:
+    """Register the chat object of a model profile (None: of a skill naming none)."""
     _state().models[profile] = chat
 
 
@@ -356,13 +356,22 @@ def resolve_tool(descriptor: object) -> Callable[..., Any]:
     return functools.partial(function, **settings)
 
 
-def resolve_model(descriptor: object) -> tuple[Any, str, Any]:
-    """(chat, profile, options) of the registered profile a descriptor names."""
-    profile = descriptor.get("model") if is_dict(descriptor) else None
+def resolve_model(descriptor: object) -> tuple[Any, str | None, Any]:
+    """(chat, profile, options) of the registered profile a descriptor names.
+
+    A descriptor whose "model" is None names no profile: the chat object chooses, as
+    on the old runner.
+    """
+    named: Json = descriptor if is_dict(descriptor) else {}
+    profile = named.get("model")
     models = _state().models
-    if not is_dict(descriptor) or not isinstance(profile, str) or profile not in models:
+    if (
+        "model" not in named
+        or not isinstance(profile, str | None)
+        or profile not in models
+    ):
         raise ModelMissingError(f"the model {profile!r} is not registered")
-    return models[profile], profile, descriptor.get("options") or None
+    return models[profile], profile, named.get("options") or None
 
 
 def _opening(system: str | None, template: str, variables: Json) -> list[Json]:
@@ -406,12 +415,14 @@ def model_step(
     As pipeline.Runner._do_model, without budgets and events, which belong to the
     runner.
     """
-    chat, profile, options = resolve_model(inputs.get("model"))
+    descriptor = inputs.get("model")
+    chat, profile, options = resolve_model(descriptor)
+    name = descriptor.get("name") if is_dict(descriptor) else None
     variables = {key: value for key, value in inputs.items() if key != "model"}
     messages = _opening(system, template, variables)
     for attempt in range(int(retries) + 1):
         reply = chat.chat(
-            messages, schema=schema, model=None, profile=profile, options=options
+            messages, schema=schema, model=name, profile=profile, options=options
         )
         if schema is None:
             return reply

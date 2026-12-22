@@ -60,7 +60,7 @@ from .pipeline_graph_constants import (
     VARIABLE_PREFIX,
 )
 
-__all__ = ["CONSTRUCTS", "PICK", "bind_skill", "convert"]
+__all__ = ["CONSTRUCTS", "PICK", "bind_skill", "convert", "model_descriptor"]
 
 type Reads = list[tuple[str, str | None]]
 
@@ -359,14 +359,28 @@ def _bind_edge(graph: Json, source: str, target: str, name: str) -> None:
     )
 
 
+def model_descriptor(setting: Json) -> Json:
+    """What `descriptor.model` holds for a skill's `model` setting.
+
+    "name" is there only where the setting names a model.
+    """
+    descriptor: Json = {
+        "model": setting.get("profile"),
+        "options": setting.get("options") or {},
+    }
+    if setting.get("name"):
+        descriptor["name"] = setting["name"]
+    return descriptor
+
+
 def bind_skill(
     graph: Json, library_nodes: Json, skill: Json, changes: Json | None = None
 ) -> Json:
     """A new graph with the descriptors the common operations read.
 
     A-125 Q2, D-253. The data node `descriptor.model` ({"model": profile, "options":
-    ...} of the skill's `model` setting, `changes["model"]` replacing profile and
-    options where it gives them) gets an edge {"as": "model"} into every transform
+    ...} of the skill's `model` setting, see `model_descriptor`; `changes["model"]`
+    replacing what it gives) gets an edge {"as": "model"} into every transform
     whose library node is of kind model; `descriptor.tool.<name>` ({"tool": name,
     "settings": {}}) gets an edge {"as": "tool"} into every tool step. No descriptor
     node is added where no step needs it.
@@ -385,10 +399,7 @@ def bind_skill(
         **(skill.get("model") or {}),
         **((changes or {}).get("model") or {}),
     }
-    descriptor: Json = {
-        "model": setting.get("profile"),
-        "options": setting.get("options") or {},
-    }
+    descriptor = model_descriptor(setting)
     added: dict[str, Any] = {}
     for node in graph["nodes"]:
         library = library_nodes.get(node["data"].get("toolbox_id"))

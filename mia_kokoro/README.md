@@ -633,7 +633,6 @@ For your own wiring `kokoro_setup.make_services` takes the objects (backend, sto
 
 ## Limits
 
-- A stored graph with a model node runs only if the skill names a model (`model: {profile: ...}`); without one the run ends with status `error`.
 - A stored graph run records the run and its start and end, not the events of single nodes; a skill that asks the user, and a pipeline that cannot be
   converted, run on the plain pipeline runner.
 - A stored graph run does not use the transforms of `services.toolbox` (see "Trust").

@@ -31,7 +31,11 @@ class RepositoryExample(unittest.TestCase):
 
 
 class Model:
+    def __init__(self):
+        self.asked = []
+
     def chat(self, messages, schema=None, model=None, profile=None, options=None):
+        self.asked.append((model, profile, options))
         return json.dumps({"answer": "x"})
 
 
@@ -119,10 +123,44 @@ class StatedLimits(unittest.TestCase):
             toolbox_options={"trusted_code": False})
         self.assertFalse(off.core.trusted_code)
 
-    def test_a_stored_model_step_needs_a_skill_that_names_a_model(self):
+    def asked_stored_and_unstored(self, model):
+        """what the model was asked for by the stored and by the unstored run of a skill with the front matter line `model`"""
         node = {"kind": "model", "body": {"template": "{text}"}}
-        _services, result = self.stored_skill(None, {"text": "$input.text"}, node=node, model="")
-        self.assertEqual(result.status, "error")
+        services, result = self.stored_skill(None, {"text": "$input.text"}, node=node, model=model)
+        asked = services.model.asked
+        unstored = services.core.run("step", {"text": "hi"}, pipeline="one.step@1", started_by="command")
+        self.assertEqual((result.status, unstored.status), ("done", "done"), result.error)
+        self.assertEqual(result.answer, unstored.answer)
+        return asked
+
+    def test_a_stored_model_step_chooses_the_model_as_the_unstored_run_does(self):
+        for line, chosen in (("", (None, None, None)),
+                             ("model: {profile: light}\n", (None, "light", None)),
+                             ("model: {name: big}\n", ("big", None, None)),
+                             ("model: {name: big, options: {temperature: 0}}\n", ("big", None, {"temperature": 0}))):
+            with self.subTest(line=line):
+                stored, unstored = self.asked_stored_and_unstored(line)
+                self.assertEqual((stored, unstored), (chosen, chosen))
+
+    def test_a_model_step_inside_a_stored_map_chooses_the_model_as_the_unstored_run_does(self):
+        self.write("library/nodes/code.say/1.json", json.dumps({"id": "code.say", "version": 1, "title": "s", "status": "tested",
+                                                                 "kind": "model", "body": {"template": "{text}"}}))
+        self.write("library/pipelines/each.step/1.json", json.dumps({
+            "id": "each.step", "version": 1, "title": "s", "status": "tested", "result": "out",
+            "nodes": [{"id": "m", "kind": "map", "over": "$input.items", "as": "item", "collect": "said", "workers": 1, "output": "out",
+                       "body": [{"id": "a", "use": "code.say@1", "wire": {"text": "$item"}, "output": "said"}]}]}))
+        for line, chosen in (("", (None, None, None)), ("model: {name: big}\n", ("big", None, None))):
+            with self.subTest(line=line):
+                self.write("skills/each.md", "---\nname: each\npipeline: each.step@1\n" + line + "---\n")
+                services = self.build()
+                nodes = {"code.say": services.library.resolve("code.say@1", "node")}
+                pipeline = services.library.resolve("each.step@1")
+                found = pipeline_graph.convert({k: v for k, v in pipeline.items() if not k.startswith("_")}, nodes, 60)
+                bound = pipeline_graph.bind_skill(found["graph"], nodes, services.core.skills.get("each"))
+                self.assertTrue(services.graphs.save_graph(bound).saved)
+                result = services.core.run("each", {"items": ["a"]}, started_by="command")
+                self.assertEqual(result.status, "done", result.error)
+                self.assertEqual(services.model.asked, [chosen])
 
     def replaced(self, trust):
         """an agent whose owner imported transform a.b, set its trust and imported version 2; returns its services"""
