@@ -98,7 +98,7 @@ No model step, prompt, skill, pipeline file or suite changed (`eval/`, `skills/`
 | F2 to F5 | **Fix all four** before the FOLDER gate (includes the sandbox recursion depth) | Implement, `handover-2026-12-22-verify-fixes.md`; then re-verification |
 | F6 README gap | **In REPO**; known limit until then: TC-KOK-014 can pass only with MIA's repository at hand | REPO plan |
 
-**Amendment A-370 (drafted 2026-12-22, not installed; block A-370..379 from the owner; `specs/mia/amendments/A-370-note.md`, `tools/apply_amendment_a370.sh`).** It has to cover both decisions, or F1 stays in conflict with the text: OC-3 in `G-V4.KOKORO/goal.md` and `G-V4.KOKORO.FOLDER/goal.md`, and REQ-KOK-046 (today "no exception other than the per-file exceptions of amendment A-368") with its mirror in `architecture.sysml`; each names the in-process execution of trusted transforms as a listed exception.
+**Amendment A-370 (drafted 2026-12-22, installed by the owner 2026-12-23; block A-370..379 from the owner; `specs/mia/amendments/A-370-note.md`, `tools/apply_amendment_a370.sh`).** It has to cover both decisions, or F1 stays in conflict with the text: OC-3 in `G-V4.KOKORO/goal.md` and `G-V4.KOKORO.FOLDER/goal.md`, and REQ-KOK-046 (today "no exception other than the per-file exceptions of amendment A-368") with its mirror in `architecture.sysml`; each names the in-process execution of trusted transforms as a listed exception.
 
 ## Accepted deviations
 | Deviation | Reason | Accepted by |
