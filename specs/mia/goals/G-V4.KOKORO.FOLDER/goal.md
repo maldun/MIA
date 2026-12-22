@@ -58,7 +58,7 @@ Written by the agent 2026-12-20 from the parent's split (D-978, Agreement ticked
 |---|---|---|
 | Explore | done | the parent's Explore (2026-12-11) |
 | Plan | done | the parent's plan package, `plan.md` approved 2026-12-20, tag `plan-baseline-kokoro`; checks TC-KOK-008, 009, 013 by their own amendments before their tasks |
-| Implement | open | T-11 to T-18 |
+| Implement | done | T-11 to T-19 on `goal/v4.kokoro.folder`, 2026-12-22; `../G-V4.KOKORO/implementation-log.md` |
 | Verify | open | |
 | Commit | open | merge into `goal/v4.kokoro` |
 | Deploy | open | the substitute of the parent's plan |

@@ -23,6 +23,10 @@ Demonstrator deployed at: none (the minimal agent is a script run in the prototy
 | Package `mia_kokoro`: storage backends (FOLDER T-14) | REQ-KOK-046 (moved part) | working | T-14 | uncommitted at the report | 2026-12-21 | `storage`, `storage_files`, `storage_postgres`, `core_tables` moved with 4 constants modules, annotated, root stand-ins; IF-102 on PostgreSQL and TC-IF-411 green; open: `SCHEMA_DIR` reads MIA's `deploy/db` (owner) |
 | Package `mia_kokoro`: generic tools (FOLDER T-15) | REQ-KOK-046 (moved part) | working | T-15 | uncommitted at the report | 2026-12-21 | `checks`, `extraction`, `verification`, `evidence`, `metrics`, `number_gate` moved with 6 constants modules; gate clean but function registries (C1) and the `web_tools`/`sandbox` border; TC-KOK-008 (A-359) still red |
 | Package `mia_kokoro`: MIA's defaults replaceable (FOLDER T-15 step 3) | REQ-KOK-037, 038 | working | T-15 | uncommitted at the report | 2026-12-21 | six keys, neutral defaults on `build`, `MIA_CORE_SETTINGS` for MIA, neutral sandbox and agent names, `converse` MIA's own; TC-KOK-008 6 of 6 green (A-359, A-360 installed) |
+| Package `mia_kokoro`: plan and research code, the sandbox (FOLDER T-16) | REQ-KOK-042, 046 | working | T-16 | `4fd8a8a3`, `421a845a` | 2026-12-22 | modules moved, characterization tests first |
+| Package `mia_kokoro`: the rest of the core (FOLDER T-19) | REQ-KOK-034, 046 | working | T-19 | `46b18450`, `558ad63f`, `738d3818` | 2026-12-22 | `converted_run` split from `skill_converter`, which stays with MIA |
+| Graph web part `mia_kokoro/web` on IF-410 (FOLDER T-17) | REQ-KOK-026 to 030, 036 | real | T-17 | `df22a464` | 2026-12-22 | MIA composes it in `mia_graph_web.py`; TC-KOK-003 green |
+| Developer description, hello agent on the package alone, closing fixes (FOLDER T-18) | REQ-KOK-039, 043, 046 to 049 | real | T-18 | `f0b98d61`, `2fcc6b19`, `47101721`, `b3f1dd3d` | 2026-12-22 | `mia_kokoro/README.md`; gate open on `audit` and, in this worktree, N999 |
 | Trust rules for every agent, data read unchanged, named core version | FR-117, FR-118, FR-119 | not yet | – | – | – | not in round 01 |
 
 ## Refreshes from goal/v4
