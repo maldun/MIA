@@ -3,7 +3,7 @@
 For an **Implement** session (load `dev-workflow`, `implement-phase`, `agent-app-implement`). Report with all findings: `verification-report.md` of this folder.
 
 ## Where
-Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro-folder`, branch `goal/v4.kokoro.folder` at `0f9b1b34` plus the uncommitted report and this file.
+Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro-folder`, branch `goal/v4.kokoro.folder` at `8de961ed` or later (code unchanged since `0f9b1b34`).
 
 ## Fix, test first (owner, 2026-12-22: all four). Behaviour must equal `goal/v4.kokoro` (D-964)
 | # | Where | Test that must be red first |
@@ -22,4 +22,4 @@ The new tests are green, the root suite and the acceptance and contract files ar
 A fresh verifier re-runs the automated checks and reviews the fix commits.
 
 ## Waiting for the owner
-A new A number block (amendment of OC-3 and REQ-KOK-046, see the report); TC-KOK-014 by a person; whether MIA from this branch answered a chat; confirmation of the A-359 to A-369 installs at the gate.
+See `handover-2026-12-23.md`.
