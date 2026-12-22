@@ -145,7 +145,7 @@ Each moves its reuse-map row into `mia_kokoro/` (structure only), brings the mov
 ### T-17: Graph web part on IF-410
 - Implements: REQ-KOK-026 to 030, 036
 - Tests to turn green: TC-IF-410-01 to 03 (real side), TC-KOK-003; TC-KOK-006 over the package
-- Touches: `graph_api_v2.py`, `graph_api.py` into the package (where it lives: Open question 7, decided at the start of this task by the owner), MIA's AccessCheck from her accounts (T-06)
+- Touches: `graph_api_v2.py`, `graph_api.py` into the package (Open question 7, owner 2026-12-22: the subpackage `mia_kokoro/web`, the one place of the core that may import Flask), MIA's AccessCheck from her accounts (T-06)
 - Reuses: reuse map "Graph web part" (adapt)
 - Depends on: T-11 to T-16
 - Demonstrator after this task: the graph pages served through the core's web part with MIA's accounts deciding access
