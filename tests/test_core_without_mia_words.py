@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(HERE, "helpers"))
 
 from markers import mark                  # noqa: E402
 
-FILES = ("core.py", "harness.py", "common_operations.py", "pipeline_model.py")
+FILES = ("core.py", "harness.py", os.path.join("mia_kokoro", "common_operations.py"), os.path.join("mia_kokoro", "pipeline_model.py"))   # FOLDER T-19
 WORDS = {"persona", "skill_digest", "digest_score", "behaviour", "text_rules", "chat_log", "mia"}
 # the two that remain: the harness checks the cases of MIA's `text_rules` kind when it loads a suite, and prints the table of her behaviour rules; both need a hook of
 # the agent's parts that the interface IF-407 does not have yet (a finding for the owner, T-04 report)

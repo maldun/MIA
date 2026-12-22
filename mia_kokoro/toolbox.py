@@ -60,6 +60,7 @@ from typing import Any, Protocol
 
 import jsonschema
 
+from . import common_operations
 from .constants import (
     CONTROL_CODE,
     CONTROLS,
@@ -75,12 +76,6 @@ from .constants import (
     TRUST,
 )
 from .json_types import Json, is_dict
-
-try:
-    # inside the package MIA (common_operations is not moved yet)
-    from .. import common_operations
-except ImportError:  # the flat layout: the repository on sys.path
-    import common_operations
 
 __all__ = [
     "CONTROLS",
