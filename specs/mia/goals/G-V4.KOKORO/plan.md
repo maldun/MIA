@@ -50,6 +50,7 @@ Line of work `goal/v4.kokoro` (worktree `.claude/worktrees/goal-v4-kokoro`), mer
 | T-14 Storage backends | FOLDER | REQ-KOK-046 (moved part) | the same; TC-IF-411 and the IF-102 suite on PostgreSQL green | T-11 |
 | T-15 Generic tools | FOLDER | REQ-KOK-037, 038, 046 | the same; TC-KOK-008 | T-11, TC-KOK-008 installed |
 | T-16 Plan and research code, the sandbox | FOLDER | REQ-KOK-042 (sandbox), 046 | the same; TC-KOK-012 (second test) | T-11 |
+| T-19 The rest of the core (core, harness, library, set-up, registry, model access, common operations, graph edit and service) | FOLDER | REQ-KOK-034, 046 | the same; TC-KOK-006 over the package | T-16 |
 | T-17 Graph web part on IF-410 | FOLDER | REQ-KOK-026 to 030, 036 | TC-IF-410-01 to 03 (real), TC-KOK-003; TC-KOK-006 over the package | T-11 to T-16 |
 | T-18 Description, FOLDER's closing checks | FOLDER | REQ-KOK-034, 039, 043, 046, 047, 048, 049 | TC-KOK-007, 009, 013, 015 (except `audit`, see below); TC-KOK-010, 011, 017 again | T-17 |
 | T-21 to T-23 Own repository, MIA names the version | REPO | REQ-KOK-046, 050, 051; OC-1, OC-5 | TC-KOK-016; TC-KOK-015, 010, 011, 017 in the new repository | FOLDER gate; written when REPO starts |
@@ -137,6 +138,7 @@ Each moves its reuse-map row into `mia_kokoro/` (structure only), brings the mov
 - **T-14** storage backends (keep); TC-IF-411 and the IF-102 suite on PostgreSQL stay green.
 - **T-15** generic tools (keep; D-965); TC-KOK-008 (installed before the task).
 - **T-16** plan and research code, the sandbox (keep+tests: unit test for `research_score`); TC-KOK-012 second test (sandbox, `FOLDER T-16`).
+- **T-19** (added 2026-12-22, owner: a slice of its own after T-16; runs before T-17) `core`, `harness`, `workflow_library`, `pipeline_model`, `common_operations`, `agent_registry`, `kokoro_setup`, `graph_service`, `graph_edit`: no T-row moved these SEAMS modules, and REQ-KOK-034 needs them in `mia_kokoro`. Same method as T-11 to T-16.
 - Demonstrator after each: the hello agent imports the moved part from `mia_kokoro`; MIA unchanged.
 - Any amendment stops the slices (D-978).
 
