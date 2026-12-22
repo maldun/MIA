@@ -29,6 +29,7 @@ from .run_log_constants import (
     KIND_FEEDBACK,
     KIND_RUN,
     KIND_SIGNAL,
+    KIND_TRANSFORM_REPLACED,
     MAX_TEXT,
     MONTH_FORMAT,
     PENALTY,
@@ -108,6 +109,20 @@ class Run:
             }
         )
         self._log.write(self.record)
+
+
+class ReplacedTransforms:
+    """The sink of a toolbox's events: each one a line of the agent's run log."""
+
+    def __init__(self, log: Callable[[], "RunLog"]) -> None:
+        """Write into the run log that `log` gives when an event comes."""
+        self._log = log
+
+    def event(self, event: Json) -> None:
+        """Write the replacing of a trusted transform (REQ-WFM-093)."""
+        self._log().write(
+            {**event, "kind": KIND_TRANSFORM_REPLACED, "created": utc_stamp()}
+        )
 
 
 class RunLog:

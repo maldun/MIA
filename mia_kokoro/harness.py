@@ -524,6 +524,7 @@ class Harness:
             sandbox=self.core.sandbox,
             broker_factory=self.core.runner.broker_factory,
             trusted_code=self.core.trusted_code,
+            functions=self.core.own_functions(),
             **extra,
         )
 

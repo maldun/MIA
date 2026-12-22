@@ -616,7 +616,7 @@ CASES = {f.__name__: f for f in (surface, picks, late_and_bind, quote_checked, r
 
 
 EXPECTED = {
-    'surface': 'ab9714b39761254e',
+    'surface': 'f9d060710ed66515',
     'picks': '19a4bae4e4cf4e42',
     'late_and_bind': '34550f95cf43bfae',
     'quote_checked': 'a5f9a4c88e4f0d34',

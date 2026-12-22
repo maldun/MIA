@@ -54,6 +54,16 @@ from .storage import StorageError
 
 log = logging.getLogger("core")
 
+# the functions the common operations already know; what differs is an agent's own
+_CORE_FUNCTIONS: dict[str, Callable[..., Any]] = {
+    **checks.OFFLINE_FUNCTIONS,
+    **extraction.FUNCTIONS,
+    **verification.FUNCTIONS,
+    **number_gate.FUNCTIONS,
+    **research.FUNCTIONS,
+    **context_builder.FUNCTIONS,
+}
+
 # (graph ID, version, stored form) of a skill's graph in the store
 Stored = tuple[str, int, Json]
 
@@ -182,6 +192,21 @@ class Core:
             run_log=self.run_log,
             **extra,
         )
+
+    def own_functions(
+        self, run_functions: Mapping[str, Callable[..., Any]] | None = None
+    ) -> dict[str, Callable[..., Any]]:
+        """The functions a graph run needs besides the core's common ones.
+
+        Those of the agent's parts and settings, the ones this core built and the
+        `run_functions` of one run, as the old runner sees them.
+        """
+        seen = {**self.runner.functions, **(run_functions or {})}
+        return {
+            name: function
+            for name, function in seen.items()
+            if _CORE_FUNCTIONS.get(name) is not function
+        }
 
     def _hard_checks_offline(self, claim: Any, fail_fast: bool = True) -> Any:
         return self.checks.run(claim, include_web=False, fail_fast=fail_fast)
@@ -506,8 +531,7 @@ class Core:
             should_stop=chosen.get("should_stop"),
             run_id=run_id,
             graph=stored[2] if stored else None,
-            # the app-built read stage (T-05)
-            functions={"read_context": self.runner.functions["read_context"]},
+            functions=self.own_functions(chosen.get("functions")),
         )
 
 

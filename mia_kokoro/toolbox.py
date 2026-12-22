@@ -142,7 +142,9 @@ def _code_node_text(node: Json, name: str) -> str:
 
 def _model_node_text(node: Json, body: Json) -> str:
     """The code text of a model node: a stage that runs the model step."""
-    arguments = f"{body['system']!r}, {body['template']!r}, {body['schema']!r}"
+    # as the old runner: a node may have no system text and no schema
+    system, schema = body.get("system"), body.get("schema")
+    arguments = f"{system!r}, {body['template']!r}, {schema!r}"
     return (
         IMPORT_OPS
         + f"\nDEFAULTS = {_defaults(node)!r}\n\n\n"

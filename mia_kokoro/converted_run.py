@@ -74,6 +74,8 @@ class ConvertOptions(TypedDict, total=False):
     writes no run record yet. `run_id` (F-06) is the id the IF-402 door sees: the app
     gives the id of the run log record, so the door's events tie to it. `trusted_code`
     False (the agent's setting, REQ-KOK-045) refuses every trusted transform.
+    `functions` are those the run has besides the core's common ones: the app-built
+    ones and those of the agent, so that a graph calls what the old runner calls.
     """
 
     model: Any
@@ -256,7 +258,7 @@ def _register(setting: Json, budget: Json, chosen: ConvertOptions) -> None:
     # script_check is the function of the old runner (checks.make_script_check) on the
     # router the caller hands over (T-CV-07a, D-259): no router, no script runs and
     # the check says so; `functions` binds more app-built functions (and may replace
-    # these) for this run only
+    # these) for this run only; any other is a function of the agent, for this run too
     functions: dict[str, Callable[..., Any]] = {
         **checks.build_script_checks(
             chosen.get("sandbox"), chosen.get("broker_factory")
@@ -264,7 +266,7 @@ def _register(setting: Json, budget: Json, chosen: ConvertOptions) -> None:
         **(chosen.get("functions") or {}),
     }
     for function_name, function in functions.items():
-        common_operations.bind(function_name, function)
+        common_operations.register_function(function_name, function)
 
 
 def _run_graph(prepared: _Prepared, inputs: Any, chosen: ConvertOptions) -> RunResult:

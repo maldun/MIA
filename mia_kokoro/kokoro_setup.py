@@ -45,6 +45,7 @@ from . import (
     agent_registry,
     constants,
     context_builder,
+    events,
     graph_model,
     graph_service,
     storage,
@@ -56,6 +57,7 @@ from .keywords import check_keywords
 from .kokoro_setup_constants import HERE, OLLAMA_HOST, OLLAMA_PORT
 from .library import Library
 from .pipeline_model import ModelProfiles, ModelTurns, OllamaModel, TurnClient
+from .run_log import ReplacedTransforms
 from .storage_files import FileBackend
 from .toolbox import Toolbox
 
@@ -169,7 +171,7 @@ def make_services(**given: Unpack[ServiceParts]) -> types.SimpleNamespace:
         **{"is_owner": access.is_owner, **(given.get("workflow_options") or {})},
     )
     core = _make_core(given, settings, graphs)
-    toolbox = _make_toolbox(given, settings, workflows)
+    toolbox = _make_toolbox(given, settings, workflows, core)
     backend, registry = given["backend"], given["registry"]
     return types.SimpleNamespace(
         settings=settings,
@@ -212,10 +214,14 @@ def _make_core(given: ServiceParts, settings: Mapping[str, Any], graphs: Any) ->
 
 
 def _make_toolbox(
-    given: ServiceParts, settings: Mapping[str, Any], workflows: Any
+    given: ServiceParts,
+    settings: Mapping[str, Any],
+    workflows: Any,
+    core: Core,
 ) -> Toolbox:
     options: dict[str, Any] = {
-        "events": None,
+        # a replaced trusted transform is recorded in this agent's run log
+        "events": events.EventStream(sink=ReplacedTransforms(lambda: core.run_log)),
         "trusted_code": settings.get("trusted_code", True),
         "shipped_author": settings.get(
             "shipped_author", constants.NEUTRAL_SHIPPED_AUTHOR

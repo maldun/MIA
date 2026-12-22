@@ -99,8 +99,8 @@ the agent's own table
 Three kinds of files make a task. The core does not ship them: you write yours (or use the `library/` and `skills/` folders next to `mia_kokoro`).
 
 - `library/nodes/<id>/<version>.json`: one step. `id`, `version`, `title`, `kind` (`model`, `tool`, `code`, `script`, `ask_user`), `body`, `status`
-  (`draft`, `tested`, `trusted`, `retired`). A `model` node needs `body.system`, `body.template` and `body.schema`; variables are `{{name}}`. A `code`
-  node needs `body.function`, the name of a function.
+  (`draft`, `tested`, `trusted`, `retired`). A `model` node needs `body.template` and may have `body.system` and `body.schema`; variables are `{{name}}`. A
+  `code` node needs `body.function`, the name of a function.
 - `library/pipelines/<id>/<version>.json`: a graph of nodes. `id`, `version`, `title`, `result` (the name that holds the answer), `nodes`. A node is
   `{"id", "use": "node.id@1", "wire": {parameter: "$input.field" or "$name"}, "output": name}`.
 - `skills/<name>.md`: a front matter with `name` and `pipeline` ("id@version"), and optionally `version`, `model` (`{profile: light}`), `budget`
@@ -246,7 +246,7 @@ print(mine.core.run("shout", {"text": "hi"}, started_by="command").answer)
 HI
 ```
 
-Your own functions work only while the skill's pipeline is **not** stored as a graph (next section). A stored graph can use the core's functions only.
+Your functions work the same when the skill's pipeline is stored as a graph (next section). Each set-up sees only its own.
 
 ## Stored graphs and changing them
 
@@ -560,6 +560,9 @@ can. There is no sandbox around it. Mark a transform trusted only after you have
 - A transform that was imported is `untrusted` and does not run (`services.toolbox.import_transform(text, author)`; the text is JSON with `id`,
   `version`, `inputs`, `outputs`, `code`). Importing never runs or compiles the code.
 - Only an owner (`access.is_owner`) can mark it trusted; anyone may take the trust back.
+- A newer version of a trusted transform keeps the trust. Each such replacement adds a line of kind `transform_replaced` (`id`, `old_version`,
+  `new_version`, `author`, `created`) to the files of your run log in `runs_dir`; `run_log.read()` lists runs only, so read the files. Pass your own
+  object with `record(event)` as `events` in `toolbox_options` of `make_services` to take these events yourself.
 - The setting `trusted_code: False` refuses every trusted transform (`trusted_code_off`): in `services.toolbox` and in the run of a stored graph
   (`core.run` and the graph path of the harness), which builds its own toolbox from the library nodes in `library_dir`. Such a run ends with status
   `error` and names the step that failed, not the reason. With the default, treat the files of `library_dir` as code you trust.
@@ -630,12 +633,9 @@ For your own wiring `kokoro_setup.make_services` takes the objects (backend, sto
 
 ## Limits
 
-- A stored graph runs only the core's functions, not yours. Keep a skill that needs your own functions unstored.
-- A pipeline with a model node needs `body.system`, `body.template` and `body.schema` to be stored as a graph.
+- A stored graph with a model node runs only if the skill names a model (`model: {profile: ...}`); without one the run ends with status `error`.
 - A stored graph run records the run and its start and end, not the events of single nodes; a skill that asks the user, and a pipeline that cannot be
   converted, run on the plain pipeline runner.
 - A stored graph run does not use the transforms of `services.toolbox` (see "Trust").
-- `build` gives the toolbox no event record, so a **trusted** transform cannot be replaced by a newer version (`store_failed`). Take its trust back
-  first, or pass an object with `record(event)` as `events` in `toolbox_options` of `make_services`.
 - The package ships no skills, no library entries, no pages and no accounts.
 - Builder runs live in memory: a restart forgets them.

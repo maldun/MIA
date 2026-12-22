@@ -15,7 +15,6 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 
 from mia_kokoro import agent_registry, kokoro_setup, pipeline_graph      # noqa: E402
-from mia_kokoro.toolbox import ToolboxError                              # noqa: E402
 
 BLOCK = re.compile(r"^```python-repository\n(.*?)^```\n+```output\n(.*?)^```", re.M | re.S)
 
@@ -47,27 +46,53 @@ class StatedLimits(unittest.TestCase):
         with open(full, "w", encoding="utf-8") as handle:
             handle.write(text)
 
-    def build(self, **settings):
-        parts = [agent_registry.AgentParts("hello", functions={"shout": lambda text: text.upper()})]
+    def build(self, functions=None, **settings):
+        parts = [agent_registry.AgentParts("hello", functions=functions if functions is not None else {"shout": lambda text: text.upper()})]
         return kokoro_setup.build(dict({"root": self.work}, **settings), model=Model(), parts=parts)
 
-    def stored_skill(self, function, wire, **settings):
-        """a one-step skill that calls `function`, saved as a stored graph; returns (services, result of a run)"""
-        self.write("library/nodes/code.step/1.json", json.dumps({"id": "code.step", "version": 1, "title": "s", "kind": "code", "status": "tested",
-                                                                "body": {"function": function}}))
+    def stored_skill(self, function, wire, node=None, functions=None, model="model: {profile: light}\n", **settings):
+        """a one-step skill that calls `function` (or does what `node` says), saved as a stored graph; returns (services, result of a run)"""
+        kind = node or {"kind": "code", "body": {"function": function}}
+        self.write("library/nodes/code.step/1.json", json.dumps(dict({"id": "code.step", "version": 1, "title": "s", "status": "tested"}, **kind)))
         self.write("library/pipelines/one.step/1.json", json.dumps({"id": "one.step", "version": 1, "title": "s", "status": "tested", "result": "out",
                                                                    "nodes": [{"id": "a", "use": "code.step@1", "wire": wire, "output": "out"}]}))
-        self.write("skills/step.md", "---\nname: step\npipeline: one.step@1\n---\n")
-        services = self.build(**settings)
+        self.write("skills/step.md", "---\nname: step\npipeline: one.step@1\n" + model + "---\n")
+        services = self.build(functions, **settings)
         pipeline = services.library.resolve("one.step@1")
         nodes = {"code.step": services.library.resolve("code.step@1", "node")}
         found = pipeline_graph.convert({k: v for k, v in pipeline.items() if not k.startswith("_")}, nodes, 60)
         self.assertTrue(services.graphs.save_graph(pipeline_graph.bind_skill(found["graph"], nodes, services.core.skills.get("step"))).saved)
         return services, services.core.run("step", {"text": "hi", "n": 3}, started_by="command")
 
-    def test_a_stored_graph_cannot_use_an_agents_function(self):
-        _services, result = self.stored_skill("shout", {"text": "$input.text"})
-        self.assertEqual(result.status, "error")
+    def test_a_stored_graph_uses_an_agents_function_as_an_unstored_run_does(self):
+        services, result = self.stored_skill("shout", {"text": "$input.text"})
+        self.assertEqual((result.status, result.answer), ("done", "HI"))
+        unstored = services.core.run("step", {"text": "hi"}, pipeline="one.step@1", started_by="command")
+        self.assertEqual((unstored.status, unstored.answer), ("done", "HI"))
+
+    def test_a_stored_graph_sees_the_function_of_the_run(self):
+        services, _result = self.stored_skill("shout", {"text": "$input.text"})
+        result = services.core.run("step", {"text": "hi"}, functions={"shout": lambda text: text + "!"}, started_by="command")
+        self.assertEqual((result.status, result.answer), ("done", "hi!"))
+
+    def test_two_agents_in_one_process_see_their_own_functions_in_stored_runs(self):
+        first, one = self.stored_skill("shout", {"text": "$input.text"})
+        self.work = os.path.join(self.work, "second")
+        second, two = self.stored_skill("shout", {"text": "$input.text"}, functions={"shout": lambda text: text * 2})
+        again = first.core.run("step", {"text": "hi"}, started_by="command")
+        self.assertEqual((one.answer, two.answer, again.answer), ("HI", "hihi", "HI"))
+
+    def test_the_harness_converted_run_uses_an_agents_function(self):
+        services, _result = self.stored_skill("shout", {"text": "$input.text"})
+        ended = services.harness._run_converted(services.core.skills.get("step"), {"text": "yo"}, {})
+        self.assertEqual((ended.status, ended.answer), ("done", "YO"))
+
+    def test_a_model_step_without_a_system_text_runs_stored_as_unstored(self):
+        node = {"kind": "model", "body": {"template": "{text}"}}
+        services, result = self.stored_skill(None, {"text": "$input.text"}, node=node)
+        unstored = services.core.run("step", {"text": "hi"}, pipeline="one.step@1", started_by="command")
+        self.assertEqual((unstored.status, result.status), ("done", "done"), result.error)
+        self.assertEqual(result.answer, unstored.answer)
 
     def test_trusted_code_off_refuses_a_stored_graph_run(self):
         """REQ-KOK-045: the run of a stored graph runs no trusted transform either."""
@@ -94,15 +119,50 @@ class StatedLimits(unittest.TestCase):
             toolbox_options={"trusted_code": False})
         self.assertFalse(off.core.trusted_code)
 
-    def test_a_trusted_transform_is_not_replaced_without_an_event_record(self):
+    def test_a_stored_model_step_needs_a_skill_that_names_a_model(self):
+        node = {"kind": "model", "body": {"template": "{text}"}}
+        _services, result = self.stored_skill(None, {"text": "$input.text"}, node=node, model="")
+        self.assertEqual(result.status, "error")
+
+    def replaced(self, trust):
+        """an agent whose owner imported transform a.b, set its trust and imported version 2; returns its services"""
         owner = type("Owner", (), {"account_of": lambda self, request: "ann", "is_owner": lambda self, account: True})()
         services = kokoro_setup.build({"root": self.work}, model=Model(), access=owner)
         text = json.dumps({"id": "a.b", "version": 1, "inputs": {}, "outputs": {}, "code": "def run(args):\n    return 1\n"})
         services.toolbox.import_transform(text, "ann")
-        services.toolbox.set_trust("a.b", "trusted", "ann")
-        with self.assertRaises(ToolboxError) as caught:
-            services.toolbox.import_transform(text.replace('"version": 1', '"version": 2'), "ann")
-        self.assertEqual(caught.exception.code, "store_failed")
+        services.toolbox.set_trust("a.b", trust, "ann")
+        services.toolbox.import_transform(text.replace('"version": 1', '"version": 2'), "ann")
+        self.assertEqual(services.toolbox.look_up("a.b")["version"], 2)
+        return services
+
+    def log_lines(self, services):
+        folder = services.core.run_log.folder
+        lines = []
+        for name in sorted(os.listdir(folder)):
+            if name.endswith(".jsonl"):
+                with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                    lines += [json.loads(line) for line in handle]
+        return lines
+
+    def test_replacing_a_trusted_transform_leaves_a_record_in_the_agents_run_log(self):
+        """REQ-WFM-093: ID, old and new version, author."""
+        services = self.replaced("trusted")
+        (line,) = self.log_lines(services)
+        self.assertEqual((line["kind"], line["id"], line["old_version"], line["new_version"], line["author"]),
+                         ("transform_replaced", "a.b", 1, 2, "ann"))
+        self.assertTrue(line["created"])
+        self.assertEqual(services.core.run_log.read(), [])
+
+    def test_replacing_an_untrusted_transform_leaves_no_record(self):
+        services = self.replaced("untrusted")
+        self.assertFalse(os.path.isdir(services.core.run_log.folder) and self.log_lines(services))
+
+    def test_the_record_stays_with_the_agent_that_replaced(self):
+        first = self.replaced("trusted")
+        self.work = os.path.join(self.work, "second")
+        second = kokoro_setup.build({"root": self.work}, model=Model())
+        self.assertEqual(len(self.log_lines(first)), 1)
+        self.assertEqual(self.log_lines(second), [])
 
 
 if __name__ == "__main__":

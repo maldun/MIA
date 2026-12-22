@@ -8,8 +8,8 @@ A value read from JSON holds anything. `isinstance(value, dict)` leaves the type
 with a dict of unknown keys and values; these guards narrow to a dict or list of `Any`
 instead, which is what a JSON value is.
 
-OpenTable is the type of the registries that a constants module binds and the module that
-defines the entries fills.
+OpenTable is the type of the registries that a constants module binds and the module
+that defines the entries fills.
 """
 
 from typing import Any, TypeGuard

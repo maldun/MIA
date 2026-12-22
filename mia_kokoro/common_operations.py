@@ -104,6 +104,8 @@ class _State:
     def __init__(self) -> None:
         """Start with empty registries."""
         self.bound: dict[str, Callable[..., Any]] = {}
+        # the agent's and the run's own functions: they win over FUNCTIONS
+        self.functions: dict[str, Callable[..., Any]] = {}
         # name -> (function, declared setting keys)
         self.tools: dict[str, tuple[Callable[..., Any], tuple[str, ...]]] = {}
         self.models: dict[str, Any] = {}  # profile -> chat object
@@ -226,9 +228,21 @@ def bind(name: str, function: Callable[..., Any]) -> None:
     _state().bound[name] = function
 
 
+def register_function(name: str, function: Callable[..., Any]) -> None:
+    """Give this run a function of its agent.
+
+    One the app builds is bound as such; any other is the run's own and wins over
+    FUNCTIONS. It is kept with the run, so no other agent or run sees it (D-973).
+    """
+    if name in APP_BUILT:
+        bind(name, function)
+    else:
+        _state().functions[name] = function
+
+
 def call(name: str, args: Mapping[str, Any]) -> Any:
     """Run the function of that name with `args`."""
-    return FUNCTIONS[name](**args)
+    return (_state().functions.get(name) or FUNCTIONS[name])(**args)
 
 
 def register_tool(
