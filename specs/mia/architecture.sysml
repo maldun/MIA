@@ -4578,7 +4578,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-093'> AReplacedTrustedTransformLeavesATrace_Wfm093 {
         subject s : TaskRuntime;
-        doc /* When the code of a trusted transform is replaced by a newer version, the Workflow management shall record an event with the ID, the old and the new version and the author. */
+        doc /* When the code of a trusted transform is replaced by a newer version, the Workflow management shall record an event with the ID, the old and the new version and the author in the run log of the agent, or hand it to the event receiver that the set-up of the services gives instead. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-094'> AShippedTransformIsNotExported_Wfm094 {

@@ -775,16 +775,16 @@ Owned by this node as provider (or, for an external provider, as the consumer th
 
 ### REQ-WFM-093 – A replaced trusted transform leaves a trace
 - Level: low   Subject: TaskRuntime
-- Text: When the code of a trusted transform is replaced by a newer version, the Workflow management shall record an event with the ID, the old and the new version and the author.
-- Rationale: refines FR-38; the owner can see afterwards that trusted transforms changed (owner 2026-11-08)
+- Text: When the code of a trusted transform is replaced by a newer version, the Workflow management shall record an event with the ID, the old and the new version and the author in the run log of the agent, or hand it to the event receiver that the set-up of the services gives instead.
+- Rationale: refines FR-38; the owner can see afterwards that trusted transforms changed (owner 2026-11-08); the record's place is named, and nobody is told of it (owner 2026-12-22)
 - Parent: FR-38
 - Group: TB
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: AC-32b: one event per replace of a trusted transform with the four fields; none when the replaced transform is untrusted (exact)
+- Acceptance criterion: AC-32b: one event per replace of a trusted transform with the four fields; none when the replaced transform is untrusted; where the set-up gives no event receiver of its own, the event is one line of kind `transform_replaced` with `id`, `old_version`, `new_version`, `author` and `created` (the time) in the run files of the agent's run log (exact)
 - Verified by: TC-WFM-093
 - Status: Draft
-- History: G-V2.TOOLBOX Plan step 3 (2026-11-08), new, from the toolbox prototype and the owner's answers of 2026-11-08
+- History: G-V2.TOOLBOX Plan step 3 (2026-11-08), new, from the toolbox prototype and the owner's answers of 2026-11-08; A-369 2026-12-22, text, rationale and acceptance criterion: where the event is recorded (drafted by the agent; in force when the owner installs A-369)
 
 ### REQ-WFM-094 – A shipped transform is not exported
 - Level: low   Subject: TaskRuntime
