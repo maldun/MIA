@@ -404,6 +404,7 @@ class StorageStandInAcceptance(unittest.TestCase):
 
 
 MODULES_OF_THE_GRAPH_TABLES = ("graph_tables.py",)
+PACKAGE = os.path.join(REPO, "mia_kokoro")          # the core's modules since G-V4.KOKORO.FOLDER (A-365); their root files are only the old names
 BANNED = ("pickle", "marshal", "shelve")
 
 
@@ -428,7 +429,15 @@ def local_imports(path):
             names |= {a.name.split(".")[0] for a in item.names}
         elif isinstance(item, ast.ImportFrom):
             names |= {item.module.split(".")[0]} if item.module else {a.name for a in item.names}
-    return {n for n in names if os.path.exists(os.path.join(REPO, n + ".py"))}
+    return {n for n in names if module_file(n)}
+
+
+def module_file(name):
+    """the file of a repository module: in the package of the core, else at the root; None for anything else"""
+    for folder in (PACKAGE, REPO):
+        if os.path.exists(os.path.join(folder, name + ".py")):
+            return os.path.join(folder, name + ".py")
+    return None
 
 
 def graph_table_modules():
@@ -438,8 +447,8 @@ def graph_table_modules():
         name = todo.pop()
         if name not in seen:
             seen.add(name)
-            todo += sorted(local_imports(os.path.join(REPO, name + ".py")))
-    return [os.path.join(REPO, n + ".py") for n in sorted(seen)]
+            todo += sorted(local_imports(module_file(name)))
+    return [module_file(n) for n in sorted(seen)]
 
 
 class InspectionAcceptance(unittest.TestCase):
@@ -451,7 +460,8 @@ class InspectionAcceptance(unittest.TestCase):
         """
         # Given: the source of every module of the Graph tables, and a test module that imports pickle
         modules = graph_table_modules()
-        self.assertIn(os.path.join(REPO, "graph_tables.py"), modules)
+        self.assertIn(os.path.join(PACKAGE, "graph_tables.py"), modules)
+        self.assertIn(os.path.join(PACKAGE, "graph_rules.py"), modules)          # the inspection follows the relative imports
         folder = tempfile.mkdtemp(prefix="gtb-inspect-")
         bad = os.path.join(folder, "bad_module.py")
         with open(bad, "w") as handle:

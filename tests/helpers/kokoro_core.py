@@ -167,10 +167,32 @@ def imports_of(path):
     return names
 
 
+def web_part_imports(path):
+    """the imports of the subpackage `mia_kokoro.web` in a file (A-365): the graph web part lives there, and `imports_of` gives only top-level names"""
+    with open(path, encoding="utf-8") as handle:
+        tree = ast.parse(handle.read())
+    named = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            named += [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = ("mia_kokoro." if node.level else "") + (node.module or "")
+            named += [(base.rstrip(".") + "." + a.name) for a in node.names]
+        elif isinstance(node, ast.Call):
+            func = node.func
+            called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+            if called in ("import_module", "__import__") and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                text = node.args[0].value
+                named.append("mia_kokoro." + text.lstrip(".") if text.startswith(".") else text)
+    return sorted({name for name in named if (name + ".").startswith("mia_kokoro.web.")})
+
+
 def violations(files):
     """[(file, what)]: an import of MIA's agent, accounts or process, an import of the graph web part, and Flask outside the graph web part"""
     found = []
     for name, path in files:
+        if os.path.basename(os.path.dirname(path)) != "web" and web_part_imports(path):
+            found.append((name, "imports %s (the graph web part)" % ", ".join(web_part_imports(path))))
         for imported in sorted(imports_of(path)):
             if imported in MIA_MODULES:
                 found.append((name, "imports %s (a module of MIA's agent or process)" % imported))

@@ -1,6 +1,7 @@
 """TC-KOK-003: the graph web part keeps no accounts; it asks the agent's access check (IF-410 v2, one object `access`) for every request (G-V4.KOKORO, A-327).
 Red until FOLDER T-17 (the web part takes `access` in place of `is_owner` and MIA's session lookup) and SEAMS T-02 (the set-up). Protected after the Plan gate.
 Run with: python tests/acceptance/kokoro/test_kokoro_web_part.py"""
+import glob
 import inspect
 import os
 import sys
@@ -64,7 +65,10 @@ class WebPart(unittest.TestCase):
         stored = [os.path.join(folder, name) for folder, dirs, files in os.walk(work) for name in dirs + files
                   if any(word in name.lower() for word in STORED_WORDS)]
         self.assertEqual(stored, [])
-        self.assertEqual(sorted(kc.imports_of(web.__file__) & ACCOUNT_MODULES), [])
+        # every file of the web part, not only the module of the v2 routes (A-365: the part is the folder mia_kokoro/web)
+        part = glob.glob(os.path.join(os.path.dirname(web.__file__), "*.py"))
+        self.assertTrue({"access.py", "graph_api_v2.py"} <= {os.path.basename(path) for path in part}, part)
+        self.assertEqual(sorted(set().union(*(kc.imports_of(path) for path in part)) & ACCOUNT_MODULES), [])
 
 
 if __name__ == "__main__":

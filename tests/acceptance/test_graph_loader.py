@@ -134,16 +134,20 @@ class LoadedGraph(unittest.TestCase):
 class RulesReadTheLoadedGraph(unittest.TestCase):
     @mark.req("REQ-GTB-059")
     def test_the_rule_set_has_no_view_of_its_own(self):
-        """TC-GTB-051 (the search of TR-RUN-008; the checklist is read by a person): no cycle finder or adjacency map in graph_rule_set.py, networkx imported.
+        """TC-GTB-051 (the search of TR-RUN-008; the checklist is read by a person): no cycle finder or adjacency map in graph_rule_set.py and graph_rule_checks.py
+        (both in mia_kokoro since A-365), networkx imported.
 
         Example: the source has no `def _find_cycle` and no `following = {`; it imports networkx.
         """
         # Given: the source of graph_rule_set.py; When: it is searched; Then: the copies of old views are gone and the loader is the place that builds the graph
-        with open(os.path.join(REPO, "graph_rule_set.py"), encoding="utf-8") as fp:
-            source = fp.read()
-        for forbidden in ("def _find_cycle", "following = {", "waiting = {", "writers = {"):
-            self.assertFalse(forbidden in source, "graph_rule_set.py still contains %r" % forbidden)
-        self.assertIn("networkx", source)
+        sources = {}
+        for module in ("graph_rule_set.py", "graph_rule_checks.py"):
+            with open(os.path.join(REPO, "mia_kokoro", module), encoding="utf-8") as fp:
+                sources[module] = fp.read()
+        for module, source in sources.items():
+            for forbidden in ("def _find_cycle", "following = {", "waiting = {", "writers = {"):
+                self.assertFalse(forbidden in source, "%s still contains %r" % (module, forbidden))
+        self.assertIn("networkx", sources["graph_rule_set.py"])
 
 
 class AnswersAsBefore(unittest.TestCase):

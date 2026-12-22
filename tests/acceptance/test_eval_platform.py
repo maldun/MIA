@@ -418,18 +418,21 @@ class VersionsOfEveryKind(unittest.TestCase):
 class OnlyThroughIF105(unittest.TestCase):
     @mark.req("REQ-EVL-011")
     def test_the_adapter_imports_no_runner_library_or_store(self):
-        """TC-EVL-011 (inspection): the module that talks to the platform imports only the standard library, no runner, library or store.
+        """TC-EVL-011 (inspection): the module that talks to the platform (mia_kokoro/eval_platform.py since A-365) imports only the standard library,
+        no runner, library or store.
 
         Example: the imports of eval_platform.py minus the standard library -> the empty set. The older targets of harness.py still use the
         in-process Core (implementation log, F-1).
         """
         # Given: the syntax tree of the adapter
-        with open(os.path.join(REPO, "eval_platform.py"), encoding="utf-8") as fp:
+        with open(os.path.join(REPO, "mia_kokoro", "eval_platform.py"), encoding="utf-8") as fp:
             tree = ast.parse(fp.read())
         # When: its imported top-level modules are collected
         imported = {n.names[0].name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import)}
         imported |= {(n.module or "").split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         imported.discard("")
+        # a relative import is a neighbour in the package of the core, whatever its name (A-365)
+        imported |= {"." * n.level + (n.module or "") for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.level}
         # Then: all of them are in the standard library
         self.assertEqual(imported - set(sys.stdlib_module_names), set())
 

@@ -32,12 +32,14 @@ from run_workflow import sync_skills                      # noqa: E402
 from mia_agent import Storage                               # noqa: E402
 from workflow_library import WorkflowLibrary              # noqa: E402
 
-ALLOWED = {"workflow_library.py", "graph_api.py"}         # the library and the IF-104 v1 routes (REQ-WFM-227)
+# the library and the IF-104 v1 routes (REQ-WFM-227), in the package of the core since G-V4.KOKORO.FOLDER (A-365)
+ALLOWED = {os.path.join("mia_kokoro", "workflow_library.py"), os.path.join("mia_kokoro", "web", "graph_api.py")}
 
 
 def production_modules():
-    """the modules of the package and of its extensions; tests, tools and the prototypes are not production"""
-    return sorted(glob.glob(os.path.join(REPO, "*.py")) + glob.glob(os.path.join(REPO, "extensions", "**", "*.py"), recursive=True))
+    """the modules of the package, of the core (mia_kokoro) and of the extensions; tests, tools and the prototypes are not production"""
+    return sorted(glob.glob(os.path.join(REPO, "*.py")) + glob.glob(os.path.join(REPO, "mia_kokoro", "**", "*.py"), recursive=True)
+                  + glob.glob(os.path.join(REPO, "extensions", "**", "*.py"), recursive=True))
 
 
 def writers_of_the_document_form():
@@ -57,7 +59,7 @@ def writers_of_the_document_form():
 class NoWriterLeft(unittest.TestCase):
     @mark.req("REQ-WFM-227")
     def test_only_the_library_and_the_v1_routes_write_the_document_form(self):
-        """TC-WFM-216: the production modules write `workflows` or `context_graphs` only in workflow_library.py and graph_api.py; sync_skills on a
+        """TC-WFM-216: the production modules write `workflows` or `context_graphs` only in the core's workflow_library.py and web/graph_api.py; sync_skills on a
         store with the skills of the folder `skills/` writes no workflows row.
 
         Example: writers outside the two modules: []; after sync_skills: ids("workflows") == [].

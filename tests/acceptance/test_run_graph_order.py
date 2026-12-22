@@ -118,13 +118,14 @@ class RunOrder(unittest.TestCase):
 
     @mark.req("REQ-RUN-041")
     def test_the_run_reads_the_loaded_graph(self):
-        """TC-RUN-043 (the search of TR-RUN-008; the checklist is read by a person): graph_run.py scans no node or edge list; the older run checks are unchanged.
+        """TC-RUN-043 (the search of TR-RUN-008; the checklist is read by a person): graph_run.py (in mia_kokoro since A-365; the root file is its old name) scans no node or edge list; the older run checks are unchanged.
 
         Example: no `graph["nodes"]`, `graph["edges"]`, `graph.get("nodes")` or `graph.get("edges")` in graph_run.py.
         """
         # Given: the source of graph_run.py; When: it is searched; Then: no list of steps or connections is scanned in it
-        with open(os.path.join(REPO, "graph_run.py"), encoding="utf-8") as fp:
+        with open(os.path.join(REPO, "mia_kokoro", "graph_run.py"), encoding="utf-8") as fp:
             source = fp.read()
+        self.assertIn("order_of", source)                  # the module itself is read, not the stand-in of its old name
         for forbidden in ('graph["nodes"]', 'graph["edges"]', 'graph.get("nodes")', 'graph.get("edges")'):
             self.assertFalse(forbidden in source, "graph_run.py still contains %r" % forbidden)
         # And: the files of TC-RUN-016 to 019 and 030 to 039 are unchanged against goal/v4
@@ -135,6 +136,9 @@ class RunOrder(unittest.TestCase):
 
 # A-229 (D-653): the context rules of IF-301 v6 check a step against its category with graph_tables (rule C4), so the boundary is four modules
 ALONE = {"networkx", "jsonschema", "referencing", "graph_rule_set", "graph_run", "graph_tables", "graph_rules"}
+# A-365: in mia_kokoro the four modules are split into parts (constants, types, the field language, the rule checks); a part is inside the boundary and is read too
+PARTS = ("graph_rule_checks", "graph_rule_constants", "graph_constants", "graph_schema_constants", "graph_node_types", "field_language", "json_types")
+ALONE |= set(PARTS)
 
 
 def foreign_imports(source):
@@ -152,17 +156,17 @@ def foreign_imports(source):
 class StandsOnItsOwn(unittest.TestCase):
     @mark.req("REQ-RUN-047")
     def test_the_graph_run_imports_only_the_standard_library_networkx_and_the_rule_set(self):
-        """TC-RUN-049 (A-190, A-229): graph_run.py, graph_rule_set.py, graph_tables.py and graph_rules.py import only the standard library,
-        networkx, jsonschema, referencing and each other.
+        """TC-RUN-049 (A-190, A-229, A-365): graph_run.py, graph_rule_set.py, graph_tables.py, graph_rules.py and their parts in mia_kokoro import only the
+        standard library, networkx, jsonschema, referencing and each other.
 
         Example: `from .graph_model import order_of` in graph_run.py is reported as ["graph_model"].
         """
         # Given: the sound twin, a module that imports graph_model (TR-RUN-007)
         self.assertEqual(foreign_imports("try:\n    from .graph_model import order_of\nexcept ImportError:\n    import graph_rule_set\n"), ["graph_model"])
-        for module in ("graph_run.py", "graph_rule_set.py", "graph_tables.py", "graph_rules.py"):
+        for module in ("graph_run", "graph_rule_set", "graph_tables", "graph_rules") + PARTS:
             with self.subTest(module=module):
                 # When: every import statement of the module is read
-                with open(os.path.join(REPO, module), encoding="utf-8") as fp:
+                with open(os.path.join(REPO, "mia_kokoro", module + ".py"), encoding="utf-8") as fp:
                     found = foreign_imports(fp.read())
                 # Then: none names a module outside the standard library, the three libraries and the four
                 self.assertEqual(found, [])
