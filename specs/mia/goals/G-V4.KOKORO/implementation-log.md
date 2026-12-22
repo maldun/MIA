@@ -169,3 +169,13 @@ T-11 step 1 stopped: `constants.py` is MIA's configuration and web vocabulary (1
 - **As before, not covered by a requirement:** MIA's v1 routes let every logged-in account write; the core's v1 routes have no Origin check; the build route answers a non-owner 403 `forbidden` (IF-106); a bad Origin is refused before the access check is asked.
 - **Protected test that checks less:** TC-WFM-216 does not see the moved v1 routes either.
 
+## Amendments A-362 to A-367 (2026-12-22, installed by the owner)
+TC-KOK-009 and TC-KOK-013 new; TC-IF-410 real side on MIA's access check; protected checks follow the moved modules; `stages.yaml` and `architecture.sysml` name the new paths; IF-410 v3. CON-1 of `check_sysml_model.py` was open before and still is.
+
+## FOLDER T-18: description and closing checks (2026-12-22)
+- **Part 1 (`f0b98d61`):** `mia_kokoro/README.md`, the hello agent on the package alone, a neutral fixture for three of the core's tests.
+- **Part 2 (`2fcc6b19`):** the trusted-code switch now reaches stored-graph runs (REQ-KOK-045 was violated). Gate redesign (owner: "redesign the code"): registries are `OpenTable` objects declared in the constants modules and filled by the code (still mutable; the constants check does not see that), `sandbox_runner` gets its constants in a zip written per run, error classes end in `Error` with the old names as aliases (so `type(e).__name__` changes in logs and broker answers).
+- **Part 3 (owner 2026-12-22: fix in KOKORO):** stored runs see the agent's functions; a model step without `body.system` (or `body.schema`) runs stored as unstored; replacing a trusted transform works. **Decided by the implementer, for the owner:** the REQ-WFM-093 record is a `transform_replaced` line in the agent's run log (no requirement or contract says where it goes, nothing announces it).
+- **Open:** a stored graph with a model step fails when the skill names no `model`, the unstored run works (pinned by a test, stated in the README). `test_if_101_chat_api` (failed run has a reason) failed once and passed 15 times; no traceback kept. Gate: the exceptions of A-368 (drafted, not installed), N999 (worktree folder name) and `audit` (dependency goal).
+- **Checks:** suite 3057 tests OK; acceptance red only `quality` and TC-RCX-013; TC-KOK-010, 011, 017 green.
+
