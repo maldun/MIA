@@ -190,31 +190,31 @@ class ToolboxError(Exception):
 class _Library(Protocol):
     """The library part `transforms` of IF-203 v1 as the toolbox uses it."""
 
-    def read(self, kind: str, tid: str) -> Json:
+    def read(self, kind: str, tid: str, /) -> Json:
         """The latest entry of a transform."""
         ...
 
-    def list_ids(self, kind: str) -> list[str]:
+    def list_ids(self, kind: str, /) -> list[str]:
         """The IDs of the entries of a kind."""
         ...
 
-    def save(self, kind: str, tid: str, doc: Json, author: str) -> Any:
+    def save(self, kind: str, tid: str, doc: Json, author: str, /) -> Any:
         """Save a new version of an entry."""
         ...
 
-    def set_meta(self, tid: str, author: str, **fields: Any) -> Any:
+    def set_meta(self, tid: str, author: str, /, **fields: Any) -> Any:
         """Save a new version of the meta record of a transform."""
         ...
 
-    def get_meta(self, tid: str) -> Json:
+    def get_meta(self, tid: str, /) -> Json:
         """The meta record of a transform."""
         ...
 
-    def set_trust(self, tid: str, value: str, account: str) -> Any:
+    def set_trust(self, tid: str, value: str, account: str, /) -> Any:
         """Set the trust of a transform."""
         ...
 
-    def get_lifecycle(self, tid: str) -> str:
+    def get_lifecycle(self, tid: str, /) -> str:
         """The lifecycle of a transform."""
         ...
 

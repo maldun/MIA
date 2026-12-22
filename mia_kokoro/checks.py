@@ -40,6 +40,7 @@ from types import MappingProxyType
 from typing import Any
 from urllib.parse import urlparse
 
+from . import web_tools
 from .checks_constants import ALIASES as _ALIASES
 from .checks_constants import (
     ARITHMETIC_TOLERANCE,
@@ -142,7 +143,6 @@ from .checks_constants import (
 )
 from .checks_constants import UNITS as _UNITS
 from .checks_constants import WEEKDAYS as _WEEKDAYS
-from . import web_tools
 from .json_types import Json, is_dict, is_sequence
 from .sandbox import Operation
 from .schema_check import check as check_schema
