@@ -142,16 +142,10 @@ from .checks_constants import (
 )
 from .checks_constants import UNITS as _UNITS
 from .checks_constants import WEEKDAYS as _WEEKDAYS
+from . import web_tools
 from .json_types import Json, is_dict, is_sequence
+from .sandbox import Operation
 from .schema_check import check as check_schema
-
-try:
-    # inside the package MIA (web_tools and sandbox are not moved yet)
-    from .. import web_tools
-    from ..sandbox import Operation
-except ImportError:  # the flat layout: the repository on sys.path
-    import web_tools
-    from sandbox import Operation
 
 __all__ = [
     "DECIMAL_PRECISION",

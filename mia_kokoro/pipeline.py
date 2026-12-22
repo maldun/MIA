@@ -65,15 +65,14 @@ from .pipeline_errors import (
 )
 from .pipeline_refs import lookup, render, resolve, test_condition
 from .pipeline_validate import reaches_internet, validate_pipeline
+from .sandbox import Operation
 from .schema_check import check as check_schema
 
 try:
-    # inside the package MIA (sandbox and pipeline_model are not moved yet)
+    # inside the package MIA (pipeline_model is not moved yet)
     from ..pipeline_model import ModelServerUnreachable
-    from ..sandbox import Operation
 except ImportError:  # the flat layout: the repository on sys.path
     from pipeline_model import ModelServerUnreachable
-    from sandbox import Operation
 
 __all__ = [
     "DEFAULT_LINES",

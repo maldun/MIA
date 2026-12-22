@@ -57,13 +57,8 @@ from .context_builder_constants import (
     WORKFLOW,
     WORKFLOW_VERSION,
 )
+from . import web_tools
 from .json_types import Json, is_dict, is_list
-
-try:
-    # inside the package MIA (web_tools is not moved yet)
-    from .. import web_tools
-except ImportError:  # the flat layout: the repository on sys.path
-    import web_tools
 
 __all__ = [
     "CATEGORY_FIELDS",

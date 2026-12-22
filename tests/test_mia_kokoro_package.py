@@ -15,7 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 MOVED = ("graph_model", "graph_rules", "graph_rule_set", "graph_order", "graph_profiles", "graph_run", "graph_tables", "toolbox", "events", "control_flow",
          "schema_check", "pipeline", "pipeline_graph", "skill_store", "snapshot_store", "library", "run_log", "context_graph", "context_builder",
-         "core_tables", "storage", "storage_files", "storage_postgres", "checks", "extraction", "verification", "evidence", "metrics", "number_gate")
+         "core_tables", "storage", "storage_files", "storage_postgres", "checks", "extraction", "verification", "evidence", "metrics", "number_gate",
+         "plans", "research", "research_score", "web_tools", "sandbox", "eval_platform")
 # the modules of MIA's agent, accounts and web part: none may be loaded by importing the package (HR-004)
 MIA_MODULES = ("flask", "web_app", "communicator", "persona", "behaviour", "accounts", "mia_registrations", "record_tables")
 
@@ -45,6 +46,25 @@ class Layout(unittest.TestCase):
         for name in MOVED:
             with open(os.path.join(REPO, name + ".py"), encoding="utf-8") as handle:
                 self.assertLess(len(handle.read().splitlines()), 40, "the root %s.py is a stand-in, the code is in the package" % name)
+
+
+class SandboxRunner(unittest.TestCase):
+    def test_the_sandbox_finds_its_runner_next_to_it_in_the_package(self):
+        """Example: mia_kokoro/sandbox.py copies os.path.join(HERE, "sandbox_runner.py"); HERE is mia_kokoro/ and the file lies there, with no copy at the root."""
+        out = run_isolated("""
+import json, os, mia_kokoro.sandbox as s
+print(json.dumps([s.HERE, os.path.isfile(os.path.join(s.HERE, "sandbox_runner.py"))]))
+""")
+        self.assertEqual(json.loads(out), [os.path.join(REPO, "mia_kokoro"), True])
+        self.assertFalse(os.path.exists(os.path.join(REPO, "sandbox_runner.py")), "nothing imports or reads the old path")
+
+    def test_the_markers_of_the_runner_and_the_sandbox_match(self):
+        """Example: sandbox.MARK (str) == sandbox_runner.MARK, and REQUEST and ANSWER are the bytes of the runner's strings."""
+        out = run_isolated("""
+import json, mia_kokoro.sandbox as s, mia_kokoro.sandbox_runner as r
+print(json.dumps([s.MARK == r.MARK, s.REQUEST == r.REQUEST.encode(), s.ANSWER == r.ANSWER.encode()]))
+""")
+        self.assertEqual(json.loads(out), [True, True, True])
 
 
 class OldNames(unittest.TestCase):

@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License,
+# v. 2.0. If a copy of the MPL was not distributed with this file, You can
+# obtain one at https://mozilla.org/MPL/2.0/.
 """
 The part of the sandbox that runs INSIDE it (started by sandbox.py through bubblewrap; trusted code, not the script). It sets the resource limits, builds the namespace of the script
 (data, a restricted set of builtins and imports, optionally `web`), runs the script, captures what it prints and reports one JSON envelope on the real stdout:
