@@ -98,7 +98,7 @@ No model step, prompt, skill, pipeline file or suite changed (`eval/`, `skills/`
 | F2 to F5 | **Fix all four** before the FOLDER gate (includes the sandbox recursion depth) | Implement, `handover-2026-12-22-verify-fixes.md`; then re-verification |
 | F6 README gap | **In REPO**; known limit until then: TC-KOK-014 can pass only with MIA's repository at hand | REPO plan |
 
-**Amendment needed (not drafted: the KOKORO A block is used up, a new block comes from the owner).** It has to cover both decisions, or F1 stays in conflict with the text: OC-3 in `G-V4.KOKORO/goal.md` and `G-V4.KOKORO.FOLDER/goal.md`, and REQ-KOK-046 (today "no exception other than the per-file exceptions of amendment A-368") with its mirror in `architecture.sysml`; each names the in-process execution of trusted transforms as a listed exception.
+**Amendment A-370 (drafted 2026-12-22, not installed; block A-370..379 from the owner; `specs/mia/amendments/A-370-note.md`, `tools/apply_amendment_a370.sh`).** It has to cover both decisions, or F1 stays in conflict with the text: OC-3 in `G-V4.KOKORO/goal.md` and `G-V4.KOKORO.FOLDER/goal.md`, and REQ-KOK-046 (today "no exception other than the per-file exceptions of amendment A-368") with its mirror in `architecture.sysml`; each names the in-process execution of trusted transforms as a listed exception.
 
 ## Accepted deviations
 | Deviation | Reason | Accepted by |
@@ -109,6 +109,6 @@ No model step, prompt, skill, pipeline file or suite changed (`eval/`, `skills/`
 
 ## Still to be done by a person
 - TC-KOK-014: build an agent from the README alone.
-- Say whether MIA from this branch answered a chat (the handover does not know). `/graph/` through the container stack was not built or run.
+- Done, owner 2026-12-22: MIA from this branch (`579b63d9`, second instance through `deploy/deploy-current.sh`, container image built, the script's version and SMOKE-RULES-001 checks included) answered a chat. Through the containers `/graph/` opens with an empty list: the release data holds no graph records (neither files nor database). The graphs the owner saw before were the test graphs of a throwaway server (`tests/helpers/graph_view_server.py` on this branch, before the Verify handover, account `anna`); the owner then reported that graphs seem to work. **Saving a graph through the container stack is not checked.**
 - Read `ruff.toml`, `tools/quality_gate.sh`, `stages.yaml` changes.
 - `Status:` lines, D numbers, DEP-6, `decomposition.yaml` entries for IF-406 to 411 (open, as in the handover).
