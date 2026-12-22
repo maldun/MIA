@@ -20,7 +20,8 @@ from markers import mark                          # noqa: E402
 
 DRIVERS = {"psycopg", "psycopg2", "sqlite3", "sqlalchemy", "pymysql", "asyncpg"}
 IF_102_OPERATIONS = {"put", "get", "history", "ids", "delete", "subscribe"}
-API_AND_ACCOUNTS = ["web_app.py", "chat_api.py", "presets_api.py", "tls_proxy.py", "accounts.py", "accounts_api.py", "api_sessions.py", "graph_api.py",
+API_AND_ACCOUNTS = ["web_app.py", "chat_api.py", "presets_api.py", "tls_proxy.py", "accounts.py", "accounts_api.py", "api_sessions.py", os.path.join("mia_kokoro", "web", "graph_api.py"),
+                    os.path.join("mia_kokoro", "web", "graph_api_v2.py"), "mia_graph_web.py",
                     "internal_auth.py", os.path.join("tools", "accounts_cli.py")]
 
 

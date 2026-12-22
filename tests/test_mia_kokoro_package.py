@@ -69,6 +69,49 @@ print(json.dumps([s.MARK == r.MARK, s.REQUEST == r.REQUEST.encode(), s.ANSWER ==
         self.assertEqual(json.loads(out), [True, True, True])
 
 
+class WebPart(unittest.TestCase):
+    """the graph web part, the one place of the core that may import Flask (owner 2026-12-22, Open question 7)"""
+
+    def test_the_routes_are_in_the_subpackage_web(self):
+        """Example: mia_kokoro/web/graph_api_v2.py and mia_kokoro/web/graph_api.py exist."""
+        for name in ("__init__", "graph_api", "graph_api_v2"):
+            self.assertTrue(os.path.isfile(os.path.join(REPO, "mia_kokoro", "web", name + ".py")), name)
+
+    def test_the_old_name_graph_api_v2_is_the_same_module_and_has_mias_create_app(self):
+        """Example: `import graph_api_v2` gives mia_kokoro.web.graph_api_v2, with create_app, MIA's composition, under the old name."""
+        out = run_isolated("""
+import json, graph_api_v2, mia_kokoro.web.graph_api_v2 as core
+print(json.dumps([graph_api_v2 is core, graph_api_v2.create_app.__module__]))
+""")
+        self.assertEqual(json.loads(out), [True, "mia_graph_web"])
+
+    def test_the_old_names_work_inside_a_package_too(self):
+        """Example: in a package holding the repository, MIAX.graph_api_v2 is its web module with create_app, and MIAX.graph_api gives MIA's v1 use."""
+        out = run_isolated("""
+import json, os, sys, tempfile
+folder = tempfile.mkdtemp()
+package = os.path.join(folder, "MIAX")
+os.makedirs(package)
+for name in os.listdir(%r):
+    if name.endswith(".py") or name == "mia_kokoro":
+        os.symlink(os.path.join(%r, name), os.path.join(package, name))
+sys.path[:] = [p for p in sys.path if p != %r]
+sys.path.insert(0, folder)
+import importlib
+old, core = importlib.import_module("MIAX.graph_api_v2"), importlib.import_module("MIAX.mia_kokoro.web.graph_api_v2")
+print(json.dumps([old is core, old.create_app.__module__, importlib.import_module("MIAX.graph_api").create_graph_blueprint.__module__]))
+""" % (REPO, REPO, REPO))
+        self.assertEqual(json.loads(out), [True, "MIAX.mia_graph_web", "MIAX.mia_graph_web"])
+
+    def test_importing_the_web_part_loads_no_account_module_of_mia(self):
+        """Example: after importing mia_kokoro.web.graph_api_v2 and graph_api: accounts, accounts_api, api_sessions, graph_store_transfer are not loaded."""
+        out = run_isolated("""
+import json, sys, mia_kokoro.web.graph_api_v2, mia_kokoro.web.graph_api
+print(json.dumps([n for n in ("accounts", "accounts_api", "api_sessions", "graph_store_transfer", "web_app", "mia_graph_web") if n in sys.modules]))
+""")
+        self.assertEqual(json.loads(out), [])
+
+
 class OldNames(unittest.TestCase):
     def test_both_names_are_the_same_module_object(self):
         """Example: `import graph_model` and `import mia_kokoro.graph_model` give one module, with its own __name__ mia_kokoro.graph_model."""
