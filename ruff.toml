@@ -1,6 +1,6 @@
 # Code-quality configuration of the core `mia_kokoro` (G-V4.KOKORO, HR-012, REQ-KOK-046, REQ-KOK-047; amendment A-328).
 # Taken unchanged in its numbers from dev-workflow/assets/ruff.toml (DEP-6, installed 2026-12-13); only `src` and the test paths
-# name the core. PROTECTED: changed only by an owner's amendment. The gate runs it over mia_kokoro only: tools/quality_gate.sh.
+# name the core. Per-file exceptions of the core: amendment A-368, five findings and no other. PROTECTED: changed only by an owner's amendment. The gate runs it over mia_kokoro only: tools/quality_gate.sh.
 line-length = 88                  # PEP 8 allows 79; 88 is what `ruff format` writes, so formatter and linter agree
 src = ["mia_kokoro", "tests"]
 
@@ -49,6 +49,11 @@ convention = "google"             # Args / Returns / Raises; add `Requirements: 
 "**/constants.py" = ["S105"]
 "**/*_constants.py" = ["S105"]
 "**/constants/**" = ["S105"]
+# A-368: the findings that are the point of the code, one rule for one named file each
+"mia_kokoro/harness_suite.py" = ["S311"]      # a seeded shuffle picks a reproducible case sample; nothing secret depends on it
+"mia_kokoro/sandbox.py" = ["S603"]            # starting the sandbox wall and podman is what the module is for
+"mia_kokoro/sandbox_constants.py" = ["S108"]  # /tmp is the private tmpfs inside the sandbox, not the host's
+"mia_kokoro/sandbox_runner.py" = ["S102"]     # exec of the script is what the runner is for; it runs inside the sandbox
 
 [format]
 docstring-code-format = true

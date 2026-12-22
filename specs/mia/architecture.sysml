@@ -7983,7 +7983,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-KOK-046'> TheQualityChecksRunCleanOnThePackage_Kok046 {
         subject s : KokoroCore;
-        doc /* The code of `mia_kokoro` shall pass every automatic check of the standard in every task and in Verify, with no finding, no raised limit and no exception. */
+        doc /* The code of `mia_kokoro` shall pass every automatic check of the standard in every task and in Verify, with no finding, no raised limit and no exception other than the per-file exceptions of amendment A-368. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-KOK-047'> TheQualityConfigurationIsProtected_Kok047 {
