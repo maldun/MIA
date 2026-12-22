@@ -5,8 +5,11 @@
 """The constants of the claim extraction: claim types, the guide, the limits."""
 
 import re
+from collections.abc import Callable
 from types import MappingProxyType
-from typing import Final
+from typing import Any, Final
+
+from .json_types import OpenTable
 
 # the types of a claim, and the fields of its data that each type needs
 CLAIM_TYPES: Final = (
@@ -101,3 +104,6 @@ EXTRACTION_GUIDE: Final = (
     "A sentence can hold several claims: give each its own entry with the same "
     "text. If there is nothing to check, return an empty list."
 )
+
+# the steps of the claim extraction; extraction.py adds them
+FUNCTIONS: Final = OpenTable[Callable[..., Any]]()

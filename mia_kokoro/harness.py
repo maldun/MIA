@@ -523,6 +523,7 @@ class Harness:
             library_dir=self.core.library.shipped_dir,
             sandbox=self.core.sandbox,
             broker_factory=self.core.runner.broker_factory,
+            trusted_code=self.core.trusted_code,
             **extra,
         )
 

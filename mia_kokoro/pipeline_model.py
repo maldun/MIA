@@ -21,27 +21,31 @@ import collections
 import itertools
 import threading
 from collections.abc import Callable, Iterator, Mapping
-from typing import Any
+from typing import Any, Final
 
 from .json_types import Json
 from .pipeline_model_constants import KINDS
-
-UNREACHABLE = "Can't reach my brain right now beep"  # the owner's wording (D-120)
-
 
 # a model name with its options, as a profile holds it
 Choice = tuple[str, Any]
 
 
-class ModelServerUnreachable(Exception):
+class ModelServerUnreachableError(Exception):
     """The model server does not answer.
 
     Its message is the plain sentence the user reads (REQ-RUN-003).
     """
 
+    # the owner's wording (D-120)
+    default_text: Final = "Can't reach my brain right now beep"
+
     def __init__(self, text: str | None = None) -> None:
-        """Make the error with `text`, else UNREACHABLE."""
-        super().__init__(text or UNREACHABLE)
+        """Make the error with `text`, else `default_text`."""
+        super().__init__(text or self.default_text)
+
+
+# the former name, the same class
+ModelServerUnreachable = ModelServerUnreachableError
 
 
 class ModelTurns:
@@ -132,7 +136,7 @@ class TurnClient:
         """Put `client` behind the turns of `kind`.
 
         `unreachable_text`: the sentence of an unreachable server (the setting of that
-        name; none = UNREACHABLE).
+        name; none = ModelServerUnreachableError.default_text).
         """
         self._client, self._turns, self.kind = client, turns, kind
         self.unreachable_text = unreachable_text
@@ -159,7 +163,7 @@ class TurnClient:
             return method(*args, **kwargs)
         except Exception as exc:
             if _unreachable(exc):
-                raise ModelServerUnreachable(self.unreachable_text) from exc
+                raise ModelServerUnreachableError(self.unreachable_text) from exc
             raise
         finally:
             self._turns.release()
@@ -172,7 +176,7 @@ class TurnClient:
             yield from method(*args, **kwargs)
         except Exception as exc:
             if _unreachable(exc):
-                raise ModelServerUnreachable(self.unreachable_text) from exc
+                raise ModelServerUnreachableError(self.unreachable_text) from exc
             raise
         finally:
             self._turns.release()

@@ -47,6 +47,7 @@ from .number_gate_constants import (
     EVENT_RESULT,
     EVIDENCE_LIMIT,
     EVIDENCE_WITH_LINE,
+    FUNCTIONS,
     LIMIT_CUT,
     LIMIT_INCONCLUSIVE,
     LIMIT_JUDGED_BY,
@@ -221,13 +222,15 @@ def gate_abstain_limits(plan: Json) -> Json:
     return dict(record, limits=limits_of(plan, checks.NOT_APPLICABLE, record))
 
 
-FUNCTIONS = {
-    "gate_prepare": gate_prepare,
-    "run_number_check": run_number_check,
-    "gate_check_line": gate_check_line,
-    "gate_evidence": gate_evidence,
-    "gate_record": gate_record,
-    "gate_abstain": gate_abstain,
-    "gate_record_limits": gate_record_limits,
-    "gate_abstain_limits": gate_abstain_limits,
-}
+FUNCTIONS.update(
+    {
+        "gate_prepare": gate_prepare,
+        "run_number_check": run_number_check,
+        "gate_check_line": gate_check_line,
+        "gate_evidence": gate_evidence,
+        "gate_record": gate_record,
+        "gate_abstain": gate_abstain,
+        "gate_record_limits": gate_record_limits,
+        "gate_abstain_limits": gate_abstain_limits,
+    }
+)

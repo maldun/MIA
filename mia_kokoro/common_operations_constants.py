@@ -4,7 +4,10 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 """The constants of the common operations."""
 
-from typing import Final
+from collections.abc import Callable
+from typing import Any, Final
+
+from .json_types import OpenTable
 
 # functions the app builds from its wiring (core.py, web_app.py); read_context: the
 # store is the app's (context_builder.build_read_context, G-V4.BUILDER T-05)
@@ -20,3 +23,6 @@ APP_BUILT: Final = (
 # schema problems named in the NodeError, and told to the model for its repair
 SHOWN_PROBLEMS: Final = 3
 TOLD_PROBLEMS: Final = 5
+
+# {name: function} of every shipped code node; common_operations.py adds them
+FUNCTIONS: Final = OpenTable[Callable[..., Any]]()

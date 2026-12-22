@@ -12,7 +12,7 @@ Any input gives an answer, never an exception (REQ-GTB-040, D-418 (2)).
 
 import math
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, Protocol
 
 import networkx
 
@@ -22,6 +22,14 @@ from .json_types import Json, is_dict, is_list
 
 View = dict[str, Any]
 Loaded = Any  # a networkx.MultiDiGraph; networkx has no type information
+
+
+class _CycleFinder(Protocol):
+    """The call of networkx.find_cycle that rule 8 makes."""
+
+    def find_cycle(self, graph: Any, /) -> list[tuple[Any, ...]]:
+        """The edges of a cycle, each starting with its two steps."""
+        ...
 
 
 def text_of(value: Any) -> str:
@@ -197,6 +205,11 @@ def stop_limit(view: View) -> list[Any]:
     )
 
 
+def _cycle_edges(cycles: _CycleFinder, loaded: Loaded) -> list[tuple[Any, ...]]:
+    # the stubs give find_cycle no result type; the protocol states what it returns
+    return cycles.find_cycle(loaded)
+
+
 def cycle(view: View) -> list[Any]:
     """Rule 8, only while rules 1 and 3 are kept: an order needs known, unique steps.
 
@@ -205,7 +218,7 @@ def cycle(view: View) -> list[Any]:
     if view["identity"] or view["endpoints"]:
         return []
     try:
-        found = networkx.find_cycle(view["loaded"])
+        found = _cycle_edges(networkx, view["loaded"])
     except networkx.NetworkXNoCycle:
         return []
     return [start for start, *_ in found] + [found[0][0]]

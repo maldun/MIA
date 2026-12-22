@@ -83,7 +83,7 @@ def surface():
     wanted = {"common_operations": public(ops), "graph_service": public(gs), "pipeline_model": public(pm)}
     # the core's own entries only: an agent that other tests import first (mia_registrations) adds its functions to the same table
     own = [n for n, f in ops.FUNCTIONS.items() if f.__module__.startswith("mia_kokoro.") and n != "converse"]      # MIA registers `converse`
-    wanted["tables"] = [own, list(ops.APP_BUILT), type(ops.FUNCTIONS).__name__, list(pm.KINDS), pm.UNREACHABLE]
+    wanted["tables"] = [own, list(ops.APP_BUILT), type(ops.FUNCTIONS).__name__, list(pm.KINDS), pm.ModelServerUnreachableError.default_text]
     wanted["imports"] = [hasattr(ops, n) for n in ("checks", "context_builder", "extraction", "number_gate", "research", "verification", "web_tools",
                                                    "control_flow", "BudgetExceeded", "NodeError", "NOT_COUNTED", "render", "check_schema")]
     wanted["graph_imports"] = [hasattr(gs, n) for n in ("context_builder", "graph_model", "graph_profiles", "graph_rule_set", "HEADER_FIELDS", "KIND_HEADER_FIELDS",
@@ -616,23 +616,23 @@ CASES = {f.__name__: f for f in (surface, picks, late_and_bind, quote_checked, r
 
 
 EXPECTED = {
-    'surface': '2d3e4357947356b5',
+    'surface': 'ab9714b39761254e',
     'picks': '19a4bae4e4cf4e42',
-    'late_and_bind': '90466886b1bf163c',
+    'late_and_bind': '34550f95cf43bfae',
     'quote_checked': 'a5f9a4c88e4f0d34',
-    'registries': '3cfb1d91e35432fa',
+    'registries': 'aa5b2606d2a1995d',
     'runs_and_ends': 'c42d974dea5cf541',
     'control': '0d716fe10d23b0bd',
-    'model_steps': 'b505d5ab2ccebdf5',
-    'tool_steps': '3c1159f14611070b',
+    'model_steps': 'a3d73e8914d11dc6',
+    'tool_steps': '7ecfdde962a1c026',
     'turns': 'f0c349cc390831f8',
-    'turn_client': '8f25e61789fa606c',
+    'turn_client': 'fdf24328cd97e517',
     'profiles': '578aa1f7847072e0',
     'ollama': 'c1634d1a4c902bb2',
     'steps_and_places': '443b19aa3faf1968',
-    'services': 'ff402a7cc18870c0',
-    'builds': '507cbd380e7c0d88',
-    'refused_error': '2f901be4fe02ca2f',
+    'services': '01b4371367e4b92d',
+    'builds': '1b3c09b749a38099',
+    'refused_error': '7ee402eb66bf6a7e',
 }
 
 

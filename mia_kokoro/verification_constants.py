@@ -4,8 +4,11 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 """The constants of the counting part of the verification styles: words and panel."""
 
+from collections.abc import Callable
 from types import MappingProxyType
-from typing import Final
+from typing import Any, Final
+
+from .json_types import OpenTable
 
 # what a voice may say, and the status of the hard checks each word stands for
 VERDICTS: Final = ("supported", "refuted", "unclear")
@@ -60,3 +63,6 @@ DEFAULT_EXPERTS: Final = (
         }
     ),
 )
+
+# the counting steps; verification.py adds them
+FUNCTIONS: Final = OpenTable[Callable[..., Any]]()

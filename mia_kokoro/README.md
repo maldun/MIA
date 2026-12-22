@@ -44,7 +44,13 @@ from mia_kokoro.storage import TableSet
 class ScriptedModel:
     def chat(self, messages, schema=None, model=None, profile=None, options=None):
         if "verdict" in (schema or {}).get("properties", {}):
-            return json.dumps({"verdict": "supported", "reason": "the scripted checker agrees", "confidence": 0.9})
+            return json.dumps(
+                {
+                    "verdict": "supported",
+                    "reason": "the scripted checker agrees",
+                    "confidence": 0.9,
+                }
+            )
         return json.dumps({})
 
 
@@ -54,7 +60,12 @@ notes = TableSet(
     lambda table, doc: None if "text" in doc else {"rule": "schema", "detail": "text"},
 )
 here = os.getcwd()
-services = kokoro_setup.build({"root": here}, model=ScriptedModel(), tables=[notes], parts=[agent_registry.AgentParts("hello")])
+services = kokoro_setup.build(
+    {"root": here},
+    model=ScriptedModel(),
+    tables=[notes],
+    parts=[agent_registry.AgentParts("hello")],
+)
 print(sorted(os.listdir(here)))
 ```
 
@@ -105,25 +116,68 @@ def write(path, text):
 
 
 def node(node_id, kind, body):
-    entry = {"id": node_id, "version": 1, "title": node_id, "kind": kind, "status": "tested", "body": body}
+    entry = {
+        "id": node_id,
+        "version": 1,
+        "title": node_id,
+        "kind": kind,
+        "status": "tested",
+        "body": body,
+    }
     write("library/nodes/%s/1.json" % node_id, json.dumps(entry))
 
 
-node("view.verdict", "model", {
-    "system": "You check claims.",
-    "template": "Claim: {{claim}}",
-    "schema": {"type": "object", "required": ["verdict", "reason"], "properties": {"verdict": {"type": "string"}, "reason": {"type": "string"}}},
-})
+node(
+    "view.verdict",
+    "model",
+    {
+        "system": "You check claims.",
+        "template": "Claim: {{claim}}",
+        "schema": {
+            "type": "object",
+            "required": ["verdict", "reason"],
+            "properties": {"verdict": {"type": "string"}, "reason": {"type": "string"}},
+        },
+    },
+)
 node("code.tally", "code", {"function": "tally"})
-write("library/pipelines/verify.single/1.json", json.dumps({
-    "id": "verify.single", "version": 1, "title": "One voice judges", "status": "tested", "result": "verdict",
-    "inputs": {"schema": {"type": "object", "required": ["claim"], "properties": {"claim": {"type": "string"}}}},
-    "nodes": [
-        {"id": "judge", "use": "view.verdict@1", "wire": {"claim": "$input.claim"}, "output": "one"},
-        {"id": "count", "use": "code.tally@1", "wire": {"verdicts": "$one"}, "output": "verdict"},
-    ],
-}))
-write("skills/verify_claim.md", "---\nname: verify_claim\npipeline: verify.single@1\nmodel: {profile: light}\n---\n")
+write(
+    "library/pipelines/verify.single/1.json",
+    json.dumps(
+        {
+            "id": "verify.single",
+            "version": 1,
+            "title": "One voice judges",
+            "status": "tested",
+            "result": "verdict",
+            "inputs": {
+                "schema": {
+                    "type": "object",
+                    "required": ["claim"],
+                    "properties": {"claim": {"type": "string"}},
+                }
+            },
+            "nodes": [
+                {
+                    "id": "judge",
+                    "use": "view.verdict@1",
+                    "wire": {"claim": "$input.claim"},
+                    "output": "one",
+                },
+                {
+                    "id": "count",
+                    "use": "code.tally@1",
+                    "wire": {"verdicts": "$one"},
+                    "output": "verdict",
+                },
+            ],
+        }
+    ),
+)
+write(
+    "skills/verify_claim.md",
+    "---\nname: verify_claim\npipeline: verify.single@1\nmodel: {profile: light}\n---\n",
+)
 services.library.reload()
 print(services.core.check())
 ```
@@ -141,7 +195,9 @@ print(services.core.check())
 that reaches the internet; say `"command"` when your code or a person starts it. Every run is written to the run log, `services.core.run_log.read()`.
 
 ```python
-result = services.core.run("verify_claim", {"claim": "The core runs skills."}, started_by="command")
+result = services.core.run(
+    "verify_claim", {"claim": "The core runs skills."}, started_by="command"
+)
 print(result.status, result.answer["verdict"], result.answer["status"])
 ```
 
@@ -153,13 +209,36 @@ A function of your own is handed in with your parts and named by a `code` node:
 
 ```python
 node("code.shout", "code", {"function": "shout"})
-write("library/pipelines/hello.shout/1.json", json.dumps({
-    "id": "hello.shout", "version": 1, "title": "Shout", "status": "tested", "result": "loud",
-    "nodes": [{"id": "loud", "use": "code.shout@1", "wire": {"text": "$input.text"}, "output": "loud"}],
-}))
+write(
+    "library/pipelines/hello.shout/1.json",
+    json.dumps(
+        {
+            "id": "hello.shout",
+            "version": 1,
+            "title": "Shout",
+            "status": "tested",
+            "result": "loud",
+            "nodes": [
+                {
+                    "id": "loud",
+                    "use": "code.shout@1",
+                    "wire": {"text": "$input.text"},
+                    "output": "loud",
+                }
+            ],
+        }
+    ),
+)
 write("skills/shout.md", "---\nname: shout\npipeline: hello.shout@1\n---\n")
-mine = kokoro_setup.build({"root": here, "data_dir": "shout"}, model=ScriptedModel(),
-                          parts=[agent_registry.AgentParts("hello", functions={"shout": lambda text: text.upper()})])
+mine = kokoro_setup.build(
+    {"root": here, "data_dir": "shout"},
+    model=ScriptedModel(),
+    parts=[
+        agent_registry.AgentParts(
+            "hello", functions={"shout": lambda text: text.upper()}
+        )
+    ],
+)
 print(mine.core.run("shout", {"text": "hi"}, started_by="command").answer)
 ```
 
@@ -178,15 +257,24 @@ the run log names it (`graph`, `graph_version`). Convert, bind to the skill and 
 def store_graph(services, skill_name):
     skill = services.core.skills.get(skill_name)
     pipeline = services.library.resolve(skill["pipeline"], "pipeline")
-    nodes = {name: services.library.resolve(name, "node", allow_draft=True) for name, _version in services.library.nodes}
-    found = pipeline_graph.convert({k: v for k, v in pipeline.items() if not k.startswith("_")}, nodes, skill["budget"]["seconds"])
+    nodes = {
+        name: services.library.resolve(name, "node", allow_draft=True)
+        for name, _version in services.library.nodes
+    }
+    found = pipeline_graph.convert(
+        {k: v for k, v in pipeline.items() if not k.startswith("_")},
+        nodes,
+        skill["budget"]["seconds"],
+    )
     graph = pipeline_graph.bind_skill(found["graph"], nodes, skill)
     return graph["id"], services.graphs.save_graph(graph)
 
 
 graph_id, saved = store_graph(services, "verify_claim")
 print(graph_id, saved.saved, saved.version)
-result = services.core.run("verify_claim", {"claim": "The core runs stored graphs."}, started_by="command")
+result = services.core.run(
+    "verify_claim", {"claim": "The core runs stored graphs."}, started_by="command"
+)
 record = [r for r in services.core.run_log.read() if r["id"] == result.run_id][0]
 print(result.status, record["graph"], record["graph_version"])
 ```
@@ -206,19 +294,30 @@ If `convert` cannot place a pipeline, `found["graph"]` is None and `found["refus
 - `restore(id, {"version": n}, author)` makes the content of version n the newest version.
 - `check(id, {"graph": graph})` returns the rule report and stores nothing.
 
-A refusal raises `graph_edit.Refused` with `.status`, `.code` (`rules_broken`, `conflict`, `invalid`, ...) and `.fields`; an unknown graph raises
-`graph_edit.NotFound`. A refused change writes nothing.
+A refusal raises `graph_edit.RefusedError` with `.status`, `.code` (`rules_broken`, `conflict`, `invalid`, ...) and `.fields`; an unknown graph raises
+`graph_edit.NotFoundError`. A refused change writes nothing.
 
 ```python
 stored = services.reader.read_graph(graph_id)
 changed = dict(stored["graph"], description="changed by hello")
-print(services.writer.save(graph_id, {"graph": changed, "expected_version": stored["current"]}, "hello")["version"])
-broken = dict(changed, edges=changed["edges"] + [{"id": "bad", "from": "nowhere", "to": changed["nodes"][0]["id"], "data": {}}])
+print(
+    services.writer.save(
+        graph_id, {"graph": changed, "expected_version": stored["current"]}, "hello"
+    )["version"]
+)
+broken = dict(
+    changed,
+    edges=changed["edges"]
+    + [{"id": "bad", "from": "nowhere", "to": changed["nodes"][0]["id"], "data": {}}],
+)
 try:
     services.writer.save(graph_id, {"graph": broken, "expected_version": 2}, "hello")
 except Refused as err:
     print(err.code, [rule["rule"] for rule in err.fields["rules"]])
-print(len(services.reader.versions(graph_id)), [change["kind"] for change in services.reader.changes(graph_id)])
+print(
+    len(services.reader.versions(graph_id)),
+    [change["kind"] for change in services.reader.changes(graph_id)],
+)
 ```
 
 ```output
@@ -252,10 +351,35 @@ An item that carries `proposed` is a proposal and is never read. `services.read_
 limits them.
 
 ```python
-context = {"id": "ctx.hello", "kind": "context", "context_graph_id": "", "testbench_id": "", "description": "what hello knows",
-           "categories": [{"id": "fact", "name": "Fact", "fields": []}], "relations": [], "edges": [],
-           "nodes": [{"id": "a", "data": {"type": "fact", "name": "The core stores graphs", "source": "notes.txt"}},
-                     {"id": "b", "data": {"type": "fact", "name": "Not yet confirmed", "source": "notes.txt", "proposed": {}}}]}
+context = {
+    "id": "ctx.hello",
+    "kind": "context",
+    "context_graph_id": "",
+    "testbench_id": "",
+    "description": "what hello knows",
+    "categories": [{"id": "fact", "name": "Fact", "fields": []}],
+    "relations": [],
+    "edges": [],
+    "nodes": [
+        {
+            "id": "a",
+            "data": {
+                "type": "fact",
+                "name": "The core stores graphs",
+                "source": "notes.txt",
+            },
+        },
+        {
+            "id": "b",
+            "data": {
+                "type": "fact",
+                "name": "Not yet confirmed",
+                "source": "notes.txt",
+                "proposed": {},
+            },
+        },
+    ],
+}
 print(services.graphs.save_graph(context).saved)
 print(services.read_context({"graph": "ctx.hello"}, "what stores graphs?")["text"])
 ```
@@ -286,18 +410,48 @@ from mia_kokoro import kokoro_setup
 class Reader:
     def chat(self, messages, schema=None, model=None, profile=None, options=None):
         if "entities" in (schema or {}).get("properties", {}):
-            return json.dumps({"entities": [{"name": "Hello Agent", "quote": "Hello Agent stores notes."}], "relations": []})
+            return json.dumps(
+                {
+                    "entities": [
+                        {"name": "Hello Agent", "quote": "Hello Agent stores notes."}
+                    ],
+                    "relations": [],
+                }
+            )
         return json.dumps({"definitions": [], "facts": []})
 
 
-services = kokoro_setup.build({"root": os.getcwd(), "data_dir": tempfile.mkdtemp()}, model=Reader())
-services.graphs.save_graph({"id": "ctx.doc", "kind": "context", "context_graph_id": "", "testbench_id": "", "description": "from a document",
-                            "categories": [], "relations": [], "nodes": [], "edges": []})
-run = services.builder_runs.start("hello.txt", b"Hello Agent stores notes.", "ctx.doc", "light", "hello")
+services = kokoro_setup.build(
+    {"root": os.getcwd(), "data_dir": tempfile.mkdtemp()}, model=Reader()
+)
+services.graphs.save_graph(
+    {
+        "id": "ctx.doc",
+        "kind": "context",
+        "context_graph_id": "",
+        "testbench_id": "",
+        "description": "from a document",
+        "categories": [],
+        "relations": [],
+        "nodes": [],
+        "edges": [],
+    }
+)
+run = services.builder_runs.start(
+    "hello.txt", b"Hello Agent stores notes.", "ctx.doc", "light", "hello"
+)
 while services.builder_runs.result(run)["state"] == "running":
     time.sleep(0.05)
-items = [n for n in services.reader.read_graph("ctx.doc")["graph"]["nodes"] if n["data"]["type"] == "item"]
-print(services.builder_runs.result(run)["state"], [n["data"]["name"] for n in items], all("proposed" in n["data"] for n in items))
+items = [
+    n
+    for n in services.reader.read_graph("ctx.doc")["graph"]["nodes"]
+    if n["data"]["type"] == "item"
+]
+print(
+    services.builder_runs.result(run)["state"],
+    [n["data"]["name"] for n in items],
+    all("proposed" in n["data"] for n in items),
+)
 ```
 
 ```output
@@ -312,8 +466,18 @@ the answer must have `status` (or name the field as `status_field` in the target
 (`name`, `target`) and `cases.jsonl`.
 
 ```python
-cases = [{"id": "c%d" % i, "tags": [], "input": {"claim": "Claim number %d." % i}, "expect": "pass"} for i in (1, 2, 3)]
-suite = harness.Suite("hello_dev", "three claims", {"kind": "pipeline", "skill": "verify_claim"}, cases)
+cases = [
+    {
+        "id": "c%d" % i,
+        "tags": [],
+        "input": {"claim": "Claim number %d." % i},
+        "expect": "pass",
+    }
+    for i in (1, 2, 3)
+]
+suite = harness.Suite(
+    "hello_dev", "three claims", {"kind": "pipeline", "skill": "verify_claim"}, cases
+)
 run = services.harness.run(suite, repeats=1)
 print([record["status"] for record in run.records])
 ```
@@ -365,11 +529,19 @@ class Access:
 
 
 app = flask.Flask("hello")
-app.register_blueprint(create_graph_v2_blueprint(services.backend, "files", Access(), lambda: ["http://localhost"]))
+app.register_blueprint(
+    create_graph_v2_blueprint(
+        services.backend, "files", Access(), lambda: ["http://localhost"]
+    )
+)
 client = app.test_client()
 print(client.get("/api/v2/graphs").status_code)
 print(client.get("/api/v2/me", headers={"X-User": "bob"}).get_json())
-answer = client.put("/api/v2/graphs/verify.single@1", headers={"X-User": "bob", "Origin": "http://localhost"}, json={})
+answer = client.put(
+    "/api/v2/graphs/verify.single@1",
+    headers={"X-User": "bob", "Origin": "http://localhost"},
+    json={},
+)
 print(answer.status_code, answer.get_json()["error"])
 ```
 
@@ -388,9 +560,9 @@ can. There is no sandbox around it. Mark a transform trusted only after you have
 - A transform that was imported is `untrusted` and does not run (`services.toolbox.import_transform(text, author)`; the text is JSON with `id`,
   `version`, `inputs`, `outputs`, `code`). Importing never runs or compiles the code.
 - Only an owner (`access.is_owner`) can mark it trusted; anyone may take the trust back.
-- The setting `trusted_code: False` makes `services.toolbox` refuse every trusted transform (`trusted_code_off`). It does **not** reach the run of a
-  stored graph: `core.run` builds its own toolbox from the library nodes in `library_dir` and runs their code. Treat the files of `library_dir` as
-  code you trust.
+- The setting `trusted_code: False` refuses every trusted transform (`trusted_code_off`): in `services.toolbox` and in the run of a stored graph
+  (`core.run` and the graph path of the harness), which builds its own toolbox from the library nodes in `library_dir`. Such a run ends with status
+  `error` and names the step that failed, not the reason. With the default, treat the files of `library_dir` as code you trust.
 - `core.run` of a stored graph does not use the transforms of `services.toolbox`. Run your own transform with `services.toolbox.run(id, args)`.
 - Script nodes run in a sandbox, not in your process. `build` sets none up, so scripts do not run unless you pass `sandbox` in `core_options` of
   `make_services`.
@@ -399,8 +571,18 @@ can. There is no sandbox around it. Mark a transform trusted only after you have
 ```python
 from mia_kokoro.toolbox import ToolboxError
 
-owned = kokoro_setup.build({"root": here, "data_dir": "trust"}, model=ScriptedModel(), access=Access())
-code = json.dumps({"id": "hello.double", "version": 1, "inputs": {}, "outputs": {}, "code": "def run(args):\n    return 2 * args['n']\n"})
+owned = kokoro_setup.build(
+    {"root": here, "data_dir": "trust"}, model=ScriptedModel(), access=Access()
+)
+code = json.dumps(
+    {
+        "id": "hello.double",
+        "version": 1,
+        "inputs": {},
+        "outputs": {},
+        "code": "def run(args):\n    return 2 * args['n']\n",
+    }
+)
 owned.toolbox.import_transform(code, "bob")
 for account in (None, "bob", "ann"):
     try:
@@ -452,7 +634,7 @@ For your own wiring `kokoro_setup.make_services` takes the objects (backend, sto
 - A pipeline with a model node needs `body.system`, `body.template` and `body.schema` to be stored as a graph.
 - A stored graph run records the run and its start and end, not the events of single nodes; a skill that asks the user, and a pipeline that cannot be
   converted, run on the plain pipeline runner.
-- `trusted_code: False` and `services.toolbox` do not govern stored graph runs (see "Trust").
+- A stored graph run does not use the transforms of `services.toolbox` (see "Trust").
 - `build` gives the toolbox no event record, so a **trusted** transform cannot be replaced by a newer version (`store_failed`). Take its trust back
   first, or pass an object with `record(event)` as `events` in `toolbox_options` of `make_services`.
 - The package ships no skills, no library entries, no pages and no accounts.

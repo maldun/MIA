@@ -8,8 +8,11 @@ The prompts and the schemas are option 1's of spike C, ported unchanged (D-525 (
 D-872): the stored view nodes of the workflow context.build hold the same text.
 """
 
+from collections.abc import Callable
 from types import MappingProxyType
-from typing import Final
+from typing import Any, Final
+
+from .json_types import OpenTable
 
 # the limits per document (REQ-CGB-022)
 DEFAULTS: Final = MappingProxyType({"proposal_limit": 300, "seconds_limit": 600})
@@ -178,3 +181,6 @@ CATEGORY_FIELDS: Final = MappingProxyType(
 NOT_TEXT: Final = ("type", "name", "source", "proposed")
 # graph_model.CONTEXT_HEADER, not imported: the builder needs no storage layer
 CONTEXT_HEADER: Final = ("categories", "relations", "budget")
+
+# the builder's steps; context_builder.py adds them
+FUNCTIONS: Final = OpenTable[Callable[..., Any]]()

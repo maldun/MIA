@@ -12,8 +12,9 @@ real stdout:
   \x01SBX\x01{"status": "ok" | "error", "result": ..., "stdout": "...",
                "truncated": bool, "error": {"type", "message", "line"} | null}
 
-It is copied alone into each run, so it keeps its own constants and imports only the
-standard library; the script can import only what the allowed-modules list names. This
+It goes into each run as one file (runner.py, a zip application) together with its
+constants (sandbox_runner_constants.py), and imports only the standard library besides
+them; the script can import only what the allowed-modules list names. This
 restriction is a convenience and a second line of defence; the wall is the namespaces,
 the missing files and the seccomp filter around this process (sandbox.py).
 """
@@ -26,101 +27,18 @@ import sys
 import traceback
 from collections.abc import Mapping, Sequence
 from types import ModuleType
-from typing import Any, Final, TextIO
+from typing import Any, TextIO
 
-MARK: Final = "\x01SBX\x01"
-REQUEST: Final = "\x01SBX-REQ\x01"
-ANSWER: Final = "\x01SBX-RES\x01"
-BYTES_PER_MB: Final = 1024 * 1024
-MAX_OPEN_FILES: Final = 64
-# results a web search gives when the script names no number
-DEFAULT_SEARCH_COUNT: Final = 8
-# how much of the text of a script's error is reported
-ERROR_MESSAGE_CHARS: Final = 500
-SCRIPT_NAME: Final = "<script>"
-SAFE_BUILTINS: Final = (
-    "abs",
-    "all",
-    "any",
-    "ascii",
-    "bin",
-    "bool",
-    "bytearray",
-    "bytes",
-    "callable",
-    "chr",
-    "classmethod",
-    "complex",
-    "dict",
-    "divmod",
-    "enumerate",
-    "filter",
-    "float",
-    "format",
-    "frozenset",
-    "hasattr",
-    "hash",
-    "hex",
-    "id",
-    "int",
-    "isinstance",
-    "issubclass",
-    "iter",
-    "len",
-    "list",
-    "map",
-    "max",
-    "min",
-    "next",
-    "object",
-    "oct",
-    "ord",
-    "pow",
-    "property",
-    "range",
-    "repr",
-    "reversed",
-    "round",
-    "set",
-    "slice",
-    "sorted",
-    "staticmethod",
-    "str",
-    "sum",
-    "super",
-    "tuple",
-    "type",
-    "zip",
-    "ArithmeticError",
-    "AssertionError",
-    "AttributeError",
-    "BaseException",
-    "Exception",
-    "FloatingPointError",
-    "IndexError",
-    "KeyError",
-    "LookupError",
-    "NameError",
-    "NotImplementedError",
-    "OverflowError",
-    "RecursionError",
-    "RuntimeError",
-    "StopIteration",
-    "TypeError",
-    "UnicodeError",
-    "ValueError",
-    "ZeroDivisionError",
-    "ImportError",
-    "ModuleNotFoundError",
-    "OSError",
-    "EOFError",
-    "SystemExit",
-    "UnicodeDecodeError",
-    "UnicodeEncodeError",
-    "True",
-    "False",
-    "None",
-    "__build_class__",
+from .sandbox_runner_constants import (
+    ANSWER,
+    BYTES_PER_MB,
+    DEFAULT_SEARCH_COUNT,
+    ERROR_MESSAGE_CHARS,
+    MARK,
+    MAX_OPEN_FILES,
+    REQUEST,
+    SAFE_BUILTINS,
+    SCRIPT_NAME,
 )
 
 

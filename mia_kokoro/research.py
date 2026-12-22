@@ -55,6 +55,7 @@ from .research_constants import (
     ASK_WORDS,
     CONTEXT_BUDGET,
     DROPPED_QUOTE_CHARS,
+    FUNCTIONS,
     MAX_STEPS,
     MAX_SUBQUESTIONS,
     MIN_COVERAGE,
@@ -1065,19 +1066,21 @@ def _calculate(request: Any) -> Json:
     return known(request, a, b)
 
 
-FUNCTIONS: dict[str, Callable[..., Any]] = {
-    "top_urls": top_urls,
-    "collect_passages": collect_passages,
-    "anchor_answer": anchor_answer,
-    "normalize_plan": normalize_plan,
-    "facts_table": facts_table,
-    "calculate": calculate,
-    "only_result": only_result,
-    "check_plan": check_plan,
-    "check_typed_plan": check_typed_plan,
-    "typed_start": typed_start,
-    "typed_prepare": typed_prepare,
-    "typed_lookup_record": typed_lookup_record,
-    "typed_other": typed_other,
-    "typed_summary": typed_summary,
-}
+FUNCTIONS.update(
+    {
+        "top_urls": top_urls,
+        "collect_passages": collect_passages,
+        "anchor_answer": anchor_answer,
+        "normalize_plan": normalize_plan,
+        "facts_table": facts_table,
+        "calculate": calculate,
+        "only_result": only_result,
+        "check_plan": check_plan,
+        "check_typed_plan": check_typed_plan,
+        "typed_start": typed_start,
+        "typed_prepare": typed_prepare,
+        "typed_lookup_record": typed_lookup_record,
+        "typed_other": typed_other,
+        "typed_summary": typed_summary,
+    }
+)

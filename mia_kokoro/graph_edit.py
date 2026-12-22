@@ -14,7 +14,7 @@ layer to restore a graph.
 
 import json
 from collections.abc import Callable
-from typing import Any
+from typing import Any, TypedDict, Unpack
 
 from . import graph_model, graph_rule_set
 from .graph_edit_constants import (
@@ -28,15 +28,17 @@ from .graph_edit_constants import (
     UNPROCESSABLE,
 )
 from .json_types import Json, is_dict, is_list
+from .keywords import check_keywords
 from .storage import Storage, StorageError
 
 __all__ = [
-    "stored_call",
     "EDITOR_OPS",
     "HEADER_FIELDS",
     "KIND_HEADER_FIELDS",
     "NotFound",
+    "NotFoundError",
     "Refused",
+    "RefusedError",
     "apply_change",
     "content",
     "derive",
@@ -45,10 +47,11 @@ __all__ = [
     "keep",
     "problems_of",
     "restore_version",
+    "stored_call",
 ]
 
 
-class NotFound(Exception):
+class NotFoundError(Exception):
     """A graph, or a version of it, that is not stored (REQ-API-049).
 
     `detail` is "version" for a version.
@@ -60,13 +63,17 @@ class NotFound(Exception):
         self.detail = detail
 
 
+# the former name, the same class
+NotFound = NotFoundError
+
+
 def stored_call(call: Callable[..., Any], *args: Any) -> Any:
     """The call of the Storage, its `not_found` as NotFound."""
     try:
         return call(*args)
     except StorageError as err:
         if err.code == "not_found":
-            raise NotFound() from err
+            raise NotFoundError() from err
         raise
 
 
@@ -101,7 +108,7 @@ def _missing_ends(edge: Json, steps: set[Any]) -> list[Json]:
     ]
 
 
-class Refused(Exception):
+class RefusedError(Exception):
     """A save the API refuses; nothing is written.
 
     The status, the error code and its fields of IF-104 v2.
@@ -111,6 +118,10 @@ class Refused(Exception):
         """Make the error with the status, the code and the fields."""
         super().__init__(code)
         self.status, self.code, self.fields = status, code, fields
+
+
+# the former name, the same class
+Refused = RefusedError
 
 
 def _member(item: Json) -> Json:
@@ -317,10 +328,10 @@ def editor_entries(current: Json, graph: Json, changes: Any) -> list[Json]:
     try:
         played = _played(current, changes)
     except (ValueError, KeyError, TypeError):
-        raise Refused(UNPROCESSABLE, "changes_do_not_match") from None
+        raise RefusedError(UNPROCESSABLE, "changes_do_not_match") from None
     # the description and header fields too (REQ-API-078)
     if content(played) != content(graph):
-        raise Refused(UNPROCESSABLE, "changes_do_not_match")
+        raise RefusedError(UNPROCESSABLE, "changes_do_not_match")
     return [
         {
             "op": c["op"],
@@ -348,7 +359,7 @@ def restore_version(
     model = graph_model.GraphModel(storage)
     current = len(stored_call(storage.history, "graphs", graph_id))
     if not 1 <= version <= current:
-        raise NotFound("version")
+        raise NotFoundError("version")
     old = model.read_graph(graph_id, version)
     stored = {"graph": model.read_graph(graph_id), "current": current}
     entry = {
@@ -374,15 +385,20 @@ def restore_version(
     }
 
 
+class KeptAs(TypedDict):
+    """What `keep` writes into the record of a change: who, how and its entries."""
+
+    author: str
+    kind: str
+    entries_of: Callable[[], list[Json]]
+
+
 def keep(
     storage: Storage,
     graph_id: str,
     stored: Json,
     graph: Json,
-    *,
-    author: str,
-    kind: str,
-    entries_of: Callable[[], list[Json]],
+    **made: Unpack[KeptAs],
 ) -> tuple[int, int, bool] | None:
     """Keep `graph` as the version after `stored` with its record of changes.
 
@@ -393,16 +409,20 @@ def keep(
         (new version, number of entries, whether the record was written), or None when
         the content is the same.
     """
+    check_keywords("keep", made, (), KeptAs.__required_keys__)
+    author, kind, entries_of = made["author"], made["kind"], made["entries_of"]
     rules = graph_rule_set.rule_report(graph)
     if rules:
-        raise Refused(UNPROCESSABLE, "rules_broken", rules=rules)
+        raise RefusedError(UNPROCESSABLE, "rules_broken", rules=rules)
     entries = [{"n": n, **e} for n, e in enumerate(entries_of(), 1)]
     if content(graph) == content(stored["graph"]):
         return None
     result = graph_model.GraphModel(storage, author=author).save_graph(graph)
     version = result.version
     if not result.saved or version is None:  # a saved result has its version
-        raise Refused(UNPROCESSABLE, "refused", rule=result.rule, detail=result.detail)
+        raise RefusedError(
+            UNPROCESSABLE, "refused", rule=result.rule, detail=result.detail
+        )
     record = {
         "graph": graph_id,
         "version": version,

@@ -534,7 +534,7 @@ EXPECTED = {
     "pins": "d8a4bedcbc6d8a34",
     "errors": "2729c40216d5e1e3",
     # re-taken: `keep` takes author, kind and entries_of by keyword (argument limit); the only signature that differs from the old code
-    "interface": "260044602ebb8532",
+    "interface": "dc8f0b7f2e62a13e",
     "basics": "a815c054e7291b51",
     "versions": "b2f723821d4290b4",
     "estimates": "dcff8bc4f3b95f7e",
@@ -545,11 +545,11 @@ EXPECTED = {
     "transforms": "6e2c90f0ba562445",
     "snapshots": "b9b0c7f7bde170a6",
     "mapped_errors": "17c3d525d86f50b7",
-    "stored_graphs": "63a068040ccd94ea",
-    "restore_refusals": "da13bc3c90888084",
-    "graph_reading": "c1787b5862f37025",
-    "graph_changes": "0a858369d3b362fc",
-    "keeping": "5a896bc980a610de",
+    "stored_graphs": "bb7443fc13b4de23",
+    "restore_refusals": "b61a2d3e3125b2cf",
+    "graph_reading": "3dcf0657cf933f07",
+    "graph_changes": "7ff1688e20be1f43",
+    "keeping": "d02d154c1bebb2a6",
 }
 
 

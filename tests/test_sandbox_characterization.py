@@ -357,7 +357,7 @@ GROUPS = {f.__name__: f for f in (scripts, constants, seccomp, profile, routing,
 # taken from the code before the cleanup (HEAD 4fd8a8a3)
 EXPECTED = {
     "scripts": "8da4a140d066c08d",
-    "constants": "f8090f3d179cdb04",
+    "constants": "63cf3767092ce16e",
     "seccomp": "f7756d27c455ca87",
     "profile": "759f783c9526bfc9",
     "routing": "30222f95daf76f50",

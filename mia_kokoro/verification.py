@@ -29,6 +29,7 @@ from .verification_constants import (
     AGREEMENT_DIGITS,
     DEFAULT_EXPERTS,
     DETAIL_NO_VOTES,
+    FUNCTIONS,
     HALF,
     MAX_SEQUENCE,
     SIDES,
@@ -117,4 +118,4 @@ def experts(experts: Any = None) -> list[Json]:
     return [dict(e) for e in (given or DEFAULT_EXPERTS)]
 
 
-FUNCTIONS = {"tally": tally, "sequence": sequence, "experts": experts}
+FUNCTIONS.update({"tally": tally, "sequence": sequence, "experts": experts})

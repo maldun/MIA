@@ -17,6 +17,8 @@ from collections.abc import Callable, Mapping
 from types import MappingProxyType
 from typing import Any, Final
 
+from .json_types import OpenTable
+
 # the four statuses a check returns
 PASS: Final = "pass"
 FAIL: Final = "fail"
@@ -600,3 +602,6 @@ NUMBER: Final = re.compile(r"(?<![\w.,])\d(?:[\d,." "\u00a0" r"']*\d)?")
 WORD: Final = re.compile(r"[^\W\d_]+(?:/[^\W\d_]+)?|%")
 NOUN_WORDS: Final = 3  # the content words after a number that name its quantity
 DETAIL_LIMIT: Final = 200
+
+# the checks that need no web and no sandbox; checks.py adds them
+OFFLINE_FUNCTIONS: Final = OpenTable[Callable[..., Any]]()

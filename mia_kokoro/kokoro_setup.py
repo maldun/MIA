@@ -202,6 +202,10 @@ def _make_core(given: ServiceParts, settings: Mapping[str, Any], graphs: Any) ->
         "graph_store": graphs,
         "registry": given["registry"],
         "default_user": settings.get("default_user", constants.NEUTRAL_DEFAULT_USER),
+        # the toolbox option wins over the setting, as for `services.toolbox`
+        "trusted_code": (given.get("toolbox_options") or {}).get(
+            "trusted_code", settings.get("trusted_code", True)
+        ),
         **(given.get("core_options") or {}),
     }
     return Core(given["skills_dir"], given["library"], given["runs_dir"], **options)

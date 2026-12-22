@@ -551,10 +551,10 @@ class WorkflowLibrary:
             return graph_edit.restore_version(
                 self._graphs, graph_id, version, author, reason
             )
-        except graph_edit.NotFound as err:
+        except graph_edit.NotFoundError as err:
             missing = {"kind": "graphs", "id": graph_id, "version": version}
             raise WorkflowLibraryError("not_found", detail=missing) from err
-        except graph_edit.Refused as err:
+        except graph_edit.RefusedError as err:
             rule = (
                 err.fields["rules"][0]["rule"]
                 if err.code == "rules_broken"

@@ -5,8 +5,11 @@
 """The constants of the code steps of the research pipelines: words, limits, texts."""
 
 import re
+from collections.abc import Callable
 from types import MappingProxyType
-from typing import Final
+from typing import Any, Final
+
+from .json_types import OpenTable
 
 # words that say nothing about what a text is about
 STOP_WORDS: Final = frozenset(
@@ -138,3 +141,6 @@ CALCULATION: Final = re.compile(
     r"how much (?:more|less|longer|shorter|bigger|smaller|taller)|by how many)\b",
     re.I,
 )
+
+# the steps of the research pipelines; research.py adds them
+FUNCTIONS: Final = OpenTable[Callable[..., Any]]()

@@ -43,6 +43,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import IO, Any, NoReturn, Protocol, cast
@@ -108,7 +109,8 @@ from .sandbox_constants import (
     RET_ALLOW,
     RET_ERRNO,
     RET_KILL_PROCESS,
-    RUNNER_SOURCE,
+    RUNNER_MAIN,
+    RUNNER_PARTS,
     SCRIPT_GUIDE,
     SECCOMP_MACHINE,
     SECCOMP_PREFIX,
@@ -150,6 +152,7 @@ __all__ = [
     "SandboxResult",
     "SandboxRouter",
     "SandboxUnavailable",
+    "SandboxUnavailableError",
     "check_script",
     "create_router",
     "podman_seccomp_profile",
@@ -161,8 +164,12 @@ __all__ = [
 _Command = tuple[list[str], tuple[int, ...], Any, Callable[[], None]]
 
 
-class SandboxUnavailable(Exception):
+class SandboxUnavailableError(Exception):
     """No sandbox can run here."""
+
+
+# the former name, the same class
+SandboxUnavailable = SandboxUnavailableError
 
 
 # --- the policy: clear messages before anything runs (not the boundary) -------------
@@ -421,7 +428,17 @@ class _Job:
         for name, text in (("script.py", self.code), ("input.json", self.payload)):
             with open(os.path.join(work, name), "w", encoding="utf-8") as fp:
                 fp.write(text)
-        shutil.copy(os.path.join(HERE, RUNNER_SOURCE), os.path.join(work, "runner.py"))
+        _write_runner(os.path.join(work, "runner.py"))
+
+
+def _write_runner(path: str) -> None:
+    """The runner with its constants as one file: Python runs a zip application."""
+    with zipfile.ZipFile(path, "w") as bundle:
+        bundle.writestr(zipfile.ZipInfo("__main__.py"), RUNNER_MAIN)
+        bundle.writestr(zipfile.ZipInfo("inside/__init__.py"), "")
+        for name in RUNNER_PARTS:
+            with open(os.path.join(HERE, name), "rb") as fp:
+                bundle.writestr(zipfile.ZipInfo("inside/" + name), fp.read())
 
 
 @dataclass(frozen=True)

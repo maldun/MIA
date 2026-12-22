@@ -56,7 +56,7 @@ import json
 import os
 import types
 from collections.abc import Callable, Mapping
-from typing import Any, Protocol
+from typing import Any, Protocol, TypedDict, Unpack
 
 import jsonschema
 
@@ -76,6 +76,7 @@ from .constants import (
     TRUST,
 )
 from .json_types import Json, is_dict
+from .keywords import check_keywords
 
 __all__ = [
     "CONTROLS",
@@ -227,6 +228,15 @@ class _Events(Protocol):
         ...
 
 
+class ToolboxOptions(TypedDict, total=False):
+    """The settings of a `Toolbox` besides its library, owner check and event record."""
+
+    trusted_code: bool
+    shipped_author: str
+    shipped_evidence: str
+    reason_imported: str
+
+
 class Toolbox:
     """The transforms of the workflow management with their trust and lifecycle."""
 
@@ -235,10 +245,7 @@ class Toolbox:
         library: _Library,
         is_owner: Callable[[str], bool],
         events: _Events,
-        trusted_code: bool = True,
-        shipped_author: str = SHIPPED_AUTHOR,
-        shipped_evidence: str = SHIPPED_EVIDENCE,
-        reason_imported: str = REASON_IMPORTED,
+        **options: Unpack[ToolboxOptions],
     ) -> None:
         """Make the toolbox on a library.
 
@@ -247,10 +254,12 @@ class Toolbox:
         `shipped_author`, `shipped_evidence` and `reason_imported` are the settings of
         that name (REQ-KOK-037).
         """
+        check_keywords("Toolbox.__init__", options, ToolboxOptions.__optional_keys__)
         self.library, self.is_owner, self.events = library, is_owner, events
-        self.trusted_code = trusted_code
-        self.shipped_author, self.shipped_evidence = shipped_author, shipped_evidence
-        self.reason_imported = reason_imported
+        self.trusted_code = options.get("trusted_code", True)
+        self.shipped_author = options.get("shipped_author", SHIPPED_AUTHOR)
+        self.shipped_evidence = options.get("shipped_evidence", SHIPPED_EVIDENCE)
+        self.reason_imported = options.get("reason_imported", REASON_IMPORTED)
 
     def _latest(self, tid: str) -> Json:
         self._known(tid)

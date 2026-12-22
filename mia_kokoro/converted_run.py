@@ -72,7 +72,8 @@ class ConvertOptions(TypedDict, total=False):
     which the stored form does not say); `skill_changes` is merged into the skill
     first (a test plants a changed option with it). `runs_dir` stays unused: this path
     writes no run record yet. `run_id` (F-06) is the id the IF-402 door sees: the app
-    gives the id of the run log record, so the door's events tie to it.
+    gives the id of the run log record, so the door's events tie to it. `trusted_code`
+    False (the agent's setting, REQ-KOK-045) refuses every trusted transform.
     """
 
     model: Any
@@ -89,6 +90,7 @@ class ConvertOptions(TypedDict, total=False):
     should_stop: Callable[[], bool] | None
     run_id: str | None
     graph: Json | None
+    trusted_code: bool
 
 
 class _Prepared(NamedTuple):
@@ -273,6 +275,7 @@ def _run_graph(prepared: _Prepared, inputs: Any, chosen: ConvertOptions) -> RunR
             WorkflowLibrary(Storage(FileBackend(folder))),
             lambda account: True,
             _NoEvents(),
+            trusted_code=chosen.get("trusted_code", True),
         )
         box.seed_shipped(os.path.join(library_dir, "nodes"))
         box.seed_controls()

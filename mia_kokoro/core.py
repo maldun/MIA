@@ -76,7 +76,9 @@ class CoreOptions(TypedDict, total=False):
     (None = the core's own functions only, no default agent). sandbox: a
     sandbox.SandboxRouter (None = no scripts can run). broker_factory: makes a web
     broker per script (broker.WebBroker), None = scripts have no web. graph_store: a
-    GraphModel; a skill whose graph is stored runs from it (REQ-RUN-042, D-480). The
+    GraphModel; a skill whose graph is stored runs from it (REQ-RUN-042, D-480).
+    trusted_code: False refuses every trusted transform of a graph run
+    (REQ-KOK-045). The
     others are those of `pipeline.RunnerOptions`.
     """
 
@@ -96,6 +98,7 @@ class CoreOptions(TypedDict, total=False):
     graph_store: GraphModel | None
     registry: agent_registry.Registry | None
     default_user: str | None
+    trusted_code: bool
 
 
 class Core:
@@ -119,6 +122,8 @@ class Core:
         check_keywords("Core.__init__", chosen, CoreOptions.__optional_keys__)
         self.skills = SkillStore(skills_dir)
         self.conversion_dir = chosen.get("conversion_dir")
+        # REQ-KOK-045: False refuses every trusted transform on the graph path too
+        self.trusted_code = chosen.get("trusted_code", True)
         self.graph_store = chosen.get("graph_store")
         self.library = library
         self.run_log = RunLog(runs_dir)
@@ -497,6 +502,7 @@ class Core:
             broker_factory=self.runner.broker_factory,
             tool_calls=self.runner.tool_calls,
             door_tools=self.runner.door_tools,
+            trusted_code=self.trusted_code,
             should_stop=chosen.get("should_stop"),
             run_id=run_id,
             graph=stored[2] if stored else None,

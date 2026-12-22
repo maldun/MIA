@@ -48,27 +48,48 @@ from . import (
     verification,
     web_tools,
 )
-from .common_operations_constants import APP_BUILT, SHOWN_PROBLEMS, TOLD_PROBLEMS
+from .common_operations_constants import (
+    APP_BUILT,
+    FUNCTIONS,
+    SHOWN_PROBLEMS,
+    TOLD_PROBLEMS,
+)
 from .json_types import Json, is_dict, is_list
 from .pipeline import NOT_COUNTED, BudgetExceeded, NodeError, render
 from .pipeline_constants import FENCED_JSON
 from .schema_check import check as check_schema
 
 
-class DescriptorRefused(Exception):
+class DescriptorRefusedError(Exception):
     """A descriptor names something not registered or sets what was not declared."""
 
 
-class ToolMissing(DescriptorRefused):
+# the former name, the same class
+DescriptorRefused = DescriptorRefusedError
+
+
+class ToolMissingError(DescriptorRefusedError):
     """The descriptor names a tool the agent did not register."""
 
 
-class ModelMissing(DescriptorRefused):
+# the former name, the same class
+ToolMissing = ToolMissingError
+
+
+class ModelMissingError(DescriptorRefusedError):
     """The descriptor names a model profile the agent did not register."""
 
 
-class FunctionUnbound(Exception):
+# the former name, the same class
+ModelMissing = ModelMissingError
+
+
+class FunctionUnboundError(Exception):
     """A function the app builds from its wiring was called before the app bound it."""
+
+
+# the former name, the same class
+FunctionUnbound = FunctionUnboundError
 
 
 class _State:
@@ -112,7 +133,7 @@ def _late(name: str) -> Callable[..., Any]:
     def unbound(**args: Any) -> Any:
         bound = _state().bound
         if name not in bound:
-            raise FunctionUnbound(
+            raise FunctionUnboundError(
                 f"{name} is built by the app and has not been bound here"
             )
         out = bound[name](**args)
@@ -161,18 +182,20 @@ def pick_field(value: Any, path: object = "") -> Any:
 # The old registries are merged without copying a function; the rest are plain functions
 # of web_tools or built by the app (core.py, web_app.py). An agent's own functions are
 # not here: they live in its Registry (agent_registry), one per set-up (D-973).
-FUNCTIONS: dict[str, Callable[..., Any]] = {
-    **checks.OFFLINE_FUNCTIONS,
-    **extraction.FUNCTIONS,
-    **verification.FUNCTIONS,
-    **number_gate.FUNCTIONS,
-    **research.FUNCTIONS,
-    **context_builder.FUNCTIONS,
-    "pick_field": pick_field,
-    "chunk_text": web_tools.chunk_text,
-    "untrusted": web_tools.untrusted,
-    "injection_signals": web_tools.injection_signals,
-}
+FUNCTIONS.update(
+    {
+        **checks.OFFLINE_FUNCTIONS,
+        **extraction.FUNCTIONS,
+        **verification.FUNCTIONS,
+        **number_gate.FUNCTIONS,
+        **research.FUNCTIONS,
+        **context_builder.FUNCTIONS,
+        "pick_field": pick_field,
+        "chunk_text": web_tools.chunk_text,
+        "untrusted": web_tools.untrusted,
+        "injection_signals": web_tools.injection_signals,
+    }
+)
 for _name in APP_BUILT:
     FUNCTIONS[_name] = _late(_name)
 FUNCTIONS["builder_collect"] = _quote_checked(context_builder.node_collect)
@@ -307,13 +330,13 @@ def resolve_tool(descriptor: object) -> Callable[..., Any]:
     name = descriptor.get("tool") if is_dict(descriptor) else None
     tools = _state().tools
     if not is_dict(descriptor) or not isinstance(name, str) or name not in tools:
-        raise ToolMissing(f"the tool {name!r} is not registered")
+        raise ToolMissingError(f"the tool {name!r} is not registered")
     function, declared = tools[name]
     settings: Json = descriptor.get("settings") or {}
     undeclared = sorted(set(settings) - set(declared))
     if undeclared:
         named = ", ".join(undeclared)
-        raise DescriptorRefused(
+        raise DescriptorRefusedError(
             f"the tool {name} does not declare the settings {named}"
         )
     return functools.partial(function, **settings)
@@ -324,7 +347,7 @@ def resolve_model(descriptor: object) -> tuple[Any, str, Any]:
     profile = descriptor.get("model") if is_dict(descriptor) else None
     models = _state().models
     if not is_dict(descriptor) or not isinstance(profile, str) or profile not in models:
-        raise ModelMissing(f"the model {profile!r} is not registered")
+        raise ModelMissingError(f"the model {profile!r} is not registered")
     return models[profile], profile, descriptor.get("options") or None
 
 

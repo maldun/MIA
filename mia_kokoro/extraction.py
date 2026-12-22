@@ -46,6 +46,7 @@ from .extraction_constants import (
     CLAIM_TYPES,
     DEFAULT_SNAP,
     EXTRACTION_GUIDE,
+    FUNCTIONS,
     HEDGES,
     MAX_FACT_ITEMS,
     OVERLAP_SHARE,
@@ -737,8 +738,10 @@ def tidy_claims(text: Any, claims: Any) -> Json:
     }
 
 
-FUNCTIONS = {
-    "extract_claims_rules": extract_claims_rules,
-    "anchor_claims": anchor_claims,
-    "tidy_claims": tidy_claims,
-}
+FUNCTIONS.update(
+    {
+        "extract_claims_rules": extract_claims_rules,
+        "anchor_claims": anchor_claims,
+        "tidy_claims": tidy_claims,
+    }
+)

@@ -108,7 +108,9 @@ __all__ = [
     "SearchError",
     "SearxngBackend",
     "UnsafeUrl",
+    "UnsafeUrlError",
     "UnsupportedContent",
+    "UnsupportedContentError",
     "WebClient",
     "WebError",
     "WebLog",
@@ -132,12 +134,20 @@ class WebError(Exception):
     """A web access failed."""
 
 
-class UnsafeUrl(WebError):
+class UnsafeUrlError(WebError):
     """The address may not be contacted (X2)."""
 
 
-class UnsupportedContent(WebError):
+# the former name, the same class
+UnsafeUrl = UnsafeUrlError
+
+
+class UnsupportedContentError(WebError):
     """The page is of a kind or size that is not read."""
+
+
+# the former name, the same class
+UnsupportedContent = UnsupportedContentError
 
 
 class HttpStatusError(WebError):
@@ -186,18 +196,18 @@ def _parse_address(url: str) -> tuple[ParseResult, int | None]:
         parts = urlparse(url.strip())
         return parts, parts.port
     except ValueError as exc:
-        raise UnsafeUrl("not a valid address") from exc
+        raise UnsafeUrlError("not a valid address") from exc
 
 
 def _host_of(parts: ParseResult) -> str:
     """The host of an address of the web, without a user name; UnsafeUrl else."""
     if parts.scheme not in ALLOWED_SCHEMES:
-        raise UnsafeUrl("only http and https are allowed")
+        raise UnsafeUrlError("only http and https are allowed")
     if parts.username or parts.password:
-        raise UnsafeUrl("addresses with a user name or password are not allowed")
+        raise UnsafeUrlError("addresses with a user name or password are not allowed")
     host = (parts.hostname or "").rstrip(".").lower()
     if not host:
-        raise UnsafeUrl("no host in the address")
+        raise UnsafeUrlError("no host in the address")
     return host
 
 
@@ -215,11 +225,11 @@ def _refuse_local(
 ) -> None:
     """Refuse an unusual port and a name of the local network."""
     if port is not None and port not in ports:
-        raise UnsafeUrl(f"port {port:d} is not allowed")
+        raise UnsafeUrlError(f"port {port:d} is not allowed")
     if not literal and (
         "." not in host or host == "localhost" or host.endswith(LOCAL_SUFFIXES)
     ):
-        raise UnsafeUrl(f"'{host}' is a local name")
+        raise UnsafeUrlError(f"'{host}' is a local name")
 
 
 def _addresses_of(host: str, literal: bool, resolver: Resolver) -> Sequence[str]:
@@ -227,9 +237,9 @@ def _addresses_of(host: str, literal: bool, resolver: Resolver) -> Sequence[str]
     try:
         addresses: Sequence[str] = [host] if literal else resolver(host)
     except (OSError, UnicodeError) as exc:
-        raise UnsafeUrl(f"'{host}' cannot be resolved ({exc})") from exc
+        raise UnsafeUrlError(f"'{host}' cannot be resolved ({exc})") from exc
     if not addresses:
-        raise UnsafeUrl(f"'{host}' has no address")
+        raise UnsafeUrlError(f"'{host}' has no address")
     return addresses
 
 
@@ -237,7 +247,7 @@ def _refuse_private(host: str, addresses: Iterable[str]) -> None:
     """Refuse a host with any address that is not public."""
     for address in addresses:
         if not ip_is_public(address):
-            raise UnsafeUrl(
+            raise UnsafeUrlError(
                 f"'{host}' points to a private or reserved address ({address})"
             )
 
@@ -323,7 +333,7 @@ def _read_type(response: Any, accept: Sequence[str]) -> str:
     header: str = response.headers.get("Content-Type", "")
     content_type = header.split(";")[0].strip().lower()
     if content_type and content_type not in accept:
-        raise UnsupportedContent(f"content type '{content_type}' is not read")
+        raise UnsupportedContentError(f"content type '{content_type}' is not read")
     return content_type
 
 
@@ -331,7 +341,7 @@ def _read_body(response: Any, max_bytes: int) -> tuple[bytes, bool]:
     """The body up to `max_bytes`, and whether it was cut."""
     declared: str = response.headers.get("Content-Length", "")
     if declared.isdigit() and int(declared) > max_bytes * DECLARED_FACTOR:
-        raise UnsupportedContent(f"the page is much too big ({declared} bytes)")
+        raise UnsupportedContentError(f"the page is much too big ({declared} bytes)")
     body = bytearray()
     for block in response.iter_content(chunk_size=CHUNK_BYTES):
         body.extend(block)
@@ -474,7 +484,7 @@ class WebClient:
             # the check before the connection stays
             return
         if not ip_is_public(peer):
-            raise UnsafeUrl(f"the connection went to a private address ({peer})")
+            raise UnsafeUrlError(f"the connection went to a private address ({peer})")
 
     def _read(self, response: Any, limits: tuple[Sequence[str], int]) -> Json:
         """The status, type and content of an answer that is read."""
@@ -888,7 +898,7 @@ def _form_is_safe(url: str) -> bool:
     """Check only the form: names are resolved when the page is fetched."""
     try:
         check_url(url, resolver=lambda host: ["93.184.216.34"])
-    except UnsafeUrl:
+    except UnsafeUrlError:
         return False
     return True
 

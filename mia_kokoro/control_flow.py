@@ -22,7 +22,6 @@ from typing import Any
 
 from .constants import MIN_PARALLEL_ITEMS
 from .json_types import Json, is_sequence
-
 from .pipeline import BudgetExceeded, NodeError, Stopped, resolve, test_condition
 
 Call = Callable[[str, Any], Any]

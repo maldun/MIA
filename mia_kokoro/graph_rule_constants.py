@@ -9,9 +9,10 @@ It lives here, apart from graph_rule_checks, as the constants live apart from th
 """
 
 from types import MappingProxyType
-from typing import Final
+from typing import Any, Final
 
 from . import graph_rule_checks as checks
+from .json_types import OpenTable
 
 RULES: Final = MappingProxyType(
     {
@@ -28,5 +29,37 @@ RULES: Final = MappingProxyType(
         "single_writer": checks.single_writer,
         "stop_limit": checks.stop_limit,
         "cycle": checks.cycle,
+    }
+)
+
+# the kinds of a stored graph with their rules (IF-301); open to additions
+KINDS: Final = OpenTable[dict[str, Any]](
+    {
+        "workflow": {
+            "rules": [
+                "step_identity",
+                "step_kind",
+                "connection_endpoints",
+                "duplicate_connection",
+                "adjacency",
+                "single_writer",
+                "stop_limit",
+                "cycle",
+            ],
+            "runs": True,
+        },
+        "context": {
+            "rules": [
+                "header",
+                "step_identity",
+                "connection_endpoints",
+                "duplicate_connection",
+                "category",
+                "budget",
+                "source_note",
+                "relation",
+            ],
+            "runs": False,
+        },
     }
 )

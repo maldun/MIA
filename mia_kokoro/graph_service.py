@@ -23,14 +23,14 @@ from . import context_builder, graph_model, graph_profiles, graph_rule_set
 from .graph_edit import (
     HEADER_FIELDS,
     KIND_HEADER_FIELDS,
-    NotFound,
-    Refused,
-    stored_call,
+    NotFoundError,
+    RefusedError,
     derive,
     editor_entries,
     keep,
     problems_of,
     restore_version,
+    stored_call,
 )
 from .graph_service_constants import (
     BUILD_MODELS,
@@ -43,6 +43,10 @@ from .json_types import Json, is_dict, is_list
 from .storage import Backend, Storage, StorageError
 from .toolbox import Toolbox, ToolboxError
 from .workflow_library import WorkflowLibrary
+
+# the former names of graph_edit's errors, for callers of this module
+NotFound = NotFoundError
+Refused = RefusedError
 
 # build(name, data, graph_items, model) -> IF-107 record
 Build = Callable[[str, bytes, list[tuple[str, str]], str], Json]
@@ -144,7 +148,7 @@ class GraphReader:
         """The graph of a version with its author, problems and step marks."""
         current = len(stored_call(self.storage.history, "graphs", graph_id))
         if version is not None and not 1 <= version <= current:
-            raise NotFound("version")
+            raise NotFoundError("version")
         entry = self.storage.get("graphs", graph_id, version)
         graph = self.model.read_graph(graph_id, entry["version"])
         return {
@@ -233,7 +237,7 @@ class GraphReader:
         for field in HEADER_FIELDS:
             if field in graph and field not in allowed:
                 # REQ-API-076: a workflow header stays as CORE stores it
-                raise Refused(HTTP_BAD_REQUEST, "bad_request", field=field)
+                raise RefusedError(HTTP_BAD_REQUEST, "bad_request", field=field)
         header = {
             k: v for k, v in stored["graph"].items() if k not in ("nodes", "edges")
         }
@@ -251,7 +255,7 @@ def _sent_body(body: object) -> Json:
         or not isinstance(graph.get("nodes"), list)
         or not _connections_with_ids(graph.get("edges"))
     ):
-        raise Refused(HTTP_UNPROCESSABLE, "invalid", detail="graph")
+        raise RefusedError(HTTP_UNPROCESSABLE, "invalid", detail="graph")
     return graph
 
 
@@ -293,7 +297,7 @@ def _rounded(positions: Json, steps: set[str]) -> Json:
     for step, xy in positions.items():
         if step in steps:
             if not a_place(xy):
-                raise Refused(HTTP_UNPROCESSABLE, "invalid", detail=step)
+                raise RefusedError(HTTP_UNPROCESSABLE, "invalid", detail=step)
             kept[step] = {"x": round(xy["x"]), "y": round(xy["y"])}
     return kept
 
@@ -313,9 +317,9 @@ def _copy_request(body: object) -> _Copy:
     step, target = asked.get("step"), asked.get("target")
     name, version = asked.get("name"), asked.get("version")
     if not isinstance(step, str) or not isinstance(target, str):
-        raise Refused(HTTP_UNPROCESSABLE, "invalid", detail="step and target")
+        raise RefusedError(HTTP_UNPROCESSABLE, "invalid", detail="step and target")
     if version is not None and not _is_version(version):
-        raise NotFound("version")
+        raise NotFoundError("version")
     return _Copy(step, target, name, version)
 
 
@@ -323,9 +327,9 @@ def _new_name(asked: _Copy, graph_id: str) -> str:
     """The name of the copied step; refused when empty, with `/`, or in the source."""
     name = asked.step if asked.name is None else asked.name
     if not isinstance(name, str) or not name or "/" in name:
-        raise Refused(HTTP_UNPROCESSABLE, "invalid", detail="name")
+        raise RefusedError(HTTP_UNPROCESSABLE, "invalid", detail="name")
     if asked.target == graph_id:
-        raise Refused(HTTP_UNPROCESSABLE, "same_graph")
+        raise RefusedError(HTTP_UNPROCESSABLE, "same_graph")
     return name
 
 
@@ -333,9 +337,9 @@ def _step_data(source: Json, stored: Json, step: str, name: str) -> Json:
     """A copy of the data of `step` of `source`, for a step `name` new in `stored`."""
     node = next((n for n in source["nodes"] if n["id"] == step), None)
     if node is None:
-        raise NotFound("step")
+        raise NotFoundError("step")
     if any(n["id"] == name for n in stored["graph"]["nodes"]):
-        raise Refused(HTTP_CONFLICT, "name_taken", name=name)
+        raise RefusedError(HTTP_CONFLICT, "name_taken", name=name)
     # a deep copy: a later change of either step leaves the other as it was
     # (REQ-API-096)
     return deepcopy(_data(node))
@@ -374,9 +378,9 @@ class GraphWriter:
         kind = head["doc"]["data"]["kind"]
         entry = graph_profiles.kinds_answer()["kinds"].get(kind)
         if entry is None:
-            raise Refused(HTTP_UNPROCESSABLE, "unknown_kind", kind=kind)
+            raise RefusedError(HTTP_UNPROCESSABLE, "unknown_kind", kind=kind)
         if not entry["editable"]:
-            raise Refused(
+            raise RefusedError(
                 HTTP_UNPROCESSABLE, "not_editable", kind=kind, reason=entry["reason"]
             )
 
@@ -387,7 +391,7 @@ class GraphWriter:
         current = stored["current"]
         expected = body.get("expected_version")
         if expected is not None and expected != current:
-            raise Refused(HTTP_CONFLICT, "conflict", current=current)
+            raise RefusedError(HTTP_CONFLICT, "conflict", current=current)
         if body.get("changes") is None:
             kind, entries_of = "derived", lambda: derive(stored["graph"], graph)
         else:
@@ -423,7 +427,7 @@ class GraphWriter:
         asked: Json = body if is_dict(body) else {}
         version: Any = asked.get("version")
         if not _is_version(version):
-            raise NotFound("version")
+            raise NotFoundError("version")
         reason: Any = asked.get("reason")
         reason = reason.strip() if isinstance(reason, str) and reason.strip() else None
         return restore_version(self.storage, graph_id, version, author, reason)
@@ -436,7 +440,7 @@ class GraphWriter:
         steps = {n["id"] for n in self.reader.read_graph(graph_id)["graph"]["nodes"]}
         positions = body.get("positions") if is_dict(body) else None
         if not is_dict(positions):
-            raise Refused(HTTP_UNPROCESSABLE, "invalid", detail="positions")
+            raise RefusedError(HTTP_UNPROCESSABLE, "invalid", detail="positions")
         kept = _rounded(positions, steps)
         record = {"graph": graph_id, "positions": kept}
         saved = self.storage.put("arrangements", graph_id, record, author)
@@ -459,7 +463,7 @@ class GraphWriter:
         from_kind = current.get("kind", "workflow")
         to_kind = stored["graph"].get("kind", "workflow")
         if from_kind != to_kind:
-            raise Refused(
+            raise RefusedError(
                 HTTP_UNPROCESSABLE,
                 "kinds_differ",
                 from_kind=from_kind,
@@ -499,7 +503,7 @@ class GraphWriter:
         }
 
 
-class BuilderRefused(Exception):
+class BuilderRefusedError(Exception):
     """A build the service does not start.
 
     The status and error code of IF-106, and a detail for a refused document.
@@ -509,6 +513,10 @@ class BuilderRefused(Exception):
         """Keep the status, the code and the detail."""
         super().__init__(code)
         self.status, self.code, self.detail = status, code, detail
+
+
+# the former name, the same class
+BuilderRefused = BuilderRefusedError
 
 
 @dataclass(frozen=True)
@@ -550,11 +558,11 @@ class BuilderRuns:
         try:
             # the refusals of REQ-CGB-007, 008 before anything starts
             context_builder.read_document(name, data)
-        except context_builder.Refused as err:
-            raise BuilderRefused(HTTP_UNPROCESSABLE, err.code, err.detail) from err
+        except context_builder.RefusedError as err:
+            raise BuilderRefusedError(HTTP_UNPROCESSABLE, err.code, err.detail) from err
         graph = self._context_graph(graph_id, account)
         if model not in BUILD_MODELS:
-            raise BuilderRefused(HTTP_UNPROCESSABLE, "bad_model")
+            raise BuilderRefusedError(HTTP_UNPROCESSABLE, "bad_model")
         items = [
             (n["id"], n["data"].get("name", ""))
             for n in graph["nodes"]
@@ -575,7 +583,7 @@ class BuilderRuns:
                 raise
             graph = None
         if graph is None or graph.get("kind") != "context":
-            raise BuilderRefused(HTTP_NOT_FOUND, "unknown_graph")
+            raise BuilderRefusedError(HTTP_NOT_FOUND, "unknown_graph")
         return graph
 
     def result(self, run: str) -> Json | None:

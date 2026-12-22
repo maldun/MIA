@@ -4,22 +4,27 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 """The constants of the sandbox (sandbox.py): protocol, policy, seccomp and limits.
 
-sandbox_runner.py is copied alone into every run and cannot import this file: it keeps
-its own copy of the three markers (tests/test_mia_kokoro_package.py holds them equal).
+The values the runner inside the sandbox needs too are in sandbox_runner_constants.py,
+which goes into every run with it.
 """
 
 import os
 from types import MappingProxyType
 from typing import Final
 
+from .sandbox_runner_constants import ANSWER as _ANSWER
+from .sandbox_runner_constants import BYTES_PER_MB as _BYTES_PER_MB
+from .sandbox_runner_constants import MARK as _MARK
+from .sandbox_runner_constants import REQUEST as _REQUEST
+
 # the folder of the module: the runner is copied from here into every run
 HERE: Final = os.path.dirname(os.path.abspath(__file__))
 
 # --- the protocol between the sandbox and its runner --------------------------------
 
-MARK: Final = "\x01SBX\x01"
-REQUEST: Final = b"\x01SBX-REQ\x01"
-ANSWER: Final = b"\x01SBX-RES\x01"
+MARK: Final = _MARK
+REQUEST: Final = _REQUEST.encode()
+ANSWER: Final = _ANSWER.encode()
 MAX_REQUEST_LINE: Final = 8192
 REQUEST_TOO_LONG: Final = "the request is too long"
 # how much is read at once, and how long one wait for the sandbox lasts at most
@@ -229,12 +234,17 @@ CONTAINER_PREFIX: Final = "sbx-"
 # random bytes of a container's name
 CONTAINER_TOKEN_BYTES: Final = 5
 
-RUNNER_SOURCE: Final = "sandbox_runner.py"
+# runner.py is a zip application: these files of the package as the package `inside`,
+# and a __main__ that runs the runner as `__main__`
+RUNNER_PARTS: Final = ("sandbox_runner.py", "sandbox_runner_constants.py")
+RUNNER_MAIN: Final = (
+    'import runpy\n\nrunpy.run_module("inside.sandbox_runner", run_name="__main__")\n'
+)
 # the paths as the sandbox sees them
 INSIDE_DIR: Final = "/sandbox"
 INSIDE_RUNNER: Final = "/sandbox/runner.py"
 INSIDE_TMP: Final = "/tmp"
-BYTES_PER_MB: Final = 1024 * 1024
+BYTES_PER_MB: Final = _BYTES_PER_MB
 
 # --- the podman backend -------------------------------------------------------------
 

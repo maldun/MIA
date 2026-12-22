@@ -397,8 +397,8 @@ GROUPS = {
 
 EXPECTED = {
     "ip_is_public": "899460f8d55c79b8",
-    "check_url": "2b579b63c4f03fc4",
-    "default_resolver": "4f6e690f08298fea",
+    "check_url": "ba940c78b741e48a",
+    "default_resolver": "48e1a7c14d1dcdf5",
     "extract_text": "3fc38ea3afd9b93a",
     "chunk_text": "9487769d66e1399c",
     "untrusted": "8b702a9b8de90a5f",
@@ -407,10 +407,10 @@ EXPECTED = {
     "searxng_url": "fb50b5de74f1c785",
     "backends": "f6f578c74d7d8120",
     "search": "7d9197481510f729",
-    "fetch": "982e9eb5f4042e01",
+    "fetch": "f85c1a26e546457e",
     "web_log": "0d7048ef7c09c1cd",
-    "build": "c3bf08c338894dc9",
-    "interface": "868a66e0ab1cf3b3",
+    "build": "5e6462b4ca96ac8a",
+    "interface": "cd0dd1ccb2422a40",
 }
 
 

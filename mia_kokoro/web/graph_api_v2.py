@@ -24,8 +24,8 @@ from flask import Blueprint, g, jsonify, request
 from flask.typing import ResponseReturnValue
 
 from .. import graph_profiles
-from ..graph_edit import NotFound, Refused
-from ..graph_service import BuilderRefused, BuilderRuns, GraphReader, GraphWriter
+from ..graph_edit import NotFoundError, RefusedError
+from ..graph_service import BuilderRefusedError, BuilderRuns, GraphReader, GraphWriter
 from ..json_types import Json
 from ..storage import Backend
 from .access import AccessCheck, judge
@@ -174,7 +174,7 @@ class _Routes:
     def read_graph(self, graph_id: str) -> ResponseReturnValue:
         version = request.args.get("version")
         if version is not None and (not version.isdigit() or int(version) < 1):
-            raise NotFound("version")
+            raise NotFoundError("version")
         return jsonify(
             self.reader.read_graph(graph_id, None if version is None else int(version))
         )
@@ -226,13 +226,13 @@ def _guard(
     return guard
 
 
-def _unknown(err: NotFound) -> ResponseReturnValue:
+def _unknown(err: NotFoundError) -> ResponseReturnValue:
     return _error(
         HTTP_NOT_FOUND, "not_found", **({"detail": err.detail} if err.detail else {})
     )
 
 
-def _refused(err: Refused) -> ResponseReturnValue:
+def _refused(err: RefusedError) -> ResponseReturnValue:
     return _error(err.status, err.code, **err.fields)
 
 
@@ -261,8 +261,8 @@ def create_graph_v2_blueprint(
     routes = _Routes(backend, store, chosen)
     bp = Blueprint("graph_api_v2", __name__, url_prefix="/api/v2")
     bp.before_request(_guard(routes, access, allowed_origins))
-    bp.register_error_handler(NotFound, _unknown)
-    bp.register_error_handler(Refused, _refused)
+    bp.register_error_handler(NotFoundError, _unknown)
+    bp.register_error_handler(RefusedError, _refused)
     one = "/graphs/<graph_id>"
     reads: list[tuple[str, str, Callable[..., ResponseReturnValue]]] = [
         ("/me", "me", routes.me),
@@ -349,7 +349,7 @@ def create_builder_blueprint(
                 request.form.get("model", "light"),
                 g.graph_account,
             )
-        except BuilderRefused as err:
+        except BuilderRefusedError as err:
             return _error(
                 err.status,
                 err.code,

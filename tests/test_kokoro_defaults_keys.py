@@ -15,11 +15,13 @@ sys.path.insert(0, REPO)
 import graph_model                                          # noqa: E402
 import kokoro_setup                                         # noqa: E402
 from pipeline import Runner                                 # noqa: E402
-from pipeline_model import ModelServerUnreachable, TurnClient, UNREACHABLE, ModelTurns   # noqa: E402
+from pipeline_model import ModelServerUnreachable, TurnClient, ModelTurns   # noqa: E402
 from run_events import RunEvents                            # noqa: E402
 from skill_store import parse_skill                         # noqa: E402
 from storage_files import FileBackend                       # noqa: E402
 from test_run_events import GRAPH, SKILL                    # noqa: E402
+
+UNREACHABLE = ModelServerUnreachable.default_text
 
 WORDS = ("mia", "beep")
 

@@ -18,8 +18,10 @@ from markers import mark                                                        
 import chat_service                                                             # noqa: E402
 from communicator import Communicator                                           # noqa: E402
 from pipeline import Runner                                                     # noqa: E402
-from pipeline_model import UNREACHABLE, ModelServerUnreachable, ModelTurns, OllamaModel, TurnClient  # noqa: E402
+from pipeline_model import ModelServerUnreachable, ModelTurns, OllamaModel, TurnClient  # noqa: E402
 from skill_store import parse_skill                                             # noqa: E402
+
+UNREACHABLE = ModelServerUnreachable.default_text
 
 SKILL = """---
 name: asking

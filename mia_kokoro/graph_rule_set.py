@@ -49,7 +49,7 @@ from .graph_rule_checks import (
     is_data,
     text_of,
 )
-from .graph_rule_constants import RULES
+from .graph_rule_constants import KINDS, RULES
 from .json_types import Json, is_dict, is_list
 
 __all__ = [
@@ -63,42 +63,13 @@ __all__ = [
     "run_check",
 ]
 
-KINDS: dict[str, dict[str, Any]] = {
-    "workflow": {
-        "rules": [
-            "step_identity",
-            "step_kind",
-            "connection_endpoints",
-            "duplicate_connection",
-            "adjacency",
-            "single_writer",
-            "stop_limit",
-            "cycle",
-        ],
-        "runs": True,
-    },
-    "context": {
-        "rules": [
-            "header",
-            "step_identity",
-            "connection_endpoints",
-            "duplicate_connection",
-            "category",
-            "budget",
-            "source_note",
-            "relation",
-        ],
-        "runs": False,
-    },
-}
-
 
 def kinds() -> dict[str, dict[str, Any]]:
     """The registry of kinds (REQ-GTB-033 to 036).
 
     A copy, so a caller's change does not reach it.
     """
-    return copy.deepcopy(KINDS)
+    return copy.deepcopy(dict(KINDS))
 
 
 def _graph_kind(graph: Json) -> str | None:
@@ -377,7 +348,7 @@ def load(graph: Any) -> Loaded:
     stored form, which orders ties (REQ-WFM-167). Malformed items are left out and
     nothing raises: the rule report names them from the stored form (REQ-GTB-057).
     """
-    loaded = networkx.MultiDiGraph()
+    loaded: networkx.MultiDiGraph[Any] = networkx.MultiDiGraph()
     if not is_dict(graph):
         return loaded
     loaded.graph.update(

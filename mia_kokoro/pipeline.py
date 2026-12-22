@@ -63,7 +63,7 @@ from .pipeline_errors import (
     Stopped,
     StoppedError,
 )
-from .pipeline_model import ModelServerUnreachable
+from .pipeline_model import ModelServerUnreachableError
 from .pipeline_refs import lookup, render, resolve, test_condition
 from .pipeline_validate import reaches_internet, validate_pipeline
 from .sandbox import Operation
@@ -235,8 +235,8 @@ class RunnerOptions(TypedDict, total=False):
     content_store.ContentStore; store_texts(skill) says for which skills prompts and
     answers are kept in full (default: all but those marked personal, LG3, D-128; the
     setting store_chat_texts keeps them all). default_user is the user of a run that is
-    given none (the setting of that name, REQ-KOK-037). sandbox is a sandbox.SandboxRouter,
-    broker_factory makes a web broker per script.
+    given none (the setting of that name, REQ-KOK-037). sandbox is a
+    sandbox.SandboxRouter, broker_factory makes a web broker per script.
     """
 
     rng: random.Random | None
@@ -590,7 +590,7 @@ class Runner:
         except BudgetExceededError as exc:
             status, error, missing = "budget", f"budget exceeded: {exc}", [str(exc)]
             self._emit(st, "error", None, plain=error)
-        except ModelServerUnreachable as exc:
+        except ModelServerUnreachableError as exc:
             # said as it is, without the node and the type of the error (REQ-RUN-003)
             status, error = "error", str(exc)
             self._emit(st, "error", None, plain=error)
@@ -750,7 +750,7 @@ class Runner:
         with ev.acting(node["id"], parent=start["seq"], item=item):
             try:
                 value = getattr(self, "_do_" + kind)(st, node, ctx, item)
-            except (StoppedError, BudgetExceededError, ModelServerUnreachable):
+            except (StoppedError, BudgetExceededError, ModelServerUnreachableError):
                 raise
             except Exception as exc:
                 value = self._failed(st, node, exc, item, ctx)

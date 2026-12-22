@@ -27,6 +27,7 @@ from functools import partial
 from types import MappingProxyType
 from typing import Any, NotRequired, Protocol, TypedDict, Unpack
 
+from . import web_tools
 from .context_builder_constants import (
     CATEGORY_FIELDS,
     CHARS_PER_TOKEN,
@@ -38,6 +39,7 @@ from .context_builder_constants import (
     DEFINITIONS_PROMPT,
     DEFINITIONS_SCHEMA,
     FORMATS,
+    FUNCTIONS,
     ITEM_KINDS,
     ITEMS_PROMPT,
     ITEMS_SCHEMA,
@@ -57,7 +59,6 @@ from .context_builder_constants import (
     WORKFLOW,
     WORKFLOW_VERSION,
 )
-from . import web_tools
 from .json_types import Json, is_dict, is_list
 
 __all__ = [
@@ -1219,15 +1220,17 @@ def node_collect(
     )
 
 
-FUNCTIONS: dict[str, Callable[..., Any]] = {
-    "builder_read": node_read_document,
-    "builder_flag": node_flag,
-    "builder_chunk": node_chunk,
-    "builder_gate": node_gate,
-    "builder_check": node_check_chunk,
-    "builder_merge": node_merge,
-    "builder_collect": node_collect,
-}
+FUNCTIONS.update(
+    {
+        "builder_read": node_read_document,
+        "builder_flag": node_flag,
+        "builder_chunk": node_chunk,
+        "builder_gate": node_gate,
+        "builder_check": node_check_chunk,
+        "builder_merge": node_merge,
+        "builder_collect": node_collect,
+    }
+)
 
 
 def _item_text(data: Json) -> str:

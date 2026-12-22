@@ -4,8 +4,11 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 """The constants of the code part of the number gate: limits, routes, texts."""
 
+from collections.abc import Callable
 from types import MappingProxyType
-from typing import Final
+from typing import Any, Final
+
+from .json_types import OpenTable
 
 # the evidence the judgement steps see is cut to this many characters
 EVIDENCE_LIMIT: Final = 4000
@@ -63,3 +66,6 @@ CONFIDENCE_BASIS: Final = MappingProxyType(
         ),
     }
 )
+
+# the steps of the number gate; number_gate.py adds them
+FUNCTIONS: Final = OpenTable[Callable[..., Any]]()

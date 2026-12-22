@@ -101,6 +101,7 @@ from .checks_constants import (
     NOUN_WORDS,
     NUMBER,
     NUMBER_TOLERANCE,
+    OFFLINE_FUNCTIONS,
     OPERATIONS,
     PASS,
     PERCENT,
@@ -1050,10 +1051,10 @@ def _fetch_failure(name: str, url: str, exc: Any) -> Json:
     """The result for a page that could not be fetched."""
     if isinstance(exc, web_tools.HttpStatusError):
         return _status_failure(name, url, exc)
-    if isinstance(exc, web_tools.UnsafeUrl):
+    if isinstance(exc, web_tools.UnsafeUrlError):
         detail = f"the address cannot be a source: {exc}"
         return result(FAIL, name, detail, [{"url": url}])
-    if isinstance(exc, web_tools.UnsupportedContent):
+    if isinstance(exc, web_tools.UnsupportedContentError):
         return result(INCONCLUSIVE, name, str(exc), [{"url": url}])
     detail = f"the page could not be loaded: {exc}"
     return result(INCONCLUSIVE, name, detail, [{"url": url}])
@@ -1667,15 +1668,17 @@ def build_script_checks(
 
 # --- the registry and the runner --------------------------------------------------
 
-OFFLINE_FUNCTIONS = {
-    "describe_data": describe_data,
-    "quote_in_source": quote_in_source,
-    "arithmetic_claim": arithmetic_claim,
-    "unit_conversion": unit_conversion,
-    "date_claim": date_claim,
-    "schema_valid": schema_valid,
-    "schedule_overlap": schedule_overlap,
-}
+OFFLINE_FUNCTIONS.update(
+    {
+        "describe_data": describe_data,
+        "quote_in_source": quote_in_source,
+        "arithmetic_claim": arithmetic_claim,
+        "unit_conversion": unit_conversion,
+        "date_claim": date_claim,
+        "schema_valid": schema_valid,
+        "schedule_overlap": schedule_overlap,
+    }
+)
 
 
 def build_web_checks(search: Callable[..., Json], fetch: Callable[[str], Json]) -> Json:

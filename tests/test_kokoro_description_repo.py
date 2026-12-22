@@ -69,9 +69,30 @@ class StatedLimits(unittest.TestCase):
         _services, result = self.stored_skill("shout", {"text": "$input.text"})
         self.assertEqual(result.status, "error")
 
-    def test_trusted_code_off_does_not_reach_a_stored_graph_run(self):
+    def test_trusted_code_off_refuses_a_stored_graph_run(self):
+        """REQ-KOK-045: the run of a stored graph runs no trusted transform either."""
         _services, result = self.stored_skill("sequence", {"n": "$input.n"}, trusted_code=False)
+        self.assertEqual((result.status, result.answer), ("error", None))
+        self.assertEqual(result.error, "the graph run ended with failed ['step.a']")
+
+    def test_trusted_code_on_runs_a_stored_graph(self):
+        _services, result = self.stored_skill("sequence", {"n": "$input.n"})
         self.assertEqual((result.status, result.answer), ("done", [0, 1, 2]))
+
+    def test_trusted_code_off_refuses_the_converted_run_of_the_harness(self):
+        """REQ-KOK-045: the harness's graph path is the same transforms."""
+        services, _result = self.stored_skill("sequence", {"n": "$input.n"}, trusted_code=False)
+        ended = services.harness._run_converted(services.core.skills.get("step"), {"n": 3}, {})
+        self.assertEqual((ended.status, ended.answer), ("failed", None))
+
+    def test_the_toolbox_option_reaches_the_graph_path_too(self):
+        """REQ-KOK-045: an agent that switches trusted code off on the toolbox switches it off for its graph runs."""
+        services = self.build()
+        off = kokoro_setup.make_services(
+            settings={}, backend=services.backend, store=services.store, model=Model(), profiles=services.profiles, library=services.library,
+            registry=services.registry, access=services.access, runs_dir=os.path.join(self.work, "r"), skills_dir=self.work,
+            toolbox_options={"trusted_code": False})
+        self.assertFalse(off.core.trusted_code)
 
     def test_a_trusted_transform_is_not_replaced_without_an_event_record(self):
         owner = type("Owner", (), {"account_of": lambda self, request: "ann", "is_owner": lambda self, account: True})()
