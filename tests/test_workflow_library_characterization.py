@@ -22,8 +22,7 @@ sys.path.insert(0, REPO)
 import graph_edit as G                       # noqa: E402
 import snapshot_store as SN                  # noqa: E402
 import workflow_library as W                 # noqa: E402
-from mia_storage import Storage              # noqa: E402
-from storage import StorageError             # noqa: E402
+from storage import Storage, StorageError    # noqa: E402
 from storage_files import FileBackend        # noqa: E402
 
 

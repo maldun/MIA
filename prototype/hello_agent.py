@@ -1,5 +1,6 @@
 """
-A second agent on the core alone (G-V4.KOKORO, prototype run 01, made real in SEAMS T-06; tests/test_hello_agent.py and TC-KOK-018 check it, FR-112). It imports core modules only: no Flask, web_app, Communicator, persona, behaviour,
+A second agent on the core alone (G-V4.KOKORO, prototype run 01, made real in SEAMS T-06; tests/test_hello_agent.py and TC-KOK-018 check it, FR-112). It is the example of mia_kokoro/README.md and imports
+the package mia_kokoro only: no Flask, web_app, Communicator, persona, behaviour,
 chat, speech or voice. The model is scripted, the store is a temporary folder of files. It does six things and prints what it did:
   (a) runs one stored workflow graph, (b) changes and versions a graph and shows one rule break refused, (c) builds a context graph from one short document
   (proposals only), (d) confirms one item and reads it back, (e) evaluates one workflow on three dev cases with the harness, (f) opens the store.
@@ -11,14 +12,11 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)          # the modules fall back to plain imports, as the tests do
+sys.path.insert(0, ROOT)          # the folder that holds the package mia_kokoro
 
-import agent_registry                                   # noqa: E402
-import kokoro_setup                                     # noqa: E402
-import graph_import                                     # noqa: E402
-import harness                                          # noqa: E402
-from graph_edit import Refused                          # noqa: E402
-from storage import TableSet                            # noqa: E402
+from mia_kokoro import agent_registry, harness, kokoro_setup, pipeline_graph      # noqa: E402
+from mia_kokoro.graph_edit import Refused                                          # noqa: E402
+from mia_kokoro.storage import TableSet                                            # noqa: E402
 
 DOC = b"Hello Agent stores notes. Hello Agent is built on the core."
 
@@ -45,6 +43,17 @@ def say(label, text):
     print("%-4s %s" % (label, text))
 
 
+def store_graph(services, skill_name):
+    """the skill's pipeline converted to a workflow graph and saved as `<pipeline>@<version>`, which is the graph `core.run` then runs"""
+    skill = services.core.skills.get(skill_name)
+    pipeline = services.library.resolve(skill["pipeline"], "pipeline")
+    nodes = {name: services.library.resolve(name, "node", allow_draft=True) for name, _version in services.library.nodes}
+    found = pipeline_graph.convert({k: v for k, v in pipeline.items() if not k.startswith("_")}, nodes, skill["budget"]["seconds"])
+    graph = pipeline_graph.bind_skill(found["graph"], nodes, skill)
+    saved = services.graphs.save_graph(graph)
+    return graph["id"], saved.version, "saved" if saved.saved else "refused %s" % (saved.rules,)
+
+
 def main():
     work = tempfile.mkdtemp(prefix="hello-agent-")
     notes = TableSet("hello", {"notes": {"versioned": True, "deletable": True}}, lambda table, doc: None if "text" in doc else {"rule": "schema", "detail": "text"})
@@ -59,15 +68,14 @@ def main():
         s.store.get("notes", "n1")["doc"]["text"]))
 
     # (a) one stored workflow graph runs
-    saved = graph_import.import_skill(s.core, "verify_claim", s.graphs, author="hello")
+    graph_id, version, status = store_graph(s, "verify_claim")
     result = s.core.run("verify_claim", {"claim": "Hello Agent runs stored graphs.", "evidence": ""}, started_by="command")
     logged = next(r for r in s.core.run_log.read() if r.get("id") == result.run_id)
     say("(a)", "graph %s version %s stored (%s); run %s: %s, from the stored graph %s@%s, verdict %r, model calls so far %d" % (
-        saved["graph"], saved["version"], saved["status"], result.run_id, result.status, logged.get("graph"), logged.get("graph_version"),
+        graph_id, version, status, result.run_id, result.status, logged.get("graph"), logged.get("graph_version"),
         result.answer["verdict"], len(model.calls)))
 
     # (b) a change is a new version with its record; a rule break is refused and writes nothing
-    graph_id = saved["graph"]
     stored = s.reader.read_graph(graph_id)
     changed = dict(stored["graph"], description="changed by Hello Agent")
     kept = s.writer.save(graph_id, {"graph": changed, "expected_version": stored["current"]}, "hello")

@@ -14,7 +14,7 @@ from flask import Flask                                   # noqa: E402
 
 from markers import mark                                  # noqa: E402
 from mia_kokoro.web import graph_api, graph_api_v2        # noqa: E402
-from mia_storage import Storage                           # noqa: E402
+from storage import Storage                               # noqa: E402
 from storage_files import FileBackend                     # noqa: E402
 from workflow_library import WorkflowLibrary              # noqa: E402
 
