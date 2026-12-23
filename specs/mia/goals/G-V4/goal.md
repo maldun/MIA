@@ -155,6 +155,7 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | G-V4.TINY                                   | [X] Stefan Reiterer (owner) | 2026-11-29 |
 | G-V4.KOKORO (D-756, after all others)       | [X] Stefan Reiterer (owner) | 2026-12-01           |
 | G-V4.REVIEWCTX (D-980, independent)         | [X] Stefan Reiterer (owner) | 2026-12-13           |
+| G-V4.DEPS                                   | [x] Mal'Dun Finsterschreck | 2026-12-23 |
 
 ## Phases
 | Phase | State | Record or reason |
