@@ -126,3 +126,20 @@ INSERT_CASE: Final = (
     "INSERT INTO cases (at, task, text, tags, applied, verdict, outcome)"
     " VALUES (?,?,?,?,?,?,?)"
 )
+
+# Library.select: the options that may be given by position, in their order
+SELECT_POSITIONAL: Final = (
+    "tags",
+    "applies_to",
+    "max_seconds",
+    "max_tokens",
+    "tools",
+    "sandbox",
+    "allow_web",
+    "allow_code",
+    "task",
+    "statuses",
+)
+
+# Library.add_case: the options that may be given by position, in their order
+CASE_POSITIONAL: Final = ("verdict", "outcome")

@@ -60,13 +60,15 @@ from .events_constants import (
     SHORT,
     STOP_REASONS,
     STR,
+    STREAM_POSITIONAL,
     SUBTASK,
     TEXT,
     TIME_DIGITS,
     VERDICTS,
+    WHERE_POSITIONAL,
 )
 from .json_types import Json, is_dict, is_sequence
-from .keywords import check_keywords
+from .keywords import add_positional, check_keywords
 from .schema_check import check as check_schema
 
 # the vocabulary of events_constants stays reachable here under its old names
@@ -330,14 +332,20 @@ class EventStream:
         run_id: str | None = None,
         sink: _Sink | None = None,
         on_event: Callable[[Json], object] | None = None,
+        *positional: Any,
         **extra: Unpack[StreamOptions],
     ) -> None:
         """Start a stream; options: clock (default time.monotonic), t0, strict."""
-        check_keywords("EventStream.__init__", extra, StreamOptions.__optional_keys__)
+        given = StreamOptions(
+            **add_positional(
+                "EventStream.__init__", STREAM_POSITIONAL, positional, extra
+            )
+        )
+        check_keywords("EventStream.__init__", given, StreamOptions.__optional_keys__)
         self.run_id, self.sink, self.on_event = run_id, sink, on_event
-        self.clock = extra.get("clock", time.monotonic)
-        self.strict = extra.get("strict", False)
-        t0 = extra.get("t0")
+        self.clock = given.get("clock", time.monotonic)
+        self.strict = given.get("strict", False)
+        t0 = given.get("t0")
         self.t0 = self.clock() if t0 is None else t0
         self._seq = 0
         self._lock = threading.Lock()
@@ -376,33 +384,40 @@ class EventStream:
         }
 
     def emit(
-        self, type_: str, payload: Json | None = None, **where: Unpack[Where]
+        self,
+        type_: str,
+        payload: Json | None = None,
+        *positional: Any,
+        **where: Unpack[Where],
     ) -> Json:
         """A domain event.
 
         Returns the event written (a log_error event if the payload did not fit and
         strict is off). Keyword arguments: actor, parent, node, item, plain, round.
         """
-        check_keywords("EventStream.emit", where, Where.__optional_keys__)
+        given = Where(
+            **add_positional("EventStream.emit", WHERE_POSITIONAL, positional, where)
+        )
+        check_keywords("EventStream.emit", given, Where.__optional_keys__)
         ctx = _context()
         type_, payload = self._fit(type_, {} if payload is None else payload)
         item, parent, round_ = (
-            where.get("item"),
-            where.get("parent"),
-            where.get("round"),
+            given.get("item"),
+            given.get("parent"),
+            given.get("round"),
         )
         event: Json = {
             "kind": "event",
             "type": type_,
             "schema": ENVELOPE_VERSION,
-            "node": where.get("node") or ctx.node,
+            "node": given.get("node") or ctx.node,
             "node_kind": None,
             "library": None,
             "item": item if item is not None else ctx.item,
             "playful": "",
-            "plain": excerpt(where.get("plain", "")),
+            "plain": excerpt(given.get("plain", "")),
             "payload": payload,
-            "actor": where.get("actor") or ctx.actor,
+            "actor": given.get("actor") or ctx.actor,
             "parent": parent if parent is not None else ctx.parent,
             "round": round_ if round_ is not None else ctx.round,
         }

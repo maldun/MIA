@@ -243,3 +243,9 @@ SCHEMAS: Final = MappingProxyType(
         ),
     }
 )
+
+# EventStream(): the options that may be given by position, in their order
+STREAM_POSITIONAL: Final = ("clock", "t0", "strict")
+
+# EventStream.emit: the options that may be given by position, in their order
+WHERE_POSITIONAL: Final = ("actor", "parent", "node", "item", "plain", "round")

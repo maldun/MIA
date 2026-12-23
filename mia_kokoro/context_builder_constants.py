@@ -184,3 +184,18 @@ CONTEXT_HEADER: Final = ("categories", "relations", "budget")
 
 # the builder's steps; context_builder.py adds them
 FUNCTIONS: Final = OpenTable[Callable[..., Any]]()
+
+# checked: the options that may be given by position, in their order
+CHECKED_POSITIONAL: Final = ("kinds",)
+
+# judge: the options that may be given by position, in their order
+JUDGE_POSITIONAL: Final = ("detail",)
+
+# build: the options that may be given by position, in their order
+BUILD_POSITIONAL: Final = ("settings", "clock")
+
+# record_of: the options that may be given by position, in their order
+RECORD_POSITIONAL: Final = ("pin", "settings", "measured")
+
+# node_collect: the options that may be given by position, in their order
+COLLECT_POSITIONAL: Final = ("merged", "settings")

@@ -22,11 +22,14 @@ from typing import Any, Protocol, TypedDict, TypeGuard, Unpack
 from . import context_graph, graph_edit, snapshot_store
 from .constants import MODEL_KEY, MODEL_LIGHT_KEY
 from .json_types import Json, is_dict, is_list
+from .keywords import add_positional
 from .storage import Storage, StorageError
 from .workflow_library_constants import (
     COST_KEYS,
     DEFAULT_STEP_BUDGET,
     KINDS,
+    LIBRARY_POSITIONAL,
+    LIBRARY_SIGNATURE,
     NEEDS,
     NO_COST,
     POINTER,
@@ -239,6 +242,10 @@ def _critical_path(best: dict[str, float], via: dict[str, Any]) -> list[str]:
 class LibraryOptions(TypedDict, total=False):
     """The further settings of a WorkflowLibrary, all optional.
 
+    is_owner: account -> bool, the account that creates accounts (REQ-WFM-066);
+    without it nobody is the owner and every snapshot call is `forbidden`. pins: the
+    model pins in force (eval-spec.md) as stored in a snapshot; a mapping or a
+    function that gives it.
     costs: node id -> {"seconds", "calls", "tokens"} as measured by the runs (IF-202),
     or a function that gives them. meta: where the lifecycle records are kept. graphs:
     the Storage of the stored graphs and their records of changes; left out, the
@@ -247,6 +254,8 @@ class LibraryOptions(TypedDict, total=False):
 
     costs: Costs | Callable[[], Costs] | None
     meta: MetaStore | None
+    is_owner: Callable[[str], bool] | None
+    pins: Mapping[str, str] | Callable[[], Json] | None
     graphs: Storage | None
 
 
@@ -277,35 +286,33 @@ def _nobody(account: str) -> bool:
 class WorkflowLibrary:
     """Versioned workflows, context graphs, skills and transforms with their state."""
 
-    # `is_owner` and `pins` stay named: the harness of IF-203 asks the signature for
-    # them
     def __init__(
         self,
         storage: Storage,
-        *,
-        is_owner: Callable[[str], bool] | None = None,
-        pins: Mapping[str, str] | Callable[[], Json] | None = None,
+        *positional: Any,
         **extra: Unpack[LibraryOptions],
     ) -> None:
         """Work on `storage`; the further settings are those of LibraryOptions.
 
         Args:
             storage: The Storage of the library.
-            is_owner: account -> bool, the account that creates accounts (REQ-WFM-066);
-                without it nobody is the owner and every snapshot call is `forbidden`.
-            pins: The model pins in force (eval-spec.md) as stored in a snapshot; a
-                mapping or a function that gives it.
+            *positional: Settings in the order of LIBRARY_POSITIONAL.
             **extra: The settings of LibraryOptions.
         """
-        unknown = [n for n in extra if n not in LibraryOptions.__annotations__]
+        given = LibraryOptions(
+            **add_positional(
+                "WorkflowLibrary.__init__", LIBRARY_POSITIONAL, positional, extra
+            )
+        )
+        unknown = [n for n in given if n not in LibraryOptions.__annotations__]
         if unknown:
             raise TypeError(f"unexpected keyword argument {unknown[0]!r}")
         self._storage = storage
-        self._meta: MetaStore = extra.get("meta") or TableMeta(storage)
-        self._graphs = extra.get("graphs") or storage
-        self._costs = _given_costs(extra.get("costs"))
-        self._is_owner = is_owner or _nobody
-        self._pins = _given_pins(pins)
+        self._meta: MetaStore = given.get("meta") or TableMeta(storage)
+        self._graphs = given.get("graphs") or storage
+        self._costs = _given_costs(given.get("costs"))
+        self._is_owner = given.get("is_owner") or _nobody
+        self._pins = _given_pins(given.get("pins"))
         # test seam (TC-IF-203-17): the n-th pointer move of a snapshot restore fails
         # once with `unavailable`
         self.fail_set_current_version_at: int | None = None
@@ -812,3 +819,7 @@ class WorkflowLibrary:
     def _known_transform(self, record_id: str) -> None:
         if record_id not in self._storage.ids("transforms"):
             raise WorkflowLibraryError("not_found", detail=record_id)
+
+
+# the signature that the harness of IF-203 reads: it asks for `is_owner` and `pins`
+vars(WorkflowLibrary.__init__)["__signature__"] = LIBRARY_SIGNATURE

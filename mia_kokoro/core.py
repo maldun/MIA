@@ -30,10 +30,13 @@ from . import (
     research,
     verification,
 )
-from .core_constants import SECONDS_DIGITS
+from .core_constants import (
+    CORE_POSITIONAL,
+    SECONDS_DIGITS,
+)
 from .graph_model import GraphModel
 from .json_types import Json
-from .keywords import check_keywords
+from .keywords import add_positional, check_keywords
 from .library import Library, LibraryError
 from .pipeline import (
     ChatModel,
@@ -119,6 +122,7 @@ class Core:
         skills_dir: str,
         library: Library,
         runs_dir: str,
+        *positional: Any,
         **chosen: Unpack[CoreOptions],
     ) -> None:
         """Set up the core.
@@ -127,22 +131,26 @@ class Core:
             skills_dir: The folder of the skill files.
             library: The library of nodes and pipelines.
             runs_dir: The folder of the run log.
+            *positional: Options in the order of CORE_POSITIONAL.
             **chosen: See `CoreOptions`.
         """
-        check_keywords("Core.__init__", chosen, CoreOptions.__optional_keys__)
+        given = CoreOptions(
+            **add_positional("Core.__init__", CORE_POSITIONAL, positional, chosen)
+        )
+        check_keywords("Core.__init__", given, CoreOptions.__optional_keys__)
         self.skills = SkillStore(skills_dir)
-        self.conversion_dir = chosen.get("conversion_dir")
+        self.conversion_dir = given.get("conversion_dir")
         # REQ-KOK-045: False refuses every trusted transform on the graph path too
-        self.trusted_code = chosen.get("trusted_code", True)
-        self.graph_store = chosen.get("graph_store")
+        self.trusted_code = given.get("trusted_code", True)
+        self.graph_store = given.get("graph_store")
         self.library = library
         self.run_log = RunLog(runs_dir)
-        tools = dict(chosen.get("tools") or {})
+        tools = dict(given.get("tools") or {})
         tools.setdefault("library_select", Tool(self._select, None))
         tools.setdefault("library_describe", Tool(self._describe, None))
-        self.sandbox = chosen.get("sandbox")
-        self.registry = chosen.get("registry") or agent_registry.Registry()
-        self.runner = self._make_runner(tools, chosen)
+        self.sandbox = given.get("sandbox")
+        self.registry = given.get("registry") or agent_registry.Registry()
+        self.runner = self._make_runner(tools, given)
         # the hard checks of the library, picked per claim (checks.CheckRunner); the
         # web variant needs a skill that may read the web
         self.checks = checks.CheckRunner(

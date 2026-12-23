@@ -35,8 +35,9 @@ from dataclasses import dataclass
 from typing import Any, TypedDict, Unpack
 
 from .json_types import Json, is_dict
-from .keywords import check_keywords
+from .keywords import add_positional, check_keywords
 from .library_constants import (
+    CASE_POSITIONAL,
     CHILD_KEYS,
     COST_CLASSES,
     ID_RE,
@@ -54,6 +55,7 @@ from .library_constants import (
     SECONDS_SCALE,
     SELECT_CASES,
     SELECT_CASES_TASK,
+    SELECT_POSITIONAL,
     SELECT_STATS,
     SELECT_STATS_TASK,
     SEVERITIES,
@@ -546,13 +548,19 @@ class Library:
             "seconds": row["s"] / row["r"],
         }
 
-    def select(self, entry_type: str = "pipeline", **wanted: Unpack[Wanted]) -> Json:
+    def select(
+        self,
+        entry_type: str = "pipeline",
+        *positional: Any,
+        **wanted: Unpack[Wanted],
+    ) -> Json:
         """Choose candidates by hard filters first, then by score.
 
         The score counts specificity, status, measured results and cost.
 
         Args:
             entry_type: "pipeline" or "node".
+            *positional: Filters in the order of SELECT_POSITIONAL.
             **wanted: `tags` (all needed), `applies_to` ({key: value} the entry must
                 not exclude), `max_seconds`, `max_tokens`, `tools` (names of the
                 tools that exist; None = not checked), `sandbox` (whether scripts can
@@ -563,7 +571,10 @@ class Library:
             {"selected": [{"ref", "title", "score", "why"}], "dropped": [{"ref",
             "reason"}]}
         """
-        criteria = _Criteria(**wanted)
+        given = Wanted(
+            **add_positional("Library.select", SELECT_POSITIONAL, positional, wanted)
+        )
+        criteria = _Criteria(**given)
         selected: list[Json] = []
         dropped: list[Json] = []
         for entry in self.entries(entry_type):
@@ -715,6 +726,7 @@ class Library:
         text: str,
         tags: Iterable[str] = (),
         applied: Iterable[str] = (),
+        *positional: Any,
         **result: Unpack[CaseResult],
     ) -> int | None:
         """Keep a case: what was checked, with which entries, and what came out.
@@ -724,12 +736,16 @@ class Library:
             text: The text that was checked.
             tags: The words that describe it.
             applied: The entry refs that were applied.
+            *positional: `verdict` and `outcome`.
             **result: `verdict` and `outcome`.
 
         Returns:
             The ID of the case.
         """
-        check_keywords("Library.add_case", result, CaseResult.__optional_keys__)
+        given = CaseResult(
+            **add_positional("Library.add_case", CASE_POSITIONAL, positional, result)
+        )
+        check_keywords("Library.add_case", given, CaseResult.__optional_keys__)
         with self._connect() as db:
             cursor = db.execute(
                 INSERT_CASE,
@@ -739,8 +755,8 @@ class Library:
                     text,
                     json.dumps(list(tags)),
                     json.dumps(list(applied)),
-                    result.get("verdict"),
-                    json.dumps(result.get("outcome")),
+                    given.get("verdict"),
+                    json.dumps(given.get("outcome")),
                 ),
             )
             return cursor.lastrowid

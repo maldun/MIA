@@ -29,9 +29,12 @@ from typing import Any, NotRequired, Protocol, TypedDict, Unpack
 
 from . import web_tools
 from .context_builder_constants import (
+    BUILD_POSITIONAL,
     CATEGORY_FIELDS,
     CHARS_PER_TOKEN,
+    CHECKED_POSITIONAL,
     CHUNK_LABEL_CHARS,
+    COLLECT_POSITIONAL,
     CONTEXT_HEADER,
     DEFAULT_PIN,
     DEFAULTS,
@@ -43,6 +46,7 @@ from .context_builder_constants import (
     ITEM_KINDS,
     ITEMS_PROMPT,
     ITEMS_SCHEMA,
+    JUDGE_POSITIONAL,
     KIND_FIELDS,
     KIND_NAMES,
     MAX_CHARS,
@@ -53,6 +57,7 @@ from .context_builder_constants import (
     PINS,
     PLURAL_MIN_CHARS,
     PROFILES,
+    RECORD_POSITIONAL,
     SKILLS,
     STEPS,
     WARMUP_TEXT,
@@ -60,7 +65,7 @@ from .context_builder_constants import (
     WORKFLOW_VERSION,
 )
 from .json_types import Json, is_dict, is_list
-from .keywords import check_keywords
+from .keywords import add_positional, check_keywords
 
 __all__ = [
     "CATEGORY_FIELDS",
@@ -511,6 +516,7 @@ def checked(
     model: str = DEFAULT_PIN,
     settings: Settings | None = None,
     clock: Clock | None = None,
+    *positional: Any,
     **extra: Unpack[CheckedOptions],
 ) -> Json:
     """The accepted and refused proposals of both steps, in option 1's shapes and order.
@@ -520,8 +526,11 @@ def checked(
     limit, and every later one, is not read. "chunks_not_read" is the larger count of
     the steps.
     """
-    check_keywords("checked", extra, CheckedOptions.__optional_keys__)
-    kinds = extra.get("kinds", ("items", "definitions"))
+    given = CheckedOptions(
+        **add_positional("checked", CHECKED_POSITIONAL, positional, extra)
+    )
+    check_keywords("checked", given, CheckedOptions.__optional_keys__)
+    kinds = given.get("kinds", ("items", "definitions"))
     chunks = chunk(text)
     out: Json = {"chunks": len(chunks), "chunks_not_read": 0}
     gate = _time_gate((settings or {}).get("seconds_limit"), clock or time.monotonic)
@@ -586,6 +595,7 @@ def judge(
     text: str,
     rows: Sequence[tuple[str, str]],
     key: KeyFunction,
+    *positional: Any,
     **extra: Unpack[JudgeExtra],
 ) -> Json:
     """One chunk's reply with every proposal checked against the whole document.
@@ -594,10 +604,11 @@ def judge(
     this per chunk, `fold` after it (REQ-CGB-002); keys are lists so that the
     judgement is plain JSON.
     """
-    check_keywords("judge", extra, JudgeExtra.__optional_keys__)
+    given = JudgeExtra(**add_positional("judge", JUDGE_POSITIONAL, positional, extra))
+    check_keywords("judge", given, JudgeExtra.__optional_keys__)
     label = chunk[:CHUNK_LABEL_CHARS]
     if got is None:
-        return {"chunk": label, "bad": True, "detail": extra.get("detail"), "rows": []}
+        return {"chunk": label, "bad": True, "detail": given.get("detail"), "rows": []}
     return {
         "chunk": label,
         "bad": False,
@@ -754,6 +765,7 @@ def build(
     chat: ChatModel,
     model: str = "light",
     graph_items: Sequence[tuple[str, str]] | None = None,
+    *positional: Any,
     **extra: Unpack[BuildOptions],
 ) -> Json:
     """The IF-107 record of one document.
@@ -761,15 +773,16 @@ def build(
     Raises Refused for a document that cannot be read. Proposals only: nothing is
     confirmed here.
     """
-    check_keywords("build", extra, BuildOptions.__optional_keys__)
+    given = BuildOptions(**add_positional("build", BUILD_POSITIONAL, positional, extra))
+    check_keywords("build", given, BuildOptions.__optional_keys__)
     pin = PINS[model]
-    settings = _with_defaults(extra.get("settings"))
+    settings = _with_defaults(given.get("settings"))
     measured = set(settings.get("measured", MEASURED))
     doc = read_document(name, data)
     found = flag(doc["text"])  # before any chunk is read
     warm_up(chat, pin)  # REQ-CGB-044: before the first chunk
     kinds = step_kinds(pin, measured)
-    got = checked(doc["text"], chat, pin, settings, extra.get("clock"), kinds=kinds)
+    got = checked(doc["text"], chat, pin, settings, given.get("clock"), kinds=kinds)
     merged = merge_steps(got, kinds, graph_items)
     sha256 = hashlib.sha256(data).hexdigest()
     return record_of(name, sha256, doc, found, merged, pin=pin, settings=settings)
@@ -829,21 +842,23 @@ def record_of(
     doc: Json,
     found: Json,
     merged: Json,
+    *positional: Any,
     **extra: Unpack[RecordOptions],
 ) -> Json:
     """The numbers, limits and the rest of the record.
 
     REQ-CGB-003, 013, 022 to 025, 030, 031.
     """
+    given = add_positional("record_of", RECORD_POSITIONAL, positional, extra)
     check_keywords(
         "record_of",
-        extra,
+        given,
         RecordOptions.__optional_keys__,
         RecordOptions.__required_keys__,
     )
-    pin = extra["pin"]
-    settings = _with_defaults(extra.get("settings"))
-    pairs = extra.get("measured")
+    pin = given["pin"]
+    settings = _with_defaults(given.get("settings"))
+    pairs = given.get("measured")
     measured = set(pairs if pairs is not None else settings.get("measured", MEASURED))
     proposals = merged["proposals"]
     for number, p in enumerate(proposals, start=1):
@@ -1213,15 +1228,17 @@ def node_collect(
     text: str,
     fmt: str,
     flagged: Json,
+    *positional: Any,
     **rest: Unpack[CollectOptions],
 ) -> Json:
     """The IF-107 record (REQ-CGB-003, 022 to 025, 030, 031).
 
     The pin is the call's model, MP-light without a call.
     """
+    given = add_positional("node_collect", COLLECT_POSITIONAL, positional, rest)
     check_keywords(
         "node_collect",
-        rest,
+        given,
         CollectOptions.__optional_keys__,
         CollectOptions.__required_keys__,
     )
@@ -1230,9 +1247,9 @@ def node_collect(
         sha256,
         {"text": text, "format": fmt},
         flagged,
-        rest["merged"],
+        given["merged"],
         pin=PINS[_CALL.get()["model"]],
-        settings=rest.get("settings"),
+        settings=given.get("settings"),
     )
 
 

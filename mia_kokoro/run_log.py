@@ -21,7 +21,7 @@ from collections.abc import Callable, Generator, Iterator
 from typing import Any, TypedDict, Unpack
 
 from .json_types import Json, is_dict, is_sequence
-from .keywords import check_keywords
+from .keywords import add_positional, check_keywords
 from .run_log_constants import (
     FILE_PREFIX,
     FILE_SUFFIX,
@@ -36,6 +36,7 @@ from .run_log_constants import (
     PENALTY,
     SECONDS_DIGITS,
     STAMP_FORMAT,
+    START_POSITIONAL,
 )
 
 __all__ = ["MAX_TEXT", "Run", "RunLog", "StartOptions", "utc_stamp"]
@@ -173,6 +174,7 @@ class RunLog:
         task: str,
         skill: str | None = None,
         skill_version: object = None,
+        *positional: Any,
         **details: Unpack[StartOptions],
     ) -> Run:
         """Begin a run; nothing is written before `Run.finish`.
@@ -181,13 +183,17 @@ class RunLog:
             task: What the run does.
             skill: The name of the skill, if it runs one.
             skill_version: The version of that skill.
+            *positional: Details in the order of START_POSITIONAL.
             **details: `pipeline`, `pipeline_version`, `model`, `input` and `uses`
                 (the library entries the run used).
 
         Returns:
             The run, which collects events until it is finished.
         """
-        check_keywords("RunLog.start", details, StartOptions.__optional_keys__)
+        given = StartOptions(
+            **add_positional("RunLog.start", START_POSITIONAL, positional, details)
+        )
+        check_keywords("RunLog.start", given, StartOptions.__optional_keys__)
         now = self._clock()
         stamp = time.strftime(ID_STAMP_FORMAT, time.gmtime(now))
         record: Json = {
@@ -197,11 +203,11 @@ class RunLog:
             "task": task,
             "skill": skill,
             "skill_version": skill_version,
-            "pipeline": details.get("pipeline"),
-            "pipeline_version": details.get("pipeline_version"),
-            "uses": list(details.get("uses") or []),
-            "model": details.get("model"),
-            "input": _clip(details.get("input")),
+            "pipeline": given.get("pipeline"),
+            "pipeline_version": given.get("pipeline_version"),
+            "uses": list(given.get("uses") or []),
+            "model": given.get("model"),
+            "input": _clip(given.get("input")),
             "events": [],
         }
         record.update(getattr(self._next, "fields", None) or {})

@@ -20,10 +20,14 @@ from contextlib import AbstractContextManager
 from typing import Any, NamedTuple, TypedDict, Unpack
 
 from . import checks, common_operations, control_flow, pipeline_graph
-from .converted_run_constants import DEFAULT_BUDGET_SECONDS, RUN_ID_HEX_CHARS
+from .converted_run_constants import (
+    CONVERT_POSITIONAL,
+    DEFAULT_BUDGET_SECONDS,
+    RUN_ID_HEX_CHARS,
+)
 from .graph_run import GraphRunner, RunResult, Stage
 from .json_types import Json, is_dict
-from .keywords import check_keywords
+from .keywords import add_positional, check_keywords
 from .library import Library
 from .skill_store import load_skill
 from .storage import Storage
@@ -157,7 +161,7 @@ def answer_step(name: str, skills_dir: str, library_dir: str) -> str:
 
 
 def run_converted(
-    name: str, inputs: Any, **chosen: Unpack[ConvertOptions]
+    name: str, inputs: Any, *positional: Any, **chosen: Unpack[ConvertOptions]
 ) -> ConvertedRun:
     """Run skill `name` as a graph on the toolbox with the given model and tools.
 
@@ -167,26 +171,30 @@ def run_converted(
     Args:
         name: The skill.
         inputs: What the run is started with.
+        *positional: Options in the order of CONVERT_POSITIONAL.
         **chosen: See `ConvertOptions`.
 
     Raises:
         ConversionError: If the pipeline cannot be converted (the skill stays on the
             old runner).
     """
-    check_keywords("run_converted", chosen, ConvertOptions.__optional_keys__)
-    library_dir = chosen.get("library_dir")
-    skill, nodes, found = _convert(name, chosen.get("skills_dir"), library_dir)
-    changes: Json = chosen.get("skill_changes") or {}
-    graph = chosen.get("graph")
+    given = ConvertOptions(
+        **add_positional("run_converted", CONVERT_POSITIONAL, positional, chosen)
+    )
+    check_keywords("run_converted", given, ConvertOptions.__optional_keys__)
+    library_dir = given.get("library_dir")
+    skill, nodes, found = _convert(name, given.get("skills_dir"), library_dir)
+    changes: Json = given.get("skill_changes") or {}
+    graph = given.get("graph")
     if graph is None:
         graph = pipeline_graph.bind_skill(
-            found["graph"], nodes, skill, chosen.get("skill_changes")
+            found["graph"], nodes, skill, given.get("skill_changes")
         )
     setting = _model_setting(skill, changes, graph)
     budget: Json = {**(skill.get("budget") or {}), **(changes.get("budget") or {})}
-    _register(setting, budget, chosen)
+    _register(setting, budget, given)
     prepared = _Prepared(graph, nodes, setting, budget, _folder(library_dir))
-    result = _run_graph(prepared, inputs, chosen)
+    result = _run_graph(prepared, inputs, given)
     return ConvertedRun(
         result,
         result.values.get(found["result"]),

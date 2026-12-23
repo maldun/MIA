@@ -115,3 +115,31 @@ SECONDS_DIGITS: Final = 3
 STOP_REASONS: Final = MappingProxyType(
     {"done": "sufficient", "stopped": "user", "budget": "budget", "error": "error"}
 )
+
+# Runner(): the options that may be given by position, in their order
+RUNNER_POSITIONAL: Final = (
+    "rng",
+    "clock",
+    "sandbox",
+    "broker_factory",
+    "environment",
+    "strict_events",
+    "store",
+    "store_texts",
+    "max_input_tokens",
+    "tool_calls",
+    "door_tools",
+    "run_events",
+)
+
+# Runner.run: the options that may be given by position, in their order
+RUN_POSITIONAL: Final = (
+    "on_event",
+    "should_stop",
+    "ask",
+    "functions",
+    "tools",
+    "task",
+    "started_by",
+    "user",
+)

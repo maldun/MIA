@@ -23,3 +23,6 @@ PENALTY: Final = "penalty"
 REWARD: Final = "reward"
 # the line of a replaced trusted transform (REQ-WFM-093); read() joins no such line
 KIND_TRANSFORM_REPLACED: Final = "transform_replaced"
+
+# RunLog.start: the options that may be given by position, in their order
+START_POSITIONAL: Final = ("pipeline", "pipeline_version", "model", "input", "uses")

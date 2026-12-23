@@ -73,3 +73,6 @@ CONTROL_CODE: Final = (
     IMPORT_OPS + "\n\ndef stage(inputs, outputs, node):\n"
     "    return ops.control_step(inputs, outputs, node)\n"
 )
+
+# Toolbox(): the options that may be given by position, in their order
+TOOLBOX_POSITIONAL: Final = ("trusted_code",)

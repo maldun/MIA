@@ -4,6 +4,7 @@
 # obtain one at https://mozilla.org/MPL/2.0/.
 """The constants of the library of workflows and context graphs (IF-203)."""
 
+import inspect
 from types import MappingProxyType
 from typing import Final
 
@@ -40,3 +41,17 @@ DEFAULT_STEP_BUDGET: Final = 800
 NO_COST: Final = MappingProxyType({"seconds": 0.0, "calls": 0, "tokens": 0})
 # the parts of a cost and of a budget (REQ-WFM-009)
 COST_KEYS: Final = ("seconds", "calls", "tokens")
+
+# the settings of a WorkflowLibrary that may be given by position, in their order
+LIBRARY_POSITIONAL: Final = ("costs", "meta", "is_owner", "pins", "graphs")
+# the parameters of WorkflowLibrary() as they were written out
+LIBRARY_SIGNATURE: Final = inspect.Signature(
+    [
+        inspect.Parameter(name, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        for name in ("self", "storage")
+    ]
+    + [
+        inspect.Parameter(name, inspect.Parameter.POSITIONAL_OR_KEYWORD, default=None)
+        for name in LIBRARY_POSITIONAL
+    ]
+)

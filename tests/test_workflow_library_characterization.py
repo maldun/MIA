@@ -534,7 +534,8 @@ EXPECTED = {
     "pins": "d8a4bedcbc6d8a34",
     "errors": "2729c40216d5e1e3",
     # re-taken: `keep` takes author, kind and entries_of by keyword (argument limit); the only signature that differs from the old code
-    "interface": "dc8f0b7f2e62a13e",
+    # F14 (owner 2026-12-23): graph_edit.keep takes its options by position again, so its signature shows *positional
+    "interface": "e217ddb29f8736f9",
     "basics": "a815c054e7291b51",
     "versions": "b2f723821d4290b4",
     "estimates": "dcff8bc4f3b95f7e",

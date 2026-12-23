@@ -264,10 +264,14 @@ def _drop(number: Any, quote: str, passage: Any) -> Json:
     return {"n": number, "quote": quote[:DROPPED_QUOTE_CHARS], "reason": reason}
 
 
-def _sources(answer: Json, passages: Any) -> tuple[list[Json], list[Json]]:
+def _numbered(passages: Any) -> dict[Any, Json]:
+    """The passages by their number."""
+    listed: Any = passages if is_list(passages) else []
+    return {p.get("n"): p for p in listed if is_dict(p)}
+
+
+def _sources(answer: Json, by_number: dict[Any, Json]) -> tuple[list[Json], list[Json]]:
     """The cited sources that hold, and those that are dropped."""
-    numbered: Any = passages if is_list(passages) else []
-    by_number = {p.get("n"): p for p in numbered if is_dict(p)}
     cited: Any = answer.get("sources")
     kept: list[Json] = []
     dropped: list[Json] = []
@@ -316,9 +320,11 @@ def _unknown(text: str, dropped: list[Json], extra: Json, draft: str = "") -> Js
 
 
 def _anchor(answer: Any, passages: Any) -> Json:
+    # numbered before the answer is looked at: a number that cannot be a key is an error
+    by_number = _numbered(passages)
     if not is_dict(answer):
         return _unknown(NO_ANSWER, [], {})
-    kept, dropped = _sources(answer, passages)
+    kept, dropped = _sources(answer, by_number)
     text, status = str(answer.get("answer", "")).strip(), answer.get("status")
     extra = _bare_value(answer, kept)
     if status != "answered" or not text:

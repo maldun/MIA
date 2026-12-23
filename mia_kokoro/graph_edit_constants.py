@@ -20,3 +20,6 @@ HEADER_FIELDS: Final = ("categories", "relations", "budget")
 KIND_HEADER_FIELDS: Final = MappingProxyType({"context": HEADER_FIELDS})
 # the status of a refused save (IF-104 v2)
 UNPROCESSABLE: Final = 422
+
+# keep: the options that may be given by position, in their order
+KEEP_POSITIONAL: Final = ("author", "kind", "entries_of")

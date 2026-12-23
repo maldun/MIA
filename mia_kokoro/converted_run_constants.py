@@ -10,3 +10,21 @@ from typing import Final
 DEFAULT_BUDGET_SECONDS: Final = 300
 # the hex digits of the id of a run that was given none
 RUN_ID_HEX_CHARS: Final = 8
+
+# run_converted: the options that may be given by position, in their order
+CONVERT_POSITIONAL: Final = (
+    "model",
+    "tools",
+    "skills_dir",
+    "library_dir",
+    "runs_dir",
+    "skill_changes",
+    "functions",
+    "sandbox",
+    "broker_factory",
+    "tool_calls",
+    "door_tools",
+    "should_stop",
+    "run_id",
+    "graph",
+)

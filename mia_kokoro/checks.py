@@ -145,6 +145,7 @@ from .checks_constants import (
 from .checks_constants import UNITS as _UNITS
 from .checks_constants import WEEKDAYS as _WEEKDAYS
 from .json_types import Json, is_dict, is_sequence
+from .keywords import add_positional
 from .sandbox import Operation
 from .schema_check import check as check_schema
 
@@ -222,11 +223,18 @@ def _declare(function: Any, parameters: Mapping[str, Any]) -> None:
     )
 
 
-def _keywords(function: Any, given: Json, known: Mapping[str, Any]) -> Json:
-    """The settings of a check: the defaults, then what was given by name.
+def _keywords(
+    function: Any,
+    positional: tuple[Any, ...],
+    given: Json,
+    known: Mapping[str, Any],
+) -> Json:
+    """The settings of a check: the defaults, then what was given.
 
-    A name the check does not know is refused as Python refuses it.
+    By position they come in the order of `known`. A name the check does not know is
+    refused as Python refuses it.
     """
+    given = add_positional(function.__qualname__, tuple(known), positional, given)
     for key in given:
         if key not in known:
             raise TypeError(
@@ -886,7 +894,9 @@ _DATE_FACTS = (
 )
 
 
-def date_claim(kind: Any, date: Any = None, weekday: Any = None, **extra: Any) -> Json:
+def date_claim(
+    kind: Any, date: Any = None, weekday: Any = None, *positional: Any, **extra: Any
+) -> Json:
     """Calendar facts, with the data already in fields.
 
     Reading dates from prose is the model's job, checking them is code's.
@@ -896,7 +906,7 @@ def date_claim(kind: Any, date: Any = None, weekday: Any = None, **extra: Any) -
     by name.
     """
     name = "date_claim"
-    fields = _keywords(date_claim, extra, DATE_FIELDS)
+    fields = _keywords(date_claim, positional, extra, DATE_FIELDS)
     fields.update(date=date, weekday=weekday)
     fact = next((check for known, check in _DATE_FACTS if known == kind), None)
     if fact is None:
@@ -1325,9 +1335,13 @@ def make_web_confirm(
     name = "web_confirm"
 
     def web_confirm(
-        entities: Any, facts: Any = None, claim: Any = None, **extra: Any
+        entities: Any,
+        facts: Any = None,
+        claim: Any = None,
+        *positional: Any,
+        **extra: Any,
     ) -> Json:
-        settings = _keywords(web_confirm, extra, WEB_CONFIRM_DEFAULTS)
+        settings = _keywords(web_confirm, positional, extra, WEB_CONFIRM_DEFAULTS)
         entities = _clean_list(entities)
         facts = _clean_list(facts if facts is not None else entities)
         if not entities or not facts:
@@ -1552,10 +1566,14 @@ def make_script_check(
     name = "script_web" if web else "script"
 
     def script_check(
-        script: Any, data: Any = None, expect: Any = None, **extra: Any
+        script: Any,
+        data: Any = None,
+        expect: Any = None,
+        *positional: Any,
+        **extra: Any,
     ) -> Json:
         call = {
-            **_keywords(script_check, extra, SCRIPT_CHECK_DEFAULTS),
+            **_keywords(script_check, positional, extra, SCRIPT_CHECK_DEFAULTS),
             "script": script,
             "data": data,
         }

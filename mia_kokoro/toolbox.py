@@ -73,10 +73,11 @@ from .constants import (
     REFUSED,
     SHIPPED_AUTHOR,
     SHIPPED_EVIDENCE,
+    TOOLBOX_POSITIONAL,
     TRUST,
 )
 from .json_types import Json, is_dict
-from .keywords import check_keywords
+from .keywords import add_positional, check_keywords
 
 __all__ = [
     "CONTROLS",
@@ -247,6 +248,7 @@ class Toolbox:
         library: _Library,
         is_owner: Callable[[str], bool],
         events: _Events,
+        *positional: Any,
         **options: Unpack[ToolboxOptions],
     ) -> None:
         """Make the toolbox on a library.
@@ -256,12 +258,17 @@ class Toolbox:
         `shipped_author`, `shipped_evidence` and `reason_imported` are the settings of
         that name (REQ-KOK-037).
         """
-        check_keywords("Toolbox.__init__", options, ToolboxOptions.__optional_keys__)
+        given = ToolboxOptions(
+            **add_positional(
+                "Toolbox.__init__", TOOLBOX_POSITIONAL, positional, options
+            )
+        )
+        check_keywords("Toolbox.__init__", given, ToolboxOptions.__optional_keys__)
         self.library, self.is_owner, self.events = library, is_owner, events
-        self.trusted_code = options.get("trusted_code", True)
-        self.shipped_author = options.get("shipped_author", SHIPPED_AUTHOR)
-        self.shipped_evidence = options.get("shipped_evidence", SHIPPED_EVIDENCE)
-        self.reason_imported = options.get("reason_imported", REASON_IMPORTED)
+        self.trusted_code = given.get("trusted_code", True)
+        self.shipped_author = given.get("shipped_author", SHIPPED_AUTHOR)
+        self.shipped_evidence = given.get("shipped_evidence", SHIPPED_EVIDENCE)
+        self.reason_imported = given.get("reason_imported", REASON_IMPORTED)
 
     def _latest(self, tid: str) -> Json:
         self._known(tid)
@@ -373,7 +380,8 @@ class Toolbox:
         if self.library.get_meta(tid).get("shipped"):
             raise ToolboxError(
                 "not_exportable",
-                f"{tid} ships with the core and has no code text to export.",
+                f"{tid} ships with {self.shipped_author} and has no code text to"
+                " export.",
             )
         return json.dumps(self._latest(tid)["doc"], sort_keys=True)
 

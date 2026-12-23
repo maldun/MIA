@@ -23,12 +23,13 @@ from .graph_edit_constants import (
     CONNECTION_OPS,
     EDITOR_OPS,
     HEADER_FIELDS,
+    KEEP_POSITIONAL,
     KIND_HEADER_FIELDS,
     STEP_OPS,
     UNPROCESSABLE,
 )
 from .json_types import Json, is_dict, is_list
-from .keywords import check_keywords
+from .keywords import add_positional, check_keywords
 from .storage import Storage, StorageError
 
 __all__ = [
@@ -398,6 +399,7 @@ def keep(
     graph_id: str,
     stored: Json,
     graph: Json,
+    *positional: Any,
     **made: Unpack[KeptAs],
 ) -> tuple[int, int, bool] | None:
     """Keep `graph` as the version after `stored` with its record of changes.
@@ -409,8 +411,9 @@ def keep(
         (new version, number of entries, whether the record was written), or None when
         the content is the same.
     """
-    check_keywords("keep", made, (), KeptAs.__required_keys__)
-    author, kind, entries_of = made["author"], made["kind"], made["entries_of"]
+    given = add_positional("keep", KEEP_POSITIONAL, positional, made)
+    check_keywords("keep", given, (), KeptAs.__required_keys__)
+    author, kind, entries_of = given["author"], given["kind"], given["entries_of"]
     rules = graph_rule_set.rule_report(graph)
     if rules:
         raise RefusedError(UNPROCESSABLE, "rules_broken", rules=rules)

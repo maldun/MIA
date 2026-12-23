@@ -34,7 +34,7 @@ from typing import (
 from . import events as ev
 from .constants import MIN_PARALLEL_ITEMS
 from .json_types import Json, is_dict, is_sequence
-from .keywords import check_keywords
+from .keywords import add_positional, check_keywords
 from .pipeline_constants import (
     BRIEF_CHARS,
     CHARS_PER_TOKEN,
@@ -59,6 +59,8 @@ from .pipeline_constants import (
     PROBLEMS_TOLD,
     QUESTION_CHARS,
     RUN_ID_BYTES,
+    RUN_POSITIONAL,
+    RUNNER_POSITIONAL,
     SCRIPT_TIMEOUT,
     SECONDS_DIGITS,
     STOP_DETAIL_CHARS,
@@ -473,6 +475,7 @@ class Runner:
         tools: Mapping[str, Any] | None = None,
         functions: Mapping[str, Callable[..., Any]] | None = None,
         run_log: RunLogPort | None = None,
+        *positional: Any,
         **extra: Unpack[RunnerOptions],
     ) -> None:
         """Set up a runner.
@@ -483,33 +486,42 @@ class Runner:
             tools: {name: callable | Tool}.
             functions: {name: callable}.
             run_log: The log the runs are written to, or None.
+            *positional: Options in the order of RUNNER_POSITIONAL.
             **extra: See `RunnerOptions`.
         """
-        check_keywords("Runner.__init__", extra, RunnerOptions.__optional_keys__)
-        self.max_input_tokens = extra.get("max_input_tokens", DEFAULT_MAX_INPUT_TOKENS)
+        given = RunnerOptions(
+            **add_positional("Runner.__init__", RUNNER_POSITIONAL, positional, extra)
+        )
+        check_keywords("Runner.__init__", given, RunnerOptions.__optional_keys__)
+        self.max_input_tokens = given.get("max_input_tokens", DEFAULT_MAX_INPUT_TOKENS)
         self.model = model
         self.tools = _as_tools(tools)
-        self.tool_calls = extra.get("tool_calls")
-        self.door_tools = dict(extra.get("door_tools") or {})
-        self.run_events = extra.get("run_events")
+        self.tool_calls = given.get("tool_calls")
+        self.door_tools = dict(given.get("door_tools") or {})
+        self.run_events = given.get("run_events")
         self.tools.update(
             {name: Tool(None, key) for name, key in self.door_tools.items()}
         )
         self.functions = dict(functions or {})
         self.run_log = run_log
-        self.environment = extra.get("environment")
-        self.strict_events = extra.get("strict_events", False)
-        self.store = extra.get("store")
-        self.store_texts = extra.get("store_texts") or _keeps_texts
-        self.sandbox = extra.get("sandbox")
-        self.broker_factory = extra.get("broker_factory")
-        self.rng = extra.get("rng") or secrets.SystemRandom()
-        self.clock = extra.get("clock", time.monotonic)
-        self.default_user = extra.get("default_user", "mia")
+        self.environment = given.get("environment")
+        self.strict_events = given.get("strict_events", False)
+        self.store = given.get("store")
+        self.store_texts = given.get("store_texts") or _keeps_texts
+        self.sandbox = given.get("sandbox")
+        self.broker_factory = given.get("broker_factory")
+        self.rng = given.get("rng") or secrets.SystemRandom()
+        self.clock = given.get("clock", time.monotonic)
+        self.default_user = given.get("default_user", "mia")
 
     # -- public ----
     def run(
-        self, skill: Json, graph: Json, inputs: Any, **extra: Unpack[RunOptions]
+        self,
+        skill: Json,
+        graph: Json,
+        inputs: Any,
+        *positional: Any,
+        **extra: Unpack[RunOptions],
     ) -> RunResult:
         """Run the pipeline `graph` of `skill` on `inputs`.
 
@@ -517,32 +529,36 @@ class Runner:
             skill: The skill (settings, prompts, schemas, budget).
             graph: The pipeline.
             inputs: What the run was started with ("$input" in the pipeline).
+            *positional: Options in the order of RUN_POSITIONAL.
             **extra: See `RunOptions`.
 
         Raises:
             PipelineError: If the pipeline is not valid, or the task reaches the
                 internet and a chat message started it.
         """
-        check_keywords("Runner.run", extra, RunOptions.__optional_keys__)
-        if extra.get("started_by", "message") == "message" and reaches_internet(skill):
+        given = RunOptions(
+            **add_positional("Runner.run", RUN_POSITIONAL, positional, extra)
+        )
+        check_keywords("Runner.run", given, RunOptions.__optional_keys__)
+        if given.get("started_by", "message") == "message" and reaches_internet(skill):
             raise PipelineError(
                 f"'{skill.get('name')}' reaches the internet and starts only by a"
                 " command, not by a chat message"
             )
         hooks = _Hooks(
-            extra.get("on_event"),
-            extra.get("should_stop"),
-            extra.get("ask"),
-            {**self.functions, **(extra.get("functions") or {})},
-            {**self.tools, **_as_tools(extra.get("tools"))},
-            extra.get("user", self.default_user),
+            given.get("on_event"),
+            given.get("should_stop"),
+            given.get("ask"),
+            {**self.functions, **(given.get("functions") or {})},
+            {**self.tools, **_as_tools(given.get("tools"))},
+            given.get("user", self.default_user),
         )
         problems = validate_pipeline(
             graph, tools=hooks.tools, functions=hooks.functions, skill=skill
         )
         if problems:
             raise PipelineError("; ".join(problems))
-        run = self._start_log(skill, graph, inputs, extra.get("task"))
+        run = self._start_log(skill, graph, inputs, given.get("task"))
         ctx: Json = {"input": inputs}
         st = _State(self, skill, ctx, hooks, run)
         with ev.activate(st.stream):
