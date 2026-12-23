@@ -13,7 +13,7 @@
 - Deviations: `audit` (dependency goal); REQ-KOK-048 (TC-KOK-014) stays open, building a context is not described (F6).
 - New, all low: F16 to F18.
 
-Proposed by: Claude Sonnet 5.6, 2026-12-23.   Approved by: –
+Proposed by: Claude Sonnet 5.6, 2026-12-23.   Approved by: Mal'Dun Finsterschreck, 2026-12-23 (verdict with `audit`, REQ-KOK-048 staying open and F16 to F18 accepted; merge requested; recorded by Claude at their request)
 
 ## Second re-verification 2026-12-23 (`2961b529..2f1ba60d`)
 
