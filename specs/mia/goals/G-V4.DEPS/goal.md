@@ -13,7 +13,8 @@ Opened 2026-12-23 by the owner ("open the dependency goal"). Scope and place fro
 - Line of work: goal/v4.deps
 - Branch point: `goal/v4.kokoro` at `9d7c9240`; merges back before KOKORO.REPO
 - Subgoals: –
-- Status: Proposed
+- Status: Agreed
+- History: Agreed confirmed in Emacs on 2026-12-23
 
 ## Outcome criteria
 | ID | Expected outcome | Derived from |
