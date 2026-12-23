@@ -181,3 +181,11 @@ TC-KOK-009 and TC-KOK-013 new; TC-IF-410 real side on MIA's access check; protec
 - **Later the same day:** A-368 installed by the owner. The model-name gap under "Open" is fixed (owner: fix now): a stored graph chooses the model as the unstored run does. A graph stored earlier from a skill that names only `model.name` runs on the default model until it is saved again (no skill of MIA does that). Where a transform replacement is recorded: owner chose to write a requirement, A-369, installed by the owner 2026-12-22.
 - `test_editplus_browser` TC-GA-163 errored once in the full acceptance run and passed 5 of 5 alone; cause not found.
 
+
+## FOLDER fixes after Verify: F2 to F5 and F9 (2026-12-23)
+- **F2 (`c79b8677`):** unknown and missing keywords raise `TypeError` again: `Runner`, `Runner.run`, `RunLog.start`, `Library.add_case`, `EventStream`, `emit`, `context_builder.build`, `checked`, `judge`, `record_of`, `node_collect`. `record_of` requires `settings` again, as before the move. Searched all `**Unpack` signatures and all new `*args`/`**extra` ones against `goal/v4.kokoro`: the rest refuse unknown keywords already. The private `Runner._emit` is not changed. `keywords` joins the runner's own parts in the REQ-RUN-012 import list (`tests/test_runner_interfaces.py`).
+- **F3 (`4ffa7f26`):** `hasattr` instead of `isinstance`, so a `chat_with_usage` forwarded by `__getattr__` is counted.
+- **F4 (`56a6a751`):** a record file that does not hold a list raises `TypeError` and is kept.
+- **F5 (`49ae8cb5`):** the runner raises the recursion limit by its own extra frames. Measured in bubblewrap: parent 996, before the fix 990, after it 996. The podman backend was not measured.
+- **F9 (`6d2198e6`):** CON-1 `doc` line; `check_sysml.sh` and `check_sysml_model.py` clean.
+- **Checks:** new `tests/test_kokoro_parent_behaviour.py` red first (16 failures), then green at each commit; root suite OK; acceptance and contract red only `quality` (`audit`) and TC-RCX-013; gate in a lowercase folder only `audit`. No model, prompt, skill or suite changed, so no eval run.
