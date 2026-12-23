@@ -189,3 +189,10 @@ TC-KOK-009 and TC-KOK-013 new; TC-IF-410 real side on MIA's access check; protec
 - **F5 (`49ae8cb5`):** the runner raises the recursion limit by its own extra frames. Measured in bubblewrap: parent 996, before the fix 990, after it 996. The podman backend was not measured.
 - **F9 (`6d2198e6`):** CON-1 `doc` line; `check_sysml.sh` and `check_sysml_model.py` clean.
 - **Checks:** new `tests/test_kokoro_parent_behaviour.py` red first (16 failures), then green at each commit; root suite OK; acceptance and contract red only `quality` (`audit`) and TC-RCX-013; gate in a lowercase folder only `audit`. No model, prompt, skill or suite changed, so no eval run.
+
+## FOLDER fixes after the re-verification: F7, F8, F12, F14 and a README example (2026-12-23)
+- **Owner:** fix F7, F8, F12, F14; add a very simple lookup example with its command line to the README.
+- **F8 (`3ad3395d`):** the root `__init__.py` is deleted, `MIA` is a namespace package. A regular `MIA` package elsewhere on `sys.path` (an old checkout) would now win over it. No container was built.
+- **README (`fce386e7`):** "A first skill: look something up": it reads its source from a text file (a web search needs SearXNG). Its test runs it with a stand-in model; run once against `gemma4:12b-it-qat` on 2026-12-23, output as the README shows. It does not cover building a context (F6).
+- **F7, F12, F14 (`2ae79d32`):** unhashable passage numbers raise as before; the export message uses `shipped_author` (default "MIA"), because TC-KOK-008 forbids the literal in the core; options can be given by position again (`keywords.add_positional`). The `interface` digest of the workflow library test changes because `keep` shows `*positional`.
+- **Checks (implementer's own, before the last README line change):** root suite 3093 OK; acceptance red only `quality` (`audit`) and TC-RCX-013; gate only `audit`.

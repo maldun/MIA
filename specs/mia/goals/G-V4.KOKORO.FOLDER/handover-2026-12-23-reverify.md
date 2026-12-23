@@ -12,3 +12,6 @@ Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro-folder`,
 4. Update the report, then gate, then Commit into `goal/v4.kokoro`.
 
 What was fixed: `../G-V4.KOKORO/implementation-log.md`, last section. Open for the owner: `handover-2026-12-23.md`, except the approval of REQ-KOK-046: given and recorded on 2026-12-23.
+
+## Second round, 2026-12-23
+The first re-verification is done (report). After it: `3ad3395d` (F8), `fce386e7` (README example), `2ae79d32` (F7, F12, F14). These three are not verified. Next: a fresh verifier checks them and re-runs the automated checks, then the gate.

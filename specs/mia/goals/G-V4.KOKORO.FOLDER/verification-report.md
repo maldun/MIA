@@ -14,6 +14,20 @@
 
 Proposed by: Claude Sonnet 5.6, 2026-12-23.   Approved by: –
 
+## Owner decisions after the re-verification (questionnaire, 2026-12-23; recorded by Claude)
+| Item | Decision |
+|---|---|
+| `audit` | accepted as open until the dependency goal |
+| REQ-KOK-048 / F6 | wanted: a very simple lookup example with its command line in the README (added after this report; building a context is still not described) |
+| A-359, A-360 (F10) | owner confirms they installed them |
+| TC-KOK-015 (F15) | new scenario approved (`review-log.md`) |
+| F7, F8, F12, F14 | fix (done after this report, **not yet verified**) |
+| F11 | not selected for a fix: stays as history |
+| Error class names | stay as they are |
+| `ruff.toml`, `tools/quality_gate.sh`, `stages.yaml` | accepted |
+
+The verdict above covers `2961b529`. The later commits `3ad3395d`, `fce386e7`, `2ae79d32` need a verification of their own before the gate.
+
 ## Re-verification 2026-12-23
 
 ### Automated checks
