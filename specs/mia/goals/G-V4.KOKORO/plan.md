@@ -15,7 +15,7 @@ Line of work `goal/v4.kokoro` (worktree `.claude/worktrees/goal-v4-kokoro`), mer
 - **Feedback slices:** none of their own (proposal): what users see does not change (OC-1). The owner's looks are the relax checkpoint after T-00 and the gates of SEAMS (after T-06), FOLDER (after T-18) and REPO; the hello agent is what a second agent's developer sees (OC-2).
 - **Living prototype (M46):** `prototype/status.md`; first run in Explore (round 01, validated 2026-12-11); the reuse map is signed. Every task sets its `status.md` rows from `working` to `real` (task, commit, date).
 - **Source of each fact (P26):** `requirements.md` of this folder → the generated block of `specs/mia/architecture.sysml` (`tools/gen_node_requirements_model.py`); links written by hand in `architecture.sysml`: `KokoroCore` (`mia.kokoro`, parts `services`, `graphWeb`), port defs and connections of IF-406 to IF-411, satisfy and allocate. `bash tools/check_sysml.sh` and `python3 -I tools/check_sysml_model.py .` after every change of a `.sysml` file.
-- **DEP-6 pin (skills at the plan gate):** the installed skills carry no git data; fingerprints of 2026-12-20 (sha256 of the sorted file hashes, first 16 digits): `dev-workflow` `f974788f25245657`, `implement-phase` `fcf5116219f72438`. **Open for the owner:** the `my-claude-skills` commit these were installed from, written here before the gate.
+- **DEP-6 pin (skills at the plan gate):** the installed skills carry no git data; fingerprints of 2026-12-20 (sha256 of the sorted file hashes, first 16 digits): `dev-workflow` `f974788f25245657`, `implement-phase` `fcf5116219f72438`. Installed from `my-claude-skills` commit `94813f4` (by commit date, fingerprints not reproduced; D-1031).
 
 ## Before T-00 (Plan, not a task)
 1. **References at the cut (A-351, TR-KOKORO-008 to 010):** now: the corpus counted, the recording tool and the checks TC-KOK-010, 011, 017 written (red: no reference). **The cut** (owner, 2026-12-20): `goal/v4` merged into this branch once more, with every G-V4 subgoal that KOKORO waits for already in it. G-V4.CTXQUALITY, G-V4.GRAPHAPI.CODE and G-V4.GRAPHAPI.SWITCH come after KOKORO (all three in early phases, none implemented); CTXQUALITY uses the separated core as its benchmark. Like CHATPIPE, they do not hold the cut. KOKORO keeps today's trust rules (TC-KOK-012 as approved) and the old runner wired (T-05). At the cut, before T-00: the references recorded on this branch (store reading, replay corpus, model requests and results on a scripted model) and installed by the owner. No real model; protected once installed. A merge of `goal/v4` that changes MIA's requests after the recording and before T-00 means a new recording.
@@ -162,8 +162,8 @@ Each moves its reuse-map row into `mia_kokoro/` (structure only), brings the mov
 Written when REPO starts, after FOLDER's gate: the core in `https://github.com/maldun/MIA-Kokoro` with the same gate (T-21), MIA names one tag or commit and moves only with a decision record (T-22, TC-KOK-016), OC-1 and OC-5 checked from the new repository (T-23). Only the owner pushes. TC-KOK-019 (a module rebuilt from its specification) is Verify's.
 
 ## Open for the owner before the plan gate
-- DEP-6: the `my-claude-skills` commit (see above).
+- DEP-6: done, commit `94813f4` (D-1031).
 - The substitute for the current-state deployment and "no feedback slices of their own" (both proposals).
-- D numbers for the decisions waiting since 2026-12-14 and 2026-12-19 (needs a new D block).
+- D numbers: done, D-1025 to D-1031 (`../../review-log.md`).
 - The Agreement boxes in `goal.md`, then the subgoal records SEAMS, FOLDER, REPO; `decomposition.yaml` entries for IF-406 to 411 now or at REPO (`A-321-note.md`).
 - `Status:` of `test-spec.md` and `test-requirements.md`.
