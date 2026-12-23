@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +49,18 @@ class Layout(unittest.TestCase):
         for name in MOVED:
             with open(os.path.join(REPO, name + ".py"), encoding="utf-8") as handle:
                 self.assertLess(len(handle.read().splitlines()), 40, "the root %s.py is a stand-in, the code is in the package" % name)
+
+
+class NamespacePackage(unittest.TestCase):
+    def test_a_checkout_named_mia_starts_without_a_root_init_file(self):
+        """F8: MIA is a namespace package, so no checker takes the folder's name for a module name.
+        Example: a folder MIA/ that links to the checkout -> python -m MIA --version exits 0; no __init__.py at the root."""
+        self.assertFalse(os.path.exists(os.path.join(REPO, "__init__.py")))
+        with tempfile.TemporaryDirectory() as folder:
+            os.symlink(REPO, os.path.join(folder, "MIA"))
+            done = subprocess.run([sys.executable, "-B", "-m", "MIA", "--version"], cwd=folder, capture_output=True, text=True, timeout=120)
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        self.assertTrue(done.stdout.strip())
 
 
 class SandboxRunner(unittest.TestCase):
