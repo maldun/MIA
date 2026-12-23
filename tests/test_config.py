@@ -25,17 +25,19 @@ NOT_OPTIONS = {"options", "profile", "EDITOR_TOKEN_INFO",
                "MIA_PROXY_TRUST",          # Flask app.config of accounts_api.py (D-120 Q1)
                "budget", "model_pin",      # options of one workflow run in run_workflow.py, not of the file (D-120 Q1)
                "measured",                 # the settings dict of context_builder.build (a test seam; the pairs are the constant MEASURED, REQ-CGB-030)
-               "root", "data_dir", "database_url", "author", "trusted_code"}      # the settings dict of kokoro_setup.build: an agent's own, not the file of MIA (G-V4.KOKORO prototype)
+               "root", "data_dir", "database_url", "author", "trusted_code",
+               "shipped_author", "shipped_evidence", "reason_imported", "default_user", "unreachable_text", "store_name"}      # the settings dict of kokoro_setup.build: an agent's own, not the file of MIA (G-V4.KOKORO prototype)
 
 
 def options_read_by_the_code():
     constants = {}
-    for line in open(os.path.join(REPO, "constants.py"), encoding="utf-8"):
-        match = re.match(r'(\w+_KEY)\s*=\s*"(\w+)"', line)
-        if match:
-            constants[match.group(1)] = match.group(2)
+    for path in ("constants.py", os.path.join("mia_kokoro", "constants.py")):      # MIA's keys and the core's
+        for line in open(os.path.join(REPO, path), encoding="utf-8"):
+            match = re.match(r'(\w+_KEY)\s*=\s*"(\w+)"', line)
+            if match:
+                constants[match.group(1)] = match.group(2)
     found = {}
-    for path in glob.glob(os.path.join(REPO, "*.py")) + glob.glob(os.path.join(REPO, "tools", "*.py")):
+    for path in glob.glob(os.path.join(REPO, "*.py")) + glob.glob(os.path.join(REPO, "mia_kokoro", "*.py")) + glob.glob(os.path.join(REPO, "tools", "*.py")):
         text = open(path, encoding="utf-8").read()
         for match in re.finditer(r"""(?:cfg|config|options|settings|opts|self\._cfg|cfg_dict)\.get\(\s*(?:["'](\w+)["']|CONST\.(\w+_KEY)|(\w+_KEY))""", text):
             key = match.group(1) or constants.get(match.group(2) or match.group(3))

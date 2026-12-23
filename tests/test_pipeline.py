@@ -134,7 +134,7 @@ class RunLogTests(unittest.TestCase):
     def test_runs_and_feedback(self):
         with tempfile.TemporaryDirectory() as folder:
             log = RunLog(folder)
-            run = log.start("chat", "chat", 1, "chat", 1, "m", {"text": "x" * 30000})
+            run = log.start("chat", "chat", 1, pipeline="chat", pipeline_version=1, model="m", input={"text": "x" * 30000})
             run.event({"kind": "start"})
             run.finish("done", {"answer": "hi"}, 1.2345)
             log.add_feedback(run.id, "thumb", "up", "nice")

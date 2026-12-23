@@ -11,7 +11,10 @@ import ast
 import importlib
 import json
 import os
+import re
+import shutil
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = HERE
@@ -84,11 +87,39 @@ class Access:
         return None
 
 
+# The hello agent's own library (A-360, REQ-KOK-038): the pipelines its six steps run and the nodes they use, copied from the shared `library/` by the ids
+# below and what they use; MIA's entries (code.converse, chat, rule.speech.*, check.script_web, the voice lines) are not among them, so its records hold no word of MIA.
+NEUTRAL_PIPELINES = ("verify.single", "context.build", "extract.llm")
+_neutral_library = []
+
+
+def neutral_library():
+    """the path of a folder with the entries of NEUTRAL_PIPELINES and the nodes they use (made once per process in the temp dir, outside every `work` folder)"""
+    if not _neutral_library:
+        source, folder = os.path.join(REPO, "library"), tempfile.mkdtemp(prefix="kok-library-")
+        todo, seen = list(NEUTRAL_PIPELINES), set()
+        while todo:
+            entry = todo.pop()
+            name, _at, version = entry.partition("@")
+            for kind in ("pipelines", "nodes"):
+                folder_of = os.path.join(source, kind, name)
+                for file in ([version + ".json"] if version else sorted(os.listdir(folder_of))) if os.path.isdir(folder_of) else []:
+                    if (kind, name, file) in seen:
+                        continue
+                    seen.add((kind, name, file))
+                    os.makedirs(os.path.join(folder, kind, name), exist_ok=True)
+                    shutil.copy(os.path.join(folder_of, file), os.path.join(folder, kind, name, file))
+                    with open(os.path.join(folder_of, file), encoding="utf-8") as handle:
+                        todo += re.findall(r'"use":\s*"([^"]+@\d+)"', handle.read())
+        _neutral_library.append(folder)
+    return _neutral_library[0]
+
+
 def build(test, work, *, tables=(), parts=(), model=None, is_owner=None, access=None, **settings):
-    """IF-406 v2 `build` with the core's own folders for skills and library; the check fails with its task while the set-up is missing.
+    """IF-406 v2 `build` with the core's own skills folder and the neutral library of the hello agent; the check fails with its task while the set-up is missing.
     `is_owner` alone is wrapped into an `Access` (IF-410 v2), so the checks that only name the owner stay as written"""
     setup = need(test, module("kokoro_setup"), "the set-up of the core (kokoro_setup.build)", "SEAMS T-02")
-    settings = dict({"data_dir": work, "root": work, "skills_dir": os.path.join(REPO, "skills"), "library_dir": os.path.join(REPO, "library")}, **settings)
+    settings = dict({"data_dir": work, "root": work, "skills_dir": os.path.join(REPO, "skills"), "library_dir": neutral_library()}, **settings)
     return setup.build(settings, model=model or ScriptedModel(), tables=list(tables), parts=list(parts),
                        access=access if access is not None or is_owner is None else Access(is_owner))
 
@@ -136,10 +167,32 @@ def imports_of(path):
     return names
 
 
+def web_part_imports(path):
+    """the imports of the subpackage `mia_kokoro.web` in a file (A-365): the graph web part lives there, and `imports_of` gives only top-level names"""
+    with open(path, encoding="utf-8") as handle:
+        tree = ast.parse(handle.read())
+    named = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            named += [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = ("mia_kokoro." if node.level else "") + (node.module or "")
+            named += [(base.rstrip(".") + "." + a.name) for a in node.names]
+        elif isinstance(node, ast.Call):
+            func = node.func
+            called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+            if called in ("import_module", "__import__") and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                text = node.args[0].value
+                named.append("mia_kokoro." + text.lstrip(".") if text.startswith(".") else text)
+    return sorted({name for name in named if (name + ".").startswith("mia_kokoro.web.")})
+
+
 def violations(files):
     """[(file, what)]: an import of MIA's agent, accounts or process, an import of the graph web part, and Flask outside the graph web part"""
     found = []
     for name, path in files:
+        if os.path.basename(os.path.dirname(path)) != "web" and web_part_imports(path):
+            found.append((name, "imports %s (the graph web part)" % ", ".join(web_part_imports(path))))
         for imported in sorted(imports_of(path)):
             if imported in MIA_MODULES:
                 found.append((name, "imports %s (a module of MIA's agent or process)" % imported))

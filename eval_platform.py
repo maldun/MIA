@@ -1,33 +1,15 @@
-"""
-The harness target for a workflow of the platform (REQ-EVL-001, -004, -011): a case is one run through the interface IF-105
-(contracts/IF-105-evaluation-access.md), with the model pin, seed and temperature of the run as options. The platform is whatever provides
-IF-105: the mock in the tests, the Backend later. This module imports nothing of the platform (no runner, library or store), only the standard library.
+"""eval_platform moved into the package mia_kokoro (G-V4.KOKORO.FOLDER T-16): the harness target for workflows.
+This file stays so that the old name keeps working (`import eval_platform`, `from . import eval_platform` in the package MIA, a loader that reads this path): it is the very
+same module object as mia_kokoro.eval_platform. It imports by name, so that nothing here is a dependency of the module (REQ-RUN-047)."""
+import importlib
+import os
+import sys
 
-suite.json target: {"kind": "workflow", "workflow": "lookup", "version": 1, "status_field": "status", "budget": {...}}
-The status of a case is the output field `status_field` of a run that ended `done`; any other end is "error:<status>".
-"""
+_folder = os.path.dirname(os.path.abspath(__file__))
+if not __package__ and _folder not in sys.path:
+    sys.path.append(_folder)      # last: the package is found also where only this file was loaded, by its path (the loaders of the contract suites)
 
-
-class WorkflowTarget:
-    def __init__(self, platform, pin_of):
-        """platform: a provider of IF-105; pin_of: a function that gives the pin of the running harness ({"id", "name", "digest", "seed", "temperature"});
-        IF-105 takes the pin id (e.g. "MP-light") as `model_pin`, the name is only the model tag (Verify F2)"""
-        self.platform, self._pin_of = platform, pin_of
-
-    def options(self, variant, suite):
-        pin = self._pin_of()
-        if not pin or any(pin.get(k) is None for k in ("id", "seed", "temperature")):
-            raise ValueError("a workflow suite needs a pin with id, seed and temperature")
-        options = {"model_pin": pin["id"], "seed": pin["seed"], "temperature": pin["temperature"]}
-        budget = variant.get("budget") or suite.target.get("budget")
-        if budget:
-            options["budget"] = dict(budget)
-        return options
-
-    def __call__(self, case, variant, suite):
-        target = suite.target
-        result = self.platform.run_case(target["workflow"], target["version"], case["input"], self.options(variant, suite))
-        field = target.get("status_field", "status")
-        outputs = result.get("outputs") or {}
-        status = outputs.get(field) if result["status"] == "done" and field in outputs else "error:" + (result["status"] if result["status"] != "done" else "no_" + field)
-        return status, {"outputs": outputs, "run_id": result["run_id"], "cost": result.get("cost") or {}, "events": len(result.get("events") or [])}
+_module = importlib.import_module(".mia_kokoro.eval_platform" if __package__ else "mia_kokoro.eval_platform", __package__ or None)
+# a loader that executes this file under another name (spec_from_file_location) gets the attributes too
+globals().update({k: v for k, v in vars(_module).items() if k not in ("__name__", "__file__", "__spec__", "__loader__", "__package__", "__builtins__")})
+sys.modules[__name__] = _module

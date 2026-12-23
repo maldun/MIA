@@ -13,6 +13,7 @@ from flask import Flask                      # noqa: E402
 import accounts                              # noqa: E402
 import graph_api_v2                          # noqa: E402
 import graph_edit                            # noqa: E402
+import mia_graph_web                         # noqa: E402
 import graph_service                         # noqa: E402
 import graph_model                           # noqa: E402
 from markers import mark                     # noqa: E402
@@ -29,6 +30,16 @@ class Down:
 
     def ids(self, table):
         raise OSError("down")
+
+
+class NobodyLoggedIn:
+    """MIA's check with the accounts switch off (IF-410 v2): no request has an account"""
+
+    def account_of(self, request):
+        return None
+
+    def is_owner(self, account):
+        return True
 
 
 class StoreSetting(unittest.TestCase):
@@ -107,7 +118,8 @@ class Provider(unittest.TestCase):
         """Example: the blueprint on an app without the guard (accounts switched off) -> /api/v2/me 401 unauthenticated."""
         # Given the v2 routes on an app that sets no account
         app = Flask(__name__)
-        app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(self.backend, "files", lambda a: True, lambda: [ORIGIN]))
+        app.register_blueprint(mia_graph_web.in_mias_words(
+            graph_api_v2.create_graph_v2_blueprint(self.backend, "files", NobodyLoggedIn(), lambda: [ORIGIN])))
         # When me and store are asked
         answers = [app.test_client().get(p) for p in ("/api/v2/me", "/api/v2/store")]
         # Then both need a session

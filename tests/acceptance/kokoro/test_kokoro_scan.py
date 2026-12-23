@@ -30,11 +30,13 @@ class ImportScan(unittest.TestCase):
     @mark.req("REQ-KOK-035")
     def test_the_scan_sees_every_kind_of_import(self):
         """TC-KOK-006 edge (TR-KOKORO-012): the scan fails on a planted import of each kind, so a clean result means something.
+        Also planted (A-365): `from .web import stores` and `from mia_kokoro import web`.
         Example: a static import, an import in a function body, import_module("accounts") and __import__("graph_api_v2") are all found; flask in the web part is not."""
         # Given: four files with one planted import each, and a web-part file that imports flask
         folder = tempfile.mkdtemp(prefix="kok-006-")
         planted = {"static": "import behaviour\n", "inner": "def f():\n    import persona\n", "by_name": "import importlib\nimportlib.import_module('accounts')\n",
-                   "dunder": "__import__('graph_api_v2')\n", "graph_api_v2": "import flask\n", "plain": "import json\n"}
+                   "dunder": "__import__('graph_api_v2')\n", "graph_api_v2": "import flask\n", "plain": "import json\n",
+                   "relative_web": "from .web import stores\n", "package_web": "from mia_kokoro import web\n"}
         files = []
         for name, text in planted.items():
             path = os.path.join(folder, name + ".py")
@@ -43,8 +45,8 @@ class ImportScan(unittest.TestCase):
             files.append((name, path))
         # When: the scan reads them
         found = sorted(kc.violations(files))
-        # Then: the four plants are found, flask in the web part and the plain import are not
-        self.assertEqual([name for name, _what in found], ["by_name", "dunder", "inner", "static"])
+        # Then: the six plants are found (the last two name the web part through the package, A-365), flask in the web part and the plain import are not
+        self.assertEqual([name for name, _what in found], ["by_name", "dunder", "inner", "package_web", "relative_web", "static"])
 
 
 if __name__ == "__main__":

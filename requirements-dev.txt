@@ -2,6 +2,7 @@
 # Exact pins with hashes; updated only by the owner. Resolved 2026-12-19 for Python 3.12 on Linux x86_64 against the test venv
 # (/home/maldun/prog/Python/venvs/mia312), so the packages MIA already uses keep their versions.
 # Install:  /home/maldun/prog/Python/venvs/mia312/bin/pip install --require-hashes -r requirements-dev.txt
+# types-networkx (owner approved 2026-12-20): type stubs so that pyright reads the networkx calls of the core.
 # gitleaks is a Go program, not a Python package; it runs as a container image pinned by digest (owner 2026-12-19), v8.30.1:
 #   ghcr.io/gitleaks/gitleaks@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb
 #   run:  podman run --rm --network=none -v "$PWD:/repo:ro,Z" ghcr.io/gitleaks/gitleaks@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb dir /repo
@@ -90,6 +91,8 @@ tomli_w==1.2.0 \
     --hash=sha256:188306098d013b691fcadc011abd66727d3c414c571bb01b1a174ba8c983cf90
 ty==1.5.0 \
     --hash=sha256:af44fb4ec1a86f03c1689e45428886a9c1758307ef39af094f143d067534543a
+types-networkx==3.7.0.20261220 \
+    --hash=sha256:103e03c5a61fc771ce1380c0bae55b497e9d9d7eaff0a0d7877169c91abbff75
 typing_extensions==4.16.0 \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
 urllib3==2.8.0 \

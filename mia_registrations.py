@@ -25,6 +25,13 @@ except ImportError:  # used as plain script / in tests
 common_operations.FUNCTIONS.update(behaviour.FUNCTIONS)
 
 
+# MIA's chat function: web_app.py (and the replay of a converted chat run) binds the real one per run; this placeholder makes the name known to the shipped node
+# code.converse and fails with a clear text where nobody bound it. It is in FUNCTIONS like behaviour's, but not in the registry the Core is built with, so the
+# runner's check of a chat skill without the app's binding keeps refusing as it did (TC-KOK-011 reference of the cut).
+converse = common_operations.app_built("converse")
+common_operations.FUNCTIONS["converse"] = converse
+
+
 def tables():
     """MIA's tables as the TableSet list she hands to every Storage that touches them (the layer has no default, D-973)"""
     return [record_tables.table_set(TableSet)]

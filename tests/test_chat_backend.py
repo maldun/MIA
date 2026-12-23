@@ -446,7 +446,7 @@ class ServiceTest(unittest.TestCase):
         Example: the exchange fails with UNREACHABLE -> chat_error message == UNREACHABLE; another error keeps the prefix
         """
         # Given: the model server is down
-        unreachable = importlib.import_module("MIA.pipeline_model").UNREACHABLE
+        unreachable = importlib.import_module("MIA.pipeline_model").ModelServerUnreachableError.default_text
         self.mode["error"] = unreachable
         # When: a message is sent
         self.service.send("Hi")

@@ -429,8 +429,8 @@ class SelectionTests(Base):
 class CasesAndDraftsTests(Base):
     def test_cases_are_found_by_common_tags(self):
         lib = self.lib()
-        a = lib.add_case("research", "The tower is 330 m high", ["numeric", "fact"], ["check.units@1"], "supported", {"user": "ok"})
-        lib.add_case("research", "Paris is in France", ["fact"], [], "supported")
+        a = lib.add_case("research", "The tower is 330 m high", ["numeric", "fact"], ["check.units@1"], verdict="supported", outcome={"user": "ok"})
+        lib.add_case("research", "Paris is in France", ["fact"], [], verdict="supported")
         lib.add_case("research", "unrelated", ["story"], [])
         found = lib.similar_cases(["numeric", "fact"])
         self.assertEqual([c["text"] for c in found], ["The tower is 330 m high", "Paris is in France"])

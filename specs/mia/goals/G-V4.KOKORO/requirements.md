@@ -639,15 +639,15 @@
 ### REQ-KOK-046 – The quality checks run clean on the package
 - Level: low   Subject: KokoroCore
 - Group: QV
-- Text: The code of `mia_kokoro` shall pass every automatic check of the standard in every task and in Verify, with no finding, no raised limit and no exception.
+- Text: The code of `mia_kokoro` shall pass every automatic check of the standard in every task and in Verify, with no finding, no raised limit and no exception other than the per-file exceptions of amendment A-368 and the run of a trusted transform's code as a function object in `mia_kokoro/toolbox.py` (amendment A-370).
 - Rationale: refines HR-012 and NFR-034 (D-977, OC-3): the tools are those of DEP-5.
 - Parent: HR-012
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the one check command over `mia_kokoro` gives 0 findings with the configuration files as installed, and the files list no per-line exception (exact)
+- Acceptance criterion: the one check command over `mia_kokoro` gives 0 findings with the configuration files as installed; their only exceptions are the per-file ones of A-368, and no file lists a per-line exception; apart from the sandbox runner of A-368, the package runs code from a text at one place only, the trusted transform in `toolbox.py` (exact)
 - Verified by: TC-KOK-015
 - Status: Approved
-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-012); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-012); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14; A-368 2026-12-22, text and acceptance criterion: the per-file exceptions of A-368 (S311, S603, S108 and B108, S102 and B102, one named file each) are allowed, because these findings are the purpose of the code (drafted by the agent; in force when the owner installs A-368); A-370 2026-12-22, text and acceptance criterion: the run of a trusted transform's code is a listed exception. The checks do not report it, because the code is run as a function object and not by `exec`; it runs in the MIA process (SC-09 accepted), only for trusted transforms (owner 2026-12-22; drafted by the agent; in force when the owner installs A-370)
 
 ### REQ-KOK-047 – The quality configuration is protected
 - Level: low   Subject: KokoroCore

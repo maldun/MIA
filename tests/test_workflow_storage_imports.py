@@ -29,6 +29,12 @@ def imported_modules(path):
     return modules
 
 
+def module_path(name):
+    """the file of a module: in the package mia_kokoro if it moved there (the root file is only a stand-in), else in the root"""
+    path = os.path.join(ROOT, 'mia_kokoro', name + '.py')
+    return path if os.path.exists(path) else os.path.join(ROOT, name + '.py')
+
+
 def local_closure(start):
     """The modules of this folder that `start` imports, directly or through others (the fallback imports included)."""
     seen, todo = set(), [start]
@@ -37,9 +43,9 @@ def local_closure(start):
         if name in seen:
             continue
         seen.add(name)
-        path = os.path.join(ROOT, name + '.py')
+        path = module_path(name)
         if os.path.exists(path):
-            todo.extend(m for m in imported_modules(path) if os.path.exists(os.path.join(ROOT, m + '.py')))
+            todo.extend(m for m in imported_modules(path) if os.path.exists(module_path(m)))
     return seen
 
 
@@ -49,14 +55,14 @@ class TestWorkflowStorageImports(unittest.TestCase):
         self.assertIn('storage', closure)
         for name in sorted(closure):
             with self.subTest(module=name):
-                path = os.path.join(ROOT, name + '.py')
+                path = module_path(name)
                 self.assertEqual(imported_modules(path) & DRIVERS, set(), f"{name}.py imports a database driver")
 
     def test_the_workflow_library_reaches_state_through_the_storage_interface(self):
-        self.assertIn('storage', imported_modules(os.path.join(ROOT, 'workflow_library.py')))
+        self.assertIn('storage', imported_modules(module_path('workflow_library')))
 
     def test_the_storage_client_is_the_one_that_imports_a_driver(self):
-        self.assertIn('psycopg', imported_modules(os.path.join(ROOT, 'storage_postgres.py')))
+        self.assertIn('psycopg', imported_modules(os.path.join(ROOT, 'mia_kokoro', 'storage_postgres.py')))
 
 
 if __name__ == '__main__':

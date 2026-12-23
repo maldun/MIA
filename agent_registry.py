@@ -1,42 +1,15 @@
-"""
-What an agent adds to the core from outside (G-V4.KOKORO, finding 6, IF-407): functions for the pipelines' library nodes (by name) and evaluation targets for the
-harness (a kind of suite and the function that scores a case of it). The core names none of them; it asks the Registry it was built with.
+"""agent_registry moved into the package mia_kokoro (G-V4.KOKORO.FOLDER T-19): what an agent adds to the core from outside.
+This file stays so that the old name keeps working (`import agent_registry`, `from . import agent_registry` in the package MIA, a loader that reads this path): it is the very
+same module object as mia_kokoro.agent_registry. It imports by name, so that nothing here is a dependency of the module (REQ-RUN-047)."""
+import importlib
+import os
+import sys
 
-One Registry belongs to one set-up (kokoro_setup.build) or one Core and Harness: there is no module-level registry, no default agent and no listener (D-973), so two
-agents in one process see only their own parts. MIA's parts come from mia_registrations.registry().
-"""
+_folder = os.path.dirname(os.path.abspath(__file__))
+if not __package__ and _folder not in sys.path:
+    sys.path.append(_folder)      # last: the package is found also where only this file was loaded, by its path (the loaders of the contract suites)
 
-
-class AgentParts:
-    """`functions` {name: callable} for the library nodes; `targets` a callable(harness) -> {suite kind: function(case, variant, suite) -> (status, output)}"""
-
-    def __init__(self, name, functions=None, targets=None):
-        self.name, self.functions, self.targets = name, dict(functions or {}), targets
-
-
-class Registry:
-    """the parts of the agents of one set-up: the union of their functions and targets; the same name twice keeps the first"""
-
-    def __init__(self, parts=()):
-        self.parts = []
-        for one in parts:
-            if all(known.name != one.name for known in self.parts):
-                self.parts.append(one)
-
-    def functions(self):
-        out = {}
-        for one in self.parts:
-            out.update(one.functions)
-        return out
-
-    def targets(self, harness=None):
-        """the evaluation targets of every agent, bound to `harness`"""
-        out = {}
-        for one in self.parts:
-            if one.targets is not None:
-                out.update(one.targets(harness))
-        return out
-
-
-def registry(parts=()):
-    return Registry(parts)
+_module = importlib.import_module(".mia_kokoro.agent_registry" if __package__ else "mia_kokoro.agent_registry", __package__ or None)
+# a loader that executes this file under another name (spec_from_file_location) gets the attributes too
+globals().update({k: v for k, v in vars(_module).items() if k not in ("__name__", "__file__", "__spec__", "__loader__", "__package__", "__builtins__")})
+sys.modules[__name__] = _module

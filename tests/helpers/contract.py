@@ -25,7 +25,7 @@ REAL_NOT_READY = {
     "IF-407": "the registration of an agent's parts is not built yet (G-V4.KOKORO.SEAMS, A-321)",
     "IF-408": "unused: real_subject gives the core's context graphs (G-V4.KOKORO.SEAMS T-03, A-354)",
     "IF-409": "unused: real_subject gives the core's model access (G-V4.KOKORO.SEAMS T-04, A-355)",
-    "IF-410": "the access check of an agent is not handed to the graph web part yet (G-V4.KOKORO.SEAMS, A-321)",
+    "IF-410": "unused: real_subject gives MIA's access check (G-V4.KOKORO.FOLDER T-17, A-364)",
     "IF-405": "the real scholarly APIs are only used in stage 2",
 }
 
@@ -216,6 +216,38 @@ class _KokoroModelAdapter:
             return self._model.chat_with_usage(messages, schema, model, profile, options)
         except self._unreachable as err:
             raise ModelServerUnreachable() from err
+
+
+class _KokoroAccessAdapter:
+    """IF-410 real side (G-V4.KOKORO.FOLDER T-17, A-364): MIA's `accounts_api.AccessCheck` over her accounts, sessions and owner rule, on a files store in a fresh
+    folder, with the accounts of the mock (anna, ben; anna is the owner). The adapter only turns the suite's request {"account": name} into what her check reads, a
+    request carrying that account's session cookie (no cookie for no account or an unknown one). MIA has one owner: `owners.add(name)` moves it to `name`."""
+    def __init__(self):
+        import tempfile
+        import accounts
+        import accounts_api
+        import api_sessions
+        from mia_agent import Storage
+        from storage_files import FileBackend
+        store = Storage(FileBackend(tempfile.mkdtemp()))
+        for name in ("anna", "ben"):
+            accounts.create(store, name, "pw-%s-contract" % name, "contract suite")
+        service, cfg = api_sessions.SessionService(store), {"owner_account": "anna"}
+        self._tokens = {name: service.login(name, "pw-%s-contract" % name) for name in ("anna", "ben")}
+        self._check, self._cookie = accounts_api.AccessCheck(accounts.owner_check(cfg, store), lambda: service), accounts_api.COOKIE
+
+        class Owners:
+            def add(self, name):
+                cfg["owner_account"] = name
+        self.owners = Owners()
+
+    def account_of(self, request):
+        from types import SimpleNamespace
+        token = self._tokens.get(request.get("account"))
+        return self._check.account_of(SimpleNamespace(cookies={self._cookie: token} if token else {}))
+
+    def is_owner(self, account):
+        return self._check.is_owner(account)
 
 
 class _KokoroContextAdapter:
@@ -1108,4 +1140,6 @@ def real_subject(interface, **options):
         return _KokoroContextAdapter()
     if interface == "IF-409":
         return _KokoroModelAdapter()
+    if interface == "IF-410":
+        return _KokoroAccessAdapter()
     return None

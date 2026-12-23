@@ -83,7 +83,7 @@ Split proposal and the reasons: `findings.md` §3. The owner and Plan decide.
 | Two stages: a part of MIA's repository first, then a repository of its own | D-756 (3) | the owner's decision |
 | Stage 2 home: the owner's repository named in `goal.md`; only the owner pushes | owner 2026-12-01, CLAUDE.md | the owner's repository and rule |
 | Done in one go after the other G-V4 subgoals, except CHATPIPE and its children, which come after both stages | D-756 (2), owner 2026-12-05 | the owner's order; avoids moving files under lines in flight |
-| Free, local, licence GPL-3.0-or-later | CON-1 | the project's licence; the core inherits it |
+| Free, local, licence GPL-3.0-or-later | CON-1 | the project's licence; the core's files are MPL-2.0 per file (D-1023, owner 2026-12-21), MIA's stay GPL-3.0-or-later |
 | Protected tests, suites and baselines change only by approved amendment | CLAUDE.md, P9 | the project's rule |
 
 ### 3.5 Target environment and lifetime
@@ -92,7 +92,7 @@ The owner's host, as for MIA (HLS 3.4). Lifetime: long and maintained. The core 
 ### 3.6 Quality, security and sharing (Explore decisions)
 - **Quality model:** ISO/IEC 25010:2023. Maintainability (modularity, reusability) and compatibility (co-existence of two agents on one host) are the characteristics this goal moves. The rest is unchanged from `../../quality.md`.
 - **Security:** the trust boundaries stay as in HLS §4 and travel with the core (FR-117). The one new reader of untrusted material is another agent, whose owner takes on the same boundaries. NFR-030 makes the transform rights explicit (finding 8). The core's graph pages (FR-120) take who may read and who may change from the agent; they keep no accounts of their own. No new credential, no new external effect.
-- **Sharing:** the core stays in the owner's repository, licence GPL-3.0-or-later. Publishing is not planned; if it changes, HLS 3.6 applies. AI use is disclosed.
+- **Sharing:** the core stays in the owner's repository, licence MPL-2.0 per file (D-1023; MIA itself GPL-3.0-or-later). Publishing is not planned; if it changes, HLS 3.6 applies. AI use is disclosed.
 - **Maintained or frozen:** maintained.
 - **Path to product:** no.
 - **Scale and first split:** the system is decomposed (`decomposition.yaml`). Today's tree has no core node (finding 10). Plan re-cuts N-2 into core, MIA and web, with interfaces fixed by the parent first. Proposed split of this goal: §2 above. The behaviour fixes are out (D-964).

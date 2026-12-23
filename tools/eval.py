@@ -30,6 +30,7 @@ _LINK_DIR = tempfile.mkdtemp()
 os.symlink(REPO, os.path.join(_LINK_DIR, "MIA"))
 sys.path.insert(0, _LINK_DIR)
 from MIA.config import default_path as default_config  # noqa: E402
+from MIA.constants import MIA_CORE_SETTINGS  # noqa: E402
 
 from MIA import graph_import, harness  # noqa: E402
 from MIA.core import Core  # noqa: E402
@@ -68,7 +69,7 @@ def build_core(cfg, need_model, need_sandbox):
         model = OllamaModel(client, lambda p: profiles.get(p) if profiles.get(p, (None,))[0] else None, lambda: current, keep_alive=cfg.get("keep_alive"))
     work = tempfile.mkdtemp(prefix="mia-eval-")
     library = Library(own(cfg, "library_dir", "library"), None, os.path.join(work, "library.sqlite"))
-    return Core(own(cfg, "skills_dir", "skills"), library, work, model=model, sandbox=create_router(cfg) if need_sandbox else None, registry=mia_registry())
+    return Core(own(cfg, "skills_dir", "skills"), library, work, model=model, sandbox=create_router({"sandbox_image": MIA_CORE_SETTINGS["sandbox_image"], **cfg}) if need_sandbox else None, registry=mia_registry())
 
 
 def core_needs(kind, with_pipeline):

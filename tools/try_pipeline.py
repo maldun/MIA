@@ -21,6 +21,7 @@ _LINK_DIR = tempfile.mkdtemp()
 os.symlink(REPO, os.path.join(_LINK_DIR, "MIA"))
 sys.path.insert(0, _LINK_DIR)
 from MIA.config import default_path as default_config  # noqa: E402
+from MIA.constants import MIA_CORE_SETTINGS  # noqa: E402
 
 from ollama import Client  # noqa: E402
 from MIA.core import Core  # noqa: E402
@@ -59,7 +60,7 @@ def main():
     work = tempfile.mkdtemp()
     library = Library(os.path.join(REPO, cfg.get("library_dir", "library")), os.path.join(REPO, cfg.get("user_library_dir", "data/library")),
                       os.path.join(work, "library.sqlite"))
-    core = Core(os.path.join(REPO, cfg.get("skills_dir", "skills")), library, args.runs or work, model=model, functions={"converse": None}, sandbox=create_router(cfg), registry=mia_registry())
+    core = Core(os.path.join(REPO, cfg.get("skills_dir", "skills")), library, args.runs or work, model=model, functions={"converse": None}, sandbox=create_router({"sandbox_image": MIA_CORE_SETTINGS["sandbox_image"], **cfg}), registry=mia_registry())
     problems = core.check()
     for name, found in problems.items():
         print("PROBLEM %s: %s" % (name, "; ".join(found)))

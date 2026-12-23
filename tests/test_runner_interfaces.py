@@ -48,9 +48,11 @@ INPUT = {"question": "How high is the tower?", "claim": "The tower is 330 m high
 SUMMARY = {"skill": "summarize", "nodes": [{"id": "text", "kind": "data"}, {"id": "summarize", "kind": "process"}, {"id": "answer", "kind": "data"}],
            "edges": [{"from": "text", "to": "summarize"}, {"from": "summarize", "to": "answer"}]}
 PINS = {"MP-light": {"name": "gemma4:12b-it-qat", "digest": "38044be4f923"}}
-RUNNER_MODULES = ("pipeline.py", "run_workflow.py")
+RUNNER_MODULES = (os.path.join("mia_kokoro", "pipeline.py"), "run_workflow.py")      # pipeline moved into the package (FOLDER T-12)
 ALLOWED = {"collections", "concurrent", "contextvars", "json", "math", "random", "re", "secrets", "statistics", "threading", "time",
-           "events", "schema_check", "sandbox", "pipeline_model", "pipeline"}
+           "events", "schema_check", "sandbox", "pipeline_model", "pipeline",
+           # the runner is split into parts of its own in the package (FOLDER T-12): they are the runner
+           "constants", "pipeline_constants", "pipeline_errors", "pipeline_refs", "pipeline_validate", "json_types", "keywords", "typing", "dataclasses", "collections", "contextlib"}
 
 
 class FakeModel:

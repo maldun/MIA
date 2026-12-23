@@ -53,7 +53,7 @@ from . import accounts, accounts_api, mia_registrations
 from .chat_ops_api import create_chat_ops_blueprint
 from .items_api import create_items_blueprint
 from .graph_api import create_graph_blueprint
-from . import graph_api_v2, graph_model
+from . import graph_api_v2, graph_model, graph_store_transfer, mia_graph_web
 from . import context_builder
 from .trust_persona_api import create_trust_persona_blueprint
 from .persona import read_persona
@@ -628,7 +628,7 @@ library = Library(_own_path(CONST.LIBRARY_DIR_KEY, CONST.DEFAULT_LIBRARY_DIR), _
 for _path, _problem in library.errors.items():
     logger.warning("library entry %s: %s", _path, _problem)
 # the sandbox for scripts (bubblewrap for ordinary calculations, podman for exposed ones; probed when first needed) and the broker that gives a script web access through the same safety rules
-sandbox_router = sandbox_module.create_router(cfg)
+sandbox_router = sandbox_module.create_router({"sandbox_image": CONST.MIA_CORE_SETTINGS["sandbox_image"], **cfg})       # her image unless the setup file names another
 _environment_cache = {"at": 0.0, "value": None}
 
 
@@ -717,7 +717,7 @@ _core_options = dict(
     functions={"chunk_text": web_tools.chunk_text, "untrusted": web_tools.untrusted, "injection_signals": web_tools.injection_signals,
                **checks.build_web_checks(_web_tools["web_search"][0], _web_tools["fetch_page"][0])})
 _set_up = make_services(
-    settings={"author": "mia"}, backend=_live_store, store=_votes_store, model=pipeline_model, profiles=comm.model_profiles, library=library,
+    settings={"author": "mia", **CONST.MIA_CORE_SETTINGS}, backend=_live_store, store=_votes_store, model=pipeline_model, profiles=comm.model_profiles, library=library,
     registry=mia_registrations.registry(),         # MIA's parts are handed to the core, it has no default agent
     access=_access, runs_dir=_runs_dir, skills_dir=_own_path(CONST.SKILLS_DIR_KEY, CONST.DEFAULT_SKILLS_DIR), graphs=_core_graphs,
     core_options=_core_options,
@@ -807,11 +807,13 @@ app.register_blueprint(create_files_blueprint(_file_store))
 app.register_blueprint(create_items_blueprint(_votes_store, socketio.emit))
 app.register_blueprint(create_graph_blueprint(_workflow_library))          # IF-104 for the Graph app, under the same session
 if _graph_copy is None:
-    app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(_live_store, _graph_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins))      # IF-104 v2 under the same session (REQ-API-030)
+    _graph_routes = graph_api_v2.create_graph_v2_blueprint(_live_store, _graph_store, _access, lambda: allowed_origins)      # IF-104 v2 under the same session (REQ-API-030)
 else:          # the graphs are read from the copy, the writes go to the live store (REQ-API-060, D-544)
-    app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(_graph_copy, _graph_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins, live=_live_store, log=logger.warning))
-app.register_blueprint(graph_api_v2.create_builder_blueprint(_live_store, accounts.owner_check(cfg, _votes_store), lambda: allowed_origins,          # IF-106: the build route, owner only; saves to the live store (graph copy not wired, T-06)
-                                                             context_builder.core_build(core)))      # the stored workflow context.build runs through Core: the run is logged (REQ-CGB-003)
+    _graph_routes = graph_api_v2.create_graph_v2_blueprint(_graph_copy, _graph_store, _access, lambda: allowed_origins, live=_live_store, log=logger.warning,
+                                                           transfer=graph_store_transfer)
+app.register_blueprint(mia_graph_web.in_mias_words(_graph_routes))          # her AccessCheck judges, and a request without a session stays `unauthenticated`
+app.register_blueprint(mia_graph_web.in_mias_words(graph_api_v2.create_builder_blueprint(_live_store, _access, lambda: allowed_origins,          # IF-106: the build route, owner only; saves to the live store (graph copy not wired, T-06)
+                                                                                         context_builder.core_build(core))))      # the stored workflow context.build runs through Core: the run is logged (REQ-CGB-003)
 app.register_blueprint(create_trust_persona_blueprint(os.path.join(FPATH, cfg.get("source_trust_file") or "data/source_trust.json"),      # the file build_trust reads
                                                       os.path.join(FPATH, cfg.get(CONST.PERSONA_FILE_KEY, "data/persona.json")), socketio.emit))
 _chat_token = cfg.get(CONST.CHAT_TOKEN_KEY, app.config["EDITOR_TOKEN_INFO"][0])
