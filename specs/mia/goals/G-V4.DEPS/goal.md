@@ -10,7 +10,8 @@ Opened 2026-12-23 by the owner ("open the dependency goal"). Scope and place fro
 - Exit criterion: OC-1 to OC-3 below (TD-80's target; VAL items are named in Plan)
 - Supervision: supervised
 - Accepted by: –
-- Line of work: goal/v4.deps (cut from `goal/v4.kokoro` at `9d7c9240`; merges back before KOKORO.REPO)
+- Line of work: goal/v4.deps
+- Branch point: `goal/v4.kokoro` at `9d7c9240`; merges back before KOKORO.REPO
 - Subgoals: –
 - Status: Proposed
 
@@ -34,12 +35,10 @@ Opened 2026-12-23 by the owner ("open the dependency goal"). Scope and place fro
 | Pins of the audit apart from the other alerts | keep together (owner) | one goal closes TD-80; the order of the tasks does the split: pins first | 2026-12-23 |
 
 ## Scope
+<!-- No requirement covers dependency upkeep (TD-80); Explore writes the top-level items, and Derived from and this table are then completed. -->
 | Item | In/Out | Reason |
 |---|---|---|
-| TD-80 (the open Dependabot alerts) | in | the goal's purpose |
-| NFR-034 | partly | the `audit` step of the quality gate only |
-| STAB-005 | in | accepted results kept after each version change |
-| New features, refactoring | out | a version change only, and what it forces |
+| REQ-KOK-046 | partly | the `audit` step of the quality gate only; TD-80 (the open alerts) is the goal's purpose; a version change only, no new feature and no refactoring beyond what it forces |
 
 ## Parts
 | Part | Real or stand-in | Notes |
