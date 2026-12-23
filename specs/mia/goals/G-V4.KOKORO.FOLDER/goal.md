@@ -7,7 +7,7 @@ Sign with: M-x requirement-agree-goal (agree the goal, point on its heading), M-
 - Statement: The core of MIA lives in the folder `mia_kokoro` of the MIA repository as one package with its optional graph web part and a description for developers, its code meets the written quality standard, and MIA behaves exactly as at the cut.
 - Exit criterion: OC-1 to OC-4 below, each decided by the checks named for it (`../G-V4.KOKORO/test-spec.md`, task cut in `../G-V4.KOKORO/plan.md`, T-11 to T-18)
 - Supervision: supervised (the quality slices T-11 to T-16 run unsupervised from the start and are accepted at this goal's gate, D-978; any amendment stops them)
-- Accepted by: –
+- Accepted by: Mal'Dun Finsterschreck, 2026-12-23
 - Line of work: goal/v4.kokoro.folder
 - Subgoals: –
 - Status: Agreed
