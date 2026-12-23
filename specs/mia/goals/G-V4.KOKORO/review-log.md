@@ -199,3 +199,4 @@
 | TC-KOK-018 | check | 6170ea7a3872 | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
 | TC-KOK-019 | check | e7f5203a469a | Mal'Dun Finsterschreck | 2026-12-14 | approved | approved again after the fix of the shifted scenario fields (2026-12-14) |
 | TC-KOK-012 | check | 916e6a400cfd | Mal'Dun Finsterschreck | 2026-12-19 | approved | approved again after the rewording to today's trust rules (owner 2026-12-19, A-327) |
+| REQ-KOK-046 | requirement | 3a4720c7a5c1 | Mal'Dun Finsterschreck | 2026-12-23 | approved | the text of A-370, approved by the owner in chat on 2026-12-23, recorded by Claude at their request; known: audit findings stay open until the dependency goal |

@@ -11,4 +11,4 @@ Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro-folder`,
 3. A-370: search for code run from a text (only `sandbox_runner.py` and `toolbox.py`).
 4. Update the report, then gate, then Commit into `goal/v4.kokoro`.
 
-What was fixed: `../G-V4.KOKORO/implementation-log.md`, last section. Open for the owner: `handover-2026-12-23.md`, unchanged.
+What was fixed: `../G-V4.KOKORO/implementation-log.md`, last section. Open for the owner: `handover-2026-12-23.md`, except the approval of REQ-KOK-046: given and recorded on 2026-12-23.
