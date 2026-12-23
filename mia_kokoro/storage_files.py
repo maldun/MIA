@@ -37,6 +37,7 @@ import tempfile
 import threading
 import weakref
 from collections.abc import Callable
+from typing import cast
 from urllib.parse import quote, unquote
 
 from .json_types import Json
@@ -158,7 +159,11 @@ class FileBackend:
     def append(self, table: str, record_id: str, entry: Json) -> None:
         """Add an entry to a record."""
         self._mark()
-        entries = [*self.versions(table, record_id), entry]
+        old = self.versions(table, record_id)
+        # a hand-edited file may hold anything, whatever the type says
+        if not isinstance(cast("object", old), list):
+            raise TypeError(f"the record {table}/{record_id} does not hold a list")
+        entries = [*old, entry]
         self._replace(
             self._path(table, record_id), json.dumps(entries, ensure_ascii=False)
         )

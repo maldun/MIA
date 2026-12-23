@@ -111,5 +111,24 @@ class ForwardedUsageCounts(unittest.TestCase):
         self.assertEqual((result.status, result.missing, result.cost["tokens"]), ("budget", ["tokens"], 10000))
 
 
+class DamagedRecord(unittest.TestCase):
+    def test_a_record_that_is_not_a_list_is_refused_and_kept(self):
+        """F4: a hand-edited record file is not overwritten.
+        Example: the file holds {"k": 1} -> append raises TypeError, the file is unchanged."""
+        for content in ({"k": 1}, "text"):
+            with self.subTest(content=content):
+                # Given a record file that does not hold a list
+                backend = FileBackend(tempfile.mkdtemp())
+                backend.append("notes", "r1", {"version": 1})
+                path = backend._path("notes", "r1")
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump(content, handle)
+                # When an entry is added, Then it is refused and the file is as before
+                with self.assertRaises(TypeError):
+                    backend.append("notes", "r1", {"version": 2})
+                with open(path, encoding="utf-8") as handle:
+                    self.assertEqual(json.load(handle), content)
+
+
 if __name__ == "__main__":
     unittest.main()
