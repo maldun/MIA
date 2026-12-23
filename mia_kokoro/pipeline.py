@@ -27,6 +27,7 @@ from typing import (
     Protocol,
     TypedDict,
     Unpack,
+    cast,
     runtime_checkable,
 )
 
@@ -1090,8 +1091,10 @@ class Runner:
         }
         reply: object
         usage: Json | None
-        if isinstance(model, UsageChatModel):
-            reply, usage = model.chat_with_usage(messages, **args)
+        # hasattr, not isinstance: a wrapper may forward the method by __getattr__
+        if hasattr(model, "chat_with_usage"):
+            counting = cast("UsageChatModel", model)
+            reply, usage = counting.chat_with_usage(messages, **args)
         else:
             reply, usage = model.chat(messages, **args), None
         if usage is None:

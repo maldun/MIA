@@ -98,5 +98,18 @@ class UnknownKeywords(unittest.TestCase):
             context_builder.node_collect("n.md", "s", "t", "txt", {})
 
 
+class ForwardedUsageCounts(unittest.TestCase):
+    def test_usage_reported_through_getattr_counts_against_the_budget(self):
+        """F3: the model reports 10000 tokens through a forwarded chat_with_usage.
+        Example: budget {tokens: 100} -> status budget."""
+        # Given a model that forwards chat_with_usage and a budget of 100 tokens
+        skill = parse_skill(SKILL, "budgeted.md")
+        skill["budget"].update(tokens=100)
+        # When a step is run
+        result = Runner(model=ForwardedUsage()).run(skill, GRAPH, {"text": "t"})
+        # Then the reported tokens end the run
+        self.assertEqual((result.status, result.missing, result.cost["tokens"]), ("budget", ["tokens"], 10000))
+
+
 if __name__ == "__main__":
     unittest.main()
