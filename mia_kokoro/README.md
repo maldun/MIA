@@ -73,6 +73,98 @@ print(sorted(os.listdir(here)))
 ['data']
 ```
 
+## A first skill: look something up
+
+A lookup answers a question from a source and shows the sentence it rests on. This one reads its source from a text file; a search on the web would need
+tools and a search service of your own. It asks a real model: an [Ollama](https://ollama.com) server on `localhost:11434` that holds
+`gemma4:12b-it-qat` (`ollama pull gemma4:12b-it-qat`). Install the packages:
+
+    pip install jsonschema referencing networkx requests PyYAML ollama
+
+Make a folder `lookup` with the five files below.
+
+`skills/lookup.md`:
+
+```markdown
+---
+name: lookup
+version: 1
+model: {profile: light}
+pipeline: lookup.file@1
+---
+```
+
+`library/nodes/lookup.answer/1.json`:
+
+```json
+{"id": "lookup.answer", "version": 1, "title": "Answer from a source", "kind": "model", "status": "tested",
+ "body": {"system": "Answer from the source only. Copy the sentence that holds the answer word for word as quote.",
+          "template": "Question: {{question}}\nSource:\n{{source}}",
+          "schema": {"type": "object", "required": ["answer", "quote"],
+                     "properties": {"answer": {"type": "string"}, "quote": {"type": "string"}}}}}
+```
+
+`library/pipelines/lookup.file/1.json`:
+
+```json
+{"id": "lookup.file", "version": 1, "title": "Look up in a file", "status": "tested", "result": "found",
+ "nodes": [{"id": "ask", "use": "lookup.answer@1", "wire": {"question": "$input.question", "source": "$input.source"}, "output": "found"}]}
+```
+
+`source.txt`:
+
+```text
+The town library of Graz-Nord opened in 1921. It moved into the old post office in 1987.
+```
+
+`lookup.py`:
+
+```py
+"""Answer a question from a text file: python lookup.py "question" source.txt"""
+
+import os
+import sys
+
+from mia_kokoro import checks, kokoro_setup
+
+question, source = sys.argv[1], sys.argv[2]
+with open(source, encoding="utf-8") as handle:
+    text = handle.read()
+services = kokoro_setup.build(
+    {
+        "root": os.path.dirname(os.path.abspath(__file__)),
+        "version_light": "gemma4:12b-it-qat",
+        "llm_options_light": {"num_ctx": 8192, "temperature": 0},
+    }
+)
+result = services.core.run(
+    "lookup", {"question": question, "source": text}, started_by="command"
+)
+if result.status != "done":
+    sys.exit("%s: %s" % (result.status, result.error))
+quote = result.answer["quote"]
+print(result.answer["answer"])
+print("quote: %s" % quote)
+print("quote in the source: %s" % checks.quote_in_source(quote, text)["status"])
+```
+
+Run it in the folder `lookup`; `PYTHONPATH` names the folder that holds `mia_kokoro`:
+
+```bash
+PYTHONPATH=/path/to/folder python lookup.py "When did the library open?" source.txt
+```
+
+Sample output (the words of the answer depend on the model):
+
+```text
+The town library of Graz-Nord opened in 1921.
+quote: The town library of Graz-Nord opened in 1921.
+quote in the source: pass
+```
+
+The run is written to the run log in `data/runs`. `status` other than `done` means no answer: the script prints why, for example that the model server
+cannot be reached. A check `pass` says that the quote stands in the source, not that the answer is right.
+
 ## Tables of your own
 
 A `TableSet(name, definitions, validate=None, categories=(), namespace=None)` names your tables. `definitions` is `{table: {"versioned": bool,
