@@ -196,3 +196,6 @@ TC-KOK-009 and TC-KOK-013 new; TC-IF-410 real side on MIA's access check; protec
 - **README (`fce386e7`):** "A first skill: look something up": it reads its source from a text file (a web search needs SearXNG). Its test runs it with a stand-in model; run once against `gemma4:12b-it-qat` on 2026-12-23, output as the README shows. It does not cover building a context (F6).
 - **F7, F12, F14 (`2ae79d32`):** unhashable passage numbers raise as before; the export message uses `shipped_author` (default "MIA"), because TC-KOK-008 forbids the literal in the core; options can be given by position again (`keywords.add_positional`). The `interface` digest of the workflow library test changes because `keep` shows `*positional`.
 - **Checks (implementer's own, before the last README line change):** root suite 3093 OK; acceptance red only `quality` (`audit`) and TC-RCX-013; gate only `audit`.
+
+## Owner decision on context graphs in the README (2026-12-23)
+Building a context graph is added to `mia_kokoro/README.md` once the first context graph is built (the ctxgraph goal is finished). Until then F6 stays a known limit of TC-KOK-014.
