@@ -1,6 +1,6 @@
 # Test specification: G-V4.KOKORO
 
-**Requirements:** `requirements.md` (REQ-KOK-001 to 051, Draft, Plan step 1b), under the high-level spec `high-level-spec.md` (HR-001 to HR-020, Approved 2026-12-13); the checks below name the requirements they verify and, through them, the interfaces IF-406 to IF-411   **Status:** Draft, first part: the contract checks of the core's boundary (Plan step 4, A-321)   **Date:** 2026-12-13
+**Requirements:** `requirements.md` (REQ-KOK-001 to 051, Draft Plan step 1b), under the high-level spec `high-level-spec.md` (HR-001 to HR-020, Approved 2026-12-13); the checks below name the requirements they verify and, through them, the interfaces IF-406 to IF-411   **Status:** Approved first part: the contract checks of the core's boundary (Plan step 4, A-321)   **Date:** 2026-12-13
 
 The checks of the interfaces come first because the parent decides interfaces, mocks and contract suites before any child starts (decomposition). The scenarios and test cases of the behaviour checks (OC-1 comparison, the hello agent, the import scan, the quality gate) are the checks TC-KOK-001 to 019 (step 3b), written after the contract checks; they are red until the task of SEAMS or FOLDER that builds what they check (TR-KOKORO-015).
 
