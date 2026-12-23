@@ -13,8 +13,8 @@ Opened 2026-12-23 by the owner ("open the dependency goal"). Scope and place fro
 - Line of work: goal/v4.deps
 - Branch point: `goal/v4.kokoro` at `9d7c9240`; merges back before KOKORO.REPO
 - Subgoals: –
-- Status: Proposed
-- History: Agreed confirmed in Emacs on 2026-12-23; back to Proposed on 2026-12-23 after Explore: scope widened by the owner (D-1040), OC-4 and OC-5 added, OC-2 made precise (D-1041), top-level items written; to be agreed again
+- Status: Agreed
+- History: Agreed confirmed in Emacs on 2026-12-23; back to Proposed on 2026-12-23 after Explore: scope widened by the owner (D-1040), OC-4 and OC-5 added, OC-2 made precise (D-1041), top-level items written; agreed again by the owner on 2026-12-23
 
 ## Outcome criteria
 | ID | Expected outcome | Derived from |
@@ -55,7 +55,7 @@ Opened 2026-12-23 by the owner ("open the dependency goal"). Scope and place fro
 ## Phases
 | Phase | State | Record or reason |
 |---|---|---|
-| Explore | open | `research.md`, `top-level-spec.md` in review; the owner's approval open |
+| Explore | done | `research.md`, `top-level-spec.md` (Approved 2026-12-23) |
 | Plan | open | |
 | Implement | open | |
 | Verify | open | |

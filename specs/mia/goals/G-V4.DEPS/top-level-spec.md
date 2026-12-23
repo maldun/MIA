@@ -2,7 +2,7 @@
 
 Sign with: M-x requirement-sign
 
-**Status:** In review
+**Status:** Approved
 **Owner:** Stefan Reiterer   **Date:** 2026-12-23
 **Project / deliverable:** MIA, subgoal DEPS of G-V4. Facts with file and line: `research.md`. The alert list: `vulnerabilities.md`. Decisions of this Explore: D-1040, D-1041.
 
