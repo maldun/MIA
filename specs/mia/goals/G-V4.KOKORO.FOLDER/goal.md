@@ -60,6 +60,6 @@ Written by the agent 2026-12-20 from the parent's split (D-978, Agreement ticked
 | Plan | done | the parent's plan package, `plan.md` approved 2026-12-20, tag `plan-baseline-kokoro`; checks TC-KOK-008, 009, 013 by their own amendments before their tasks |
 | Implement | done | T-11 to T-19 on `goal/v4.kokoro.folder`, 2026-12-22; `../G-V4.KOKORO/implementation-log.md` |
 | Verify | done | `verification-report.md`: verified with accepted deviations, approved 2026-12-23 |
-| Commit | open | merge into `goal/v4.kokoro` |
+| Commit | done | merged into `goal/v4.kokoro`, `d09093fd` (2026-12-23) |
 | Deploy | open | the substitute of the parent's plan |
 | Validate | open | |
