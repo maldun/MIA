@@ -20,6 +20,7 @@ the missing files and the seccomp filter around this process (sandbox.py).
 """
 
 import builtins
+import inspect
 import io
 import json
 import resource
@@ -34,6 +35,7 @@ from .sandbox_runner_constants import (
     BYTES_PER_MB,
     DEFAULT_SEARCH_COUNT,
     ERROR_MESSAGE_CHARS,
+    FRAMES_BELOW_SCRIPT,
     MARK,
     MAX_OPEN_FILES,
     REQUEST,
@@ -176,6 +178,20 @@ def build_namespace(
     return namespace
 
 
+def _keep_recursion_depth() -> None:
+    """Give the script the recursion depth it had under a plain runner file.
+
+    Starting from a zip application adds frames, which the limit counts.
+    """
+    here = inspect.currentframe()
+    frame = here and here.f_back
+    below = 0
+    while frame is not None:
+        below += 1
+        frame = frame.f_back
+    sys.setrecursionlimit(sys.getrecursionlimit() + below - FRAMES_BELOW_SCRIPT)
+
+
 def _execute(spec: Mapping[str, Any], out: Capped, real_stdout: TextIO) -> object:
     """Run the script under the limits and return its `result`."""
     with open("/sandbox/input.json", encoding="utf-8") as fp:
@@ -185,6 +201,7 @@ def _execute(spec: Mapping[str, Any], out: Capped, real_stdout: TextIO) -> objec
     set_limits(spec)
     namespace = build_namespace(spec, data, out, real_stdout)
     sys.stdout = out
+    _keep_recursion_depth()
     try:
         exec(compile(code, SCRIPT_NAME, "exec"), namespace)
     finally:

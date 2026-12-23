@@ -20,6 +20,8 @@ DEFAULT_SEARCH_COUNT: Final = 8
 # how much of the text of a script's error is reported
 ERROR_MESSAGE_CHARS: Final = 500
 SCRIPT_NAME: Final = "<script>"
+# frames below the script when the runner was one plain file (its module and `run`)
+FRAMES_BELOW_SCRIPT: Final = 2
 SAFE_BUILTINS: Final = (
     "abs",
     "all",

@@ -130,5 +130,18 @@ class DamagedRecord(unittest.TestCase):
                     self.assertEqual(json.load(handle), content)
 
 
+@unittest.skipUnless(SANDBOX.available, "no working sandbox here: %s" % SANDBOX.reason)
+class RecursionDepth(unittest.TestCase):
+    def test_a_script_can_recurse_as_deep_as_before(self):
+        """F5: the runner's own frames do not take recursion depth from the script.
+        Example: a recursion of depth 995 -> status ok, result 0."""
+        # Given a script that recurses to a depth
+        code = "def f(n):\n    return 0 if n == 0 else f(n - 1)\nresult = f(data['depth'])"
+        # When it runs in the sandbox
+        run = SANDBOX.run(code, {"depth": DEPTH})
+        # Then it finishes
+        self.assertEqual((run.status, run.result), ("ok", 0), run.error)
+
+
 if __name__ == "__main__":
     unittest.main()
