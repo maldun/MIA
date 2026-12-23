@@ -1,18 +1,75 @@
 # Verification report: G-V4.KOKORO.FOLDER
 
 **Goal:** G-V4.KOKORO.FOLDER (subgoal of G-V4.KOKORO), supervised (quality slices T-11 to T-16 unsupervised, accepted at this gate, D-978)
-**Branch:** goal/v4.kokoro.folder @ `2961b529`   **Parent line of work:** goal/v4.kokoro @ `69c8abc5`   **Plan baseline:** `plan-baseline-kokoro`
-**Date:** 2026-12-23 (re-verification; first verification 2026-12-22 at `0f9b1b34`)   **Reviewers:** – (human), Claude Sonnet 5.6, fresh session (AI verifier, no subagents in the re-verification)
+**Branch:** goal/v4.kokoro.folder @ `2f1ba60d`   **Parent line of work:** goal/v4.kokoro @ `69c8abc5`   **Plan baseline:** `plan-baseline-kokoro`
+**Date:** 2026-12-23 (second re-verification; earlier: 2026-12-23 at `2961b529`, 2026-12-22 at `0f9b1b34`)   **Reviewers:** – (human), Claude Sonnet 5.6, fresh session (AI verifier, no subagents)
 
 ## Verdict
-**Verified with accepted deviations** (proposal). The approver has to accept the items under "Open for a person"; without that the verdict is "Not verified".
+**Verified with accepted deviations** (proposal). The approver has to accept the items under "Open for a person (second re-verification)".
 
-- F1 is closed by amendment A-370; F2 to F5 behave as on the parent line again; F9 is fixed.
-- OC-1, OC-2 and OC-4 hold as far as their checks go. OC-3 holds except `audit` (waits for the dependency goal).
-- REQ-KOK-048 (TC-KOK-014, a person builds an agent from the README) is not demonstrated (F6).
-- Two new low items: F14 (positional arguments) and F15 (TC-KOK-015 text not re-approved).
+- F7, F12 and F14 behave as on the parent line; F8 is fixed (gate clean but `audit` in a folder `mia` and in a folder `MIA`). F15 is closed (TC-KOK-015 approved, `review-log.md`).
+- The README lookup example works as written from the package alone.
+- No check was weakened; no protected file changed since `2961b529`.
+- Deviations: `audit` (dependency goal); REQ-KOK-048 (TC-KOK-014) stays open, building a context is not described (F6).
+- New, all low: F16 to F18.
 
 Proposed by: Claude Sonnet 5.6, 2026-12-23.   Approved by: –
+
+## Second re-verification 2026-12-23 (`2961b529..2f1ba60d`)
+
+### Automated checks
+Fresh clones under the session scratchpad, existing venv `mia312` (not rebuilt from a lock file), this machine, no CI, no real model. Logs are not kept.
+
+| Check | Result |
+|---|---|
+| `python -m unittest discover -s tests` (alone, 720 s, folder `mia`) | 3093 run, OK, 4 skipped, 2 expected failures |
+| `tests/acceptance/` (kokoro, contract, others; 135 files) | all pass but `test_kokoro_quality` (gate: `audit`) and `test_reviewctx_routes` TC-RCX-013 (branch changes program files, expected) |
+| Quality gate, folder `mia` and folder `MIA` | both: only `audit` (Flask 3.1.0, lxml 5.3.0, requests 2.32.3) |
+| `tests/test_storage_postgres.py`; `tools/contract_postgres.sh` | 45 pass; 12 pass |
+| JavaScript tests | 404 pass |
+| `trace_check.py`, `goal_check.py` | output identical to the parent line |
+| `check_sysml_model.py` | OK; no `.sysml` file changed, pilot parser not re-run |
+| gitleaks over `2961b529..2f1ba60d` (7 commits) | no leaks |
+| Protected material, `ruff.toml`, `pyrightconfig.json`, `tools/`, `stages.yaml`, requirements, `eval/`, `skills/`, `library/` | unchanged since `2961b529`; no eval, holdout, red-team, budget or pin check applies |
+| semgrep, bill of materials, container image build, mutation testing | **not run** |
+
+### Fixes against the parent line
+| Finding | Own check | Result |
+|---|---|---|
+| F14 positional arguments (`2ae79d32`) | AST comparison of all signatures of the parent's modules with the package; for every public callable that now takes `*positional`, `*args` or a settings object, the order of the named positionals equals the parent's list: `Runner`, `Runner.run`, `Core`, `RunLog.start`, `EventStream`, `emit`, `Library.select`/`add_case`, `checked`, `judge`, `build`, `record_of`, `node_collect`, `run_converted`, `Toolbox`, `WorkflowLibrary`, `keep`, `date_claim`, `web_confirm`, `script_check`, `Harness.run`, `WebClient`, `build_web_tools`, sandbox `run`, `RunResult`, `SandboxResult`. One value too many and a value given twice raise `TypeError`; unknown keywords are still refused. `test_kokoro_parent_behaviour.py`: 24 pass on the branch and on the parent, fails on `2961b529` (25 failures, 15 errors) | fixed |
+| F7 broken passage number | 270 combinations of answer and passages through `research.anchor_answer` on both trees: identical result or exception type (90 raise) | fixed |
+| F12 export message | same text as the parent: "ships with MIA and has no code text to export." With the neutral default an agent of its own reads "ships with agent" | fixed |
+| F8 root `__init__.py` (`3ad3395d`) | gate as above; folder `MIA`: `python -m MIA --version`, `python -m MIA.migrate --help`, import of all 125 root modules; full start of `python -m MIA` in the present image `localhost/mia:dev` with this tree mounted, `--network none`, a scripted model server and the voice model: `/` answers 200, the same as the parent tree (also `/graph/` 404 on both, that path is served elsewhere). A clone under another name is not startable as `MIA` on either tree | fixed, see F16 |
+
+**Checks weakened?** No. The `interface` digest in `tests/test_workflow_library_characterization.py` changed: I compared the recorded signature shapes of parent and branch, only `keep` differs (`*positional, **made` in place of three named parameters, which the test above calls by position). The other printed differences are how constants are written (`MappingProxyType`), older than these commits. The other test changes only add cases. `WorkflowLibrary` shows a declared signature (`__signature__`) equal to the parent's, as the other converted callables already do.
+
+### README lookup example (`fce386e7`)
+Followed literally: new venv with only the `pip install` line of the chapter (it got jsonschema 4.26.0, networkx 3.7, ollama 0.6.5, PyYAML 6.0.5, referencing 0.37.0, requests 2.34.2), a copy of `mia_kokoro` alone, the five files cut from the README into an empty folder, the command line as written. The real `ollama` client talked to a scripted server on `localhost:11434` inside its own network namespace, so no model was called. Output equals the sample output; the request carried the pinned model name, `num_ctx` 8192, temperature 0, the schema, the question and the source; the run log is in `data/runs`. Without a server the script ends with `error: The model server cannot be reached right now.`, as the text says. The implementer's run against the real model was not repeated.
+
+### Requirements and findings
+| Item | State |
+|---|---|
+| REQ-KOK-046 | met except `audit` |
+| REQ-KOK-048 | open: a person's demonstration (TC-KOK-014); the lookup example does not replace it |
+| F7, F8, F12, F14 | fixed |
+| F6 | open; owner 2026-12-23: context graphs come into the README with the first built context graph (`implementation-log.md`) |
+| F10, F15 | closed (owner confirmed A-359 and A-360; TC-KOK-015 approved) |
+| F11 | stays as history (not selected for a fix) |
+| F13 | open, for REPO |
+
+| # | New item | Severity | Destination |
+|---|---|---|---|
+| F16 | Without the root `__init__.py` any regular package `MIA` later on the path wins over the checkout one stands in. Reproduction: a folder `x/MIA/` with `__init__.py` and `__main__.py`, then from the folder above the checkout `PYTHONPATH=x python -m MIA --version` runs `x`. No such package or `PYTHONPATH` found in `mia312`; the log names the risk | low | accept |
+| F17 | README "Set-up" asks for the packages of `requirements-core.txt`, which is not in `mia_kokoro/` (older than these commits). The lookup chapter's `pip install` is unpinned, so a user gets other versions than the audited ones | low | REPO (HR-011) |
+| F18 | The comment above the `interface` digest still says `keep` takes its options "by keyword"; the next line says by position | trivial | next edit of that test |
+
+### Open for a person
+- Approve the verdict; accept `audit` (already decided, until the dependency goal) and F16 to F18.
+- REQ-KOK-048 (TC-KOK-014): accept that it stays open at this gate, or do the demonstration.
+- Still open from before: saving a graph through the container stack is not checked; `Status:` lines, D numbers, DEP-6, `decomposition.yaml` entries for IF-406 to 411; the goal's Phases table (not edited by the verifier).
+
+## Re-verification of `2961b529` (kept)
+Verdict then: **Verified with accepted deviations** (proposal, Claude Sonnet 5.6, 2026-12-23): F1 closed by A-370; F2 to F5 as on the parent line; F9 fixed; OC-1, OC-2, OC-4 held as far as their checks went, OC-3 except `audit`; REQ-KOK-048 not demonstrated (F6); two new low items F14 and F15.
 
 ## Owner decisions after the re-verification (questionnaire, 2026-12-23; recorded by Claude)
 | Item | Decision |
