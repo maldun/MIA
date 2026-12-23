@@ -1359,7 +1359,7 @@ package MIA_Requirements {
 
     requirement def <'CON-1'> FreeAndOpen {
         subject mia : MiaSystem;
-        doc /* Free and open: local models through Ollama, self-hosted search, no paid API; licence GPL-3.0-or-later. */
+        doc /* Free and open: local models through Ollama, self-hosted search, no paid API; licence GPL-3.0-or-later (the reusable core mia_kokoro is MPL-2.0 per file, D-1023). */
     }
     requirement def <'CON-2'> HardwareEnvelope {
         subject mia : MiaSystem;
