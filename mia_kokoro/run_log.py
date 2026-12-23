@@ -21,6 +21,7 @@ from collections.abc import Callable, Generator, Iterator
 from typing import Any, TypedDict, Unpack
 
 from .json_types import Json, is_dict, is_sequence
+from .keywords import check_keywords
 from .run_log_constants import (
     FILE_PREFIX,
     FILE_SUFFIX,
@@ -186,6 +187,7 @@ class RunLog:
         Returns:
             The run, which collects events until it is finished.
         """
+        check_keywords("RunLog.start", details, StartOptions.__optional_keys__)
         now = self._clock()
         stamp = time.strftime(ID_STAMP_FORMAT, time.gmtime(now))
         record: Json = {

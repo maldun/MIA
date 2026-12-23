@@ -66,6 +66,7 @@ from .events_constants import (
     VERDICTS,
 )
 from .json_types import Json, is_dict, is_sequence
+from .keywords import check_keywords
 from .schema_check import check as check_schema
 
 # the vocabulary of events_constants stays reachable here under its old names
@@ -332,6 +333,7 @@ class EventStream:
         **extra: Unpack[StreamOptions],
     ) -> None:
         """Start a stream; options: clock (default time.monotonic), t0, strict."""
+        check_keywords("EventStream.__init__", extra, StreamOptions.__optional_keys__)
         self.run_id, self.sink, self.on_event = run_id, sink, on_event
         self.clock = extra.get("clock", time.monotonic)
         self.strict = extra.get("strict", False)
@@ -381,6 +383,7 @@ class EventStream:
         Returns the event written (a log_error event if the payload did not fit and
         strict is off). Keyword arguments: actor, parent, node, item, plain, round.
         """
+        check_keywords("EventStream.emit", where, Where.__optional_keys__)
         ctx = _context()
         type_, payload = self._fit(type_, {} if payload is None else payload)
         item, parent, round_ = (

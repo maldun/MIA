@@ -21,11 +21,19 @@ from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import AbstractContextManager
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple, Protocol, TypedDict, Unpack, runtime_checkable
+from typing import (
+    Any,
+    NamedTuple,
+    Protocol,
+    TypedDict,
+    Unpack,
+    runtime_checkable,
+)
 
 from . import events as ev
 from .constants import MIN_PARALLEL_ITEMS
 from .json_types import Json, is_dict, is_sequence
+from .keywords import check_keywords
 from .pipeline_constants import (
     BRIEF_CHARS,
     CHARS_PER_TOKEN,
@@ -476,6 +484,7 @@ class Runner:
             run_log: The log the runs are written to, or None.
             **extra: See `RunnerOptions`.
         """
+        check_keywords("Runner.__init__", extra, RunnerOptions.__optional_keys__)
         self.max_input_tokens = extra.get("max_input_tokens", DEFAULT_MAX_INPUT_TOKENS)
         self.model = model
         self.tools = _as_tools(tools)
@@ -513,6 +522,7 @@ class Runner:
             PipelineError: If the pipeline is not valid, or the task reaches the
                 internet and a chat message started it.
         """
+        check_keywords("Runner.run", extra, RunOptions.__optional_keys__)
         if extra.get("started_by", "message") == "message" and reaches_internet(skill):
             raise PipelineError(
                 f"'{skill.get('name')}' reaches the internet and starts only by a"

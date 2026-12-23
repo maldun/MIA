@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from typing import Any, TypedDict, Unpack
 
 from .json_types import Json, is_dict
+from .keywords import check_keywords
 from .library_constants import (
     CHILD_KEYS,
     COST_CLASSES,
@@ -728,6 +729,7 @@ class Library:
         Returns:
             The ID of the case.
         """
+        check_keywords("Library.add_case", result, CaseResult.__optional_keys__)
         with self._connect() as db:
             cursor = db.execute(
                 INSERT_CASE,

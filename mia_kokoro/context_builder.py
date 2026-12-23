@@ -60,6 +60,7 @@ from .context_builder_constants import (
     WORKFLOW_VERSION,
 )
 from .json_types import Json, is_dict, is_list
+from .keywords import check_keywords
 
 __all__ = [
     "CATEGORY_FIELDS",
@@ -185,7 +186,7 @@ class RecordOptions(TypedDict):
     """What `record_of` needs besides the parts of the record, given by keyword."""
 
     pin: str
-    settings: NotRequired[Settings | None]
+    settings: Settings | None
     measured: NotRequired[Iterable[Any] | None]
 
 
@@ -519,6 +520,7 @@ def checked(
     limit, and every later one, is not read. "chunks_not_read" is the larger count of
     the steps.
     """
+    check_keywords("checked", extra, CheckedOptions.__optional_keys__)
     kinds = extra.get("kinds", ("items", "definitions"))
     chunks = chunk(text)
     out: Json = {"chunks": len(chunks), "chunks_not_read": 0}
@@ -592,6 +594,7 @@ def judge(
     this per chunk, `fold` after it (REQ-CGB-002); keys are lists so that the
     judgement is plain JSON.
     """
+    check_keywords("judge", extra, JudgeExtra.__optional_keys__)
     label = chunk[:CHUNK_LABEL_CHARS]
     if got is None:
         return {"chunk": label, "bad": True, "detail": extra.get("detail"), "rows": []}
@@ -758,6 +761,7 @@ def build(
     Raises Refused for a document that cannot be read. Proposals only: nothing is
     confirmed here.
     """
+    check_keywords("build", extra, BuildOptions.__optional_keys__)
     pin = PINS[model]
     settings = _with_defaults(extra.get("settings"))
     measured = set(settings.get("measured", MEASURED))
@@ -831,6 +835,12 @@ def record_of(
 
     REQ-CGB-003, 013, 022 to 025, 030, 031.
     """
+    check_keywords(
+        "record_of",
+        extra,
+        RecordOptions.__optional_keys__,
+        RecordOptions.__required_keys__,
+    )
     pin = extra["pin"]
     settings = _with_defaults(extra.get("settings"))
     pairs = extra.get("measured")
@@ -1209,6 +1219,12 @@ def node_collect(
 
     The pin is the call's model, MP-light without a call.
     """
+    check_keywords(
+        "node_collect",
+        rest,
+        CollectOptions.__optional_keys__,
+        CollectOptions.__required_keys__,
+    )
     return record_of(
         name,
         sha256,
