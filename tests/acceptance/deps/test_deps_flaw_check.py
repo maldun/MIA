@@ -171,7 +171,7 @@ class Flaws(Tree):
         self.assertEqual(by_id["PYSEC-2026-2151"]["fixed"], "3.1.3")
         self.assertEqual(by_id["GHSA-wj6h-64fc-37mp"]["fixed"], None)
         self.assertEqual(len(ecdsa["flaws"]), 2)
-        self.assertEqual(parts[("npm", "socket.io-parser")]["status"], "flawed")
+        self.assertEqual(parts[("npm", "socket-io-parser")]["status"], "flawed")
         self.assertEqual(parts[("PyPI", "idna")]["status"], "clean")
 
     @mark.req("REQ-DEPS-017")
