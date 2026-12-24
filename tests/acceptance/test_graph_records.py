@@ -9,6 +9,7 @@ import ast
 import hashlib
 import importlib.metadata
 import json
+import importlib.util
 import os
 import random
 import subprocess
@@ -404,7 +405,7 @@ class StorageStandInAcceptance(unittest.TestCase):
 
 
 MODULES_OF_THE_GRAPH_TABLES = ("graph_tables.py",)
-PACKAGE = os.path.join(REPO, "mia_kokoro")          # the core's modules since G-V4.KOKORO.FOLDER (A-365); their root files are only the old names
+PACKAGE = os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)          # the core's modules since G-V4.KOKORO.FOLDER (A-365); their root files are only the old names
 BANNED = ("pickle", "marshal", "shelve")
 
 

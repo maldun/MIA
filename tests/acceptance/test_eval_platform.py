@@ -8,6 +8,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import importlib.util
 import os
 import subprocess
 import sys
@@ -28,6 +29,11 @@ import metrics as M                                   # noqa: E402
 from if_105_evaluation_access import EvaluationAccessMock  # noqa: E402
 from markers import mark                              # noqa: E402
 import contract                                       # noqa: E402  (the real IF-105 provider of the contract suite, read-only)
+
+
+def core_dir():
+    """the folder of the core's package where Python finds it: in the repository until KOKORO.REPO, installed after it (A-374)"""
+    return os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)
 
 
 def load_eval_cli():
@@ -425,7 +431,7 @@ class OnlyThroughIF105(unittest.TestCase):
         in-process Core (implementation log, F-1).
         """
         # Given: the syntax tree of the adapter
-        with open(os.path.join(REPO, "mia_kokoro", "eval_platform.py"), encoding="utf-8") as fp:
+        with open(os.path.join(core_dir(), "eval_platform.py"), encoding="utf-8") as fp:
             tree = ast.parse(fp.read())
         # When: its imported top-level modules are collected
         imported = {n.names[0].name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import)}

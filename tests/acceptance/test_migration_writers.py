@@ -9,6 +9,7 @@ Run with: python tests/acceptance/test_migration_writers.py
 """
 import ast
 import glob
+import importlib.util
 import os
 import shutil
 import sys
@@ -36,9 +37,17 @@ from workflow_library import WorkflowLibrary              # noqa: E402
 ALLOWED = {os.path.join("mia_kokoro", "workflow_library.py"), os.path.join("mia_kokoro", "web", "graph_api.py")}
 
 
+CORE = os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)
+
+
+def relative(path):
+    """the path as the checks name it: the core's is mia_kokoro/... wherever it is installed (A-374)"""
+    return os.path.relpath(path, os.path.dirname(CORE) if path.startswith(CORE + os.sep) else REPO)
+
+
 def production_modules():
     """the modules of the package, of the core (mia_kokoro) and of the extensions; tests, tools and the prototypes are not production"""
-    return sorted(glob.glob(os.path.join(REPO, "*.py")) + glob.glob(os.path.join(REPO, "mia_kokoro", "**", "*.py"), recursive=True)
+    return sorted(glob.glob(os.path.join(REPO, "*.py")) + glob.glob(os.path.join(CORE, "**", "*.py"), recursive=True)
                   + glob.glob(os.path.join(REPO, "extensions", "**", "*.py"), recursive=True))
 
 
@@ -52,7 +61,7 @@ def writers_of_the_document_form():
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("save", "put"):
                 named = node.args[:1] + [k.value for k in node.keywords if k.arg in ("kind", "table")]
                 if any(isinstance(a, ast.Constant) and a.value in ms.OLD_TABLES for a in named):
-                    found.add(os.path.relpath(path, REPO))
+                    found.add(relative(path))
     return found
 
 

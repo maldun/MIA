@@ -4,6 +4,7 @@ RED until the loader task: `load` raises NotImplementedError; TC-GTB-052 is gree
 Run with: python tests/acceptance/test_graph_loader.py
 """
 import copy
+import importlib.util
 import os
 import shutil
 import sys
@@ -26,6 +27,11 @@ CHANGED_SINCE_ORACLE = ("review_abstract.md", "review_full.md", "review_section.
 from run_graphs import random_graphs                                            # noqa: E402
 from run_store import oracle                                                    # noqa: E402
 import graph_rule_set as rules                                                  # noqa: E402
+
+
+def core_dir():
+    """the folder of the core's package where Python finds it: in the repository until KOKORO.REPO, installed after it (A-374)"""
+    return os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)
 
 
 def golden33():
@@ -142,7 +148,7 @@ class RulesReadTheLoadedGraph(unittest.TestCase):
         # Given: the source of graph_rule_set.py; When: it is searched; Then: the copies of old views are gone and the loader is the place that builds the graph
         sources = {}
         for module in ("graph_rule_set.py", "graph_rule_checks.py"):
-            with open(os.path.join(REPO, "mia_kokoro", module), encoding="utf-8") as fp:
+            with open(os.path.join(core_dir(), module), encoding="utf-8") as fp:
                 sources[module] = fp.read()
         for module, source in sources.items():
             for forbidden in ("def _find_cycle", "following = {", "waiting = {", "writers = {"):

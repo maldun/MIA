@@ -10,6 +10,7 @@ A missing part of the core is a failed check with the task that builds it (`need
 import ast
 import importlib
 import json
+import importlib.util
 import os
 import re
 import shutil
@@ -45,8 +46,9 @@ def need(test, found, what, task):
 
 
 def package_dir():
-    path = os.path.join(REPO, "mia_kokoro")
-    return path if os.path.isdir(path) else None
+    """the folder of the package where Python finds it: in the repository until KOKORO.REPO, installed from MIA-Kokoro after it (A-374)"""
+    spec = importlib.util.find_spec("mia_kokoro")
+    return os.path.dirname(spec.origin) if spec and spec.origin else None
 
 
 def module(name, required_by=None):
