@@ -1,0 +1,42 @@
+# Implementation log: G-V4.DEPS (dependencies without known flaws)
+
+Goal: G-V4.DEPS   Line of work: goal/v4.deps   Supervision: supervised
+
+| Task | Status | Commit | Tests green (reported) | Notes |
+|---|---|---|---|---|
+| T-00 Before side | done | this commit | none to turn green; the before side is recorded below | TC-DEPS-012, old side. Reported, not verified. |
+
+## Before side (TC-DEPS-012, TR-DEPS-005)
+2026-12-24, owner's host, code of `plan-baseline-deps` (HEAD differed only in this goal's documents). Venv `mia312` with the old packages (`pip freeze` equals `tests/acceptance/deps/data/venv_2026-12-24.txt`, plus pip 26.2.2). Release-image tests: `localhost/mia:deps-base` (built from the tag, pip layer from the cache, no network: Flask 3.1.0, Flask-SocketIO 5.5.1, requests 2.32.3, lxml 5.3.0, Markdown 3.7), tagged `localhost/mia:latest` for the run; the former `latest` (`9206eeb93719`) is back.
+
+Every test by name: `compare/before/results.tsv`; result line per script: `compare/before/scripts.txt`.
+
+| Set | pass | red | skipped | expected failure |
+|---|---|---|---|---|
+| Unit suite (`unittest discover -s tests`, browser, podman and PostgreSQL modules included) | 3087 | 0 | 4 | 2 |
+| Python acceptance scripts | 1134 | 31 | 37 | 1 |
+| JavaScript, `tests/js` | 404 | 0 | 0 | 0 |
+| JavaScript, `tests/acceptance` | 133 | 0 | 33 | 0 |
+| `tools/contract_postgres.sh` | exit 0 (12 tests, not in `results.tsv`) | | | |
+
+Red (31):
+- 29 of `tests/acceptance/deps/` (`test_deps_files.py` 9, `test_deps_flaw_check.py` 20): new checks, red until T-01 to T-04.
+- `tests/acceptance/kokoro/test_kokoro_quality.py` `test_the_gate_is_clean_over_the_package`: the gate's `audit` names PYSEC-2026-1377, -2151 (Flask), -87 (lxml), -1872, -2275 (requests). Known.
+- `tests/acceptance/test_reviewctx_routes.py` `NoProgramFile.test_the_branch_changes_no_program_file` (TC-RCX-013, branch diff). Known.
+
+Skipped: the reasons are not recorded; names in `results.tsv`. 33 JavaScript real-side cases (IF-104 and IF-111 run in Python or Godot, one needs REPLAY), 37 Python acceptance cases (mostly the real side of contract suites; the 2 image checks of TC-DEPS-006 without `MIA_DEPS_IMAGE`), 4 unit tests (`test_seed_workflows` 3, `test_python_version` 1).
+
+## How to run the after side
+Build the branch image (`podman build --pull=never -f deploy/Containerfile -t localhost/mia:deps-after .`), then from a clean checkout:
+`bash specs/mia/goals/G-V4.DEPS/compare/side.sh <absolute scratch dir> localhost/mia:deps-after`. `compare/record.py` writes `unit.tsv` and `acceptance.tsv`; T-00 merged them with the TAP lines into one `results.tsv` sorted by name.
+
+## Findings
+| Finding | Task | Covered by test |
+|---|---|---|
+| Release-image tests hard-code `localhost/mia:latest` (only `test_container_alone.py` reads `MIA_IMAGE`): without retagging they test whatever old image carries the tag, here one of four weeks ago. An after run that does not set `latest` to the branch image would not test the new packages. | T-00 | none (protected and existing tests unchanged); `compare/side.sh` retags and restores |
+
+## Decisions
+- The old side used a freshly built base image, not the old `latest`, so that before and after differ in the packages and not also in four weeks of code.
+
+## Open questions for Phase 4
+- TC-DEPS-012 needs the after side run with `compare/side.sh` on the final image.
