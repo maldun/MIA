@@ -29,7 +29,7 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 
 | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
 |---|---|---|---|---|---|---|
-| TC-OPR-011 | REQ-OPR-011 | inspection (file check) | 0 | `deploy/Containerfile`, `requirements-db.txt` | the image build installs `requirements-db.txt` in the stage that makes the release image | exact |
+| TC-OPR-011 | REQ-OPR-011 | inspection (file check) | 0 | `deploy/Containerfile`, `requirements-db.txt`, `requirements.lock` | the stage that makes the release image installs `requirements.lock`, which holds the packages of `requirements-db.txt` | exact |
 
 ## Smoke tests of G-V4.VIEW (run in Phase 6, target environment)
 | Test ID | Verifies | Target | Conditions | Expected result |
@@ -40,9 +40,10 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 
 ### TC-OPR-011 – The image installs the database driver
 - Verifies: REQ-OPR-011
-- Given: `deploy/Containerfile` and `requirements-db.txt` as committed
-- When: the Containerfile is read
-- Then: the stage that makes the release image installs `requirements-db.txt` (a `pip install` naming the file, after it is copied in)
+- Given: `deploy/Containerfile`, `requirements-db.txt` and `requirements.lock` as committed
+- When: the Containerfile and the lock are read
+- Then: the stage that makes the release image installs `requirements.lock` (a `pip install` naming the file, after it is copied in)
+- And: the lock names every package of `requirements-db.txt`, extras included (`psycopg`, `psycopg-binary`)
 
 ### SMOKE-VIEW-001 – The database store from the release image
 - Verifies: REQ-OPR-011
