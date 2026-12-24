@@ -83,6 +83,15 @@ Seen in the scholarly search: PubMed "Network is unreachable" once, the other so
 |---|---|---|
 | TC-DEPS-008 looks up `("npm", "socket.io-parser")` in an index of normalised names: no tool can pass it | T-04 | A-384 (proposed) |
 
+## After the first Verify run (2026-12-24)
+`verification-report.md`, proposed Not verified (F-1). The owner's answers: F-1 accept (the owner adds the data files); F-2 name the parts; F-3, F-6, F-8 to be discussed; F-5 and F-10 left open.
+
+| Finding | Task | Covered by test |
+|---|---|---|
+| F-2: Godot's engine and native libraries inside Python packages are delivered, neither checked nor named | T-04 | `tests/test_flaw_check.py` (NeverChecked) |
+
+REQ-DEPS-015 still names three kinds; the tool names two more. Not amended.
+
 ## Decisions
 - The old side used a freshly built base image, not the old `latest`, so that before and after differ in the packages and not also in four weeks of code.
 
@@ -128,5 +137,5 @@ Sign with: M-x requirement-sign
 - Change of the fixed set (M52): none
 - Status: proposed
 - Patch: `specs/mia/amendments/A-384/` (install: `bash specs/mia/amendments/A-384/apply.sh`)
-- Decided by:
-- Date:
+- Decided by: Mal'Dun Finsterschreck
+- Date: 2026-12-24

@@ -107,6 +107,21 @@ class Replies(unittest.TestCase):
             flaw_check.sender("file:///etc")
 
 
+class NeverChecked(unittest.TestCase):
+    @mark.req("REQ-DEPS-015")
+    def test_delivered_code_outside_the_lists_is_named(self):
+        """REQ-DEPS-015 (verification finding F-2): the game engine of the character page and the native libraries inside Python packages are
+        delivered and in no list, so every report names them as not checked.
+        Example: names hold "Godot", "OpenSSL", "libxml2" and "espeak-ng"."""
+        # Given / When: a report with no part at all
+        unchecked = flaw_check.report([])["not_checked"]
+        # Then
+        names = " ".join(entry["name"] for entry in unchecked)
+        for word in ("Godot", "native libraries", "OpenSSL", "libpq", "libxml2", "libxslt", "espeak-ng", "libsndfile", "OpenBLAS"):
+            self.assertIn(word, names)
+        self.assertTrue(all(entry["reason"] for entry in unchecked))
+
+
 class Lists(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix="flaw-unit-")

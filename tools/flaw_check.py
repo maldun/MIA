@@ -28,6 +28,9 @@ WORD = re.compile(r"[A-Za-z0-9._:+!-]{1,100}")      # ids and versions of the se
 PRE_RELEASE = ("-", "a", "b", "rc", "dev", "alpha", "beta", "pre")
 NEVER_CHECKED = (
     ("parts built into vis-network", "its record names none of them"),
+    ("Godot engine in the character page", "comes with the character's web export; no list names it"),
+    ("native libraries inside Python packages (such as OpenSSL, libpq, libldap, Kerberos, PCRE, libxml2, libxslt, espeak-ng, libsndfile, OpenBLAS)",
+     "built into the packages' wheels; no list names their versions"),
     ("Python interpreter", "comes with the base image; this check does not cover it"),
     ("operating system packages of the images", "come with the base images; this check does not cover them"),
 )
