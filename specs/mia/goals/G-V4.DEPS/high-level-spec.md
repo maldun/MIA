@@ -2,7 +2,7 @@
 
 Sign with: M-x requirement-approve-drafts (items), M-x requirement-sign (document status)
 
-**Status:** In review
+**Status:** Approved
 **Top-level spec:** `top-level-spec.md` (FR-142, NFR-041, NFR-042, STAB-010)   **Owner:** Stefan Reiterer   **Date:** 2026-12-24
 **Basis:** `research.md` (flaws, trial of the new versions), decisions D-1025, D-1040, D-1041, D-1042. No prototype (top-level spec §6).
 
@@ -49,7 +49,8 @@ Hard bounds: **none**; no user task depends on a time limit.
 - Text: MIA and her core shall pin Flask 3.1.3, Flask-SocketIO 5.6.1, requests 2.34.2, lxml 6.1.1 and Markdown 3.11.4 wherever they pin these packages.
 - Rationale: these remove the 6 known flaws (`research.md`); approved in D-1042 (1). The pins stand in `requirements.txt`, `requirements-core.txt` and `requirements-dev.txt`.
 - Depends on: DEP-1, DEP-2
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-24
 
 ### HR-002 – One lock for tests and delivery
 - Kind: rule
@@ -57,7 +58,8 @@ Hard bounds: **none**; no user task depends on a time limit.
 - Text: MIA shall install every third-party Python package of the app, direct or indirect, from one lock with exact versions and file hashes, in the release image and in the test environment.
 - Rationale: D-1040 (3), D-1042 (2). Versions other than the approved ones are those of the test venv on 2026-12-24. Test-only tools (`requirements-dev.txt`, `requirements-browser.txt`) stay in their own files and agree with the lock where they share a package.
 - Depends on: DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-24
 
 ### HR-003 – New versions of the web libraries
 - Kind: dependency
@@ -65,7 +67,8 @@ Hard bounds: **none**; no user task depends on a time limit.
 - Text: The chat page shall serve DOMPurify 3.5.1 and socket.io-client 4.8.4 as copies inside MIA, each recorded with version and SHA-256 and with the parts built into it.
 - Rationale: DOMPurify 3.1.6 has 25 advisories. socket.io-client 4.7.5 carries a socket.io-parser with 2 high flaws; the file of 4.8.4 holds both fixes (limit of attachments, refusal of zero attachments), checked in the file on 2026-12-24.
 - Depends on: DEP-3, DEP-4
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-24
 
 ### HR-004 – pip in the image
 - Kind: dependency
@@ -73,7 +76,8 @@ Hard bounds: **none**; no user task depends on a time limit.
 - Text: The release image shall install its packages with pip 26.2.2 and shall hold no other version of pip.
 - Rationale: the base image's pip 25.0.1 has 6 advisories; D-1042 (3).
 - Depends on: DEP-6
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-24
 
 ### HR-005 – Removal of the listed flaws
 - Kind: measure
@@ -83,7 +87,8 @@ Hard bounds: **none**; no user task depends on a time limit.
 - Method: `tools/flaw_check.py` on the commit under verification; `tools/quality_gate.sh` step `audit`; the list of GitHub's open reports the owner provides that day, matched line by line.
 - Metric: 0 flaws without a recorded decision; `audit` passes with 0 exceptions; 100 % of the reports are fixed, accepted with a reason or dismissed with evidence.
 - Reference: the public lists on the day Verify starts.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-24
 
 ### HR-006 – Tested is delivered
 - Kind: measure
@@ -93,7 +98,8 @@ Hard bounds: **none**; no user task depends on a time limit.
 - Method: compare the package list of an image built from the commit, the package list of the test venv, and the pins of `requirements.txt`, `requirements-core.txt` and `requirements-dev.txt` with the lock.
 - Metric: 0 differing versions among shared packages; every package of the image except pip is in the lock.
 - Reference: `deploy/Containerfile` on the owner's host; venv `mia312`.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-24
 
 ### HR-007 – What the flaw check reports
 - Kind: measure
@@ -104,7 +110,8 @@ Hard bounds: **none**; no user task depends on a time limit.
 - Metric: the fixture's flaw is named with its fixing version; unreachable service gives 0 parts reported as clean and a failing exit; 0 delivered parts missing from the report.
 - Reference: recorded OSV replies for the tests; the live service in Verify.
 - Depends on: DEP-7
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-24
 
 ### HR-008 – Accepted results before and after
 - Kind: measure
@@ -114,7 +121,8 @@ Hard bounds: **none**; no user task depends on a time limit.
 - Method: root suite, JavaScript, browser, PostgreSQL, podman and release-image tests on the base commit with the old versions and on the branch with the new ones; the owner looks at the chat page (a lookup, a scholarly search, a formatted answer) and listens to one spoken answer on the new image.
 - Metric: 0 tests that passed before and fail after; 0 differences the owner has not accepted.
 - Reference: known red before any change: `test_kokoro_quality` (`audit`), TC-RCX-013.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-24
 
 ## 4. Split proposal
 Keep together (owner, `goal.md`): one risk, one supervisor, no new node. The order of the work does the cutting, one task each: (1) Python versions, with Flask and Flask-SocketIO together; (2) web libraries; (3) lock, image and pip; (4) flaw check.
