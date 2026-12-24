@@ -7,6 +7,7 @@ Goal: G-V4.DEPS   Line of work: goal/v4.deps   Supervision: supervised
 | T-00 Before side | done | this commit | none to turn green; the before side is recorded below | TC-DEPS-012, old side. Reported, not verified. |
 | T-01 Python versions | done | this commit | TC-DEPS-001; unit suite 3089 run, 1 error (below); Python acceptance scripts, JavaScript and `contract_postgres.sh` as before or better | `mia312` upgraded in place: `pip freeze` differs from the before side in the five packages only, `pip check` clean. Reported, not verified. |
 | T-02 Web libraries | done | this commit | TC-DEPS-002; `tests/js` 404/404; JavaScript acceptance 91 pass, 1 skipped; all `tests/test_chat*.py` and the run line, speak again, task files, page request, event, account and character modules | DOMPurify 3.5.1, socket.io-client 4.8.4. `test_deps_files.py` keeps 6 red, all T-03. Full unit suite not re-run (only vendored files changed). Reported, not verified. |
+| T-03 Lock, image, pip | done, but TC-OPR-011 red until A-383 is installed | `49d9a3c5` | TC-DEPS-003 to 006 (`test_deps_files.py` 10/10, `test_deps_image.py` 2/2 on `localhost/mia:deps` of that commit); `test_delivery_on_stack.py` 5/5, `test_deploy_current.py` 3/3, `test_requirements.py`, `test_python_version.py` (1 skipped), `test_check_free.py` | 61 packages in the lock. Full unit suite not re-run (no program file changed, the venv's packages unchanged). Reported, not verified. |
 
 ## Before side (TC-DEPS-012, TR-DEPS-005)
 2026-12-24, owner's host, code of `plan-baseline-deps` (HEAD differed only in this goal's documents). Venv `mia312` with the old packages (`pip freeze` equals `tests/acceptance/deps/data/venv_2026-12-24.txt`, plus pip 26.2.2). Release-image tests: `localhost/mia:deps-base` (built from the tag, pip layer from the cache, no network: Flask 3.1.0, Flask-SocketIO 5.5.1, requests 2.32.3, lxml 5.3.0, Markdown 3.7), tagged `localhost/mia:latest` for the run; the former `latest` (`9206eeb93719`) is back.
@@ -50,6 +51,15 @@ Same method (`compare/side.sh`, image `localhost/mia:deps-base`: the containers 
 - Branch image `localhost/mia:deps-t02` (commit `fcd0ff0a`, label `dev+fcd0ff0a`, built with network, `latest` unchanged): holds the five new packages; `test_chat_views_browser.py` pointed at it passes 12 of 12 (new server and new client in one browser).
 - Throwaway check in the browser image (not kept): DOMPurify reports 3.5.1; `renderMarkdown` and `renderReport` drop script, iframe, image, `javascript:` address, style and data attribute, and keep bold text and web links.
 
+## T-03 (2026-12-24)
+- `requirements.lock`: pip-compile 7.7.0, first run held to `venv_2026-12-24.txt` with the five new versions, second run without that file (same versions and hashes). The command is in `deploy/RUNBOOK.md`, "The lock".
+- `deploy/Containerfile`: pip 26.2.2 is downloaded, checked against the SHA-256 that `requirements-dev.txt` records and installed; the base image's wheel of pip 25.0.1 in `ensurepip` is removed, so `python -m venv` inside the image no longer gets a pip. Nothing in MIA makes a venv in the image.
+- The image built once with network; the layers are now in the cache, so `test_delivery_on_stack.py` builds without network again (the T-01 difference is gone).
+
+| Finding | Task | Covered by test |
+|---|---|---|
+| TC-OPR-011 (protected) asks for `pip install -r requirements-db.txt` in the image, TC-DEPS-005 allows only the lock; not seen in Plan | T-03 | A-383 (proposed) |
+
 ## Decisions
 - The old side used a freshly built base image, not the old `latest`, so that before and after differ in the packages and not also in four weeks of code.
 
@@ -66,5 +76,18 @@ Sign with: M-x requirement-sign
 - Change of the fixed set (M52): none
 - Status: proposed
 - Patch: `specs/mia/amendments/A-381/` (install: `bash specs/mia/amendments/A-381/apply.sh`)
+- Decided by:
+- Date:
+
+## Amendment A-383 (proposed 2026-12-24): TC-OPR-011 reads the lock (REQ-OPR-011, REQ-DEPS-009)
+
+Sign with: M-x requirement-sign
+- Found in: T-03
+- Problem: TC-OPR-011 asks for an install of `requirements-db.txt` in the image; REQ-DEPS-009 and TC-DEPS-005 allow only the lock.
+- Decision: TC-OPR-011 asks for the install of `requirements.lock` and for every package of `requirements-db.txt` in the lock; REQ-OPR-011 unchanged.
+- Kind: amendment
+- Change of the fixed set (M52): none
+- Status: proposed
+- Patch: `specs/mia/amendments/A-383/` (install: `bash specs/mia/amendments/A-383/apply.sh`)
 - Decided by:
 - Date:
