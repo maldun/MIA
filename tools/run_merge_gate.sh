@@ -20,8 +20,9 @@ PY312=$(command -v python3.12 || true)
 [ -n "$PY312" ] || { echo "python3.12 is not installed (the project runs on 3.12)"; exit 1; }
 if [ ! -x .venv-gate/bin/python ]; then
     "$PY312" -m venv .venv-gate
-    .venv-gate/bin/pip install -q --require-hashes -r requirements.lock
 fi
+# at every run: a venv from before a change of the lock would test versions that are no longer delivered
+.venv-gate/bin/pip install -q --require-hashes -r requirements.lock
 export PATH="$PWD/.venv-gate/bin:$PATH"
 mkdir -p .stages
 python "$SK/run_stages.py" --stages stages.yaml --upto "${MIA_GATE_UPTO:-2}" --log .stages/log.jsonl --keep-going || true

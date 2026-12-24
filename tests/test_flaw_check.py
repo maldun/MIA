@@ -107,6 +107,18 @@ class Replies(unittest.TestCase):
             flaw_check.sender("file:///etc")
 
 
+class Status(unittest.TestCase):
+    @mark.req("REQ-DEPS-021")
+    def test_a_flaw_counts_more_than_an_unanswered_part(self):
+        """REQ-DEPS-021 (verification finding F-3): a found flaw gives 1 although another part was not checked.
+        Example: flawed + not_checked -> 1; clean + not_checked -> 2; clean -> 0."""
+        # Given parts in these states, when the status is taken, then
+        for statuses, expected in ((("flawed", "not_checked"), 1), (("not_checked", "flawed"), 1), (("clean", "not_checked"), 2), (("clean",), 0)):
+            with self.subTest(statuses=statuses):
+                parts = [flaw_check.Part("PyPI", "pkg", "1.0", status) for status in statuses]
+                self.assertEqual(flaw_check.exit_status(parts), expected)
+
+
 class NeverChecked(unittest.TestCase):
     @mark.req("REQ-DEPS-015")
     def test_delivered_code_outside_the_lists_is_named(self):

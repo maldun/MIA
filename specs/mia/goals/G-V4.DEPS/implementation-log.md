@@ -89,8 +89,12 @@ Seen in the scholarly search: PubMed "Network is unreachable" once, the other so
 | Finding | Task | Covered by test |
 |---|---|---|
 | F-2: Godot's engine and native libraries inside Python packages are delivered, neither checked nor named | T-04 | `tests/test_flaw_check.py` (NeverChecked) |
+| F-3: no check for "a flaw and an unanswered part give 1" | T-04 | `tests/test_flaw_check.py` (Status); fails with the two conditions swapped |
+| F-8: the gate script used an existing `.venv-gate` as it was | T-03 | `tests/test_run_merge_gate.py` |
 
 REQ-DEPS-015 still names three kinds; the tool names two more. Not amended.
+
+Then the owner (2026-12-24, "yes, do all three"): F-3 add the test; F-8 install from the lock at every run; F-6 **waiver** (HR-007 "reported so" is not done; the one case, component-emitter, is stated in `VENDOR.md`).
 
 ## Decisions
 - The old side used a freshly built base image, not the old `latest`, so that before and after differ in the packages and not also in four weeks of code.
