@@ -4,7 +4,7 @@ Sign with: M-x requirement-sign
 
 **Goal:** `goal.md`   **Requirements:** `requirements.md` (REQ-DEPS-001 to 026)   **Checks:** `test-spec.md` (TC-DEPS-001 to 012, VAL-DEPS-001), `test-requirements.md` (TR-DEPS-001 to 006)
 
-**Status:** Draft (2026-12-24, Plan step 5, written by the agent for the owner's plan gate)
+**Status:** Approved (2026-12-24, Plan step 5, written by the agent for the owner's plan gate)
 
 Line of work `goal/v4.deps`, merges into `goal/v4.kokoro` (or `goal/v4`, if KOKORO is merged by then); supervised. No prototype (top-level spec §6): nothing to reuse, no foundation slice.
 

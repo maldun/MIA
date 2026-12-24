@@ -56,7 +56,7 @@ Opened 2026-12-23 by the owner ("open the dependency goal"). Scope and place fro
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | `research.md`, `top-level-spec.md` (Approved 2026-12-23) |
-| Plan | open | |
+| Plan | done | `plan.md` (Approved 2026-12-24), `requirements.md`, `test-spec.md`, `test-requirements.md`; baseline `plan-baseline-deps` |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | merge into `goal/v4.kokoro` (or `goal/v4`, if KOKORO is merged by then) |
