@@ -1,6 +1,6 @@
 # Test requirements: G-V4.DEPS
 
-**Test spec:** `test-spec.md`   **Status:** Draft (2026-12-24, Plan step 3, written by the agent)
+**Test spec:** `test-spec.md`   **Status:** Approved (2026-12-24, Plan step 3, written by the agent)
 
 At the Plan gate TR-DEPS-001 to 006 go into the protected `specs/mia/test-requirements.md` with the red tests (A-380). No test-requirement catalog in the repository: nothing adopted.
 
