@@ -133,7 +133,7 @@ Also for Phase 5: `goal/v4.kokoro` is 5 commits ahead (corrected; the first vers
 | Deviation | Reason | Accepted by |
 |---|---|---|
 | HR-007: a part checked at its lowest possible version is not marked in the report (F-6) | the one case, component-emitter, is stated in `VENDOR.md` | owner, 2026-12-24 (recorded in `implementation-log.md`) |
-| REQ-DEPS-015 names three kinds as not checked, the tool names five (F-2 remedy); the requirement is not amended | the tool says more than asked | proposed, not yet accepted in words |
+| REQ-DEPS-015 names three kinds as not checked, the tool names five (F-2 remedy); the requirement is not amended | the tool says more than asked | owner, 2026-12-24: "yes, accept the two extra unchecked kinds" (recorded by the main session after the re-verification) |
 
 ## Notes for Phase 7 (validation)
 - The image now holds older indirect packages than before (for example onnxruntime, phonemizer): listen to the voice in daily use.
