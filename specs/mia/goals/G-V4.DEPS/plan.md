@@ -2,7 +2,7 @@
 
 Sign with: M-x requirement-sign
 
-**Goal:** `goal.md`   **Requirements:** `requirements.md` (REQ-DEPS-001 to 026)   **Checks:** `test-spec.md` (TC-DEPS-001 to 012, VAL-DEPS-001); test requirements not written yet
+**Goal:** `goal.md`   **Requirements:** `requirements.md` (REQ-DEPS-001 to 026)   **Checks:** `test-spec.md` (TC-DEPS-001 to 012, VAL-DEPS-001), `test-requirements.md` (TR-DEPS-001 to 006)
 
 **Status:** Draft, 2026-12-24 (Plan step 5, written by the agent for the owner's plan gate)
 
@@ -14,8 +14,8 @@ Line of work `goal/v4.deps`, merges into `goal/v4.kokoro` (or `goal/v4`, if KOKO
 - **Feedback slices:** one, after T-02: the owner looks at the chat page (VAL-DEPS-001 is done on the final image after T-03).
 
 ## Before T-00 (Plan)
-1. Test requirements, then the red tests under `tests/acceptance/deps/` with the recorded replies of the service: protected files, installed by the owner (**A-380**).
-2. Tag `plan-baseline-deps`.
+1. Done (2026-12-24): the red tests, the recorded replies and TR-DEPS-001 to 006 installed by the owner (**A-380**).
+2. Done: tag `plan-baseline-deps`.
 
 ## Test environment
 The shared venv `mia312` is upgraded in place (owner, 2026-12-24), at T-01 and not before: T-00 records the "before" side of TC-DEPS-012 with the old packages first. Known effect, accepted: from T-01 on, other worktrees test with versions their files do not name yet.

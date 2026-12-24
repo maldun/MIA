@@ -1,6 +1,6 @@
 # Test specification: G-V4.DEPS
 
-**Requirements:** `requirements.md` (REQ-DEPS-001 to 026)   **Test requirements:** not written yet (the file is protected from agent edits)   **Status:** Draft, 2026-12-24 (Plan step 3, written by the agent)
+**Requirements:** `requirements.md` (REQ-DEPS-001 to 026)   **Test requirements:** `test-requirements.md` (TR-DEPS-001 to 006)   **Status:** Draft, 2026-12-24 (Plan step 3, written by the agent)
 
 No model step, prompt, tool or eval suite of the app agent is touched and the `ollama` version stays: no eval criterion, no eval run (HR-008). No trust boundary of MIA changes. The one new outward call is the maintainer's flaw check (REQ-DEPS-016, 019, 022): no `threat-model.md` of its own.
 
