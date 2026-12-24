@@ -59,6 +59,6 @@ Opened 2026-12-23 by the owner ("open the dependency goal"). Scope and place fro
 | Plan | done | `plan.md` (Approved 2026-12-24), `requirements.md`, `test-spec.md`, `test-requirements.md`; baseline `plan-baseline-deps` |
 | Implement | done | T-00 to T-04, 2026-12-24; `implementation-log.md`; A-381, A-383, A-384 installed by the owner |
 | Verify | done | `verification-report.md`, verified with accepted deviations (owner, 2026-12-24) |
-| Commit | open | merge into `goal/v4.kokoro` (or `goal/v4`, if KOKORO is merged by then) |
+| Commit | done | merged into `goal/v4.kokoro` by the owner, 2026-12-24, `e9b97a24` (`merge-request.md`); no version (subgoal) |
 | Deploy | open | |
 | Validate | open | |
