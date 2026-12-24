@@ -87,7 +87,10 @@ Seen in the scholarly search: PubMed "Network is unreachable" once, the other so
 - The old side used a freshly built base image, not the old `latest`, so that before and after differ in the packages and not also in four weeks of code.
 
 ## Open questions for Phase 4
-- TC-DEPS-012 needs the after side run with `compare/side.sh` on the final image.
+- TC-DEPS-012 needs the after side run with `compare/side.sh` on the final image (build it from the commit under test; `test_deps_image.py` needs its label).
+- The full unit suite was last run at T-01; T-02 to T-04 ran the affected modules only.
+- VAL-DEPS-001 was done on the image of T-03: whether it stands for the final image is Verify's call (the running MIA's files have not changed since, but for the version label).
+- A-384's log entry is not signed yet.
 
 ## Amendment A-381 (proposed 2026-12-24): new pins of the core and the gate tools (REQ-DEPS-001, REQ-KOK-047)
 
