@@ -1,6 +1,6 @@
 # Requirements: G-V4.DEPS (low level)
 
-**Top-level spec:** `top-level-spec.md` (FR-142, NFR-041, NFR-042, STAB-010)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-008, Approved 2026-12-24)   **Status:** Draft, 2026-12-24 (Plan step 1b, written by the agent for the owner's review by group)
+**Top-level spec:** `top-level-spec.md` (FR-142, NFR-041, NFR-042, STAB-010)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-008, Approved 2026-12-24)   **Status:** Draft (2026-12-24, Plan step 1b, written by the agent for the owner's review by group)
 
 <!-- No part, flow or interface of MIA changes (HLS §1), so the architecture stays and no interface requirement is added. No model step, prompt, tool or eval suite of the app agent is touched: no eval criterion. Subjects are parts of the model: WebFrontEnd for the chat page's files, MiaSystem for the rest (dependency files, image, flaw check). -->
 
