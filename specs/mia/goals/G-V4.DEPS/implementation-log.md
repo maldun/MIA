@@ -60,6 +60,18 @@ Same method (`compare/side.sh`, image `localhost/mia:deps-base`: the containers 
 |---|---|---|
 | TC-OPR-011 (protected) asks for `pip install -r requirements-db.txt` in the image, TC-DEPS-005 allows only the lock; not seen in Plan | T-03 | A-383 (proposed) |
 
+## VAL-DEPS-001 (2026-12-24, done by the owner)
+On the branch image `dev+a46620a3` (T-03), second stack `mia-deps` on a copy of the data folder. It also covers the feedback slice after T-02. T-04 changes no file of the running MIA; Verify decides whether that suffices or the look is repeated on the final image.
+
+| Check | Result (owner) |
+|---|---|
+| One lookup | as before |
+| One formatted answer in the chat | as before |
+| One spoken answer heard | as before |
+| One scholarly search (`tools/scholar_check.py`, in the container) | as before; see below |
+
+Seen in the scholarly search: PubMed "Network is unreachable" once, the other sources answered. Sent again to PubMed alone, the new image and the old `localhost/mia:latest` both answered 3 of 3 (new: one live, two from its cache). The container network has no IPv6 route and the message names the last address tried. Taken as passing, not as a difference of the new image.
+
 ## Decisions
 - The old side used a freshly built base image, not the old `latest`, so that before and after differ in the packages and not also in four weeks of code.
 
@@ -76,8 +88,8 @@ Sign with: M-x requirement-sign
 - Change of the fixed set (M52): none
 - Status: proposed
 - Patch: `specs/mia/amendments/A-381/` (install: `bash specs/mia/amendments/A-381/apply.sh`)
-- Decided by:
-- Date:
+- Decided by: Mal'Dun Finsterschreck
+- Date: 2026-12-24
 
 ## Amendment A-383 (proposed 2026-12-24): TC-OPR-011 reads the lock (REQ-OPR-011, REQ-DEPS-009)
 
