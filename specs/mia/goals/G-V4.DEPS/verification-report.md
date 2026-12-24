@@ -2,7 +2,7 @@
 
 Sign with: M-x requirement-sign
 
-**Status:** Draft (2026-12-24, written by the agent as verifier)
+**Status:** Approved (2026-12-24, written by the agent as verifier)
 **Goal:** G-V4.DEPS (subgoal of G-V4), supervised
 **Branch:** goal/v4.deps @ `0350ea3e` (first run: `d54051f7`)   **Parent line of work:** goal/v4.kokoro   **Plan baseline:** tag `plan-baseline-deps` (`d170646e`)
 **Date:** 2026-12-24   **Reviewers:** (human review pending), Claude Sonnet 5.6 (AI; fresh session, did not see the implementation; signs this report as the verifier)
@@ -16,7 +16,7 @@ Proposed by Claude Sonnet 5.6, 2026-12-24, after the re-verification of `0350ea3
 First run (`d54051f7`), proposed **Not verified**, one blocking finding (F-1); kept as written then:
 The product changes hold: on a clean checkout no test that passed on the old versions fails, and the live flaw check, the quality gate and pip-audit report no known flaw. But the data of two protected test files is not in git, so the commit under verification cannot check REQ-DEPS-007 and 014 to 021 by itself, and a merge would lose that data. The fix adds four files and changes no product code; after it, only F-1 has to be checked again.
 
-Approved by: –
+Approved by: Mal'Dun Finsterschreck, 2026-12-24
 
 ## Automated checks (local runs; MIA has no CI, so there is no CI stage log)
 | Check | Result |
