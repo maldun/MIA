@@ -37,7 +37,7 @@ Prerequisites:
 ### Create virtual environment (example)
 - `python3.12 -m venv <venvfolder>/mia`
 - `source <venvfolder>/mia/bin/activate`
-- `python -m pip install -r requirements.txt` (web app, chat, research and the Kokoro voice with the effect; no torch)
+- `python -m pip install --require-hashes -r requirements.lock` (web app, chat, research, the Kokoro voice with the effect and the PostgreSQL driver; no torch)
 
 ### GPU for Ollama (Fedora, AMD; Ollama brings its own GPU runtime in its container, the host needs the driver and the device access):
 - `sudo usermod -a -G video $LOGNAME`
@@ -54,7 +54,7 @@ Prerequisites:
 ### Clone
 - `git clone https://github.com/maldun/MIA.git`
 - Go into MIA folder
-- Install/Check requirements in requirements.txt (`python -m pip install -r requirements.txt`)
+- Install the packages of `requirements.lock` (`python -m pip install --require-hashes -r requirements.lock`); `requirements.txt` names the direct ones
 
 ### Running as a service (podman compose)
 MIA with Ollama, SearXNG, the graph page, an HTTPS front and PostgreSQL as containers with one command (`deploy/up.sh db`), including the zipped 3D character (`deploy/up.sh character <zip>`): see `deploy/README.md`.

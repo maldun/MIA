@@ -5,9 +5,14 @@ FROM docker.io/library/python:3.12-slim@sha256:2b4f19dae3a777dfc3b76730bda1e82e1
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 # the code lives in a folder called MIA, the package is started from its parent (python -m MIA)
 WORKDIR /opt/mia
-COPY requirements.txt requirements-db.txt MIA/
-# the database driver too, so that  store: database  opens the owner's PostgreSQL from the image (REQ-OPR-011)
-RUN pip install -r MIA/requirements.txt -r MIA/requirements-db.txt
+COPY requirements.lock MIA/
+# one pip, checked against the recorded hash of its wheel; the older wheel of ensurepip goes too, so no flawed pip stays in the image (REQ-DEPS-013)
+RUN pip download --no-deps -d /tmp/pip pip==26.2.2 \
+ && echo "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70  /tmp/pip/pip-26.2.2-py3-none-any.whl" | sha256sum -c - \
+ && pip install --no-deps /tmp/pip/pip-26.2.2-py3-none-any.whl \
+ && rm -rf /tmp/pip /usr/local/lib/python3.12/ensurepip/_bundled/pip-*.whl
+# every package at one version with its hashes; the database driver is in it, so that  store: database  opens the owner's PostgreSQL (REQ-OPR-011)
+RUN pip install --require-hashes -r MIA/requirements.lock
 COPY . MIA/
 # the build label (T-LIVE-01): the tag of deploy/build.sh, dev+<commit> of deploy/deploy-current.sh; shown in the About box and by  python -m MIA --version
 ARG MIA_VERSION=""
