@@ -9,7 +9,7 @@ Sign with: M-x requirement-sign
 **Reference host:** the owner's host; venv `mia312` (not changed); image `localhost/mia:deps-verify`, built by the verifier with `--no-cache` from `d54051f7` (`MIA_VERSION=dev+d54051f7`), removed afterwards.
 
 ## Verdict
-**[ ] Verified   [ ] Verified with accepted deviations   [ ] Not verified**   (the owner ticks one; not pre-filled)
+**[ ] Verified   [X] Verified with accepted deviations   [ ] Not verified**   (the owner ticks one; not pre-filled)
 
 Proposed by Claude Sonnet 5.6, 2026-12-24, after the re-verification of `0350ea3e`: **Verified with accepted deviations**. F-1 to F-3, F-5, F-6, F-8 and F-10 are closed; F-6 is a waiver; F-4, F-7 and F-9 wait for the merge or the backlog (see "Re-verification" at the end).
 
