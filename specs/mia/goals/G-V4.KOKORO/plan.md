@@ -185,7 +185,7 @@ Detailed 2026-12-24, when REPO started (D-1032 to D-1035); approved by the owner
 - Demonstrator after this task: the container stack runs MIA on the pinned core
 - Notes: protected tests that open `mia_kokoro/` by path (`tests/acceptance/kokoro/`, `test_graph_loader`, `test_run_graph_order`, `test_eval_platform`, `test_graph_records`, `test_migration_writers`, `tests/helpers/kokoro_core.py`) change by one owner amendment, drafted before T-23; a newer commit on `main` must not change what MIA runs (HR-019). TC-KOK-019 stays Verify's.
 
-The build backend of the project file is `setuptools` (D-1036). **Open for the owner at REPO's plan gate:** whether the image gets the core with `git` or from the commit's source archive; the amendments for TC-KOK-016 and for the protected tests.
+The build backend of the project file is `setuptools` (D-1036). The image gets the core from the commit's source archive; versions are recorded in `specs/mia/core-version.md` (D-1037). **Open for the owner:** installing the amendments A-373 (at the start of T-23) and A-374; A-375 is drafted after T-22.
 
 ## Open for the owner before the plan gate
 - DEP-6: done, commit `94813f4` (D-1031).
