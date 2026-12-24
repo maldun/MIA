@@ -4,6 +4,7 @@ the order of today (the oracle): green from the start, except TC-RUN-043 (the ru
 Run with: python tests/acceptance/test_run_graph_order.py
 """
 import ast
+import importlib.util
 import os
 import sys
 import time
@@ -24,6 +25,11 @@ from run_graphs import acyclic, random_graphs                                 # 
 from run_store import git, oracle                                             # noqa: E402
 from graph_model import order_of                                              # noqa: E402
 from graph_run import GraphRunner                                             # noqa: E402
+
+
+def core_dir():
+    """the folder of the core's package where Python finds it: in the repository until KOKORO.REPO, installed after it (A-374)"""
+    return os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)
 
 
 def steps(*ids, reads=()):
@@ -123,7 +129,7 @@ class RunOrder(unittest.TestCase):
         Example: no `graph["nodes"]`, `graph["edges"]`, `graph.get("nodes")` or `graph.get("edges")` in graph_run.py.
         """
         # Given: the source of graph_run.py; When: it is searched; Then: no list of steps or connections is scanned in it
-        with open(os.path.join(REPO, "mia_kokoro", "graph_run.py"), encoding="utf-8") as fp:
+        with open(os.path.join(core_dir(), "graph_run.py"), encoding="utf-8") as fp:
             source = fp.read()
         self.assertIn("order_of", source)                  # the module itself is read, not the stand-in of its old name
         for forbidden in ('graph["nodes"]', 'graph["edges"]', 'graph.get("nodes")', 'graph.get("edges")'):
@@ -166,7 +172,7 @@ class StandsOnItsOwn(unittest.TestCase):
         for module in ("graph_run", "graph_rule_set", "graph_tables", "graph_rules") + PARTS:
             with self.subTest(module=module):
                 # When: every import statement of the module is read
-                with open(os.path.join(REPO, "mia_kokoro", module + ".py"), encoding="utf-8") as fp:
+                with open(os.path.join(core_dir(), module + ".py"), encoding="utf-8") as fp:
                     found = foreign_imports(fp.read())
                 # Then: none names a module outside the standard library, the three libraries and the four
                 self.assertEqual(found, [])
