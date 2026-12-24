@@ -8,6 +8,7 @@ Goal: G-V4.DEPS   Line of work: goal/v4.deps   Supervision: supervised
 | T-01 Python versions | done | this commit | TC-DEPS-001; unit suite 3089 run, 1 error (below); Python acceptance scripts, JavaScript and `contract_postgres.sh` as before or better | `mia312` upgraded in place: `pip freeze` differs from the before side in the five packages only, `pip check` clean. Reported, not verified. |
 | T-02 Web libraries | done | this commit | TC-DEPS-002; `tests/js` 404/404; JavaScript acceptance 91 pass, 1 skipped; all `tests/test_chat*.py` and the run line, speak again, task files, page request, event, account and character modules | DOMPurify 3.5.1, socket.io-client 4.8.4. `test_deps_files.py` keeps 6 red, all T-03. Full unit suite not re-run (only vendored files changed). Reported, not verified. |
 | T-03 Lock, image, pip | done | `49d9a3c5` | TC-DEPS-003 to 006 (`test_deps_files.py` 10/10, `test_deps_image.py` 2/2 on `localhost/mia:deps` of that commit); `test_delivery_on_stack.py` 5/5, `test_deploy_current.py` 3/3, `test_requirements.py`, `test_python_version.py` (1 skipped), `test_check_free.py`; `test_view_backend.py` 9/9 with A-383 | 61 packages in the lock. Full unit suite not re-run (no program file changed, the venv's packages unchanged). Reported, not verified. |
+| T-04 Flaw check | done, but one case of TC-DEPS-008 red until A-384 is installed | this commit | TC-DEPS-007, 009, 010 and 4 of the 5 cases of TC-DEPS-008; `tests/test_flaw_check.py` 9/9 | `tools/flaw_check.py`, `tests/test_flaw_check.py`, `README.md`. Reported, not verified. |
 
 ## Before side (TC-DEPS-012, TR-DEPS-005)
 2026-12-24, owner's host, code of `plan-baseline-deps` (HEAD differed only in this goal's documents). Venv `mia312` with the old packages (`pip freeze` equals `tests/acceptance/deps/data/venv_2026-12-24.txt`, plus pip 26.2.2). Release-image tests: `localhost/mia:deps-base` (built from the tag, pip layer from the cache, no network: Flask 3.1.0, Flask-SocketIO 5.5.1, requests 2.32.3, lxml 5.3.0, Markdown 3.7), tagged `localhost/mia:latest` for the run; the former `latest` (`9206eeb93719`) is back.
@@ -72,6 +73,16 @@ On the branch image `dev+a46620a3` (T-03), second stack `mia-deps` on a copy of 
 
 Seen in the scholarly search: PubMed "Network is unreachable" once, the other sources answered. Sent again to PubMed alone, the new image and the old `localhost/mia:latest` both answered 3 of 3 (new: one live, two from its cache). The container network has no IPv6 route and the message names the last address tried. Taken as passing, not as a difference of the new image.
 
+## T-04 (2026-12-24)
+- `tools/flaw_check.py`: one `/v1/query` per part, all pages; records sharing an id or alias are one flaw; withdrawn records are none; the fix named is the lowest one above the part's version (several records: the highest of theirs). After three failures in a row the rest is not asked and counts as not checked.
+- One live run against `api.osv.dev` (feedback only, not TC-DEPS-011): 70 parts, 0 with a flaw, 0 not checked, exit 0, 26 s.
+- A vendored file without any row of built-in parts (not even `none`) stops the check like a missing list (REQ-DEPS-020).
+- ruff with the core's strict rules (the gate runs it on `mia_kokoro` only): docstring case and punctuation in the style of `tools/`, one `zip` without `strict`, and S310/B310 on `urlopen`, whose address is checked to be http or https. No suppression added.
+
+| Finding | Task | Covered by test |
+|---|---|---|
+| TC-DEPS-008 looks up `("npm", "socket.io-parser")` in an index of normalised names: no tool can pass it | T-04 | A-384 (proposed) |
+
 ## Decisions
 - The old side used a freshly built base image, not the old `latest`, so that before and after differ in the packages and not also in four weeks of code.
 
@@ -103,3 +114,16 @@ Sign with: M-x requirement-sign
 - Patch: `specs/mia/amendments/A-383/` (install: `bash specs/mia/amendments/A-383/apply.sh`)
 - Decided by: Mal'Dun Finsterschreck
 - Date: 2026-12-24
+
+## Amendment A-384 (proposed 2026-12-24): TC-DEPS-008 looks up the normalised name (REQ-DEPS-017)
+
+Sign with: M-x requirement-sign
+- Found in: T-04
+- Problem: one key of a protected test can match no report: names are normalised in the index and not in the lookup.
+- Decision: the key is written normalised; what is checked stays.
+- Kind: amendment
+- Change of the fixed set (M52): none
+- Status: proposed
+- Patch: `specs/mia/amendments/A-384/` (install: `bash specs/mia/amendments/A-384/apply.sh`)
+- Decided by:
+- Date:
