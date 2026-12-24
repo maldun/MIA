@@ -101,5 +101,5 @@ Sign with: M-x requirement-sign
 - Change of the fixed set (M52): none
 - Status: proposed
 - Patch: `specs/mia/amendments/A-383/` (install: `bash specs/mia/amendments/A-383/apply.sh`)
-- Decided by:
-- Date:
+- Decided by: Mal'Dun Finsterschreck
+- Date: 2026-12-24
