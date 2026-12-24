@@ -40,3 +40,16 @@ Build the branch image (`podman build --pull=never -f deploy/Containerfile -t lo
 
 ## Open questions for Phase 4
 - TC-DEPS-012 needs the after side run with `compare/side.sh` on the final image.
+
+## Amendment A-381 (proposed 2026-12-24): new pins of the core and the gate tools (REQ-DEPS-001, REQ-KOK-047)
+
+Sign with: M-x requirement-sign
+- Found in: T-01 (before its start)
+- Problem: `requirements-core.txt` and `requirements-dev.txt` hold the old versions; TC-KOK-015 compares the core's file with A-328, and it is protected.
+- Decision: Flask 3.1.3, lxml 6.1.1, requests 2.34.2; TC-KOK-015 reads the core's file from `amendments/A-381/`.
+- Kind: amendment
+- Change of the fixed set (M52): none
+- Status: proposed
+- Patch: `specs/mia/amendments/A-381/` (install: `bash specs/mia/amendments/A-381/apply.sh`)
+- Decided by:
+- Date:
