@@ -9,7 +9,7 @@ Opened 2026-12-23 by the owner ("open the dependency goal"). Scope and place fro
 - Statement: Every known flaw in a package MIA or her core installs is fixed by a version change, accepted with a reason or dismissed as not reachable, and MIA keeps her accepted results.
 - Exit criterion: OC-1 to OC-3 below (TD-80's target; VAL items are named in Plan)
 - Supervision: supervised
-- Accepted by: –
+- Accepted by: Mal'Dun Finsterschreck, 2026-12-24
 - Line of work: goal/v4.deps
 - Branch point: `goal/v4.kokoro` at `9d7c9240`; merges back before KOKORO.REPO
 - Subgoals: –
