@@ -73,6 +73,10 @@ On the branch image `dev+a46620a3` (T-03), second stack `mia-deps` on a copy of 
 
 Seen in the scholarly search: PubMed "Network is unreachable" once, the other sources answered. Sent again to PubMed alone, the new image and the old `localhost/mia:latest` both answered 3 of 3 (new: one live, two from its cache). The container network has no IPv6 route and the message names the last address tried. Taken as passing, not as a difference of the new image.
 
+Checked again after Verify (2026-12-24, run by the main session, reported to the verifier): fresh containers, `tools/scholar_check.py "retrieval augmented generation" --retraction --backends pubmed` on the network `mia-deps_default`, alternating: `localhost/mia:deps` (`dev+49d9a3c5`) 5 of 5 answered with 5 works and no error, the old image `9206eeb93719` 5 of 5 the same; the full search on the new image 18 works, PubMed among them. Not reproduced.
+
+**Owner's decision (2026-12-24, REQ-DEPS-026), in his words: "yes, accept the PubMed error as passing".**
+
 ## T-04 (2026-12-24)
 - `tools/flaw_check.py`: one `/v1/query` per part, all pages; records sharing an id or alias are one flaw; withdrawn records are none; the fix named is the lowest one above the part's version (several records: the highest of theirs). After three failures in a row the rest is not asked and counts as not checked.
 - One live run against `api.osv.dev` (feedback only, not TC-DEPS-011): 70 parts, 0 with a flaw, 0 not checked, exit 0, 26 s.

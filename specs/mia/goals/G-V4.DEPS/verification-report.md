@@ -4,14 +4,16 @@ Sign with: M-x requirement-sign
 
 **Status:** Draft (2026-12-24, written by the agent as verifier)
 **Goal:** G-V4.DEPS (subgoal of G-V4), supervised
-**Branch:** goal/v4.deps @ `d54051f7`   **Parent line of work:** goal/v4.kokoro   **Plan baseline:** tag `plan-baseline-deps` (`d170646e`)
+**Branch:** goal/v4.deps @ `0350ea3e` (first run: `d54051f7`)   **Parent line of work:** goal/v4.kokoro   **Plan baseline:** tag `plan-baseline-deps` (`d170646e`)
 **Date:** 2026-12-24   **Reviewers:** (human review pending), Claude Sonnet 5.6 (AI; fresh session, did not see the implementation; signs this report as the verifier)
 **Reference host:** the owner's host; venv `mia312` (not changed); image `localhost/mia:deps-verify`, built by the verifier with `--no-cache` from `d54051f7` (`MIA_VERSION=dev+d54051f7`), removed afterwards.
 
 ## Verdict
 **[ ] Verified   [ ] Verified with accepted deviations   [ ] Not verified**   (the owner ticks one; not pre-filled)
 
-Proposed by Claude Sonnet 5.6, 2026-12-24: **Not verified**, one blocking finding (F-1).
+Proposed by Claude Sonnet 5.6, 2026-12-24, after the re-verification of `0350ea3e`: **Verified with accepted deviations**. F-1 to F-3, F-5, F-6, F-8 and F-10 are closed; F-6 is a waiver; F-4, F-7 and F-9 wait for the merge or the backlog (see "Re-verification" at the end).
+
+First run (`d54051f7`), proposed **Not verified**, one blocking finding (F-1); kept as written then:
 The product changes hold: on a clean checkout no test that passed on the old versions fails, and the live flaw check, the quality gate and pip-audit report no known flaw. But the data of two protected test files is not in git, so the commit under verification cannot check REQ-DEPS-007 and 014 to 021 by itself, and a merge would lose that data. The fix adds four files and changes no product code; after it, only F-1 has to be checked again.
 
 Approved by: –
@@ -119,7 +121,7 @@ TD-80 is open until the merge (A-382: close it, count 6). Its interim criterion 
 | F-9 | Smaller: the summary says "0 not checked" above or below three `not checked` lines; deleting only one of several built-in rows of a file drops that part silently (the parser's row is guarded by TC-DEPS-002, the engine.io rows are not); the pip hash check of the Containerfile has no test; `python -m venv` in the image now fails (follows from REQ-DEPS-013, no product code uses it); requests to OSV carry `User-Agent: Python-urllib/3.12` | Info | backlog |
 | F-10 | VAL-DEPS-001: the PubMed "Network is unreachable" was "taken as passing"; the log does not say by whom (REQ-DEPS-026 wants the owner's decision per difference) | Low | owner confirms |
 
-Also for Phase 5: `goal/v4.kokoro` is 7 commits ahead (protected tests of KOKORO.REPO drafts). `git merge-tree` shows no conflict; run the checks again after the merge.
+Also for Phase 5: `goal/v4.kokoro` is 5 commits ahead (corrected; the first version said 7) (protected tests of KOKORO.REPO drafts). `git merge-tree` shows no conflict; run the checks again after the merge.
 
 ## Not checked
 - Semgrep and `release_check.py` were not run; no full gitleaks history before the baseline.
@@ -130,7 +132,39 @@ Also for Phase 5: `goal/v4.kokoro` is 7 commits ahead (protected tests of KOKORO
 ## Accepted deviations
 | Deviation | Reason | Accepted by |
 |---|---|---|
+| HR-007: a part checked at its lowest possible version is not marked in the report (F-6) | the one case, component-emitter, is stated in `VENDOR.md` | owner, 2026-12-24 (recorded in `implementation-log.md`) |
+| REQ-DEPS-015 names three kinds as not checked, the tool names five (F-2 remedy); the requirement is not amended | the tool says more than asked | proposed, not yet accepted in words |
 
 ## Notes for Phase 7 (validation)
 - The image now holds older indirect packages than before (for example onnxruntime, phonemizer): listen to the voice in daily use.
 - The flaw check runs only when asked: decide who asks, and how often.
+
+## Re-verification (2026-12-24, `0350ea3e`)
+Same verifier (Claude Sonnet 5.6), same limits. Commits after the report `f2f606d8`: `bd200b16` (F-2, the A-384 signature), `8e961244` (F-1, the data files), `0350ea3e` (F-3, F-8, F-6 in the log). The sections above record the first run at `d54051f7`.
+
+| Check | Result |
+|---|---|
+| F-1: checks from the commit alone | a new detached checkout with no ignored or copied file: the four data files are there, their sha256 equal those of the first run and the A-380 copies; `test_deps_files.py` 10/10, `test_deps_flaw_check.py` 10/10 |
+| Image of the new commit (`localhost/mia:deps-verify2`, `dev+0350ea3e`, layer cache, removed afterwards) | `test_deps_image.py` 2/2; product `.py` files, vendored files and `pip list` identical to the image of VAL-DEPS-001 (`a46620a3`) |
+| Whole set again (TC-DEPS-012, `compare/side.sh`) | 4868 results: 4790 pass, 74 skip, 3 expected failures, 1 failure (TC-RCX-013, red before too). 0 tests that passed before fail or are skipped; no new red. Names only on one side are new unit tests and the sub-cases that are listed one by one only when red |
+| JavaScript, PostgreSQL | 404/404; 133 pass, 33 skipped; contract exit 0 |
+| Protected material since `f2f606d8` | only the two data files added |
+| Planted defects (6) | exit-status order swapped, Godot line or `libxslt` removed, gate install only for a new venv, install removed, install without hashes: all caught |
+| F-8 with real pip | a scratch venv with the old five versions: the script's install line brings them to the lock, `pip check` clean, a second run changes nothing |
+| Live flaw check, quality gate, pip-audit of the lock | 70 parts, 0 with a flaw, five kinds named as not checked, exit 0; gate clean; no known vulnerability |
+| gitleaks `f2f606d8..HEAD`, `trace_check.py`, `goal_check.py` | no leak; 620 and 508 errors as at the baseline |
+
+| Finding | New state |
+|---|---|
+| F-1 | **closed**. Residual (Info): the new `.gitignore` line covers `tests/acceptance/` only; a data folder in a future amendment draft under `specs/mia/amendments/` is still ignored (`git check-ignore`). Proposed: `!specs/mia/amendments/**/data/` |
+| F-2 | **closed** by naming: Godot and the native libraries are in every report's not-checked list. They are still not checked. REQ-DEPS-015's text and TC-DEPS-007 still ask for three kinds; a unit test covers the two new ones |
+| F-3 | **closed**: `tests/test_flaw_check.py`, shown to fail with the conditions swapped |
+| F-4 | open, left for the merge |
+| F-5 | **closed**: owner, 2026-12-24: "GitHub still lists those 6" (relayed by the main session) |
+| F-6 | **waiver** by the owner |
+| F-7 | open for the merge: A-384's signature is committed now; A-381, A-383, A-384 still say `Status: proposed`; the `Draft` headers and items are unchanged |
+| F-8 | **closed**: the script installs from the lock at every run; `tests/test_run_merge_gate.py`. The old `.venv-gate` is upgraded at its next run. Info: that venv keeps its own pip (here 26.1.2, not in the lock, never delivered) |
+| F-9 | open, backlog. The summary "0 not checked" now stands beside five `not checked` lines |
+| F-10 | **closed**: owner's decision, 2026-12-24: "yes, accept the PubMed error as passing" (REQ-DEPS-026). The re-check behind it (5 of 5 on new and old image, not reproduced) was run by the main session, not by the verifier |
+
+Verification matrix, changed rows: REQ-DEPS-007, 014 to 023 now checked from the commit alone; REQ-DEPS-021's missing case covered; REQ-DEPS-024 confirmed against the day's list; REQ-DEPS-026 met. 26 of 26 met.
