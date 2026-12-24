@@ -47,6 +47,7 @@ Same method (`compare/side.sh`, image `localhost/mia:deps-base`: the containers 
 - DOMPurify 3.5.1 ships its licences as `LICENSE` and `LICENSE-MPL`: `licenses/dompurify.LICENSE` is now both, one after the other. The socket.io-client licence text changed in its copyright line only.
 - Built-in parts of `socket.io.esm.min.js`, named in `VENDOR.md`: socket.io-parser 4.2.7, engine.io-client 6.6.7, engine.io-parser 5.2.3, @socket.io/component-emitter 3.1.1. The package's own `package.json` would have allowed parser 4.2.4: its range says nothing about what is in the file.
 - Browser tests of the chat page mount the checkout over `localhost/mia:latest`, so they ran the new files against that image's server (old Python packages). The new server with the new client is covered by the socket tests of the venv and by the owner's look.
+- Branch image `localhost/mia:deps-t02` (commit `fcd0ff0a`, label `dev+fcd0ff0a`, built with network, `latest` unchanged): holds the five new packages; `test_chat_views_browser.py` pointed at it passes 12 of 12 (new server and new client in one browser).
 - Throwaway check in the browser image (not kept): DOMPurify reports 3.5.1; `renderMarkdown` and `renderReport` drop script, iframe, image, `javascript:` address, style and data attribute, and keep bold text and web links.
 
 ## Decisions
