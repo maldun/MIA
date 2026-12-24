@@ -158,8 +158,34 @@ Each moves its reuse-map row into `mia_kokoro/` (structure only), brings the mov
 - Demonstrator after this task: a developer description from which the hello agent is built; MIA on the package equals the references (OC-1 after stage 1)
 - Notes: closes FOLDER and stage 1; TC-KOK-014 (a developer from the description alone) is Verify's
 
-### T-21 to T-23: REPO (stage 2, provisional)
-Written when REPO starts, after FOLDER's gate: the core in `https://github.com/maldun/MIA-Kokoro` with the same gate (T-21), MIA names one tag or commit and moves only with a decision record (T-22, TC-KOK-016), OC-1 and OC-5 checked from the new repository (T-23). Only the owner pushes. TC-KOK-019 (a module rebuilt from its specification) is Verify's.
+### T-21 to T-23: REPO (stage 2)
+Detailed 2026-12-24, when REPO started (D-1032 to D-1035); approved by the owner in chat on 2026-12-24, recorded by Claude at their request (D-1036). Line of work `goal/v4.kokoro.repo`. Implement starts after G-V4.DEPS has merged and been taken into this line (D-1035). The rules for every task above hold; the core is structure only.
+
+### T-21: The core stands on its own, still inside MIA
+- Implements: REQ-KOK-050 (the core's side: it reports its version)
+- Tests to turn green: the root suite, the acceptance and contract suites as before; TC-KOK-010, 011, 017
+- Touches: `mia_kokoro/` where it reads through its parent folder (`kokoro_setup` default root, `storage_postgres` schema folder `deploy/db`, `harness_suite` input paths, `converted_run` check paths): MIA hands her root in, files the core owns move into the package; a project file (`pyproject.toml`) with the dependencies of `requirements-core.txt` and the package data; the version report (from the installed distribution's record of its commit, no number written by hand)
+- Depends on: G-V4.DEPS merged
+- Demonstrator after this task: the core, installed with pip from a copy of its folder into an empty environment, builds the hello agent with no file of MIA present
+- Notes: every reader of `deploy/db` is listed before the files move
+
+### T-22: The repository MIA-Kokoro
+- Implements: REQ-KOK-046, 047 in the new repository
+- Tests to turn green: TC-KOK-015 there; the core's own tests there
+- Touches: a local clone beside MIA; `git subtree split --prefix=mia_kokoro` merged onto the one commit of `main` (D-1033); the core tests (D-1034); the gate's configuration files and their deny rules; README and LICENSE (MPL-2.0, D-1023)
+- Depends on: T-21
+- Demonstrator after this task: a fresh clone of MIA-Kokoro checks itself with the same gate
+- Notes: **only the owner pushes**; the task ends with the command handed over and the pushed commit id recorded
+
+### T-23: MIA names one version of the core
+- Implements: REQ-KOK-040, 041, 044 again; REQ-KOK-050, 051; OC-1, OC-5
+- Tests to turn green: TC-KOK-016 (new, installed before the task); TC-KOK-010, 011, 017 on the pinned core
+- Touches: MIA's requirements (the pin), removal of `mia_kokoro/` and of the tests that moved, `deploy/Containerfile` (its base image has no git), `stages.yaml` (the paths of the five `conv-*` stages and the version stage), `ruff.toml`, `pyrightconfig.json`, `tools/quality_gate.sh`, `tools/check_licence_headers.py`, `specs/mia/architecture.sysml` (34 lines with `mia_kokoro/` paths), `decomposition.yaml` (IF-406 to 411, D-1031); the 45 stand-in modules at the root stay
+- Depends on: T-22 and the owner's push
+- Demonstrator after this task: the container stack runs MIA on the pinned core
+- Notes: protected tests that open `mia_kokoro/` by path (`tests/acceptance/kokoro/`, `test_graph_loader`, `test_run_graph_order`, `test_eval_platform`, `test_graph_records`, `test_migration_writers`, `tests/helpers/kokoro_core.py`) change by one owner amendment, drafted before T-23; a newer commit on `main` must not change what MIA runs (HR-019). TC-KOK-019 stays Verify's.
+
+The build backend of the project file is `setuptools` (D-1036). **Open for the owner at REPO's plan gate:** whether the image gets the core with `git` or from the commit's source archive; the amendments for TC-KOK-016 and for the protected tests.
 
 ## Open for the owner before the plan gate
 - DEP-6: done, commit `94813f4` (D-1031).
