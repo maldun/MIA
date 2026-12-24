@@ -23,8 +23,8 @@
 - Acceptance criterion: each of the three files: every line naming one of the five packages carries exactly that version (exact)
 - Binding: fixed
 - Verified by: TC-DEPS-001
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-002 – DOMPurify of the chat page
 - Level: low   Subject: WebFrontEnd
@@ -37,8 +37,8 @@
 - Acceptance criterion: header of `purify.es.js` names 3.5.1 and its SHA-256 equals the value in `VENDOR.md` (exact)
 - Binding: fixed
 - Verified by: TC-DEPS-002
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-003 – socket.io client of the chat page
 - Level: low   Subject: WebFrontEnd
@@ -51,8 +51,8 @@
 - Acceptance criterion: header of `socket.io.esm.min.js` names 4.8.4 and its SHA-256 equals the value in `VENDOR.md` (exact)
 - Binding: fixed
 - Verified by: TC-DEPS-002
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-004 – Record of each vendored file
 - Level: low   Subject: WebFrontEnd
@@ -65,8 +65,8 @@
 - Acceptance criterion: one table row per `.js` file in the folder, with both hashes as 64 hex digits; the file hash matches (exact)
 - Binding: open
 - Verified by: TC-DEPS-002
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-005 – Libraries built into a vendored file
 - Level: low   Subject: WebFrontEnd
@@ -79,8 +79,8 @@
 - Acceptance criterion: socket.io-client names at least socket.io-parser with a version of 4.2.7 or later; marked and DOMPurify state none
 - Binding: fixed
 - Verified by: TC-DEPS-002
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-006 – Content of the lock
 - Level: low   Subject: MiaSystem
@@ -93,8 +93,8 @@
 - Acceptance criterion: every entry is `name==version` with at least one `--hash=sha256:`; every direct package and every package it requires on Python 3.12 Linux x86_64 is an entry
 - Binding: fixed
 - Verified by: TC-DEPS-003
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-007 – Versions in the lock
 - Level: low   Subject: MiaSystem
@@ -107,8 +107,8 @@
 - Acceptance criterion: 0 differences to the recorded list of 2026-12-24 other than the five packages
 - Binding: open
 - Verified by: TC-DEPS-004
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-008 – Lock agrees with the pin files
 - Level: low   Subject: MiaSystem
@@ -121,8 +121,8 @@
 - Acceptance criterion: 0 shared packages with a version outside what the other file allows
 - Binding: fixed
 - Verified by: TC-DEPS-003
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-009 – Release image installs from the lock
 - Level: low   Subject: MiaSystem
@@ -135,8 +135,8 @@
 - Acceptance criterion: the install line has `--require-hashes -r MIA/requirements.lock` and no other requirements file
 - Binding: fixed
 - Verified by: TC-DEPS-005
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-010 – Test environment installs from the lock
 - Level: low   Subject: MiaSystem
@@ -149,8 +149,8 @@
 - Acceptance criterion: none of the three names `requirements.txt` or `requirements-db.txt` in an install command
 - Binding: open
 - Verified by: TC-DEPS-005
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-011 – Packages of the test venv
 - Level: low   Subject: MiaSystem
@@ -163,8 +163,8 @@
 - Acceptance criterion: 0 lock entries missing or differing in the interpreter that runs the check
 - Binding: fixed
 - Verified by: TC-DEPS-004
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-012 – Packages of the release image
 - Level: low   Subject: MiaSystem
@@ -177,8 +177,8 @@
 - Acceptance criterion: `pip list` of an image built from the commit equals the lock's names and versions plus pip
 - Binding: fixed
 - Verified by: TC-DEPS-006
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-013 – One pip in the image
 - Level: low   Subject: MiaSystem
@@ -191,8 +191,8 @@
 - Acceptance criterion: a file search of the image finds pip metadata and wheels of version 26.2.2 only (exact)
 - Binding: fixed
 - Verified by: TC-DEPS-006
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-014 – Parts the flaw check names
 - Level: low   Subject: MiaSystem
@@ -205,8 +205,8 @@
 - Acceptance criterion: on the repository: the report's part set equals the set read from the lock, `deploy/Containerfile` and the two vendor records (0 missing, 0 extra)
 - Binding: fixed
 - Verified by: TC-DEPS-007
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-015 – Parts named as not checked
 - Level: low   Subject: MiaSystem
@@ -219,8 +219,8 @@
 - Acceptance criterion: the three appear in a "not checked" list of every report, each with a reason
 - Binding: fixed
 - Verified by: TC-DEPS-007
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-016 – What the flaw check sends
 - Level: low   Subject: MiaSystem
@@ -233,8 +233,8 @@
 - Acceptance criterion: every request body holds only package name, ecosystem and version or a flaw id; no file paths, host or user names
 - Binding: fixed
 - Verified by: TC-DEPS-008
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-017 – Report of a flaw
 - Level: low   Subject: MiaSystem
@@ -247,8 +247,8 @@
 - Acceptance criterion: for a known flawed fixture the line holds name, version, id and fixing version; a flaw without fix says `no fixed version` (exact)
 - Binding: fixed
 - Verified by: TC-DEPS-008
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-018 – One flaw, one entry
 - Level: low   Subject: MiaSystem
@@ -261,8 +261,8 @@
 - Acceptance criterion: two fixture entries that name each other as alias give one report entry with both ids
 - Binding: open
 - Verified by: TC-DEPS-008
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-019 – Service not answering
 - Level: low   Subject: MiaSystem
@@ -275,8 +275,8 @@
 - Acceptance criterion: with no listener, an HTTP 500 and a cut-off reply: 0 parts reported clean, every asked part listed as not checked
 - Binding: fixed
 - Verified by: TC-DEPS-009
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-020 – Unreadable part list
 - Level: low   Subject: MiaSystem
@@ -289,8 +289,8 @@
 - Acceptance criterion: lock, Containerfile or vendor record removed or without a single part: the message names the file; exit status 2
 - Binding: fixed
 - Verified by: TC-DEPS-009
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-021 – Exit status
 - Level: low   Subject: MiaSystem
@@ -303,8 +303,8 @@
 - Acceptance criterion: the three cases give 1, 2 and 0; a flaw together with an unanswered part gives 1
 - Binding: fixed
 - Verified by: TC-DEPS-008
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-022 – Only on request
 - Level: low   Subject: MiaSystem
@@ -317,8 +317,8 @@
 - Acceptance criterion: no gate, stage, test or product module runs `tools/flaw_check.py` against the public service or names `api.osv.dev` outside the tool
 - Binding: fixed
 - Verified by: TC-DEPS-010
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-023 – Flaw check needs nothing to install
 - Level: low   Subject: MiaSystem
@@ -331,8 +331,8 @@
 - Acceptance criterion: an import scan of the tool finds standard library modules only
 - Binding: open
 - Verified by: TC-DEPS-010
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-024 – No listed flaw without your decision
 - Level: low   Subject: MiaSystem
@@ -345,8 +345,8 @@
 - Acceptance criterion: flaw check and `tools/quality_gate.sh` step `audit` on the commit: 0 undecided flaws, 0 exceptions; every open GitHub report answered line by line
 - Binding: fixed
 - Verified by: TC-DEPS-011
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-025 – Passing checks stay passing
 - Level: low   Subject: MiaSystem
@@ -359,8 +359,8 @@
 - Acceptance criterion: 0 tests that passed on the base commit and fail or are skipped on the branch
 - Binding: fixed
 - Verified by: TC-DEPS-012
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
 
 ### REQ-DEPS-026 – Differences are accepted before the merge
 - Level: low   Subject: MiaSystem
@@ -373,5 +373,5 @@
 - Acceptance criterion: every difference of TC-DEPS-012 and VAL-DEPS-001 has a row with the owner's decision
 - Binding: fixed
 - Verified by: TC-DEPS-012
-- Status: Draft
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new
+- Status: Approved
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
