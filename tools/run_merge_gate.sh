@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The stage ladder and the merge gate on this machine (blueprint M27). MIA has no CI, so the evidence is a local run: the gate needs --allow-local for it, and the owner decides
 # whether a local run is enough. This script never gives an approval: the person types it (the last line printed shows the command).
-#   bash tools/run_merge_gate.sh                 venv (Python 3.12, requirements.txt and requirements-db.txt), stages 0 to 2, then the gate without an approval
+#   bash tools/run_merge_gate.sh                 venv (Python 3.12, requirements.lock), stages 0 to 2, then the gate without an approval
 #   MIA_GATE_UPTO=3 bash tools/run_merge_gate.sh also stage 3: it starts podman containers (container-alone, a throwaway postgres:16, the compose stack). Do this when the
 #                                                machine is idle; there is a hardware problem at MIA shutdown (fatal CPU machine checks), back up first.
 #   MIA_GATE_DRY=1 bash tools/run_merge_gate.sh  only prints the steps (no venv, no run)
@@ -20,8 +20,9 @@ PY312=$(command -v python3.12 || true)
 [ -n "$PY312" ] || { echo "python3.12 is not installed (the project runs on 3.12)"; exit 1; }
 if [ ! -x .venv-gate/bin/python ]; then
     "$PY312" -m venv .venv-gate
-    .venv-gate/bin/pip install -q -r requirements.txt -r requirements-db.txt
 fi
+# at every run: a venv from before a change of the lock would test versions that are no longer delivered
+.venv-gate/bin/pip install -q --require-hashes -r requirements.lock
 export PATH="$PWD/.venv-gate/bin:$PATH"
 mkdir -p .stages
 python "$SK/run_stages.py" --stages stages.yaml --upto "${MIA_GATE_UPTO:-2}" --log .stages/log.jsonl --keep-going || true

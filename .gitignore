@@ -76,3 +76,6 @@ voice/expressions.zip
 
 # draw.io backup and lock files
 .$*
+
+# the data files of the acceptance checks belong to the checks (G-V4.DEPS, F-1)
+!tests/acceptance/**/data/

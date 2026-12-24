@@ -372,21 +372,29 @@ class ReleaseImage(unittest.TestCase):
 
     @mark.req("REQ-OPR-011")
     def test_TC_OPR_011_the_image_installs_the_database_driver(self):
-        """TC-OPR-011: the stage of deploy/Containerfile that makes the release image installs requirements-db.txt after copying it in.
-        Example: `COPY requirements-db.txt ...` then `RUN pip install ... -r requirements-db.txt` in the last stage."""
-        # Given deploy/Containerfile and requirements-db.txt as committed
-        with open(os.path.join(REPO, "deploy", "Containerfile"), encoding="utf-8") as f:
-            text = f.read()
-        self.assertTrue(os.path.exists(os.path.join(REPO, "requirements-db.txt")))
+        """TC-OPR-011: the stage of deploy/Containerfile that makes the release image installs requirements.lock after copying it in,
+        and the lock holds every package of requirements-db.txt, extras included.
+        Example: `COPY requirements.lock ...` then `RUN pip install --require-hashes -r MIA/requirements.lock` in the last stage;
+        `psycopg[binary]` asks for the entries psycopg and psycopg-binary."""
+        # Given deploy/Containerfile, requirements-db.txt and requirements.lock as committed
+        def read(*path):
+            with open(os.path.join(REPO, *path), encoding="utf-8") as f:
+                return f.read()
+        text, database, lock = read("deploy", "Containerfile"), read("requirements-db.txt"), read("requirements.lock")
+        wanted = set()
+        for name, extras in re.findall(r"(?m)^([A-Za-z0-9._-]+)(?:\[([^\]]*)\])?", database):
+            wanted |= {name.lower()} | {"%s-%s" % (name.lower(), e.strip()) for e in extras.split(",") if e.strip()}
+        locked = {name.lower() for name in re.findall(r"(?m)^([A-Za-z0-9._-]+)==", lock)}
         # When the stage that makes the release image (the last FROM) is read
         stage = re.split(r"(?im)^FROM\s", text)[-1]
         lines = [l.strip() for l in re.sub(r"\\\n", " ", stage).splitlines()]
-        copied = [i for i, l in enumerate(lines) if re.match(r"(?i)(COPY|ADD)\s", l) and ("requirements-db.txt" in l or re.search(r"\s\.\s+\S+$|\s\.\s*$", l))]
-        installed = [i for i, l in enumerate(lines) if re.match(r"(?i)RUN\s", l) and re.search(r"pip3?\s+install\b.*-r\s+\S*requirements-db\.txt", l)]
-        # Then it installs requirements-db.txt with pip, after the file is copied in
-        self.assertTrue(installed, "no `pip install -r requirements-db.txt` in the release stage")
-        self.assertTrue(copied and min(copied) < installed[0], "requirements-db.txt is not copied in before it is installed")
-
+        copied = [i for i, l in enumerate(lines) if re.match(r"(?i)(COPY|ADD)\s", l) and ("requirements.lock" in l or re.search(r"\s\.\s+\S+$|\s\.\s*$", l))]
+        installed = [i for i, l in enumerate(lines) if re.match(r"(?i)RUN\s", l) and re.search(r"pip3?\s+install\b.*-r\s+\S*requirements\.lock", l)]
+        # Then the lock names the driver, and the stage installs the lock with pip, after the file is copied in
+        self.assertTrue(wanted, "requirements-db.txt names no package")
+        self.assertEqual(sorted(wanted - locked), [])
+        self.assertTrue(installed, "no `pip install -r requirements.lock` in the release stage")
+        self.assertTrue(copied and min(copied) < installed[0], "requirements.lock is not copied in before it is installed")
 
 if __name__ == "__main__":
     unittest.main()

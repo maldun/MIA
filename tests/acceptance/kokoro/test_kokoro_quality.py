@@ -1,7 +1,7 @@
 """TC-KOK-015: the quality gate is clean over the core and its configuration is the one the owner installed (G-V4.KOKORO, A-350; REQ-KOK-046, REQ-KOK-047).
 The gate is `tools/quality_gate.sh` (A-328): every DEP-5 tool at its pinned version over the whole package `mia_kokoro`, one line per tool, and a search for
 per-line exceptions. Its four configuration files must equal the drafts of the amendment that installed each last (A-328; A-368 for the two that carry
-the per-file exceptions), so no limit is raised, no file is left out and no exception is added without an amendment.
+the per-file exceptions, A-381 for the core's pins), so no limit is raised, no file is left out and no exception is added without an amendment.
 Red until FOLDER T-11 (the package); after that red on `audit` until the dependency goal moves Flask, lxml and requests (owner 2026-12-19, A-328 note).
 Protected after the Plan gate. Run with: python tests/acceptance/kokoro/test_kokoro_quality.py"""
 import os
@@ -17,7 +17,7 @@ from markers import mark                              # noqa: E402
 
 AMENDMENTS = os.path.join(kc.REPO, "specs", "mia", "amendments")
 # configuration file -> the amendment that installed it last
-CONFIGURATION = {"ruff.toml": "A-368", "pyrightconfig.json": "A-328", "tools/quality_gate.sh": "A-368", "requirements-core.txt": "A-328"}
+CONFIGURATION = {"ruff.toml": "A-368", "pyrightconfig.json": "A-328", "tools/quality_gate.sh": "A-368", "requirements-core.txt": "A-381"}
 GATE_SECONDS = 900                                    # pyright and ty over the whole package; far above a normal run, only against a hang
 
 

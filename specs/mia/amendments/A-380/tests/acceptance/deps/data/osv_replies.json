@@ -1,0 +1,1068 @@
+{
+ "recorded": "2026-12-24",
+ "source": "https://api.osv.dev, /v1/query; the long text 'details' removed",
+ "queries": {
+  "PyPI|flask|3.1.0": [
+   "GHSA-4grg-w6v8-c28g",
+   "GHSA-68rp-wp8r-4726",
+   "PYSEC-2026-1377",
+   "PYSEC-2026-2151"
+  ],
+  "PyPI|ecdsa|0.19.0": [
+   "GHSA-9f5j-8jwj-x28g",
+   "GHSA-wj6h-64fc-37mp",
+   "PYSEC-2026-1325",
+   "PYSEC-2026-2467"
+  ],
+  "npm|socket.io-parser|4.2.4": [
+   "GHSA-2m8v-j782-fhvr",
+   "GHSA-677m-j7p3-52f9"
+  ]
+ },
+ "vulns": {
+  "GHSA-4grg-w6v8-c28g": {
+   "id": "GHSA-4grg-w6v8-c28g",
+   "summary": "Flask uses fallback key instead of current signing key",
+   "aliases": [
+    "CVE-2025-47278",
+    "PYSEC-2026-1377"
+   ],
+   "modified": "2026-09-10T03:50:24.238504042Z",
+   "published": "2025-05-13T20:25:26Z",
+   "database_specific": {
+    "nvd_published_at": "2025-05-13T16:15:32Z",
+    "cwe_ids": [
+     "CWE-683"
+    ],
+    "severity": "LOW",
+    "github_reviewed": true,
+    "github_reviewed_at": "2025-05-13T20:25:26Z"
+   },
+   "references": [
+    {
+     "type": "WEB",
+     "url": "https://github.com/pallets/flask/security/advisories/GHSA-4grg-w6v8-c28g"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-47278"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/pallets/flask/commit/73d6504063bfa00666a92b07a28aaf906c532f09"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://github.com/pallets/flask"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/pallets/flask/releases/tag/3.1.1"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "flask",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/flask"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.1.0"
+        },
+        {
+         "fixed": "3.1.1"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "3.1.0"
+     ],
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2025/05/GHSA-4grg-w6v8-c28g/GHSA-4grg-w6v8-c28g.json"
+     }
+    }
+   ],
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "type": "CVSS_V4",
+     "score": "CVSS:4.0/AV:L/AC:L/AT:P/PR:H/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N"
+    }
+   ]
+  },
+  "GHSA-68rp-wp8r-4726": {
+   "id": "GHSA-68rp-wp8r-4726",
+   "summary": "Flask session does not add `Vary: Cookie` header when accessed in some ways",
+   "aliases": [
+    "CVE-2026-27205",
+    "PYSEC-2026-2151"
+   ],
+   "modified": "2026-09-10T03:49:54.354981590Z",
+   "published": "2026-02-19T20:45:41Z",
+   "database_specific": {
+    "nvd_published_at": "2026-02-21T06:17:00Z",
+    "cwe_ids": [
+     "CWE-524"
+    ],
+    "severity": "LOW",
+    "github_reviewed": true,
+    "github_reviewed_at": "2026-02-19T20:45:41Z"
+   },
+   "references": [
+    {
+     "type": "WEB",
+     "url": "https://github.com/pallets/flask/security/advisories/GHSA-68rp-wp8r-4726"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-27205"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/pallets/flask/commit/089cb86dd22bff589a4eafb7ab8e42dc357623b4"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://github.com/pallets/flask"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/pallets/flask/releases/tag/3.1.3"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "flask",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/flask"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.1.3"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "0.1",
+      "0.10",
+      "0.10.1",
+      "0.11",
+      "0.11.1",
+      "0.12",
+      "0.12.1",
+      "0.12.2",
+      "0.12.3",
+      "0.12.4",
+      "0.12.5",
+      "0.2",
+      "0.3",
+      "0.3.1",
+      "0.4",
+      "0.5",
+      "0.5.1",
+      "0.5.2",
+      "0.6",
+      "0.6.1",
+      "0.7",
+      "0.7.1",
+      "0.7.2",
+      "0.8",
+      "0.8.1",
+      "0.9",
+      "1.0",
+      "1.0.1",
+      "1.0.2",
+      "1.0.3",
+      "1.0.4",
+      "1.1.0",
+      "1.1.1",
+      "1.1.2",
+      "1.1.3",
+      "1.1.4",
+      "2.0.0",
+      "2.0.0rc1",
+      "2.0.0rc2",
+      "2.0.1",
+      "2.0.2",
+      "2.0.3",
+      "2.1.0",
+      "2.1.1",
+      "2.1.2",
+      "2.1.3",
+      "2.2.0",
+      "2.2.1",
+      "2.2.2",
+      "2.2.3",
+      "2.2.4",
+      "2.2.5",
+      "2.3.0",
+      "2.3.1",
+      "2.3.2",
+      "2.3.3",
+      "3.0.0",
+      "3.0.1",
+      "3.0.2",
+      "3.0.3",
+      "3.1.0",
+      "3.1.1",
+      "3.1.2"
+     ],
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/02/GHSA-68rp-wp8r-4726/GHSA-68rp-wp8r-4726.json"
+     }
+    }
+   ],
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "type": "CVSS_V4",
+     "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
+    }
+   ]
+  },
+  "PYSEC-2026-1377": {
+   "id": "PYSEC-2026-1377",
+   "summary": "Flask uses fallback key instead of current signing key",
+   "aliases": [
+    "CVE-2025-47278",
+    "GHSA-4grg-w6v8-c28g"
+   ],
+   "modified": "2026-07-07T17:47:38.870624830Z",
+   "published": "2026-07-07T16:02:52.410162Z",
+   "references": [
+    {
+     "type": "WEB",
+     "url": "https://github.com/pallets/flask/security/advisories/GHSA-4grg-w6v8-c28g"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-47278"
+    },
+    {
+     "type": "FIX",
+     "url": "https://github.com/pallets/flask/commit/73d6504063bfa00666a92b07a28aaf906c532f09"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://github.com/pallets/flask"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/pallets/flask/releases/tag/3.1.1"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://pypi.org/project/flask"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://github.com/advisories/GHSA-4grg-w6v8-c28g"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "flask",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/flask"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.1.0"
+        },
+        {
+         "fixed": "3.1.1"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "3.1.0"
+     ],
+     "database_specific": {
+      "source": "https://github.com/pypa/advisory-database/blob/main/vulns/flask/PYSEC-2026-1377.yaml"
+     }
+    }
+   ],
+   "schema_version": "1.7.5",
+   "severity": [
+    {
+     "type": "CVSS_V4",
+     "score": "CVSS:4.0/AV:L/AC:L/AT:P/PR:H/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N"
+    }
+   ]
+  },
+  "PYSEC-2026-2151": {
+   "id": "PYSEC-2026-2151",
+   "aliases": [
+    "CVE-2026-27205",
+    "GHSA-68rp-wp8r-4726"
+   ],
+   "modified": "2026-07-13T07:15:25.033843440Z",
+   "published": "2026-02-21T06:17:00.910Z",
+   "references": [
+    {
+     "type": "ADVISORY",
+     "url": "https://github.com/pallets/flask/releases/tag/3.1.3"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://github.com/pallets/flask/security/advisories/GHSA-68rp-wp8r-4726"
+    },
+    {
+     "type": "FIX",
+     "url": "https://github.com/pallets/flask/commit/089cb86dd22bff589a4eafb7ab8e42dc357623b4"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "flask",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/flask"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.1.3"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "0.1",
+      "0.10",
+      "0.10.1",
+      "0.11",
+      "0.11.1",
+      "0.12",
+      "0.12.1",
+      "0.12.2",
+      "0.12.3",
+      "0.12.4",
+      "0.12.5",
+      "0.2",
+      "0.3",
+      "0.3.1",
+      "0.4",
+      "0.5",
+      "0.5.1",
+      "0.5.2",
+      "0.6",
+      "0.6.1",
+      "0.7",
+      "0.7.1",
+      "0.7.2",
+      "0.8",
+      "0.8.1",
+      "0.9",
+      "1.0",
+      "1.0.1",
+      "1.0.2",
+      "1.0.3",
+      "1.0.4",
+      "1.1.0",
+      "1.1.1",
+      "1.1.2",
+      "1.1.3",
+      "1.1.4",
+      "2.0.0",
+      "2.0.0rc1",
+      "2.0.0rc2",
+      "2.0.1",
+      "2.0.2",
+      "2.0.3",
+      "2.1.0",
+      "2.1.1",
+      "2.1.2",
+      "2.1.3",
+      "2.2.0",
+      "2.2.1",
+      "2.2.2",
+      "2.2.3",
+      "2.2.4",
+      "2.2.5",
+      "2.3.0",
+      "2.3.1",
+      "2.3.2",
+      "2.3.3",
+      "3.0.0",
+      "3.0.1",
+      "3.0.2",
+      "3.0.3",
+      "3.1.0",
+      "3.1.1",
+      "3.1.2"
+     ],
+     "ecosystem_specific": {},
+     "database_specific": {
+      "source": "https://github.com/pypa/advisory-database/blob/main/vulns/flask/PYSEC-2026-2151.yaml"
+     }
+    }
+   ],
+   "schema_version": "1.7.5",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N"
+    }
+   ]
+  },
+  "GHSA-9f5j-8jwj-x28g": {
+   "id": "GHSA-9f5j-8jwj-x28g",
+   "summary": "python-ecdsa: Denial of Service via improper DER length validation in crafted private keys",
+   "aliases": [
+    "CVE-2026-33936",
+    "PYSEC-2026-2467"
+   ],
+   "modified": "2026-09-10T03:51:00.142533331Z",
+   "published": "2026-03-27T15:56:01Z",
+   "database_specific": {
+    "github_reviewed_at": "2026-03-27T15:56:01Z",
+    "nvd_published_at": "2026-03-27T23:17:13Z",
+    "cwe_ids": [
+     "CWE-130",
+     "CWE-20"
+    ],
+    "severity": "MODERATE",
+    "github_reviewed": true
+   },
+   "references": [
+    {
+     "type": "WEB",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa/security/advisories/GHSA-9f5j-8jwj-x28g"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33936"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa/commit/bd66899550d7185939bf27b75713a2ac9325a9d3"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa/releases/tag/python-ecdsa-0.19.2"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "ecdsa",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/ecdsa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.19.2"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "0.10",
+      "0.11",
+      "0.12",
+      "0.13",
+      "0.13.1",
+      "0.13.2",
+      "0.13.3",
+      "0.14",
+      "0.14.1",
+      "0.15",
+      "0.16.0",
+      "0.16.1",
+      "0.17.0",
+      "0.18.0",
+      "0.18.0b1",
+      "0.18.0b2",
+      "0.19.0",
+      "0.19.1",
+      "0.6",
+      "0.7",
+      "0.8",
+      "0.9"
+     ],
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/03/GHSA-9f5j-8jwj-x28g/GHSA-9f5j-8jwj-x28g.json"
+     }
+    }
+   ],
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+    }
+   ]
+  },
+  "GHSA-wj6h-64fc-37mp": {
+   "id": "GHSA-wj6h-64fc-37mp",
+   "summary": "Minerva timing attack on P-256 in python-ecdsa",
+   "aliases": [
+    "CVE-2024-23342",
+    "PYSEC-2026-1325"
+   ],
+   "modified": "2026-09-10T03:50:09.447249599Z",
+   "published": "2024-01-22T21:35:27Z",
+   "database_specific": {
+    "severity": "HIGH",
+    "github_reviewed": true,
+    "github_reviewed_at": "2024-01-22T21:35:27Z",
+    "nvd_published_at": "2024-01-23T00:15:26Z",
+    "cwe_ids": [
+     "CWE-203",
+     "CWE-208",
+     "CWE-385"
+    ]
+   },
+   "references": [
+    {
+     "type": "WEB",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa/security/advisories/GHSA-wj6h-64fc-37mp"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23342"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa/blob/master/SECURITY.md"
+    },
+    {
+     "type": "WEB",
+     "url": "https://minerva.crocs.fi.muni.cz"
+    },
+    {
+     "type": "WEB",
+     "url": "https://securitypitfalls.wordpress.com/2018/08/03/constant-time-compare-in-python"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "ecdsa",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/ecdsa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "0.10",
+      "0.11",
+      "0.12",
+      "0.13",
+      "0.13.1",
+      "0.13.2",
+      "0.13.3",
+      "0.14",
+      "0.14.1",
+      "0.15",
+      "0.16.0",
+      "0.16.1",
+      "0.17.0",
+      "0.18.0",
+      "0.18.0b1",
+      "0.18.0b2",
+      "0.19.0",
+      "0.19.1",
+      "0.19.2",
+      "0.6",
+      "0.7",
+      "0.8",
+      "0.9"
+     ],
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2024/01/GHSA-wj6h-64fc-37mp/GHSA-wj6h-64fc-37mp.json"
+     }
+    }
+   ],
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+    }
+   ]
+  },
+  "PYSEC-2026-1325": {
+   "id": "PYSEC-2026-1325",
+   "summary": "Minerva timing attack on P-256 in python-ecdsa",
+   "aliases": [
+    "CVE-2024-23342",
+    "GHSA-wj6h-64fc-37mp"
+   ],
+   "modified": "2026-07-07T17:46:44.612835542Z",
+   "published": "2026-07-07T11:45:30.953457Z",
+   "references": [
+    {
+     "type": "WEB",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa/security/advisories/GHSA-wj6h-64fc-37mp"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23342"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa/blob/master/SECURITY.md"
+    },
+    {
+     "type": "WEB",
+     "url": "https://minerva.crocs.fi.muni.cz"
+    },
+    {
+     "type": "WEB",
+     "url": "https://securitypitfalls.wordpress.com/2018/08/03/constant-time-compare-in-python"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://pypi.org/project/ecdsa"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://github.com/advisories/GHSA-wj6h-64fc-37mp"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "ecdsa",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/ecdsa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "0.10",
+      "0.11",
+      "0.12",
+      "0.13",
+      "0.13.1",
+      "0.13.2",
+      "0.13.3",
+      "0.14",
+      "0.14.1",
+      "0.15",
+      "0.16.0",
+      "0.16.1",
+      "0.17.0",
+      "0.18.0",
+      "0.18.0b1",
+      "0.18.0b2",
+      "0.19.0",
+      "0.19.1",
+      "0.19.2",
+      "0.6",
+      "0.7",
+      "0.8",
+      "0.9"
+     ],
+     "database_specific": {
+      "source": "https://github.com/pypa/advisory-database/blob/main/vulns/ecdsa/PYSEC-2026-1325.yaml"
+     }
+    }
+   ],
+   "schema_version": "1.7.5",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+    }
+   ]
+  },
+  "PYSEC-2026-2467": {
+   "id": "PYSEC-2026-2467",
+   "summary": "python-ecdsa: Denial of Service via improper DER length validation in crafted private keys",
+   "aliases": [
+    "CVE-2026-33936",
+    "GHSA-9f5j-8jwj-x28g"
+   ],
+   "modified": "2026-07-13T16:31:45.568903235Z",
+   "published": "2026-07-13T14:36:45.132128Z",
+   "references": [
+    {
+     "type": "WEB",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa/security/advisories/GHSA-9f5j-8jwj-x28g"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33936"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa/commit/bd66899550d7185939bf27b75713a2ac9325a9d3"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/tlsfuzzer/python-ecdsa/releases/tag/python-ecdsa-0.19.2"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://pypi.org/project/ecdsa"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://github.com/advisories/GHSA-9f5j-8jwj-x28g"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "ecdsa",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/ecdsa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.19.2"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "0.10",
+      "0.11",
+      "0.12",
+      "0.13",
+      "0.13.1",
+      "0.13.2",
+      "0.13.3",
+      "0.14",
+      "0.14.1",
+      "0.15",
+      "0.16.0",
+      "0.16.1",
+      "0.17.0",
+      "0.18.0",
+      "0.18.0b1",
+      "0.18.0b2",
+      "0.19.0",
+      "0.19.1",
+      "0.6",
+      "0.7",
+      "0.8",
+      "0.9"
+     ],
+     "database_specific": {
+      "source": "https://github.com/pypa/advisory-database/blob/main/vulns/ecdsa/PYSEC-2026-2467.yaml"
+     }
+    }
+   ],
+   "schema_version": "1.7.5",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+    }
+   ]
+  },
+  "GHSA-2m8v-j782-fhvr": {
+   "id": "GHSA-2m8v-j782-fhvr",
+   "summary": "Socket.IO: Zero-attachment Memory Exhaustion",
+   "aliases": [
+    "CVE-2026-69185"
+   ],
+   "modified": "2026-09-10T03:50:53.268104584Z",
+   "published": "2026-08-03T19:09:44Z",
+   "database_specific": {
+    "github_reviewed_at": "2026-08-03T19:09:44Z",
+    "nvd_published_at": null,
+    "cwe_ids": [
+     "CWE-20",
+     "CWE-754"
+    ],
+    "severity": "HIGH",
+    "github_reviewed": true
+   },
+   "references": [
+    {
+     "type": "WEB",
+     "url": "https://github.com/socketio/socket.io/security/advisories/GHSA-2m8v-j782-fhvr"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/socketio/socket.io/commit/7c6ef571a00656718e9e05e3b948fd1758b2a7b4"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/socketio/socket.io/commit/9c6323e5cde41bd75df3379b5fc9293664a5f240"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/socketio/socket.io/commit/ced94ffa3ac020a8f3c14eb98a3bf34acb14d291"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://github.com/socketio/socket.io"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "socket.io-parser",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/socket.io-parser"
+     },
+     "ranges": [
+      {
+       "type": "SEMVER",
+       "events": [
+        {
+         "introduced": "4.0.0"
+        },
+        {
+         "fixed": "4.2.7"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-2m8v-j782-fhvr/GHSA-2m8v-j782-fhvr.json"
+     }
+    },
+    {
+     "package": {
+      "name": "socket.io-parser",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/socket.io-parser"
+     },
+     "ranges": [
+      {
+       "type": "SEMVER",
+       "events": [
+        {
+         "introduced": "3.4.0"
+        },
+        {
+         "fixed": "3.4.5"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-2m8v-j782-fhvr/GHSA-2m8v-j782-fhvr.json"
+     }
+    },
+    {
+     "package": {
+      "name": "socket.io-parser",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/socket.io-parser"
+     },
+     "ranges": [
+      {
+       "type": "SEMVER",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.3.6"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-2m8v-j782-fhvr/GHSA-2m8v-j782-fhvr.json"
+     }
+    }
+   ],
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+    }
+   ]
+  },
+  "GHSA-677m-j7p3-52f9": {
+   "id": "GHSA-677m-j7p3-52f9",
+   "summary": "socket.io allows an unbounded number of binary attachments",
+   "aliases": [
+    "CVE-2026-33151"
+   ],
+   "modified": "2026-09-10T03:50:37.788695682Z",
+   "published": "2026-03-18T17:26:14Z",
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-754"
+    ],
+    "severity": "HIGH",
+    "github_reviewed": true,
+    "github_reviewed_at": "2026-03-18T17:26:14Z",
+    "nvd_published_at": "2026-03-20T21:17:15Z"
+   },
+   "references": [
+    {
+     "type": "WEB",
+     "url": "https://github.com/socketio/socket.io/security/advisories/GHSA-677m-j7p3-52f9"
+    },
+    {
+     "type": "ADVISORY",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33151"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/socketio/socket.io/commit/719f9ebab0772ffb882bd614b387e585c1aa75d4"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/socketio/socket.io/commit/9d39f1f080510f036782f2177fac701cc041faaf"
+    },
+    {
+     "type": "WEB",
+     "url": "https://github.com/socketio/socket.io/commit/b25738c416c4e32fbff62ee182afa8f6d0dacf78"
+    },
+    {
+     "type": "PACKAGE",
+     "url": "https://github.com/socketio/socket.io"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "socket.io-parser",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/socket.io-parser"
+     },
+     "ranges": [
+      {
+       "type": "SEMVER",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.3.5"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/03/GHSA-677m-j7p3-52f9/GHSA-677m-j7p3-52f9.json"
+     }
+    },
+    {
+     "package": {
+      "name": "socket.io-parser",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/socket.io-parser"
+     },
+     "ranges": [
+      {
+       "type": "SEMVER",
+       "events": [
+        {
+         "introduced": "3.4.0"
+        },
+        {
+         "fixed": "3.4.4"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/03/GHSA-677m-j7p3-52f9/GHSA-677m-j7p3-52f9.json"
+     }
+    },
+    {
+     "package": {
+      "name": "socket.io-parser",
+      "ecosystem": "npm",
+      "purl": "pkg:npm/socket.io-parser"
+     },
+     "ranges": [
+      {
+       "type": "SEMVER",
+       "events": [
+        {
+         "introduced": "4.0.0"
+        },
+        {
+         "fixed": "4.2.6"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/03/GHSA-677m-j7p3-52f9/GHSA-677m-j7p3-52f9.json"
+     }
+    }
+   ],
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "type": "CVSS_V4",
+     "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+    }
+   ]
+  }
+ }
+}

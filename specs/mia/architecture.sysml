@@ -6353,7 +6353,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GTB-044'> Rule4DuplicateConnection_Gtb044 {
         subject s : Persistence;
-        doc /* The Graph tables shall report the rule `duplicate_connection` for every connection that repeats the ID, or the start, end, role and name, of an earlier connection, naming those connections. */
+        doc /* The Graph tables shall report the rule `duplicate_connection` for every connection that repeats the ID, or the start, end, role, name and relation type (`data.relation`), of an earlier connection, naming those connections. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GTB-045'> Rule5Adjacency_Gtb045 {
@@ -7755,6 +7755,136 @@ package MIA_NodeRequirements {
         subject s : WebApplication;
         doc /* If the build route is called without the owner's session, then the API of the Web application shall refuse it with 403, or 401 without a session, and start nothing. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-001'> NewVersionsOfThePythonPackages_Deps001 {
+        subject s : MiaSystem;
+        doc /* MIA's files `requirements.txt`, `requirements-core.txt` and `requirements-dev.txt` shall pin Flask 3.1.3, Flask-SocketIO 5.6.1, requests 2.34.2, lxml 6.1.1 and Markdown 3.11.4 wherever they name these packages. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-002'> DOMPurifyOfTheChatPage_Deps002 {
+        subject s : WebFrontEnd;
+        doc /* The chat page shall serve DOMPurify 3.5.1 from `templates/static/vendor/`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-003'> SocketIoClientOfTheChatPage_Deps003 {
+        subject s : WebFrontEnd;
+        doc /* The chat page shall serve socket.io-client 4.8.4 from `templates/static/vendor/`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-004'> RecordOfEachVendoredFile_Deps004 {
+        subject s : WebFrontEnd;
+        doc /* The chat page's record `templates/static/vendor/VENDOR.md` shall hold for each vendored file its version, the SHA-256 of the file and the SHA-256 of its npm package. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-005'> LibrariesBuiltIntoAVendoredFile_Deps005 {
+        subject s : WebFrontEnd;
+        doc /* The chat page's record `VENDOR.md` shall name for each vendored file every library built into it, with its version and the evidence for that version, or state that there is none. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-006'> ContentOfTheLock_Deps006 {
+        subject s : MiaSystem;
+        doc /* MIA's lock `requirements.lock` shall name every third-party package that `requirements.txt` and `requirements-db.txt` need, directly or indirectly, each with one exact version and its file hashes. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-007'> VersionsInTheLock_Deps007 {
+        subject s : MiaSystem;
+        doc /* MIA's lock `requirements.lock` shall hold for each package the version of the test venv `mia312` of 2026-12-24, except the packages of REQ-DEPS-001 at their new versions. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-008'> LockAgreesWithThePinFiles_Deps008 {
+        subject s : MiaSystem;
+        doc /* MIA's lock `requirements.lock` shall hold the same version as `requirements.txt`, `requirements-db.txt`, `requirements-core.txt` and `requirements-dev.txt` for every package that both name. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-009'> ReleaseImageInstallsFromTheLock_Deps009 {
+        subject s : MiaSystem;
+        doc /* The release image shall install the app's third-party packages from `requirements.lock` with hash checking, as `deploy/Containerfile` says. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-010'> TestEnvironmentInstallsFromTheLock_Deps010 {
+        subject s : MiaSystem;
+        doc /* MIA's `tools/run_merge_gate.sh`, `README.md` and `CLAUDE.md` shall install the app's third-party packages from `requirements.lock`. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-DEPS-011'> PackagesOfTheTestVenv_Deps011 {
+        subject s : MiaSystem;
+        doc /* MIA's test venv shall hold every package of `requirements.lock` at the lock's version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-012'> PackagesOfTheReleaseImage_Deps012 {
+        subject s : MiaSystem;
+        doc /* The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-013'> OnePipInTheImage_Deps013 {
+        subject s : MiaSystem;
+        doc /* The release image shall hold pip 26.2.2 and no other copy of pip, including the wheel bundled with `ensurepip`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-014'> PartsTheFlawCheckNames_Deps014 {
+        subject s : MiaSystem;
+        doc /* When the maintainer runs `tools/flaw_check.py`, the flaw check shall name with its version every package of the lock, pip of the image, every vendored web library and every library built into one. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-015'> PartsNamedAsNotChecked_Deps015 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall name as not checked the parts built into vis-network, the Python interpreter and the operating system packages of the images. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-016'> WhatTheFlawCheckSends_Deps016 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall send the OSV service each part's name, version and ecosystem and no other information about MIA or its host. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-017'> ReportOfAFlaw_Deps017 {
+        subject s : MiaSystem;
+        doc /* When a part has a known flaw, the flaw check shall report the part, its version, the flaw's ids and the version that removes it, or `no fixed version`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-018'> OneFlawOneEntry_Deps018 {
+        subject s : MiaSystem;
+        doc /* When the OSV service gives one flaw under several ids, the flaw check shall report it once with all those ids. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-019'> ServiceNotAnswering_Deps019 {
+        subject s : MiaSystem;
+        doc /* If the OSV service cannot be reached or gives an unreadable answer, then the flaw check shall name every unanswered part as not checked and report none of them as clean. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-020'> UnreadablePartList_Deps020 {
+        subject s : MiaSystem;
+        doc /* If a list of delivered parts is missing or cannot be read, then the flaw check shall stop and name that file. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-021'> ExitStatus_Deps021 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall end with status 1 if it found a flaw, else 2 if a part it has to check was not checked, else 0. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-022'> OnlyOnRequest_Deps022 {
+        subject s : MiaSystem;
+        doc /* MIA shall call the public flaw service only when a person runs the flaw check. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-DEPS-023'> FlawCheckNeedsNothingToInstall_Deps023 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall use only the Python standard library. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-024'> NoListedFlawWithoutYourDecision_Deps024 {
+        subject s : MiaSystem;
+        doc /* When Verify starts, MIA's delivered parts shall carry no known flaw without the owner's recorded decision. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-025'> PassingChecksStayPassing_Deps025 {
+        subject s : MiaSystem;
+        doc /* When a check passed on the old versions, MIA shall pass it on the new versions. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-026'> DifferencesAreAcceptedBeforeTheMerge_Deps026 {
+        subject s : MiaSystem;
+        doc /* If a result differs between the old and the new versions, then MIA's implementation log shall list it for the owner's decision before the merge. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
     }
     requirement def <'REQ-KOK-001'> ServicesFromOneSetUpCall_Kok001 {
         subject s : KokoroCore;
@@ -9341,6 +9471,32 @@ package MIA_NodeRequirements {
     requirement r_req_api_093 : CategoriesAndRelationTypesForTheProposals_Api093;
     requirement r_req_api_094 : WithdrawnManualEntryHappensInTheEditor_Api094;
     requirement r_req_api_095 : OnlyTheOwner_Api095;
+    requirement r_req_deps_001 : NewVersionsOfThePythonPackages_Deps001;
+    requirement r_req_deps_002 : DOMPurifyOfTheChatPage_Deps002;
+    requirement r_req_deps_003 : SocketIoClientOfTheChatPage_Deps003;
+    requirement r_req_deps_004 : RecordOfEachVendoredFile_Deps004;
+    requirement r_req_deps_005 : LibrariesBuiltIntoAVendoredFile_Deps005;
+    requirement r_req_deps_006 : ContentOfTheLock_Deps006;
+    requirement r_req_deps_007 : VersionsInTheLock_Deps007;
+    requirement r_req_deps_008 : LockAgreesWithThePinFiles_Deps008;
+    requirement r_req_deps_009 : ReleaseImageInstallsFromTheLock_Deps009;
+    requirement r_req_deps_010 : TestEnvironmentInstallsFromTheLock_Deps010;
+    requirement r_req_deps_011 : PackagesOfTheTestVenv_Deps011;
+    requirement r_req_deps_012 : PackagesOfTheReleaseImage_Deps012;
+    requirement r_req_deps_013 : OnePipInTheImage_Deps013;
+    requirement r_req_deps_014 : PartsTheFlawCheckNames_Deps014;
+    requirement r_req_deps_015 : PartsNamedAsNotChecked_Deps015;
+    requirement r_req_deps_016 : WhatTheFlawCheckSends_Deps016;
+    requirement r_req_deps_017 : ReportOfAFlaw_Deps017;
+    requirement r_req_deps_018 : OneFlawOneEntry_Deps018;
+    requirement r_req_deps_019 : ServiceNotAnswering_Deps019;
+    requirement r_req_deps_020 : UnreadablePartList_Deps020;
+    requirement r_req_deps_021 : ExitStatus_Deps021;
+    requirement r_req_deps_022 : OnlyOnRequest_Deps022;
+    requirement r_req_deps_023 : FlawCheckNeedsNothingToInstall_Deps023;
+    requirement r_req_deps_024 : NoListedFlawWithoutYourDecision_Deps024;
+    requirement r_req_deps_025 : PassingChecksStayPassing_Deps025;
+    requirement r_req_deps_026 : DifferencesAreAcceptedBeforeTheMerge_Deps026;
     requirement r_req_kok_001 : ServicesFromOneSetUpCall_Kok001;
     requirement r_req_kok_002 : AWrongStoreSettingOpensNothing_Kok002;
     requirement r_req_kok_003 : TwoBuildsShareNothing_Kok003;
@@ -10410,6 +10566,32 @@ package MIA_NodeRequirements {
     satisfy r_req_api_093 by mia.webApp;
     satisfy r_req_api_094 by mia.webApp;
     satisfy r_req_api_095 by mia.webApp;
+    satisfy r_req_deps_001 by mia;
+    satisfy r_req_deps_002 by mia.frontEnd;
+    satisfy r_req_deps_003 by mia.frontEnd;
+    satisfy r_req_deps_004 by mia.frontEnd;
+    satisfy r_req_deps_005 by mia.frontEnd;
+    satisfy r_req_deps_006 by mia;
+    satisfy r_req_deps_007 by mia;
+    satisfy r_req_deps_008 by mia;
+    satisfy r_req_deps_009 by mia;
+    satisfy r_req_deps_010 by mia;
+    satisfy r_req_deps_011 by mia;
+    satisfy r_req_deps_012 by mia;
+    satisfy r_req_deps_013 by mia;
+    satisfy r_req_deps_014 by mia;
+    satisfy r_req_deps_015 by mia;
+    satisfy r_req_deps_016 by mia;
+    satisfy r_req_deps_017 by mia;
+    satisfy r_req_deps_018 by mia;
+    satisfy r_req_deps_019 by mia;
+    satisfy r_req_deps_020 by mia;
+    satisfy r_req_deps_021 by mia;
+    satisfy r_req_deps_022 by mia;
+    satisfy r_req_deps_023 by mia;
+    satisfy r_req_deps_024 by mia;
+    satisfy r_req_deps_025 by mia;
+    satisfy r_req_deps_026 by mia;
     satisfy r_req_kok_001 by mia.kokoro;
     satisfy r_req_kok_002 by mia.kokoro;
     satisfy r_req_kok_003 by mia.kokoro;
@@ -11478,6 +11660,10 @@ package MIA_NodeRequirements {
     allocate r_req_api_093 to mia.webApp;
     allocate r_req_api_094 to mia.webApp;
     allocate r_req_api_095 to mia.webApp;
+    allocate r_req_deps_002 to mia.frontEnd;
+    allocate r_req_deps_003 to mia.frontEnd;
+    allocate r_req_deps_004 to mia.frontEnd;
+    allocate r_req_deps_005 to mia.frontEnd;
     allocate r_req_kok_001 to mia.kokoro;
     allocate r_req_kok_002 to mia.kokoro;
     allocate r_req_kok_003 to mia.kokoro;
