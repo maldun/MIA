@@ -18,7 +18,7 @@ Line of work `goal/v4.deps`, merges into `goal/v4.kokoro` (or `goal/v4`, if KOKO
 2. Tag `plan-baseline-deps`.
 
 ## Test environment
-**Proposal:** the goal works in a venv of its own, `/home/maldun/prog/Python/venvs/mia312-deps` (outside the repository), and `mia312` is brought to the lock at the merge. Reason: `mia312` is shared by every worktree, so an upgrade there changes the results of other lines of work; and the untouched venv gives the "before" side of TC-DEPS-012.
+The shared venv `mia312` is upgraded in place (owner, 2026-12-24), at T-01 and not before: T-00 records the "before" side of TC-DEPS-012 with the old packages first. Known effect, accepted: from T-01 on, other worktrees test with versions their files do not name yet.
 
 ## Tasks
 | Task | Implements | Green when | Depends on | Demonstrator after this task |
@@ -43,6 +43,3 @@ At the merge: **A-382** closes TD-80 in `deferred.md`, with the count 6 instead 
 
 ## Rules for every task
 Test first; one commit per task with its requirement IDs; no version other than the approved ones is installed or pinned; no product code changes beyond what a new version forces (such a change is reported first); protected files only by the amendments above.
-
-## Open for the owner before the plan gate
-1. The venv of the goal (proposal above).
