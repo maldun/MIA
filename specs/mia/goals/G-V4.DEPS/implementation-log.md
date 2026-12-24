@@ -5,6 +5,7 @@ Goal: G-V4.DEPS   Line of work: goal/v4.deps   Supervision: supervised
 | Task | Status | Commit | Tests green (reported) | Notes |
 |---|---|---|---|---|
 | T-00 Before side | done | this commit | none to turn green; the before side is recorded below | TC-DEPS-012, old side. Reported, not verified. |
+| T-01 Python versions | done | this commit | TC-DEPS-001; unit suite 3089 run, 1 error (below); Python acceptance scripts, JavaScript and `contract_postgres.sh` as before or better | `mia312` upgraded in place: `pip freeze` differs from the before side in the five packages only, `pip check` clean. Reported, not verified. |
 
 ## Before side (TC-DEPS-012, TR-DEPS-005)
 2026-12-24, owner's host, code of `plan-baseline-deps` (HEAD differed only in this goal's documents). Venv `mia312` with the old packages (`pip freeze` equals `tests/acceptance/deps/data/venv_2026-12-24.txt`, plus pip 26.2.2). Release-image tests: `localhost/mia:deps-base` (built from the tag, pip layer from the cache, no network: Flask 3.1.0, Flask-SocketIO 5.5.1, requests 2.32.3, lxml 5.3.0, Markdown 3.7), tagged `localhost/mia:latest` for the run; the former `latest` (`9206eeb93719`) is back.
@@ -34,6 +35,11 @@ Build the branch image (`podman build --pull=never -f deploy/Containerfile -t lo
 | Finding | Task | Covered by test |
 |---|---|---|
 | Release-image tests hard-code `localhost/mia:latest` (only `test_container_alone.py` reads `MIA_IMAGE`): without retagging they test whatever old image carries the tag, here one of four weeks ago. An after run that does not set `latest` to the branch image would not test the new packages. | T-00 | none (protected and existing tests unchanged); `compare/side.sh` retags and restores |
+
+## T-01 compared with the before side
+Same method (`compare/side.sh`, image `localhost/mia:deps-base`: the containers still hold the old packages). `test_kokoro_quality` `test_the_gate_is_clean_over_the_package` (with A-381) and TC-DEPS-001 went from red to green. One difference in the other direction:
+
+- `test_delivery_on_stack`: `setUpClass` error, its 4 tests did not run. It builds an image without network and the pip layer cache has no layer with the new pins (`No matching distribution found for Flask==3.1.3`). Expected until T-03 builds once with network; T-03's "Green when" names this test.
 
 ## Decisions
 - The old side used a freshly built base image, not the old `latest`, so that before and after differ in the packages and not also in four weeks of code.
