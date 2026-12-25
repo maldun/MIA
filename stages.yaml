@@ -12,6 +12,8 @@ stages:
 
 steps:
   - {id: model-ids,    stage: 0, cmd: "python3 -I tools/check_sysml_model.py .", needs: []}
+  # core-version (A-373, REQ-KOK-051): the commit of MIA-Kokoro that requirements.txt names has a recorded decision
+  - {id: core-version, stage: 0, cmd: "python3 -I tools/check_core_version.py", needs: []}
   # trace joins this ladder with T-14 (node requirements in the model): until then trace_check.py reports their ids as missing in architecture.sysml
   # - {id: trace,      stage: 1, cmd: "python3 -I ~/.claude/skills/dev-workflow/scripts/trace_check.py --spec-dir specs/mia --tests-dir tests", needs: []}
   - {id: quality,      stage: 1, cmd: "python3 -I ~/.claude/skills/plan-phase/scripts/quality_check.py --quality specs/mia/quality.md --requirements specs/mia/requirements.md specs/mia/nodes/*/requirements.md specs/mia/nodes/*/nodes/*/requirements.md specs/mia/nodes/*/nodes/*/nodes/*/requirements.md", needs: []}
