@@ -7794,12 +7794,12 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-DEPS-006'> ContentOfTheLock_Deps006 {
         subject s : MiaSystem;
-        doc /* MIA's lock `requirements.lock` shall name every third-party package that `requirements.txt` and `requirements-db.txt` need, directly or indirectly, each with one exact version and its file hashes. */
+        doc /* MIA's lock `requirements.lock` shall name every third-party package that `requirements.txt` and `requirements-db.txt` need, directly or indirectly, each with one exact version and its file hashes, except MIA's own core, which it shall name by the source archive of one commit of MIA-Kokoro and that archive's hash. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-DEPS-007'> VersionsInTheLock_Deps007 {
         subject s : MiaSystem;
-        doc /* MIA's lock `requirements.lock` shall hold for each package the version of the test venv `mia312` of 2026-12-24, except the packages of REQ-DEPS-001 at their new versions. */
+        doc /* MIA's lock `requirements.lock` shall hold for each package the version of the test venv `mia312` of 2026-12-24, except the packages of REQ-DEPS-001 at their new versions and MIA's own core, which has no version to compare. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-DEPS-008'> LockAgreesWithThePinFiles_Deps008 {
