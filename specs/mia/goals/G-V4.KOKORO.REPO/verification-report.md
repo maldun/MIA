@@ -2,18 +2,18 @@
 
 Sign with: M-x requirement-sign
 
-**Status:** Draft (date 2026-12-25, written by the agent as verifier)
+**Status:** Approved (date 2026-12-25, written by the agent as verifier)
 **Goal:** G-V4.KOKORO.REPO (subgoal of G-V4.KOKORO), supervised
 **Branch:** goal/v4.kokoro.repo @ `e2680ae7` (last program change `e3d1e675`)   **Parent line of work:** goal/v4.kokoro @ `d6c4e51b`   **Core:** MIA-Kokoro `f818738` (pinned), `main` `aa38613` (adds one test file)
 **Date:** 2026-12-25   **Reviewers:** (human review pending), Claude Sonnet 5.6 (AI; fresh session, did not see the implementation; signs this report as the verifier)
 **Reference host:** the owner's host. Clean clones of the worktree and of MIA-Kokoro from GitHub; a new venv installed from `requirements.lock` with `--require-hashes`; image built by the verifier from the clean clone (`localhost/mia:verify-kokoro`, `latest` for the run, then put back to `9206eeb93719`; the image is removed).
 
 ## Verdict
-**[ ] Verified   [ ] Verified with accepted deviations   [ ] Not verified**   (the owner ticks one; not pre-filled)
+**[ ] Verified   [X] Verified with accepted deviations   [ ] Not verified**   (the owner ticks one; not pre-filled)
 
 Proposed by Claude Sonnet 5.6, 2026-12-25: **Verified with accepted deviations**. OC-1 to OC-3 hold on the checks named for them. Open: the stage 4 runs (F-1, skipped by the owner), a requirement text that lags its relaxation (F-2), unapproved interface requirements (F-3) and bookkeeping (F-4 to F-7).
 
-Approved by: –
+Approved by: Mal'Dun Finsterschreck, 2026-12-25
 
 ## Automated checks (local runs; MIA has no CI, so there is no CI stage log)
 | Check | Result |
