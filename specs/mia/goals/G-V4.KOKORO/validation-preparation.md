@@ -8,11 +8,11 @@ Preparation only. Nothing here is rated or validated; people do that. Paths with
 
 | Item | Found on 2026-12-25 | Missing before validation is complete |
 |---|---|---|
-| Parent phase table (`goal.md`) | stale: Plan "in progress", Implement "open" | update it |
+| Parent phase table (`goal.md`) | tidied 2026-12-25: Plan and Implement done, Verify next | nothing |
 | Parent Verify | no `verification-report.md` in this folder; only FOLDER and REPO have one | a Verify of the parent, or the owner records why the subgoal reports suffice |
 | Parent Commit | `goal/v4.kokoro` is not merged into `goal/v4`; `Accepted by` in `goal.md` is unticked | merge and acceptance (owner) |
 | Parent Deploy | only REPO's side stack of `5fa73a49`, current-state, no release | decide whether it may count: `validate-phase` asks for a release |
-| SEAMS | accepted and merged (`69c8abc5`), but no verification report; its table still says Implement, Verify, Commit "open" | fix the table or record the reason |
+| SEAMS | accepted and merged (`69c8abc5`), no verification report; table tidied 2026-12-25 | the parent's Verify covers it |
 | FOLDER | verified and merged; Deploy and Validate "open" | record them (empty with a reason, or done) |
 | REPO | verified, merged, current-state deployed; Validate recorded as empty, to be validated with the parent (the owner, 2026-12-25) | nothing |
 

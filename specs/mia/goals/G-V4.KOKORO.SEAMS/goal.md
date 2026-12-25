@@ -57,8 +57,8 @@ Written by the agent 2026-12-20 from the parent's split (D-978, Agreement ticked
 |---|---|---|
 | Explore | done | the parent's Explore (2026-12-11) |
 | Plan | done | the parent's plan package, `plan.md` approved 2026-12-20, tag `plan-baseline-kokoro` |
-| Implement | open | T-00 to T-06 |
-| Verify | open | |
-| Commit | open | merge into `goal/v4.kokoro` |
+| Implement | done | T-00 to T-06, 2026-12-20; `../G-V4.KOKORO/implementation-log.md` |
+| Verify | open | no verification report: the owner accepted on the gate summary 2026-12-20 (D-1027); left to the parent's Verify |
+| Commit | done | merged into `goal/v4.kokoro`, `69c8abc5` (2026-12-20) |
 | Deploy | open | the substitute of the parent's plan (MIA and the hello agent on a throw-away store) |
 | Validate | open | |
