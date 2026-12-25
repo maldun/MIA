@@ -187,7 +187,7 @@ print(json.dumps([loaded, [n for n in %r if getattr(s, n) is not getattr(c, n)]]
 """ % (CONVERTED_RUN,))
         self.assertEqual(json.loads(out), [False, []])
 
-    def test_a_record_and_a_case_file_resolve_against_the_repository(self):
+    def test_a_record_and_a_case_file_resolve_against_the_root_handed_in(self):
         """Example: a PASS record whose run is "skills/chat.md" (relative) is bound, and read_reference("skills/chat.md") reads that file of the repository."""
         out = run_isolated("""
 import hashlib, json, os, tempfile
@@ -199,10 +199,10 @@ folder = tempfile.mkdtemp()
 with open(os.path.join(folder, "chat.json"), "w") as fp:
     json.dump({"suite": "s", "run": "skills/chat.md", "pins": "p", "verdict": "PASS", "skill_version": skill["version"], "pipeline": skill["pipeline"]}, fp)
 os.chdir(folder)
-bound = c.bound_checks(folder, os.path.join(repo, "skills"), os.path.join(repo, "library"))
+bound = c.bound_checks(folder, os.path.join(repo, "skills"), os.path.join(repo, "library"), repo)
 with open(os.path.join(repo, "skills", "chat.md"), "rb") as fp:
     raw = fp.read()
-text = h.read_reference({"path": "skills/chat.md", "sha256": hashlib.sha256(raw).hexdigest()}, "c1")
+text = h.read_reference({"path": "skills/chat.md", "sha256": hashlib.sha256(raw).hexdigest()}, "c1", repo)
 print(json.dumps([sorted(bound), text == raw.decode("utf-8")]))
 """ % REPO)
         self.assertEqual(json.loads(out), [["chat"], True])

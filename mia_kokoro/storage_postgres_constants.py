@@ -17,6 +17,4 @@ NOTICE_POLL_S: Final = 0.2
 LISTENER_WAIT_S: Final = 2
 # the numbered SQL files of the schema; the repository's folder, one level above the
 # package (the deploy folder of MIA, not of the core)
-SCHEMA_DIR: Final = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "deploy", "db"
-)
+SCHEMA_DIR: Final = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema")

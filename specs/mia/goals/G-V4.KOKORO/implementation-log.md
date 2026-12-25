@@ -199,3 +199,13 @@ TC-KOK-009 and TC-KOK-013 new; TC-IF-410 real side on MIA's access check; protec
 
 ## Owner decision on context graphs in the README (2026-12-23)
 Building a context graph is added to `mia_kokoro/README.md` once the first context graph is built (the ctxgraph goal is finished). Until then F6 stays a known limit of TC-KOK-014.
+
+## REPO T-21: the core stands on its own, still inside MIA (2026-12-25)
+- **Built:** `mia_kokoro/pyproject.toml` (`setuptools`, D-1036; dependencies = the pins of `requirements-core.txt`), schema files in `mia_kokoro/schema/`, `mia_kokoro.core_commit()` (name from the drafted A-373; the commit of a source archive through `export-subst`, or pip's record of an install from git; None for a folder that is not installed).
+- **Roots handed in:** new option `root` of `Core` (the harness takes it from its Core), argument of `bound_checks` and `read_reference`; `kokoro_setup` defaults to the working folder, not the folder above the package. MIA passes her folder in `web_app.py`, `tools/eval.py`, `mia_registrations.py`.
+- **Readers of `deploy/db` (listed before the move):** `storage_postgres_constants.SCHEMA_DIR` (now inside the package), the `db` service of `deploy/compose.yaml` (initdb mount), `tests/test_database_stack.py`, `tests/test_storage_characterization.py`. **Decision (implementer, for the owner):** `deploy/db/001_records.sql` stays as a copy, so REQ-SLY-011 (schema at the first start) is unchanged; `tests/test_core_package.py` holds it byte equal to the core's file. T-23 takes the core out of MIA and must keep this check against the installed core.
+- **Tests:** new `tests/test_core_package.py` (8), red first. Re-recorded after comparing old and new scenario outputs (only the root differs): 3 digests of `test_core_characterization`, `signatures` of the harness, `SCHEMA_DIR` of the storage characterization. `test_mia_kokoro_package` now hands the root in (renamed test).
+- **Results (venv mia312, feedback):** root suite 3113 OK (skipped 4, expected failures 2); 138 acceptance files green but `test_reviewctx_routes` TC-RCX-013 (red before); JavaScript 404/404; PostgreSQL contract exit 0; quality gate clean. No model, prompt, skill or suite changed: no eval run.
+- **Demonstrator:** installed with pip from a copy of the folder into a fresh venv; 12 README examples give their output blocks there (the 13th needs MIA's `library/`, as the README says); `core_commit()` None.
+- **Refresh:** hello agent six steps OK; MIA started from a throw-away copy with a stand-in model server, `/` 200, no traceback.
+- **For T-23:** pip builds the archive with `setuptools`, which `requirements.lock` does not hold: an image install with `--require-hashes` needs it locked.

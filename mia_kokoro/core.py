@@ -93,6 +93,8 @@ class CoreOptions(TypedDict, total=False):
     trusted_code: False refuses every trusted transform of a graph run
     (REQ-KOK-045). The
     others are those of `pipeline.RunnerOptions`.
+    root: the agent's folder; relative run files of the acceptance records and
+    relative input references are below it (None = the working folder).
     """
 
     model: ChatModel | None
@@ -112,6 +114,7 @@ class CoreOptions(TypedDict, total=False):
     registry: agent_registry.Registry | None
     default_user: str | None
     trusted_code: bool
+    root: str | None
 
 
 class Core:
@@ -140,6 +143,7 @@ class Core:
         check_keywords("Core.__init__", given, CoreOptions.__optional_keys__)
         self.skills = SkillStore(skills_dir)
         self.conversion_dir = given.get("conversion_dir")
+        self.root = given.get("root")
         # REQ-KOK-045: False refuses every trusted transform on the graph path too
         self.trusted_code = given.get("trusted_code", True)
         self.graph_store = given.get("graph_store")
@@ -349,7 +353,7 @@ class Core:
         if pipeline or not self.conversion_dir:
             return False
         return task in converted_run.bound_checks(
-            self.conversion_dir, self.skills.folder, self.library.shipped_dir
+            self.conversion_dir, self.skills.folder, self.library.shipped_dir, self.root
         )
 
     def _lookup(

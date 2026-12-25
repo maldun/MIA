@@ -17,7 +17,7 @@ belong to the services returned, no module keeps them (D-973).
     services.read_context(descriptor, question)
 
 Settings (all optional; the names are those of MIA's configuration where it has one):
-`root` (base of relative paths, default the folder above the package), `data_dir`
+`root` (base of relative paths, default the working folder), `data_dir`
 (default "data"), `skills_dir`, `library_dir`, `runs_dir`, `store` ("files" or
 "database" with `database_url`), `version`, `llm_options`, `version_light`,
 `llm_options_light`, `version_tiny`, `llm_options_tiny`, `default_profile`,
@@ -54,7 +54,7 @@ from . import (
 from .core import Core
 from .harness import Harness
 from .keywords import check_keywords
-from .kokoro_setup_constants import HERE, OLLAMA_HOST, OLLAMA_PORT
+from .kokoro_setup_constants import OLLAMA_HOST, OLLAMA_PORT
 from .library import Library
 from .pipeline_model import ModelProfiles, ModelTurns, OllamaModel, TurnClient
 from .run_log import ReplacedTransforms
@@ -202,6 +202,7 @@ def _make_core(given: ServiceParts, settings: Mapping[str, Any], graphs: Any) ->
     options: dict[str, Any] = {
         "model": given["model"],
         "graph_store": graphs,
+        "root": settings.get("root"),
         "registry": given["registry"],
         "default_user": settings.get("default_user", constants.NEUTRAL_DEFAULT_USER),
         # the toolbox option wins over the setting, as for `services.toolbox`
@@ -261,7 +262,8 @@ def build(
     """
     settings = dict(settings or {})
     registry = agent_registry.registry(parts)
-    root = settings.get("root") or HERE
+    root = settings.get("root") or os.getcwd()
+    settings["root"] = root
     backend = open_backend(settings, root)
     store = storage.Storage(backend, tables=list(tables))
     profiles = ModelProfiles.from_settings(settings)

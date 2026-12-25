@@ -531,7 +531,7 @@ EXPECTED = {
     "saved": "8791b779726d0a39",
     "report": "4ba0ae654dabab59",
     "compare": "5d2766479e779260",
-    "signatures": "dfb42da5625af07e",
+    "signatures": "36ac765bab2679b6",
 }
 
 

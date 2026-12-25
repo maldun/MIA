@@ -373,7 +373,9 @@ def pipeline_ref(pipeline: Json) -> str:
     return f"{pipeline['id']}@{pipeline['version']}"
 
 
-def bound_checks(folder: str, skills_dir: str, library_dir: str) -> Json:
+def bound_checks(
+    folder: str, skills_dir: str, library_dir: str, root: str | None = None
+) -> Json:
     """F-02: the records of `load_checks` that still describe what runs.
 
     Skill file at the recorded version, the same pipeline reference, a reference
@@ -381,10 +383,10 @@ def bound_checks(folder: str, skills_dir: str, library_dir: str) -> Json:
     (`pipeline_resolved`, written by accept_conversion.py; an older record has none and
     is checked on the reference alone), and the run file of the record on disk.
     Anything else counts as no record, so the skill goes back to the old runner until
-    the owner accepts it again.
+    the owner accepts it again. `root` is the folder a relative run file is below
+    (None = the working folder).
     """
-    here = os.path.dirname(os.path.abspath(__file__))
-    root = os.path.dirname(here)  # the repository, above the package
+    root = root or os.getcwd()
     library = Library(library_dir)
     bound: Json = {}
     for name, check in load_checks(folder).items():

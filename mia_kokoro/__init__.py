@@ -11,3 +11,35 @@ run log and the conversion of a pipeline into a graph. It names no module of MIA
 agent, accounts or web part (HR-004); G-V4.KOKORO.FOLDER moves the other parts of the
 core in here.
 """
+
+import importlib.metadata
+import json
+import os
+
+from .commit_constants import COMMIT
+
+
+def core_commit() -> str | None:
+    """The commit of MIA-Kokoro this installed package was built from.
+
+    From the source archive (`commit_constants.py`) or, for an install from git, from
+    pip's record of the install (D-1037).
+
+    Returns:
+        The full commit id, or None if this module is not an installed distribution
+        (a folder on the path, an editable install).
+
+    Requirements: REQ-KOK-050
+    """
+    try:
+        found = importlib.metadata.distribution("mia-kokoro")
+    except importlib.metadata.PackageNotFoundError:
+        return None
+    installed = str(found.locate_file("mia_kokoro/__init__.py"))
+    if os.path.realpath(installed) != os.path.realpath(__file__):
+        return None
+    if not COMMIT.startswith("$Format"):
+        return COMMIT
+    record: str = found.read_text("direct_url.json") or "{}"
+    commit: str | None = json.loads(record).get("vcs_info", {}).get("commit_id")
+    return commit

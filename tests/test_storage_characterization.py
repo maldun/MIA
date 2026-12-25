@@ -1022,7 +1022,7 @@ DIGESTS = {
     'storage_files:versions': '4c638344dc6ccb1a',
     'storage_postgres:CHANNEL': '68e61d94a6561c97',
     'storage_postgres:RECONNECT_S': '8d479494c1838686',
-    'storage_postgres:SCHEMA_DIR': 'a7f5a28672fd5e6d',
+    'storage_postgres:SCHEMA_DIR': '0317d15a1b4cdaea',
     'storage_postgres:_listen': '5d93c3ffce4feaa3',
     'storage_postgres:append': 'e84ce9f7ac585c03',
     'storage_postgres:append_conflict': '2c02250a2613193a',

@@ -349,7 +349,7 @@ def recorder(seen, name, result):
 
 
 def setup_services():
-    out = [[kokoro_setup.NoAccess().account_of("x"), kokoro_setup.NoAccess().is_owner("x"), kokoro_setup.HERE]]
+    out = [[kokoro_setup.NoAccess().account_of("x"), kokoro_setup.NoAccess().is_owner("x"), REPO]]
     built_core = types.SimpleNamespace(runner=types.SimpleNamespace(functions={"read_context": "rc"}))
     options = ({"settings": None}, {"settings": {"author": "a", "trusted_code": False, "shipped_author": "s", "shipped_evidence": "e", "reason_imported": "r", "default_user": "u"}},
                {"settings": {}, "graphs": "my graphs", "core_options": {"model": "other", "graph_store": "g2", "registry": "r2", "default_user": "d2", "more": 1},
@@ -385,7 +385,7 @@ def setup_build():
                            ({"root": "", "data_dir": "d"}, {"model": "m"}), ({"default_profile": "p"}, {"access": 0, "model": 0})):
         seen, root = [], folder()
         given = None if settings is None else dict(settings, root=root) if "root" not in settings else dict(settings)
-        patches = [mock.patch.object(kokoro_setup, "HERE", root), mock.patch.object(kokoro_setup, "open_backend", recorder(seen, "backend", "backend")),
+        patches = [mock.patch.object(kokoro_setup.os, "getcwd", return_value=root), mock.patch.object(kokoro_setup, "open_backend", recorder(seen, "backend", "backend")),
                    mock.patch.object(kokoro_setup.storage, "Storage", recorder(seen, "store", "store")),
                    mock.patch.object(kokoro_setup.ModelProfiles, "from_settings", recorder(seen, "profiles", "profiles")),
                    mock.patch.object(kokoro_setup, "open_model", recorder(seen, "model", "opened")),
@@ -562,12 +562,12 @@ DIGESTS = {
     "core_check": "5f59849d53f75c46",
     "core_stored": "99f5bb44dd5dd6b2",
     "core_stored_paths": "3c1bfb796ed7b429",
-    "core_converted": "e69fb3b5aa22765c",
+    "core_converted": "b89139bf72a688c4",
     "core_run_plain": "1a24854eb4762263",
     "setup_backend": "e50348ed69525cc9",
     "setup_model": "1c0643b0e2d80b00",
-    "setup_services": "1f8748046a5209bf",
-    "setup_build": "0898c876d9c1fde2",
+    "setup_services": "5ad3c13581d9a1dc",
+    "setup_build": "05a5e06f1aa759f0",
     "converted_runs": "9f420bbd329a4a32",
     "converted_parts": "c4c4dfb7592ac2ff",
     "converted_checks": "2e7fa2233c458c45",

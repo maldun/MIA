@@ -30,18 +30,18 @@ class InputReferenceError(SuiteError):
     """
 
 
-def read_reference(ref: Json, case_id: str) -> str:
+def read_reference(ref: Json, case_id: str, root: str | None = None) -> str:
     """The input text of a case from a local file whose SHA-256 is the reference's.
 
-    The path is absolute or relative to the repository (REQ-EVL-014, 015).
+    The path is absolute or relative to `root`, the agent's folder (None = the working
+    folder) (REQ-EVL-014, 015).
 
     Raises:
         InputReferenceError: the file cannot be read or differs; it names the case.
     """
     path: str = ref.get("path", "")
     if not os.path.isabs(path):
-        package = os.path.dirname(os.path.abspath(__file__))
-        path = os.path.join(os.path.dirname(package), path)
+        path = os.path.join(root or os.getcwd(), path)
     try:
         with open(path, "rb") as fp:
             raw = fp.read()

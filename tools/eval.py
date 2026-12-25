@@ -69,7 +69,7 @@ def build_core(cfg, need_model, need_sandbox):
         model = OllamaModel(client, lambda p: profiles.get(p) if profiles.get(p, (None,))[0] else None, lambda: current, keep_alive=cfg.get("keep_alive"))
     work = tempfile.mkdtemp(prefix="mia-eval-")
     library = Library(own(cfg, "library_dir", "library"), None, os.path.join(work, "library.sqlite"))
-    return Core(own(cfg, "skills_dir", "skills"), library, work, model=model, sandbox=create_router({"sandbox_image": MIA_CORE_SETTINGS["sandbox_image"], **cfg}) if need_sandbox else None, registry=mia_registry())
+    return Core(own(cfg, "skills_dir", "skills"), library, work, model=model, sandbox=create_router({"sandbox_image": MIA_CORE_SETTINGS["sandbox_image"], **cfg}) if need_sandbox else None, registry=mia_registry(), root=REPO)
 
 
 def core_needs(kind, with_pipeline):

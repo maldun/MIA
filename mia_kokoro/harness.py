@@ -382,12 +382,12 @@ def _add_output(record: Json, output: Any) -> None:
         )
 
 
-def _check_references(cases: list[Json]) -> None:
+def _check_references(cases: list[Json], root: str | None) -> None:
     """Every input reference is checked before the first model call (REQ-EVL-015)."""
     for case in cases:
         given: Any = case.get("input")
         if is_dict(given) and given.get("result_ref"):
-            read_reference(given["result_ref"], case["id"])
+            read_reference(given["result_ref"], case["id"], root)
 
 
 def _check_model_choice(suite: Suite, variant: Json, pin: Json | None) -> None:
@@ -425,6 +425,8 @@ class Harness:
                 Core's).
         """
         self.core, self._clock = core, clock
+        # the folder of relative input references: the Core's (None = working folder)
+        self.root: str | None = getattr(core, "root", None)
         self.pin: Json | None = None
         self.targets: dict[str, Any] = {
             "checks": self._checks,
@@ -645,7 +647,7 @@ class Harness:
             raise SuiteError(f"the harness has no target of kind '{kind}'")
         pin: Json | None = given["pin"]
         self.pin = pin
-        _check_references(cases)
+        _check_references(cases, self.root)
         header = self._header(suite, variant, repeats, len(cases), pin)
         planned = [(repeat, case) for repeat in range(repeats) for case in cases]
         records = self._run_cases(target, suite, variant, planned, given["progress"])

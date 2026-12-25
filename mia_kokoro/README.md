@@ -10,7 +10,10 @@ network. The `output` block after each one is what it prints.
 ## Set-up
 
 You need Python 3.12 and the packages of `requirements-core.txt` (Flask only for the web routes, `ollama` only if you hand in no model, `psycopg` only for
-the database store). Put the folder that holds `mia_kokoro` on the import path.
+the database store).
+
+Install it from a copy of its folder (`pip install <folder>`) or from the source archive of one commit; `mia_kokoro.core_commit()` then names that
+commit (None for a folder that is not installed). Inside a checkout you can also put the folder that holds `mia_kokoro` on the import path.
 
 One call builds everything:
 
@@ -700,7 +703,7 @@ All are optional. Relative paths are relative to `root`.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `root` | the folder that holds `mia_kokoro` | base of relative paths |
+| `root` | the working folder | base of relative paths |
 | `data_dir` | `data` | files store (`db/`) and run log |
 | `skills_dir` | `skills` | skill files |
 | `library_dir` | `library` | nodes and pipelines |

@@ -9,7 +9,7 @@ backend, shared by several instances. Needs psycopg 3 (requirements-db.txt); it 
 imported only when the storage is `postgres`, so a file-only installation needs no
 database driver.
 
-  - the schema is the numbered SQL files in deploy/db/, applied once each at start
+  - the schema is the numbered SQL files in schema/, applied once each at start
     (table schema_version)
   - two instances writing the same version number: the primary key lets one win, the
     other gets a conflict and may read and retry
