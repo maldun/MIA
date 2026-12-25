@@ -57,4 +57,4 @@ Written by the agent 2026-12-20 from the parent's split (D-978, Agreement ticked
 | Verify | done | `verification-report.md`: verified with accepted deviations, approved 2026-12-25 |
 | Commit | done | merged into `goal/v4.kokoro` by the owner, 2026-12-25, `2e8d37c6` (`merge-request.md`); the F-3 approval follows in a second merge; no version (subgoal) |
 | Deploy | done | current-state deployment of `5fa73a49` (`deployment-record.md`), no release; the owner, 2026-12-25: deploying the new version is evidence enough |
-| Validate | open | |
+| Validate | done | empty (owner, 2026-12-25): nothing users can judge on its own, what they see does not change; validated with G-V4.KOKORO (incl. STAB-006) |
