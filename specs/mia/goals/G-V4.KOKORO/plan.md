@@ -187,6 +187,13 @@ Detailed 2026-12-24, when REPO started (D-1032 to D-1035); approved by the owner
 
 The build backend of the project file is `setuptools` (D-1036). The image gets the core from the commit's source archive; versions are recorded in `specs/mia/core-version.md` (D-1037). **Open for the owner:** installing the amendments A-373 (at the start of T-23) and A-374; A-375 is drafted after T-22.
 
+### T-24: The core ships the files its parts use (after the parent's Verify, F-3)
+- Requirements: REQ-KOK-052, REQ-KOK-053; TC-KOK-020 (protected, A-379, red before the task)
+- Files: the list in `core-default-files.md`, moved unchanged (D-964) into the package in MIA-Kokoro
+- Touches: MIA-Kokoro (package data, default directories, loading of more than one directory), MIA's pin and lock, `skills/`, `library/`, readers of the moved files and their tests
+- Unchanged: MIA's model requests, results, record readings and replays (TC-KOK-010, 011, 017)
+- After it: the affected part of the parent's Verify is repeated, before KOKORO merges into `goal/v4`
+
 ## Open for the owner before the plan gate
 - DEP-6: done, commit `94813f4` (D-1031).
 - The substitute for the current-state deployment and "no feedback slices of their own" (both proposals).

@@ -327,3 +327,9 @@ Written with the requirements of step 1b (OC-2: a developer builds an agent from
 - Given: a core module that a fresh agent rebuilt from the specification, and MIA's accepted cases
 - When: the accepted cases run on the rebuilt module
 - Then: each case gives its accepted result
+
+### TC-KOK-020 – A second agent works with the core's own files
+- Verifies: REQ-KOK-052, REQ-KOK-053
+- Given: the installed core, a scripted model, and an agent in an empty folder with one skill and one pipeline of its own
+- When: the agent builds, confirms and reads a context graph, extracts with `extract.rules` and verifies with `verify.single`
+- Then: each step gives its expected result, the agent's own entries and every default entry are offered, and MIA holds none of the moved files

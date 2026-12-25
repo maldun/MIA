@@ -713,3 +713,31 @@
 - Verified by: TC-KOK-016
 - Status: Approved
 - History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-011); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+
+### REQ-KOK-052 – The core brings the files its parts use
+- Level: low   Subject: KokoroCore
+- Group: QV
+- Text: The core shall contain the skills, pipelines, nodes and data that its context builder, extraction and verification use.
+- Rationale: refines HR-002 and HLS Q-7 (default: files the core's parts use go with the core); defect found in the parent's Verify (F-3).
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: an agent built from the installed core and no file of MIA builds, confirms and reads a context graph, extracts with `extract.rules` and verifies with `verify.single` on a scripted model (exact); no file listed in `core-default-files.md` remains in MIA
+- Binding: fixed
+- Verified by: TC-KOK-020
+- Status: Approved
+- History: 2026-12-25, new (parent Verify F-3; A-379); Approved confirmed in Emacs on 2026-12-25
+
+### REQ-KOK-053 – An agent's own entries beside the core's
+- Level: low   Subject: KokoroCore
+- Group: QV
+- Text: When an agent names its own skill and library directories, the core shall offer the entries of those directories together with its default entries.
+- Rationale: refines HR-002: MIA keeps her entries and takes the core's from the core.
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: an agent with one skill and one pipeline of its own gets both and every default entry (exact)
+- Binding: fixed
+- Verified by: TC-KOK-020
+- Status: Approved
+- History: 2026-12-25, new (parent Verify F-3; A-379); Approved confirmed in Emacs on 2026-12-25
