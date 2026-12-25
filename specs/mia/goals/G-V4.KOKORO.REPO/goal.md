@@ -55,6 +55,6 @@ Written by the agent 2026-12-20 from the parent's split (D-978, Agreement ticked
 | Plan | done | the parent's plan package, `plan.md` approved 2026-12-20; A-373 (TC-KOK-016 and its stage step) written when this goal started |
 | Implement | done | T-21 to T-23, 2026-12-24/25; `../G-V4.KOKORO/implementation-log.md`; A-373 to A-376 installed by the owner |
 | Verify | done | `verification-report.md`: verified with accepted deviations, approved 2026-12-25 |
-| Commit | open | prepared 2026-12-25 (`merge-request.md`); the owner merges into `goal/v4.kokoro` |
+| Commit | done | merged into `goal/v4.kokoro` by the owner, 2026-12-25, `2e8d37c6` (`merge-request.md`); the F-3 approval follows in a second merge; no version (subgoal) |
 | Deploy | open | |
 | Validate | open | |

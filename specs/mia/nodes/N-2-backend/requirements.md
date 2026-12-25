@@ -1008,5 +1008,5 @@ Owned by this node as provider (or, for an external provider, as the consumer th
 - Verification method: Test
 - Acceptance criterion: the contract checks of test_if_410_access_check.py pass against the mock (stage 1) and the provider (stage 2)
 - Verified by: TC-IF-410-01..03
-- Status: Draft
-- History: A-376 (2026-12-25)
+- Status: Approved
+- History: A-376 (2026-12-25); Approved in batch in Emacs on 2026-12-25
