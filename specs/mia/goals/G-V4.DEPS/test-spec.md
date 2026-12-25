@@ -55,13 +55,13 @@ The delivery check of the stack (`tests/test_delivery_on_stack.py`, after one bu
 - Verifies: REQ-DEPS-006, REQ-DEPS-008
 - Given: `requirements.lock` and the four pin files
 - When: they are read, and the requirements of each direct package are followed for Python 3.12 on Linux x86_64 (from the installed packages' metadata)
-- Then: every entry is `name==version` with a sha256 hash; no needed package is missing; no shared package differs
+- Then: every entry is `name==version` with a sha256 hash, the core's one entry the archive of one commit with a sha256 hash; no needed package is missing; no shared package differs
 
 ### TC-DEPS-004 – The test venv holds the lock
 - Verifies: REQ-DEPS-007, REQ-DEPS-011
 - Given: the lock, the list of the venv's versions of 2026-12-24, the running interpreter (Python 3.12)
 - When: versions are compared
-- Then: the lock differs from the recorded list only in the five packages of TC-DEPS-001
+- Then: the lock differs from the recorded list only in the five packages of TC-DEPS-001; the core's entry is not compared
 - And: every lock package is installed here at the lock's version
 
 ### TC-DEPS-005 – Image and test set-up install from the lock

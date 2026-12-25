@@ -85,30 +85,30 @@
 ### REQ-DEPS-006 – Content of the lock
 - Level: low   Subject: MiaSystem
 - Group: LK
-- Text: MIA's lock `requirements.lock` shall name every third-party package that `requirements.txt` and `requirements-db.txt` need, directly or indirectly, each with one exact version and its file hashes.
+- Text: MIA's lock `requirements.lock` shall name every third-party package that `requirements.txt` and `requirements-db.txt` need, directly or indirectly, each with one exact version and its file hashes, except MIA's own core, which it shall name by the source archive of one commit of MIA-Kokoro and that archive's hash.
 - Rationale: HR-002: nothing unpinned reaches tests or delivery.
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: every entry is `name==version` with at least one `--hash=sha256:`; every direct package and every package it requires on Python 3.12 Linux x86_64 is an entry
+- Acceptance criterion: every entry is `name==version` with at least one `--hash=sha256:`, the core's entry alone is `mia-kokoro @ .../archive/<40 hex>.tar.gz` with such a hash; every direct package and every package it requires on Python 3.12 Linux x86_64 is an entry
 - Binding: fixed
 - Verified by: TC-DEPS-003
 - Status: Approved
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24; A-377 (2026-12-25): the core's entry excepted (D-1038 (2))
 
 ### REQ-DEPS-007 – Versions in the lock
 - Level: low   Subject: MiaSystem
 - Group: LK
-- Text: MIA's lock `requirements.lock` shall hold for each package the version of the test venv `mia312` of 2026-12-24, except the packages of REQ-DEPS-001 at their new versions.
+- Text: MIA's lock `requirements.lock` shall hold for each package the version of the test venv `mia312` of 2026-12-24, except the packages of REQ-DEPS-001 at their new versions and MIA's own core, which has no version to compare.
 - Rationale: Tested is delivered: no run has tested the image's newer set (D-1042 (2)).
 - Parent: HR-002
 - Priority: Must
 - Verification method: Analysis
-- Acceptance criterion: 0 differences to the recorded list of 2026-12-24 other than the five packages
+- Acceptance criterion: 0 differences to the recorded list of 2026-12-24 other than the five packages; the core's entry is not compared
 - Binding: open
 - Verified by: TC-DEPS-004
 - Status: Approved
-- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24
+- History: G-V4.DEPS Plan step 1b, 2026-12-24, new; Approved in batch in Emacs on 2026-12-24; A-377 (2026-12-25): the core's entry excepted (D-1038 (2))
 
 ### REQ-DEPS-008 – Lock agrees with the pin files
 - Level: low   Subject: MiaSystem
