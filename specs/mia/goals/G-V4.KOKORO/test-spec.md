@@ -272,7 +272,7 @@ Written with the requirements of step 1b (OC-2: a developer builds an agent from
 - Verifies: REQ-KOK-040
 - Given: a copy of MIA's store and the reference reading of each record made before the separation
 - When: the core reads every record
-- Then: each record equals its reference and nothing in the store files changed
+- Then: each record equals its reference, every version read holds what its file holds (document included), and nothing in the store files changed
 
 ### TC-KOK-011 – A recorded run replays to its recorded result
 - Verifies: REQ-KOK-041, REQ-KOK-044

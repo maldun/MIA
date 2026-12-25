@@ -11,6 +11,7 @@ import tarfile
 import tempfile
 import time
 import unittest
+from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "helpers"))
@@ -42,6 +43,20 @@ def differing(expected, found):
     return sorted(k for k in set(expected) | set(found) if expected.get(k) != found.get(k))
 
 
+def unlike_their_files(root):
+    """the records of a files store of which some version reads through the storage layer other than its file holds it"""
+    layer = corpus.mia_agent.Storage(kc.module("storage_files").FileBackend(root))
+    found = []
+    for table in sorted(name for name in os.listdir(root) if os.path.isdir(os.path.join(root, name))):
+        for record_id in sorted(layer.ids(table)):
+            with open(os.path.join(root, table, quote(record_id, safe="") + ".json"), encoding="utf-8") as fp:
+                entries = json.load(fp)
+            read = [layer.get(table, record_id, version) for version in range(1, len(entries) + 1)]
+            if read != entries or layer.get(table, record_id) != entries[-1]:
+                found.append("%s/%s" % (table, record_id))
+    return found
+
+
 class SameAsAtTheCut(unittest.TestCase):
     @mark.req("REQ-KOK-040")
     def test_records_written_before_the_separation_are_read_unchanged(self):
@@ -56,10 +71,11 @@ class SameAsAtTheCut(unittest.TestCase):
             before = {name: corpus.tree_digest(root) for name, root in stores.items()}
             # When: the core reads every record of both stores
             readings = {name: corpus.store_reading(root) for name, root in stores.items()}
-            # Then: each record equals its reference, and no file changed
+            # Then: each record equals its reference, every version read holds what its file holds, and no file changed
             for name in stores:
                 self.assertEqual(differing(refs["store_reading"][name], readings[name]), [], "tables of the %s store that differ" % name)
                 self.assertEqual(readings[name], refs["store_reading"][name])
+                self.assertEqual(unlike_their_files(stores[name]), [], "records of the %s store read other than stored" % name)
             self.assertEqual({name: corpus.tree_digest(root) for name, root in stores.items()}, before)
 
     @mark.req("REQ-KOK-041", "REQ-KOK-044")

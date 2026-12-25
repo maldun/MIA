@@ -1,6 +1,6 @@
 # A-378 (G-V4.KOKORO, parent Verify F-1): TC-KOK-010 compares record contents
 
-Proposed by the agent 2026-12-25 at the owner's request. Status: proposed (the owner installs).
+Proposed by the agent 2026-12-25 at the owner's request. Status: installed by the owner.
 Install: `bash tools/apply_amendment_a378.sh` (shows the diff), then `--do`.
 
 - Why: the reading hashes `Storage.history()` (version, author, time), no document. A replaced document stayed green.
