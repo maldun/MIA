@@ -7,7 +7,7 @@ Sign with: M-x requirement-agree-goal (agree the goal, point on its heading), M-
 - Statement: MIA-kokoro lives in its own repository, MIA names exactly one version of it and moves to another only on purpose, and MIA behaves exactly as at the cut.
 - Exit criterion: OC-1 to OC-3 below, each decided by the checks named for it (`../G-V4.KOKORO/test-spec.md`); the tasks T-21 to T-23 are written in detail when this goal starts (`../G-V4.KOKORO/plan.md`)
 - Supervision: supervised
-- Accepted by: –
+- Accepted by: Mal'Dun Finsterschreck, 2026-12-25
 - Line of work: goal/v4.kokoro.repo
 - Subgoals: –
 - Status: Agreed
