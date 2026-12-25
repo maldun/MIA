@@ -1,8 +1,9 @@
 """
-The lookup example of mia_kokoro/README.md runs as written (owner 2026-12-23, REQ-KOK-048): the files are taken from the README into an empty folder, the
+The lookup example of the core's README (as the installed package carries it) runs as written (owner 2026-12-23, REQ-KOK-048): the files are taken from the README into an empty folder, the
 command line of the README is run there with the package alone on the path, and a scripted stand-in takes the place of the `ollama` package, so no model is
 called. Run with: python tests/test_kokoro_readme_lookup.py
 """
+import importlib.metadata
 import json
 import os
 import re
@@ -14,7 +15,10 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PACKAGE = os.path.join(os.path.dirname(HERE), "mia_kokoro")
+sys.path.insert(0, HERE)
+
+from core_path import CORE  # noqa: E402
+
 # a file of the example: its path in backticks and a colon, then the fenced content
 FILE = re.compile(r"^`([\w./-]+)`:\n\n```[\w-]+\n(.*?)^```$", re.M | re.S)
 COMMAND = re.compile(r"^```bash\nPYTHONPATH=\S+ python (lookup\.py[^\n]*)\n```\n+[^\n`]*\n+```text\n(.*?)^```$", re.M | re.S)
@@ -37,8 +41,8 @@ class Client:
 
 def chapter():
     """the chapter of the README that holds the lookup example"""
-    with open(os.path.join(PACKAGE, "README.md"), encoding="utf-8") as handle:
-        found = re.search(r"^## A first skill: look something up\n(.*?)^## ", handle.read(), re.M | re.S)
+    readme = importlib.metadata.metadata("mia-kokoro").get_payload()
+    found = re.search(r"^## A first skill: look something up\n(.*?)^## ", readme, re.M | re.S)
     return found.group(1) if found else ""
 
 
@@ -57,7 +61,7 @@ class LookupExample(unittest.TestCase):
             os.makedirs(os.path.dirname(full), exist_ok=True)
             with open(full, "w", encoding="utf-8") as handle:
                 handle.write(content)
-        shutil.copytree(PACKAGE, os.path.join(work, "path", "mia_kokoro"), ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(CORE, os.path.join(work, "path", "mia_kokoro"), ignore=shutil.ignore_patterns("__pycache__"))
         with open(os.path.join(work, "path", "ollama.py"), "w", encoding="utf-8") as handle:
             handle.write(FAKE_OLLAMA % json.dumps(REPLY))
         asked = os.path.join(work, "asked.json")

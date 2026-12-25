@@ -14,6 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 
+from core_path import CORE  # noqa: E402
+
 import config as C                                    # noqa: E402
 import web_tools                                      # noqa: E402
 
@@ -31,13 +33,13 @@ NOT_OPTIONS = {"options", "profile", "EDITOR_TOKEN_INFO",
 
 def options_read_by_the_code():
     constants = {}
-    for path in ("constants.py", os.path.join("mia_kokoro", "constants.py")):      # MIA's keys and the core's
+    for path in ("constants.py", os.path.join(CORE, "constants.py")):      # MIA's keys and the core's
         for line in open(os.path.join(REPO, path), encoding="utf-8"):
             match = re.match(r'(\w+_KEY)\s*=\s*"(\w+)"', line)
             if match:
                 constants[match.group(1)] = match.group(2)
     found = {}
-    for path in glob.glob(os.path.join(REPO, "*.py")) + glob.glob(os.path.join(REPO, "mia_kokoro", "*.py")) + glob.glob(os.path.join(REPO, "tools", "*.py")):
+    for path in glob.glob(os.path.join(REPO, "*.py")) + glob.glob(os.path.join(CORE, "*.py")) + glob.glob(os.path.join(REPO, "tools", "*.py")):
         text = open(path, encoding="utf-8").read()
         for match in re.finditer(r"""(?:cfg|config|options|settings|opts|self\._cfg|cfg_dict)\.get\(\s*(?:["'](\w+)["']|CONST\.(\w+_KEY)|(\w+_KEY))""", text):
             key = match.group(1) or constants.get(match.group(2) or match.group(3))

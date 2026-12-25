@@ -52,9 +52,9 @@ Written by the agent 2026-12-20 from the parent's split (D-978, Agreement ticked
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | the parent's Explore (2026-12-11) |
-| Plan | in progress | the parent's plan package; T-21 to T-23 and TC-KOK-016 written when this goal starts |
-| Implement | open | |
-| Verify | open | |
-| Commit | open | merge into `goal/v4.kokoro` |
+| Plan | done | the parent's plan package, `plan.md` approved 2026-12-20; A-373 (TC-KOK-016 and its stage step) written when this goal started |
+| Implement | done | T-21 to T-23, 2026-12-24/25; `../G-V4.KOKORO/implementation-log.md`; A-373 to A-376 installed by the owner |
+| Verify | done | `verification-report.md`: verified with accepted deviations, approved 2026-12-25 |
+| Commit | open | prepared 2026-12-25 (`merge-request.md`); the owner merges into `goal/v4.kokoro` |
 | Deploy | open | |
 | Validate | open | |

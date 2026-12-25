@@ -15,6 +15,8 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 sys.path.insert(0, HERE)
 
+from core_path import CORE  # noqa: E402
+
 import events as E                                       # noqa: E402
 import test_pipeline as TP                               # noqa: E402
 from content_store import ContentStore                   # noqa: E402
@@ -158,7 +160,7 @@ class InTheCore(unittest.TestCase):
             self.assertTrue(core.runner.store_texts(chat))
             # Then: core.py names no shipped skill (REQ-RUN-013)
             names = {f[:-3] for f in os.listdir(os.path.join(REPO, "skills")) if f.endswith(".md")}
-            tree = ast.parse(open(os.path.join(REPO, "mia_kokoro", "core.py"), encoding="utf-8").read())
+            tree = ast.parse(open(os.path.join(CORE, "core.py"), encoding="utf-8").read())
             self.assertEqual({n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)} & names, set())
 
 

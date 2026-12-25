@@ -38,6 +38,7 @@ Prerequisites:
 - `python3.12 -m venv <venvfolder>/mia`
 - `source <venvfolder>/mia/bin/activate`
 - `python -m pip install --require-hashes -r requirements.lock` (web app, chat, research, the Kokoro voice with the effect and the PostgreSQL driver; no torch)
+- The research core (graphs, pipelines, skills, run log) is the package `mia_kokoro` of its own repository, [MIA-Kokoro](https://github.com/maldun/MIA-Kokoro) (MPL-2.0). The lock install fetches the one commit that `requirements.txt` names; a move to another commit is recorded in `specs/mia/core-version.md`.
 
 ### GPU for Ollama (Fedora, AMD; Ollama brings its own GPU runtime in its container, the host needs the driver and the device access):
 - `sudo usermod -a -G video $LOGNAME`

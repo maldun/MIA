@@ -1,9 +1,12 @@
 """TC-KOK-013: the developer description states the trusted-code property and its examples run as written (G-V4.KOKORO, A-363).
-The description is mia_kokoro/README.md, so that it goes with the core. An example is a block fenced as `python`, followed (blank lines between) by a block
+The description is the README of the core's repository; MIA checks the one the installed core carries in its package metadata (A-375), so
+that it is the text of the pinned commit. An example is a block fenced as `python`, followed (blank lines between) by a block
 fenced as `output` that holds exactly what the example prints. The examples run in their order in one fresh interpreter, as a reader follows them: names carry
 over, the import path holds the package mia_kokoro and the standard libraries only, the working folder is empty and no connection can be opened, so a model
 in an example is a scripted one. Other blocks (`bash`, `text`, `json`, ...) are not run. Red until FOLDER T-18. Protected after installation.
 Run with: python tests/acceptance/kokoro/test_kokoro_description.py"""
+import importlib.metadata
+import importlib.util
 import json
 import os
 import re
@@ -19,8 +22,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "helpers
 from markers import mark                              # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-PACKAGE = os.path.join(REPO, "mia_kokoro")
-DESCRIPTION = os.path.join(PACKAGE, "README.md")
+PACKAGE = os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)          # the installed core
 STATEMENT = "a transform the owner marks trusted runs with the agent's own rights"       # REQ-KOK-043
 RUNNER = """
 import contextlib, io, json, socket, sys, traceback
@@ -119,10 +121,10 @@ def states_the_property(text):
 
 class Description(unittest.TestCase):
     def description(self):
-        if not os.path.isfile(DESCRIPTION):
-            self.fail("the developer description mia_kokoro/README.md does not exist yet (FOLDER T-18)")
-        with open(DESCRIPTION, encoding="utf-8") as handle:
-            return handle.read()
+        text = importlib.metadata.metadata("mia-kokoro").get_payload()
+        if not text:
+            self.fail("the installed core carries no developer description")
+        return text
 
     @mark.req("REQ-KOK-049")
     def test_every_example_prints_what_the_description_states(self):

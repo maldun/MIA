@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(ruff.toml)",
+      "Edit(pyrightconfig.json)",
+      "Edit(tools/quality_gate.sh)",
+      "Edit(requirements-core.txt)",
+      "Edit(tests/acceptance/**)",
+      "Edit(tests/helpers/**)",
+      "Edit(.claude/settings.json)",
+      "Bash(git push:*)"
+    ]
+  }
+}

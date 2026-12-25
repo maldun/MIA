@@ -7,6 +7,8 @@ import unittest
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+from core_path import CORE  # noqa: E402
+
 DRIVERS = {'psycopg', 'psycopg2', 'sqlite3', 'sqlalchemy', 'pymysql', 'asyncpg'}
 
 CHAT_AGENT = [
@@ -52,7 +54,7 @@ class TestChatStorageImports(unittest.TestCase):
             )
 
     def test_the_storage_client_is_the_one_that_imports_a_driver(self):
-        path = os.path.join(os.path.dirname(__file__), '..', 'mia_kokoro', 'storage_postgres.py')
+        path = os.path.join(CORE, 'storage_postgres.py')
         self.assertIn('psycopg', imported_modules(path))
 
     def test_the_chat_service_reaches_state_through_the_storage_interface(self):

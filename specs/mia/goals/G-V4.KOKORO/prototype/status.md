@@ -28,6 +28,7 @@ Demonstrator deployed at: none (the minimal agent is a script run in the prototy
 | Graph web part `mia_kokoro/web` on IF-410 (FOLDER T-17) | REQ-KOK-026 to 030, 036 | real | T-17 | `df22a464` | 2026-12-22 | MIA composes it in `mia_graph_web.py`; TC-KOK-003 green |
 | Developer description, hello agent on the package alone, closing fixes (FOLDER T-18) | REQ-KOK-039, 043, 046 to 049 | real | T-18 | `f0b98d61`, `2fcc6b19`, `47101721`, `b3f1dd3d` | 2026-12-22 | `mia_kokoro/README.md`; gate open on `audit` and, in this worktree, N999 |
 | Trust rules for every agent, data read unchanged, named core version | FR-117, FR-118, FR-119 | not yet | – | – | – | not in round 01 |
+| The core installs on its own, still inside MIA (REPO T-21) | REQ-KOK-050 (the core's side) | real | T-21 | commit "T-21" on goal/v4.kokoro.repo | 2026-12-25 | `mia_kokoro/pyproject.toml`, `schema/`, `core_commit()`; roots handed in |
 
 ## Refreshes from goal/v4
 None yet. The prototype branch is cut from the commit of `rounds/01/run.md`; refreshes from `goal/v4` are recorded here as they happen.

@@ -167,6 +167,20 @@ class Lists(unittest.TestCase):
         with self.assertRaisesRegex(flaw_check.ListError, "requirements.lock"):
             flaw_check.delivered(self.root)
 
+    @mark.req("REQ-DEPS-020", "REQ-KOK-050")
+    def test_the_core_named_by_its_commit_is_no_third_party_part(self):
+        """REQ-KOK-050: MIA's own core is in no advisory database; its packages are lock entries of their own. Any other address still stops the check.
+        Example: "mia-kokoro @ .../MIA-Kokoro/archive/<40 hex>.tar.gz" adds no part; the same from a branch name -> ListError."""
+        before = flaw_check.delivered(self.root)
+        lock = os.path.join(self.root, flaw_check.LOCK)
+        with open(lock, "a", encoding="utf-8") as f:
+            f.write("mia-kokoro @ https://github.com/maldun/MIA-Kokoro/archive/%s.tar.gz \\\n    --hash=sha256:%s\n" % ("a" * 40, "0" * 64))
+        self.assertEqual(flaw_check.delivered(self.root), before)
+        with open(lock, "a", encoding="utf-8") as f:
+            f.write("mia-kokoro @ https://github.com/maldun/MIA-Kokoro/archive/main.tar.gz\n")
+        with self.assertRaisesRegex(flaw_check.ListError, "requirements.lock"):
+            flaw_check.delivered(self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

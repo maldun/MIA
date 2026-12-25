@@ -997,3 +997,16 @@ Owned by this node as provider (or, for an external provider, as the consumer th
 - Verified by: TC-N2-005, TC-API-017
 - Status: Verified
 - History: A-04 (2026-10-26)
+
+### IF-410 – Access check of the graph web part
+- Level: high   Subject: WebApplication
+- Text: The Backend shall provide the core's graph web part with the access check IF-410 as specified in contracts/IF-410-access-check.md (who the account of a request is and whether it is the owner).
+- Rationale: interface between sibling nodes, decided by N-0 (decomposition.yaml; A-376, D-1031, D-1038); refines FR-120 of goal G-V4.KOKORO
+- Parent: FR-21
+- Whole-node: the check is one object that the Backend hands over whole; decided by its contract suite
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the contract checks of test_if_410_access_check.py pass against the mock (stage 1) and the provider (stage 2)
+- Verified by: TC-IF-410-01..03
+- Status: Draft
+- History: A-376 (2026-12-25)

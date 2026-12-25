@@ -11,8 +11,14 @@ RUN pip download --no-deps -d /tmp/pip pip==26.2.2 \
  && echo "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70  /tmp/pip/pip-26.2.2-py3-none-any.whl" | sha256sum -c - \
  && pip install --no-deps /tmp/pip/pip-26.2.2-py3-none-any.whl \
  && rm -rf /tmp/pip /usr/local/lib/python3.12/ensurepip/_bundled/pip-*.whl
+# the core comes as the source archive of one commit (no git here) and pip builds it with setuptools: the build backend is installed first, checked like pip,
+# and the lock install builds with it (--no-build-isolation), so no unhashed build tool is fetched (D-1036)
+RUN pip download --no-deps -d /tmp/backend setuptools==84.2.1 \
+ && echo "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2  /tmp/backend/setuptools-84.2.1-py3-none-any.whl" | sha256sum -c - \
+ && pip install --no-deps /tmp/backend/setuptools-84.2.1-py3-none-any.whl \
+ && rm -rf /tmp/backend
 # every package at one version with its hashes; the database driver is in it, so that  store: database  opens the owner's PostgreSQL (REQ-OPR-011)
-RUN pip install --require-hashes -r MIA/requirements.lock
+RUN pip install --require-hashes --no-build-isolation -r MIA/requirements.lock
 COPY . MIA/
 # the build label (T-LIVE-01): the tag of deploy/build.sh, dev+<commit> of deploy/deploy-current.sh; shown in the About box and by  python -m MIA --version
 ARG MIA_VERSION=""

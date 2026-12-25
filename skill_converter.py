@@ -2,19 +2,15 @@
 
 The stubs never raise and return values outside the real vocabulary (None, empty), so that the acceptance tests of G-V2.CONVERT fail on an assertion.
 The signatures are the ones the red tests assume (to be confirmed by the owner at the review of the tests).
-The run machinery (run_converted and what core and harness call) is in mia_kokoro/converted_run.py; its names are imported here.
+The run machinery (run_converted and what core and harness call) is in mia_kokoro.converted_run; its names are imported here.
 """
 import json
 import os
 import subprocess
 import sys
 
-try:
-    from .mia_kokoro.converted_run import (ConversionError, ConvertedRun, _latest_nodes, _node_call, _NoEvents, answer_step, bound_checks, load_checks, pipeline_ref,
-                                           run_converted, stages_from_toolbox)
-except ImportError:  # used as plain script / in tests
-    from mia_kokoro.converted_run import (ConversionError, ConvertedRun, _latest_nodes, _node_call, _NoEvents, answer_step, bound_checks, load_checks, pipeline_ref,
-                                          run_converted, stages_from_toolbox)
+from mia_kokoro.converted_run import (ConversionError, ConvertedRun, _latest_nodes, _node_call, _NoEvents, answer_step, bound_checks, load_checks, pipeline_ref,
+                                      run_converted, stages_from_toolbox)
 
 
 class SkillConverter:

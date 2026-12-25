@@ -70,7 +70,7 @@ def digest(h, case, variant, suite):
         text = persona.read_persona(suite.target["persona_file"]) if suite.target.get("persona_file") else ""
     data = dict(case["input"])
     if data.get("result_ref"):                                           # REQ-EVL-014, 015: read and checked before the first model call
-        data["result"] = read_reference(data["result_ref"], case["id"])
+        data["result"] = read_reference(data["result_ref"], case["id"], os.path.dirname(os.path.abspath(__file__)))
     step = skill_digest.SkillDigestStep(call, persona=text, with_options=True)
     asks = {"summary": lambda: step.summary(data["result"]), "failed": lambda: step.failure(data["reason"]), "stopped": lambda: step.stopped(data["reason"])}
     if data.get("kind") not in asks:
