@@ -2,8 +2,10 @@
 
 **Status:** Approved (date 2026-12-25), for the owner's confirmation. Moved unchanged, not copied. Derived from the node references of the pipelines; Implement checks each file against its loaders.
 
-## Skills (2): what the context builder loads
-`context_build`, `context_build_full`
+## Skills (6): what the context builder, extraction and verification load
+`context_build`, `context_build_full`, `extract_claims`, `extract_claims_rules`, `verify_claim`, `verify_computable`
+
+Changed after the confirmation (D-1060): the last four were first listed as staying. The core finds no skill unless it is in the agent's folders, so without them a second agent needs MIA's files.
 
 ## Pipelines (10)
 `context.build`, `extract.llm`, `extract.rules`, `verify.computable`, `verify.consistency`, `verify.cops`, `verify.jury`, `verify.number_gate`, `verify.single`, `verify.trial`
@@ -18,6 +20,4 @@
 `library/source_trust.json`
 
 ## Stays in MIA
-Every other skill, pipeline and node: chat, speech, memory, review, summarize, plan and research (owner 2026-12-13), `code.converse`, behaviours and voice lines. The skill files
-`extract_claims`, `extract_claims_rules`, `verify_claim`, `verify_computable` also stay: the core does not load them (the pipelines carry their own prompts); MIA's skill
-conversion does. The list of 2026-12-13 had them as the core's: **confirm**.
+Every other skill, pipeline and node: chat, speech, memory, review, summarize, plan and research (owner 2026-12-13), `code.converse`, behaviours and voice lines.
