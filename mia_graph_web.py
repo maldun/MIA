@@ -9,7 +9,7 @@ from flask import Flask, g, jsonify
 
 try:
     from . import accounts, accounts_api, graph_store_transfer
-    from .mia_kokoro.web import graph_api as core_v1, graph_api_v2 as core_v2
+    from mia_kokoro.web import graph_api as core_v1, graph_api_v2 as core_v2
 except ImportError:
     import accounts
     import accounts_api

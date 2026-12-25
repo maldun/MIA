@@ -1,8 +1,10 @@
-"""TC-KOK-009: the core's own tests run without any module of MIA's agent or web part on the import path (G-V4.KOKORO, A-362).
-The listed tests run twice, each in two throw-away copies of the repository: one as it is, one with MIA's modules removed. MIA's modules are every module at
-the root that is not the old name of a module of `mia_kokoro`, her own `constants` and graph routes, and the helper that registers her tables.
-Red until FOLDER T-18 (the listed tests that borrow MIA's registrations get a neutral fixture). Protected after installation.
+"""TC-KOK-009: the core's own tests run without any module of MIA's agent or web part on the import path (G-V4.KOKORO, A-362, A-375).
+The core's tests live in MIA-Kokoro, whose checkout holds no module of MIA; they run there (`bash tools/run_tests.sh`, D-1034). Here run the tests of
+core modules that stay in MIA because they read `library/`, `skills/` or `eval/`, against the installed core: twice, each in two throw-away copies of
+the repository, one as it is, one with MIA's modules removed. MIA's modules are every module at the root that is not the old name of a module of the core,
+her own `constants` and graph routes, and the helper that registers her tables. Protected after installation.
 Run with: python tests/acceptance/kokoro/test_kokoro_own_tests.py"""
+import importlib.util
 import os
 import re
 import shutil
@@ -18,17 +20,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "helpers
 from markers import mark                              # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-# The core's own tests: the tests of the modules of mia_kokoro written or carried along in SEAMS and FOLDER T-11 to T-19 (tests/test_<name>.py).
-# Not here: tests of MIA's library entries and eval suites, of her composition of the web part and of her settings.
-CORE_TESTS = tuple("""
-    builder_saved_mark checks checks_characterization claims_characterization common_operations_characterization context_characterization control_flow
-    core_characterization core_without_mia_words extraction graph_document_form graph_field_language graph_loader graph_order graph_profiles
-    graph_record_objects graph_rule_set graph_rules graph_run_findings graph_run_rule_set graph_run_stage graph_service graph_tables graph_web_access harness
-    harness_characterization kokoro_setup library metrics model_turns number_gate pipeline_graph plan_research_characterization plans research research_score
-    run_log run_log_fields runner_budgets runner_context_share sandbox_characterization schema_check skill_store snapshot_store storage_characterization
-    storage_files storage_files_bus storage_namespace toolbox_code_text toolbox_namespace verification web_tools web_tools_characterization
-    workflow_library_characterization
-""".split())
+# the tests of core modules that stay in MIA (D-1034; graph_rules: tests/acceptance/test_rules_measures.py imports its helpers)
+CORE_TESTS = tuple("checks core_characterization extraction graph_rules harness library number_gate research verification".split())
+CORE = os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)          # the installed core
 # root files that share their name with a module of the core and are still MIA's: her constants and her use of the graph routes
 MIA_DESPITE_THE_NAME = {"constants", "graph_api", "graph_api_v2"}
 MIA_HELPERS = (os.path.join("tests", "helpers", "mia_agent.py"),)
@@ -57,7 +51,7 @@ def copy_repository():
 
 def mia_modules(work):
     """the files of MIA's agent and web part in a copy"""
-    core = {f[:-3] for _folder, _folders, files in os.walk(os.path.join(work, "mia_kokoro")) for f in files if f.endswith(".py")}
+    core = {f[:-3] for _folder, _folders, files in os.walk(CORE) for f in files if f.endswith(".py")}
     root = {f[:-3] for f in os.listdir(work) if f.endswith(".py")} - {"__init__"}
     return sorted(name + ".py" for name in root - (core - MIA_DESPITE_THE_NAME)) + [h for h in MIA_HELPERS if os.path.exists(os.path.join(work, h))]
 
@@ -80,7 +74,7 @@ class CoreTestsAlone(unittest.TestCase):
     @mark.req("REQ-KOK-039")
     def test_the_cores_tests_pass_in_equal_numbers_without_mia(self):
         """TC-KOK-009 (REQ-KOK-039): every listed test passes with MIA's modules present and with them removed, with the same number of tests run and skipped.
-        Example: tests/test_toolbox_namespace.py runs 3 tests in both copies; a listed test that imports `persona` passes in the first copy and fails in the second."""
+        Example: tests/test_checks.py runs the same number of tests in both copies; a listed test that imports `persona` passes in the first copy and fails in the second."""
         # Given: a copy of the repository and a second one without MIA's agent and web modules
         whole, alone = copy_repository(), copy_repository()
         self.addCleanup(shutil.rmtree, whole, True)

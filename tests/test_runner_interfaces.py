@@ -16,6 +16,8 @@ sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 sys.path.insert(0, os.path.join(HERE, "helpers", "mocks"))
 
+from core_path import CORE  # noqa: E402
+
 from markers import mark                                       # noqa: E402
 from core import Core                                          # noqa: E402
 from library import Library                                    # noqa: E402
@@ -48,7 +50,7 @@ INPUT = {"question": "How high is the tower?", "claim": "The tower is 330 m high
 SUMMARY = {"skill": "summarize", "nodes": [{"id": "text", "kind": "data"}, {"id": "summarize", "kind": "process"}, {"id": "answer", "kind": "data"}],
            "edges": [{"from": "text", "to": "summarize"}, {"from": "summarize", "to": "answer"}]}
 PINS = {"MP-light": {"name": "gemma4:12b-it-qat", "digest": "38044be4f923"}}
-RUNNER_MODULES = (os.path.join("mia_kokoro", "pipeline.py"), "run_workflow.py")      # pipeline moved into the package (FOLDER T-12)
+RUNNER_MODULES = (os.path.join(CORE, "pipeline.py"), "run_workflow.py")      # pipeline moved into the package (FOLDER T-12)
 ALLOWED = {"collections", "concurrent", "contextvars", "json", "math", "random", "re", "secrets", "statistics", "threading", "time",
            "events", "schema_check", "sandbox", "pipeline_model", "pipeline",
            # the runner is split into parts of its own in the package (FOLDER T-12): they are the runner

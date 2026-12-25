@@ -1,6 +1,7 @@
-"""The parts of mia_kokoro/README.md that TC-KOK-013 does not run (G-V4.KOKORO.FOLDER T-18, REQ-KOK-048, 049): the `python-repository` block, which needs the
+"""The parts of the core's README (as the installed package carries it) that TC-KOK-013 does not run (G-V4.KOKORO.FOLDER T-18, REQ-KOK-048, 049): the `python-repository` block, which needs the
 repository's skills/ and library/, and the limits the description states, so that a change of behaviour shows here and the description is changed with it.
 Run with: python tests/test_kokoro_description_repo.py"""
+import importlib.metadata
 import json
 import os
 import re
@@ -21,8 +22,7 @@ BLOCK = re.compile(r"^```python-repository\n(.*?)^```\n+```output\n(.*?)^```", r
 
 class RepositoryExample(unittest.TestCase):
     def test_the_context_build_block_prints_what_it_states(self):
-        with open(os.path.join(REPO, "mia_kokoro", "README.md"), encoding="utf-8") as handle:
-            blocks = BLOCK.findall(handle.read())
+        blocks = BLOCK.findall(importlib.metadata.metadata("mia-kokoro").get_payload())
         self.assertEqual(len(blocks), 1)
         code, stated = blocks[0]
         done = subprocess.run([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, '.')\n" + code], cwd=REPO, capture_output=True, text=True, timeout=300)

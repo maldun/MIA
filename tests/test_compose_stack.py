@@ -1,4 +1,5 @@
 """Compose stack (N-4.2 T-03): TC-OPR-007 (REQ-OPR-007, the files), TC-OPR-008 (REQ-OPR-008), TC-OPR-010 (REQ-OPR-010). Run with: python tests/test_compose_stack.py"""
+import itertools
 import os
 import re
 import sys
@@ -11,6 +12,7 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 
 from markers import mark                         # noqa: E402
+from core_path import CORE  # noqa: E402
 
 DEPLOY = os.path.join(REPO, "deploy")
 VARIANTS = ("compose.yaml", "compose.rocm.yaml", "compose.nvidia.yaml")
@@ -31,9 +33,9 @@ def published(name):
 
 
 def scripts():
-    """paths of the shell and Python files of the repository outside tests/, specs/ and hidden folders"""
+    """paths of the shell and Python files of the repository outside tests/, specs/ and hidden folders, and of the installed core"""
     found = []
-    for root, dirs, files in os.walk(REPO):
+    for root, dirs, files in itertools.chain(os.walk(REPO), os.walk(CORE)):
         dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("tests", "specs", "node_modules", "__pycache__")]
         found += [os.path.join(root, f) for f in files if f.endswith((".sh", ".py"))]
     return found

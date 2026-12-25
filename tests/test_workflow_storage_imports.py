@@ -9,6 +9,8 @@ import unittest
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(ROOT)
 
+from core_path import CORE  # noqa: E402
+
 DRIVERS = {'psycopg', 'psycopg2', 'sqlite3', 'sqlalchemy', 'pymysql', 'asyncpg'}
 
 
@@ -31,7 +33,7 @@ def imported_modules(path):
 
 def module_path(name):
     """the file of a module: in the package mia_kokoro if it moved there (the root file is only a stand-in), else in the root"""
-    path = os.path.join(ROOT, 'mia_kokoro', name + '.py')
+    path = os.path.join(CORE, name + '.py')
     return path if os.path.exists(path) else os.path.join(ROOT, name + '.py')
 
 
@@ -62,7 +64,7 @@ class TestWorkflowStorageImports(unittest.TestCase):
         self.assertIn('storage', imported_modules(module_path('workflow_library')))
 
     def test_the_storage_client_is_the_one_that_imports_a_driver(self):
-        self.assertIn('psycopg', imported_modules(os.path.join(ROOT, 'mia_kokoro', 'storage_postgres.py')))
+        self.assertIn('psycopg', imported_modules(os.path.join(CORE, 'storage_postgres.py')))
 
 
 if __name__ == '__main__':

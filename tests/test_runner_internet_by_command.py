@@ -15,6 +15,8 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 
+from core_path import CORE  # noqa: E402
+
 from markers import mark                                               # noqa: E402
 from pipeline import PipelineError, Runner, Tool, reaches_internet, validate_pipeline  # noqa: E402
 from skill_store import parse_skill                                    # noqa: E402
@@ -54,7 +56,7 @@ def runner(web):
     return Runner(tools={"web_search": Tool(web.search, "search_calls")}, functions={"say": lambda text: "ok " + text})
 
 
-COMMAND_PATHS = ("research_chat.py", "extensions/review/entry.py", "mia_kokoro/harness.py", "reproduce.py", "run_workflow.py")
+COMMAND_PATHS = ("research_chat.py", "extensions/review/entry.py", os.path.join(CORE, "harness.py"), "reproduce.py", "run_workflow.py")
 
 
 def runs_without_command(path):

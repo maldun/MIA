@@ -1,4 +1,4 @@
-"""kokoro_setup moved into the package mia_kokoro (G-V4.KOKORO.FOLDER T-19): the one set-up function of the core.
+"""kokoro_setup moved into the core, the installed package mia_kokoro (G-V4.KOKORO.FOLDER T-19): the one set-up function of the core.
 This file stays so that the old name keeps working (`import kokoro_setup`, `from . import kokoro_setup` in the package MIA, a loader that reads this path): it is the very
 same module object as mia_kokoro.kokoro_setup. It imports by name, so that nothing here is a dependency of the module (REQ-RUN-047)."""
 import importlib
@@ -9,7 +9,7 @@ _folder = os.path.dirname(os.path.abspath(__file__))
 if not __package__ and _folder not in sys.path:
     sys.path.append(_folder)      # last: the package is found also where only this file was loaded, by its path (the loaders of the contract suites)
 
-_module = importlib.import_module(".mia_kokoro.kokoro_setup" if __package__ else "mia_kokoro.kokoro_setup", __package__ or None)
+_module = importlib.import_module("mia_kokoro.kokoro_setup")
 # a loader that executes this file under another name (spec_from_file_location) gets the attributes too
 globals().update({k: v for k, v in vars(_module).items() if k not in ("__name__", "__file__", "__spec__", "__loader__", "__package__", "__builtins__")})
 sys.modules[__name__] = _module

@@ -5,6 +5,7 @@ parts are checked), `--service URL`, `--json` (one object: `parts` with name, ve
 Protected after the Plan gate. Run with: python tests/acceptance/deps/test_deps_flaw_check.py"""
 import ast
 import glob
+import importlib.util
 import json
 import os
 import re
@@ -19,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from test_deps_files import REPO, lock, norm, read, table_rows      # noqa: E402  (also puts tests/helpers on the path)
+from test_deps_files import CORE, REPO, lock, norm, read, table_rows      # noqa: E402  (also puts tests/helpers on the path)
 from markers import mark                                             # noqa: E402
 
 TOOL = os.path.join(REPO, "tools", "flaw_check.py")
@@ -136,7 +137,7 @@ class Parts(Tree):
         done, report, _ = self.run_tool("clean", root=REPO)
         self.assertEqual(done.returncode, 0, done.stderr)
         # When: the expected parts are read from the lock, the Containerfile and the two records
-        expected = {("PyPI", n): v for n, (v, _) in lock().items()}
+        expected = {("PyPI", n): v for n, (v, _) in lock().items() if n != CORE}          # MIA's own core is in no database (A-375)
         expected[("PyPI", "pip")] = re.search(r"pip==([\d.]+)", read("deploy", "Containerfile")).group(1)
         vendor = read("templates", "static", "vendor", "VENDOR.md")
         for row in table_rows(vendor, "Library"):
@@ -291,8 +292,10 @@ class Alone(unittest.TestCase):
         # Given: the gates, the stages, the product modules, the tools and the unit tests
         self.assertTrue(os.path.exists(TOOL))
         gates = ["tools/quality_gate.sh", "tools/run_merge_gate.sh", "tools/regress.sh", "stages.yaml"]
-        code = [os.path.relpath(p, REPO) for pattern in ("*.py", "tools/*.py", "tools/*.sh", "mia_kokoro/**/*.py", "graph_app/**/*.js", "tests/*.py")
+        core = os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)          # the installed core (A-375)
+        code = [os.path.relpath(p, REPO) for pattern in ("*.py", "tools/*.py", "tools/*.sh", os.path.join(core, "**", "*.py"), "graph_app/**/*.js", "tests/*.py")
                 for p in glob.glob(os.path.join(REPO, pattern), recursive=True)]
+        self.assertTrue(any(os.path.basename(p) == "web_tools.py" for p in code if "site-packages" in p), "the core is not searched")
         # When: they are searched
         runs = [p for p in gates if os.path.exists(os.path.join(REPO, p)) and "flaw_check" in read(p)]
         names = [p for p in code if p != os.path.join("tools", "flaw_check.py") and "api.osv.dev" in read(p)]

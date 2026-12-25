@@ -12,9 +12,11 @@ import unittest
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 
+from core_path import CORE  # noqa: E402
+
 from run_log import RunLog  # noqa: E402
 
-RUN_LOG_CODE = (os.path.join("mia_kokoro", "run_log.py"), os.path.join("mia_kokoro", "events.py"), "run_explain.py", "reproduce.py", "run_events.py")
+RUN_LOG_CODE = (os.path.join(CORE, "run_log.py"), os.path.join(CORE, "events.py"), "run_explain.py", "reproduce.py", "run_events.py")
 DRIVERS = ("psycopg", "psycopg2", "asyncpg", "pg8000", "sqlalchemy", "sqlite3", "pymysql", "mysql", "redis", "pymongo")
 
 

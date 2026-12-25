@@ -27,6 +27,9 @@ from markers import mark                              # noqa: E402
 VENDOR = os.path.join("templates", "static", "vendor")
 NEW = {"flask": "3.1.3", "flask-socketio": "5.6.1", "requests": "2.34.2", "lxml": "6.1.1", "markdown": "3.11.4"}
 PIN_FILES = ("requirements.txt", "requirements-core.txt", "requirements-dev.txt")
+# MIA's own core is named by the source archive of one commit, not by a version (D-1032, D-1037; A-375)
+CORE = "mia-kokoro"
+CORE_ENTRY = re.compile(r"^mia-kokoro @ (https://github\.com/maldun/MIA-Kokoro/archive/[0-9a-f]{40}\.tar\.gz)$")
 
 
 def read(*path):
@@ -50,7 +53,7 @@ def requirement_lines(path):
 
 
 def lock():
-    """{name: (version, number of sha256 hashes)}; every entry has to be `name==version`"""
+    """{name: (version, number of sha256 hashes)}; every entry has to be `name==version`, the core's the archive of one commit (its address as version)"""
     if not os.path.exists(os.path.join(REPO, "requirements.lock")):
         raise AssertionError("requirements.lock does not exist")
     entries = {}
@@ -58,10 +61,12 @@ def lock():
         head = block.split("\n")[0].split("#")[0].rstrip("\\ ").strip()
         if not head:
             continue
-        m = re.match(r"^([A-Za-z0-9._-]+)(?:\[[^\]]*\])?==([^\s;]+)", head)
+        core = CORE_ENTRY.match(head)
+        m = core or re.match(r"^([A-Za-z0-9._-]+)(?:\[[^\]]*\])?==([^\s;]+)", head)
         if not m:
             raise AssertionError(f"not an exact entry: {head!r}")
-        entries[norm(m.group(1))] = (m.group(2), len(re.findall(r"--hash=sha256:[0-9a-f]{64}", block)))
+        name, version = (CORE, core.group(1)) if core else (norm(m.group(1)), m.group(2))
+        entries[name] = (version, len(re.findall(r"--hash=sha256:[0-9a-f]{64}", block)))
     return entries
 
 
@@ -189,7 +194,10 @@ class Lock(unittest.TestCase):
         # When: each shared package is compared
         wrong = [f"{path}: {name}{spec} against {entries[name][0]}" for path in PIN_FILES + ("requirements-db.txt",)
                  for name, _, spec in requirement_lines(path)
-                 if name in entries and entries[name][0] not in SpecifierSet(spec.rstrip("\\ ").strip())]
+                 if name in entries and name != CORE and entries[name][0] not in SpecifierSet(spec.rstrip("\\ ").strip())]
+        # the core is named by an address: the file and the lock name the same one
+        wrong += [f"{path}: {name} {spec} against {entries[name][0]}" for path in PIN_FILES
+                  for name, _, spec in requirement_lines(path) if name == CORE and spec.rstrip("\\ ").strip() != "@ " + entries[CORE][0]]
         # Then: no difference
         self.assertEqual(wrong, [])
 
@@ -204,7 +212,7 @@ class Versions(unittest.TestCase):
         with open(os.path.join(HERE, "data", "venv_2026-12-24.txt"), encoding="utf-8") as f:
             recorded = {norm(a): b for a, b in (line.strip().split("==") for line in f if "==" in line)}
         # When: the lock is compared with it
-        wrong = {n: (v, NEW.get(n, recorded.get(n))) for n, (v, _) in lock().items() if v != NEW.get(n, recorded.get(n))}
+        wrong = {n: (v, NEW.get(n, recorded.get(n))) for n, (v, _) in lock().items() if n != CORE and v != NEW.get(n, recorded.get(n))}
         # Then: no other difference
         self.assertEqual(wrong, {})
 
@@ -216,7 +224,11 @@ class Versions(unittest.TestCase):
         print("interpreter:", sys.executable)
         installed = {norm(d.metadata["Name"]): d.version for d in md.distributions()}
         # When: it is compared with the lock
-        wrong = {n: (v, installed.get(n)) for n, (v, _) in lock().items() if installed.get(n) != v}
+        wrong = {n: (v, installed.get(n)) for n, (v, _) in lock().items() if n != CORE and installed.get(n) != v}
+        import mia_kokoro
+        commit = mia_kokoro.core_commit()
+        if not commit or not lock()[CORE][0].endswith(f"/{commit}.tar.gz"):
+            wrong[CORE] = (lock()[CORE][0], commit)
         # Then: nothing missing or differing
         self.assertEqual(wrong, {})
 

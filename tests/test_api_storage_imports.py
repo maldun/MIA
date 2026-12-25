@@ -13,6 +13,8 @@ sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 sys.path.insert(0, os.path.join(HERE, "helpers", "mocks"))
 
+from core_path import CORE  # noqa: E402
+
 import accounts                                   # noqa: E402
 from api_sessions import SessionService           # noqa: E402
 from if_102_storage import StorageMock            # noqa: E402
@@ -20,8 +22,8 @@ from markers import mark                          # noqa: E402
 
 DRIVERS = {"psycopg", "psycopg2", "sqlite3", "sqlalchemy", "pymysql", "asyncpg"}
 IF_102_OPERATIONS = {"put", "get", "history", "ids", "delete", "subscribe"}
-API_AND_ACCOUNTS = ["web_app.py", "chat_api.py", "presets_api.py", "tls_proxy.py", "accounts.py", "accounts_api.py", "api_sessions.py", os.path.join("mia_kokoro", "web", "graph_api.py"),
-                    os.path.join("mia_kokoro", "web", "graph_api_v2.py"), "mia_graph_web.py",
+API_AND_ACCOUNTS = ["web_app.py", "chat_api.py", "presets_api.py", "tls_proxy.py", "accounts.py", "accounts_api.py", "api_sessions.py", os.path.join(CORE, "web", "graph_api.py"),
+                    os.path.join(CORE, "web", "graph_api_v2.py"), "mia_graph_web.py",
                     "internal_auth.py", os.path.join("tools", "accounts_cli.py")]
 
 
@@ -76,7 +78,7 @@ class StateOnlyThroughTheStorageInterface(unittest.TestCase):
         Example: storage_postgres.py -> psycopg.
         """
         # Given
-        path = os.path.join(REPO, "mia_kokoro", "storage_postgres.py")
+        path = os.path.join(CORE, "storage_postgres.py")
         # When
         modules = imported_modules(path)
         # Then

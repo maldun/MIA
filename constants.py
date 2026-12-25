@@ -1,8 +1,5 @@
-# the keys of the two models are the core's (mia_kokoro/constants.py): one definition, MIA reads them from there
-try:
-    from .mia_kokoro.constants import MODEL_KEY, MODEL_LIGHT_KEY       # noqa: F401  (inside the package MIA)
-except ImportError:
-    from mia_kokoro.constants import MODEL_KEY, MODEL_LIGHT_KEY        # noqa: F401  (the flat layout)
+# the keys of the two models are the core's (mia_kokoro.constants): one definition, MIA reads them from there
+from mia_kokoro.constants import MODEL_KEY, MODEL_LIGHT_KEY       # noqa: F401
 
 CFG_FILE = "setup_cfg.json"
 LOG_FNAME = "mia.log"

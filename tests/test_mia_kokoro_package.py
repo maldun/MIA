@@ -1,7 +1,7 @@
 """
-The package mia_kokoro and the old names of its modules (G-V4.KOKORO.FOLDER T-11 step 1, T-12, REQ-KOK-034, REQ-KOK-036, REQ-KOK-046).
-The graph machinery lives in mia_kokoro/; the root keeps one small module per old name that is the very same module object, so `import graph_model`,
-`from . import graph_model` (package MIA) and `mock.patch.object(graph_model, ...)` work as before. The core's setting keys are in mia_kokoro/constants.py,
+The package mia_kokoro and the old names of its modules (G-V4.KOKORO.FOLDER T-11 step 1, T-12, REPO T-23; REQ-KOK-034, REQ-KOK-036, REQ-KOK-046).
+The graph machinery lives in the installed package mia_kokoro (from MIA-Kokoro); the root keeps one small module per old name that is the very same module object, so `import graph_model`,
+`from . import graph_model` (package MIA) and `mock.patch.object(graph_model, ...)` work as before. The core's setting keys are in mia_kokoro.constants,
 the rest of constants.py is MIA's and stays at the root. Run with the MIA virtualenv: python tests/test_mia_kokoro_package.py
 """
 import ast
@@ -14,6 +14,10 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+
+from core_path import CORE  # noqa: E402
+
 MOVED = ("graph_model", "graph_rules", "graph_rule_set", "graph_order", "graph_profiles", "graph_run", "graph_tables", "toolbox", "events", "control_flow",
          "schema_check", "pipeline", "pipeline_graph", "skill_store", "snapshot_store", "library", "run_log", "context_graph", "context_builder",
          "core_tables", "storage", "storage_files", "storage_postgres", "checks", "extraction", "verification", "evidence", "metrics", "number_gate",
@@ -42,10 +46,11 @@ def assigned_names(path):
 
 class Layout(unittest.TestCase):
     def test_the_package_and_its_modules_exist(self):
-        """Example: mia_kokoro/__init__.py and mia_kokoro/graph_model.py exist, graph_model.py at the root is a small stand-in for the old name."""
-        self.assertTrue(os.path.isfile(os.path.join(REPO, "mia_kokoro", "__init__.py")))
+        """Example: the installed package holds __init__.py and graph_model.py, graph_model.py at the root is a small stand-in for the old name."""
+        self.assertFalse(os.path.isdir(os.path.join(REPO, "mia_kokoro")), "MIA holds no copy of the core")
+        self.assertTrue(os.path.isfile(os.path.join(CORE, "__init__.py")))
         for name in MOVED + ("constants", "converted_run"):
-            self.assertTrue(os.path.isfile(os.path.join(REPO, "mia_kokoro", name + ".py")), name)
+            self.assertTrue(os.path.isfile(os.path.join(CORE, name + ".py")), name)
         for name in MOVED:
             with open(os.path.join(REPO, name + ".py"), encoding="utf-8") as handle:
                 self.assertLess(len(handle.read().splitlines()), 40, "the root %s.py is a stand-in, the code is in the package" % name)
@@ -65,12 +70,12 @@ class NamespacePackage(unittest.TestCase):
 
 class SandboxRunner(unittest.TestCase):
     def test_the_sandbox_finds_its_runner_next_to_it_in_the_package(self):
-        """Example: mia_kokoro/sandbox.py copies os.path.join(HERE, "sandbox_runner.py"); HERE is mia_kokoro/ and the file lies there, with no copy at the root."""
+        """Example: mia_kokoro/sandbox.py copies os.path.join(HERE, "sandbox_runner.py"); HERE is the installed package and the file lies there, with no copy at the root."""
         out = run_isolated("""
 import json, os, mia_kokoro.sandbox as s
 print(json.dumps([s.HERE, os.path.isfile(os.path.join(s.HERE, "sandbox_runner.py"))]))
 """)
-        self.assertEqual(json.loads(out), [os.path.join(REPO, "mia_kokoro"), True])
+        self.assertEqual(json.loads(out), [CORE, True])
         self.assertFalse(os.path.exists(os.path.join(REPO, "sandbox_runner.py")), "nothing imports or reads the old path")
 
     def test_the_markers_of_the_runner_and_the_sandbox_match(self):
@@ -86,9 +91,9 @@ class WebPart(unittest.TestCase):
     """the graph web part, the one place of the core that may import Flask (owner 2026-12-22, Open question 7)"""
 
     def test_the_routes_are_in_the_subpackage_web(self):
-        """Example: mia_kokoro/web/graph_api_v2.py and mia_kokoro/web/graph_api.py exist."""
+        """Example: web/graph_api_v2.py and web/graph_api.py of the installed package exist."""
         for name in ("__init__", "graph_api", "graph_api_v2"):
-            self.assertTrue(os.path.isfile(os.path.join(REPO, "mia_kokoro", "web", name + ".py")), name)
+            self.assertTrue(os.path.isfile(os.path.join(CORE, "web", name + ".py")), name)
 
     def test_the_old_name_graph_api_v2_is_the_same_module_and_has_mias_create_app(self):
         """Example: `import graph_api_v2` gives mia_kokoro.web.graph_api_v2, with create_app, MIA's composition, under the old name."""
@@ -106,15 +111,33 @@ folder = tempfile.mkdtemp()
 package = os.path.join(folder, "MIAX")
 os.makedirs(package)
 for name in os.listdir(%r):
-    if name.endswith(".py") or name == "mia_kokoro":
+    if name.endswith(".py"):
         os.symlink(os.path.join(%r, name), os.path.join(package, name))
 sys.path[:] = [p for p in sys.path if p != %r]
 sys.path.insert(0, folder)
 import importlib
-old, core = importlib.import_module("MIAX.graph_api_v2"), importlib.import_module("MIAX.mia_kokoro.web.graph_api_v2")
+old, core = importlib.import_module("MIAX.graph_api_v2"), importlib.import_module("mia_kokoro.web.graph_api_v2")
 print(json.dumps([old is core, old.create_app.__module__, importlib.import_module("MIAX.graph_api").create_graph_blueprint.__module__]))
 """ % (REPO, REPO, REPO))
         self.assertEqual(json.loads(out), [True, "MIAX.mia_graph_web", "MIAX.mia_graph_web"])
+
+    def test_a_later_import_inside_a_package_keeps_the_create_app_of_the_old_name(self):
+        """Both names are one core module now (the installed one): the flat name keeps its create_app, whatever is imported after it (REPO T-23).
+        Example: `import graph_api_v2`, then MIAX.graph_api_v2 -> create_app is still mia_graph_web's; the other order ends the same."""
+        out = run_isolated("""
+import importlib, json, os, sys, tempfile
+folder = tempfile.mkdtemp()
+os.symlink(%r, os.path.join(folder, "MIAX"))
+sys.path.insert(1, folder)
+order = sys.argv[1:] or ["graph_api_v2", "MIAX.graph_api_v2"]
+seen = [importlib.import_module(name) for name in order]
+first = seen[0].create_app.__module__
+del sys.modules["graph_api_v2"], sys.modules["MIAX.graph_api_v2"]
+importlib.import_module("MIAX.graph_api_v2")
+importlib.import_module("graph_api_v2")
+print(json.dumps([first, importlib.import_module("mia_kokoro.web.graph_api_v2").create_app.__module__]))
+""" % REPO)
+        self.assertEqual(json.loads(out), ["mia_graph_web", "mia_graph_web"])
 
     def test_importing_the_web_part_loads_no_account_module_of_mia(self):
         """Example: after importing mia_kokoro.web.graph_api_v2 and graph_api: accounts, accounts_api, api_sessions, graph_store_transfer are not loaded."""
@@ -142,20 +165,20 @@ print(json.dumps(same))
             self.assertEqual(module_name, "mia_kokoro." + name)
 
     def test_the_old_name_inside_a_package_is_the_same_module_too(self):
-        """Example: `from . import graph_model` inside a package that holds a copy of the repository finds the module of the package inside it."""
+        """Example: `from . import graph_model` inside a package that holds a copy of the repository finds the module of the installed package."""
         out = run_isolated("""
 import json, os, sys, tempfile
 folder = tempfile.mkdtemp()
 package = os.path.join(folder, "MIAX")
 os.makedirs(package)
 for name in os.listdir(%r):
-    if name.endswith(".py") or name == "mia_kokoro":
+    if name.endswith(".py"):
         os.symlink(os.path.join(%r, name), os.path.join(package, name))
 sys.path[:] = [p for p in sys.path if p != %r]
 sys.path.insert(0, folder)
 import importlib
 old = importlib.import_module("MIAX.graph_model")
-new = importlib.import_module("MIAX.mia_kokoro.graph_model")
+new = importlib.import_module("mia_kokoro.graph_model")
 print(json.dumps([old is new, new.GraphModel is not None]))
 """ % (REPO, REPO, REPO))
         self.assertEqual(json.loads(out), [True, True])
@@ -229,9 +252,9 @@ print(json.dumps(sorted(n for n in %r if n in sys.modules)))
 
 class Constants(unittest.TestCase):
     def test_the_package_holds_no_word_of_mias_part_of_constants(self):
-        """Example: CHARACTER_DIR_KEY and TAILSCALE_KEY are not in mia_kokoro/constants.py; MODEL_KEY is defined there and only there."""
+        """Example: CHARACTER_DIR_KEY and TAILSCALE_KEY are not in mia_kokoro.constants; MODEL_KEY is defined there and only there."""
         mias = assigned_names(os.path.join(REPO, "constants.py"))
-        core = assigned_names(os.path.join(REPO, "mia_kokoro", "constants.py"))
+        core = assigned_names(os.path.join(CORE, "constants.py"))
         self.assertEqual(mias & core, set(), "defined in both: one definition only")
         for word in ("CHARACTER_DIR_KEY", "TAILSCALE_KEY", "PRESETS_DIR_KEY", "OWNER_ACCOUNT_KEY", "SPEECH_REQ", "TOKEN_HEADER", "MOODS_FILE_KEY"):
             self.assertIn(word, mias)

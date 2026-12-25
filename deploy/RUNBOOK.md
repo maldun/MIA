@@ -54,7 +54,9 @@ The old graphs (`workflows`, `context_graphs`) become stored graphs; the old row
 ### The lock
 `requirements.lock` holds every package of `requirements.txt` and `requirements-db.txt`, direct or not, with one version and its hashes; the release image and the test environment install from it (G-V4.DEPS). After a change of one of the two files, on Python 3.12 from the MIA folder, with pip-tools of `requirements-dev.txt`:
 `CUSTOM_COMPILE_COMMAND="see deploy/RUNBOOK.md, 'The lock'" /home/maldun/prog/Python/venvs/mia312/bin/pip-compile --generate-hashes --allow-unsafe --strip-extras --output-file requirements.lock requirements.txt requirements-db.txt`
-pip-compile keeps the versions already in the lock; `--upgrade-package NAME==VERSION` moves one. pip of the image is pinned with its hash in `deploy/Containerfile`.
+pip-compile keeps the versions already in the lock; `--upgrade-package NAME==VERSION` moves one. pip of the image and setuptools (the build backend of the core) are pinned with their hashes in `deploy/Containerfile`.
+
+A move to another commit of the core (MIA-Kokoro) is the owner's decision: change the commit in `requirements.txt`, compile the lock, add the row to `specs/mia/core-version.md` with the decision number (`python3 -I tools/check_core_version.py`), and copy a changed schema file of the core to `deploy/db/` (`tests/test_core_package.py`).
 
 After a change of `requirements.lock` build the image once with network, from the MIA folder: `podman build --pull=never -f deploy/Containerfile -t localhost/mia:pip-cache .`; the stack test (`tests/test_delivery_on_stack.py`) builds without network and fails until the pip layer is in the cache (D-148, D-150).
 

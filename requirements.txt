@@ -19,3 +19,7 @@ kokoro-onnx>=0.4.7
 jsonschema==4.23.0
 networkx==3.7
 pypdf==7.2.0                # PDF text for the context-graph builder (G-V4.BUILDER, D-525 (8))
+# the core (D-1032, D-1037): the source archive of one commit of https://github.com/maldun/MIA-Kokoro; a move to another commit is recorded in
+# specs/mia/core-version.md (tools/check_core_version.py)
+mia-kokoro @ https://github.com/maldun/MIA-Kokoro/archive/f818738d669799f7545c43df6347e981ecc0aeb0.tar.gz
+setuptools==84.2.1          # build backend of the core's archive (D-1036); in the lock so the image builds it with a hashed version

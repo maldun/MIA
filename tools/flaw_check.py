@@ -18,6 +18,8 @@ from collections.abc import Callable
 SERVICE = "https://api.osv.dev"
 LOCK = "requirements.lock"
 CONTAINERFILE = "deploy/Containerfile"
+# MIA's own core, named by one commit of its repository (D-1037): in no advisory database; what it needs are lock entries of their own
+CORE_PIN = re.compile(r"mia-kokoro @ https://github\.com/maldun/MIA-Kokoro/archive/[0-9a-f]{40}\.tar\.gz(\s|$)")
 CHAT_RECORD = "templates/static/vendor/VENDOR.md"
 GRAPH_RECORD = "graph_app/vendor/README.md"
 TIMEOUT_S = 30
@@ -93,7 +95,7 @@ def locked(root: str) -> list:
     """the packages of the lock"""
     parts = []
     for line in read(root, LOCK).splitlines():
-        if not line or line[0] in " \t#":
+        if not line or line[0] in " \t#" or CORE_PIN.match(line):
             continue
         entry = re.match(r"([A-Za-z0-9._-]+)(?:\[[^\]]*\])?==([^\s;\\]+)", line)
         if not entry:
