@@ -16,8 +16,8 @@ does is required in `specs/mia/goals/G-V4.KOKORO/requirements.md`.
 - Verification method: Test
 - Acceptance criterion: the contract checks of test_if_406_core_setup.py pass against the mock (stage 1) and the provider (stage 2)
 - Verified by: TC-IF-406-01..04
-- Status: Draft
-- History: A-376 (2026-12-25)
+- Status: Approved
+- History: A-376 (2026-12-25); Approved in batch in Emacs on 2026-12-25
 
 ### IF-407 – Agent registration
 - Level: high   Subject: KokoroCore
@@ -28,20 +28,20 @@ does is required in `specs/mia/goals/G-V4.KOKORO/requirements.md`.
 - Verification method: Test
 - Acceptance criterion: the contract checks of test_if_407_agent_registration.py pass against the mock (stage 1) and the provider (stage 2)
 - Verified by: TC-IF-407-01..04
-- Status: Draft
-- History: A-376 (2026-12-25)
+- Status: Approved
+- History: A-376 (2026-12-25); Approved in batch in Emacs on 2026-12-25
 
 ### IF-408 – Context graphs
 - Level: high   Subject: KokoroCore
 - Text: The core shall provide an agent with the context-graph interface IF-408 as specified in contracts/IF-408-context-graphs.md (build, confirm and read context graphs).
 - Rationale: interface between sibling nodes, decided by N-0 (decomposition.yaml; A-376, D-1031, D-1038); refines FR-112 of goal G-V4.KOKORO
-- Parent: FR-37, FR-40
+- Parent: NFR-8
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: the contract checks of test_if_408_context_graphs.py pass against the mock (stage 1) and the provider (stage 2)
 - Verified by: TC-IF-408-01..04
-- Status: Draft
-- History: A-376 (2026-12-25)
+- Status: Approved
+- History: A-376 (2026-12-25); Parent FR-37, FR-40 to NFR-8 (finding F-3, 2026-12-25); Approved in batch in Emacs on 2026-12-25
 
 ### IF-409 – Model access
 - Level: high   Subject: KokoroCore
@@ -52,8 +52,8 @@ does is required in `specs/mia/goals/G-V4.KOKORO/requirements.md`.
 - Verification method: Test
 - Acceptance criterion: the contract checks of test_if_409_model_access.py pass against the mock (stage 1) and the provider (stage 2)
 - Verified by: TC-IF-409-01..04
-- Status: Draft
-- History: A-376 (2026-12-25)
+- Status: Approved
+- History: A-376 (2026-12-25); Approved in batch in Emacs on 2026-12-25
 
 ### IF-411 – Database server (external)
 - Level: high   Subject: KokoroCore
@@ -64,5 +64,5 @@ does is required in `specs/mia/goals/G-V4.KOKORO/requirements.md`.
 - Verification method: Test
 - Acceptance criterion: the contract checks of test_if_102_storage.py against the server pass against the mock (stage 1) and the provider (stage 2)
 - Verified by: TC-IF-411-01..03
-- Status: Draft
-- History: A-376 (2026-12-25)
+- Status: Approved
+- History: A-376 (2026-12-25); Approved in batch in Emacs on 2026-12-25

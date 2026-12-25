@@ -21,7 +21,7 @@ Change of the fixed set (M52): `relax` of REQ-DEPS-006 and 007 (D-1038, A-375); 
 None: no skill, pipeline, prompt, eval suite, model pin or budget changed. No new baseline. No quick eval subset and no real model run, neither in Verify nor here.
 
 ### Frozen requirements unchanged (goal_check.py --parent-ref goal/v4.kokoro)
-No frozen requirement changed. Three errors are new against the parent: GL5 twice for IF-408, GL8 for IF-409 (F-3).
+No frozen requirement changed. The three errors found in Verify (F-3) are resolved; no error is new against the parent.
 
 ### Resolved feedback items
 None.
@@ -29,7 +29,7 @@ None.
 ### Known issues / accepted deviations
 - F-1: the five `conv-*` stage 4 runs were not run (accepted by the owner).
 - F-2: the text of REQ-DEPS-006 and 007 lags their relaxation; amendment to follow.
-- F-3: IF-406 to 411 and node N-7 are `Draft`, parents mapped by the agent.
+- F-3 (resolved after Verify): IF-406 to 411 approved by the owner 2026-12-25; IF-408's parent re-mapped to NFR-8. The header of the N-7 requirements file still says `Draft`.
 - F-5: graph ids and list order are observable and stated in no requirement.
 - F-6: the rebuild check ran for one module; TR-KOKORO-016 asks for each moved module.
 - F-7: several core modules have little or no direct test in MIA-Kokoro.
