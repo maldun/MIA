@@ -1,6 +1,6 @@
 # A-375 (G-V4.KOKORO.REPO): checks that move to the core's repository
 
-Proposed by the agent 2026-12-24. Status: **part 1 drafted 2026-12-25** (T-22), part 2 (MIA's side) still open, with T-23.
+Proposed by the agent 2026-12-24. Status: **part 1 installed by the owner 2026-12-25** (MIA-Kokoro `f818738`), part 2 (MIA's side) still open, with T-23.
 
 | Check in MIA | Why it cannot stay as it is |
 |---|---|
