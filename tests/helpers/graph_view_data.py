@@ -43,7 +43,7 @@ def _seed_raw(backend, g, author):
 def seed(backend, ids=None):
     """store the fixture versions (all, or only those of the graph IDs in `ids`) in `backend`; returns {graph ID: number of versions}"""
     import graph_model
-    from storage import Storage
+    from mia_agent import Storage
     counts = {}
     for v in versions():
         g = copy.deepcopy(v["graph"])

@@ -1,0 +1,110 @@
+[
+ {
+  "name": "one planted finding: pep8",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\n_planted  =1",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: format",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\n_PLANTED = 'single quotes'",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: lint",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\nimport os",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: nesting",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\ndef _planted(a: int) -> None:\n    if a:\n        if a:\n            if a:\n                if a:\n                    pass",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: types",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\n_PLANTED: int = \"text\"",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: types-ty",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\n_PLANTED: str = None",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: cognitive",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\ndef _planted(a: int, b: int) -> int:\n    for i in range(a):\n        if i and b:\n            for j in range(i):\n                if j or b:\n                    while j:\n                        if j > b:\n                            j -= 1\n                        elif j < a and b:\n                            j -= 1\n                        else:\n                            break\n    return 0",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: constants",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\ndef _planted(a: int) -> int:\n    return a * 8642",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: sast",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\nimport subprocess\n\n\ndef _planted(command: str) -> None:\n    subprocess.call(command, shell=True)",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: secrets",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\n_PLANTED_TOKEN = \"\u0067hp_iK2ZWeqhFWCEPyYngFb51yBMWXaSCrUZoL8g\"",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: audit",
+  "file": "requirements-core.txt",
+  "old": "Flask==3.1.3",
+  "new": "Flask==3.1.3\njinja2==2.10",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ },
+ {
+  "name": "one planted finding: exceptions",
+  "file": "graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\n_PLANTED = 1  # noqa: E305",
+  "checks": [
+   "tools/gate_check.py"
+  ]
+ }
+]

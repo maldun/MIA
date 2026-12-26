@@ -8,6 +8,7 @@ import unittest
 from builder_common import REPO, RecordingModel, builder
 from markers import mark
 import builder_fixtures as fx
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # the core's own files (D-1060, A-390)
 
 MANY = " ".join("Item %02d is named here. This filler sentence %02d makes the chunk long enough for one chunk per item block of text here." % (i, i)
                 for i in range(1, 91))
@@ -35,7 +36,7 @@ class Limits(unittest.TestCase):
         # Then 5 proposals are kept
         self.assertEqual(len(r["proposals"]), 5)
         # And the skill's run budget covers the limit plus 300 s
-        skill = open(os.path.join(REPO, "skills", "context_build.md"), encoding="utf-8").read()
+        skill = open(os.path.join(DEFAULT_SKILLS_DIR, "context_build.md"), encoding="utf-8").read()
         seconds = int(re.search(r"budget:\s*\{[^}]*seconds:\s*(\d+)", skill).group(1))
         self.assertGreaterEqual(seconds, cb.DEFAULTS.get("seconds_limit", 600) + 300)
 

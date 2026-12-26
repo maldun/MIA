@@ -17,7 +17,7 @@ for path in (REPO, os.path.join(REPO, "tests", "helpers"), os.path.join(REPO, "t
 from if_203_transforms import TransformLibraryMock     # noqa: E402
 from toolbox_fakes import EventRecord, exchange_file    # noqa: E402
 from toolbox import REASON_IMPORTED, Toolbox, ToolboxError               # noqa: E402
-from storage import Storage                             # noqa: E402
+from mia_storage import Storage                             # noqa: E402
 from storage_files import FileBackend                   # noqa: E402
 from workflow_library import WorkflowLibrary            # noqa: E402
 

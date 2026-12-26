@@ -62,7 +62,7 @@ def main(argv=None):
         return cannot_run("the web app at %s does not answer: %s" % (args.url, type(err).__name__))
     import build_context
     import graph_model
-    from storage import Storage
+    from mia_agent import Storage
     model = graph_model.GraphModel(Storage(backend), "smoke-builder")
     before = versions(model, sorted(backend.ids("graphs")))
     graph_id = "smoke.builder-" + uuid.uuid4().hex[:8]

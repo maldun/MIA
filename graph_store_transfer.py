@@ -141,7 +141,7 @@ class copy_lock:
         return False
 
 
-def move_store(source, target):
+def move_store(source, target, sets=()):
     """Every record of every table from the source to the target, unchanged (REQ-SLY-016); every graph checked first, nothing written when one is
     damaged (REQ-SLY-017, 018, 021); members before headers (REQ-SLY-019); records already there are skipped (REQ-SLY-020). copy_records keeps
     its own checks: a record with another history in the target is a conflict, a record put would refuse is invalid, both before any write.
@@ -149,7 +149,7 @@ def move_store(source, target):
     with _lock_of_copy(target):
         check_formats(source, target)
         check_graphs(source, source.ids(HEADERS))
-        return copy_records(source, target, ordered_tables(table_definitions()))
+        return copy_records(source, target, ordered_tables(table_definitions(sets)), sets)
 
 
 def _lock_of(target):

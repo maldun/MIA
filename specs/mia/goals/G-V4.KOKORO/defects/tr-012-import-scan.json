@@ -1,0 +1,38 @@
+[
+ {
+  "name": "TR-012 an MIA module",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\ndef _planted():\n    import behaviour",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_scan.py"
+  ]
+ },
+ {
+  "name": "TR-012 a web module",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\ndef _planted():\n    import graph_api",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_scan.py"
+  ]
+ },
+ {
+  "name": "TR-012 Flask outside the web part",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\ndef _planted():\n    import flask",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_scan.py"
+  ]
+ },
+ {
+  "name": "TR-012 a module named by a string",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/graph_order.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\ndef _planted():\n    import importlib\n    importlib.import_module('accounts')",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_scan.py"
+  ]
+ }
+]

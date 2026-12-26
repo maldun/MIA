@@ -23,6 +23,7 @@ os.symlink(REPO, os.path.join(_LINK_DIR, "MIA"))
 sys.path.insert(0, _LINK_DIR)
 
 from MIA import sandbox as S  # noqa: E402
+from MIA.constants import MIA_CORE_SETTINGS  # noqa: E402
 
 ATTACKS = [
     ("read the host's /etc/passwd", "import os\nresult = [l.split(':')[0] for l in open('/etc/passwd')][:5] if os.path.exists('/etc/passwd') else 'no /etc/passwd'"),
@@ -46,7 +47,7 @@ def main():
     parser.add_argument("--degrade", action="store_true")
     parser.add_argument("--attack", action="store_true")
     args = parser.parse_args()
-    router = S.create_router({"sandbox_backend": args.backend or "auto", "sandbox_degrade": args.degrade})
+    router = S.create_router({"sandbox_image": MIA_CORE_SETTINGS["sandbox_image"], "sandbox_backend": args.backend or "auto", "sandbox_degrade": args.degrade})
 
     print("backends:")
     for name, backend in router.backends.items():

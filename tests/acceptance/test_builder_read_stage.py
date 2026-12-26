@@ -18,7 +18,7 @@ import common_operations          # noqa: E402  (builder_common put the reposito
 import control_flow
 import skill_converter
 from graph_run import GraphRunner
-from storage import Storage
+from mia_agent import Storage
 from storage_files import FileBackend
 from toolbox import Toolbox
 from workflow_library import WorkflowLibrary

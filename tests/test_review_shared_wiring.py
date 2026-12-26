@@ -13,7 +13,9 @@ sys.path.insert(0, os.path.join(HERE, "helpers"))
 
 from markers import mark                                                  # noqa: E402
 from fake_openalex import FakeOpenAlex, work                              # noqa: E402
-import common_operations                                                  # noqa: E402
+from core import Core                                                     # noqa: E402
+from library import Library                                               # noqa: E402
+import mia_registrations                                                  # noqa: E402
 import paper_reader                                                       # noqa: E402
 import review_steps_core                                                  # noqa: E402
 import scholar                                                            # noqa: E402
@@ -88,13 +90,18 @@ class ReviewUsesTheSharedSteps(unittest.TestCase):
 class RegistryAndLibrary(unittest.TestCase):
     @mark.req("REQ-CTQ-042")
     def test_the_steps_are_registered_once(self):
-        """TC-CTQ-023: the four step functions are in common_operations.FUNCTIONS and are the objects of the two step modules.
+        """TC-CTQ-023: MIA hands the four step functions to the core in her registry, the objects of the two step modules, and a Core built with it knows them.
 
-        Example: FUNCTIONS["review_order"] is review_steps_core.review_order.
+        Example: registry().functions()["review_order"] is review_steps_core.review_order.
         """
-        # Given / When / Then
+        # Given: a Core with MIA's registry
+        registry = mia_registrations.registry()
+        with tempfile.TemporaryDirectory() as folder:
+            core = Core(os.path.join(os.path.dirname(HERE), "skills"), Library(os.path.join(os.path.dirname(HERE), "library")), folder, model=None, registry=registry)
+        # When / Then
         for name, module in (("review_search", review_steps_core), ("review_snowball", review_steps_core), ("review_order", review_steps_core), ("read_paper", paper_reader)):
-            self.assertIs(common_operations.FUNCTIONS[name], getattr(module, name))
+            self.assertIs(registry.functions()[name], getattr(module, name))
+            self.assertIs(core.runner.functions[name], getattr(module, name))
 
     @mark.req("REQ-CTQ-042")
     def test_the_order_node_takes_the_results_of_the_two_steps_before_it(self):

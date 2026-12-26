@@ -67,7 +67,7 @@ class Backend:
         from flask import send_from_directory
         from graph_model import GraphModel
         from rules_graphs import converted_skills
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         from werkzeug.serving import make_server
         import context_builder

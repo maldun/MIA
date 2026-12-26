@@ -22,6 +22,7 @@ from MIA.config import default_path                      # noqa: E402
 from MIA.core import Core                                # noqa: E402
 from MIA.library import Library                          # noqa: E402
 from MIA.pipeline_model import OllamaModel              # noqa: E402
+from MIA.mia_registrations import registry as mia_registry                # noqa: E402
 from MIA.extensions.review import review_stages, review_models  # noqa: E402
 from MIA import scholar    # noqa: E402
 from MIA.review_request import ReviewRequest             # noqa: E402
@@ -66,7 +67,7 @@ def main():
             calls.append({"seconds": time.time() - started, "chars": sum(len(m["content"]) for m in messages)})
     model.chat = timed_chat
     work_dir = tempfile.mkdtemp()
-    core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library"), os.path.join(work_dir, "user"), os.path.join(work_dir, "library.sqlite")), work_dir, model=model)
+    core = Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library"), os.path.join(work_dir, "user"), os.path.join(work_dir, "library.sqlite")), work_dir, model=model, registry=mia_registry())
     per_skill = {}
 
     def run_skill(name, inputs):

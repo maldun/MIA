@@ -61,7 +61,7 @@ class Provider:
     def __init__(self, test, backend):
         import accounts
         import graph_api_v2
-        from storage import Storage
+        from mia_agent import Storage
         self.backend = backend
         self.accounts_store = Storage(core_stores.fresh_backend("files", test))
         # the owner is the account made first, and a tie in the same second goes to the smaller name ("guest" < "owner", accounts.first_account):
@@ -417,7 +417,7 @@ class UnknownKindRead(unittest.TestCase):
         Example: read_graph("odd.plan", 2) -> kind plan, steps n1 and n2, no connections; on files and on PostgreSQL 16."""
         import graph_api_v2
         import graph_model
-        from storage import Storage
+        from mia_agent import Storage
         for kind in core_stores.KINDS:
             with self.subTest(store=kind):
                 # Given odd.plan written around the Storage layer into a fresh store (PostgreSQL skips with its reason where it cannot run, TR-EDIT-003)

@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "hel
 
 import migrate                                    # noqa: E402
 from markers import mark                          # noqa: E402
-from storage import Storage                       # noqa: E402
+from mia_storage import Storage                       # noqa: E402
 from storage_files import FileBackend             # noqa: E402
 
 from test_storage_copy import LOOKUP, tree        # noqa: E402

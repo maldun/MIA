@@ -1,0 +1,16 @@
+# The third-party packages the core `mia_kokoro` imports (G-V4.KOKORO, A-328; owner 2026-12-19), at the versions MIA uses today.
+# Found by the import scan of the core's modules (tests/helpers/kokoro_core.py, core_files()); Flask only for the optional graph web part,
+# ollama only when an agent hands in no model (IF-406). Audited by the quality gate (pip-audit). Not an install file: MIA installs from
+# requirements.txt and requirements-db.txt. At REPO this becomes the core's own dependency file (HR-011).
+# Known on 2026-12-19: Flask 3.1.0, lxml 5.3.0 and requests 2.32.3 have advisories; the gate reports them until the dependency goal
+# moves them (owner 2026-12-19: no exception, no bump inside KOKORO).
+Flask==3.1.0
+jsonschema==4.23.0
+referencing==0.37.0
+lxml==5.3.0
+networkx==3.7
+psycopg[binary]==3.3.6
+pypdf==7.2.0
+requests==2.32.3
+PyYAML==6.0.2
+ollama==0.6.3

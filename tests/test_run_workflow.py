@@ -18,7 +18,7 @@ from markers import mark                                      # noqa: E402
 from core import Core                                         # noqa: E402
 from library import Library                                   # noqa: E402
 from run_workflow import RunWorkflowError, WorkflowRuns, sync_skills   # noqa: E402
-from storage import Storage                                   # noqa: E402
+from mia_storage import Storage                                   # noqa: E402
 from storage_files import FileBackend                         # noqa: E402
 from workflow_library import WorkflowLibrary                  # noqa: E402
 

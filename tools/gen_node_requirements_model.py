@@ -18,7 +18,8 @@ PART = {"MiaSystem": "mia", "WebFrontEnd": "mia.frontEnd", "WebApplication": "mi
         "ReviewComparison": "mia.evaluation.reviewComparison", "CoverageJudge": "mia.evaluation.reviewComparison.coverageJudge",
         "PairJudge": "mia.evaluation.reviewComparison.pairJudge",
         "ReviewKeywordStep": "mia.taskRuntime.keywordStep", "SearchStep": "mia.taskRuntime.searchStep", "SnowballStep": "mia.taskRuntime.snowballStep",
-        "OrderStep": "mia.taskRuntime.orderStep", "ReadStep": "mia.taskRuntime.readStep", "OpenAlexAccess": "mia.taskRuntime.openAlexAccess"}
+        "OrderStep": "mia.taskRuntime.orderStep", "ReadStep": "mia.taskRuntime.readStep", "OpenAlexAccess": "mia.taskRuntime.openAlexAccess",
+        "KokoroCore": "mia.kokoro", "KokoroGraphWebPart": "mia.kokoro.graphWeb"}
 HOW = {"test": "test", "measurement": "measurement", "inspection": "inspection", "demonstration": "demonstration"}
 
 

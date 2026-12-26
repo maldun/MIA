@@ -775,16 +775,16 @@ Owned by this node as provider (or, for an external provider, as the consumer th
 
 ### REQ-WFM-093 – A replaced trusted transform leaves a trace
 - Level: low   Subject: TaskRuntime
-- Text: When the code of a trusted transform is replaced by a newer version, the Workflow management shall record an event with the ID, the old and the new version and the author.
-- Rationale: refines FR-38; the owner can see afterwards that trusted transforms changed (owner 2026-11-08)
+- Text: When the code of a trusted transform is replaced by a newer version, the Workflow management shall record an event with the ID, the old and the new version and the author in the run log of the agent, or hand it to the event receiver that the set-up of the services gives instead.
+- Rationale: refines FR-38; the owner can see afterwards that trusted transforms changed (owner 2026-11-08); the record's place is named, and nobody is told of it (owner 2026-12-22)
 - Parent: FR-38
 - Group: TB
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: AC-32b: one event per replace of a trusted transform with the four fields; none when the replaced transform is untrusted (exact)
+- Acceptance criterion: AC-32b: one event per replace of a trusted transform with the four fields; none when the replaced transform is untrusted; where the set-up gives no event receiver of its own, the event is one line of kind `transform_replaced` with `id`, `old_version`, `new_version`, `author` and `created` (the time) in the run files of the agent's run log (exact)
 - Verified by: TC-WFM-093
 - Status: Draft
-- History: G-V2.TOOLBOX Plan step 3 (2026-11-08), new, from the toolbox prototype and the owner's answers of 2026-11-08
+- History: G-V2.TOOLBOX Plan step 3 (2026-11-08), new, from the toolbox prototype and the owner's answers of 2026-11-08; A-369 2026-12-22, text, rationale and acceptance criterion: where the event is recorded (drafted by the agent; in force when the owner installs A-369)
 
 ### REQ-WFM-094 – A shipped transform is not exported
 - Level: low   Subject: TaskRuntime
@@ -857,13 +857,13 @@ Owned by this node as provider (or, for an external provider, as the consumer th
 
 ### REQ-WFM-060 – Record of the check
 - Level: low   Subject: TaskRuntime
-- Text: The Workflow management shall record for each skill file of the skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none.
+- Text: The Workflow management shall record for each skill file of the skills folder and of the core's skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none.
 - Rationale: refines FR-45 ('or stays on the old runner for a named reason', exit criterion of G-V2). Suggestion of the agent, not in the HLS text; the owner decides at review. A-307 (D-945 (3)): the rule covers any skill in the folder, not a counted list; a new skill needs no change of the requirement or of its check, only its own record or reason
 - Parent: FR-45
 - Group: CV
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: AC-34: the record of every skill file in `skills/`, however many there are, names the form it runs on (`old` or `converted`) and either a verdict with suite, run and pins or a reason; a skill with neither is named by the check; a reason that names the user interface also says that it is revisited in another goal (exact, on a script; a person reads the reasons)
+- Acceptance criterion: AC-34: the record of every skill file in `skills/` and in the core's skills folder, however many there are, names the form it runs on (`old` or `converted`) and either a verdict with suite, run and pins or a reason; a skill with neither is named by the check; a reason that names the user interface also says that it is revisited in another goal (exact, on a script; a person reads the reasons)
 - Verified by: TC-WFM-060
 - Status: Approved
 - Relaxed: TD-86

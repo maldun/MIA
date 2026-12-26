@@ -1,15 +1,15 @@
 # MIA: the web app and the chat, the research (search, pages, checks), the voice (Kokoro on onnxruntime) and the voice effect.
 # No torch and no GPU libraries (Ollama brings its own GPU runtime in its container). RVC and Coqui TTS were removed in October 2026.
 # Python 3.12 only (D-63; kokoro-onnx needs below 3.14), see README.md. Install:   python -m pip install -r requirements.txt
-Flask==3.1.0
-Flask-SocketIO==5.5.1
+Flask==3.1.3
+Flask-SocketIO==5.6.1
 Flask-APScheduler==1.13.1
 APScheduler==3.11.0
-Markdown==3.7
-requests==2.32.3
+Markdown==3.11.4
+requests==2.34.2
 ollama==0.6.3
 PyYAML==6.0.2
-lxml==5.3.0
+lxml==6.1.1
 numpy>=2.0.2
 scipy>=1.14
 soundfile==0.13.0
@@ -19,3 +19,7 @@ kokoro-onnx>=0.4.7
 jsonschema==4.23.0
 networkx==3.7
 pypdf==7.2.0                # PDF text for the context-graph builder (G-V4.BUILDER, D-525 (8))
+# the core (D-1032, D-1037): the source archive of one commit of https://github.com/maldun/MIA-Kokoro; a move to another commit is recorded in
+# specs/mia/core-version.md (tools/check_core_version.py)
+mia-kokoro @ https://github.com/maldun/MIA-Kokoro/archive/7cf20eb60fd5ec8cb02b7af4237b2aab68525441.tar.gz
+setuptools==84.2.1          # build backend of the core's archive (D-1036); in the lock so the image builds it with a hashed version

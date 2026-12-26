@@ -21,6 +21,7 @@ from markers import mark                                                        
 from call_recording import Recording, RecordingModel, RecordingTool, Replay, ScriptedModel, first_difference   # noqa: E402
 from core import Core                                                           # noqa: E402
 from library import Library                                                     # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR                  # the core's own skills (D-1060, A-393)
 import skill_converter as C                                                     # noqa: E402
 
 SKILLS, LIBRARY = os.path.join(REPO, "skills"), os.path.join(REPO, "library")
@@ -168,9 +169,9 @@ def record_problems(records):
 class RecordOfTheCheck(unittest.TestCase):
     @mark.req("REQ-WFM-060")
     def test_every_skill_names_its_form_and_a_verdict_or_a_reason(self):
-        """TC-WFM-060: every skill file of skills/, whatever their number, is in the record and names its form and either suite, run, pins and verdict or a reason."""
-        records = C.conversion_records(SKILLS)
-        self.assertEqual(sorted(records), sorted(f[:-3] for f in os.listdir(SKILLS) if f.endswith(".md")))
+        """TC-WFM-060: every skill file of skills/ and of the core's skills folder, whatever their number, is in the record and names its form and either suite, run, pins and verdict or a reason."""
+        records = {**C.conversion_records(DEFAULT_SKILLS_DIR), **C.conversion_records(SKILLS)}
+        self.assertEqual(sorted(records), sorted({f[:-3] for folder in (DEFAULT_SKILLS_DIR, SKILLS) for f in os.listdir(folder) if f.endswith(".md")}))
         self.assertGreaterEqual(len(records), 1)
         self.assertEqual(record_problems(records), [])
 

@@ -5,6 +5,7 @@ library.py (sqlite3, data/library.sqlite): the owner allows it as a cache that i
 it is the only one and that it stays a cache. Stdlib only. Run with: python tests/test_workflow_execution_storage_imports.py
 """
 import ast
+import itertools
 import os
 import shutil
 import sys
@@ -15,6 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(HERE, "helpers"))
+
+from core_path import CORE  # noqa: E402
 
 from markers import mark                                       # noqa: E402
 from library import Library                                    # noqa: E402
@@ -38,12 +41,18 @@ def imported_modules(path):
     return found
 
 
+def module_path(name):
+    """the file of a module: in the package mia_kokoro if it moved there, else in the root"""
+    path = os.path.join(CORE, name + ".py")
+    return path if os.path.exists(path) else os.path.join(ROOT, name + ".py")
+
+
 def local_closure(starts):
     """the modules of this folder that the starts import, directly or through others"""
     seen, todo = set(), list(starts)
     while todo:
         name = todo.pop()
-        path = os.path.join(ROOT, name + ".py")
+        path = module_path(name)                                       # the moved modules (FOLDER T-12): the root file is only a stand-in
         if name in seen or not os.path.exists(path):
             continue
         seen.add(name)
@@ -64,7 +73,7 @@ class WorkflowExecutionStorage(unittest.TestCase):
         closure = local_closure(PARTS)
         self.assertTrue(set(PARTS) <= closure)
         # When: their imports are read
-        found = {name: imported_modules(os.path.join(ROOT, name + ".py")) & DRIVERS for name in closure}
+        found = {name: imported_modules(module_path(name)) & DRIVERS for name in closure}
         # Then: no driver except the allowed cache
         self.assertEqual({name: drivers for name, drivers in found.items() if drivers}, ALLOWED)
 
@@ -94,12 +103,12 @@ class WorkflowExecutionStorage(unittest.TestCase):
 
         Example: calls of Library.add_case in the repository's .py files outside tests/ -> none.
         """
-        # Given: every Python file of the repository outside tests/, specs/ and the hidden folders
+        # Given: every Python file of the repository outside tests/, specs/ and the hidden folders, and of the installed core
         callers = []
-        for folder, dirs, files in os.walk(ROOT):
+        for folder, dirs, files in itertools.chain(os.walk(ROOT), os.walk(CORE)):
             dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("tests", "specs", "node_modules", "__pycache__")]      # hidden folders hold tool state (.git, .claude, .local-tasks), no code
             for name in files:
-                if name.endswith(".py") and name != "library.py":
+                if name.endswith(".py") and name != "library.py":      # (the stand-in at the root and the module in the package)
                     # When: its calls are read
                     tree = ast.parse(open(os.path.join(folder, name), encoding="utf-8").read())
                     if any(isinstance(n, ast.Attribute) and n.attr == "add_case" for n in ast.walk(tree)):

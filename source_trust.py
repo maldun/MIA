@@ -3,7 +3,7 @@ The source trust table (ui/REQUIREMENTS_RESEARCH.md RV14, RV15): how much we tru
 
   T1  the numbers are our judgement, shown as such with their reason and the date they were set; they are a prior, never a proof (the quote check of extraction decides
       what a source really says)
-  T2  the table is data: library/source_trust.json is the default, the file of the option source_trust_file (default data/source_trust.json) overrides it entry by entry
+  T2  the table is data: the core's library/source_trust.json is the default, the file of the option source_trust_file (default data/source_trust.json) overrides it entry by entry
   T3  a retracted or withdrawn work is not usable (score 0); an expression of concern lowers the score; a correction is a flag; an unconfirmed hint (OpenAlex's flag,
       a title that begins with RETRACTED) is a flag that asks for a check, not a verdict
   T4  citation counts are not part of the prior (they come with the weights of a finding later, and they are as of today, see scholar.use_as_of)
@@ -14,13 +14,15 @@ import os
 import re
 from urllib.parse import urlparse
 
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR
+
 try:
     from .scholar import CONCERN, CORRECTION, RETRACTED, WITHDRAWN, forms, retraction_state
 except ImportError:  # used as plain script / in tests
     from scholar import CONCERN, CORRECTION, RETRACTED, WITHDRAWN, forms, retraction_state
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_FILE = os.path.join(HERE, "library", "source_trust.json")
+DEFAULT_FILE = os.path.join(DEFAULT_LIBRARY_DIR, "source_trust.json")   # the table comes with the core (D-1060)
 
 JOURNAL_TYPES = {"journal-article", "article", "journal", "journal-issue", "review", "letter", "editorial"}
 CONFERENCE_TYPES = {"proceedings-article", "conference-paper", "proceedings", "conference"}

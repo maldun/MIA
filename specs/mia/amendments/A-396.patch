@@ -1,0 +1,546 @@
+diff --git a/specs/mia/goals/G-V4.KOKORO/defects/README.md b/specs/mia/goals/G-V4.KOKORO/defects/README.md
+index feef1d34..9d0599bb 100644
+--- a/specs/mia/goals/G-V4.KOKORO/defects/README.md
++++ b/specs/mia/goals/G-V4.KOKORO/defects/README.md
+@@ -6,9 +6,9 @@
+ | `tr-005-database.json` | TR-KOKORO-005, IF-411 (no mock: the real backend) | 3 | all caught |
+ | `tr-012-import-scan.json` | TR-KOKORO-012 | 4 | all caught |
+ | `tr-013-quality-gate.json` with `gate_check.py` | TR-KOKORO-013 | 12, one per gate line | all caught, each by its own tool |
+-| `tr-014-behaviour.json` | TR-KOKORO-014 | 15 | 14 caught, **1 NOT CAUGHT** (below) |
++| `tr-014-behaviour.json` | TR-KOKORO-014 | 15 | 15 caught (one only by TC-KOK-021, below) |
+ 
+-**Not caught:** "MIA's model requests change in the model client (TC-017)". A change of the messages inside `mia_kokoro/pipeline_model.py` does not turn TC-KOK-017 red, because the corpus runs on a scripted model that stands where the model client stands. The same change in `pipeline.py` is caught. So TC-KOK-017 does not watch what the model client sends to the server.
++**Closed by A-396:** the plant "MIA's model requests change in the model client" was not caught on 2026-12-26: TC-KOK-017 runs on a scripted model that stands where the model client stands. TC-KOK-021 runs the real client against a stand-in server and catches it.
+ 
+ ## How to run
+ Never in a real checkout: the plants change the installed core and, for the contract mocks, files in `tests/helpers/mocks/`. Use a throw-away copy.
+diff --git a/specs/mia/goals/G-V4.KOKORO/defects/tr-014-behaviour.json b/specs/mia/goals/G-V4.KOKORO/defects/tr-014-behaviour.json
+index 0a880ab1..2fee9f82 100644
+--- a/specs/mia/goals/G-V4.KOKORO/defects/tr-014-behaviour.json
++++ b/specs/mia/goals/G-V4.KOKORO/defects/tr-014-behaviour.json
+@@ -132,7 +132,8 @@
+   "old": "messages=messages,",
+   "new": "messages=list(messages) + [{'role': 'user', 'content': 'planted'}],",
+   "checks": [
+-   "tests/acceptance/kokoro/test_kokoro_references.py"
++   "tests/acceptance/kokoro/test_kokoro_references.py",
++   "tests/acceptance/kokoro/test_kokoro_client.py"
+   ]
+  }
+ ]
+\ No newline at end of file
+diff --git a/specs/mia/nodes/N-7-kokoro-core/test-spec.md b/specs/mia/nodes/N-7-kokoro-core/test-spec.md
+index 8d7ea3f5..9020d432 100644
+--- a/specs/mia/nodes/N-7-kokoro-core/test-spec.md
++++ b/specs/mia/nodes/N-7-kokoro-core/test-spec.md
+@@ -50,6 +50,7 @@ Where they live: the suites are `tests/acceptance/contract/test_if_406_…` to `
+ | TC-KOK-017 | HR-015 | acceptance | 2 | the corpus of MIA scenarios on a scripted model (TR-KOKORO-008), run on `goal/v4` at the cut and after each stage; every scenario run; its model requests and results compared with the run before the separation | 0 differences in the model requests and the results; every replayable recorded run gives its recorded result | exact |
+ | TC-KOK-018 | HR-016 | acceptance | 2 | the hello agent and MIA on one store; the scripted model; the hello agent's six steps, with MIA's services running on the same store | the six steps give their results; MIA's records are untouched | exact |
+ | TC-KOK-019 | HR-020 | validation | 4 | a core module rebuilt from the specification by a fresh agent without the code; MIA's accepted cases; the accepted cases run on the rebuilt module | every accepted case keeps its result | exact (once per rebuilt module, in Verify) |
++| TC-KOK-021 | HR-015 | acceptance | 2 | the core's model client around the `ollama` library; a stand-in model server on 127.0.0.1; nine calls and one streamed answer; the requests and results recorded with the client of the commit before the separation (A-396) | every request body, answer and token count equals the record | exact |
+ 
+ ## Edge inputs
+ | Requirement | Edge | Test ID | Expected result |
+@@ -333,3 +334,9 @@ Written with the requirements of step 1b (OC-2: a developer builds an agent from
+ - Given: the installed core, a scripted model, and an agent in an empty folder with one skill and one pipeline of its own
+ - When: the agent builds, confirms and reads a context graph, extracts with `extract.rules` and verifies with `verify.single`
+ - Then: each step gives its expected result, the agent's own entries and every default entry are offered, and MIA holds none of the moved files
++
++### TC-KOK-021 – The model client sends what it sent before the separation
++- Verifies: HR-015
++- Given: the core's model client, a stand-in model server, and the requests recorded with the client of the commit before the separation
++- When: the calls run against the stand-in server
++- Then: every request body, answer and token count equals the record
+diff --git a/specs/mia/test-requirements.md b/specs/mia/test-requirements.md
+index a4f4938a..22d1b63f 100644
+--- a/specs/mia/test-requirements.md
++++ b/specs/mia/test-requirements.md
+@@ -2089,7 +2089,7 @@ From goal G-V4.KOKORO, approved at its Plan gate (A-321); this is their one plac
+ - Status: Approved
+ 
+ ### TR-KOKORO-014 – Ability to fail of the behaviour checks
+-- Applies to: TC-KOK-001, TC-KOK-002, TC-KOK-003, TC-KOK-004, TC-KOK-005, TC-KOK-006, TC-KOK-008, TC-KOK-009, TC-KOK-010, TC-KOK-011, TC-KOK-012, TC-KOK-013, TC-KOK-016, TC-KOK-017
++- Applies to: TC-KOK-001, TC-KOK-002, TC-KOK-003, TC-KOK-004, TC-KOK-005, TC-KOK-006, TC-KOK-008, TC-KOK-009, TC-KOK-010, TC-KOK-011, TC-KOK-012, TC-KOK-013, TC-KOK-016, TC-KOK-017, TC-KOK-021
+ - Requirement: HR-003
+ - Group: CR
+ - Kind: setup
+diff --git a/tests/acceptance/kokoro/client_requests.json b/tests/acceptance/kokoro/client_requests.json
+new file mode 100644
+index 00000000..00f0ee53
+--- /dev/null
++++ b/tests/acceptance/kokoro/client_requests.json
+@@ -0,0 +1,337 @@
++{
++ "cases": {
++  "another model name": {
++   "requests": [
++    {
++     "body": {
++      "messages": [
++       {
++        "content": "Answer with the number only.",
++        "role": "system"
++       },
++       {
++        "content": "Ünicode: how many ß in „Straße“?\n",
++        "role": "user"
++       }
++      ],
++      "model": "other:7b",
++      "stream": false,
++      "think": false,
++      "tools": []
++     },
++     "path": "/api/chat"
++    }
++   ],
++   "result": [
++    "2",
++    {
++     "tokens_in": 11,
++     "tokens_out": 3
++    }
++   ]
++  },
++  "current profile": {
++   "requests": [
++    {
++     "body": {
++      "messages": [
++       {
++        "content": "Answer with the number only.",
++        "role": "system"
++       },
++       {
++        "content": "Ünicode: how many ß in „Straße“?\n",
++        "role": "user"
++       }
++      ],
++      "model": "small:12b",
++      "options": {
++       "num_ctx": 4096
++      },
++      "stream": false,
++      "think": false,
++      "tools": []
++     },
++     "path": "/api/chat"
++    }
++   ],
++   "result": [
++    "2",
++    {
++     "tokens_in": 11,
++     "tokens_out": 3
++    }
++   ]
++  },
++  "keep_alive and think": {
++   "requests": [
++    {
++     "body": {
++      "keep_alive": "30m",
++      "messages": [
++       {
++        "content": "Answer with the number only.",
++        "role": "system"
++       },
++       {
++        "content": "Ünicode: how many ß in „Straße“?\n",
++        "role": "user"
++       }
++      ],
++      "model": "small:12b",
++      "options": {
++       "num_ctx": 4096
++      },
++      "stream": false,
++      "think": true,
++      "tools": []
++     },
++     "path": "/api/chat"
++    }
++   ],
++   "result": [
++    "2",
++    {
++     "tokens_in": 11,
++     "tokens_out": 3
++    }
++   ]
++  },
++  "model name of the current one": {
++   "requests": [
++    {
++     "body": {
++      "messages": [
++       {
++        "content": "Answer with the number only.",
++        "role": "system"
++       },
++       {
++        "content": "Ünicode: how many ß in „Straße“?\n",
++        "role": "user"
++       }
++      ],
++      "model": "small:12b",
++      "options": {
++       "num_ctx": 4096
++      },
++      "stream": false,
++      "think": false,
++      "tools": []
++     },
++     "path": "/api/chat"
++    }
++   ],
++   "result": [
++    "2",
++    {
++     "tokens_in": 11,
++     "tokens_out": 3
++    }
++   ]
++  },
++  "named profile with schema": {
++   "requests": [
++    {
++     "body": {
++      "format": {
++       "properties": {
++        "n": {
++         "type": "integer"
++        }
++       },
++       "required": [
++        "n"
++       ],
++       "type": "object"
++      },
++      "messages": [
++       {
++        "content": "Answer with the number only.",
++        "role": "system"
++       },
++       {
++        "content": "Ünicode: how many ß in „Straße“?\n",
++        "role": "user"
++       }
++      ],
++      "model": "big:26b",
++      "options": {
++       "num_ctx": 8192,
++       "temperature": 0.2
++      },
++      "stream": false,
++      "think": false,
++      "tools": []
++     },
++     "path": "/api/chat"
++    }
++   ],
++   "result": [
++    "2",
++    {
++     "tokens_in": 11,
++     "tokens_out": 3
++    }
++   ]
++  },
++  "options over the profile": {
++   "requests": [
++    {
++     "body": {
++      "messages": [
++       {
++        "content": "Answer with the number only.",
++        "role": "system"
++       },
++       {
++        "content": "Ünicode: how many ß in „Straße“?\n",
++        "role": "user"
++       }
++      ],
++      "model": "big:26b",
++      "options": {
++       "num_ctx": 8192,
++       "seed": 7,
++       "temperature": 0.0
++      },
++      "stream": false,
++      "think": false,
++      "tools": []
++     },
++     "path": "/api/chat"
++    }
++   ],
++   "result": [
++    "2",
++    {
++     "tokens_in": 11,
++     "tokens_out": 3
++    }
++   ]
++  },
++  "profile current": {
++   "requests": [
++    {
++     "body": {
++      "messages": [
++       {
++        "content": "Answer with the number only.",
++        "role": "system"
++       },
++       {
++        "content": "Ünicode: how many ß in „Straße“?\n",
++        "role": "user"
++       }
++      ],
++      "model": "small:12b",
++      "options": {
++       "num_ctx": 4096
++      },
++      "stream": false,
++      "think": false,
++      "tools": []
++     },
++     "path": "/api/chat"
++    }
++   ],
++   "result": [
++    "2",
++    {
++     "tokens_in": 11,
++     "tokens_out": 3
++    }
++   ]
++  },
++  "profile without options": {
++   "requests": [
++    {
++     "body": {
++      "messages": [
++       {
++        "content": "Answer with the number only.",
++        "role": "system"
++       },
++       {
++        "content": "Ünicode: how many ß in „Straße“?\n",
++        "role": "user"
++       }
++      ],
++      "model": "tiny:3b",
++      "stream": false,
++      "think": false,
++      "tools": []
++     },
++     "path": "/api/chat"
++    }
++   ],
++   "result": [
++    "2",
++    {
++     "tokens_in": 11,
++     "tokens_out": 3
++    }
++   ]
++  },
++  "streamed chat": {
++   "requests": [
++    {
++     "body": {
++      "messages": [
++       {
++        "content": "Answer with the number only.",
++        "role": "system"
++       },
++       {
++        "content": "Ünicode: how many ß in „Straße“?\n",
++        "role": "user"
++       }
++      ],
++      "model": "small:12b",
++      "stream": true,
++      "tools": []
++     },
++     "path": "/api/chat"
++    }
++   ],
++   "result": [
++    "2"
++   ]
++  },
++  "unknown profile": {
++   "requests": [
++    {
++     "body": {
++      "messages": [
++       {
++        "content": "Answer with the number only.",
++        "role": "system"
++       },
++       {
++        "content": "Ünicode: how many ß in „Straße“?\n",
++        "role": "user"
++       }
++      ],
++      "model": "small:12b",
++      "options": {
++       "num_ctx": 4096
++      },
++      "stream": false,
++      "think": false,
++      "tools": []
++     },
++     "path": "/api/chat"
++    }
++   ],
++   "result": [
++    "2",
++    {
++     "tokens_in": 11,
++     "tokens_out": 3
++    }
++   ]
++  }
++ },
++ "commit": "23ba4011",
++ "ollama": "0.6.3"
++}
+diff --git a/tests/acceptance/kokoro/test_kokoro_client.py b/tests/acceptance/kokoro/test_kokoro_client.py
+new file mode 100644
+index 00000000..484bd91d
+--- /dev/null
++++ b/tests/acceptance/kokoro/test_kokoro_client.py
+@@ -0,0 +1,97 @@
++"""TC-KOK-021: what the core's model client sends to the model server is what MIA's client sent before the separation (G-V4.KOKORO, A-396; HR-015).
++TC-KOK-017 runs on a scripted model that stands where the client stands, so it cannot see the request on the wire; this check runs the real client
++(TurnClient around ollama.Client) against a stand-in server on 127.0.0.1 and compares every request body, answer and token count with
++client_requests.json, recorded with pipeline_model.py of the commit before the separation (tools/record_kokoro_client_requests.py). No model is needed.
++An upgrade of the `ollama` library may change the bodies: then the file is recorded again, with the old client and the new library.
++Run with: python tests/acceptance/kokoro/test_kokoro_client.py"""
++import http.server
++import json
++import os
++import sys
++import threading
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "helpers"))
++
++from markers import mark                              # noqa: E402
++
++REFERENCE = os.path.join(HERE, "client_requests.json")
++MESSAGES = [{"role": "system", "content": "Answer with the number only."}, {"role": "user", "content": "Ünicode: how many ß in „Straße“?\n"}]
++SCHEMA = {"type": "object", "properties": {"n": {"type": "integer"}}, "required": ["n"]}
++PROFILES = {"full": ("big:26b", {"num_ctx": 8192, "temperature": 0.2}), "light": ("small:12b", {"num_ctx": 4096}), "tiny": ("tiny:3b", None)}
++CURRENT = "light"
++# name: (arguments of the model, arguments of the call)
++CASES = {
++    "current profile": ({}, {}),
++    "named profile with schema": ({}, {"schema": SCHEMA, "profile": "full"}),
++    "profile current": ({}, {"profile": "current"}),
++    "unknown profile": ({}, {"profile": "nobody"}),
++    "profile without options": ({}, {"profile": "tiny"}),
++    "model name of the current one": ({}, {"model": "small:12b"}),
++    "another model name": ({}, {"model": "other:7b"}),
++    "options over the profile": ({}, {"profile": "full", "options": {"temperature": 0.0, "seed": 7}}),
++    "keep_alive and think": ({"keep_alive": "30m", "think": True}, {}),
++}
++
++
++class StandIn(http.server.BaseHTTPRequestHandler):
++    """answers /api/chat with a fixed reply, streamed or not, and keeps every request"""
++
++    def do_POST(self):
++        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
++        self.server.seen.append({"path": self.path, "body": body})
++        reply = {"model": body["model"], "message": {"role": "assistant", "content": "2"}, "done": True, "prompt_eval_count": 11, "eval_count": 3}
++        data = (json.dumps(reply) + "\n").encode()
++        self.send_response(200)
++        self.send_header("Content-Type", "application/json")
++        self.send_header("Content-Length", str(len(data)))
++        self.end_headers()
++        self.wfile.write(data)
++
++    def log_message(self, *_args):
++        pass
++
++
++def exchange(module):
++    """{case: {"requests": what reached the server, "result": what the caller got}} of the client classes of `module`"""
++    from ollama import Client
++    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), StandIn)
++    server.seen = []
++    threading.Thread(target=server.serve_forever, daemon=True).start()
++    found = {}
++    try:
++        client = module.TurnClient(Client(host="http://127.0.0.1:%d" % server.server_address[1]), module.ModelTurns(), "background")
++        for name, (made, called) in CASES.items():
++            model = module.OllamaModel(client, PROFILES.get, lambda: PROFILES[CURRENT], **made)
++            server.seen.clear()
++            result = model.chat_with_usage(MESSAGES, **called)
++            found[name] = {"requests": list(server.seen), "result": list(result)}
++        server.seen.clear()
++        parts = client.chat(model="small:12b", messages=MESSAGES, stream=True)    # the chat's way: a streamed answer through the turns
++        text = "".join(part["message"]["content"] for part in parts)
++        found["streamed chat"] = {"requests": list(server.seen), "result": [text]}
++    finally:
++        server.shutdown()
++        server.server_close()
++    return found
++
++
++class Client(unittest.TestCase):
++    maxDiff = None
++
++    @mark.req("HR-015")
++    def test_the_client_sends_what_it_sent_before_the_separation(self):
++        """TC-KOK-021: every case gives the same request on the wire and the same answer as the client before the separation."""
++        from mia_kokoro import pipeline_model
++        with open(REFERENCE, encoding="utf-8") as handle:
++            expected = json.load(handle)["cases"]
++        found = exchange(pipeline_model)
++        self.assertEqual(sorted(found), sorted(expected))
++        for name, case in expected.items():
++            with self.subTest(case=name):
++                self.assertEqual(json.loads(json.dumps(found[name])), case)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tools/record_kokoro_client_requests.py b/tools/record_kokoro_client_requests.py
+new file mode 100644
+index 00000000..eee9df2b
+--- /dev/null
++++ b/tools/record_kokoro_client_requests.py
+@@ -0,0 +1,28 @@
++"""Records tests/acceptance/kokoro/client_requests.json with MIA's model client of the commit before the separation (A-396, TC-KOK-021).
++  python tools/record_kokoro_client_requests.py          writes the file; run it only with the owner's amendment (the file is protected)"""
++import json
++import os
++import subprocess
++import sys
++import types
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++COMMIT = "23ba4011"      # the commit of the OC-1 references (A-351)
++sys.path.insert(0, os.path.join(ROOT, "tests", "acceptance", "kokoro"))
++
++
++def main():
++    import test_kokoro_client as check
++    source = subprocess.run(["git", "show", COMMIT + ":pipeline_model.py"], cwd=ROOT, check=True, capture_output=True, text=True).stdout
++    old = types.ModuleType("pipeline_model_before")
++    exec(compile(source, "pipeline_model.py@" + COMMIT, "exec"), old.__dict__)
++    import importlib.metadata
++    record = {"commit": COMMIT, "ollama": importlib.metadata.version("ollama"), "cases": check.exchange(old)}
++    with open(check.REFERENCE, "w", encoding="utf-8") as handle:
++        json.dump(record, handle, ensure_ascii=False, indent=1, sort_keys=True)
++        handle.write("\n")
++    print("recorded", len(record["cases"]), "cases")
++
++
++if __name__ == "__main__":
++    main()

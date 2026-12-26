@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(REPO, "tests", "helpers"))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
 
 from markers import mark                                                     # noqa: E402
-from storage import Storage                                                  # noqa: E402
+from mia_agent import Storage                                                  # noqa: E402
 from storage_files import FileBackend                                        # noqa: E402
 from graph_model import GraphModel                                           # noqa: E402
 import transfer_stores as ts                                                 # noqa: E402
@@ -285,7 +285,7 @@ def stand_in(source, target, graph_id):
 moves.move_graph = stand_in
 main.start_backend()
 """ + LOGIN + """
-from MIA.storage import Storage as Store
+from mia_agent import Storage as Store
 from MIA.graph_model import GraphModel as Model
 H = {"Origin": wa.allowed_origins[0]}
 def send(method, path, body):

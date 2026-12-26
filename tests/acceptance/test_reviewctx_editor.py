@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
 
 from markers import mark                                        # noqa: E402
 import core_stores                                              # noqa: E402
-import graph_api_v2                                             # noqa: E402
+import graph_edit                                             # noqa: E402
 import graph_model                                              # noqa: E402
 import reviewctx_fixtures as fx                                 # noqa: E402
 from storage import Storage                                     # noqa: E402
@@ -49,7 +49,7 @@ class ReviewGraphInTheEditor(unittest.TestCase):
         # Given a store holding version 1 of ctx.review
         # When the owner's change is kept, then version 1 is restored
         kept = self.model.save_graph(self.changed())
-        restored = graph_api_v2.restore_version(self.storage, "ctx.review", 1, "owner", "back to the first text")
+        restored = graph_edit.restore_version(self.storage, "ctx.review", 1, "owner", "back to the first text")
         # Then there are three versions: the change is version 2 and the restore is a new version 3, nothing is deleted
         self.assertEqual((kept.saved, kept.version), (True, 2), kept)
         self.assertEqual((restored["version"], restored["restored"], restored["changed"]), (3, 1, True))

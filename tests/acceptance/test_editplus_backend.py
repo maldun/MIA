@@ -48,7 +48,7 @@ class Provider:
     def __init__(self, test, backend, store="files", live=None):
         import accounts
         import graph_api_v2
-        from storage import Storage
+        from mia_agent import Storage
         self.backend = backend
         self.accounts_store = Storage(core_stores.fresh_backend("files", test))
         for name, made in (("owner", "2026-11-28T10:00:00Z"), ("guest", "2026-11-28T10:00:01Z")):

@@ -175,7 +175,7 @@ class RealV3:
         except ImportError as err:
             test.fail("the real provider graph_api_v2.create_app (N-2.1) cannot be imported: %s" % err)
         import accounts
-        from storage import Storage
+        from mia_agent import Storage
         self.accounts_store = Storage(core_stores.fresh_backend("files", test))
         for name, password in (("anna", "pw-anna"), ("ben", "pw-ben")):
             accounts.create(self.accounts_store, name, password, "contract")       # made in this order: anna is the first account, the owner
@@ -185,7 +185,7 @@ class RealV3:
 
     def _seed_toolbox(self):
         """the entries of TOOLBOX in the product's toolbox (the transforms of the Workflow library on the same store), with their trust and lifecycle"""
-        from storage import Storage
+        from mia_agent import Storage
         from workflow_library import WorkflowLibrary
         library = WorkflowLibrary(Storage(self.raw))
         for tid, (trust, lifecycle) in TOOLBOX.items():
@@ -195,7 +195,7 @@ class RealV3:
     def seed(self, graph, author):
         """a version by `author`: through CORE's Workflow management, or, for a graph its checks refuse (a connection to a missing step), as raw records"""
         import graph_model
-        from storage import Storage
+        from mia_agent import Storage
         if graph["id"] == "sample.broken":
             return self._seed_raw(graph, author)
         saved = graph_model.GraphModel(Storage(self.raw), author=author).save_graph(copy.deepcopy(graph))

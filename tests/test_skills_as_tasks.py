@@ -12,6 +12,7 @@ sys.path.insert(0, REPO)
 
 from core import Core                     # noqa: E402
 from library import Library               # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # noqa: E402
 from pipeline import PipelineError        # noqa: E402
 from skill_store import SkillStore        # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))
@@ -39,7 +40,7 @@ class SkillsAsTasks(unittest.TestCase):
     @mark.req("REQ-WFM-001")
     def test_the_selectable_list_shows_every_skill_file(self):        # REQ-WFM-001, TC-WFM-001
         shipped = SkillStore(os.path.join(REPO, "skills"))
-        files = sorted(f[:-3] for f in os.listdir(os.path.join(REPO, "skills")) if f.endswith(".md"))
+        files = sorted({f[:-3] for folder in (os.path.join(REPO, "skills"), DEFAULT_SKILLS_DIR) for f in os.listdir(folder) if f.endswith(".md")})   # MIA's and the core's (D-1060)
         self.assertEqual(shipped.errors, {})
         self.assertEqual(shipped.names(), files)
         self.assertTrue(all(shipped.get(name)["pipeline"] for name in files))

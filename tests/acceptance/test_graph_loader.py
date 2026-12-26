@@ -4,6 +4,7 @@ RED until the loader task: `load` raises NotImplementedError; TC-GTB-052 is gree
 Run with: python tests/acceptance/test_graph_loader.py
 """
 import copy
+import importlib.util
 import os
 import shutil
 import sys
@@ -26,6 +27,11 @@ CHANGED_SINCE_ORACLE = ("review_abstract.md", "review_full.md", "review_section.
 from run_graphs import random_graphs                                            # noqa: E402
 from run_store import oracle                                                    # noqa: E402
 import graph_rule_set as rules                                                  # noqa: E402
+
+
+def core_dir():
+    """the folder of the core's package where Python finds it: in the repository until KOKORO.REPO, installed after it (A-374)"""
+    return os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)
 
 
 def golden33():
@@ -134,16 +140,20 @@ class LoadedGraph(unittest.TestCase):
 class RulesReadTheLoadedGraph(unittest.TestCase):
     @mark.req("REQ-GTB-059")
     def test_the_rule_set_has_no_view_of_its_own(self):
-        """TC-GTB-051 (the search of TR-RUN-008; the checklist is read by a person): no cycle finder or adjacency map in graph_rule_set.py, networkx imported.
+        """TC-GTB-051 (the search of TR-RUN-008; the checklist is read by a person): no cycle finder or adjacency map in graph_rule_set.py and graph_rule_checks.py
+        (both in mia_kokoro since A-365), networkx imported.
 
         Example: the source has no `def _find_cycle` and no `following = {`; it imports networkx.
         """
         # Given: the source of graph_rule_set.py; When: it is searched; Then: the copies of old views are gone and the loader is the place that builds the graph
-        with open(os.path.join(REPO, "graph_rule_set.py"), encoding="utf-8") as fp:
-            source = fp.read()
-        for forbidden in ("def _find_cycle", "following = {", "waiting = {", "writers = {"):
-            self.assertFalse(forbidden in source, "graph_rule_set.py still contains %r" % forbidden)
-        self.assertIn("networkx", source)
+        sources = {}
+        for module in ("graph_rule_set.py", "graph_rule_checks.py"):
+            with open(os.path.join(core_dir(), module), encoding="utf-8") as fp:
+                sources[module] = fp.read()
+        for module, source in sources.items():
+            for forbidden in ("def _find_cycle", "following = {", "waiting = {", "writers = {"):
+                self.assertFalse(forbidden in source, "%s still contains %r" % (module, forbidden))
+        self.assertIn("networkx", sources["graph_rule_set.py"])
 
 
 class AnswersAsBefore(unittest.TestCase):
@@ -198,7 +208,7 @@ class ConnectionIds(unittest.TestCase):
         Example: a connection a -> t without id gives connection_endpoints ["None"]; save_graph refuses the graph with named ["None"].
         """
         from graph_model import GraphModel
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         folder = tempfile.mkdtemp(prefix="gtb-053-")
         self.addCleanup(shutil.rmtree, folder, True)

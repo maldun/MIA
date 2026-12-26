@@ -1,0 +1,337 @@
+{
+ "cases": {
+  "another model name": {
+   "requests": [
+    {
+     "body": {
+      "messages": [
+       {
+        "content": "Answer with the number only.",
+        "role": "system"
+       },
+       {
+        "content": "Ünicode: how many ß in „Straße“?\n",
+        "role": "user"
+       }
+      ],
+      "model": "other:7b",
+      "stream": false,
+      "think": false,
+      "tools": []
+     },
+     "path": "/api/chat"
+    }
+   ],
+   "result": [
+    "2",
+    {
+     "tokens_in": 11,
+     "tokens_out": 3
+    }
+   ]
+  },
+  "current profile": {
+   "requests": [
+    {
+     "body": {
+      "messages": [
+       {
+        "content": "Answer with the number only.",
+        "role": "system"
+       },
+       {
+        "content": "Ünicode: how many ß in „Straße“?\n",
+        "role": "user"
+       }
+      ],
+      "model": "small:12b",
+      "options": {
+       "num_ctx": 4096
+      },
+      "stream": false,
+      "think": false,
+      "tools": []
+     },
+     "path": "/api/chat"
+    }
+   ],
+   "result": [
+    "2",
+    {
+     "tokens_in": 11,
+     "tokens_out": 3
+    }
+   ]
+  },
+  "keep_alive and think": {
+   "requests": [
+    {
+     "body": {
+      "keep_alive": "30m",
+      "messages": [
+       {
+        "content": "Answer with the number only.",
+        "role": "system"
+       },
+       {
+        "content": "Ünicode: how many ß in „Straße“?\n",
+        "role": "user"
+       }
+      ],
+      "model": "small:12b",
+      "options": {
+       "num_ctx": 4096
+      },
+      "stream": false,
+      "think": true,
+      "tools": []
+     },
+     "path": "/api/chat"
+    }
+   ],
+   "result": [
+    "2",
+    {
+     "tokens_in": 11,
+     "tokens_out": 3
+    }
+   ]
+  },
+  "model name of the current one": {
+   "requests": [
+    {
+     "body": {
+      "messages": [
+       {
+        "content": "Answer with the number only.",
+        "role": "system"
+       },
+       {
+        "content": "Ünicode: how many ß in „Straße“?\n",
+        "role": "user"
+       }
+      ],
+      "model": "small:12b",
+      "options": {
+       "num_ctx": 4096
+      },
+      "stream": false,
+      "think": false,
+      "tools": []
+     },
+     "path": "/api/chat"
+    }
+   ],
+   "result": [
+    "2",
+    {
+     "tokens_in": 11,
+     "tokens_out": 3
+    }
+   ]
+  },
+  "named profile with schema": {
+   "requests": [
+    {
+     "body": {
+      "format": {
+       "properties": {
+        "n": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "n"
+       ],
+       "type": "object"
+      },
+      "messages": [
+       {
+        "content": "Answer with the number only.",
+        "role": "system"
+       },
+       {
+        "content": "Ünicode: how many ß in „Straße“?\n",
+        "role": "user"
+       }
+      ],
+      "model": "big:26b",
+      "options": {
+       "num_ctx": 8192,
+       "temperature": 0.2
+      },
+      "stream": false,
+      "think": false,
+      "tools": []
+     },
+     "path": "/api/chat"
+    }
+   ],
+   "result": [
+    "2",
+    {
+     "tokens_in": 11,
+     "tokens_out": 3
+    }
+   ]
+  },
+  "options over the profile": {
+   "requests": [
+    {
+     "body": {
+      "messages": [
+       {
+        "content": "Answer with the number only.",
+        "role": "system"
+       },
+       {
+        "content": "Ünicode: how many ß in „Straße“?\n",
+        "role": "user"
+       }
+      ],
+      "model": "big:26b",
+      "options": {
+       "num_ctx": 8192,
+       "seed": 7,
+       "temperature": 0.0
+      },
+      "stream": false,
+      "think": false,
+      "tools": []
+     },
+     "path": "/api/chat"
+    }
+   ],
+   "result": [
+    "2",
+    {
+     "tokens_in": 11,
+     "tokens_out": 3
+    }
+   ]
+  },
+  "profile current": {
+   "requests": [
+    {
+     "body": {
+      "messages": [
+       {
+        "content": "Answer with the number only.",
+        "role": "system"
+       },
+       {
+        "content": "Ünicode: how many ß in „Straße“?\n",
+        "role": "user"
+       }
+      ],
+      "model": "small:12b",
+      "options": {
+       "num_ctx": 4096
+      },
+      "stream": false,
+      "think": false,
+      "tools": []
+     },
+     "path": "/api/chat"
+    }
+   ],
+   "result": [
+    "2",
+    {
+     "tokens_in": 11,
+     "tokens_out": 3
+    }
+   ]
+  },
+  "profile without options": {
+   "requests": [
+    {
+     "body": {
+      "messages": [
+       {
+        "content": "Answer with the number only.",
+        "role": "system"
+       },
+       {
+        "content": "Ünicode: how many ß in „Straße“?\n",
+        "role": "user"
+       }
+      ],
+      "model": "tiny:3b",
+      "stream": false,
+      "think": false,
+      "tools": []
+     },
+     "path": "/api/chat"
+    }
+   ],
+   "result": [
+    "2",
+    {
+     "tokens_in": 11,
+     "tokens_out": 3
+    }
+   ]
+  },
+  "streamed chat": {
+   "requests": [
+    {
+     "body": {
+      "messages": [
+       {
+        "content": "Answer with the number only.",
+        "role": "system"
+       },
+       {
+        "content": "Ünicode: how many ß in „Straße“?\n",
+        "role": "user"
+       }
+      ],
+      "model": "small:12b",
+      "stream": true,
+      "tools": []
+     },
+     "path": "/api/chat"
+    }
+   ],
+   "result": [
+    "2"
+   ]
+  },
+  "unknown profile": {
+   "requests": [
+    {
+     "body": {
+      "messages": [
+       {
+        "content": "Answer with the number only.",
+        "role": "system"
+       },
+       {
+        "content": "Ünicode: how many ß in „Straße“?\n",
+        "role": "user"
+       }
+      ],
+      "model": "small:12b",
+      "options": {
+       "num_ctx": 4096
+      },
+      "stream": false,
+      "think": false,
+      "tools": []
+     },
+     "path": "/api/chat"
+    }
+   ],
+   "result": [
+    "2",
+    {
+     "tokens_in": 11,
+     "tokens_out": 3
+    }
+   ]
+  }
+ },
+ "commit": "23ba4011",
+ "ollama": "0.6.3"
+}

@@ -1,0 +1,124 @@
+diff --git a/specs/mia/deferred.md b/specs/mia/deferred.md
+index 77831ce7..1a8b9f48 100644
+--- a/specs/mia/deferred.md
++++ b/specs/mia/deferred.md
+@@ -747,3 +747,18 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1
+ - Decision: D-525 (2), 2026-11-29
+ - Sign-off: [X]
+ - Status: open
++
++## TD-161 – MIA's two functions sit in the core's process-wide table
++- Kind: defer
++- Requirement: HR-003
++- Interim criterion: importing MIA's registrations adds exactly `apply_rules` and `converse` to `common_operations.FUNCTIONS`; a second agent runs in a process of its own (the living MVP and test 3 of `goals/G-V4.KOKORO/validation-tests.md`)
++- Target: an agent hands its functions in at set-up and the core holds no agent's part in a module-level variable
++- Reason: the text of shipped code nodes calls them through `ops.call`; the bridge was left to a later goal (D-1027) and accepted with this record (D-1064)
++- Effort: about a day (registration of functions per agent, and the replay of recorded runs)
++- Risk of the gap: a second agent in MIA's process shares the table and could call MIA's `converse` or `apply_rules`; no such agent exists
++- Owner: Stefan Reiterer
++- Trigger: a second agent that is to run in MIA's process, or the Plan of the next goal that changes the core's registration, whichever first
++- Target check: specified only
++- Decision: D-1064, 2026-12-26
++- Sign-off: [ ]
++- Status: open
+diff --git a/specs/mia/goals/G-V4.KOKORO/high-level-spec.md b/specs/mia/goals/G-V4.KOKORO/high-level-spec.md
+index 7fa58d17..d3a872b7 100644
+--- a/specs/mia/goals/G-V4.KOKORO/high-level-spec.md
++++ b/specs/mia/goals/G-V4.KOKORO/high-level-spec.md
+@@ -156,15 +156,15 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit,
+ - Status: Approved
+ - History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
+ 
+-### HR-012 – One written quality standard with automatic checks, and no exception
++### HR-012 – One written quality standard with automatic checks, and only the named exceptions
+ - Kind: constraint
+ - Parent: NFR-034
+-- Text: The code of `mia_kokoro` shall meet the standard of the implementation skill's 'Readable code' and 'Secrets and secure coding' sections as installed on 2026-12-13, as set down in the configuration files of the repository, and the checks of DEP-5 shall run on it in every task and in Verify without a raised limit, a suppression comment or an excluded file.
++- Text: The code of `mia_kokoro` shall meet the standard of the implementation skill's 'Readable code' and 'Secrets and secure coding' sections as installed on 2026-12-13, as set down in the configuration files of the repository, and the checks of DEP-5 shall run on it in every task and in Verify without a raised limit, a suppression comment or an excluded file, other than the per-file exceptions of amendment A-368 and the run of a trusted transform's code as a function object in `mia_kokoro/toolbox.py` (amendment A-370).
+ - Rationale: D-977 and OC-3. The standard is the skill's, not ours to invent; the configuration files (formatter, linter, type checkers, complexity limits, constants check) are protected from agent edits (the skill's deny rules), so the owner installs them in an amendment.
+ - Note: none of the tools of DEP-5 is installed on this host or in the venv yet; adding them is a dependency the owner approves (CLAUDE.md), see Q-1.
+ - Depends on: DEP-5, DEP-6
+ - Status: Approved
+-- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
++- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13; A-395 2026-12-26: the exceptions of A-368 and A-370 named, as in OC-3 and REQ-KOK-046 (Verify F-7)
+ 
+ ### HR-013 – A description of the core that is enough to build an agent
+ - Kind: rule
+@@ -211,14 +211,14 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit,
+ ### HR-017 – Measure: OC-3, the quality gate is clean
+ - Kind: measure
+ - Parent: NFR-034
+-- Text: The code of `mia_kokoro` shall pass every automatic check of the standard with no finding, no raised limit and no exception.
++- Text: The code of `mia_kokoro` shall pass every automatic check of the standard with no finding, no raised limit and no exception other than the per-file exceptions of amendment A-368 and the run of a trusted transform's code as a function object in `mia_kokoro/toolbox.py` (amendment A-370).
+ - Method: The checks of DEP-5 with the repository's configuration (formatter in check mode, the linter with its rule families for docstrings, types, security and constants, two type checkers, the complexity and size limits, the constants check, the secret scan, the dependency audit) run on `mia_kokoro` in every task, in Verify and again at stage 2 in its own repository. Plan records the finding counts of the code to be moved (the baseline) before any change; the characterization checks of HR-015 stay green after every refactoring commit (structure only, D-977); `refactor_check.py` shows that no check file changed.
+-- Metric: 0 findings in each tool; 0 suppressions; 0 limits raised against the configuration the owner installed; the baseline counts recorded in step 4 and the counts after each slice reported against them.
++- Metric: 0 findings in each tool; 0 suppressions beyond those of A-368 and A-370; 0 limits raised against the configuration the owner installed; the baseline counts recorded in step 4 and the counts after each slice reported against them.
+ - Rationale: OC-3 and D-977; how many findings there are today is unknown until the tools run (Q-2).
+ - Reference: as HR-015, plus the tools of DEP-5 at their pins.
+ - Detail in: the test requirements of KOKORO.FOLDER and KOKORO.SEAMS (step 3)
+ - Status: Approved
+-- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
++- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13; A-395 2026-12-26: the exceptions of A-368 and A-370 named, as in OC-3 and REQ-KOK-046 (Verify F-7)
+ 
+ ### HR-018 – Measure: OC-4, nothing of the core changes with MIA or the web page
+ - Kind: measure
+diff --git a/tests/acceptance/kokoro/test_kokoro_defaults.py b/tests/acceptance/kokoro/test_kokoro_defaults.py
+index a5c98684..3bfe5f22 100644
+--- a/tests/acceptance/kokoro/test_kokoro_defaults.py
++++ b/tests/acceptance/kokoro/test_kokoro_defaults.py
+@@ -5,6 +5,7 @@ REPLACEABLE list (each entry names the setting that replaces it) fails the scan,
+ Red until FOLDER T-15 has moved the names behind settings and made the rest neutral. Protected after the Plan gate.
+ Run with: python tests/acceptance/kokoro/test_kokoro_defaults.py"""
+ import ast
++import collections
+ import contextlib
+ import io
+ import json
+@@ -184,12 +185,14 @@ class Defaults(unittest.TestCase):
+     @mark.req("REQ-KOK-037", "REQ-KOK-038")
+     def test_the_list_of_finding_6_is_exact(self):
+         """TC-KOK-008 list (finding 6): every string of the core with a listed word is one of the KNOWN entries, so a new word is a failed check and not a silent default.
+-        Example: a new `"MIA logged in"` message in `core.py` is not in KNOWN and fails here (and in the scan)."""
++        Example: a new `"MIA logged in"` message in `core.py` is not in KNOWN and fails here (and in the scan). Each entry stands once, so a second
++        default `"MIA"` in `constants.py` fails too (A-395)."""
+         # Given: the strings of the core with a listed word
+         # When: they are compared with the list
+-        found = {(name, text) for name, path in scan_files() for _line, text in listed_literals(path)}
+-        # Then: none is outside the list
+-        self.assertEqual(sorted(found - set(KNOWN)), [])
++        found = collections.Counter((name, text) for name, path in scan_files() for _line, text in listed_literals(path))
++        # Then: none is outside the list, and none stands twice
++        self.assertEqual(sorted(set(found) - set(KNOWN)), [])
++        self.assertEqual(sorted(key for key, times in found.items() if times > 1), [])
+ 
+     @mark.req("REQ-KOK-037")
+     def test_the_replaceable_list_is_short_and_every_entry_is_a_known_word_of_the_core(self):
+diff --git a/tools/contract_postgres.sh b/tools/contract_postgres.sh
+index 4f637156..32e91ce7 100755
+--- a/tools/contract_postgres.sh
++++ b/tools/contract_postgres.sh
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env bash
+-# The IF-102 contract suite on a throwaway PostgreSQL (REQ-SLY-012, TC-SLY-001): the stage-3 step `contract-postgres` of stages.yaml (amendment A-59,
++# The IF-102 and IF-411 contract suites on a throwaway PostgreSQL (REQ-SLY-012, TC-SLY-001; TC-IF-411, A-395): the stage-3 step `contract-postgres` of stages.yaml (amendment A-59,
+ # D-158, N-3.1 Verify F6). Starts postgres:16 with its data on tmpfs on a random local port, runs the real side of the suite with
+ # MIA_TEST_DATABASE_URL, and removes the container again. It never pulls: the image must be local. A skipped test counts as a failure here.
+ #   bash tools/contract_postgres.sh                      MIA_DB_PYTHON=/path/to/python picks a python with psycopg 3 (requirements-db.txt)
+@@ -19,7 +19,13 @@ for _ in $(seq 60); do
+     sleep 0.5
+ done
+ 
+-OUT=$(MIA_TEST_DATABASE_URL="$URL" "$PY" -m unittest discover -s tests/acceptance/contract -p "test_if_102_storage.py" -k _real 2>&1) && status=0 || status=$?
+-printf '%s\n' "$OUT" | tail -n 4
+-if [ "$status" = 0 ] && printf '%s\n' "$OUT" | grep -q "skipped"; then echo "a test was skipped: the suite did not run on PostgreSQL"; exit 1; fi
+-exit "$status"
++# run SUITE ARGS...: one suite against the server; a failure or a skip ends the script
++run_suite() {
++    OUT=$(MIA_TEST_DATABASE_URL="$URL" "$PY" "$@" 2>&1) && status=0 || status=$?
++    printf '%s\n' "$OUT" | tail -n 4
++    if [ "$status" != 0 ]; then exit "$status"; fi
++    if printf '%s\n' "$OUT" | grep -q "skipped"; then echo "a test was skipped: the suite did not run on PostgreSQL"; exit 1; fi
++}
++
++run_suite -m unittest discover -s tests/acceptance/contract -p "test_if_102_storage.py" -k _real
++run_suite tests/acceptance/contract/test_if_411_database_server.py

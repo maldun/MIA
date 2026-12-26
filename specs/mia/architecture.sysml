@@ -45,7 +45,7 @@ package MIA_Common {
     /* Attached to parts: where the element lives in the repository and how far it is built. */
     metadata def Implementation {
         attribute status : ImplementationStatus;
-        attribute modules : String[0..*];   // file names relative to the repository root
+        attribute modules : String[0..*];   // file names relative to the repository root; a name with the prefix MIA-Kokoro: is a file of the core (REPO T-23)
     }
 
     /* Attached to requirements: where the requirement comes from, how it is verified. */
@@ -180,6 +180,47 @@ package MIA_Architecture {
         end serverSide : ~BuilderResultPort;
     }
 
+    // ---------------------------------------------------------------- the core MIA-kokoro (G-V4.KOKORO, planned: D-961 to D-966, A-321, A-325)
+    // Adopted from specs/mia/goals/G-V4.KOKORO/architecture-preview.sysml (KOKORO_Preview_Cut, D-969) with the IF numbers of the register.
+    // One port def per new boundary interface, seen from the provider; the interfaces of today that end up inside the core stay as they are.
+    item def KokoroRequest;
+    item def KokoroAnswer;
+    port def CoreSetupPort         { in item request : KokoroRequest; out item answer : KokoroAnswer; }   // IF-406: an agent's settings in, the core's services out
+    port def AgentRegistrationPort { in item request : KokoroRequest; }                                   // IF-407: an agent's tables, functions, scorers, texts
+    port def ContextGraphsPort     { in item request : KokoroRequest; out item answer : KokoroAnswer; }   // IF-408: build, confirm, read context graphs
+    port def ModelAccessPort       { in item request : KokoroRequest; out item answer : KokoroAnswer; }   // IF-409: profiles as a value, the turn queue
+    port def AccessCheckPort       { in item request : KokoroRequest; out item answer : KokoroAnswer; }   // IF-410 v2: provided by the agent, asked by the graph web part
+    port def DatabaseServerPort    { in item request : KokoroRequest; out item answer : KokoroAnswer; }   // IF-411: the shared database server, outside every agent (D-971)
+    interface def CoreSetupLink   { end provider : CoreSetupPort;   end consumer : ~CoreSetupPort; }
+    interface def AgentRegistrationLink { end provider : AgentRegistrationPort; end consumer : ~AgentRegistrationPort; }
+    interface def ContextGraphsLink     { end provider : ContextGraphsPort;     end consumer : ~ContextGraphsPort; }
+    interface def ModelAccessLink       { end provider : ModelAccessPort;       end consumer : ~ModelAccessPort; }
+    interface def AccessCheckLink { end provider : AccessCheckPort; end consumer : ~AccessCheckPort; }
+
+    part def KokoroGraphWebPart {
+        doc /* Optional (D-963, FR-120): the graph and build routes and the graph app pages. Takes the agent's access check as one object
+               `access` (IF-410 v2) and keeps no accounts, passwords or sessions (REQ-KOK-026 to 030). Today: graph_api_v2.py with MIA's session guard (FOLDER T-17). */
+        port accessCheck : ~AccessCheckPort;
+    }
+    part def KokoroCore {
+        doc /* MIA-kokoro: the core that knows nothing of MIA and of her web interface (D-961). The store and its tables, model access,
+               workflow management with the edit semantics, execution with toolbox and sandbox, the context-graph builder, the evaluation
+               harness and the optional graph web part. Built by one call from an agent's settings (IF-406); agents register their parts (IF-407).
+               Today its modules are still woven into MIA's (findings 1 to 9); SEAMS cuts the seams, FOLDER makes the package mia_kokoro, REPO its repository. */
+        port setup : CoreSetupPort;
+        port registration : AgentRegistrationPort;
+        port context : ContextGraphsPort;
+        port modelAccess : ModelAccessPort;
+        port accessCheck : ~AccessCheckPort;
+        port databaseServer : ~DatabaseServerPort;
+        part services {
+            doc /* The core's services without HTTP (IF-406 Services): store and tables, model access, workflows and graphs with the edit
+                   semantics, toolbox and sandbox, runs, context graphs, evaluation. Today spread over N-2.3, N-2.4, N-3, N-4.1 and N-6 (reuse map). */
+        }
+        part graphWeb : KokoroGraphWebPart;
+        bind accessCheck = graphWeb.accessCheck;
+    }
+
     // ---------------------------------------------------------------- the system
 
     part def ContextGraphBuilder {
@@ -232,6 +273,7 @@ package MIA_Architecture {
         part persistence : Persistence;
         part operation : OperationLayer;
         part contextGraphBuilder : ContextGraphBuilder;
+        part kokoro : KokoroCore;               // G-V4.KOKORO (planned): the core as its own part; today's parts above still hold its code
 
         // boundary ports are delegated to the parts that own the conversation
         bind chat = webApp.chat;
@@ -250,6 +292,12 @@ package MIA_Architecture {
         interface buildLinkEditor : BuildRouteLink connect webApp.buildPort to graphApp.buildPort;               // IF-106 (G-V4.BUILDER)
         interface builderResultLink : BuilderResultLink connect contextGraphBuilder.resultOut to webApp.builderResultIn;   // IF-107 (G-V4.BUILDER)
         interface eventsFromVerification : EventLink connect verifier.events to observability.sink;
+        interface coreSetupLink : CoreSetupLink connect kokoro.setup to webApp.coreSetup;                  // IF-406 (G-V4.KOKORO)
+        interface accessCheckLink : AccessCheckLink connect webApp.accessCheck to kokoro.accessCheck;      // IF-410 v2 (G-V4.KOKORO)
+        interface registrationLink : AgentRegistrationLink connect kokoro.registration to webApp.registration;   // IF-407 (A-376)
+        interface contextGraphsLink : ContextGraphsLink connect kokoro.context to webApp.contextGraphs;            // IF-408 (A-376)
+        interface modelAccessLink : ModelAccessLink connect kokoro.modelAccess to webApp.modelAccess;              // IF-409 (A-376)
+        interface chatModelLink : ModelAccessLink connect kokoro.modelAccess to conversation.modelAccess;          // IF-409 (A-376)
     }
 
     /* The single instance used by the allocation and by the context. */
@@ -326,6 +374,11 @@ package MIA_Architecture {
         port graphPort : GraphApiPort;
         port buildPort : BuildPort;                // IF-106 (A-291)
         port builderResultIn : ~BuilderResultPort; // IF-107 (A-291)
+        port accessCheck : AccessCheckPort;        // IF-410 v2 (G-V4.KOKORO, planned): MIA's owner check, handed to the core's graph web part
+        port coreSetup : ~CoreSetupPort;           // IF-406 (G-V4.KOKORO, planned): web_app.py builds the core's services through the set-up (T-05)
+        port registration : ~AgentRegistrationPort; // IF-407 (A-376): MIA's tables, functions, scorers and texts
+        port contextGraphs : ~ContextGraphsPort;    // IF-408 (A-376)
+        port modelAccess : ~ModelAccessPort;        // IF-409 (A-376)
 
         part chatService {
             doc /* chat_send, stop, queue of one, background exchange, deltas, rate limit. */
@@ -365,7 +418,7 @@ package MIA_Architecture {
         }
         part graphApi {
             doc /* The workflow and graph API for the graph app (IF-104 over HTTP) on the workflow library (IF-203), behind the session guard (N-2.1 T-04). */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web/graph_api.py"); }
         }
         part graphApiV2 {
             doc /* Target (G-V4.VIEW, REQ-API-018 to 051): IF-104 v2 under /api/v2 beside v1, a Flask blueprint in graph_api_v2.py (all eleven routes since T-06;
@@ -384,7 +437,7 @@ package MIA_Architecture {
                    the body, header fields refused for a workflow graph, `change_header` entries derived and required in the editor's list
                    (REQ-API-069 to 078). Routes 12 and 13 built in T-01 (profile table in graph_profiles.py); guard (reading
                    graph_profiles.kinds_answer(), ASM-12), header fields and `change_header` built in T-02. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py", "graph_profiles.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web/graph_api_v2.py", "MIA-Kokoro:graph_profiles.py"); }
         }
         part copyStepRoute {
             doc /* Target (G-V4.EDITPLUS, HR-003 to HR-005, FR-94): route 14 `copy-step` of IF-104 v3 (A-210) beside the other routes of
@@ -397,7 +450,7 @@ package MIA_Architecture {
                    refusal writes nothing (REQ-API-096 to 100). Golden 11 and 12 copy `step.write` of `cp2.multi` after the joint
                    amendment of D-673 (REQ-API-101, D-800). Adapted from the prototype's copy-step route (reuse map R5). Built in
                    T-01: GraphWriter.copy_step and the route `copy_step` of graph_api_v2.py, kept through route 9's `_keep`. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web/graph_api_v2.py"); }
         }
         part liveStoreWrites {
             doc /* Target (G-V4.EDITPLUS, HR-007 to HR-009, FR-95): the write path of the write routes 9 `save`, 10 `restore`, 11
@@ -411,7 +464,7 @@ package MIA_Architecture {
                    used unchanged (TRANSFER). Behaviour: MIA_Behavior::LiveStoreWrite. Built in T-02: `kept` and `_moved` of
                    graph_api_v2.py (move_graph looked up in graph_store_transfer when called), a files live store whose folder is
                    missing answered as not reachable in `_opened`; web_app.py hands MIA's log to the blueprint. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py", "web_app.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web/graph_api_v2.py", "web_app.py"); }
         }
         part variantStore {
             doc /* Target: character variants as data (shown or hidden parts, colours), stored like presets; a workflow names one, the chat has the default. */
@@ -536,11 +589,11 @@ package MIA_Architecture {
         }
         part versionStore {
             doc /* Immutable versions with author and time; history and diff; an edit by a model is a proposal. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("library.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("MIA-Kokoro:library.py"); }
         }
         part graphValidator {
             doc /* The rules of the process graph model (identity, data nodes only connected through processes, cycles only inside a session) and the pipeline validation. */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("pipeline_model.py", "context_graph.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("MIA-Kokoro:pipeline_model.py", "MIA-Kokoro:context_graph.py"); }
         }
         part changeList {
             doc /* Target (G-V4.REPLAY, HR-006, HR-007): the record of the shown version in the replay part of the history row: one line with
@@ -590,6 +643,7 @@ package MIA_Architecture {
     part def ConversationCore {
         doc /* The persona's side: conversation history, calibration, emotions, penalties, dreaming. */
         port events : ~EventSink;
+        port modelAccess : ~ModelAccessPort;        // IF-409 (A-376): the chat calls the model through the core
 
         part communicator {
             doc /* History, calibration message, streaming through the model, emotion keyword, penalties, dreaming (summaries). */
@@ -654,7 +708,7 @@ package MIA_Architecture {
 
         part skillStore {
             doc /* skills/*.md with front matter, schemas, prompts, status block lines. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("skill_store.py", "skills/chat.md", "skills/research.md"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:skill_store.py", "skills/chat.md", "skills/research.md"); }
         }
         part skillRunStore {
             doc /* One stored record per skill run in the table skill_runs (skill, version, account, state, phases, figures, answers, result,
@@ -676,18 +730,18 @@ package MIA_Architecture {
                    sync_skills and tools/sync_workflows.py write no derived document any more (REQ-WFM-227). */
             @Implementation {
                 :>> status = ImplementationStatus::built;
-                :>> modules = ("core.py", "pipeline.py", "pipeline_model.py", "schema_check.py", "run_workflow.py", "tools/sync_workflows.py", "graph_run.py");
+                :>> modules = ("MIA-Kokoro:core.py", "MIA-Kokoro:pipeline.py", "MIA-Kokoro:pipeline_model.py", "MIA-Kokoro:schema_check.py", "run_workflow.py", "tools/sync_workflows.py", "MIA-Kokoro:graph_run.py");
             }
         }
         part libraryStore {
             doc /* Versioned node and pipeline entries, statuses, SQLite index, selection, statistics.
                    G-V4.REVIEWCTX (planned, data only): new versions of the review nodes and pipelines and of research.escalate read the review's graph and the
                    field graph that the registry ctx.fields names (REQ-RCX-006 to 034). */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("library.py", "tools/library.py", "library/nodes", "library/pipelines"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:library.py", "tools/library.py", "library/nodes", "library/pipelines"); }
         }
         part planner {
             doc /* Plans as data, typed plans, plan checks in code, router in code. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("plans.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:plans.py"); }
         }
         part workflowGraph {
             doc /* Target: workflows and agent sessions stored as process graphs and generated into runner configuration.
@@ -699,7 +753,7 @@ package MIA_Architecture {
                    member from the known table that holds its record (REQ-WFM-172, round 05 finding 7).
                    G-V4.GRAPHAPI.RUN (planned): the order of steps on the loaded graph of IF-301 v5, ties by the position of the step in the
                    stored graph (REQ-WFM-166, 167). */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("context_graph.py", "graph_model.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("MIA-Kokoro:context_graph.py", "MIA-Kokoro:graph_model.py"); }
         }
         part scheduler {
             doc /* Target: from the graph and the measured node costs (a session node: its limits times the cost of one cycle) computes order, overlap, critical path and the estimate of time, calls and tokens; refuses a run that exceeds its budget (FR-33). */
@@ -729,14 +783,14 @@ package MIA_Architecture {
                    a restore saves the named content as a new version with a `restore` entry, through the keep path of the graph API v2, and rolls
                    back on a broken rule; an item of an old graph whose row was removed restores the stored version its `migrate` entry names
                    (REQ-WFM-222 to 225). */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("snapshot_store.py", "workflow_library.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("MIA-Kokoro:snapshot_store.py", "MIA-Kokoro:workflow_library.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part debateRunner {
             doc /* Target (iteration 2, FR-39): runs the debate definition of a master node on MIA's own runner: agents (models with
                    skill files, or routines), the relation graph, variants per machine, finalization criterion as a function
                    (check, judge or vote, person, budget end), budgets, calibrated judge. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("pipeline.py", "verification.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("MIA-Kokoro:pipeline.py", "MIA-Kokoro:verification.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part skillConverter {
@@ -771,15 +825,15 @@ package MIA_Architecture {
 
         part hardChecks {
             doc /* fixed_code, script, citation, web_confirm, injection signals; one result vocabulary. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("checks.py", "library/nodes"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:checks.py", "library/nodes"); }
         }
         part verificationStyles {
             doc /* single, consistency, cops, trial, jury as pipelines (drafts, not yet measured). */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("verification.py", "library/pipelines"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("MIA-Kokoro:verification.py", "library/pipelines"); }
         }
         part sandbox {
             doc /* bubblewrap and rootless podman tiers; refuses instead of weakening. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("sandbox.py", "sandbox_runner.py", "tools/sandbox"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:sandbox.py", "MIA-Kokoro:sandbox_runner.py", "tools/sandbox"); }
         }
         part webBroker {
             doc /* The only way a sandboxed script reaches the web, over stdin and stdout. */
@@ -791,7 +845,7 @@ package MIA_Architecture {
         }
         part claimExtractor {
             doc /* Claims out of prose with anchored quotes; rule-based and model-based variants. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("extraction.py", "skills/extract_claims.md"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:extraction.py", "MIA-Kokoro:skills/extract_claims.md"); }
         }
     }
 
@@ -803,11 +857,11 @@ package MIA_Architecture {
 
         part webTools {
             doc /* Search with SearXNG and DuckDuckGo fallback; page fetcher with safety rules; web log. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("web_tools.py", "searxng_control.py", "tools/searxng"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web_tools.py", "searxng_control.py", "tools/searxng"); }
         }
         part lookup {
             doc /* Quick fact check: baseline, decompose, escalate, typed-plan pipelines. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("research.py", "research_chat.py", "research_score.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:research.py", "research_chat.py", "MIA-Kokoro:research_score.py"); }
         }
         part scholarClients {
             doc /* OpenAlex, Crossref, PubMed, arXiv, Semantic Scholar; cache; cut-off; retraction status. */
@@ -815,7 +869,7 @@ package MIA_Architecture {
         }
         part sourceTrust {
             doc /* Prior trust per source class and venue, with reasons; owner's edits. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("source_trust.py", "library/source_trust.json"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("source_trust.py", "MIA-Kokoro:library/source_trust.json"); }
         }
         part reviewRequest {
             doc /* Question, scope, cut-off, budget in slices with checkpoints. */
@@ -874,7 +928,7 @@ package MIA_Architecture {
 
         part runLog {
             doc /* Typed events with schema, secret removal, run id. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("events.py", "run_log.py", "evidence.py", "run_events.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:events.py", "MIA-Kokoro:run_log.py", "MIA-Kokoro:evidence.py", "run_events.py"); }
         }
         part contentStore {
             doc /* Prompts, answers and pages by hash, retention by age. */
@@ -882,7 +936,7 @@ package MIA_Architecture {
         }
         part contextGraph {
             doc /* Replay of events into a process graph, explain, diff, views within a token budget. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("context_graph.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:context_graph.py"); }
         }
         part explainTool {
             doc /* list, show, explain, cost, problems, diff, export, call, reproduce. */
@@ -894,7 +948,7 @@ package MIA_Architecture {
         }
         part webLog {
             doc /* Every query MIA sent to the internet. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("web_tools.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web_tools.py"); }
         }
     }
 
@@ -903,7 +957,7 @@ package MIA_Architecture {
         part harness {
             doc /* Variants x repeats x suites, cost counting, intervals, paired sign test; workflows through IF-105 (eval_platform.py), the holdout guard
                     around eval_decide.py, the baseline check, and the measurement tools for the first text and the frame rate (N-4.1). */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("harness.py", "metrics.py", "tools/eval.py", "eval_platform.py", "tools/decide_guard.py",
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:harness.py", "MIA-Kokoro:metrics.py", "tools/eval.py", "MIA-Kokoro:eval_platform.py", "tools/decide_guard.py",
                                                                                        "tools/check_baselines.py", "tools/measure_latency.py", "tools/measure_fps.mjs"); }
         }
         part suites {
@@ -920,7 +974,7 @@ package MIA_Architecture {
         part judgeCalibration {
             doc /* LLM judge with a rubric calibrated on the owner's ratings. Built: the calibration record and the flag that leaves an uncalibrated
                     judge's verdicts out (REQ-EVL-003); no judge and no loading of the records yet. */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("harness.py", "tools/label_agreement.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("MIA-Kokoro:harness.py", "tools/label_agreement.py"); }
         }
     }
 
@@ -934,7 +988,7 @@ package MIA_Architecture {
         }
         part approvalGate {
             doc /* Model-made changes are proposals shown as diffs and tried on the test set before the owner decides. */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("library.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("MIA-Kokoro:library.py"); }
         }
     }
 
@@ -961,7 +1015,7 @@ package MIA_Architecture {
                    G-V4.GRAPHSTORE.MIGRATION (planned): the owner's removal of the old rows uses the backends' existing remove, which removes every
                    version of a record (REQ-SLY-040); the removal itself touches only workflows and context_graphs (REQ-WFM-228, D-569). */
             @Implementation { :>> status = ImplementationStatus::partly;
-                              :>> modules = ("storage.py", "storage_files.py", "storage_postgres.py", "storage_copy.py", "migrate.py", "accounts.py",
+                              :>> modules = ("MIA-Kokoro:storage.py", "MIA-Kokoro:storage_files.py", "MIA-Kokoro:storage_postgres.py", "storage_copy.py", "migrate.py", "accounts.py",
                                              "graph_store_transfer.py"); }
         }
         part typeRegistry {
@@ -988,7 +1042,7 @@ package MIA_Architecture {
                    the rest of the iteration-2 target (data classes rebuilt from a type ID) is not.
                    G-V4.GRAPHSTORE.MIGRATION (planned, IF-302 v16, A-241): a `graph_changes` record of kind `migrate` names the old table, ID,
                    version, author and time each moved version came from (REQ-RTB-040). */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_tables.py", "graph_rules.py", "graph_rule_set.py", "record_tables.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("MIA-Kokoro:graph_tables.py", "MIA-Kokoro:graph_rules.py", "MIA-Kokoro:graph_rule_set.py", "record_tables.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part database {
@@ -1391,7 +1445,7 @@ package MIA_Requirements {
 
     requirement def <'CON-1'> FreeAndOpen {
         subject mia : MiaSystem;
-        doc /* Free and open: local models through Ollama, self-hosted search, no paid API; licence GPL-3.0-or-later. */
+        doc /* Free and open: local models through Ollama, self-hosted search, no paid API; licence GPL-3.0-or-later (the reusable core mia_kokoro is MPL-2.0 per file, D-1023). */
     }
     requirement def <'CON-2'> HardwareEnvelope {
         subject mia : MiaSystem;
@@ -1821,6 +1875,36 @@ package MIA_Requirements {
     requirement def <'IF-405'> ScholarlySourcesInterface {
         subject mia : MiaSystem;
         doc /* Interface requirement: scholarly sources with a strict date cut-off (external provider). Specified in contracts/IF-405-*.md, tested by its contract suite (specs/mia/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-406'> CoreSetupInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): the core's set-up: one call builds the core's services from an agent's settings, with the setting trusted_code (v2). Specified in contracts/IF-406-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-407'> AgentRegistrationInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): an agent hands its tables, functions, scorers and texts to the core as values, one name space per agent. Specified in contracts/IF-407-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-408'> ContextGraphsInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): build a context graph from documents, confirm its items, read the confirmed items. Specified in contracts/IF-408-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-409'> ModelAccessInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): the core's model access: profiles as a value, one turn queue, any model with chat(). Specified in contracts/IF-409-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-410'> AccessCheckInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): the agent's access check as one object (account_of, is_owner), asked by the core's graph web part for every request (v2). Specified in contracts/IF-410-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-411'> DatabaseServerInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): the shared database server outside every agent (external provider). Specified in contracts/IF-411-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
 
@@ -2509,6 +2593,12 @@ package MIA_Requirements {
     requirement if402 : ToolCallsInterface;
     requirement if404 : WebAccessInterface;
     requirement if405 : ScholarlySourcesInterface;
+    requirement if406 : CoreSetupInterface;
+    requirement if407 : AgentRegistrationInterface;
+    requirement if408 : ContextGraphsInterface;
+    requirement if409 : ModelAccessInterface;
+    requirement if410 : AccessCheckInterface;
+    requirement if411 : DatabaseServerInterface;
 }
 
 package MIA_Allocation {
@@ -2643,6 +2733,12 @@ package MIA_Allocation {
     satisfy if402 by mia;
     satisfy if404 by mia;
     satisfy if405 by mia;
+    satisfy if406 by mia;
+    satisfy if407 by mia;
+    satisfy if408 by mia;
+    satisfy if409 by mia;
+    satisfy if410 by mia;
+    satisfy if411 by mia;
 
     // ---------------------------------------------------------------- allocate
 
@@ -2763,6 +2859,12 @@ package MIA_Allocation {
     allocate if402 to mia.verifier.hardChecks;
     allocate if404 to mia.research.webTools;
     allocate if405 to mia.research.scholarClients;
+    allocate if406 to mia.kokoro.services;
+    allocate if407 to mia.kokoro.services;
+    allocate if408 to mia.kokoro.services;
+    allocate if409 to mia.kokoro.services;
+    allocate if411 to mia.kokoro.services;
+    allocate if410 to mia.kokoro.graphWeb;
     allocate fr20 to mia.taskRuntime.skillScaffold;
     allocate fr20 to mia.taskRuntime.skillStore;
     allocate fr20 to mia.taskRuntime.libraryStore;
@@ -4563,7 +4665,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-093'> AReplacedTrustedTransformLeavesATrace_Wfm093 {
         subject s : TaskRuntime;
-        doc /* When the code of a trusted transform is replaced by a newer version, the Workflow management shall record an event with the ID, the old and the new version and the author. */
+        doc /* When the code of a trusted transform is replaced by a newer version, the Workflow management shall record an event with the ID, the old and the new version and the author in the run log of the agent, or hand it to the event receiver that the set-up of the services gives instead. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-094'> AShippedTransformIsNotExported_Wfm094 {
@@ -4593,7 +4695,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-060'> RecordOfTheCheck_Wfm060 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall record for each skill file of the skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none. */
+        doc /* The Workflow management shall record for each skill file of the skills folder and of the core's skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-061'> TakeASnapshot_Wfm061 {
@@ -7416,6 +7518,271 @@ package MIA_NodeRequirements {
         doc /* The Graph app shall draw an untrusted step with a solid border in the token `--danger` and a missing step with a dashed border in the token `--text-muted`. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-KOK-001'> ServicesFromOneSetUpCall_Kok001 {
+        subject s : KokoroCore;
+        doc /* When an agent calls the set-up with its settings and its parts, the core shall return its services ready to use. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-002'> AWrongStoreSettingOpensNothing_Kok002 {
+        subject s : KokoroCore;
+        doc /* If the settings name a database store without an address, or a store that is neither files nor database, then the core shall refuse them with a ValueError before it opens anything. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-003'> TwoBuildsShareNothing_Kok003 {
+        subject s : KokoroCore;
+        doc /* When two services are built in one process, the core shall keep each build's functions, tables and state apart from the other's. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-004'> ATableNamedLikeACoreTableIsRefused_Kok004 {
+        subject s : KokoroCore;
+        doc /* If an agent's table set defines a table named like a table of the core, then the set-up shall refuse it with a ValueError that names the clash. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-005'> TheSetUpChangesNoOtherModuleSState_Kok005 {
+        subject s : KokoroCore;
+        doc /* While the set-up runs, the core shall not change a variable of any module other than the services it returns. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-006'> OneValueForWhatAnAgentBrings_Kok006 {
+        subject s : KokoroCore;
+        doc /* The core shall take an agent's name, record tables, functions and evaluation targets as one AgentParts value. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-007'> ATableOfAnotherSetIsRefused_Kok007 {
+        subject s : KokoroCore;
+        doc /* If two table sets of one set-up define a table of the same name, then the core shall refuse the second with a ValueError. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-008'> TwoAgentsKeepTheirOwnRecordsApart_Kok008 {
+        subject s : KokoroCore;
+        doc /* While two agents share one store, the core shall keep the records of a table of one name of each agent apart. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-009'> TheCoreSRecordsAreShared_Kok009 {
+        subject s : KokoroCore;
+        doc /* While two agents share one store, the core shall give both the same graphs, versions, edit records and trust marks. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-010'> AChangeNoticeGoesToTheOwnerOfTheTable_Kok010 {
+        subject s : KokoroCore;
+        doc /* When an agent's own record changes, the core shall deliver the change notice to that agent only. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-011'> MIAKeepsHerRecordNames_Kok011 {
+        subject s : KokoroCore;
+        doc /* Where an agent sets the empty name space, the core shall keep that agent's records under the plain table names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-012'> TheSameAgentTwiceIsIgnored_Kok012 {
+        subject s : KokoroCore;
+        doc /* If an agent's parts are registered twice under one name, then the core shall keep the first and ignore the second. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-013'> TwoInstancesOnOneDatabaseHearEachOther_Kok013 {
+        subject s : KokoroCore;
+        doc /* While two core instances use one database server, the core shall deliver a notice published by one to the listener of the other. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-014'> AChangeNoticeOfACoreRecordGoesToEveryAgent_Kok014 {
+        subject s : KokoroCore;
+        doc /* When a core record changes, the core shall deliver the change notice to every agent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-015'> TheSecondWriterOfOneVersionIsRefused_Kok015 {
+        subject s : KokoroCore;
+        doc /* If two writers append the same version of one record to a database store, then the core shall refuse the second with a conflict and keep exactly one version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-016'> ABuildProposesAndConfirmsNothingByItself_Kok016 {
+        subject s : KokoroCore;
+        doc /* When a builder run finishes, the core shall keep every item of the run out of the context read until that item is confirmed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-017'> ARefusedBuildStartsNoRun_Kok017 {
+        subject s : KokoroCore;
+        doc /* If a build names a document type, a graph or a model that the builder refuses, then the core shall refuse it and start no run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-018'> TheContextReadKeepsItsBudgetAndOrder_Kok018 {
+        subject s : KokoroCore;
+        doc /* When a context graph is read with a question and a token budget, the core shall return the confirmed items by word overlap with the question, within the smaller of the two budgets. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-019'> AReadOrBuildThatCannotRunFailsPlainly_Kok019 {
+        subject s : KokoroCore;
+        doc /* If a context graph does not exist or no builder is set, then the core shall fail the call with a plain error and leave the graph as it was. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-020'> ChatAndUsage_Kok020 {
+        subject s : KokoroCore;
+        doc /* When an agent calls the model access, the core shall return the text of the reply, and with the usage call also the counts of tokens in and out. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-021'> AnUnreachableModelServerIsNamed_Kok021 {
+        subject s : KokoroCore;
+        doc /* If the model server does not answer, then the core shall raise ModelServerUnreachable with the plain sentence for the user. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-022'> AChatCallIsServedBeforeBackgroundCalls_Kok022 {
+        subject s : KokoroCore;
+        doc /* While one call holds the model turn and a background call and a chat call wait, the core shall serve the chat call first. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-023'> ModelProfilesAreOneValue_Kok023 {
+        subject s : KokoroCore;
+        doc /* The core shall offer the model profiles as one value with lookup, current and switch. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-024'> AFailedCallFreesTheModelTurn_Kok024 {
+        subject s : KokoroCore;
+        doc /* When a model call ends in failure, the core shall free the model turn. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-025'> ASwitchToAnUnknownProfileChangesNothing_Kok025 {
+        subject s : KokoroCore;
+        doc /* If a switch names an unknown profile, then the core shall refuse it and keep the current profile. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-026'> AnOwnerWritesAndAnotherAccountReads_Kok026 {
+        subject s : KokoroGraphWebPart;
+        doc /* Where the graph web part is on, the graph web part shall refuse a change of a graph by an account that is not an owner of the agent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-027'> NoAccountIsNotLoggedIn_Kok027 {
+        subject s : KokoroGraphWebPart;
+        doc /* If a request has no account, then the graph web part shall answer 401 `not_logged_in`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-028'> AChangeOfOwnerTakesEffectAtOnce_Kok028 {
+        subject s : KokoroGraphWebPart;
+        doc /* When the agent makes an account an owner, the graph web part shall allow that account's next write. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-029'> TheCoreKeepsNoAccounts_Kok029 {
+        subject s : KokoroGraphWebPart;
+        doc /* The graph web part shall ask the agent's access check for every request. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-030'> AFailingAccessCheckChangesNothing_Kok030 {
+        subject s : KokoroGraphWebPart;
+        doc /* If the agent's access check fails, then the graph web part shall answer 500 `check_failed` and change nothing. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-031'> OneImplementationOfTheEditSemantics_Kok031 {
+        subject s : KokoroCore;
+        doc /* The core shall hold one implementation of the check, derive, apply, playback and restore of a graph change, which the routes of the graph web part call. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-032'> ARefusalIsTheSameWhoeverAsks_Kok032 {
+        subject s : KokoroCore;
+        doc /* If a graph change is refused, then the core shall give the refusal of IF-104 v3 with the same code and fields to a route and to a direct call. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-033'> TheLibraryRestoresAGraphWithoutTheWebModule_Kok033 {
+        subject s : KokoroCore;
+        doc /* When a stored graph is restored from a snapshot, the core shall restore it without importing a module of the web part. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-034'> TheCoreIsOnePackageUsedInTheSameProcess_Kok034 {
+        subject s : KokoroCore;
+        doc /* The core shall be the Python package `mia_kokoro` that an agent imports and calls without a service of its own between them. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-035'> NoImportOfAnAgentOrWebModule_Kok035 {
+        subject s : KokoroCore;
+        doc /* The code of `mia_kokoro` shall not import a module of MIA's agent or web part, directly or inside a function body. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-036'> NoWebFrameworkOutsideTheGraphWebPart_Kok036 {
+        subject s : KokoroCore;
+        doc /* The code of `mia_kokoro` outside the graph web part shall not import Flask. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-037'> ADefaultThatNamesMIAIsReplaceable_Kok037 {
+        subject s : KokoroCore;
+        doc /* Where the core has a default that names MIA, it shall take the value from the agent's settings. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-038'> AnotherAgentSeesNoneOfMIASDefaults_Kok038 {
+        subject s : KokoroCore;
+        doc /* While an agent other than MIA runs on the core, no text, name or table of MIA shall appear in its results, records or logs. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-039'> TheCoreSOwnTestsRunWithoutMIA_Kok039 {
+        subject s : KokoroCore;
+        doc /* When the tests of `mia_kokoro` run, they shall run without any module of MIA's agent or web part on the import path. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-040'> RecordsWrittenBeforeTheSeparationAreReadUnchanged_Kok040 {
+        subject s : KokoroCore;
+        doc /* When the core reads a record written before the separation, the core shall read it under its old table name and in its old form. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-041'> ARecordedRunReplaysToItsRecordedResult_Kok041 {
+        subject s : KokoroCore;
+        doc /* When a run recorded before the separation is replayed, the core shall give the recorded result. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-042'> TheTrustRulesApplyToEveryAgent_Kok042 {
+        subject s : KokoroCore;
+        doc /* The core shall apply the trust rules (trusted, untrusted, internet, budgets) to the runs of every agent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-043'> TheDescriptionNamesTheTrustedCodeProperty_Kok043 {
+        subject s : KokoroCore;
+        doc /* The core's developer description shall state that a transform the owner marks trusted runs with the agent's own rights. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-KOK-044'> ARunThatWasNotReplayableIsNamed_Kok044 {
+        subject s : KokoroCore;
+        doc /* If a recorded run was not replayable before the separation, then the core shall name it as not replayable. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-045'> TrustedCodeCanBeSwitchedOff_Kok045 {
+        subject s : KokoroCore;
+        doc /* Where an agent switches trusted code off, the core shall refuse every trusted transform of that agent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-046'> TheQualityChecksRunCleanOnThePackage_Kok046 {
+        subject s : KokoroCore;
+        doc /* The code of `mia_kokoro` shall pass every automatic check of the standard in every task and in Verify, with no finding, no raised limit and no exception other than the per-file exceptions of amendment A-368 and the run of a trusted transform's code as a function object in `mia_kokoro/toolbox.py` (amendment A-370). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-047'> TheQualityConfigurationIsProtected_Kok047 {
+        subject s : KokoroCore;
+        doc /* The core's quality checks shall use only configuration files that an owner's amendment installed. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-KOK-048'> ADescriptionThatIsEnoughToBuildAnAgent_Kok048 {
+        subject s : KokoroCore;
+        doc /* The core shall come with a developer description of its set-up, its registration, its ports and its trust property. */
+        @Trace { :>> verifiedBy = (HowVerified::demonstration); }
+    }
+    requirement def <'REQ-KOK-049'> TheExamplesOfTheDescriptionRunAsWritten_Kok049 {
+        subject s : KokoroCore;
+        doc /* When an example of the developer description is run as written, the core shall give the result the description states. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-050'> MIANamesOneVersionOfTheCore_Kok050 {
+        subject s : KokoroCore;
+        doc /* Where the core is used from the repository MIA-Kokoro, MIA shall name exactly one version of it by a tag or commit. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-051'> MIAMovesToAnotherVersionOnlyOnPurpose_Kok051 {
+        subject s : KokoroCore;
+        doc /* When MIA moves to another version of the core, the move shall be an owner's decision recorded in the repository. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-052'> TheCoreBringsTheFilesItsPartsUse_Kok052 {
+        subject s : KokoroCore;
+        doc /* The core shall contain the skills, pipelines, nodes and data that its context builder, extraction and verification use. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-053'> AnAgentSOwnEntriesBesideTheCoreS_Kok053 {
+        subject s : KokoroCore;
+        doc /* When an agent names its own skill and library directories, the core shall offer the entries of those directories together with its default entries. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-CGB-001'> TheBuilderIsTheStoredWorkflowContextBuild_Cgb001 {
         subject s : ContextGraphBuilder;
         doc /* The Context-graph builder shall be the stored workflow `context.build` of the kind `workflow`, run by the Pipeline runner from its stored graph. */
@@ -7908,7 +8275,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-CTQ-054'> CoreTermGiven_Ctq054 {
         subject s : ReviewKeywordStep;
-        doc /* ReviewKeywordStep shall give the research question's core term: the one to three words that name the field or object the question is about. */
+        doc /* ReviewKeywordStep shall give the research question's core term: the shortest usual name of the field the question is about, without the aspect the question asks about. ReviewKeywordStep shall look at its first core term a second time in a separate narrow step and accept the result only when it is a phrase of at most 2 words found in the question; otherwise it shall use the first word of the first core term. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CTQ-034'> KeywordWithTheCoreConcept_Ctq034 {
@@ -7943,7 +8310,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-CTQ-040'> OrderOfTheCandidates_Ctq040 {
         subject s : OrderStep;
-        doc /* OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title contains the core term. */
+        doc /* OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title contains the core term, plus less than one point for the citedness of the work's venue when OpenAlex gives one (it only separates equal scores). */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CTQ-041'> ScreeningLimitAppliedToTheOrder_Ctq041 {
@@ -8010,6 +8377,136 @@ package MIA_NodeRequirements {
         subject s : SearchStep;
         doc /* If OpenAlex answers that the daily budget is used up, then SearchStep shall send no further OpenAlex request for the rest of the run. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-001'> NewVersionsOfThePythonPackages_Deps001 {
+        subject s : MiaSystem;
+        doc /* MIA's files `requirements.txt`, `requirements-core.txt` and `requirements-dev.txt` shall pin Flask 3.1.3, Flask-SocketIO 5.6.1, requests 2.34.2, lxml 6.1.1 and Markdown 3.11.4 wherever they name these packages. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-002'> DOMPurifyOfTheChatPage_Deps002 {
+        subject s : WebFrontEnd;
+        doc /* The chat page shall serve DOMPurify 3.5.1 from `templates/static/vendor/`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-003'> SocketIoClientOfTheChatPage_Deps003 {
+        subject s : WebFrontEnd;
+        doc /* The chat page shall serve socket.io-client 4.8.4 from `templates/static/vendor/`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-004'> RecordOfEachVendoredFile_Deps004 {
+        subject s : WebFrontEnd;
+        doc /* The chat page's record `templates/static/vendor/VENDOR.md` shall hold for each vendored file its version, the SHA-256 of the file and the SHA-256 of its npm package. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-005'> LibrariesBuiltIntoAVendoredFile_Deps005 {
+        subject s : WebFrontEnd;
+        doc /* The chat page's record `VENDOR.md` shall name for each vendored file every library built into it, with its version and the evidence for that version, or state that there is none. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-006'> ContentOfTheLock_Deps006 {
+        subject s : MiaSystem;
+        doc /* MIA's lock `requirements.lock` shall name every third-party package that `requirements.txt` and `requirements-db.txt` need, directly or indirectly, each with one exact version and its file hashes, except MIA's own core, which it shall name by the source archive of one commit of MIA-Kokoro and that archive's hash. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-007'> VersionsInTheLock_Deps007 {
+        subject s : MiaSystem;
+        doc /* MIA's lock `requirements.lock` shall hold for each package the version of the test venv `mia312` of 2026-12-24, except the packages of REQ-DEPS-001 at their new versions and MIA's own core, which has no version to compare. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-008'> LockAgreesWithThePinFiles_Deps008 {
+        subject s : MiaSystem;
+        doc /* MIA's lock `requirements.lock` shall hold the same version as `requirements.txt`, `requirements-db.txt`, `requirements-core.txt` and `requirements-dev.txt` for every package that both name. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-009'> ReleaseImageInstallsFromTheLock_Deps009 {
+        subject s : MiaSystem;
+        doc /* The release image shall install the app's third-party packages from `requirements.lock` with hash checking, as `deploy/Containerfile` says. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-010'> TestEnvironmentInstallsFromTheLock_Deps010 {
+        subject s : MiaSystem;
+        doc /* MIA's `tools/run_merge_gate.sh`, `README.md` and `CLAUDE.md` shall install the app's third-party packages from `requirements.lock`. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-DEPS-011'> PackagesOfTheTestVenv_Deps011 {
+        subject s : MiaSystem;
+        doc /* MIA's test venv shall hold every package of `requirements.lock` at the lock's version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-012'> PackagesOfTheReleaseImage_Deps012 {
+        subject s : MiaSystem;
+        doc /* The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip; MIA's own core it shall hold as built from the commit whose archive the lock names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-013'> OnePipInTheImage_Deps013 {
+        subject s : MiaSystem;
+        doc /* The release image shall hold pip 26.2.2 and no other copy of pip, including the wheel bundled with `ensurepip`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-014'> PartsTheFlawCheckNames_Deps014 {
+        subject s : MiaSystem;
+        doc /* When the maintainer runs `tools/flaw_check.py`, the flaw check shall name with its version every package of the lock, pip of the image, every vendored web library and every library built into one. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-015'> PartsNamedAsNotChecked_Deps015 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall name as not checked the parts built into vis-network, the Python interpreter and the operating system packages of the images. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-016'> WhatTheFlawCheckSends_Deps016 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall send the OSV service each part's name, version and ecosystem and no other information about MIA or its host. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-017'> ReportOfAFlaw_Deps017 {
+        subject s : MiaSystem;
+        doc /* When a part has a known flaw, the flaw check shall report the part, its version, the flaw's ids and the version that removes it, or `no fixed version`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-018'> OneFlawOneEntry_Deps018 {
+        subject s : MiaSystem;
+        doc /* When the OSV service gives one flaw under several ids, the flaw check shall report it once with all those ids. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-019'> ServiceNotAnswering_Deps019 {
+        subject s : MiaSystem;
+        doc /* If the OSV service cannot be reached or gives an unreadable answer, then the flaw check shall name every unanswered part as not checked and report none of them as clean. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-020'> UnreadablePartList_Deps020 {
+        subject s : MiaSystem;
+        doc /* If a list of delivered parts is missing or cannot be read, then the flaw check shall stop and name that file. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-021'> ExitStatus_Deps021 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall end with status 1 if it found a flaw, else 2 if a part it has to check was not checked, else 0. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-022'> OnlyOnRequest_Deps022 {
+        subject s : MiaSystem;
+        doc /* MIA shall call the public flaw service only when a person runs the flaw check. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-DEPS-023'> FlawCheckNeedsNothingToInstall_Deps023 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall use only the Python standard library. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-024'> NoListedFlawWithoutYourDecision_Deps024 {
+        subject s : MiaSystem;
+        doc /* When Verify starts, MIA's delivered parts shall carry no known flaw without the owner's recorded decision. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-025'> PassingChecksStayPassing_Deps025 {
+        subject s : MiaSystem;
+        doc /* When a check passed on the old versions, MIA shall pass it on the new versions. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-026'> DifferencesAreAcceptedBeforeTheMerge_Deps026 {
+        subject s : MiaSystem;
+        doc /* If a result differs between the old and the new versions, then MIA's implementation log shall list it for the owner's decision before the merge. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
     }
     requirement def <'REQ-GA-091'> TheEntriesOfTheShownVersion_Ga091 {
         subject s : GraphApp;
@@ -9276,6 +9773,59 @@ package MIA_NodeRequirements {
     requirement r_req_ga_159 : TheStoreStillDoesNotAnswer_Ga159;
     requirement r_req_ga_157 : ACopyThatLagsIsSaid_Ga157;
     requirement r_req_ga_158 : UntrustedAndMissingStepsDifferByTheirBorder_Ga158;
+    requirement r_req_kok_001 : ServicesFromOneSetUpCall_Kok001;
+    requirement r_req_kok_002 : AWrongStoreSettingOpensNothing_Kok002;
+    requirement r_req_kok_003 : TwoBuildsShareNothing_Kok003;
+    requirement r_req_kok_004 : ATableNamedLikeACoreTableIsRefused_Kok004;
+    requirement r_req_kok_005 : TheSetUpChangesNoOtherModuleSState_Kok005;
+    requirement r_req_kok_006 : OneValueForWhatAnAgentBrings_Kok006;
+    requirement r_req_kok_007 : ATableOfAnotherSetIsRefused_Kok007;
+    requirement r_req_kok_008 : TwoAgentsKeepTheirOwnRecordsApart_Kok008;
+    requirement r_req_kok_009 : TheCoreSRecordsAreShared_Kok009;
+    requirement r_req_kok_010 : AChangeNoticeGoesToTheOwnerOfTheTable_Kok010;
+    requirement r_req_kok_011 : MIAKeepsHerRecordNames_Kok011;
+    requirement r_req_kok_012 : TheSameAgentTwiceIsIgnored_Kok012;
+    requirement r_req_kok_013 : TwoInstancesOnOneDatabaseHearEachOther_Kok013;
+    requirement r_req_kok_014 : AChangeNoticeOfACoreRecordGoesToEveryAgent_Kok014;
+    requirement r_req_kok_015 : TheSecondWriterOfOneVersionIsRefused_Kok015;
+    requirement r_req_kok_016 : ABuildProposesAndConfirmsNothingByItself_Kok016;
+    requirement r_req_kok_017 : ARefusedBuildStartsNoRun_Kok017;
+    requirement r_req_kok_018 : TheContextReadKeepsItsBudgetAndOrder_Kok018;
+    requirement r_req_kok_019 : AReadOrBuildThatCannotRunFailsPlainly_Kok019;
+    requirement r_req_kok_020 : ChatAndUsage_Kok020;
+    requirement r_req_kok_021 : AnUnreachableModelServerIsNamed_Kok021;
+    requirement r_req_kok_022 : AChatCallIsServedBeforeBackgroundCalls_Kok022;
+    requirement r_req_kok_023 : ModelProfilesAreOneValue_Kok023;
+    requirement r_req_kok_024 : AFailedCallFreesTheModelTurn_Kok024;
+    requirement r_req_kok_025 : ASwitchToAnUnknownProfileChangesNothing_Kok025;
+    requirement r_req_kok_026 : AnOwnerWritesAndAnotherAccountReads_Kok026;
+    requirement r_req_kok_027 : NoAccountIsNotLoggedIn_Kok027;
+    requirement r_req_kok_028 : AChangeOfOwnerTakesEffectAtOnce_Kok028;
+    requirement r_req_kok_029 : TheCoreKeepsNoAccounts_Kok029;
+    requirement r_req_kok_030 : AFailingAccessCheckChangesNothing_Kok030;
+    requirement r_req_kok_031 : OneImplementationOfTheEditSemantics_Kok031;
+    requirement r_req_kok_032 : ARefusalIsTheSameWhoeverAsks_Kok032;
+    requirement r_req_kok_033 : TheLibraryRestoresAGraphWithoutTheWebModule_Kok033;
+    requirement r_req_kok_034 : TheCoreIsOnePackageUsedInTheSameProcess_Kok034;
+    requirement r_req_kok_035 : NoImportOfAnAgentOrWebModule_Kok035;
+    requirement r_req_kok_036 : NoWebFrameworkOutsideTheGraphWebPart_Kok036;
+    requirement r_req_kok_037 : ADefaultThatNamesMIAIsReplaceable_Kok037;
+    requirement r_req_kok_038 : AnotherAgentSeesNoneOfMIASDefaults_Kok038;
+    requirement r_req_kok_039 : TheCoreSOwnTestsRunWithoutMIA_Kok039;
+    requirement r_req_kok_040 : RecordsWrittenBeforeTheSeparationAreReadUnchanged_Kok040;
+    requirement r_req_kok_041 : ARecordedRunReplaysToItsRecordedResult_Kok041;
+    requirement r_req_kok_042 : TheTrustRulesApplyToEveryAgent_Kok042;
+    requirement r_req_kok_043 : TheDescriptionNamesTheTrustedCodeProperty_Kok043;
+    requirement r_req_kok_044 : ARunThatWasNotReplayableIsNamed_Kok044;
+    requirement r_req_kok_045 : TrustedCodeCanBeSwitchedOff_Kok045;
+    requirement r_req_kok_046 : TheQualityChecksRunCleanOnThePackage_Kok046;
+    requirement r_req_kok_047 : TheQualityConfigurationIsProtected_Kok047;
+    requirement r_req_kok_048 : ADescriptionThatIsEnoughToBuildAnAgent_Kok048;
+    requirement r_req_kok_049 : TheExamplesOfTheDescriptionRunAsWritten_Kok049;
+    requirement r_req_kok_050 : MIANamesOneVersionOfTheCore_Kok050;
+    requirement r_req_kok_051 : MIAMovesToAnotherVersionOnlyOnPurpose_Kok051;
+    requirement r_req_kok_052 : TheCoreBringsTheFilesItsPartsUse_Kok052;
+    requirement r_req_kok_053 : AnAgentSOwnEntriesBesideTheCoreS_Kok053;
     requirement r_req_cgb_001 : TheBuilderIsTheStoredWorkflowContextBuild_Cgb001;
     requirement r_req_cgb_002 : ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002;
     requirement r_req_cgb_003 : ABuilderRunIsRecordedLikeAnyRun_Cgb003;
@@ -9395,6 +9945,32 @@ package MIA_NodeRequirements {
     requirement r_req_ctq_051 : KeyKeptOutOfURLsCacheAndLog_Ctq051;
     requirement r_req_ctq_052 : WhereTheKeyIsStored_Ctq052;
     requirement r_req_ctq_053 : OpenAlexBudgetUsedUp_Ctq053;
+    requirement r_req_deps_001 : NewVersionsOfThePythonPackages_Deps001;
+    requirement r_req_deps_002 : DOMPurifyOfTheChatPage_Deps002;
+    requirement r_req_deps_003 : SocketIoClientOfTheChatPage_Deps003;
+    requirement r_req_deps_004 : RecordOfEachVendoredFile_Deps004;
+    requirement r_req_deps_005 : LibrariesBuiltIntoAVendoredFile_Deps005;
+    requirement r_req_deps_006 : ContentOfTheLock_Deps006;
+    requirement r_req_deps_007 : VersionsInTheLock_Deps007;
+    requirement r_req_deps_008 : LockAgreesWithThePinFiles_Deps008;
+    requirement r_req_deps_009 : ReleaseImageInstallsFromTheLock_Deps009;
+    requirement r_req_deps_010 : TestEnvironmentInstallsFromTheLock_Deps010;
+    requirement r_req_deps_011 : PackagesOfTheTestVenv_Deps011;
+    requirement r_req_deps_012 : PackagesOfTheReleaseImage_Deps012;
+    requirement r_req_deps_013 : OnePipInTheImage_Deps013;
+    requirement r_req_deps_014 : PartsTheFlawCheckNames_Deps014;
+    requirement r_req_deps_015 : PartsNamedAsNotChecked_Deps015;
+    requirement r_req_deps_016 : WhatTheFlawCheckSends_Deps016;
+    requirement r_req_deps_017 : ReportOfAFlaw_Deps017;
+    requirement r_req_deps_018 : OneFlawOneEntry_Deps018;
+    requirement r_req_deps_019 : ServiceNotAnswering_Deps019;
+    requirement r_req_deps_020 : UnreadablePartList_Deps020;
+    requirement r_req_deps_021 : ExitStatus_Deps021;
+    requirement r_req_deps_022 : OnlyOnRequest_Deps022;
+    requirement r_req_deps_023 : FlawCheckNeedsNothingToInstall_Deps023;
+    requirement r_req_deps_024 : NoListedFlawWithoutYourDecision_Deps024;
+    requirement r_req_deps_025 : PassingChecksStayPassing_Deps025;
+    requirement r_req_deps_026 : DifferencesAreAcceptedBeforeTheMerge_Deps026;
     requirement r_req_ga_091 : TheEntriesOfTheShownVersion_Ga091;
     requirement r_req_ga_092 : WhoWhenAndFromWhichVersion_Ga092;
     requirement r_req_ga_093 : WhatAnEntryDid_Ga093;
@@ -10348,6 +10924,59 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_159 by mia.graphApp;
     satisfy r_req_ga_157 by mia.graphApp;
     satisfy r_req_ga_158 by mia.graphApp;
+    satisfy r_req_kok_001 by mia.kokoro;
+    satisfy r_req_kok_002 by mia.kokoro;
+    satisfy r_req_kok_003 by mia.kokoro;
+    satisfy r_req_kok_004 by mia.kokoro;
+    satisfy r_req_kok_005 by mia.kokoro;
+    satisfy r_req_kok_006 by mia.kokoro;
+    satisfy r_req_kok_007 by mia.kokoro;
+    satisfy r_req_kok_008 by mia.kokoro;
+    satisfy r_req_kok_009 by mia.kokoro;
+    satisfy r_req_kok_010 by mia.kokoro;
+    satisfy r_req_kok_011 by mia.kokoro;
+    satisfy r_req_kok_012 by mia.kokoro;
+    satisfy r_req_kok_013 by mia.kokoro;
+    satisfy r_req_kok_014 by mia.kokoro;
+    satisfy r_req_kok_015 by mia.kokoro;
+    satisfy r_req_kok_016 by mia.kokoro;
+    satisfy r_req_kok_017 by mia.kokoro;
+    satisfy r_req_kok_018 by mia.kokoro;
+    satisfy r_req_kok_019 by mia.kokoro;
+    satisfy r_req_kok_020 by mia.kokoro;
+    satisfy r_req_kok_021 by mia.kokoro;
+    satisfy r_req_kok_022 by mia.kokoro;
+    satisfy r_req_kok_023 by mia.kokoro;
+    satisfy r_req_kok_024 by mia.kokoro;
+    satisfy r_req_kok_025 by mia.kokoro;
+    satisfy r_req_kok_026 by mia.kokoro.graphWeb;
+    satisfy r_req_kok_027 by mia.kokoro.graphWeb;
+    satisfy r_req_kok_028 by mia.kokoro.graphWeb;
+    satisfy r_req_kok_029 by mia.kokoro.graphWeb;
+    satisfy r_req_kok_030 by mia.kokoro.graphWeb;
+    satisfy r_req_kok_031 by mia.kokoro;
+    satisfy r_req_kok_032 by mia.kokoro;
+    satisfy r_req_kok_033 by mia.kokoro;
+    satisfy r_req_kok_034 by mia.kokoro;
+    satisfy r_req_kok_035 by mia.kokoro;
+    satisfy r_req_kok_036 by mia.kokoro;
+    satisfy r_req_kok_037 by mia.kokoro;
+    satisfy r_req_kok_038 by mia.kokoro;
+    satisfy r_req_kok_039 by mia.kokoro;
+    satisfy r_req_kok_040 by mia.kokoro;
+    satisfy r_req_kok_041 by mia.kokoro;
+    satisfy r_req_kok_042 by mia.kokoro;
+    satisfy r_req_kok_043 by mia.kokoro;
+    satisfy r_req_kok_044 by mia.kokoro;
+    satisfy r_req_kok_045 by mia.kokoro;
+    satisfy r_req_kok_046 by mia.kokoro;
+    satisfy r_req_kok_047 by mia.kokoro;
+    satisfy r_req_kok_048 by mia.kokoro;
+    satisfy r_req_kok_049 by mia.kokoro;
+    satisfy r_req_kok_050 by mia.kokoro;
+    satisfy r_req_kok_051 by mia.kokoro;
+    satisfy r_req_kok_052 by mia.kokoro;
+    satisfy r_req_kok_053 by mia.kokoro;
     satisfy r_req_cgb_001 by mia.contextGraphBuilder;
     satisfy r_req_cgb_002 by mia.contextGraphBuilder;
     satisfy r_req_cgb_003 by mia.contextGraphBuilder;
@@ -10467,6 +11096,32 @@ package MIA_NodeRequirements {
     satisfy r_req_ctq_051 by mia.taskRuntime.openAlexAccess;
     satisfy r_req_ctq_052 by mia.taskRuntime.openAlexAccess;
     satisfy r_req_ctq_053 by mia.taskRuntime.searchStep;
+    satisfy r_req_deps_001 by mia;
+    satisfy r_req_deps_002 by mia.frontEnd;
+    satisfy r_req_deps_003 by mia.frontEnd;
+    satisfy r_req_deps_004 by mia.frontEnd;
+    satisfy r_req_deps_005 by mia.frontEnd;
+    satisfy r_req_deps_006 by mia;
+    satisfy r_req_deps_007 by mia;
+    satisfy r_req_deps_008 by mia;
+    satisfy r_req_deps_009 by mia;
+    satisfy r_req_deps_010 by mia;
+    satisfy r_req_deps_011 by mia;
+    satisfy r_req_deps_012 by mia;
+    satisfy r_req_deps_013 by mia;
+    satisfy r_req_deps_014 by mia;
+    satisfy r_req_deps_015 by mia;
+    satisfy r_req_deps_016 by mia;
+    satisfy r_req_deps_017 by mia;
+    satisfy r_req_deps_018 by mia;
+    satisfy r_req_deps_019 by mia;
+    satisfy r_req_deps_020 by mia;
+    satisfy r_req_deps_021 by mia;
+    satisfy r_req_deps_022 by mia;
+    satisfy r_req_deps_023 by mia;
+    satisfy r_req_deps_024 by mia;
+    satisfy r_req_deps_025 by mia;
+    satisfy r_req_deps_026 by mia;
     satisfy r_req_ga_091 by mia.graphApp;
     satisfy r_req_ga_092 by mia.graphApp;
     satisfy r_req_ga_093 by mia.graphApp;
@@ -11419,6 +12074,59 @@ package MIA_NodeRequirements {
     allocate r_req_ga_159 to mia.graphApp;
     allocate r_req_ga_157 to mia.graphApp;
     allocate r_req_ga_158 to mia.graphApp;
+    allocate r_req_kok_001 to mia.kokoro;
+    allocate r_req_kok_002 to mia.kokoro;
+    allocate r_req_kok_003 to mia.kokoro;
+    allocate r_req_kok_004 to mia.kokoro;
+    allocate r_req_kok_005 to mia.kokoro;
+    allocate r_req_kok_006 to mia.kokoro;
+    allocate r_req_kok_007 to mia.kokoro;
+    allocate r_req_kok_008 to mia.kokoro;
+    allocate r_req_kok_009 to mia.kokoro;
+    allocate r_req_kok_010 to mia.kokoro;
+    allocate r_req_kok_011 to mia.kokoro;
+    allocate r_req_kok_012 to mia.kokoro;
+    allocate r_req_kok_013 to mia.kokoro;
+    allocate r_req_kok_014 to mia.kokoro;
+    allocate r_req_kok_015 to mia.kokoro;
+    allocate r_req_kok_016 to mia.kokoro;
+    allocate r_req_kok_017 to mia.kokoro;
+    allocate r_req_kok_018 to mia.kokoro;
+    allocate r_req_kok_019 to mia.kokoro;
+    allocate r_req_kok_020 to mia.kokoro;
+    allocate r_req_kok_021 to mia.kokoro;
+    allocate r_req_kok_022 to mia.kokoro;
+    allocate r_req_kok_023 to mia.kokoro;
+    allocate r_req_kok_024 to mia.kokoro;
+    allocate r_req_kok_025 to mia.kokoro;
+    allocate r_req_kok_026 to mia.kokoro.graphWeb;
+    allocate r_req_kok_027 to mia.kokoro.graphWeb;
+    allocate r_req_kok_028 to mia.kokoro.graphWeb;
+    allocate r_req_kok_029 to mia.kokoro.graphWeb;
+    allocate r_req_kok_030 to mia.kokoro.graphWeb;
+    allocate r_req_kok_031 to mia.kokoro;
+    allocate r_req_kok_032 to mia.kokoro;
+    allocate r_req_kok_033 to mia.kokoro;
+    allocate r_req_kok_034 to mia.kokoro;
+    allocate r_req_kok_035 to mia.kokoro;
+    allocate r_req_kok_036 to mia.kokoro;
+    allocate r_req_kok_037 to mia.kokoro;
+    allocate r_req_kok_038 to mia.kokoro;
+    allocate r_req_kok_039 to mia.kokoro;
+    allocate r_req_kok_040 to mia.kokoro;
+    allocate r_req_kok_041 to mia.kokoro;
+    allocate r_req_kok_042 to mia.kokoro;
+    allocate r_req_kok_043 to mia.kokoro;
+    allocate r_req_kok_044 to mia.kokoro;
+    allocate r_req_kok_045 to mia.kokoro;
+    allocate r_req_kok_046 to mia.kokoro;
+    allocate r_req_kok_047 to mia.kokoro;
+    allocate r_req_kok_048 to mia.kokoro;
+    allocate r_req_kok_049 to mia.kokoro;
+    allocate r_req_kok_050 to mia.kokoro;
+    allocate r_req_kok_051 to mia.kokoro;
+    allocate r_req_kok_052 to mia.kokoro;
+    allocate r_req_kok_053 to mia.kokoro;
     allocate r_req_cgb_001 to mia.contextGraphBuilder;
     allocate r_req_cgb_002 to mia.contextGraphBuilder;
     allocate r_req_cgb_003 to mia.contextGraphBuilder;
@@ -11538,6 +12246,10 @@ package MIA_NodeRequirements {
     allocate r_req_ctq_051 to mia.taskRuntime.openAlexAccess;
     allocate r_req_ctq_052 to mia.taskRuntime.openAlexAccess;
     allocate r_req_ctq_053 to mia.taskRuntime.searchStep;
+    allocate r_req_deps_002 to mia.frontEnd;
+    allocate r_req_deps_003 to mia.frontEnd;
+    allocate r_req_deps_004 to mia.frontEnd;
+    allocate r_req_deps_005 to mia.frontEnd;
     allocate r_req_ga_091 to mia.graphApp;
     allocate r_req_ga_092 to mia.graphApp;
     allocate r_req_ga_093 to mia.graphApp;

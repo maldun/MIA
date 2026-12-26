@@ -16,7 +16,10 @@ sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 sys.path.insert(0, os.path.join(HERE, "helpers", "mocks"))
 
+from core_path import CORE  # noqa: E402
+
 from markers import mark                                       # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR  # noqa: E402
 from core import Core                                          # noqa: E402
 from library import Library                                    # noqa: E402
 from pipeline import Runner                                    # noqa: E402
@@ -48,9 +51,11 @@ INPUT = {"question": "How high is the tower?", "claim": "The tower is 330 m high
 SUMMARY = {"skill": "summarize", "nodes": [{"id": "text", "kind": "data"}, {"id": "summarize", "kind": "process"}, {"id": "answer", "kind": "data"}],
            "edges": [{"from": "text", "to": "summarize"}, {"from": "summarize", "to": "answer"}]}
 PINS = {"MP-light": {"name": "gemma4:12b-it-qat", "digest": "38044be4f923"}}
-RUNNER_MODULES = ("pipeline.py", "run_workflow.py")
+RUNNER_MODULES = (os.path.join(CORE, "pipeline.py"), "run_workflow.py")      # pipeline moved into the package (FOLDER T-12)
 ALLOWED = {"collections", "concurrent", "contextvars", "json", "math", "random", "re", "secrets", "statistics", "threading", "time",
-           "events", "schema_check", "sandbox", "pipeline_model", "pipeline"}
+           "events", "schema_check", "sandbox", "pipeline_model", "pipeline",
+           # the runner is split into parts of its own in the package (FOLDER T-12): they are the runner
+           "constants", "pipeline_constants", "pipeline_errors", "pipeline_refs", "pipeline_validate", "json_types", "keywords", "typing", "dataclasses", "collections", "contextlib"}
 
 
 class FakeModel:
@@ -206,7 +211,7 @@ class RunnerInterfaceTests(unittest.TestCase):
         Example: the text constants of pipeline.py and run_workflow.py -> none is the name of a file in skills/.
         """
         # Given: the names of the shipped skills
-        names = {f[:-3] for f in os.listdir(os.path.join(REPO, "skills")) if f.endswith(".md")}
+        names = {f[:-3] for d in (os.path.join(REPO, "skills"), DEFAULT_SKILLS_DIR) for f in os.listdir(d) if f.endswith(".md")}   # MIA's and the core's
         # When: the text constants of the runner modules are read
         for name in RUNNER_MODULES:
             # Then: no constant is the name of a skill

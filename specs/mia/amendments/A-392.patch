@@ -1,0 +1,61 @@
+diff --git a/specs/mia/architecture.sysml b/specs/mia/architecture.sysml
+index 395609a8..6916efff 100644
+--- a/specs/mia/architecture.sysml
++++ b/specs/mia/architecture.sysml
+@@ -8089,7 +8089,7 @@ package MIA_NodeRequirements {
+     }
+     requirement def <'REQ-DEPS-012'> PackagesOfTheReleaseImage_Deps012 {
+         subject s : MiaSystem;
+-        doc /* The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip. */
++        doc /* The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip; MIA's own core it shall hold as built from the commit whose archive the lock names. */
+         @Trace { :>> verifiedBy = (HowVerified::test); }
+     }
+     requirement def <'REQ-DEPS-013'> OnePipInTheImage_Deps013 {
+diff --git a/specs/mia/goals/G-V4.DEPS/requirements.md b/specs/mia/goals/G-V4.DEPS/requirements.md
+index 83b59b5e..39cb889d 100644
+--- a/specs/mia/goals/G-V4.DEPS/requirements.md
++++ b/specs/mia/goals/G-V4.DEPS/requirements.md
+@@ -169,12 +169,12 @@
+ ### REQ-DEPS-012 – Packages of the release image
+ - Level: low   Subject: MiaSystem
+ - Group: LK
+-- Text: The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip.
++- Text: The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip; MIA's own core it shall hold as built from the commit whose archive the lock names.
+ - Rationale: HR-006, the delivery side.
+ - Parent: HR-006
+ - Priority: Must
+ - Verification method: Test
+-- Acceptance criterion: `pip list` of an image built from the commit equals the lock's names and versions plus pip
++- Acceptance criterion: `pip list` of an image built from the commit equals the lock's names and versions plus pip; for `mia-kokoro`, which has no version in the lock, the commit the installed core reports is the one of the lock's archive
+ - Binding: fixed
+ - Verified by: TC-DEPS-006
+ - Status: Approved
+diff --git a/tests/acceptance/deps/test_deps_image.py b/tests/acceptance/deps/test_deps_image.py
+index 4676e660..c7ff00b2 100644
+--- a/tests/acceptance/deps/test_deps_image.py
++++ b/tests/acceptance/deps/test_deps_image.py
+@@ -14,7 +14,7 @@ import unittest
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ sys.path.insert(0, HERE)
+ 
+-from test_deps_files import REPO, lock, norm        # noqa: E402  (also puts tests/helpers on the path)
++from test_deps_files import CORE, REPO, lock, norm  # noqa: E402  (also puts tests/helpers on the path)
+ from markers import mark                             # noqa: E402
+ 
+ IMAGE = os.environ.get("MIA_DEPS_IMAGE")
+@@ -47,9 +47,13 @@ class Image(unittest.TestCase):
+         listed = inside("pip list --format=freeze 2>/dev/null")
+         # When: its packages are read
+         packages = {norm(a): b for a, b in (line.split("==") for line in listed.split() if "==" in line)}
+-        # Then: the lock and pip
++        # Then: the lock and pip; the core has no version in the lock, it is the commit whose archive the lock names (D-1032; A-392)
+         self.assertEqual(packages.pop("pip", None), "26.2.2")
+-        self.assertEqual(packages, {n: v for n, (v, _) in lock().items()})
++        locked = {n: v for n, (v, _) in lock().items()}
++        self.assertIsNotNone(packages.pop(CORE, None), "the image holds no " + CORE)
++        commit = inside("python -c 'from mia_kokoro import core_commit; print(core_commit())'").strip()
++        self.assertTrue(locked.pop(CORE).endswith("/archive/%s.tar.gz" % commit), "the image holds the core of commit %s, not the lock's" % commit)
++        self.assertEqual(packages, locked)
+ 
+     @mark.req("REQ-DEPS-013")
+     def test_there_is_one_pip(self):

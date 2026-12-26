@@ -1,0 +1,6 @@
+{
+  "include": ["mia_kokoro"],
+  "typeCheckingMode": "strict",
+  "pythonVersion": "3.12",
+  "_comment": "G-V4.KOKORO, HR-012, amendment A-328; from dev-workflow/assets/pyrightconfig.json (DEP-6) with the core as `include`. PROTECTED: changed only by an owner's amendment. First of two type checks; `ty check` is the second (tools/quality_gate.sh). The interpreter is the test venv, handed in by the gate (--pythonpath)."
+}

@@ -1,0 +1,165 @@
+[
+ {
+  "name": "IF-406-01 mock: the run answers with another text",
+  "file": "tests/helpers/mocks/if_406_core_setup.py",
+  "old": "return Result(\"done\", self._model",
+  "new": "return Result(\"done\", \"x\" + self._model",
+  "checks": [
+   "tests/acceptance/contract/test_if_406_core_setup.py"
+  ]
+ },
+ {
+  "name": "IF-406-02 mock: an unknown store setting is accepted",
+  "file": "tests/helpers/mocks/if_406_core_setup.py",
+  "old": "if store not in STORES or",
+  "new": "if store not in STORES + (\"tape\",) or",
+  "checks": [
+   "tests/acceptance/contract/test_if_406_core_setup.py"
+  ]
+ },
+ {
+  "name": "IF-406-03 mock: two builds share state",
+  "file": "tests/helpers/mocks/if_406_core_setup.py",
+  "old": "services.registry = Registry(parts)",
+  "new": "globals().setdefault(\"_KEPT\", []).extend(parts)\n        services.registry = Registry(globals()[\"_KEPT\"])",
+  "checks": [
+   "tests/acceptance/contract/test_if_406_core_setup.py"
+  ]
+ },
+ {
+  "name": "IF-406-04 / IF-407-02 mock: a clashing table is accepted",
+  "file": "tests/helpers/mocks/if_407_agent_registration.py",
+  "old": "taken = set(CORE_TABLES)\n    for table_set in sets:\n        clash = sorted(taken & set(table_set.definitions))",
+  "new": "taken = set()\n    for table_set in sets:\n        clash = []",
+  "checks": [
+   "tests/acceptance/contract/test_if_406_core_setup.py",
+   "tests/acceptance/contract/test_if_407_agent_registration.py"
+  ]
+ },
+ {
+  "name": "IF-407-01 mock: the agent's validator is ignored",
+  "file": "tests/helpers/mocks/if_407_agent_registration.py",
+  "old": "if refused:\n            raise",
+  "new": "if False:\n            raise",
+  "checks": [
+   "tests/acceptance/contract/test_if_407_agent_registration.py"
+  ]
+ },
+ {
+  "name": "IF-407-03 mock: two agents share their records",
+  "file": "tests/helpers/mocks/if_407_agent_registration.py",
+  "old": "prefix = table_set.namespace + \".\" if table_set.namespace else \"\"",
+  "new": "prefix = \"\"",
+  "checks": [
+   "tests/acceptance/contract/test_if_407_agent_registration.py"
+  ]
+ },
+ {
+  "name": "IF-407-04 mock: the second part of one name wins too",
+  "file": "tests/helpers/mocks/if_407_agent_registration.py",
+  "old": "if all(known.name != one.name for known in self.parts):",
+  "new": "if True:",
+  "checks": [
+   "tests/acceptance/contract/test_if_407_agent_registration.py"
+  ]
+ },
+ {
+  "name": "IF-408-01 mock: a proposed item is read",
+  "file": "tests/helpers/mocks/if_408_context_graphs.py",
+  "old": "if \"proposed\" not in n[\"data\"]]",
+  "new": "if True]",
+  "checks": [
+   "tests/acceptance/contract/test_if_408_context_graphs.py"
+  ]
+ },
+ {
+  "name": "IF-408-02 mock: a refused type starts a run",
+  "file": "tests/helpers/mocks/if_408_context_graphs.py",
+  "old": "if not name.lower().endswith(TYPES):",
+  "new": "if False:",
+  "checks": [
+   "tests/acceptance/contract/test_if_408_context_graphs.py"
+  ]
+ },
+ {
+  "name": "IF-408-03 mock: the budget is ignored",
+  "file": "tests/helpers/mocks/if_408_context_graphs.py",
+  "old": "if budget is not None and tokens",
+  "new": "if False and tokens",
+  "checks": [
+   "tests/acceptance/contract/test_if_408_context_graphs.py"
+  ]
+ },
+ {
+  "name": "IF-408-04 mock: an unknown graph reads as empty",
+  "file": "tests/helpers/mocks/if_408_context_graphs.py",
+  "old": "raise ValueError(\"no such context graph\")",
+  "new": "return {\"items\": []}",
+  "checks": [
+   "tests/acceptance/contract/test_if_408_context_graphs.py"
+  ]
+ },
+ {
+  "name": "IF-409-01 mock: a named model is ignored",
+  "file": "tests/helpers/mocks/if_409_model_access.py",
+  "old": "if model:\n            name = model",
+  "new": "if False:\n            name = model",
+  "checks": [
+   "tests/acceptance/contract/test_if_409_model_access.py"
+  ]
+ },
+ {
+  "name": "IF-409-02 mock: a failed call keeps the turn",
+  "file": "tests/helpers/mocks/if_409_model_access.py",
+  "old": "            raise ModelServerUnreachable()",
+  "new": "            self.turns.acquire(\"chat\")\n            raise ModelServerUnreachable()",
+  "checks": [
+   "tests/acceptance/contract/test_if_409_model_access.py"
+  ]
+ },
+ {
+  "name": "IF-409-03 mock: a background call is served first",
+  "file": "tests/helpers/mocks/if_409_model_access.py",
+  "old": "for k in KINDS) if queue)",
+  "new": "for k in KINDS[::-1]) if queue)",
+  "checks": [
+   "tests/acceptance/contract/test_if_409_model_access.py"
+  ]
+ },
+ {
+  "name": "IF-409-04 mock: an unknown profile is accepted",
+  "file": "tests/helpers/mocks/if_409_model_access.py",
+  "old": "raise ValueError(\"unknown profile: %s\" % (profile,))",
+  "new": "return",
+  "checks": [
+   "tests/acceptance/contract/test_if_409_model_access.py"
+  ]
+ },
+ {
+  "name": "IF-410-01 mock: a non-owner writes",
+  "file": "tests/helpers/mocks/if_410_access_check.py",
+  "old": "if write and not check.is_owner(account):",
+  "new": "if False:",
+  "checks": [
+   "tests/acceptance/contract/test_if_410_access_check.py"
+  ]
+ },
+ {
+  "name": "IF-410-02 mock: no account is let through",
+  "file": "tests/helpers/mocks/if_410_access_check.py",
+  "old": "if account is None:",
+  "new": "if False:",
+  "checks": [
+   "tests/acceptance/contract/test_if_410_access_check.py"
+  ]
+ },
+ {
+  "name": "IF-410-03 mock: the owners are those of the start",
+  "file": "tests/helpers/mocks/if_410_access_check.py",
+  "old": "return account in self.owners",
+  "new": "return account == \"anna\"",
+  "checks": [
+   "tests/acceptance/contract/test_if_410_access_check.py"
+  ]
+ }
+]

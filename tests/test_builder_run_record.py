@@ -60,7 +60,7 @@ class Route(unittest.TestCase):
         from graph_model import GraphModel
         from library import Library
         from run_store import LIBRARY, SKILLS
-        from storage import Storage
+        from mia_storage import Storage
         self.backend = core_stores.fresh_backend("files", self)
         self.graphs = GraphModel(Storage(self.backend), "owner")
         self.graphs.save_graph(dict(CONTEXT))

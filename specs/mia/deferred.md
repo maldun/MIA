@@ -408,7 +408,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Target check: specified only
 - Decision: the owner's instruction in the session of 2026-11-12 (no D-number yet)
 - Sign-off: maldun, 2026-11-12
-- Status: open
+- Status: done
+- Closed: 2026-12-24, at G-V4.DEPS's Commit (A-382): the 6 alerts open on 2026-12-23 (25 on 2026-11-12) are each fixed by a version change on `goal/v4.deps`, confirmed against the owner's list on 2026-12-24; the tests of the new versions are green; verified by the Verify of G-V4.DEPS (`goals/G-V4.DEPS/verification-report.md`). GitHub closes the alerts only when the default branch holds the new versions.
 
 ## TD-81 – A skill run left `running` by a crash is shown as running after every restart
 - Kind: defer
@@ -744,5 +745,20 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: the first builder run in real use whose flag the owner finds missed or wrong, or the start of the next prompt version of the builder, whichever first
 - Target check: specified only
 - Decision: D-525 (2), 2026-11-29
+- Sign-off: [X]
+- Status: open
+
+## TD-161 – MIA's two functions sit in the core's process-wide table
+- Kind: defer
+- Requirement: HR-003
+- Interim criterion: importing MIA's registrations adds exactly `apply_rules` and `converse` to `common_operations.FUNCTIONS`; a second agent runs in a process of its own (the living MVP and test 3 of `goals/G-V4.KOKORO/validation-tests.md`)
+- Target: an agent hands its functions in at set-up and the core holds no agent's part in a module-level variable
+- Reason: the text of shipped code nodes calls them through `ops.call`; the bridge was left to a later goal (D-1027) and accepted with this record (D-1064)
+- Effort: about a day (registration of functions per agent, and the replay of recorded runs)
+- Risk of the gap: a second agent in MIA's process shares the table and could call MIA's `converse` or `apply_rules`; no such agent exists
+- Owner: Stefan Reiterer
+- Trigger: a second agent that is to run in MIA's process, or the Plan of the next goal that changes the core's registration, whichever first
+- Target check: specified only
+- Decision: D-1064, 2026-12-26
 - Sign-off: [X]
 - Status: open

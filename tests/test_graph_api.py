@@ -19,7 +19,7 @@ from flask import Flask                                  # noqa: E402
 import accounts                                          # noqa: E402
 import accounts_api as A                                 # noqa: E402
 from graph_api import create_graph_blueprint             # noqa: E402
-from storage import Storage                              # noqa: E402
+from mia_storage import Storage                              # noqa: E402
 from storage_files import FileBackend                    # noqa: E402
 from workflow_library import WorkflowLibrary             # noqa: E402
 from markers import mark                                 # noqa: E402

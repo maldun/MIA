@@ -40,13 +40,14 @@ import sys
 import tempfile
 
 try:
-    from . import graph_migration
+    from . import graph_migration, mia_registrations
     from .graph_store_transfer import lag, move_store, sync_store
     from .storage import Storage, StorageError
     from .storage_copy import copy_records, library_tables
     from .storage_files import FileBackend
 except ImportError:  # used as plain script / in tests
     import graph_migration
+    import mia_registrations
     from graph_store_transfer import lag, move_store, sync_store
     from storage import Storage, StorageError
     from storage_copy import copy_records, library_tables
@@ -124,12 +125,12 @@ def _run(argv, open_db):
         if args.command.startswith("library"):
             folder = FileBackend(args.folder)
             source, target = (files, folder) if args.command == "library-export" else (folder, files)
-            counts = copy_records(source, _target(target, args.dry_run), library_tables())
+            counts = copy_records(source, _target(target, args.dry_run), library_tables(mia_registrations.tables()), mia_registrations.tables())
         else:
             database = open_db(args.database_url)
             try:                                  # an open connection left behind is a ResourceWarning (F4) and a server slot
                 source, target = (files, database) if args.command == "files-to-db" else (database, files)
-                counts = move_store(source, _target(target, args.dry_run))
+                counts = move_store(source, _target(target, args.dry_run), mia_registrations.tables())
             finally:
                 database.close()
     except CannotOpen as err:
@@ -264,11 +265,13 @@ def _skill_core(work):
     try:
         from .core import Core
         from .library import Library
+        from .mia_registrations import registry
     except ImportError:
         from core import Core
         from library import Library
+        from mia_registrations import registry
     here = os.path.dirname(os.path.abspath(__file__))
-    return Core(os.path.join(here, "skills"), Library(os.path.join(here, "library"), None, os.path.join(work, "library.sqlite")), work)
+    return Core(os.path.join(here, "skills"), Library(os.path.join(here, "library"), None, os.path.join(work, "library.sqlite")), work, registry=registry())
 
 
 def _readable_report(path):

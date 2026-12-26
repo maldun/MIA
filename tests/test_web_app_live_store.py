@@ -67,7 +67,7 @@ class WritesWithACopy(unittest.TestCase):
     def provider(self, live_folder=None, log=None):
         import accounts
         import graph_api_v2
-        from storage import Storage
+        from mia_storage import Storage
         from storage_files import FileBackend
         live, copy_folder = es.copy_store(self)
         accounts_store = Storage(core_stores.fresh_backend("files", self))

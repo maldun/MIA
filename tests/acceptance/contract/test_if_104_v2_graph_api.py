@@ -106,7 +106,7 @@ class RealV2:
         except ImportError as err:
             test.fail("the real provider graph_api_v2.create_app (N-2.1, Track A of G-V4.VIEW) is not built yet: %s" % err)
         import accounts
-        from storage import Storage
+        from mia_agent import Storage
         self.switch = _Switch(self.raw)
         self.accounts_store = Storage(core_stores.fresh_backend("files", test))
         for name, password in (("anna", "pw-anna"), ("ben", "pw-ben")):
@@ -125,7 +125,7 @@ class RealV2:
     def seed(self, graph, author):
         """a version by `author`: through CORE's Workflow management, or, for a graph its checks refuse (a connection to a missing step), as raw records"""
         import graph_model
-        from storage import Storage
+        from mia_agent import Storage
         if graph["id"] == "sample.broken":
             return self._seed_raw(graph, author)
         saved = graph_model.GraphModel(Storage(self.raw), author=author).save_graph(copy.deepcopy(graph))

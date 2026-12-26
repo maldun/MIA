@@ -12,7 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import graph_tables  # noqa: E402
-from storage import Storage, StorageError  # noqa: E402
+from mia_storage import Storage  # noqa: E402
+from storage import StorageError
 from storage_files import FileBackend  # noqa: E402
 
 
