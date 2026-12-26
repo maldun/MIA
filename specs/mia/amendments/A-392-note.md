@@ -1,6 +1,6 @@
 # A-392 (G-V4.KOKORO, Verify F-13): TC-DEPS-006 and REQ-DEPS-012 name the core by its commit
 
-Proposed by the agent 2026-12-26. Status: proposed (the owner installs, after A-391).
+Proposed by the agent 2026-12-26. Status: installed by the owner.
 Install: `bash tools/apply_amendment_a392.sh` (shows the diff), then `--do`.
 
 - The core has no version in the lock, so `pip list` gives `0` for every commit and TC-DEPS-006 was red on every image since the URL pin.

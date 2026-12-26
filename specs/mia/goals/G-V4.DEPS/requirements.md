@@ -169,12 +169,12 @@
 ### REQ-DEPS-012 – Packages of the release image
 - Level: low   Subject: MiaSystem
 - Group: LK
-- Text: The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip.
+- Text: The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip; MIA's own core it shall hold as built from the commit whose archive the lock names.
 - Rationale: HR-006, the delivery side.
 - Parent: HR-006
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: `pip list` of an image built from the commit equals the lock's names and versions plus pip
+- Acceptance criterion: `pip list` of an image built from the commit equals the lock's names and versions plus pip; for `mia-kokoro`, which has no version in the lock, the commit the installed core reports is the one of the lock's archive
 - Binding: fixed
 - Verified by: TC-DEPS-006
 - Status: Approved

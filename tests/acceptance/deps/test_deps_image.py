@@ -14,7 +14,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from test_deps_files import REPO, lock, norm        # noqa: E402  (also puts tests/helpers on the path)
+from test_deps_files import CORE, REPO, lock, norm  # noqa: E402  (also puts tests/helpers on the path)
 from markers import mark                             # noqa: E402
 
 IMAGE = os.environ.get("MIA_DEPS_IMAGE")
@@ -47,9 +47,13 @@ class Image(unittest.TestCase):
         listed = inside("pip list --format=freeze 2>/dev/null")
         # When: its packages are read
         packages = {norm(a): b for a, b in (line.split("==") for line in listed.split() if "==" in line)}
-        # Then: the lock and pip
+        # Then: the lock and pip; the core has no version in the lock, it is the commit whose archive the lock names (D-1032; A-392)
         self.assertEqual(packages.pop("pip", None), "26.2.2")
-        self.assertEqual(packages, {n: v for n, (v, _) in lock().items()})
+        locked = {n: v for n, (v, _) in lock().items()}
+        self.assertIsNotNone(packages.pop(CORE, None), "the image holds no " + CORE)
+        commit = inside("python -c 'from mia_kokoro import core_commit; print(core_commit())'").strip()
+        self.assertTrue(locked.pop(CORE).endswith("/archive/%s.tar.gz" % commit), "the image holds the core of commit %s, not the lock's" % commit)
+        self.assertEqual(packages, locked)
 
     @mark.req("REQ-DEPS-013")
     def test_there_is_one_pip(self):

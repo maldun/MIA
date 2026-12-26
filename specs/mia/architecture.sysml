@@ -8089,7 +8089,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-DEPS-012'> PackagesOfTheReleaseImage_Deps012 {
         subject s : MiaSystem;
-        doc /* The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip. */
+        doc /* The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip; MIA's own core it shall hold as built from the commit whose archive the lock names. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-DEPS-013'> OnePipInTheImage_Deps013 {
