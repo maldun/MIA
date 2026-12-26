@@ -79,3 +79,15 @@ None in this goal.
 |---|---|---|---|---|
 
 Preparation and the evidence gathered before the merge: `validation-preparation.md`.
+
+## Closing (2026-12-26)
+Closed by the owner (chat: "yes, close it"). No test above has been run.
+
+| Process metric (M24) | Known at closing |
+|---|---|
+| Lead time | proposed 2026-12-01, Explore done 2026-12-11, plan approved 2026-12-20, merged into `goal/v4` 2026-12-26 (dates of the project's records) |
+| Rework | T-24 after the parent's Verify: the default skills and library had not moved (D-1060) |
+| Escaped findings | not known: nothing tried by users yet |
+| Review effort, cost, satisfaction | not measured |
+
+Lesson: the plan left the question of the default files open (HLS Q-7) and passed its gate; an open question of the high-level spec should be closed or deferred by name before the plan gate.

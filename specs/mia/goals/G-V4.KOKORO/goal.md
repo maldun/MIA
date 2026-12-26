@@ -108,7 +108,7 @@ Repository of stage 2 (opened by the owner 2026-12-01): `https://github.com/mald
 | Verify | done | `verification-report.md` (`737f0c51`) and, after T-24, `verification-report-t24.md`: signed by the owner 2026-12-26, verified with accepted deviations; routes of the findings D-1063, D-1064 |
 | Commit | done | merged into `goal/v4` (`caa959c8`) 2026-12-26 at the owner's request; subgoal, no version |
 | Deploy | done | 2026-12-26, current-state deployment `dev+caa959c8` on the living MVP, no release and no version (subgoal); the hello agent's six steps pass in the deployed image; `deployment-record.md` |
-| Validate | open | |
+| Validate | done | 2026-12-26: user tests suggested in `validation-tests.md`; the owner closed the goal. Delivered and ready to try, **not validated**; STAB-005 and STAB-006 undecided |
 
 ## Joint amendments
 | ID | Requirement | Agreed by | Date |

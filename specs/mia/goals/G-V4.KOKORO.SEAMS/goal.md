@@ -61,4 +61,4 @@ Written by the agent 2026-12-20 from the parent's split (D-978, Agreement ticked
 | Verify | open | no verification report: the owner accepted on the gate summary 2026-12-20 (D-1027); left to the parent's Verify |
 | Commit | done | merged into `goal/v4.kokoro`, `69c8abc5` (2026-12-20) |
 | Deploy | open | the substitute of the parent's plan (MIA and the hello agent on a throw-away store) |
-| Validate | open | |
+| Validate | done | empty (owner, 2026-12-26): nothing users can judge on its own; validated with G-V4.KOKORO |

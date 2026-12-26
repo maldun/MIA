@@ -62,4 +62,4 @@ Written by the agent 2026-12-20 from the parent's split (D-978, Agreement ticked
 | Verify | done | `verification-report.md`: verified with accepted deviations, approved 2026-12-23 |
 | Commit | done | merged into `goal/v4.kokoro`, `d09093fd` (2026-12-23) |
 | Deploy | open | the substitute of the parent's plan |
-| Validate | open | |
+| Validate | done | empty (owner, 2026-12-26): nothing users can judge on its own; validated with G-V4.KOKORO |
