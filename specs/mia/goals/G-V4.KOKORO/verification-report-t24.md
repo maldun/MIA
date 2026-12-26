@@ -2,7 +2,7 @@
 
 Sign with: M-x requirement-sign
 
-**Status:** Draft (date 2026-12-26)
+**Status:** Approved (date 2026-12-26)
 **Adds to:** `verification-report.md` (Verify at `737f0c51`), which stays as it is
 **Branch:** goal/v4.kokoro @ `d8180c4e` (checks below from the first round at `362d61b8`, updated in a second round)   **Since the last Verify:** `737f0c51..d8180c4e` (A-378, A-379, A-390, A-391, D-1060 to D-1062, `6cd9475a`, `089905fb`)
 **Core:** MIA-Kokoro `7cf20eb` (pinned); `a74f310` adds copies of the goal's specification under `specs/` (not pushed; the pin does not move)
@@ -10,7 +10,7 @@ Sign with: M-x requirement-sign
 **Reference host:** the owner's host. Fresh clone (folder `mia`, local `goal/v4`), fresh clone of MIA-Kokoro from GitHub, new Python 3.12 venv from `requirements.lock` with `--require-hashes` plus `requirements-dev.txt`; image built from the clone under an own tag.
 
 ## Verdict
-**[ ] Verified   [ ] Verified with accepted deviations   [ ] Not verified**
+**[ ] Verified   [X] Verified with accepted deviations   [ ] Not verified**
 
 Proposed by Claude Sonnet 5.6, 2026-12-26 (second round): **Verified with accepted deviations.** The first round proposed *not verified* because of F-10; A-391 is installed and F-10, F-11 and F-15 are closed. **A-392 is not installed** (the patch still applies; TC-DEPS-006 is red on the image of `d8180c4e`), so F-13 stays open. To accept or route: F-12, F-13 (until A-392 is installed), F-14, F-16, F-17, and F-2 and F-4 to F-9 of the previous report.
 

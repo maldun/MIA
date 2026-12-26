@@ -105,7 +105,7 @@ Repository of stage 2 (opened by the owner 2026-12-01): `https://github.com/mald
 | Explore | done | 2026-12-11, `explore/kokoro` merged here: TLS approved (FR-112 to FR-121, NFR-027 to NFR-030, STAB-005, 006), prototype round 01 validated, handover `handover-2026-12-11-explore.md` |
 | Plan | done | `plan.md` approved 2026-12-20, tag `plan-baseline-kokoro`; started 2026-12-13 (D-976, D-977) |
 | Implement | done | in the subgoals: SEAMS T-00 to T-06, FOLDER T-11 to T-19, REPO T-21 to T-23, all merged into `goal/v4.kokoro` |
-| Verify | open | next, in a fresh session: `handover-2026-12-25-kokoro-verify.md` |
+| Verify | done | `verification-report.md` (`737f0c51`) and, after T-24, `verification-report-t24.md`: signed by the owner 2026-12-26, verified with accepted deviations; routes of the findings D-1063, D-1064 |
 | Commit | open | merge into `goal/v4` |
 | Deploy | open | |
 | Validate | open | |
