@@ -2089,7 +2089,7 @@ From goal G-V4.KOKORO, approved at its Plan gate (A-321); this is their one plac
 - Status: Approved
 
 ### TR-KOKORO-014 – Ability to fail of the behaviour checks
-- Applies to: TC-KOK-001, TC-KOK-002, TC-KOK-003, TC-KOK-004, TC-KOK-005, TC-KOK-006, TC-KOK-008, TC-KOK-009, TC-KOK-010, TC-KOK-011, TC-KOK-012, TC-KOK-013, TC-KOK-016, TC-KOK-017
+- Applies to: TC-KOK-001, TC-KOK-002, TC-KOK-003, TC-KOK-004, TC-KOK-005, TC-KOK-006, TC-KOK-008, TC-KOK-009, TC-KOK-010, TC-KOK-011, TC-KOK-012, TC-KOK-013, TC-KOK-016, TC-KOK-017, TC-KOK-021
 - Requirement: HR-003
 - Group: CR
 - Kind: setup

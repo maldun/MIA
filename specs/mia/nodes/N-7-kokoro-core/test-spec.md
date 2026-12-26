@@ -50,6 +50,7 @@ Where they live: the suites are `tests/acceptance/contract/test_if_406_…` to `
 | TC-KOK-017 | HR-015 | acceptance | 2 | the corpus of MIA scenarios on a scripted model (TR-KOKORO-008), run on `goal/v4` at the cut and after each stage; every scenario run; its model requests and results compared with the run before the separation | 0 differences in the model requests and the results; every replayable recorded run gives its recorded result | exact |
 | TC-KOK-018 | HR-016 | acceptance | 2 | the hello agent and MIA on one store; the scripted model; the hello agent's six steps, with MIA's services running on the same store | the six steps give their results; MIA's records are untouched | exact |
 | TC-KOK-019 | HR-020 | validation | 4 | a core module rebuilt from the specification by a fresh agent without the code; MIA's accepted cases; the accepted cases run on the rebuilt module | every accepted case keeps its result | exact (once per rebuilt module, in Verify) |
+| TC-KOK-021 | HR-015 | acceptance | 2 | the core's model client around the `ollama` library; a stand-in model server on 127.0.0.1; nine calls and one streamed answer; the requests and results recorded with the client of the commit before the separation (A-396) | every request body, answer and token count equals the record | exact |
 
 ## Edge inputs
 | Requirement | Edge | Test ID | Expected result |
@@ -333,3 +334,9 @@ Written with the requirements of step 1b (OC-2: a developer builds an agent from
 - Given: the installed core, a scripted model, and an agent in an empty folder with one skill and one pipeline of its own
 - When: the agent builds, confirms and reads a context graph, extracts with `extract.rules` and verifies with `verify.single`
 - Then: each step gives its expected result, the agent's own entries and every default entry are offered, and MIA holds none of the moved files
+
+### TC-KOK-021 – The model client sends what it sent before the separation
+- Verifies: HR-015
+- Given: the core's model client, a stand-in model server, and the requests recorded with the client of the commit before the separation
+- When: the calls run against the stand-in server
+- Then: every request body, answer and token count equals the record

@@ -1,6 +1,6 @@
 # A-396 (G-V4.KOKORO): TC-KOK-021, what the core's model client sends
 
-Proposed by the agent 2026-12-26. Status: proposed (the owner installs it).
+Proposed by the agent 2026-12-26. Status: installed by the owner.
 
 **Why.** Of the planted defects of Verify F-2 (`goals/G-V4.KOKORO/defects/`), one was not caught: a change of the messages inside `mia_kokoro/pipeline_model.py` left TC-KOK-017 green. That check runs on a scripted model that stands where the model client stands, so nothing watched what goes to the model server.
 

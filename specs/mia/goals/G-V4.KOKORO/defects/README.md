@@ -6,9 +6,9 @@
 | `tr-005-database.json` | TR-KOKORO-005, IF-411 (no mock: the real backend) | 3 | all caught |
 | `tr-012-import-scan.json` | TR-KOKORO-012 | 4 | all caught |
 | `tr-013-quality-gate.json` with `gate_check.py` | TR-KOKORO-013 | 12, one per gate line | all caught, each by its own tool |
-| `tr-014-behaviour.json` | TR-KOKORO-014 | 15 | 14 caught, **1 NOT CAUGHT** (below) |
+| `tr-014-behaviour.json` | TR-KOKORO-014 | 15 | 15 caught (one only by TC-KOK-021, below) |
 
-**Not caught:** "MIA's model requests change in the model client (TC-017)". A change of the messages inside `mia_kokoro/pipeline_model.py` does not turn TC-KOK-017 red, because the corpus runs on a scripted model that stands where the model client stands. The same change in `pipeline.py` is caught. So TC-KOK-017 does not watch what the model client sends to the server.
+**Closed by A-396:** the plant "MIA's model requests change in the model client" was not caught on 2026-12-26: TC-KOK-017 runs on a scripted model that stands where the model client stands. TC-KOK-021 runs the real client against a stand-in server and catches it.
 
 ## How to run
 Never in a real checkout: the plants change the installed core and, for the contract mocks, files in `tests/helpers/mocks/`. Use a throw-away copy.

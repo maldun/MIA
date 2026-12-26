@@ -132,7 +132,8 @@
   "old": "messages=messages,",
   "new": "messages=list(messages) + [{'role': 'user', 'content': 'planted'}],",
   "checks": [
-   "tests/acceptance/kokoro/test_kokoro_references.py"
+   "tests/acceptance/kokoro/test_kokoro_references.py",
+   "tests/acceptance/kokoro/test_kokoro_client.py"
   ]
  }
 ]
