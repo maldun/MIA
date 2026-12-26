@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(HERE, "helpers", "mocks"))
 from core_path import CORE  # noqa: E402
 
 from markers import mark                                       # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR  # noqa: E402
 from core import Core                                          # noqa: E402
 from library import Library                                    # noqa: E402
 from pipeline import Runner                                    # noqa: E402
@@ -210,7 +211,7 @@ class RunnerInterfaceTests(unittest.TestCase):
         Example: the text constants of pipeline.py and run_workflow.py -> none is the name of a file in skills/.
         """
         # Given: the names of the shipped skills
-        names = {f[:-3] for f in os.listdir(os.path.join(REPO, "skills")) if f.endswith(".md")}
+        names = {f[:-3] for d in (os.path.join(REPO, "skills"), DEFAULT_SKILLS_DIR) for f in os.listdir(d) if f.endswith(".md")}   # MIA's and the core's
         # When: the text constants of the runner modules are read
         for name in RUNNER_MODULES:
             # Then: no constant is the name of a skill

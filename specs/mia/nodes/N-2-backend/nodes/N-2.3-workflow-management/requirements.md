@@ -857,13 +857,13 @@ Owned by this node as provider (or, for an external provider, as the consumer th
 
 ### REQ-WFM-060 – Record of the check
 - Level: low   Subject: TaskRuntime
-- Text: The Workflow management shall record for each skill file of the skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none.
+- Text: The Workflow management shall record for each skill file of the skills folder and of the core's skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none.
 - Rationale: refines FR-45 ('or stays on the old runner for a named reason', exit criterion of G-V2). Suggestion of the agent, not in the HLS text; the owner decides at review. A-307 (D-945 (3)): the rule covers any skill in the folder, not a counted list; a new skill needs no change of the requirement or of its check, only its own record or reason
 - Parent: FR-45
 - Group: CV
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: AC-34: the record of every skill file in `skills/`, however many there are, names the form it runs on (`old` or `converted`) and either a verdict with suite, run and pins or a reason; a skill with neither is named by the check; a reason that names the user interface also says that it is revisited in another goal (exact, on a script; a person reads the reasons)
+- Acceptance criterion: AC-34: the record of every skill file in `skills/` and in the core's skills folder, however many there are, names the form it runs on (`old` or `converted`) and either a verdict with suite, run and pins or a reason; a skill with neither is named by the check; a reason that names the user interface also says that it is revisited in another goal (exact, on a script; a person reads the reasons)
 - Verified by: TC-WFM-060
 - Status: Approved
 - Relaxed: TD-86

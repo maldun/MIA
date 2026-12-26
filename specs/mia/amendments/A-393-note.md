@@ -1,6 +1,6 @@
 # A-393 (G-V4.KOKORO, Verify F-12): the checks count the core's skills and nodes beside MIA's
 
-Proposed by the agent 2026-12-26. Status: proposed (the owner installs).
+Proposed by the agent 2026-12-26. Status: installed by the owner.
 
 **Why.** T-24 moved six skills and forty nodes into the core. MIA runs them, but five checks and tools still list only MIA's `skills/` and `library/nodes`, so a later fault in a core file would pass unseen (parent Verify F-12, route accepted: D-1063).
 
