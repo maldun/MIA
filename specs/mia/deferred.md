@@ -760,5 +760,5 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Trigger: a second agent that is to run in MIA's process, or the Plan of the next goal that changes the core's registration, whichever first
 - Target check: specified only
 - Decision: D-1064, 2026-12-26
-- Sign-off: [ ]
+- Sign-off: [X]
 - Status: open
