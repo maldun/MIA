@@ -71,9 +71,12 @@ SUITE_OF = {"research": ("EV-research", "REQ-WFM-110"), "plan_question": ("EV-pl
 UI_REASON = "old runner: part of the user interface (owner 2026-11-07), revisited in another goal"
 # skills without an equivalence requirement: name -> record; a skill in no table gets no reason, so the record check names it (REQ-WFM-060, A-307)
 NEW_REASON = "new in G-V4.BUILDER, no earlier form to be equivalent to"
+CORE_TERM_REASON = ("new in G-V4.CTXQUALITY, no earlier form to be equivalent to; runs on the old runner like the other review skills, "
+                    "part of the user interface, revisited in another goal")
 REASON_OF = {**{name: {"form": "old", "reason": UI_REASON} for name in ("chat", "check_speech", "memory_write", "review_abstract", "review_full", "review_keywords",
                                                                           "review_section", "review_summary", "summarize")},
-             "context_build": {"form": "converted", "reason": NEW_REASON}, "context_build_full": {"form": "converted", "reason": NEW_REASON}}
+             "context_build": {"form": "converted", "reason": NEW_REASON}, "context_build_full": {"form": "converted", "reason": NEW_REASON},
+             "review_core_term": {"form": "old", "reason": CORE_TERM_REASON}}
 
 
 def _record_file(folder, skill):
