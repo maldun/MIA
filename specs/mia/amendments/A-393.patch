@@ -1,0 +1,204 @@
+diff --git a/specs/mia/architecture.sysml b/specs/mia/architecture.sysml
+index 6916efff..09a661ee 100644
+--- a/specs/mia/architecture.sysml
++++ b/specs/mia/architecture.sysml
+@@ -4619,7 +4619,7 @@ package MIA_NodeRequirements {
+     }
+     requirement def <'REQ-WFM-060'> RecordOfTheCheck_Wfm060 {
+         subject s : TaskRuntime;
+-        doc /* The Workflow management shall record for each skill file of the skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none. */
++        doc /* The Workflow management shall record for each skill file of the skills folder and of the core's skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none. */
+         @Trace { :>> verifiedBy = (HowVerified::test); }
+     }
+     requirement def <'REQ-WFM-061'> TakeASnapshot_Wfm061 {
+diff --git a/specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/requirements.md b/specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/requirements.md
+index 781bfa48..f55479d7 100644
+--- a/specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/requirements.md
++++ b/specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/requirements.md
+@@ -857,13 +857,13 @@ Owned by this node as provider (or, for an external provider, as the consumer th
+ 
+ ### REQ-WFM-060 – Record of the check
+ - Level: low   Subject: TaskRuntime
+-- Text: The Workflow management shall record for each skill file of the skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none.
++- Text: The Workflow management shall record for each skill file of the skills folder and of the core's skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none.
+ - Rationale: refines FR-45 ('or stays on the old runner for a named reason', exit criterion of G-V2). Suggestion of the agent, not in the HLS text; the owner decides at review. A-307 (D-945 (3)): the rule covers any skill in the folder, not a counted list; a new skill needs no change of the requirement or of its check, only its own record or reason
+ - Parent: FR-45
+ - Group: CV
+ - Priority: Must
+ - Verification method: Test
+-- Acceptance criterion: AC-34: the record of every skill file in `skills/`, however many there are, names the form it runs on (`old` or `converted`) and either a verdict with suite, run and pins or a reason; a skill with neither is named by the check; a reason that names the user interface also says that it is revisited in another goal (exact, on a script; a person reads the reasons)
++- Acceptance criterion: AC-34: the record of every skill file in `skills/` and in the core's skills folder, however many there are, names the form it runs on (`old` or `converted`) and either a verdict with suite, run and pins or a reason; a skill with neither is named by the check; a reason that names the user interface also says that it is revisited in another goal (exact, on a script; a person reads the reasons)
+ - Verified by: TC-WFM-060
+ - Status: Approved
+ - Relaxed: TD-86
+diff --git a/specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/test-spec.md b/specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/test-spec.md
+index 2566be26..16c6754a 100644
+--- a/specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/test-spec.md
++++ b/specs/mia/nodes/N-2-backend/nodes/N-2.3-workflow-management/test-spec.md
+@@ -148,9 +148,9 @@ TC-WFM-110 to 114 (the five eval criteria of the converted skills) are statistic
+ 
+ ### TC-WFM-060 – Record of the check
+ - Verifies: REQ-WFM-060
+-- Given: the skill files of `skills/` (every one, whatever their number); a copy of that folder with one more skill file that no table knows
++- Given: the skill files of `skills/` and of the core's skills folder (every one, whatever their number); a copy of that folder with one more skill file that no table knows
+ - When: a script lists the record of each folder and a person reads it
+-- Then: every skill of `skills/` names the form it runs on (`old` or `converted`) and carries either suite, run, pins and verdict or a reason; the copy's extra skill is named as lacking both; a reason that names the user interface also says "another goal" or "later goal"
++- Then: every skill of the two folders names the form it runs on (`old` or `converted`) and carries either suite, run, pins and verdict or a reason; the copy's extra skill is named as lacking both; a reason that names the user interface also says "another goal" or "later goal"
+ - And: the check itself is shown able to fail on hand-made records (no form, neither verdict nor reason, a user-interface reason without the revisit)
+ 
+ ### TC-WFM-061 – Take a snapshot
+diff --git a/specs/mia/test-requirements.md b/specs/mia/test-requirements.md
+index 826a5ef2..87fcfe1b 100644
+--- a/specs/mia/test-requirements.md
++++ b/specs/mia/test-requirements.md
+@@ -431,7 +431,7 @@ Requirements on the checks of `test-spec.md` (M41): under which conditions a ver
+ - Requirement: REQ-WFM-056
+ - Group: Shipped nodes (TOOLBOX)
+ - Kind: setup
+-- Text: The checks shall seed the toolbox from a fixed copy of three shipped nodes in which one ID has two versions and one ID has a retired highest version, and one further check shall run against the folder library/nodes of the checkout and expect every ID once.
++- Text: The checks shall seed the toolbox from a fixed copy of three shipped nodes in which one ID has two versions and one ID has a retired highest version, and one further check shall run against the folder library/nodes of the checkout together with the core's and expect every ID once.
+ - Rationale: library/nodes changes over time and has IDs with several versions (finding of the prototype); a fixed copy keeps the expected values exact, the second check keeps the copy honest
+ - Credibility aspect: reference accuracy
+ - Verified by: the copy in the test fixtures and the run against the folder of the checkout
+diff --git a/tests/acceptance/test_skill_conversion.py b/tests/acceptance/test_skill_conversion.py
+index 416126c8..50d6dcea 100644
+--- a/tests/acceptance/test_skill_conversion.py
++++ b/tests/acceptance/test_skill_conversion.py
+@@ -21,6 +21,7 @@ from markers import mark
+ from call_recording import Recording, RecordingModel, RecordingTool, Replay, ScriptedModel, first_difference   # noqa: E402
+ from core import Core                                                           # noqa: E402
+ from library import Library                                                     # noqa: E402
++from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR                  # the core's own skills (D-1060, A-393)
+ import skill_converter as C                                                     # noqa: E402
+ 
+ SKILLS, LIBRARY = os.path.join(REPO, "skills"), os.path.join(REPO, "library")
+@@ -168,9 +169,9 @@ def record_problems(records):
+ class RecordOfTheCheck(unittest.TestCase):
+     @mark.req("REQ-WFM-060")
+     def test_every_skill_names_its_form_and_a_verdict_or_a_reason(self):
+-        """TC-WFM-060: every skill file of skills/, whatever their number, is in the record and names its form and either suite, run, pins and verdict or a reason."""
+-        records = C.conversion_records(SKILLS)
+-        self.assertEqual(sorted(records), sorted(f[:-3] for f in os.listdir(SKILLS) if f.endswith(".md")))
++        """TC-WFM-060: every skill file of skills/ and of the core's skills folder, whatever their number, is in the record and names its form and either suite, run, pins and verdict or a reason."""
++        records = {**C.conversion_records(DEFAULT_SKILLS_DIR), **C.conversion_records(SKILLS)}
++        self.assertEqual(sorted(records), sorted({f[:-3] for folder in (DEFAULT_SKILLS_DIR, SKILLS) for f in os.listdir(folder) if f.endswith(".md")}))
+         self.assertGreaterEqual(len(records), 1)
+         self.assertEqual(record_problems(records), [])
+ 
+diff --git a/tests/acceptance/test_toolbox.py b/tests/acceptance/test_toolbox.py
+index 1420d851..87a56c51 100644
+--- a/tests/acceptance/test_toolbox.py
++++ b/tests/acceptance/test_toolbox.py
+@@ -27,6 +27,7 @@ from markers import mark
+ from if_203_transforms import TransformLibraryMock                                # noqa: E402
+ from toolbox_fakes import GUEST, OWNER, Accounts, EventRecord, Marker, exchange_file, shipped_copy   # noqa: E402
+ from toolbox import Toolbox, ToolboxError                                         # noqa: E402
++from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR                      # the core's own nodes (D-1060, A-393)
+ 
+ 
+ class ToolboxAcceptance(unittest.TestCase):
+@@ -171,18 +172,18 @@ class ToolboxAcceptance(unittest.TestCase):
+ 
+     @mark.req("REQ-WFM-056")
+     def test_every_id_of_the_shipped_nodes_of_the_checkout_is_seeded_once(self):
+-        """TC-WFM-056 (TR-TOOLBOX-004): the folder library/nodes of the checkout: every ID once, trusted, shipped, in its highest version that is not retired."""
+-        # Given: the real folder of shipped nodes
++        """TC-WFM-056 (TR-TOOLBOX-004): the folder library/nodes of the checkout and the core's: every ID once, trusted, shipped, in its highest version that is not retired."""
++        # Given: the real folders of shipped nodes
+         folder = os.path.join(REPO, "library", "nodes")
+         latest = {}
+-        for path in glob.glob(os.path.join(folder, "*", "*.json")):
++        for path in [p for d in (os.path.join(DEFAULT_LIBRARY_DIR, "nodes"), folder) for p in glob.glob(os.path.join(d, "*", "*.json"))]:
+             with open(path, encoding="utf-8") as handle:
+                 doc = json.load(handle)
+             if doc.get("status") != "retired" and doc["version"] > latest.get(doc["id"], 0):
+                 latest[doc["id"]] = doc["version"]
+         self.assertTrue(latest)
+         # When: the toolbox is seeded
+-        self.box.seed_shipped(folder)
++        self.box.seed_shipped(folder, with_core=True)
+         # Then: every ID is there once, trusted and shipped, in the expected version
+         self.assertEqual(self.library.list_ids("transforms"), sorted(latest))
+         for tid, version in latest.items():
+diff --git a/tests/test_runner_interfaces.py b/tests/test_runner_interfaces.py
+index b7054eea..c124b042 100644
+--- a/tests/test_runner_interfaces.py
++++ b/tests/test_runner_interfaces.py
+@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(HERE, "helpers", "mocks"))
+ from core_path import CORE  # noqa: E402
+ 
+ from markers import mark                                       # noqa: E402
++from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR  # noqa: E402
+ from core import Core                                          # noqa: E402
+ from library import Library                                    # noqa: E402
+ from pipeline import Runner                                    # noqa: E402
+@@ -210,7 +211,7 @@ class RunnerInterfaceTests(unittest.TestCase):
+         Example: the text constants of pipeline.py and run_workflow.py -> none is the name of a file in skills/.
+         """
+         # Given: the names of the shipped skills
+-        names = {f[:-3] for f in os.listdir(os.path.join(REPO, "skills")) if f.endswith(".md")}
++        names = {f[:-3] for d in (os.path.join(REPO, "skills"), DEFAULT_SKILLS_DIR) for f in os.listdir(d) if f.endswith(".md")}   # MIA's and the core's
+         # When: the text constants of the runner modules are read
+         for name in RUNNER_MODULES:
+             # Then: no constant is the name of a skill
+diff --git a/tests/test_runner_internet_by_command.py b/tests/test_runner_internet_by_command.py
+index 679b8e75..91ec0cb9 100644
+--- a/tests/test_runner_internet_by_command.py
++++ b/tests/test_runner_internet_by_command.py
+@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(HERE, "helpers"))
+ from core_path import CORE  # noqa: E402
+ 
+ from markers import mark                                               # noqa: E402
++from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR          # noqa: E402
+ from pipeline import PipelineError, Runner, Tool, reaches_internet, validate_pipeline  # noqa: E402
+ from skill_store import parse_skill                                    # noqa: E402
+ 
+@@ -174,13 +175,13 @@ class InternetByCommandTests(unittest.TestCase):
+ 
+     @mark.req("REQ-RUN-001")
+     def test_no_shipped_internet_skill_declares_triggers(self):
+-        """TC-RUN-001: no shipped internet skill declares triggers.
++        """TC-RUN-001: no shipped internet skill, MIA's or the core's, declares triggers.
+ 
+         Example: scan all skills -> no internet skill has a non-empty triggers list
+         """
+         # Given: the set of all shipped skills
+         shipped = {}
+-        for path in sorted(glob.glob(os.path.join(REPO, "skills", "*.md"))):
++        for path in sorted(p for d in (DEFAULT_SKILLS_DIR, os.path.join(REPO, "skills")) for p in glob.glob(os.path.join(d, "*.md"))):
+             with open(path, encoding="utf-8") as fp:
+                 shipped[os.path.basename(path)] = parse_skill(fp.read(), os.path.basename(path))
+         # Then: research.md is an internet skill and no internet skill has triggers
+diff --git a/tools/make_core_fixtures.py b/tools/make_core_fixtures.py
+index e8dbc7c2..cbac06db 100644
+--- a/tools/make_core_fixtures.py
++++ b/tools/make_core_fixtures.py
+@@ -2,7 +2,7 @@
+ Workflow management sees a graph (local IDs, no kind for a workflow graph).
+ 
+ Usage: python3 tools/make_core_fixtures.py [--check]
+-  - the 15 converted skill graphs: every skills/*.md converted with pipeline_graph.convert and bound with bind_skill, as in prototype round 02
++  - the 15 converted skill graphs: every skill of skills/ and of the core converted with pipeline_graph.convert and bound with bind_skill, as in prototype round 02
+   - sample.code: a graph with a loop-controlling (master) step, a code step and names that look like markup (prototype round 02, make_sample_store.py)
+   - context.cp13: the context graph of prototype round 03 (cp13_check.py): category steps claim, source, note and two connections
+ --check: rebuild in memory and report a difference to the files instead of writing (exit 1 on a difference).
+@@ -19,6 +19,7 @@ import pipeline_graph                         # noqa: E402
+ from library import Library                   # noqa: E402
+ from skill_converter import _latest_nodes     # noqa: E402
+ from skill_store import load_skill            # noqa: E402
++from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # noqa: E402
+ 
+ OUT = os.path.join(REPO, "tests", "fixtures", "graphs")
+ 
+@@ -57,8 +58,9 @@ CONTEXT_CP13 = {
+ 
+ def converted():
+     nodes, lib, out = _latest_nodes("library/nodes"), Library("library"), []
+-    for path in sorted(glob.glob("skills/*.md")):
+-        skill = load_skill(path)
++    files = {os.path.basename(p): p for d in (DEFAULT_SKILLS_DIR, "skills") for p in glob.glob(os.path.join(d, "*.md"))}   # MIA's replaces the core's
++    for name in sorted(files):
++        skill = load_skill(files[name])
+         found = pipeline_graph.convert({k: v for k, v in lib.resolve(skill["pipeline"], "pipeline").items() if not k.startswith("_")},
+                                         nodes, (skill.get("budget") or {}).get("seconds", 300))     # the skill's own budget, as tools/eval.py store_skill_graph converts (D-574)
+         out.append(pipeline_graph.bind_skill(found["graph"], nodes, skill, None))

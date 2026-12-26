@@ -104,10 +104,13 @@ This session implemented T-24 and wrote the two tests below, so this section is 
 
 | Finding | Owner's decision (D-1063) | State |
 |---|---|---|
-| F-12 | plan amendment: the narrowed checks count MIA plus core | open, not drafted |
+| F-12 | plan amendment: the narrowed checks count MIA plus core | open until installed: `specs/mia/amendments/A-393-note.md` drafted and tried in a scratch clone (`bash tools/apply_amendment_a393.sh --do`) |
 | F-13 | closes with A-392 | **closed**: A-392 installed (`637b49f5`); TC-DEPS-006 and 008 pass on an image built from that commit (`localhost/mia:deps-a392`) |
 | F-14 | runbook line in Deploy | open |
 | F-16 | add the two tests | **closed**: MIA-Kokoro `8c4ab0a` (not pushed; the pin stays `7cf20eb`), `tests/test_default_files.py` 12 OK, both new tests fail on a planted fault, quality gate clean |
 | F-17 | accepted until the merge into `goal/v4`, then one copy stays | open until then |
-| F-2, F-4 to F-9 | not decided | open |
+| F-2, F-6, F-7, F-9 | one amendment batch after the merge into `goal/v4` (D-1064) | open |
+| F-4 | accepted with a deferral record (D-1064) | open: the `TD` is not yet written |
+| F-5 | backlog: stack tests default to the stand-in (D-1064) | open |
+| F-8 | the owner, before the Commit phase (D-1064) | open |
 
