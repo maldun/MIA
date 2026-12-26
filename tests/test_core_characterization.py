@@ -47,7 +47,16 @@ def _whole(name, core_dir):
 
 SKILLS, LIBRARY = _whole("skills", DEFAULT_SKILLS_DIR), _whole("library", DEFAULT_LIBRARY_DIR)
 # the whole folders hold everything: the core's own defaults are not read a second time, so the order of the entries is the one recorded
-skill_store.DEFAULT_SKILLS_DIR = library.DEFAULT_LIBRARY_DIR = library_entries.DEFAULT_NODES_DIR = os.path.join(SKILLS, "no-defaults")
+DEFAULTS = ((skill_store, "DEFAULT_SKILLS_DIR"), (library, "DEFAULT_LIBRARY_DIR"), (library_entries, "DEFAULT_NODES_DIR"))
+
+
+def setUpModule():
+    """only while this module runs: the other modules of the same process need the core's defaults (no mock.patch, scenarios call its stopall)"""
+    for module, name in DEFAULTS:
+        unittest.addModuleCleanup(setattr, module, name, getattr(module, name))
+        setattr(module, name, os.path.join(SKILLS, "no-defaults"))
+
+
 TEXT = "Quick check of the budget: 12 * 1.5 + 3 = 21, so we stay within limits."
 INPUTS = {"research": {"question": "When did the Rivertown Bridge open to traffic?"},
           "plan_question": {"question": "Which is older, the Tarn Museum or the company that built the Rivertown Bridge?"},
@@ -606,6 +615,7 @@ class Characterization(unittest.TestCase):
 
 if __name__ == "__main__":
     if "--print" in sys.argv:
+        setUpModule()
         print("\n".join('    "%s": "%s",' % (s.__name__, digest(s)) for s in SCENARIOS))
     else:
         unittest.main()
