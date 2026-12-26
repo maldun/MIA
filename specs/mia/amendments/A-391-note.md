@@ -1,6 +1,6 @@
 # A-391 (G-V4.KOKORO, Verify F-10 and F-11): the model and the specification hold the core's files and requirements
 
-Proposed by the agent 2026-12-26 (owner's request in chat: add the missing requirements; duplicates are accepted). Status: proposed (the owner installs).
+Proposed by the agent 2026-12-26 (owner's request in chat: add the missing requirements; duplicates are accepted). Status: installed by the owner.
 Install first, then A-392: `bash tools/apply_amendment_a391.sh` (shows the files), then `--do`.
 
 - `architecture.sysml`: the two moved files are named as the core's (F-10); the generated block is written again and holds REQ-KOK-052, 053 (F-11). The large diff is reordering.
