@@ -58,6 +58,9 @@ pip-compile keeps the versions already in the lock; `--upgrade-package NAME==VER
 
 A move to another commit of the core (MIA-Kokoro) is the owner's decision: change the commit in `requirements.txt`, compile the lock, add the row to `specs/mia/core-version.md` with the decision number (`python3 -I tools/check_core_version.py`), and copy a changed schema file of the core to `deploy/db/` (`tests/test_core_package.py`).
 
+An existing venv (for example the test venv) does not move with `pip install -r requirements.lock`: both commits of the core have version `0`, so pip keeps the old one. Move it, from the MIA folder, with that venv's Python (G-V4.KOKORO, Verify F-14):
+`grep -A1 '^mia-kokoro @' requirements.lock > /tmp/core.txt; <venv>/bin/pip install --force-reinstall --no-deps --require-hashes -r /tmp/core.txt`
+
 After a change of `requirements.lock` build the image once with network, from the MIA folder: `podman build --pull=never -f deploy/Containerfile -t localhost/mia:pip-cache .`; the stack test (`tests/test_delivery_on_stack.py`) builds without network and fails until the pip layer is in the cache (D-148, D-150).
 
 ## Incidents
