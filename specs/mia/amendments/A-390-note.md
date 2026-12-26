@@ -1,6 +1,6 @@
 # A-390 (G-V4.KOKORO T-24): protected checks find the files that moved to the core
 
-Proposed by the agent 2026-12-26 (D-1060, D-1061 (3)). Status: proposed (the owner installs).
+Proposed by the agent 2026-12-26 (D-1060, D-1061 (3)). Status: installed by the owner.
 Install: `bash tools/apply_amendment_a390.sh` (shows the diff), then `--do`.
 
 - `tests/helpers/rules_graphs.py`: the converted skills (TR-RULES-004) are built from MIA's and the core's skills; the expected count stays 17.

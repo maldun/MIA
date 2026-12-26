@@ -2,7 +2,7 @@
 
 - step(), data(), transform(), master(), connection(), graph(): small graphs in the stored form, written out in each check (TR-RULES-002).
 - TEXT: the fixed sentence of each rule, word for word from IF-301 v4 (A-170, D-419).
-- converted_skills(): the 15 skill graphs, built at test time from skills/*.md and library/ (TR-RULES-004); fails when fewer than 15 are built.
+- converted_skills(): the 15 skill graphs, built at test time from skills/*.md and library/, MIA's and the core's (TR-RULES-004, D-1061); fails when fewer than 15 are built.
 - old_document_as_graph(doc): a document of the five older rules in the stored form, as prototype round 04 did (cp17_check.to_graph, D-424).
 - check_route(graph): the stand-in of the editor's check route of IF-104 v2: it answers with the rule report (D-416 (2)); a wiring check only (TR-RULES-007).
 """
@@ -99,11 +99,12 @@ def converted_skills():
     from library import Library
     from skill_converter import _latest_nodes
     from skill_store import load_skill
+    from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR
     cwd = os.getcwd()
     os.chdir(REPO)
     try:
         nodes, lib, out = _latest_nodes("library/nodes"), Library("library"), []
-        for path in sorted(glob.glob("skills/*.md")):
+        for path in sorted(glob.glob("skills/*.md") + glob.glob(os.path.join(DEFAULT_SKILLS_DIR, "*.md")), key=os.path.basename):
             skill = load_skill(path)
             found = pipeline_graph.convert({k: v for k, v in lib.resolve(skill["pipeline"], "pipeline").items() if not k.startswith("_")}, nodes, 300)
             out.append((os.path.basename(path), pipeline_graph.bind_skill(found["graph"], nodes, skill, None)))

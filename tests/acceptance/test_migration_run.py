@@ -19,6 +19,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = HERE
@@ -69,6 +70,7 @@ def run_on(test, store, skill="verify_claim", inputs=None, library=LIBRARY, **kw
 def library_copy(test, change):
     """a copy of library/ whose pipeline verify.single@1 is changed by `change(pipeline)`; the graph ID stays verify.single@1"""
     folder = temporary(test, "library-")
+    shutil.copytree(DEFAULT_LIBRARY_DIR, folder, dirs_exist_ok=True)
     shutil.copytree(LIBRARY, folder, dirs_exist_ok=True)
     path = os.path.join(folder, "pipelines", "verify.single", "1.json")
     with open(path, encoding="utf-8") as f:

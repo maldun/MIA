@@ -15,6 +15,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # the core's own files (D-1060, A-390)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = HERE
@@ -80,7 +81,7 @@ class NoWriterLeft(unittest.TestCase):
         runs = tempfile.mkdtemp(prefix="writers-runs-")
         self.addCleanup(shutil.rmtree, runs, True)
         core = Core(SKILLS, Library(LIBRARY), runs)
-        self.assertEqual(len(core.skills.names()), len(glob.glob(os.path.join(SKILLS, "*.md"))))
+        self.assertEqual(len(core.skills.names()), len({os.path.basename(p) for folder in (SKILLS, DEFAULT_SKILLS_DIR) for p in glob.glob(os.path.join(folder, "*.md"))}))
         # When: the writes of the document form are listed and sync_skills runs
         outside = sorted(writers_of_the_document_form() - ALLOWED)
         sync_skills(WorkflowLibrary(Storage(backend)), core)

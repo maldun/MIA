@@ -14,6 +14,7 @@ from builder_common import REPO, builder
 from markers import mark
 import builder_fixtures as fx
 from if_107_builder_result import problems
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
 
 STEPS = ["read", "flag", "chunk", "map", "merge", "collect"]          # REQ-CGB-002, in this order; the map holds the model steps and the checks
 
@@ -76,7 +77,7 @@ class StoredWorkflow(unittest.TestCase):
         and the merge reads what the checks passed.
         Example: the ids of the top-level nodes are read, flag, chunk, map, merge, collect."""
         # Given the library entry of the pipeline
-        path = os.path.join(REPO, "library", "pipelines", "context.build")
+        path = os.path.join(DEFAULT_LIBRARY_DIR, "pipelines", "context.build")
         self.assertTrue(os.path.isdir(path), "the pipeline context.build is not built yet")
         latest = sorted(os.listdir(path), key=lambda n: int(n.split(".")[0]))[-1]
         pipeline = json.load(open(os.path.join(path, latest), encoding="utf-8"))

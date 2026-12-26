@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import unittest
+from mia_kokoro.library_entries import node_entries   # the core's own files (D-1060, A-390)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -38,9 +39,7 @@ LIGHT = {"model": "light", "options": {"temperature": 0}}
 def latest_nodes():
     """{id: node} of the highest version of every shipped node that is not retired (the rule of Toolbox.seed_shipped)"""
     latest = {}
-    for path in sorted(glob.glob(os.path.join(NODES, "*", "*.json"))):
-        with open(path, encoding="utf-8") as handle:
-            node = json.load(handle)
+    for node in node_entries(NODES):
         if node.get("status") != "retired" and node["version"] > latest.get(node["id"], {"version": 0})["version"]:
             latest[node["id"]] = node
     return latest
@@ -52,7 +51,7 @@ class CommonOperations(unittest.TestCase):
         self.addCleanup(ops.reset)
         self.library = TransformLibraryMock()
         self.box = Toolbox(self.library, lambda account: True, EventRecord())
-        self.box.seed_shipped(NODES)
+        self.box.seed_shipped(NODES, with_core=True)
         self.nodes = latest_nodes()
 
     def ok(self, call, what):

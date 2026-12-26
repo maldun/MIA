@@ -8,6 +8,7 @@ import json
 import os
 import sys
 import unittest
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -21,7 +22,7 @@ from markers import mark                                 # noqa: E402
 
 
 def schema_of(node):
-    entry = json.load(open(os.path.join(REPO, "library", "nodes", node, "1.json"), encoding="utf-8"))
+    entry = json.load(open(os.path.join(DEFAULT_LIBRARY_DIR, "nodes", node, "1.json"), encoding="utf-8"))
     return entry["body"]["schema"]
 
 
