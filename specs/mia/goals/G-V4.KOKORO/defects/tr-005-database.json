@@ -1,0 +1,29 @@
+[
+ {
+  "name": "IF-411-01: a notice is not sent to the other instance",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/storage_postgres.py",
+  "old": "self._query(\"SELECT pg_notify(%s, %s)\", (CHANNEL, json.dumps(event)))",
+  "new": "return",
+  "checks": [
+   "tests/acceptance/contract/test_if_411_database_server.py"
+  ]
+ },
+ {
+  "name": "IF-411-02: the second writer of one version is let through",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/storage_postgres.py",
+  "old": " VALUES (%s, %s, %s, %s, %s, %s::jsonb)\",",
+  "new": " VALUES (%s, %s, %s, %s, %s, %s::jsonb) ON CONFLICT DO NOTHING\",",
+  "checks": [
+   "tests/acceptance/contract/test_if_411_database_server.py"
+  ]
+ },
+ {
+  "name": "IF-411-03: two agents share a table of one name",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/storage.py",
+  "old": "return f\"{namespace}.{table}\" if namespace else table",
+  "new": "return table",
+  "checks": [
+   "tests/acceptance/contract/test_if_411_database_server.py"
+  ]
+ }
+]

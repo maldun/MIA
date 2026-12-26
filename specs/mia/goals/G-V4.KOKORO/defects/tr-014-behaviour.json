@@ -1,0 +1,138 @@
+[
+ {
+  "name": "a build changes a module variable (TC-001)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/kokoro_setup.py",
+  "old": "    if settings.get(\"store\", \"files\") == \"files\":\n        return FileBackend(",
+  "new": "    agent_registry._PLANTED = root\n    if settings.get(\"store\", \"files\") == \"files\":\n        return FileBackend(",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_core_services.py"
+  ]
+ },
+ {
+  "name": "a core record is kept per agent (TC-002)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/storage.py",
+  "old": "return self._keys.get(table, table)",
+  "new": "return self._keys.get(table, (self._sets[0].name + \".\" + table) if self._sets else table)",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_core_services.py"
+  ]
+ },
+ {
+  "name": "the graph web part writes an account record (TC-003)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/web/graph_api_v2.py",
+  "old": "    routes = _Routes(backend, store, chosen)\n",
+  "new": "    routes = _Routes(backend, store, chosen)\n    backend.append(\"accounts\", \"planted\", {\"version\": 1, \"author\": \"a\", \"time\": \"2026-01-01T00:00:00Z\", \"doc\": {}})\n",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_web_part.py"
+  ]
+ },
+ {
+  "name": "a route has a rule of its own (TC-004)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/web/graph_api_v2.py",
+  "old": "return self.kept(lambda w: w.save(graph_id, _body(), g.graph_account), graph_id)",
+  "new": "return self.kept(lambda w: w.save(graph_id, dict(_body(), expected_version=None), g.graph_account), graph_id)",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_edit.py"
+  ]
+ },
+ {
+  "name": "the library imports the web part (TC-005)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/workflow_library.py",
+  "old": "        self._restore_moves = 0\n",
+  "new": "        self._restore_moves = 0\n        from .web import stores  # planted\n",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_edit.py"
+  ]
+ },
+ {
+  "name": "the core imports a module of MIA (TC-006, TC-009)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/library.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\nimport behaviour",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_scan.py",
+   "tests/acceptance/kokoro/test_kokoro_own_tests.py"
+  ]
+ },
+ {
+  "name": "a word of MIA is left in the core (TC-008)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/constants.py",
+  "old": "# obtain one at https://mozilla.org/MPL/2.0/.",
+  "new": "# obtain one at https://mozilla.org/MPL/2.0/.\nPLANTED = \"MIA says\"",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_defaults.py"
+  ]
+ },
+ {
+  "name": "an old record is converted on read (TC-010)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/storage.py",
+  "old": "return _copy(versions[-1 if version is None else version - 1])",
+  "new": "return dict(_copy(versions[-1 if version is None else version - 1]), doc={\"converted\": True})",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_references.py"
+  ]
+ },
+ {
+  "name": "a recorded run replays differently (TC-011)",
+  "file": "reproduce.py",
+  "old": "def reproduce(",
+  "new": "def reproduce(*a, **k):\n    return {'reproduced': False, 'divergences': [{'what': 'planted'}]}\n\n\ndef _original(",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_references.py"
+  ]
+ },
+ {
+  "name": "untrusted code has the network (TC-012)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/sandbox.py",
+  "old": "*(\"--unshare-all\", \"--die-with-parent\"",
+  "new": "*(\"--unshare-all\", \"--share-net\", \"--die-with-parent\"",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_trust.py"
+  ]
+ },
+ {
+  "name": "an example of the description is wrong (TC-013)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro-0.dist-info/METADATA",
+  "old": "```output\ndone supported pass\n",
+  "new": "```output\nplanted\n",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_description.py"
+  ]
+ },
+ {
+  "name": "the version is changed without a record (TC-016)",
+  "file": "requirements.txt",
+  "old": "archive/7cf20eb6",
+  "new": "archive/0cf20eb6",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_version.py"
+  ]
+ },
+ {
+  "name": "the version check accepts any commit (TC-016)",
+  "file": "tools/check_core_version.py",
+  "old": "return None\n    return \"%s names %s",
+  "new": "return None\n    return None and \"%s names %s",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_version.py"
+  ]
+ },
+ {
+  "name": "MIA's model requests change in the pipeline (TC-017)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/pipeline.py",
+  "old": "messages.append({\"role\": \"user\", \"content\": prompt})",
+  "new": "messages.append({\"role\": \"user\", \"content\": prompt + \" planted\"})",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_references.py"
+  ]
+ },
+ {
+  "name": "MIA's model requests change in the model client (TC-017)",
+  "file": ".venv/lib/python3.12/site-packages/mia_kokoro/pipeline_model.py",
+  "old": "messages=messages,",
+  "new": "messages=list(messages) + [{'role': 'user', 'content': 'planted'}],",
+  "checks": [
+   "tests/acceptance/kokoro/test_kokoro_references.py"
+  ]
+ }
+]
