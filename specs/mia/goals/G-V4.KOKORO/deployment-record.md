@@ -26,5 +26,5 @@
 
 ## Open
 - The owner's pushes: MIA-Kokoro `main` is 2 commits ahead of GitHub (not part of the pin).
-- F-8 (status headers, `Frozen:` marks) is still with the owner.
+- F-8 (status headers, `Frozen:` marks): accepted by the owner as is (D-1065).
 - REQ-KOK-048 (TC-KOK-014) needs a person, in Validate.
