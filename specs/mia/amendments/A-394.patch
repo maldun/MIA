@@ -1,0 +1,1372 @@
+diff --git a/specs/mia/goals/G-V4.KOKORO/requirements.md b/specs/mia/goals/G-V4.KOKORO/requirements.md
+index 268fb850..1fdc156c 100644
+--- a/specs/mia/goals/G-V4.KOKORO/requirements.md
++++ b/specs/mia/goals/G-V4.KOKORO/requirements.md
+@@ -1,743 +1,4 @@
+-# Requirements: G-V4.KOKORO (low level, the boundary of the core)
++# Requirements: G-V4.KOKORO
+ 
+-**Top-level spec:** `top-level-spec.md` (FR-112 to FR-121, NFR-027 to NFR-030, NFR-034, STAB-005, STAB-006)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-020, Approved 2026-12-13)   **Status:** Draft, 2026-12-13 (Plan step 1b, written by the agent for the owner's review by group)
+-
+-<!-- What this file holds: the requirements of the boundary of the core (the six interfaces IF-406 to IF-411 of A-321, IF-102 v10, IF-203 v5), of its independence, of what is stored and replayed, and of its quality. The behaviour of MIA does not change (D-961), so there are no requirements for what the core already does; those stay in the nodes of `specs/mia/nodes/` and move with the code (D-964). Interface requirements in the owner nodes' files and the port defs in the model wait for REPO, where the node tree is cut again (D-978 (10)); here the subject is the part of the cut (`KokoroCore`, `KokoroGraphWebPart` of `specs/mia/model/MIA_Nodes.sysml`).
+-     Basis: contracts/IF-406 to IF-411, IF-102 v10 and IF-203 v5 (installed, A-321), the contract suites (22 checks), the prototype round 01 and its import scan, findings 1 to 14, decisions D-961 to D-978.
+-     Binding is not set here: the binding pass (step 6 of the plan) decides which of them are fixed (all with a contract check are fixed candidates). `Verified by` of the behaviour checks is filled in step 3b, when the checks have their IDs; until then the field says so. -->
+-
+-## Terms
+-| Term | Meaning |
+-|---|---|
+-| core | the Python package `mia_kokoro`: what MIA and any other agent use, without MIA's persona, chat, voice, character or web page |
+-| agent | a program that uses the core in its own process: MIA, the hello agent |
+-| AgentParts | the one value an agent hands to the set-up: its name, record tables, functions and evaluation targets (IF-407) |
+-| name space | the agent's name as the prefix of its own records on a shared store; the empty name space keeps the plain table names (MIA, FR-118) |
+-| own record, core record | a record of a table an agent registered, kept apart per agent; a record of a table of the core (graphs, versions, edit records, trust marks, context graphs), shared |
+-| set-up | the one call that builds the core's services from settings and parts (IF-406) |
+-| graph web part | the optional part of the core that serves the graph pages and routes behind the agent's access check (IF-410) |
+-| model turn | the one place in the queue of calls to the model server; a chat call is served before background calls (IF-409) |
+-
+-## Groups
+-| Order | Group | What it covers | Review | Requirements |
+-|---|---|---|---|---|
+-| 1 | SU | Set-up: One call builds the services from the settings and the agent's parts; wrong settings open nothing; builds share nothing; the store setting (HR-002, HR-003; IF-406) | accept – internal wiring, shown by contract checks | REQ-KOK-001, REQ-KOK-002, REQ-KOK-003, REQ-KOK-004, REQ-KOK-005 |
+-| 2 | RG | Registration and name spaces: An agent's parts as one value; refused clashes; own records apart per agent, core records shared; MIA keeps her names; notices (HR-003, HR-008, HR-009; IF-407, IF-411) | discuss – MIA's stored data and several agents on one store (users of the store feel it) | REQ-KOK-006, REQ-KOK-007, REQ-KOK-008, REQ-KOK-009, REQ-KOK-010, REQ-KOK-011, REQ-KOK-012, REQ-KOK-013, REQ-KOK-014, REQ-KOK-015 |
+-| 3 | CX | Context graphs: Build, confirm, read with budget and order; refused builds; plain failures (HR-006; IF-408) | accept – shown by contract checks | REQ-KOK-016, REQ-KOK-017, REQ-KOK-018, REQ-KOK-019 |
+-| 4 | MA | Model access: Chat and usage, an unreachable server, chat before background, profiles as one value (HR-002; IF-409) | accept – shown by contract checks | REQ-KOK-020, REQ-KOK-021, REQ-KOK-022, REQ-KOK-023, REQ-KOK-024, REQ-KOK-025 |
+-| 5 | AC | Access check of the graph web part: The owner writes, others read, no account, the agent decides who is owner, no accounts in the core (HR-010; IF-410) | discuss – what users of the graph pages observe | REQ-KOK-026, REQ-KOK-027, REQ-KOK-028, REQ-KOK-029, REQ-KOK-030 |
+-| 6 | ED | Edit semantics: One implementation, the same refusals for every caller, no web module in the library (HR-004, HR-006; IF-203 v5) | discuss – what a user of the graph pages and a second agent observe | REQ-KOK-031, REQ-KOK-032, REQ-KOK-033 |
+-| 7 | IM | Independence and defaults: One package in the same process, no import of an agent or web module, no Flask outside the graph web part, MIA's defaults replaceable, the core's tests run without MIA (HR-001, HR-004, HR-005, HR-018) | accept – internal structure, shown by the import scan | REQ-KOK-034, REQ-KOK-035, REQ-KOK-036, REQ-KOK-037, REQ-KOK-038, REQ-KOK-039 |
+-| 8 | DA | Stored data, replay and trust: Old records read unchanged, recorded runs replay, the trust rules for every agent, the trust property in the description (HR-007, HR-008, HR-014) | discuss – what the owner's stored data and security observe | REQ-KOK-040, REQ-KOK-041, REQ-KOK-042, REQ-KOK-043, REQ-KOK-044, REQ-KOK-045 |
+-| 9 | QV | Quality, description and version: The DEP-5 checks run clean, the configuration is protected, the developer description and its examples, one named version of the core (HR-011, HR-012, HR-013) | discuss – the owner's standard and the version rule | REQ-KOK-046, REQ-KOK-047, REQ-KOK-048, REQ-KOK-049, REQ-KOK-050, REQ-KOK-051 |
+-
+-## Group SU – Set-up
+-
+-### REQ-KOK-001 – Services from one set-up call
+-- Level: low   Subject: KokoroCore
+-- Group: SU
+-- Text: When an agent calls the set-up with its settings and its parts, the core shall return its services ready to use.
+-- Rationale: refines HR-002: no agent builds a service itself (finding 5); IF-406 golden 1.
+-- Parent: HR-002
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: on a scripted model and an agent with one table `notes`: the services run a skill (answer "hello") and put a record (version 1) (exact)
+-- Verified by: TC-IF-406-01
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-002); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-002 – A wrong store setting opens nothing
+-- Level: low   Subject: KokoroCore
+-- Group: SU
+-- Text: If the settings name a database store without an address, or a store that is neither files nor database, then the core shall refuse them with a ValueError before it opens anything.
+-- Rationale: refines HR-002; IF-406 golden 2: a half-built core is worse than none.
+-- Parent: HR-002
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: settings {store: database} and {store: tape}: a ValueError each; no file, connection or thread exists afterwards (exact)
+-- Verified by: TC-IF-406-02
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-002); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-003 – Two builds share nothing
+-- Level: low   Subject: KokoroCore
+-- Group: SU
+-- Text: When two services are built in one process, the core shall keep each build's functions, tables and state apart from the other's.
+-- Rationale: refines HR-003: no module-level variable holds an agent's parts (D-973); IF-406 golden 3.
+-- Parent: HR-003
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: two builds with agents "ping" and "pong": the first sees only "ping", the second only "pong" (exact)
+-- Verified by: TC-IF-406-03
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-003); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-004 – A table named like a core table is refused
+-- Level: low   Subject: KokoroCore
+-- Group: SU
+-- Text: If an agent's table set defines a table named like a table of the core, then the set-up shall refuse it with a ValueError that names the clash.
+-- Rationale: refines HR-003 and HR-009: the core's tables are shared, an agent cannot take one over; IF-406 golden 4.
+-- Parent: HR-003
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: a set that defines `graphs`: ValueError whose text contains "tables of another set" (exact)
+-- Verified by: TC-IF-406-04
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-003); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-005 – The set-up changes no other module's state
+-- Level: low   Subject: KokoroCore
+-- Group: SU
+-- Text: While the set-up runs, the core shall not change a variable of any module other than the services it returns.
+-- Rationale: refines HR-003 (D-973): the prototype's set-up switched two by-name defaults off; the defaults are gone, so nothing is switched.
+-- Parent: HR-003
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: after two builds in one process the module variables of `storage`, `agent_registry` and `common_operations` equal their values before the first build (equality of a snapshot)
+-- Binding: fixed
+-- Verified by: TC-KOK-001
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-003); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-## Group RG – Registration and name spaces
+-
+-### REQ-KOK-006 – One value for what an agent brings
+-- Level: low   Subject: KokoroCore
+-- Group: RG
+-- Text: The core shall take an agent's name, record tables, functions and evaluation targets as one AgentParts value.
+-- Rationale: refines HR-003; IF-407; the prototype's `agent_registry.AgentParts`.
+-- Parent: HR-003
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: an agent with table `notes` (needs a field `text`) and function `echo`: a record with the field is version 1, one without is `invalid`, the registry lists `echo` (exact)
+-- Verified by: TC-IF-407-01
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-003); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-007 – A table of another set is refused
+-- Level: low   Subject: KokoroCore
+-- Group: RG
+-- Text: If two table sets of one set-up define a table of the same name, then the core shall refuse the second with a ValueError.
+-- Rationale: refines HR-003; IF-407 golden 2.
+-- Parent: HR-003
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: sets `a` and `b` both with `notes`: ValueError for `b` (exact)
+-- Verified by: TC-IF-407-02
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-003); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-008 – Two agents keep their own records apart
+-- Level: low   Subject: KokoroCore
+-- Group: RG
+-- Text: While two agents share one store, the core shall keep the records of a table of one name of each agent apart.
+-- Rationale: refines HR-009 (D-972): the same table name and record id for two agents are two records; IF-407 golden 3.
+-- Parent: HR-009
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: agents anna and ben, table `memory`, record `m1` written by both with different documents: each reads its own (exact)
+-- Verified by: TC-IF-407-03, TC-IF-411-03
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-009); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-009 – The core's records are shared
+-- Level: low   Subject: KokoroCore
+-- Group: RG
+-- Text: While two agents share one store, the core shall give both the same graphs, versions, edit records and trust marks.
+-- Rationale: refines HR-009: shared records are what lets agents work on one graph (FR-121).
+-- Parent: HR-009
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: a graph saved through anna's services is read as the same version through ben's services (exact)
+-- Verified by: TC-KOK-002
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-009); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-010 – A change notice goes to the owner of the table
+-- Level: low   Subject: KokoroCore
+-- Group: RG
+-- Text: When an agent's own record changes, the core shall deliver the change notice to that agent only.
+-- Rationale: refines HR-009; IF-407 golden 3 (ben is told of his own write only), IF-411 golden 1 (two instances hear each other).
+-- Parent: HR-009
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: anna writes `memory` `m1` and a graph: ben's listener hears the graph and not `m1` (exact)
+-- Verified by: TC-IF-407-03, TC-IF-411-01
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-009); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-011 – MIA keeps her record names
+-- Level: low   Subject: KokoroCore
+-- Group: RG
+-- Text: Where an agent sets the empty name space, the core shall keep that agent's records under the plain table names.
+-- Rationale: refines HR-008 and HR-009 (D-972, FR-118): MIA's stored data are read and written as before, nothing converted.
+-- Parent: HR-008
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: MIA's set with the empty name space stores `memory` `m1` under the name `memory`; another agent's `memory` is stored under a prefixed name (exact)
+-- Verified by: TC-IF-407-04
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-008); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-012 – The same agent twice is ignored
+-- Level: low   Subject: KokoroCore
+-- Group: RG
+-- Text: If an agent's parts are registered twice under one name, then the core shall keep the first and ignore the second.
+-- Rationale: refines HR-003; IF-407 golden 4.
+-- Parent: HR-003
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: two parts named "x" with functions `one` and `two`: the registry lists `one` only (exact)
+-- Verified by: TC-IF-407-04
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-003); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-013 – Two instances on one database hear each other
+-- Level: low   Subject: KokoroCore
+-- Group: RG
+-- Text: While two core instances use one database server, the core shall deliver a notice published by one to the listener of the other.
+-- Rationale: refines HR-009 (D-971: the server sits outside every agent); IF-411 golden 1.
+-- Parent: HR-009
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: a notice published through one backend reaches the listener of the other within 3 seconds (3 s)
+-- Verified by: TC-IF-411-01
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-009); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-014 – A change notice of a core record goes to every agent
+-- Level: low   Subject: KokoroCore
+-- Group: RG
+-- Text: When a core record changes, the core shall deliver the change notice to every agent.
+-- Rationale: refines HR-009; IF-411 golden 1 and IF-102 v10: the core's records are shared, so are their notices.
+-- Parent: HR-009
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: anna saves a graph: ben's listener hears it (exact)
+-- Binding: fixed
+-- Verified by: TC-IF-407-03
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-009); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-015 – The second writer of one version is refused
+-- Level: low   Subject: KokoroCore
+-- Group: RG
+-- Text: If two writers append the same version of one record to a database store, then the core shall refuse the second with a conflict and keep exactly one version.
+-- Rationale: refines HR-009 and FR-118 (one store for several agents and instances, the stored versions never change); IF-411 golden 2.
+-- Parent: HR-009
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: two appends of version 1 of record `r`: the second is a `conflict` and the record has exactly one version (exact)
+-- Verified by: TC-IF-411-02
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-009); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-## Group CX – Context graphs
+-
+-### REQ-KOK-016 – A build proposes and confirms nothing by itself
+-- Level: low   Subject: KokoroCore
+-- Group: CX
+-- Text: When a builder run finishes, the core shall keep every item of the run out of the context read until that item is confirmed.
+-- Rationale: refines HR-006 and FR-112; IF-408 golden 1.
+-- Parent: HR-006
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: a 3-line document: 3 proposals, 0 items read; after confirming one, exactly that one is read (exact)
+-- Verified by: TC-IF-408-01
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-006); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-017 – A refused build starts no run
+-- Level: low   Subject: KokoroCore
+-- Group: CX
+-- Text: If a build names a document type, a graph or a model that the builder refuses, then the core shall refuse it and start no run.
+-- Rationale: refines FR-112; IF-408 golden 2.
+-- Parent: HR-006
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: a document type the builder refuses, an unknown graph, a graph that is not a context graph, a model other than light or full: status 422, 404, 404, 422 and no run exists (exact)
+-- Verified by: TC-IF-408-02
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-006); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-018 – The context read keeps its budget and order
+-- Level: low   Subject: KokoroCore
+-- Group: CX
+-- Text: When a context graph is read with a question and a token budget, the core shall return the confirmed items by word overlap with the question, within the smaller of the two budgets.
+-- Rationale: refines FR-112; IF-408 golden 3.
+-- Parent: HR-006
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: items of 3, 1 and 3 tokens and the question "red apple": order apple, red, pear with 7 tokens; budget 2 gives no item and 0 tokens (exact)
+-- Verified by: TC-IF-408-03
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-006); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-019 – A read or build that cannot run fails plainly
+-- Level: low   Subject: KokoroCore
+-- Group: CX
+-- Text: If a context graph does not exist or no builder is set, then the core shall fail the call with a plain error and leave the graph as it was.
+-- Rationale: refines FR-112; IF-408 golden 4.
+-- Parent: HR-006
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: a read of `nowhere`: ValueError; a build with no builder: the run is `failed` with `no_builder`, and the graph keeps version 1 (exact)
+-- Verified by: TC-IF-408-04
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-006); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-## Group MA – Model access
+-
+-### REQ-KOK-020 – Chat and usage
+-- Level: low   Subject: KokoroCore
+-- Group: MA
+-- Text: When an agent calls the model access, the core shall return the text of the reply, and with the usage call also the counts of tokens in and out.
+-- Rationale: refines FR-115 and HR-002; IF-409 golden 1.
+-- Parent: HR-002
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: reply "hello": chat gives "hello"; chat_with_usage adds `tokens_in` and `tokens_out`; a named model is the model of the call (exact)
+-- Verified by: TC-IF-409-01
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-002); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-021 – An unreachable model server is named
+-- Level: low   Subject: KokoroCore
+-- Group: MA
+-- Text: If the model server does not answer, then the core shall raise ModelServerUnreachable with the plain sentence for the user.
+-- Rationale: refines FR-115; IF-409 golden 2: a failed call must not block the next one.
+-- Parent: HR-002
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: after the failure a turn is acquired and released at once; nobody is waiting (exact)
+-- Verified by: TC-IF-409-02
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-002); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-022 – A chat call is served before background calls
+-- Level: low   Subject: KokoroCore
+-- Group: MA
+-- Text: While one call holds the model turn and a background call and a chat call wait, the core shall serve the chat call first.
+-- Rationale: refines FR-115 (FR-112 chat comes before background work); IF-409 golden 3.
+-- Parent: HR-002
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: holder; background b1 waits, then chat c1 waits: on release the order is c1, b1 (exact; waits on queue state, not on time)
+-- Verified by: TC-IF-409-03
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-002); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-023 – Model profiles are one value
+-- Level: low   Subject: KokoroCore
+-- Group: MA
+-- Text: The core shall offer the model profiles as one value with lookup, current and switch.
+-- Rationale: refines HR-002 and D-975 (seam 3): one source for the profiles, no copy in the chat part; IF-409 golden 4.
+-- Parent: HR-002
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: lookup of `nope` gives None; switch("nope") raises ValueError and current is unchanged; switch("full") makes current the full profile (exact)
+-- Verified by: TC-IF-409-04
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-002); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-024 – A failed call frees the model turn
+-- Level: low   Subject: KokoroCore
+-- Group: MA
+-- Text: When a model call ends in failure, the core shall free the model turn.
+-- Rationale: refines FR-115; IF-409 golden 2: a failed call must not block the next one.
+-- Parent: HR-002
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: after the failure a turn is acquired and released at once; nobody is waiting (exact)
+-- Verified by: TC-IF-409-02
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-002); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-025 – A switch to an unknown profile changes nothing
+-- Level: low   Subject: KokoroCore
+-- Group: MA
+-- Text: If a switch names an unknown profile, then the core shall refuse it and keep the current profile.
+-- Rationale: refines HR-002; IF-409 golden 4.
+-- Parent: HR-002
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: switch("nope") raises ValueError and current is unchanged; switch("full") makes current the full profile (exact)
+-- Verified by: TC-IF-409-04
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-002); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-## Group AC – Access check of the graph web part
+-
+-### REQ-KOK-026 – An owner writes and another account reads
+-- Level: low   Subject: KokoroGraphWebPart
+-- Group: AC
+-- Text: Where the graph web part is on, the graph web part shall refuse a change of a graph by an account that is not an owner of the agent.
+-- Rationale: refines HR-010 and FR-120; IF-410 golden 1.
+-- Parent: HR-010
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: anna (owner) write 200; ben read 200; ben write 403 `not_owner` (exact)
+-- Verified by: TC-IF-410-01
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-010); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-027 – No account is not logged in
+-- Level: low   Subject: KokoroGraphWebPart
+-- Group: AC
+-- Text: If a request has no account, then the graph web part shall answer 401 `not_logged_in`.
+-- Rationale: refines HR-010; IF-410 golden 2.
+-- Parent: HR-010
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: {"account": None} and {}: 401 `not_logged_in` for a read and for a write (exact)
+-- Verified by: TC-IF-410-02
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-010); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-028 – A change of owner takes effect at once
+-- Level: low   Subject: KokoroGraphWebPart
+-- Group: AC
+-- Text: When the agent makes an account an owner, the graph web part shall allow that account's next write.
+-- Rationale: refines HR-010; IF-410 golden 3: the agent decides who is owner, the core asks each time.
+-- Parent: HR-010
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: ben write 403, then ben added to the owners, ben write 200 (exact)
+-- Verified by: TC-IF-410-03
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-010); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-029 – The core keeps no accounts
+-- Level: low   Subject: KokoroGraphWebPart
+-- Group: AC
+-- Text: The graph web part shall ask the agent's access check for every request.
+-- Rationale: refines HR-010 (D-963): the one arrow from the core to the agent is the access check.
+-- Parent: HR-010
+-- Priority: Must
+-- Verification method: Inspection and test
+-- Acceptance criterion: the part's code imports no accounts module and stores no account, password or session; a request with a check that always denies is denied for every account (exact)
+-- Verified by: TC-KOK-003
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-010); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-030 – A failing access check changes nothing
+-- Level: low   Subject: KokoroGraphWebPart
+-- Group: AC
+-- Text: If the agent's access check fails, then the graph web part shall answer 500 `check_failed` and change nothing.
+-- Rationale: refines HR-010; IF-410 golden 2.
+-- Parent: HR-010
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: a check that raises: 500 and the stored graph keeps its version (exact)
+-- Verified by: TC-IF-410-02
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-010); Verified by from the contract suite A-321; Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-## Group ED – Edit semantics
+-
+-### REQ-KOK-031 – One implementation of the edit semantics
+-- Level: low   Subject: KokoroCore
+-- Group: ED
+-- Text: The core shall hold one implementation of the check, derive, apply, playback and restore of a graph change, which the routes of the graph web part call.
+-- Rationale: refines HR-006 (finding 2); IF-203 v5.
+-- Parent: HR-006
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: the same change sent as a route request and as a core call gives the same version, the same refusal and the same record of changes (exact, `same_change_both_ways.py` of the prototype)
+-- Verified by: TC-KOK-004
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-006); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-032 – A refusal is the same whoever asks
+-- Level: low   Subject: KokoroCore
+-- Group: ED
+-- Text: If a graph change is refused, then the core shall give the refusal of IF-104 v3 with the same code and fields to a route and to a direct call.
+-- Rationale: refines HR-006 and FR-116; IF-203 v5: `conflict` with `current`, `unknown_kind`, `not_editable`, `invalid`, `rules_broken`.
+-- Parent: HR-006
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: a stale `expected_version` gives `conflict` with `current` through both; a graph with an edge between two data steps gives `rules_broken` with the same rule through both (exact)
+-- Verified by: TC-KOK-004
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-006); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-033 – The library restores a graph without the web module
+-- Level: low   Subject: KokoroCore
+-- Group: ED
+-- Text: When a stored graph is restored from a snapshot, the core shall restore it without importing a module of the web part.
+-- Rationale: refines HR-004 and HR-006 (finding 2: `workflow_library.py` imported `graph_api_v2`).
+-- Parent: HR-004
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: restore of a snapshot on the core alone, with the web module blocked from import: the graph is restored as a new version (exact)
+-- Verified by: TC-KOK-005
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-004); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-## Group IM – Independence and defaults
+-
+-### REQ-KOK-034 – The core is one package used in the same process
+-- Level: low   Subject: KokoroCore
+-- Group: IM
+-- Text: The core shall be the Python package `mia_kokoro` that an agent imports and calls without a service of its own between them.
+-- Rationale: refines HR-001 (D-962, D-966).
+-- Parent: HR-001
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: `import mia_kokoro` in a fresh interpreter gives the set-up; a call runs a workflow in that process, no socket is opened (exact)
+-- Verified by: TC-KOK-007
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-001); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-035 – No import of an agent or web module
+-- Level: low   Subject: KokoroCore
+-- Group: IM
+-- Text: The code of `mia_kokoro` shall not import a module of MIA's agent or web part, directly or inside a function body.
+-- Rationale: refines HR-004 and NFR-027; today's holes are `chat_log`, `behaviour`, `persona`, `skill_digest`, `digest_score`, `record_tables` and `graph_api_v2` (finding 3, 6, 2).
+-- Parent: HR-004
+-- Priority: Must
+-- Verification method: Analysis
+-- Acceptance criterion: the import scan (static and in function bodies, also names loaded by string) over the package finds 0 such modules (exact)
+-- Verified by: TC-KOK-006
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-004); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-036 – No web framework outside the graph web part
+-- Level: low   Subject: KokoroCore
+-- Group: IM
+-- Text: The code of `mia_kokoro` outside the graph web part shall not import Flask.
+-- Rationale: refines HR-004 and D-963: the graph web part is optional, so a core without it needs no web framework.
+-- Parent: HR-004
+-- Priority: Must
+-- Verification method: Analysis and test
+-- Acceptance criterion: the import scan finds 0 modules importing Flask outside the graph web part; the hello agent runs with Flask not installed (exact)
+-- Verified by: TC-KOK-006
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-004); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-037 – A default that names MIA is replaceable
+-- Level: low   Subject: KokoroCore
+-- Group: IM
+-- Text: Where the core has a default that names MIA, it shall take the value from the agent's settings.
+-- Rationale: refines HR-005 and D-974 (FR-114 relaxed): a name, an author or a fallback text may stay as a default when every agent can replace it.
+-- Parent: HR-005
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: each default in the list of finding 6 is changed by a setting, and the changed value is the one used (exact)
+-- Verified by: TC-KOK-008
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-005); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-038 – Another agent sees none of MIA's defaults
+-- Level: low   Subject: KokoroCore
+-- Group: IM
+-- Text: While an agent other than MIA runs on the core, no text, name or table of MIA shall appear in its results, records or logs.
+-- Rationale: refines HR-005 and FR-114: the hello agent is the witness.
+-- Parent: HR-005
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: the hello agent's run (store, workflow, graph change, context, evaluation): 0 occurrences of MIA's words from the finding 6 list in its output and records (exact)
+-- Verified by: TC-KOK-008
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-005); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-039 – The core's own tests run without MIA
+-- Level: low   Subject: KokoroCore
+-- Group: IM
+-- Text: When the tests of `mia_kokoro` run, they shall run without any module of MIA's agent or web part on the import path.
+-- Rationale: refines HR-018 (OC-4): a change or removal of MIA's persona, chat, voice or page needs no change in the core.
+-- Parent: HR-018
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: the core's test suite passes with MIA's modules removed from the path (exact: same number of tests run and passed)
+-- Verified by: TC-KOK-009
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-018); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-## Group DA – Stored data, replay and trust
+-
+-### REQ-KOK-040 – Records written before the separation are read unchanged
+-- Level: low   Subject: KokoroCore
+-- Group: DA
+-- Text: When the core reads a record written before the separation, the core shall read it under its old table name and in its old form.
+-- Rationale: refines HR-008 and FR-118 (STAB-005): the table names and the store layout do not change in KOKORO (D-964).
+-- Parent: HR-008
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: a copy of MIA's living store read through the core: every record compares equal to the same record read before the separation, and the store files are byte-equal after the read (exact, record by record)
+-- Verified by: TC-KOK-010
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-008); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-041 – A recorded run replays to its recorded result
+-- Level: low   Subject: KokoroCore
+-- Group: DA
+-- Text: When a run recorded before the separation is replayed, the core shall give the recorded result.
+-- Rationale: refines HR-014 and NFR-028: only runs with stored texts replay (research §9).
+-- Parent: HR-014
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: every replayable recorded run of the corpus gives its recorded result (exact)
+-- Verified by: TC-KOK-011
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-014); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-042 – The trust rules apply to every agent
+-- Level: low   Subject: KokoroCore
+-- Group: DA
+-- Text: The core shall apply the trust rules (trusted, untrusted, internet, budgets) to the runs of every agent.
+-- Rationale: refines HR-007 and FR-117 (NFR-030).
+-- Parent: HR-007
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: an untrusted transform of the hello agent has no internet and stays within its budgets (exact)
+-- Verified by: TC-KOK-012
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-007); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-043 – The description names the trusted-code property
+-- Level: low   Subject: KokoroCore
+-- Group: DA
+-- Text: The core's developer description shall state that a transform the owner marks trusted runs with the agent's own rights.
+-- Rationale: refines HR-007 and HR-013 (finding 8: `exec` in the process; SC-09, CON-6).
+-- Parent: HR-007
+-- Priority: Must
+-- Verification method: Inspection
+-- Acceptance criterion: the description contains that statement in the chapter on trust (inspection, exact words listed in the test requirement)
+-- Verified by: TC-KOK-013
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-007); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-044 – A run that was not replayable is named
+-- Level: low   Subject: KokoroCore
+-- Group: DA
+-- Text: If a recorded run was not replayable before the separation, then the core shall name it as not replayable.
+-- Rationale: refines HR-014 and NFR-028: only runs with stored texts replay (research §9).
+-- Parent: HR-014
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: a run recorded without stored texts is named not replayable (exact)
+-- Verified by: TC-KOK-011
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-014); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-045 – Trusted code can be switched off
+-- Level: low   Subject: KokoroCore
+-- Group: DA
+-- Text: Where an agent switches trusted code off, the core shall refuse every trusted transform of that agent.
+-- Rationale: refines HR-007: an agent decides whether trusted code runs at all.
+-- Parent: HR-007
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: with trusted code switched off a trusted transform is refused (exact)
+-- Verified by: TC-KOK-012
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-007); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-## Group QV – Quality, description and version
+-
+-### REQ-KOK-046 – The quality checks run clean on the package
+-- Level: low   Subject: KokoroCore
+-- Group: QV
+-- Text: The code of `mia_kokoro` shall pass every automatic check of the standard in every task and in Verify, with no finding, no raised limit and no exception other than the per-file exceptions of amendment A-368 and the run of a trusted transform's code as a function object in `mia_kokoro/toolbox.py` (amendment A-370).
+-- Rationale: refines HR-012 and NFR-034 (D-977, OC-3): the tools are those of DEP-5.
+-- Parent: HR-012
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: the one check command over `mia_kokoro` gives 0 findings with the configuration files as installed; their only exceptions are the per-file ones of A-368, and no file lists a per-line exception; apart from the sandbox runner of A-368, the package runs code from a text at one place only, the trusted transform in `toolbox.py` (exact)
+-- Verified by: TC-KOK-015
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-012); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14; A-368 2026-12-22, text and acceptance criterion: the per-file exceptions of A-368 (S311, S603, S108 and B108, S102 and B102, one named file each) are allowed, because these findings are the purpose of the code (drafted by the agent; in force when the owner installs A-368); A-370 2026-12-22, text and acceptance criterion: the run of a trusted transform's code is a listed exception. The checks do not report it, because the code is run as a function object and not by `exec`; it runs in the MIA process (SC-09 accepted), only for trusted transforms (owner 2026-12-22; drafted by the agent; in force when the owner installs A-370)
+-
+-### REQ-KOK-047 – The quality configuration is protected
+-- Level: low   Subject: KokoroCore
+-- Group: QV
+-- Text: The core's quality checks shall use only configuration files that an owner's amendment installed.
+-- Rationale: refines HR-012 (the implementation skill's deny rules): an agent cannot lift the limit it is measured against (P9).
+-- Parent: HR-012
+-- Priority: Must
+-- Verification method: Inspection
+-- Acceptance criterion: the files are in the protected set of the project's settings, no agent edit of them exists, and a diff against the installed amendment shows 0 changes at Verify (exact)
+-- Verified by: TC-KOK-015
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-012); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-048 – A description that is enough to build an agent
+-- Level: low   Subject: KokoroCore
+-- Group: QV
+-- Text: The core shall come with a developer description of its set-up, its registration, its ports and its trust property.
+-- Rationale: refines HR-013 and NFR-029.
+-- Parent: HR-013
+-- Priority: Must
+-- Verification method: Demonstration
+-- Acceptance criterion: a developer who has read only the description builds the hello agent (OC-2); the description names IF-406 to IF-411 (inspection and the hello agent's run)
+-- Verified by: TC-KOK-014
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-013); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-049 – The examples of the description run as written
+-- Level: low   Subject: KokoroCore
+-- Group: QV
+-- Text: When an example of the developer description is run as written, the core shall give the result the description states.
+-- Rationale: refines HR-013: an example that does not run is worse than none.
+-- Parent: HR-013
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: each example of the description is run by a script and its output equals the stated one (exact)
+-- Verified by: TC-KOK-013
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-013); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-050 – MIA names one version of the core
+-- Level: low   Subject: KokoroCore
+-- Group: QV
+-- Text: Where the core is used from the repository MIA-Kokoro, MIA shall name exactly one version of it by a tag or commit.
+-- Rationale: refines HR-011 and FR-119 (stage 2: https://github.com/maldun/MIA-Kokoro.git).
+-- Parent: HR-011
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: MIA's dependency file names one tag or commit; the core reports the same version at run time (equality)
+-- Verified by: TC-KOK-016
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-011); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-051 – MIA moves to another version only on purpose
+-- Level: low   Subject: KokoroCore
+-- Group: QV
+-- Text: When MIA moves to another version of the core, the move shall be an owner's decision recorded in the repository.
+-- Rationale: refines HR-011 (STAB-005): no silent update.
+-- Parent: HR-011
+-- Priority: Must
+-- Verification method: Inspection and test
+-- Acceptance criterion: a change of the named version without a decision record is reported by the stage check (exact)
+-- Verified by: TC-KOK-016
+-- Status: Approved
+-- History: G-V4.KOKORO Plan step 1b, 2026-12-13, new (basis: HR-011); Verified by filled in step 3b (2026-12-13); Approved by Mal'Dun Finsterschreck, executed by Claude at their request on 2026-12-14
+-
+-### REQ-KOK-052 – The core brings the files its parts use
+-- Level: low   Subject: KokoroCore
+-- Group: QV
+-- Text: The core shall contain the skills, pipelines, nodes and data that its context builder, extraction and verification use.
+-- Rationale: refines HR-002 and HLS Q-7 (default: files the core's parts use go with the core); defect found in the parent's Verify (F-3).
+-- Parent: HR-002
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: an agent built from the installed core and no file of MIA builds, confirms and reads a context graph, extracts with `extract.rules` and verifies with `verify.single` on a scripted model (exact); no file listed in `core-default-files.md` remains in MIA
+-- Binding: fixed
+-- Verified by: TC-KOK-020
+-- Status: Approved
+-- History: 2026-12-25, new (parent Verify F-3; A-379); Approved confirmed in Emacs on 2026-12-25
+-
+-### REQ-KOK-053 – An agent's own entries beside the core's
+-- Level: low   Subject: KokoroCore
+-- Group: QV
+-- Text: When an agent names its own skill and library directories, the core shall offer the entries of those directories together with its default entries.
+-- Rationale: refines HR-002: MIA keeps her entries and takes the core's from the core.
+-- Parent: HR-002
+-- Priority: Must
+-- Verification method: Test
+-- Acceptance criterion: an agent with one skill and one pipeline of its own gets both and every default entry (exact)
+-- Binding: fixed
+-- Verified by: TC-KOK-020
+-- Status: Approved
+-- History: 2026-12-25, new (parent Verify F-3; A-379); Approved confirmed in Emacs on 2026-12-25
++Moved (A-394, 2026-12-26): REQ-KOK-001 to 053 are in `specs/mia/nodes/N-7-kokoro-core/requirements.md`, with their terms and groups.
++The text as the goal had it is in the history of this file. `top-level-spec.md`, `high-level-spec.md`, `plan.md` and the reports stay here.
+diff --git a/specs/mia/goals/G-V4.KOKORO/test-requirements.md b/specs/mia/goals/G-V4.KOKORO/test-requirements.md
+index 97e9cbb0..dbe4f738 100644
+--- a/specs/mia/goals/G-V4.KOKORO/test-requirements.md
++++ b/specs/mia/goals/G-V4.KOKORO/test-requirements.md
+@@ -1,193 +1,4 @@
+ # Test requirements: G-V4.KOKORO
+ 
+-**Test spec:** `test-spec.md`   **Status:** Approved (Plan step 4, A-321, 2026-12-13; written by the agent for the owner's review by group)
+-
+-At the Plan gate TR-KOKORO-001 to 016 go into the protected `specs/mia/test-requirements.md` (new section at the end, groups as rows of its `## Groups` table), through an owner's script, as for the earlier goals.
+-
+-**Catalog:** the repository has no test-requirement catalog (`test-requirements-catalog.md`), so no item is adopted.
+-
+-<!-- Requirements on the checks, apart from the product requirements: under which conditions a measurement counts. -->
+-
+-## Groups
+-| Order | Group | What it covers | Test requirements |
+-|---|---|---|---|
+-| 1 | EX | Exact values the contract checks expect, signed off as a group | TR-KOKORO-001 |
+-| 2 | DA | The mocks and the data the checks run on | TR-KOKORO-002, TR-KOKORO-007, TR-KOKORO-008, TR-KOKORO-009, TR-KOKORO-010 |
+-| 3 | EP | Entry points: mock side and real side of each suite, the reference database server, the turn-order wait, the hello agent, the quality gate, stage and red state | TR-KOKORO-003, TR-KOKORO-004, TR-KOKORO-006, TR-KOKORO-011, TR-KOKORO-013, TR-KOKORO-015, TR-KOKORO-016 |
+-| 4 | CR | Ability to fail of the interface and behaviour checks, the import scan | TR-KOKORO-005, TR-KOKORO-012, TR-KOKORO-014 |
+-
+-### TR-KOKORO-001 – Exact values
+-- Applies to: TC-IF-406-01, TC-IF-406-02, TC-IF-406-03, TC-IF-406-04, TC-IF-407-01, TC-IF-407-02, TC-IF-407-03, TC-IF-407-04, TC-IF-408-01, TC-IF-408-02, TC-IF-408-03, TC-IF-408-04, TC-IF-409-01, TC-IF-409-02, TC-IF-409-03, TC-IF-409-04, TC-IF-410-01, TC-IF-410-02, TC-IF-410-03, TC-IF-411-01, TC-IF-411-02, TC-IF-411-03
+-- Requirement: REQ-KOK-018
+-- Group: EX
+-- Kind: unit
+-- Text: The expected values of the contract checks shall be exact: version numbers, counts, status codes, error codes, the plain sentence of an unreachable model server, and the names of the records, compared as whole values; the only tolerance is the 3 s wait of TC-IF-411-01.
+-- Rationale: every outcome is a number, a code, a word or an equality; a check that accepts a range cannot show that two agents kept their records apart.
+-- Credibility aspect: reference accuracy
+-- Verified by: known answer (the golden examples of IF-406 to IF-411)
+-- Status: Approved
+-
+-### TR-KOKORO-002 – Fidelity of the mocks
+-- Applies to: TC-IF-406-01, TC-IF-406-02, TC-IF-406-03, TC-IF-406-04, TC-IF-407-01, TC-IF-407-02, TC-IF-407-03, TC-IF-407-04, TC-IF-408-01, TC-IF-408-02, TC-IF-408-03, TC-IF-408-04, TC-IF-409-01, TC-IF-409-02, TC-IF-409-03, TC-IF-409-04, TC-IF-410-01, TC-IF-410-02, TC-IF-410-03
+-- Requirement: REQ-KOK-001
+-- Group: DA
+-- Kind: setup
+-- Text: Each mock of IF-406 to IF-410 shall do what its contract says and name in its header what it does not do (no real model, no files, no HTTP, no real validation rules); the replies of the scripted model come from a list, and the token counts are an estimate of characters divided by 4.
+-- Rationale: a mock that is looser than its contract proves nothing at stage 1; one that is stricter hides a defect of the real provider at stage 2. The same suite runs on both, so a difference shows at stage 2.
+-- Credibility aspect: stand-in fidelity
+-- Verified by: inspection (the mock against its contract) and the same suite on the real provider at stage 2
+-- Status: Approved
+-
+-### TR-KOKORO-003 – Mock side and real side of each suite
+-- Applies to: TC-IF-406-01, TC-IF-406-02, TC-IF-406-03, TC-IF-406-04, TC-IF-407-01, TC-IF-407-02, TC-IF-407-03, TC-IF-407-04, TC-IF-408-01, TC-IF-408-02, TC-IF-408-03, TC-IF-408-04, TC-IF-409-01, TC-IF-409-02, TC-IF-409-03, TC-IF-409-04, TC-IF-410-01, TC-IF-410-02, TC-IF-410-03
+-- Requirement: REQ-KOK-001
+-- Group: EP
+-- Kind: setup
+-- Text: Every check of IF-406 to IF-410 shall run twice, on its mock (stage 1, must pass) and on the real provider (stage 2); a real side that stays skipped after the provider is integrated shall count as a failure, and every skip shall name its reason.
+-- Rationale: the contract suites are the guard of the seams: SEAMS is not finished while a real side is skipped (the real-side reasons are removed when SEAMS builds the provider).
+-- Credibility aspect: validity domain
+-- Verified by: inspection (REAL_NOT_READY in `tests/helpers/contract.py`; the stage report of the goal)
+-- Status: Approved
+-
+-### TR-KOKORO-004 – The reference database server of IF-411
+-- Applies to: TC-IF-411-01, TC-IF-411-02, TC-IF-411-03
+-- Requirement: REQ-KOK-013
+-- Group: EP
+-- Kind: setup
+-- Text: The IF-411 checks shall run on a throw-away postgres:16 from the local image (data on tmpfs, a random local port, psycopg 3, the address in `MIA_TEST_DATABASE_URL`), shall never pull an image, and a skipped IF-411 check shall count as a failure at stage 3.
+-- Rationale: IF-411 is what the core relies on from the real server; a fake server would show nothing. The set-up is that of `tools/contract_postgres.sh`.
+-- Credibility aspect: reference accuracy
+-- Verified by: inspection (the set-up against this text) and the stage 3 run
+-- Status: Approved
+-
+-### TR-KOKORO-005 – Ability to fail
+-- Applies to: TC-IF-406-01, TC-IF-406-02, TC-IF-406-03, TC-IF-406-04, TC-IF-407-01, TC-IF-407-02, TC-IF-407-03, TC-IF-407-04, TC-IF-408-01, TC-IF-408-02, TC-IF-408-03, TC-IF-408-04, TC-IF-409-01, TC-IF-409-02, TC-IF-409-03, TC-IF-409-04, TC-IF-410-01, TC-IF-410-02, TC-IF-410-03, TC-IF-411-01, TC-IF-411-02, TC-IF-411-03
+-- Requirement: REQ-KOK-008
+-- Group: CR
+-- Kind: setup
+-- Text: Each contract check shall fail on a planted defect of its mock (a mock that shares state between two builds, accepts a clashing table, lets a proposed item be read, serves a background call first, lets a non-owner write, or lets a second writer of one version through); the list of planted defects is kept with the checks and run with `tools/plant_defects.py` in Verify.
+-- Rationale: a check that cannot fail proves nothing (the same rule as for the earlier goals).
+-- Credibility aspect: validity domain
+-- Verified by: planted defect (the list, run in Verify)
+-- Status: Approved
+-
+-### TR-KOKORO-006 – The turn-order check waits for queue state
+-- Applies to: TC-IF-409-03
+-- Requirement: REQ-KOK-022
+-- Group: EP
+-- Kind: setup
+-- Text: TC-IF-409-03 shall wait for the queue state (one background and one chat call waiting) and not for a fixed time, within at most 3 s, and shall pass 20 runs in a row.
+-- Rationale: a wait on time would make the check flaky; 20 runs is a guess to be settled by the first run (a statistical check of the stage ladder is not needed because the check is deterministic once the state is reached).
+-- Credibility aspect: repetitions and seeds
+-- Verified by: repetition (20 runs, Verify)
+-- Status: Approved
+-
+-### TR-KOKORO-007 – No real model and no network in the interface checks
+-- Applies to: TC-IF-406-01, TC-IF-406-02, TC-IF-406-03, TC-IF-406-04, TC-IF-407-01, TC-IF-407-02, TC-IF-407-03, TC-IF-407-04, TC-IF-408-01, TC-IF-408-02, TC-IF-408-03, TC-IF-408-04, TC-IF-409-01, TC-IF-409-02, TC-IF-409-03, TC-IF-409-04, TC-IF-410-01, TC-IF-410-02, TC-IF-410-03, TC-IF-411-01, TC-IF-411-02, TC-IF-411-03
+-- Requirement: REQ-KOK-001
+-- Group: DA
+-- Kind: setup
+-- Text: The contract checks at stage 1 shall use no real model, no model server and no network; IF-411 shall use only the local throw-away server.
+-- Rationale: the checks must run anywhere, and a real model never decides a contract (D-882, D-884, D-885).
+-- Credibility aspect: measurement conditions
+-- Verified by: inspection (the imports and sockets of the checks)
+-- Status: Approved
+-
+-### TR-KOKORO-008 – The corpus of MIA scenarios for the comparison
+-- Applies to: TC-KOK-017, TC-KOK-001
+-- Requirement: HR-015
+-- Group: DA
+-- Kind: setup
+-- Text: The scenarios of TC-KOK-017 shall run on a scripted model (the fake model server of the test suite, deterministic replies) with a fixed seed-free corpus of at least one scenario per skill and per route group (a guess until the corpus is counted from the recorded runs; settled in the first run of the corpus), and the reference (requests and results) shall be recorded on `goal/v4` at the cut, before the separation, and kept in the repository; a comparison compares the model requests (messages, schema, options) and the results, not timings.
+-- Rationale: identical means identical requests and results; only a scripted model is repeatable (research §9); a reference recorded after the change proves nothing.
+-- Credibility aspect: reference accuracy
+-- Verified by: inspection (the date and commit of the reference against the cut) and known answer
+-- Status: Approved
+-
+-### TR-KOKORO-009 – The stores the read checks use
+-- Applies to: TC-KOK-010, TC-KOK-002, TC-KOK-005
+-- Requirement: REQ-KOK-040
+-- Group: DA
+-- Kind: setup
+-- Text: The checks on stored data shall use a read-only copy of the golden store (`cp2.multi` and the other fixture graphs) and a read-only copy of MIA's living store made for the purpose, never the live store, and shall compare record by record and, for the files store, byte by byte.
+-- Rationale: a read that changes the store is a defect the check must see; the live store must never be touched by a check.
+-- Credibility aspect: measurement conditions
+-- Verified by: inspection (the paths) and a planted write that the byte comparison finds
+-- Status: Approved
+-
+-### TR-KOKORO-010 – The corpus of recorded runs
+-- Applies to: TC-KOK-011
+-- Requirement: HR-014
+-- Group: DA
+-- Kind: setup
+-- Text: The replay checks shall use runs recorded before the separation with their stored texts, at least one run recorded without stored texts, and the results recorded at that time; a run is not replaced by one recorded after the separation.
+-- Rationale: only runs with stored texts replay (research §9); a run recorded now would test the new code against itself.
+-- Credibility aspect: reference accuracy
+-- Verified by: inspection (the recording dates against the cut)
+-- Status: Approved
+-
+-### TR-KOKORO-011 – The hello agent as the witness of the second agent
+-- Applies to: TC-KOK-008, TC-KOK-012, TC-KOK-018, TC-KOK-014, TC-KOK-007
+-- Requirement: HR-016
+-- Group: EP
+-- Kind: setup
+-- Text: The hello agent shall be the minimal agent of the prototype (`prototype/hello_agent.py`, six steps) on the scripted model; the fidelity statement shall say that it shows the core's calls and not a real model's behaviour, and the checks shall run it beside MIA on one store where the check says so.
+-- Rationale: a second agent is the proof that the core is not MIA; a real model decides no criterion here (D-978 (8)).
+-- Credibility aspect: stand-in fidelity
+-- Verified by: inspection (the statement against the agent's code)
+-- Status: Approved
+-
+-### TR-KOKORO-012 – The import scan is complete and can fail
+-- Applies to: TC-KOK-006, TC-KOK-003
+-- Requirement: HR-004
+-- Group: CR
+-- Kind: setup
+-- Text: The import scan shall read static imports, imports inside function bodies and names given to `import_module` and `__import__`, and shall be shown to fail on one planted import of each kind (an MIA module, a web module, Flask outside the graph web part, a module named by a string).
+-- Rationale: a scan that cannot see a kind of import proves nothing about it (the prototype's scan missed the by-name defaults).
+-- Credibility aspect: validity domain
+-- Verified by: planted defect (four plants, run in Verify)
+-- Status: Approved
+-
+-### TR-KOKORO-013 – The quality gate runs as configured
+-- Applies to: TC-KOK-015
+-- Requirement: HR-012
+-- Group: EP
+-- Kind: setup
+-- Text: The quality check command shall run the tools of DEP-5 at the pinned versions over the whole package with the configuration files as installed, shall report each tool's findings separately, and shall be shown to fail on one planted finding per tool.
+-- Rationale: a gate that cannot fail is not a gate; the limits are the skill's and are not ours to loosen (D-977).
+-- Credibility aspect: validity domain
+-- Verified by: planted defect (one per tool) and the installed amendment
+-- Status: Approved
+-
+-### TR-KOKORO-014 – Ability to fail of the behaviour checks
+-- Applies to: TC-KOK-001, TC-KOK-002, TC-KOK-003, TC-KOK-004, TC-KOK-005, TC-KOK-006, TC-KOK-008, TC-KOK-009, TC-KOK-010, TC-KOK-011, TC-KOK-012, TC-KOK-013, TC-KOK-016, TC-KOK-017
+-- Requirement: HR-003
+-- Group: CR
+-- Kind: setup
+-- Text: Each of these checks shall fail on a planted defect: a build that changes a module variable, a core record kept per agent, an account record written by the graph web part, a route with a rule of its own, a web import in the library, a left-over word of MIA, a converted old record, a replay that differs, a transform that reaches the internet, an example of the description that is wrong, and a version changed without a record; the list is kept with the checks and run with `tools/plant_defects.py` in Verify.
+-- Rationale: a check that cannot fail proves nothing (the rule of every earlier goal).
+-- Credibility aspect: validity domain
+-- Verified by: planted defect (the list, run in Verify)
+-- Status: Approved
+-
+-### TR-KOKORO-015 – Stage, red state and what builds the check
+-- Applies to: TC-KOK-001, TC-KOK-002, TC-KOK-003, TC-KOK-004, TC-KOK-005, TC-KOK-006, TC-KOK-007, TC-KOK-008, TC-KOK-009, TC-KOK-010, TC-KOK-011, TC-KOK-012, TC-KOK-013, TC-KOK-015, TC-KOK-016, TC-KOK-017, TC-KOK-018
+-- Requirement: HR-002
+-- Group: EP
+-- Kind: setup
+-- Text: These checks shall be written in Plan against a minimal stub of `mia_kokoro` and shall fail for the right reason (an assertion or the missing `mia_kokoro`, not a typing error); each shall name the task of SEAMS or FOLDER after which it must pass, and a check that stays red after that task is a finding.
+-- Rationale: the checks describe what the separation delivers; they turn green task by task, not at once.
+-- Credibility aspect: validity domain
+-- Verified by: inspection (the red run at the plan baseline)
+-- Status: Approved
+-
+-### TR-KOKORO-016 – The rebuild run of a core module
+-- Applies to: TC-KOK-019
+-- Requirement: HR-020
+-- Group: EP
+-- Kind: setup
+-- Text: The rebuild run shall give a fresh agent the specification of one core module (its requirements, interfaces and accepted cases) and not its code or its tests of record, shall run the accepted cases on the rebuilt module, and shall be done once per module that a slice of FOLDER moves and again when a requirement of that module changes.
+-- Rationale: STAB-006 asks whether the specification is enough to rebuild; a rebuild by an agent that saw the code shows only that the code can be copied.
+-- Credibility aspect: reviewer independence
+-- Verified by: inspection (the brief of the fresh agent against this text)
+-- Status: Approved
++Moved (A-394, 2026-12-26): TR-KOKORO-001 to 016 are in `specs/mia/test-requirements.md`.
++The text as the goal had it is in the history of this file. `top-level-spec.md`, `high-level-spec.md`, `plan.md` and the reports stay here.
+diff --git a/specs/mia/goals/G-V4.KOKORO/test-spec.md b/specs/mia/goals/G-V4.KOKORO/test-spec.md
+index b77adb94..2099da86 100644
+--- a/specs/mia/goals/G-V4.KOKORO/test-spec.md
++++ b/specs/mia/goals/G-V4.KOKORO/test-spec.md
+@@ -1,335 +1,4 @@
+ # Test specification: G-V4.KOKORO
+ 
+-**Requirements:** `requirements.md` (REQ-KOK-001 to 051, Draft Plan step 1b), under the high-level spec `high-level-spec.md` (HR-001 to HR-020, Approved 2026-12-13); the checks below name the requirements they verify and, through them, the interfaces IF-406 to IF-411   **Status:** Approved first part: the contract checks of the core's boundary (Plan step 4, A-321)   **Date:** 2026-12-13
+-
+-The checks of the interfaces come first because the parent decides interfaces, mocks and contract suites before any child starts (decomposition). The scenarios and test cases of the behaviour checks (OC-1 comparison, the hello agent, the import scan, the quality gate) are the checks TC-KOK-001 to 019 (step 3b), written after the contract checks; they are red until the task of SEAMS or FOLDER that builds what they check (TR-KOKORO-015).
+-
+-Where they live: the suites are `tests/acceptance/contract/test_if_406_…` to `test_if_411_…` (staged in `specs/mia/amendments/A-321/`, installed by the owner); each runs on its mock (stage 1) and on the real provider (stage 2, skipped with a stated reason until SEAMS builds it). Their test requirements are TR-KOKORO-001 to 007 (`test-requirements.md`).
+-
+-## Test cases
+-| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+-|---|---|---|---|---|---|---|
+-| TC-IF-406-01 | REQ-KOK-001 | contract | 1 | a scripted model that says "hello" and an agent with one table "notes" | the skill answers "hello"; the put gives version 1 | the answer is the model's whole text; version 1 exactly |
+-| TC-IF-406-02 | REQ-KOK-002 | contract | 1 | two settings the contract refuses: store database without an address, store tape | each call is a ValueError; nothing is opened | exact |
+-| TC-IF-406-03 | REQ-KOK-003 | contract | 1 | two builds with different agents' parts, "ping" and "pong" | build one sees only "ping", build two only "pong" | exact |
+-| TC-IF-406-04 | REQ-KOK-004 | contract | 1 | a table set that defines "graphs" | a ValueError whose text names "tables of another set" | exact |
+-| TC-IF-407-01 | REQ-KOK-006 | contract | 1 | a table "notes" with a validator that wants a field "text", and a function "echo" | version 1 for the first, `invalid` for the second; the registry lists "echo" | exact |
+-| TC-IF-407-02 | REQ-KOK-007 | contract | 1 | a set with the core table "graphs"; two sets that both define "notes" | a ValueError each | exact |
+-| TC-IF-407-03 | REQ-KOK-008, REQ-KOK-010, REQ-KOK-014 | contract | 1 | two agents with a table "memory", one record id "m1" for both, and the second agent listening | each reads its own document; the second agent is told of its own write only | exact |
+-| TC-IF-407-04 | REQ-KOK-011, REQ-KOK-012 | contract | 1 | two parts named "x" with different functions; MIA's set with the empty name space; another agent's set | the first part stays; MIA's record is stored under the plain table name, the other agent's under a prefixed name | exact |
+-| TC-IF-408-01 | REQ-KOK-016 | contract | 1 | an empty context graph and a three-line document | three proposals wait (version 2), none is read; after the confirmation exactly that one is read | exact |
+-| TC-IF-408-02 | REQ-KOK-017 | contract | 1 | a context graph and a workflow graph | 422, 404, 404, 422 and no run | exact |
+-| TC-IF-408-03 | REQ-KOK-018 | contract | 1 | three confirmed items of 3, 1 and 3 tokens and a budget | best word overlap first, 7 tokens in all; with budget 2 nothing, 0 tokens | exact |
+-| TC-IF-408-04 | REQ-KOK-019 | contract | 1 | no such graph; a service without a builder | a ValueError; the run is failed with no_builder and the graph keeps version 1 | exact |
+-| TC-IF-409-01 | REQ-KOK-020 | contract | 1 | a scripted reply "hello" | the text "hello"; token counts in and out; the named model is the model of the call | exact |
+-| TC-IF-409-02 | REQ-KOK-021, REQ-KOK-024 | contract | 1 | a server that does not answer | the plain sentence of the user; the turn is free, nobody waits | exact |
+-| TC-IF-409-03 | REQ-KOK-022 | contract | 1 | one call holds the turn; a background call waits, then a chat call waits | the chat call is served first, then the background call | order exact; waits on queue state, not on time |
+-| TC-IF-409-04 | REQ-KOK-023, REQ-KOK-025 | contract | 1 | the profiles of the settings | None; a ValueError with the current profile unchanged; current is the full model | exact |
+-| TC-IF-410-01 | REQ-KOK-026 | contract | 1 | two accounts, one owner | owner write 200; second read 200; second write 403 not_owner | exact |
+-| TC-IF-410-02 | REQ-KOK-027, REQ-KOK-030 | contract | 1 | requests with no account; a check that raises | 401 not_logged_in twice; 500 check_failed, nothing changed | exact |
+-| TC-IF-410-03 | REQ-KOK-028 | contract | 1 | the second account is not an owner | its next write is 200 | exact |
+-| TC-IF-411-01 | REQ-KOK-010, REQ-KOK-013 | contract | 3 | two backends on one throw-away server, the second listening | the second hears it within 3 seconds | 3 s |
+-| TC-IF-411-02 | REQ-KOK-015 | contract | 3 | an empty store and a version 1 of one record | a conflict; exactly one version exists | exact |
+-| TC-IF-411-03 | REQ-KOK-008 | contract | 3 | two agents on one server, a table of one name and one record id | each reads its own; skipped until the name space is in the Storage layer | exact; skipped by design until SEAMS |
+-| TC-KOK-001 | REQ-KOK-005 | unit | 1 | the variables of the modules the core loads (`storage`, `agent_registry`, `common_operations`, `pipeline_model`, `core_tables`) copied as a snapshot; two set-up calls in one process, with different agents' parts | the snapshot after both calls equals the snapshot before the first | exact |
+-| TC-KOK-002 | REQ-KOK-009 | integration | 1 | one throw-away files store; services for agents anna and ben built on it; anna saves graph `g` (version 1); ben reads `g` | ben reads version 1 with the document anna saved, and ben's listener is told of it | exact |
+-| TC-KOK-003 | REQ-KOK-029 | integration | 1 | the graph web part built with an access check that denies every account, and an empty store; requests of three accounts, a read and a write each; an import scan of the part | every request is denied; the store holds no account, password or session record; the part imports no accounts module | exact |
+-| TC-KOK-004 | REQ-KOK-031, REQ-KOK-032 | integration | 1 | the golden store with `cp2.multi` version 4; `same_change_both_ways.py` of the prototype as the start; one change list as a route request (IF-104 v3 test client) and as a core call; then a stale `expected_version`; then a graph with an edge between two data steps | the same new version number and the same record of changes; the same refusal code and fields (`conflict` with `current`, `rules_broken` with the same rule) | exact |
+-| TC-KOK-005 | REQ-KOK-033 | integration | 1 | a snapshot that names a stored graph; the import of `graph_api_v2` and Flask blocked; `restore_snapshot` on the core alone | the graph is back as a new version; the number of blocked imports is 0 | exact |
+-| TC-KOK-006 | REQ-KOK-035, REQ-KOK-036 | static analysis | 0 | the package `mia_kokoro`; the scan of the prototype extended to names loaded by string; a scan of the static imports, the imports inside functions and the names given to `import_module` and `__import__` | 0 modules of MIA's agent or web part; 0 modules importing Flask outside the graph web part | exact |
+-| TC-KOK-007 | REQ-KOK-034 | integration | 1 | a fresh interpreter; `socket.socket` replaced by a function that fails; a scripted model; `import mia_kokoro`, the set-up, one workflow run | the run gives its scripted result; no socket was opened | exact |
+-| TC-KOK-008 | REQ-KOK-037, REQ-KOK-038 | integration | 1 | the hello agent on the core alone; the list of MIA words in the core (finding 6: names, authors, fallback texts); the hello agent's run (store, workflow, graph change, context build and read, evaluation); each default changed by a setting | 0 occurrences of the listed words in its output, records and log; a changed setting is the value used | exact (the list is that of finding 6) |
+-| TC-KOK-009 | REQ-KOK-039 | integration | 1 | the core's test suite; an import path without MIA's agent and web modules; the suite run once with and once without those modules on the path | the same number of tests run and pass | exact (equal counts) |
+-| TC-KOK-010 | REQ-KOK-040 | acceptance | 2 | a read-only copy of the golden store and one of MIA's living store (never the live one); records read on `goal/v4` before the separation, saved as the reference; every record of both copies read through the core | each record equals the reference record; the store files are byte-equal after the read | exact, record by record |
+-| TC-KOK-011 | REQ-KOK-041, REQ-KOK-044 | acceptance | 2 | the corpus of recorded runs with stored texts, and one recorded without; each run replayed | every replayable run gives its recorded result; the run without texts is named not replayable | exact |
+-| TC-KOK-012 | REQ-KOK-042, REQ-KOK-045 | integration | 1 | the hello agent with an untrusted and a trusted transform; each transform run; then with `trusted_code: False` (IF-406 v2); a script the agent did not write run in the core's sandbox, once reaching for the internet and this machine, once never ending | the trusted transform runs and the untrusted one is refused (`untrusted`); with trusted code off the trusted one is refused (`trusted_code_off`); the script reaches no address and is stopped at its time budget (skipped where no sandbox exists) | exact |
+-| TC-KOK-013 | REQ-KOK-043, REQ-KOK-049 | integration | 1 | the developer description; the examples cut out of it by a script; every example run as written; a search for the statement on trusted transforms | each example gives the output the description states; the statement is in the chapter on trust | exact |
+-| TC-KOK-014 | REQ-KOK-048 | validation | 4 | a developer who has not seen the core's code; the description; the scripted model; the developer builds an agent that runs workflows, changes graphs, builds a context, evaluates and opens the store | the agent runs the six steps beside MIA on one store | demonstration (once, in Verify; a person) |
+-| TC-KOK-015 | REQ-KOK-046, REQ-KOK-047 | static analysis | 1 | the one check command of DEP-5 over `mia_kokoro`; the configuration files as installed by the amendment; the check command; a diff of the configuration files against the amendment; a search for per-line exceptions; a search for code run from a text | 0 findings; 0 differences; 0 exceptions | exact |
+-| TC-KOK-016 | REQ-KOK-050, REQ-KOK-051 | integration | 1 | MIA's dependency file and the decision records of the repository; the stage check; then a changed version without a decision record | the file names one tag or commit equal to the version the core reports; the unrecorded change is reported | exact |
+-| TC-KOK-017 | HR-015 | acceptance | 2 | the corpus of MIA scenarios on a scripted model (TR-KOKORO-008), run on `goal/v4` at the cut and after each stage; every scenario run; its model requests and results compared with the run before the separation | 0 differences in the model requests and the results; every replayable recorded run gives its recorded result | exact |
+-| TC-KOK-018 | HR-016 | acceptance | 2 | the hello agent and MIA on one store; the scripted model; the hello agent's six steps, with MIA's services running on the same store | the six steps give their results; MIA's records are untouched | exact |
+-| TC-KOK-019 | HR-020 | validation | 4 | a core module rebuilt from the specification by a fresh agent without the code; MIA's accepted cases; the accepted cases run on the rebuilt module | every accepted case keeps its result | exact (once per rebuilt module, in Verify) |
+-
+-## Edge inputs
+-| Requirement | Edge | Test ID | Expected result |
+-|---|---|---|---|
+-| REQ-KOK-002 | a store setting that is neither files nor database; database without an address | TC-IF-406-02 | ValueError, nothing opened |
+-| REQ-KOK-004, REQ-KOK-007 | a table named like a core table; two sets with one table name | TC-IF-406-04, TC-IF-407-02 | refused |
+-| REQ-KOK-008, REQ-KOK-010, REQ-KOK-014 | one table name and one record id for two agents | TC-IF-407-03 | records apart, notices to the owner only |
+-| REQ-KOK-011, REQ-KOK-012 | MIA's empty name space | TC-IF-407-04 | the plain table name |
+-| REQ-KOK-018 | a budget below the first item's cost | TC-IF-408-03 | nothing read, 0 tokens |
+-| REQ-KOK-022 | the holder of the model turn calls again; a chat call arrives with background calls waiting | TC-IF-409-03 | chat first |
+-| REQ-KOK-027, REQ-KOK-030 | no account; a check that raises | TC-IF-410-02 | 401, 500 |
+-| REQ-KOK-015 | two writers of one version | TC-IF-411-02 | exactly one version |
+-| REQ-KOK-035 | a module loaded by a string, not an import | TC-KOK-006 | found |
+-| REQ-KOK-005 | a second build after a failed first one | TC-KOK-001 | the snapshot still equals |
+-| REQ-KOK-040 | a record of a table the agent does not register | TC-KOK-010 | read unchanged, not dropped |
+-| REQ-KOK-041 | a run recorded without stored texts | TC-KOK-011 | named not replayable |
+-
+-## Statistical checks (M19)
+-None: the contract checks are deterministic. TC-IF-409-03 waits for the queue state, not for time (TR-KOKORO-006).
+-
+-## Benchmarks and baselines
+-None for the interfaces; the bounds of IF-406 and IF-411 are set with the measures of the subgoals.
+-
+-## Smoke tests (run in Phase 6, target environment)
+-None yet; the smoke of the separated MIA (OC-1 on the living MVP) is written with the subgoals.
+-
+-## Validation criteria
+-Written with the requirements of step 1b (OC-2: a developer builds an agent from the description alone).
+-
+-## Scenarios
+-<!-- one block per check, in plain language, approved before the check is built; the suites already exist as drafts (A-321), so a changed scenario changes the suite by amendment -->
+-
+-### TC-IF-406-01 – Services from one call
+-- Verifies: REQ-KOK-001
+-- Given: a scripted model that says "hello" and an agent with one table "notes"
+-- When: the services are built with those settings and used: a skill is run, a record is put
+-- Then: the skill answers "hello"; the put gives version 1
+-
+-### TC-IF-406-02 – A wrong store setting opens nothing
+-- Verifies: REQ-KOK-002
+-- Given: two settings the contract refuses: store database without an address, store tape
+-- When: the services are built
+-- Then: each call is a ValueError; nothing is opened
+-
+-### TC-IF-406-03 – Two builds share nothing
+-- Verifies: REQ-KOK-003
+-- Given: two builds with different agents' parts, "ping" and "pong"
+-- When: both are built in one process
+-- Then: build one sees only "ping", build two only "pong"
+-
+-### TC-IF-406-04 – A table of a core table's name is refused
+-- Verifies: REQ-KOK-004
+-- Given: a table set that defines "graphs"
+-- When: it is handed to the set-up
+-- Then: a ValueError whose text names "tables of another set"
+-
+-### TC-IF-407-01 – An agent's table and function work
+-- Verifies: REQ-KOK-006
+-- Given: a table "notes" with a validator that wants a field "text", and a function "echo"
+-- When: a record with and one without the field is put; the registry is asked for its functions
+-- Then: version 1 for the first, `invalid` for the second; the registry lists "echo"
+-
+-### TC-IF-407-02 – A table of another set is refused
+-- Verifies: REQ-KOK-007
+-- Given: a set with the core table "graphs"; two sets that both define "notes"
+-- When: each is viewed on a store
+-- Then: a ValueError each
+-
+-### TC-IF-407-03 – Two agents on one store keep their records apart
+-- Verifies: REQ-KOK-008, REQ-KOK-010, REQ-KOK-014
+-- Given: two agents with a table "memory", one record id "m1" for both, and the second agent listening
+-- When: both write m1 with different documents
+-- Then: each reads its own document; the second agent is told of its own write only
+-
+-### TC-IF-407-04 – The same agent twice is ignored; MIA keeps her names
+-- Verifies: REQ-KOK-011, REQ-KOK-012
+-- Given: two parts named "x" with different functions; MIA's set with the empty name space; another agent's set
+-- When: they are registered and write a record
+-- Then: the first part stays; MIA's record is stored under the plain table name, the other agent's under a prefixed name
+-
+-### TC-IF-408-01 – Build, confirm, read
+-- Verifies: REQ-KOK-016
+-- Given: an empty context graph and a three-line document
+-- When: a build is started; then one proposed item is confirmed
+-- Then: three proposals wait (version 2), none is read; after the confirmation exactly that one is read
+-
+-### TC-IF-408-02 – Refused documents and graphs start no run
+-- Verifies: REQ-KOK-017
+-- Given: a context graph and a workflow graph
+-- When: a build is started with a type the builder refuses, an unknown graph, a graph that is not a context graph, a model other than light or full
+-- Then: 422, 404, 404, 422 and no run
+-
+-### TC-IF-408-03 – The budget and the order of read_context
+-- Verifies: REQ-KOK-018
+-- Given: three confirmed items of 3, 1 and 3 tokens and a budget
+-- When: the graph is read with a question, then with a budget of 2
+-- Then: best word overlap first, 7 tokens in all; with budget 2 nothing, 0 tokens
+-
+-### TC-IF-408-04 – Unknown graph and missing builder fail plainly
+-- Verifies: REQ-KOK-019
+-- Given: no such graph; a service without a builder
+-- When: a read and a build are tried
+-- Then: a ValueError; the run is failed with no_builder and the graph keeps version 1
+-
+-### TC-IF-409-01 – Chat and usage
+-- Verifies: REQ-KOK-020
+-- Given: a scripted reply "hello"
+-- When: chat and chat_with_usage are called, the second with a named model
+-- Then: the text "hello"; token counts in and out; the named model is the model of the call
+-
+-### TC-IF-409-02 – An unreachable server is named, the next turn is served
+-- Verifies: REQ-KOK-021, REQ-KOK-024
+-- Given: a server that does not answer
+-- When: a call is made, then a turn is acquired and released
+-- Then: the plain sentence of the user; the turn is free, nobody waits
+-
+-### TC-IF-409-03 – A chat call is served before background calls
+-- Verifies: REQ-KOK-022
+-- Given: one call holds the turn; a background call waits, then a chat call waits
+-- When: the holder releases
+-- Then: the chat call is served first, then the background call
+-
+-### TC-IF-409-04 – Profiles: lookup, current, switch
+-- Verifies: REQ-KOK-023, REQ-KOK-025
+-- Given: the profiles of the settings
+-- When: an unknown one is looked up and switched to, then "full"
+-- Then: None; a ValueError with the current profile unchanged; current is the full model
+-
+-### TC-IF-410-01 – An owner writes, another account only reads
+-- Verifies: REQ-KOK-026
+-- Given: two accounts, one owner
+-- When: each asks the guard to read and to write
+-- Then: owner write 200; second read 200; second write 403 not_owner
+-
+-### TC-IF-410-02 – No account is not logged in
+-- Verifies: REQ-KOK-027, REQ-KOK-030
+-- Given: requests with no account; a check that raises
+-- When: the guard answers
+-- Then: 401 not_logged_in twice; 500 check_failed, nothing changed
+-
+-### TC-IF-410-03 – A change of owner takes effect on the next request
+-- Verifies: REQ-KOK-028
+-- Given: the second account is not an owner
+-- When: the agent makes it an owner
+-- Then: its next write is 200
+-
+-### TC-IF-411-01 – Two instances hear each other
+-- Verifies: REQ-KOK-010, REQ-KOK-013
+-- Given: two backends on one throw-away server, the second listening
+-- When: the first publishes a notice
+-- Then: the second hears it within 3 seconds
+-
+-### TC-IF-411-02 – The second writer of one version is refused
+-- Verifies: REQ-KOK-015
+-- Given: an empty store and a version 1 of one record
+-- When: a second writer appends version 1 again
+-- Then: a conflict; exactly one version exists
+-
+-### TC-IF-411-03 – Two agents' same-named tables apart on one server
+-- Verifies: REQ-KOK-008
+-- Given: two agents on one server, a table of one name and one record id
+-- When: both write
+-- Then: each reads its own; skipped until the name space is in the Storage layer
+-
+-### TC-KOK-001 – The set-up changes no other module's state
+-- Verifies: REQ-KOK-005
+-- Given: the module variables of the core's loaded modules, copied before anything is built
+-- When: an agent builds the core twice in one process, once with the parts "ping" and once with "pong"
+-- Then: every copied variable has its first value again, and neither agent sees the other's function
+-
+-### TC-KOK-002 – Two agents share the core's records
+-- Verifies: REQ-KOK-009
+-- Given: one files store and two sets of services, anna's and ben's, each with a listener on the store
+-- When: anna saves the workflow `g` as version 1 and ben reads `g`
+-- Then: ben gets version 1 with the same document and author, and ben's listener has heard one notice for `g`
+-
+-### TC-KOK-003 – The graph web part keeps no accounts
+-- Verifies: REQ-KOK-029
+-- Given: the graph web part on a store with no accounts, and an agent check that denies every request
+-- When: three different accounts send a read and a write each
+-- Then: all six are refused, the store still holds no account or session record, and the part's code imports no module that handles accounts
+-
+-### TC-KOK-004 – The same change gives the same result as a route and as a core call
+-- Verifies: REQ-KOK-031, REQ-KOK-032
+-- Given: the golden store (twice, a copy for each way) with `cp2.multi` at version 4
+-- When: the same change is sent as a route request and as a core call, then each way is given a stale version and a graph that breaks a rule
+-- Then: both ways give the same version, the same record of changes and the same refusals, with the same codes and fields
+-
+-### TC-KOK-005 – The library restores a graph without the web module
+-- Verifies: REQ-KOK-033
+-- Given: a snapshot that names a stored graph, and an import hook that fails on any web module
+-- When: the snapshot is restored on the core alone
+-- Then: the graph is a new version with the snapshot's content, and the hook has seen no import
+-
+-### TC-KOK-006 – The import scan finds no agent, web module or Flask
+-- Verifies: REQ-KOK-035, REQ-KOK-036
+-- Given: the package `mia_kokoro` and the list of MIA's agent and web modules
+-- When: the scan reads every import, also inside function bodies and in strings given to `import_module`
+-- Then: it finds no such module, and Flask only in the graph web part
+-
+-### TC-KOK-007 – The core runs as one package in the same process
+-- Verifies: REQ-KOK-034
+-- Given: a fresh interpreter in which opening a socket fails the test
+-- When: an agent imports `mia_kokoro`, builds the services and runs a workflow with a scripted model
+-- Then: the workflow gives its result and no socket was opened
+-
+-### TC-KOK-008 – MIA's defaults are replaceable and a second agent sees none of them
+-- Verifies: REQ-KOK-037, REQ-KOK-038
+-- Given: the hello agent and the list of the core's defaults that name MIA
+-- When: the agent runs its six steps, then each default is replaced by a setting and used once
+-- Then: none of MIA's words appears in what the agent produced, and each replaced value is the one used
+-
+-### TC-KOK-009 – The core's own tests run without MIA
+-- Verifies: REQ-KOK-039
+-- Given: the core's own tests and an import path that holds none of MIA's agent or web modules
+-- When: the suite runs with MIA's modules on the path and again without them
+-- Then: the two runs show the same number of tests run and passed
+-
+-### TC-KOK-010 – Records written before the separation are read unchanged
+-- Verifies: REQ-KOK-040
+-- Given: a copy of MIA's store and the reference reading of each record made before the separation
+-- When: the core reads every record
+-- Then: each record equals its reference, every version read holds what its file holds (document included), and nothing in the store files changed
+-
+-### TC-KOK-011 – A recorded run replays to its recorded result
+-- Verifies: REQ-KOK-041, REQ-KOK-044
+-- Given: the corpus of recorded runs, one of them recorded without stored texts
+-- When: every run is replayed on the core
+-- Then: the replayable runs give their recorded results and the other is named not replayable
+-
+-### TC-KOK-012 – The trust rules hold for every agent, and trusted code can be switched off
+-- Verifies: REQ-KOK-042, REQ-KOK-045
+-- Given: the hello agent with one untrusted and one trusted transform, and the core's sandbox
+-- When: both transforms run, then the agent switches trusted code off and runs them again; a script the agent did not write runs in the sandbox, once reaching for the internet and this machine, once never ending
+-- Then: the trusted one runs and the untrusted one is refused in the first run, both are refused in the second, and the script reaches no address and is stopped at its time budget (today's rules, owner 2026-12-19: an untrusted transform does not run; the internet rule and the budgets hold for code in the sandbox)
+-
+-### TC-KOK-013 – The description states the trust property and its examples run
+-- Verifies: REQ-KOK-043, REQ-KOK-049
+-- Given: the developer description of the core
+-- When: every example is run as written and the chapter on trust is read for the statement
+-- Then: each example gives the stated output and the statement that a trusted transform runs with the agent's own rights is there
+-
+-### TC-KOK-014 – A developer builds the hello agent from the description alone
+-- Verifies: REQ-KOK-048
+-- Given: a developer who has only the developer description and a scripted model
+-- When: the developer builds an agent from the description
+-- Then: the agent runs workflows, changes a graph, builds and reads a context graph, evaluates and opens the store, beside MIA on one store
+-
+-### TC-KOK-015 – The quality gate is clean and its configuration is unchanged
+-- Verifies: REQ-KOK-046, REQ-KOK-047
+-- Given: the package and the configuration files as the owner installed them
+-- When: the quality tools run over the package and the configuration is compared with the amendment
+-- Then: there are no findings, no raised limit and no per-line exception, code is run from a text only in the sandbox runner and in the trusted transform of `toolbox.py`, and the configuration equals the amendment
+-
+-### TC-KOK-016 – MIA names one version and moves only on purpose
+-- Verifies: REQ-KOK-050, REQ-KOK-051
+-- Given: MIA's dependency file that names one tag and the core that reports its version
+-- When: the stage check runs; then the named version is changed without a decision record
+-- Then: the named version equals the reported one, and the unrecorded change is reported
+-
+-### TC-KOK-017 – MIA gives the same results as before (OC-1)
+-- Verifies: HR-015
+-- Given: the corpus of MIA scenarios (each skill, a workflow run, a graph change, a context build, an evaluation run) with scripted model replies and their recorded requests and results from before the separation
+-- When: the corpus runs on MIA on the separated core
+-- Then: every model request and every result equals the recorded one
+-
+-### TC-KOK-018 – A second agent runs on the core alone beside MIA (OC-2)
+-- Verifies: HR-016
+-- Given: the hello agent and MIA's services on one store
+-- When: the hello agent runs workflows, changes a graph, builds and reads a context, evaluates and opens the store
+-- Then: each step gives its result, and MIA's records are the same as before
+-
+-### TC-KOK-019 – A rebuilt core keeps the accepted results (STAB-006)
+-- Verifies: HR-020
+-- Given: a core module that a fresh agent rebuilt from the specification, and MIA's accepted cases
+-- When: the accepted cases run on the rebuilt module
+-- Then: each case gives its accepted result
+-
+-### TC-KOK-020 – A second agent works with the core's own files
+-- Verifies: REQ-KOK-052, REQ-KOK-053
+-- Given: the installed core, a scripted model, and an agent in an empty folder with one skill and one pipeline of its own
+-- When: the agent builds, confirms and reads a context graph, extracts with `extract.rules` and verifies with `verify.single`
+-- Then: each step gives its expected result, the agent's own entries and every default entry are offered, and MIA holds none of the moved files
++Moved (A-394, 2026-12-26): the test cases are in `specs/mia/nodes/N-7-kokoro-core/test-spec.md`.
++The text as the goal had it is in the history of this file. `top-level-spec.md`, `high-level-spec.md`, `plan.md` and the reports stay here.
+diff --git a/specs/mia/nodes/N-7-kokoro-core/requirements.md b/specs/mia/nodes/N-7-kokoro-core/requirements.md
+index abc055f4..8e4ed701 100644
+--- a/specs/mia/nodes/N-7-kokoro-core/requirements.md
++++ b/specs/mia/nodes/N-7-kokoro-core/requirements.md
+@@ -3,7 +3,8 @@
+ **Parent:** `specs/mia/requirements.md` (top level N-0)   **Decomposition:** `specs/mia/decomposition.yaml`   **Status:** Draft (A-376, 2026-12-25)
+ 
+ The core installed in MIA as one commit of MIA-Kokoro (D-1032, D-1037). This file holds only its interfaces towards MIA and the database server; what the core
+-does is required in `specs/mia/goals/G-V4.KOKORO/requirements.md` and copied below (A-391).
++does is required below, moved here from goal G-V4.KOKORO (A-391, A-394). Top-level spec (FR-112 to FR-121, NFR-027 to NFR-030, NFR-034, STAB-005, STAB-006) and
++high-level spec (HR-001 to HR-020): `specs/mia/goals/G-V4.KOKORO/top-level-spec.md` and `high-level-spec.md`.
+ 
+ ## Requirements
+ 
+@@ -67,7 +68,32 @@ does is required in `specs/mia/goals/G-V4.KOKORO/requirements.md` and copied bel
+ - Status: Approved
+ - History: A-376 (2026-12-25); Approved in batch in Emacs on 2026-12-25
+ 
+-# Low level: what the core does (copied from G-V4.KOKORO, A-391)
++# Low level: what the core does (from goal G-V4.KOKORO)
++
++## Terms
++| Term | Meaning |
++|---|---|
++| core | the Python package `mia_kokoro`: what MIA and any other agent use, without MIA's persona, chat, voice, character or web page |
++| agent | a program that uses the core in its own process: MIA, the hello agent |
++| AgentParts | the one value an agent hands to the set-up: its name, record tables, functions and evaluation targets (IF-407) |
++| name space | the agent's name as the prefix of its own records on a shared store; the empty name space keeps the plain table names (MIA, FR-118) |
++| own record, core record | a record of a table an agent registered, kept apart per agent; a record of a table of the core (graphs, versions, edit records, trust marks, context graphs), shared |
++| set-up | the one call that builds the core's services from settings and parts (IF-406) |
++| graph web part | the optional part of the core that serves the graph pages and routes behind the agent's access check (IF-410) |
++| model turn | the one place in the queue of calls to the model server; a chat call is served before background calls (IF-409) |
++
++## Groups
++| Order | Group | What it covers | Review | Requirements |
++|---|---|---|---|---|
++| 1 | SU | Set-up: One call builds the services from the settings and the agent's parts; wrong settings open nothing; builds share nothing; the store setting (HR-002, HR-003; IF-406) | accept – internal wiring, shown by contract checks | REQ-KOK-001, REQ-KOK-002, REQ-KOK-003, REQ-KOK-004, REQ-KOK-005 |
++| 2 | RG | Registration and name spaces: An agent's parts as one value; refused clashes; own records apart per agent, core records shared; MIA keeps her names; notices (HR-003, HR-008, HR-009; IF-407, IF-411) | discuss – MIA's stored data and several agents on one store (users of the store feel it) | REQ-KOK-006, REQ-KOK-007, REQ-KOK-008, REQ-KOK-009, REQ-KOK-010, REQ-KOK-011, REQ-KOK-012, REQ-KOK-013, REQ-KOK-014, REQ-KOK-015 |
++| 3 | CX | Context graphs: Build, confirm, read with budget and order; refused builds; plain failures (HR-006; IF-408) | accept – shown by contract checks | REQ-KOK-016, REQ-KOK-017, REQ-KOK-018, REQ-KOK-019 |
++| 4 | MA | Model access: Chat and usage, an unreachable server, chat before background, profiles as one value (HR-002; IF-409) | accept – shown by contract checks | REQ-KOK-020, REQ-KOK-021, REQ-KOK-022, REQ-KOK-023, REQ-KOK-024, REQ-KOK-025 |
++| 5 | AC | Access check of the graph web part: The owner writes, others read, no account, the agent decides who is owner, no accounts in the core (HR-010; IF-410) | discuss – what users of the graph pages observe | REQ-KOK-026, REQ-KOK-027, REQ-KOK-028, REQ-KOK-029, REQ-KOK-030 |
++| 6 | ED | Edit semantics: One implementation, the same refusals for every caller, no web module in the library (HR-004, HR-006; IF-203 v5) | discuss – what a user of the graph pages and a second agent observe | REQ-KOK-031, REQ-KOK-032, REQ-KOK-033 |
++| 7 | IM | Independence and defaults: One package in the same process, no import of an agent or web module, no Flask outside the graph web part, MIA's defaults replaceable, the core's tests run without MIA (HR-001, HR-004, HR-005, HR-018) | accept – internal structure, shown by the import scan | REQ-KOK-034, REQ-KOK-035, REQ-KOK-036, REQ-KOK-037, REQ-KOK-038, REQ-KOK-039 |
++| 8 | DA | Stored data, replay and trust: Old records read unchanged, recorded runs replay, the trust rules for every agent, the trust property in the description (HR-007, HR-008, HR-014) | discuss – what the owner's stored data and security observe | REQ-KOK-040, REQ-KOK-041, REQ-KOK-042, REQ-KOK-043, REQ-KOK-044, REQ-KOK-045 |
++| 9 | QV | Quality, description and version: The DEP-5 checks run clean, the configuration is protected, the developer description and its examples, one named version of the core (HR-011, HR-012, HR-013) | discuss – the owner's standard and the version rule | REQ-KOK-046, REQ-KOK-047, REQ-KOK-048, REQ-KOK-049, REQ-KOK-050, REQ-KOK-051 |
+ 
+ ## Group SU – Set-up
+ 
+diff --git a/specs/mia/nodes/N-7-kokoro-core/test-spec.md b/specs/mia/nodes/N-7-kokoro-core/test-spec.md
+index 66219de9..8d7ea3f5 100644
+--- a/specs/mia/nodes/N-7-kokoro-core/test-spec.md
++++ b/specs/mia/nodes/N-7-kokoro-core/test-spec.md
+@@ -1,10 +1,10 @@
+-# Test specification: MIA-kokoro core (N-7), copied from G-V4.KOKORO (A-391)
++# Test specification: MIA-kokoro core (N-7), from goal G-V4.KOKORO
+ 
+-**Requirements:** `requirements.md` (REQ-KOK-001 to 051, Draft Plan step 1b), under the high-level spec `high-level-spec.md` (HR-001 to HR-020, Approved 2026-12-13); the checks below name the requirements they verify and, through them, the interfaces IF-406 to IF-411   **Status:** Approved first part: the contract checks of the core's boundary (Plan step 4, A-321)   **Date:** 2026-12-13
++**Requirements:** `requirements.md` (REQ-KOK-001 to 053, Draft Plan step 1b), under the high-level spec `specs/mia/goals/G-V4.KOKORO/high-level-spec.md` (HR-001 to HR-020, Approved 2026-12-13); the checks below name the requirements they verify and, through them, the interfaces IF-406 to IF-411   **Status:** Approved first part: the contract checks of the core's boundary (Plan step 4, A-321)   **Date:** 2026-12-13
+ 
+ The checks of the interfaces come first because the parent decides interfaces, mocks and contract suites before any child starts (decomposition). The scenarios and test cases of the behaviour checks (OC-1 comparison, the hello agent, the import scan, the quality gate) are the checks TC-KOK-001 to 019 (step 3b), written after the contract checks; they are red until the task of SEAMS or FOLDER that builds what they check (TR-KOKORO-015).
+ 
+-Where they live: the suites are `tests/acceptance/contract/test_if_406_…` to `test_if_411_…` (staged in `specs/mia/amendments/A-321/`, installed by the owner); each runs on its mock (stage 1) and on the real provider (stage 2, skipped with a stated reason until SEAMS builds it). Their test requirements are TR-KOKORO-001 to 007 (`test-requirements.md`).
++Where they live: the suites are `tests/acceptance/contract/test_if_406_…` to `test_if_411_…` (staged in `specs/mia/amendments/A-321/`, installed by the owner); each runs on its mock (stage 1) and on the real provider (stage 2, skipped with a stated reason until SEAMS builds it). Their test requirements are TR-KOKORO-001 to 007 (`specs/mia/test-requirements.md`).
+ 
+ ## Test cases
+ | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+diff --git a/specs/mia/test-requirements.md b/specs/mia/test-requirements.md
+index 87fcfe1b..a4f4938a 100644
+--- a/specs/mia/test-requirements.md
++++ b/specs/mia/test-requirements.md
+@@ -1943,7 +1943,7 @@ Test requirements of the checks of G-V4.EDITPLUS (the TC-GA, TC-API and TC-IF-10
+ 
+ ## G-V4.KOKORO (Plan step 4, 2026-12-13; A-321, A-391; prefix TR-KOKORO-)
+ 
+-Copied unchanged from `specs/mia/goals/G-V4.KOKORO/test-requirements.md`, which holds them as approved; the groups are rows of the `## Groups` table.
++From goal G-V4.KOKORO, approved at its Plan gate (A-321); this is their one place (A-394). The groups are rows of the `## Groups` table.
+ 
+ ### TR-KOKORO-001 – Exact values
+ - Applies to: TC-IF-406-01, TC-IF-406-02, TC-IF-406-03, TC-IF-406-04, TC-IF-407-01, TC-IF-407-02, TC-IF-407-03, TC-IF-407-04, TC-IF-408-01, TC-IF-408-02, TC-IF-408-03, TC-IF-408-04, TC-IF-409-01, TC-IF-409-02, TC-IF-409-03, TC-IF-409-04, TC-IF-410-01, TC-IF-410-02, TC-IF-410-03, TC-IF-411-01, TC-IF-411-02, TC-IF-411-03
