@@ -1,6 +1,6 @@
 # A-394 (G-V4.KOKORO, Verify F-17): one copy of the core's requirements, test cases and test requirements
 
-Proposed by the agent 2026-12-26. Status: proposed (the owner installs).
+Proposed by the agent 2026-12-26. Status: installed by the owner.
 
 **Why.** A-391 copied REQ-KOK-001 to 053 and their test cases into node N-7, and TR-KOKORO-001 to 016 into `specs/mia/test-requirements.md`. Nothing keeps the copies equal. F-17 was accepted only until the merge into `goal/v4` (D-1063), which is done (`caa959c8`).
 

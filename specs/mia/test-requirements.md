@@ -1943,7 +1943,7 @@ Test requirements of the checks of G-V4.EDITPLUS (the TC-GA, TC-API and TC-IF-10
 
 ## G-V4.KOKORO (Plan step 4, 2026-12-13; A-321, A-391; prefix TR-KOKORO-)
 
-Copied unchanged from `specs/mia/goals/G-V4.KOKORO/test-requirements.md`, which holds them as approved; the groups are rows of the `## Groups` table.
+From goal G-V4.KOKORO, approved at its Plan gate (A-321); this is their one place (A-394). The groups are rows of the `## Groups` table.
 
 ### TR-KOKORO-001 – Exact values
 - Applies to: TC-IF-406-01, TC-IF-406-02, TC-IF-406-03, TC-IF-406-04, TC-IF-407-01, TC-IF-407-02, TC-IF-407-03, TC-IF-407-04, TC-IF-408-01, TC-IF-408-02, TC-IF-408-03, TC-IF-408-04, TC-IF-409-01, TC-IF-409-02, TC-IF-409-03, TC-IF-409-04, TC-IF-410-01, TC-IF-410-02, TC-IF-410-03, TC-IF-411-01, TC-IF-411-02, TC-IF-411-03

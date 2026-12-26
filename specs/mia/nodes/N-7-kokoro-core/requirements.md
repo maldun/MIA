@@ -3,7 +3,8 @@
 **Parent:** `specs/mia/requirements.md` (top level N-0)   **Decomposition:** `specs/mia/decomposition.yaml`   **Status:** Draft (A-376, 2026-12-25)
 
 The core installed in MIA as one commit of MIA-Kokoro (D-1032, D-1037). This file holds only its interfaces towards MIA and the database server; what the core
-does is required in `specs/mia/goals/G-V4.KOKORO/requirements.md` and copied below (A-391).
+does is required below, moved here from goal G-V4.KOKORO (A-391, A-394). Top-level spec (FR-112 to FR-121, NFR-027 to NFR-030, NFR-034, STAB-005, STAB-006) and
+high-level spec (HR-001 to HR-020): `specs/mia/goals/G-V4.KOKORO/top-level-spec.md` and `high-level-spec.md`.
 
 ## Requirements
 
@@ -67,7 +68,32 @@ does is required in `specs/mia/goals/G-V4.KOKORO/requirements.md` and copied bel
 - Status: Approved
 - History: A-376 (2026-12-25); Approved in batch in Emacs on 2026-12-25
 
-# Low level: what the core does (copied from G-V4.KOKORO, A-391)
+# Low level: what the core does (from goal G-V4.KOKORO)
+
+## Terms
+| Term | Meaning |
+|---|---|
+| core | the Python package `mia_kokoro`: what MIA and any other agent use, without MIA's persona, chat, voice, character or web page |
+| agent | a program that uses the core in its own process: MIA, the hello agent |
+| AgentParts | the one value an agent hands to the set-up: its name, record tables, functions and evaluation targets (IF-407) |
+| name space | the agent's name as the prefix of its own records on a shared store; the empty name space keeps the plain table names (MIA, FR-118) |
+| own record, core record | a record of a table an agent registered, kept apart per agent; a record of a table of the core (graphs, versions, edit records, trust marks, context graphs), shared |
+| set-up | the one call that builds the core's services from settings and parts (IF-406) |
+| graph web part | the optional part of the core that serves the graph pages and routes behind the agent's access check (IF-410) |
+| model turn | the one place in the queue of calls to the model server; a chat call is served before background calls (IF-409) |
+
+## Groups
+| Order | Group | What it covers | Review | Requirements |
+|---|---|---|---|---|
+| 1 | SU | Set-up: One call builds the services from the settings and the agent's parts; wrong settings open nothing; builds share nothing; the store setting (HR-002, HR-003; IF-406) | accept – internal wiring, shown by contract checks | REQ-KOK-001, REQ-KOK-002, REQ-KOK-003, REQ-KOK-004, REQ-KOK-005 |
+| 2 | RG | Registration and name spaces: An agent's parts as one value; refused clashes; own records apart per agent, core records shared; MIA keeps her names; notices (HR-003, HR-008, HR-009; IF-407, IF-411) | discuss – MIA's stored data and several agents on one store (users of the store feel it) | REQ-KOK-006, REQ-KOK-007, REQ-KOK-008, REQ-KOK-009, REQ-KOK-010, REQ-KOK-011, REQ-KOK-012, REQ-KOK-013, REQ-KOK-014, REQ-KOK-015 |
+| 3 | CX | Context graphs: Build, confirm, read with budget and order; refused builds; plain failures (HR-006; IF-408) | accept – shown by contract checks | REQ-KOK-016, REQ-KOK-017, REQ-KOK-018, REQ-KOK-019 |
+| 4 | MA | Model access: Chat and usage, an unreachable server, chat before background, profiles as one value (HR-002; IF-409) | accept – shown by contract checks | REQ-KOK-020, REQ-KOK-021, REQ-KOK-022, REQ-KOK-023, REQ-KOK-024, REQ-KOK-025 |
+| 5 | AC | Access check of the graph web part: The owner writes, others read, no account, the agent decides who is owner, no accounts in the core (HR-010; IF-410) | discuss – what users of the graph pages observe | REQ-KOK-026, REQ-KOK-027, REQ-KOK-028, REQ-KOK-029, REQ-KOK-030 |
+| 6 | ED | Edit semantics: One implementation, the same refusals for every caller, no web module in the library (HR-004, HR-006; IF-203 v5) | discuss – what a user of the graph pages and a second agent observe | REQ-KOK-031, REQ-KOK-032, REQ-KOK-033 |
+| 7 | IM | Independence and defaults: One package in the same process, no import of an agent or web module, no Flask outside the graph web part, MIA's defaults replaceable, the core's tests run without MIA (HR-001, HR-004, HR-005, HR-018) | accept – internal structure, shown by the import scan | REQ-KOK-034, REQ-KOK-035, REQ-KOK-036, REQ-KOK-037, REQ-KOK-038, REQ-KOK-039 |
+| 8 | DA | Stored data, replay and trust: Old records read unchanged, recorded runs replay, the trust rules for every agent, the trust property in the description (HR-007, HR-008, HR-014) | discuss – what the owner's stored data and security observe | REQ-KOK-040, REQ-KOK-041, REQ-KOK-042, REQ-KOK-043, REQ-KOK-044, REQ-KOK-045 |
+| 9 | QV | Quality, description and version: The DEP-5 checks run clean, the configuration is protected, the developer description and its examples, one named version of the core (HR-011, HR-012, HR-013) | discuss – the owner's standard and the version rule | REQ-KOK-046, REQ-KOK-047, REQ-KOK-048, REQ-KOK-049, REQ-KOK-050, REQ-KOK-051 |
 
 ## Group SU – Set-up
 
