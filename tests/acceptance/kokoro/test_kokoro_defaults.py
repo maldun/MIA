@@ -5,6 +5,7 @@ REPLACEABLE list (each entry names the setting that replaces it) fails the scan,
 Red until FOLDER T-15 has moved the names behind settings and made the rest neutral. Protected after the Plan gate.
 Run with: python tests/acceptance/kokoro/test_kokoro_defaults.py"""
 import ast
+import collections
 import contextlib
 import io
 import json
@@ -184,12 +185,14 @@ class Defaults(unittest.TestCase):
     @mark.req("REQ-KOK-037", "REQ-KOK-038")
     def test_the_list_of_finding_6_is_exact(self):
         """TC-KOK-008 list (finding 6): every string of the core with a listed word is one of the KNOWN entries, so a new word is a failed check and not a silent default.
-        Example: a new `"MIA logged in"` message in `core.py` is not in KNOWN and fails here (and in the scan)."""
+        Example: a new `"MIA logged in"` message in `core.py` is not in KNOWN and fails here (and in the scan). Each entry stands once, so a second
+        default `"MIA"` in `constants.py` fails too (A-395)."""
         # Given: the strings of the core with a listed word
         # When: they are compared with the list
-        found = {(name, text) for name, path in scan_files() for _line, text in listed_literals(path)}
-        # Then: none is outside the list
-        self.assertEqual(sorted(found - set(KNOWN)), [])
+        found = collections.Counter((name, text) for name, path in scan_files() for _line, text in listed_literals(path))
+        # Then: none is outside the list, and none stands twice
+        self.assertEqual(sorted(set(found) - set(KNOWN)), [])
+        self.assertEqual(sorted(key for key, times in found.items() if times > 1), [])
 
     @mark.req("REQ-KOK-037")
     def test_the_replaceable_list_is_short_and_every_entry_is_a_known_word_of_the_core(self):

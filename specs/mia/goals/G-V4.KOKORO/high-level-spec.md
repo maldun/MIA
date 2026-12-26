@@ -156,15 +156,15 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 - Status: Approved
 - History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
 
-### HR-012 – One written quality standard with automatic checks, and no exception
+### HR-012 – One written quality standard with automatic checks, and only the named exceptions
 - Kind: constraint
 - Parent: NFR-034
-- Text: The code of `mia_kokoro` shall meet the standard of the implementation skill's 'Readable code' and 'Secrets and secure coding' sections as installed on 2026-12-13, as set down in the configuration files of the repository, and the checks of DEP-5 shall run on it in every task and in Verify without a raised limit, a suppression comment or an excluded file.
+- Text: The code of `mia_kokoro` shall meet the standard of the implementation skill's 'Readable code' and 'Secrets and secure coding' sections as installed on 2026-12-13, as set down in the configuration files of the repository, and the checks of DEP-5 shall run on it in every task and in Verify without a raised limit, a suppression comment or an excluded file, other than the per-file exceptions of amendment A-368 and the run of a trusted transform's code as a function object in `mia_kokoro/toolbox.py` (amendment A-370).
 - Rationale: D-977 and OC-3. The standard is the skill's, not ours to invent; the configuration files (formatter, linter, type checkers, complexity limits, constants check) are protected from agent edits (the skill's deny rules), so the owner installs them in an amendment.
 - Note: none of the tools of DEP-5 is installed on this host or in the venv yet; adding them is a dependency the owner approves (CLAUDE.md), see Q-1.
 - Depends on: DEP-5, DEP-6
 - Status: Approved
-- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13; A-395 2026-12-26: the exceptions of A-368 and A-370 named, as in OC-3 and REQ-KOK-046 (Verify F-7)
 
 ### HR-013 – A description of the core that is enough to build an agent
 - Kind: rule
@@ -211,14 +211,14 @@ Hard bounds: **none proposed.** No user task of KOKORO depends on a time limit, 
 ### HR-017 – Measure: OC-3, the quality gate is clean
 - Kind: measure
 - Parent: NFR-034
-- Text: The code of `mia_kokoro` shall pass every automatic check of the standard with no finding, no raised limit and no exception.
+- Text: The code of `mia_kokoro` shall pass every automatic check of the standard with no finding, no raised limit and no exception other than the per-file exceptions of amendment A-368 and the run of a trusted transform's code as a function object in `mia_kokoro/toolbox.py` (amendment A-370).
 - Method: The checks of DEP-5 with the repository's configuration (formatter in check mode, the linter with its rule families for docstrings, types, security and constants, two type checkers, the complexity and size limits, the constants check, the secret scan, the dependency audit) run on `mia_kokoro` in every task, in Verify and again at stage 2 in its own repository. Plan records the finding counts of the code to be moved (the baseline) before any change; the characterization checks of HR-015 stay green after every refactoring commit (structure only, D-977); `refactor_check.py` shows that no check file changed.
-- Metric: 0 findings in each tool; 0 suppressions; 0 limits raised against the configuration the owner installed; the baseline counts recorded in step 4 and the counts after each slice reported against them.
+- Metric: 0 findings in each tool; 0 suppressions beyond those of A-368 and A-370; 0 limits raised against the configuration the owner installed; the baseline counts recorded in step 4 and the counts after each slice reported against them.
 - Rationale: OC-3 and D-977; how many findings there are today is unknown until the tools run (Q-2).
 - Reference: as HR-015, plus the tools of DEP-5 at their pins.
 - Detail in: the test requirements of KOKORO.FOLDER and KOKORO.SEAMS (step 3)
 - Status: Approved
-- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13
+- History: Drafted 2026-12-13 (Plan step 1a); Approved in batch in Emacs on 2026-12-13; A-395 2026-12-26: the exceptions of A-368 and A-370 named, as in OC-3 and REQ-KOK-046 (Verify F-7)
 
 ### HR-018 – Measure: OC-4, nothing of the core changes with MIA or the web page
 - Kind: measure

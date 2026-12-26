@@ -1,6 +1,6 @@
 # A-395 (G-V4.KOKORO, Verify F-4, F-6, F-7, F-9): the amendment batch after the merge
 
-Proposed by the agent 2026-12-26. Status: proposed (the owner installs it).
+Proposed by the agent 2026-12-26. Status: installed by the owner.
 
 **Route:** D-1064. F-2 (the planted-defect lists) needs no protected file and is not in this patch.
 

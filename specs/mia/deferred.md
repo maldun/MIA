@@ -747,3 +747,18 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Decision: D-525 (2), 2026-11-29
 - Sign-off: [X]
 - Status: open
+
+## TD-161 – MIA's two functions sit in the core's process-wide table
+- Kind: defer
+- Requirement: HR-003
+- Interim criterion: importing MIA's registrations adds exactly `apply_rules` and `converse` to `common_operations.FUNCTIONS`; a second agent runs in a process of its own (the living MVP and test 3 of `goals/G-V4.KOKORO/validation-tests.md`)
+- Target: an agent hands its functions in at set-up and the core holds no agent's part in a module-level variable
+- Reason: the text of shipped code nodes calls them through `ops.call`; the bridge was left to a later goal (D-1027) and accepted with this record (D-1064)
+- Effort: about a day (registration of functions per agent, and the replay of recorded runs)
+- Risk of the gap: a second agent in MIA's process shares the table and could call MIA's `converse` or `apply_rules`; no such agent exists
+- Owner: Stefan Reiterer
+- Trigger: a second agent that is to run in MIA's process, or the Plan of the next goal that changes the core's registration, whichever first
+- Target check: specified only
+- Decision: D-1064, 2026-12-26
+- Sign-off: [ ]
+- Status: open
