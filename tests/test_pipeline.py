@@ -15,6 +15,7 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 
 import schema_check                                   # noqa: E402
+import mia_registrations                              # noqa: E402
 from core import Core                                 # noqa: E402
 from library import Library                           # noqa: E402
 from pipeline import (BudgetExceeded, PipelineError, Runner, Tool, lookup, render, resolve, test_condition,  # noqa: E402
@@ -22,6 +23,7 @@ from pipeline import (BudgetExceeded, PipelineError, Runner, Tool, lookup, rende
 from pipeline_model import OllamaModel                # noqa: E402
 from run_log import RunLog                            # noqa: E402
 from skill_store import SkillError, SkillStore, parse_skill   # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # noqa: E402
 
 SKILL = """---
 name: demo
@@ -93,6 +95,11 @@ class SchemaTests(unittest.TestCase):
         self.assertTrue(schema_check.check("x", schema))
 
 
+def own(store):
+    """the skills of the store's own folder; the core's are offered beside them (D-1060)"""
+    return [n for n in store.names() if not store.get(n)["path"].startswith(DEFAULT_SKILLS_DIR)]
+
+
 class SkillTests(unittest.TestCase):
     def test_parsing(self):
         s = skill()
@@ -119,7 +126,7 @@ class SkillTests(unittest.TestCase):
             with open(bad, "w") as fp:
                 fp.write("broken")
             store = SkillStore(folder)
-            self.assertEqual(store.names(), ["demo"])
+            self.assertEqual(own(store), ["demo"])
             self.assertIn(bad, store.errors)
             with open(good, "w") as fp:
                 fp.write(SKILL.replace("version: 3", "version: 4"))
@@ -133,7 +140,7 @@ class RunLogTests(unittest.TestCase):
     def test_runs_and_feedback(self):
         with tempfile.TemporaryDirectory() as folder:
             log = RunLog(folder)
-            run = log.start("chat", "chat", 1, "chat", 1, "m", {"text": "x" * 30000})
+            run = log.start("chat", "chat", 1, pipeline="chat", pipeline_version=1, model="m", input={"text": "x" * 30000})
             run.event({"kind": "start"})
             run.finish("done", {"answer": "hi"}, 1.2345)
             log.add_feedback(run.id, "thumb", "up", "nice")
@@ -359,7 +366,7 @@ class RunnerTests(unittest.TestCase):
 
 class CoreTests(unittest.TestCase):
     def core(self, **kwargs):
-        return Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library")), tempfile.mkdtemp(), **kwargs)
+        return Core(os.path.join(REPO, "skills"), Library(os.path.join(REPO, "library")), tempfile.mkdtemp(), registry=mia_registrations.registry(), **kwargs)      # MIA hands in her parts (D-973)
 
     def test_the_shipped_skills_are_valid(self):
         core = self.core(functions={"converse": lambda text: text}, tools={"web_search": lambda query: {}, "fetch_page": lambda url: {}})         # the web tools are the app's

@@ -149,8 +149,9 @@ find /live -mindepth 1 -maxdepth 1 ! -name "$STORE" -exec cp -a {} /opt/mia/MIA/
 python -c "
 import os
 from MIA.graph_store_transfer import move_store
+from MIA.mia_registrations import tables
 from MIA.storage_files import FileBackend
-report = move_store(FileBackend(\"/live/\" + os.environ[\"STORE\"]), FileBackend(\"/opt/mia/MIA/data/db\"))
+report = move_store(FileBackend(\"/live/\" + os.environ[\"STORE\"]), FileBackend(\"/opt/mia/MIA/data/db\"), tables())
 print(\"%(copied)d records\" % report)
 "
 chown -R "$(stat -c %u:%g "/live/$STORE")" /opt/mia/MIA/data/db

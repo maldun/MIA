@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
 
 from markers import mark                  # noqa: E402
 import harness as H                       # noqa: E402
+import mia_agent                         # noqa: E402
 from fake_model import FakeModel          # noqa: E402
 
 PIN = {"id": "MP-light", "name": "gemma4:12b-it-qat", "digest": "sha256:38044be4f923", "seed": 7, "temperature": 0, "num_ctx": 8192}
@@ -61,7 +62,7 @@ def case(kind, text=None, **extra):
 def run_target(model, cases, current_model="gemma4:26b"):
     """the harness on a core whose current model is another model than the pin"""
     core = types.SimpleNamespace(runner=types.SimpleNamespace(model=model, current=current_model), skills={})
-    harness = H.Harness(core)
+    harness = mia_agent.Harness(core)
     harness.pin = PIN
     suite = types.SimpleNamespace(name="skill_turns", path="", target={"kind": "digest", "persona": "MIA is a friendly assistant."})
     return [harness.targets["digest"](c, {"name": "default"}, suite) for c in cases]

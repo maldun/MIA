@@ -33,7 +33,7 @@ import pipeline_graph                                              # noqa: E402
 import skill_converter                                             # noqa: E402
 from graph_model import GraphModel                                 # noqa: E402
 from library import Library                                        # noqa: E402
-from storage import Storage                                        # noqa: E402
+from mia_agent import Storage                                        # noqa: E402
 
 # the six skills with an equivalence suite and the stored graph `<pipeline>@<version>` of each (the fixtures of RUN, D-490, D-495)
 # A-332 (G-V4.REVIEWCTX): the research skill runs research.escalate@4 now (three reads before the planning step); no fixture of RUN exists for it, so its

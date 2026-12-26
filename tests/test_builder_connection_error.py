@@ -18,7 +18,9 @@ for _p in (ROOT, os.path.join(ROOT, "tests"), os.path.join(ROOT, "tests", "helpe
 import builder_fixtures as fx  # noqa: E402
 import context_builder as cb  # noqa: E402
 from markers import mark  # noqa: E402
-from pipeline_model import UNREACHABLE, ModelTurns, OllamaModel, TurnClient  # noqa: E402
+from pipeline_model import ModelServerUnreachableError, ModelTurns, OllamaModel, TurnClient  # noqa: E402
+
+UNREACHABLE = ModelServerUnreachableError.default_text
 
 ORIGIN = "http://127.0.0.1:5999"
 CONTEXT = {"id": "ctx.t", "kind": "context", "context_graph_id": "", "testbench_id": "", "description": "builder target", "nodes": [], "edges": []}
@@ -98,7 +100,7 @@ class Route(unittest.TestCase):
         import core_stores
         import graph_api_v2
         from graph_model import GraphModel
-        from storage import Storage
+        from mia_storage import Storage
         backend = core_stores.fresh_backend("files", self)
         graphs = GraphModel(Storage(backend), "owner")
         graphs.save_graph(dict(CONTEXT))

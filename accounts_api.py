@@ -229,6 +229,19 @@ class SocketSessions:
             getattr(self.socketio, "server", self.socketio).disconnect(sid)          # Flask-SocketIO keeps the python-socketio server in .server
 
 
+class AccessCheck:
+    """MIA's check for the core's graph web part (IF-410 v2, REQ-KOK-040): `account_of(request)` is what her guard decides, the account of the session cookie or None,
+    and `is_owner(account)` her owner rule (accounts.owner_check). `service` is a function that gives the SessionService when asked, because web_app builds the check before
+    it installs the accounts, and with the accounts switch off there is none: then nobody is logged in, as for her guard."""
+
+    def __init__(self, is_owner, service, cookie=COOKIE):
+        self.is_owner, self._service, self._cookie = is_owner, service, cookie
+
+    def account_of(self, request):
+        service = self._service()
+        return None if service is None else service.user_of(request.cookies.get(self._cookie))
+
+
 def install(app, socketio, store, **guard_options):
     """registers the routes and the guard on the Flask app and returns (service, sockets); web_app.py calls guard_connect / forget_socket from its connect and
     disconnect handlers. guard_options: see install_guard."""

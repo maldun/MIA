@@ -16,7 +16,7 @@ from markers import mark                                  # noqa: E402
 from chat_log import ChatLog                              # noqa: E402
 from chat_service import ChatService, ChatError, behaviours_from_file, show_chance   # noqa: E402
 from moods import MoodTracker                             # noqa: E402
-from storage import Storage                               # noqa: E402
+from mia_storage import Storage                               # noqa: E402
 from storage_files import FileBackend                     # noqa: E402
 
 START = 1767571200          # 2026-01-05 00:00 UTC

@@ -14,7 +14,7 @@ END = "// END GENERATED: node requirements"
 PART = {"MiaSystem": "mia", "WebFrontEnd": "mia.frontEnd", "WebApplication": "mia.webApp", "GraphApp": "mia.graphApp", "ConversationCore": "mia.conversation",
         "TaskRuntime": "mia.taskRuntime", "VerificationSuite": "mia.verifier", "VoiceSubsystem": "mia.voice", "Observability": "mia.observability",
         "Evaluation": "mia.evaluation", "Persistence": "mia.persistence", "OperationLayer": "mia.operation",
-        "ContextGraphBuilder": "mia.contextGraphBuilder"}
+        "ContextGraphBuilder": "mia.contextGraphBuilder", "KokoroCore": "mia.kokoro", "KokoroGraphWebPart": "mia.kokoro.graphWeb"}
 HOW = {"test": "test", "measurement": "measurement", "inspection": "inspection", "demonstration": "demonstration"}
 
 

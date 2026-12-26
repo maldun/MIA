@@ -15,7 +15,7 @@ from markers import mark                                                        
 from graph_model_fakes import FakeGraphTables, data_node, make_edge, make_graph, transform_node     # noqa: E402
 from graph_model import GraphModel, check_graph                                                 # noqa: E402
 from graph_rule_set import rule_report                                                          # noqa: E402
-from storage import Storage                                                                     # noqa: E402
+from mia_storage import Storage                                                                     # noqa: E402
 from storage_files import FileBackend                                                           # noqa: E402
 
 TABLES = ("graph_nodes", "graph_edges", "graphs")

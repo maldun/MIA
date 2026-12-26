@@ -30,8 +30,10 @@ try:
     from . import utils
     from .cpu_threads import parse as parse_cpu_threads, add_to_llm_options
     from .persona import persona_block
+    from .pipeline_model import ModelProfiles
 except ImportError:
     from persona import persona_block
+    from pipeline_model import ModelProfiles
     from mia_logger import logger
     from constants import CFG_FILE, TEXT_COLS, TIME_FORMAT, LOCALHOST
     from constants import NEUTRAL_EMOTION_KEY, TIME_BEFORE_KEY, SIGNAL_EMOTION_KEY
@@ -121,9 +123,7 @@ class Communicator:
         self.port = port
         self.address = address
         self.protocol = protocol
-        self.version = version
-        # model options (e.g. num_ctx) and thinking mode (None = model default)
-        self.llm_options = llm_options
+        # thinking mode (None = model default)
         self.think = think
         # how long Ollama keeps the model loaded after a request (None = Ollama default of 5 minutes)
         self.keep_alive = keep_alive
@@ -132,20 +132,16 @@ class Communicator:
         llm_options = add_to_llm_options(llm_options, self.cpu_threads)
         llm_options_light = add_to_llm_options(llm_options_light, self.cpu_threads)
         llm_options_tiny = add_to_llm_options(llm_options_tiny, self.cpu_threads)
-        self.llm_options = llm_options
-        # model profiles: the full model and an optional light and tiny one,
-        # which can be switched at runtime (e.g. if the GPU is needed otherwise)
-        self._profiles = {self.FULL_PROFILE:(version,llm_options)}
+        # model profiles: the full model and an optional light and tiny one, which can be switched at runtime (e.g. if the GPU is needed otherwise).
+        # One value (pipeline_model.ModelProfiles, D-975) that the runner's model reads too; `version` and `llm_options` below are views of its current profile.
+        # The configured profile is the start (if available) without unloading anything.
+        table = {self.FULL_PROFILE: (version, llm_options)}
         if version_light is not None:
-            self._profiles[self.LIGHT_PROFILE] = (version_light,llm_options_light)
+            table[self.LIGHT_PROFILE] = (version_light, llm_options_light)
         if version_tiny is not None:
-            self._profiles[self.TINY_PROFILE] = (version_tiny,llm_options_tiny)
-        self.profile = self.FULL_PROFILE
-        # start with the configured profile (if available) without unloading anything
-        if default_profile in self._profiles:
-            self.version, self.llm_options = self._profiles[default_profile]
-            self.profile = default_profile
-        
+            table[self.TINY_PROFILE] = (version_tiny, llm_options_tiny)
+        self.model_profiles = ModelProfiles(table, default_profile if default_profile in table else self.FULL_PROFILE)
+
         # ollama_host (a full URL, e.g. http://ollama:11434 in a compose stack) replaces protocol/address/port for Ollama
         ollama_host = os.environ.get("MIA_OLLAMA_HOST") or ollama_host
         self.host = str(ollama_host).rstrip("/") if ollama_host else protocol + "://" + address + ':' + str(port)
@@ -183,17 +179,59 @@ class Communicator:
         self.summarize_long_msg = SUMMARIZE_LONG_QUESTION.format(summary_words=summary_words//2)
         self._max_conversations = max_conversations
     
+    # the current model of the chat: the current profile of `model_profiles`. A value assigned by hand (tests build a Communicator without __init__ and set these)
+    # counts until the profile is switched; nothing in the app assigns them.
+    _by_hand = None
+
+    @property
+    def _profiles(self):
+        return self.model_profiles.profiles
+
+    @_profiles.setter
+    def _profiles(self, table):
+        self.model_profiles, self._by_hand = ModelProfiles(table), None
+
+    @property
+    def profile(self):
+        return self.model_profiles.profile
+
+    @profile.setter
+    def profile(self, name):
+        self.model_profiles.profile, self._by_hand = name, None
+
+    def _current(self):
+        """(model name, options) of the chat now; (None, None) before any is set"""
+        if self._by_hand is not None:
+            return self._by_hand
+        return self.model_profiles.current() if "model_profiles" in vars(self) else (None, None)
+
+    @property
+    def version(self):
+        return self._current()[0]
+
+    @version.setter
+    def version(self, name):
+        self._by_hand = (name, self._current()[1])
+
+    @property
+    def llm_options(self):
+        return self._current()[1]
+
+    @llm_options.setter
+    def llm_options(self, options):
+        self._by_hand = (self._current()[0], options)
+
     def set_profile(self,profile):
         """
         Switches to the model profile (FULL_PROFILE, LIGHT_PROFILE or TINY_PROFILE)
         and unloads the previous model from the GPU if it is a different one.
         Returns True if the profile is available.
         """
-        if profile not in self._profiles:
+        if profile not in self.model_profiles.profiles:
             return False
         old_version = self.version
-        self.version, self.llm_options = self._profiles[profile]
-        self.profile = profile
+        self.model_profiles.switch(profile)
+        self._by_hand = None
         if old_version != self.version:
             try:
                 # keep_alive=0 unloads the model right away

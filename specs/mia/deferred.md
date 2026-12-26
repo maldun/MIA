@@ -408,7 +408,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Target check: specified only
 - Decision: the owner's instruction in the session of 2026-11-12 (no D-number yet)
 - Sign-off: maldun, 2026-11-12
-- Status: open
+- Status: done
+- Closed: 2026-12-24, at G-V4.DEPS's Commit (A-382): the 6 alerts open on 2026-12-23 (25 on 2026-11-12) are each fixed by a version change on `goal/v4.deps`, confirmed against the owner's list on 2026-12-24; the tests of the new versions are green; verified by the Verify of G-V4.DEPS (`goals/G-V4.DEPS/verification-report.md`). GitHub closes the alerts only when the default branch holds the new versions.
 
 ## TD-81 – A skill run left `running` by a crash is shown as running after every restart
 - Kind: defer

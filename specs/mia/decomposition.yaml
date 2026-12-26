@@ -14,7 +14,7 @@ decomposition:
       subject: MiaSystem
       folder: specs/mia
       status: Draft
-      children: [N-1, N-2, N-3, N-4, N-5, N-6]
+      children: [N-1, N-2, N-3, N-4, N-5, N-6, N-7]
 
     - id: N-1
       name: Web Frontend
@@ -47,6 +47,12 @@ decomposition:
         - {interface: IF-102, role: consumes, child: N-2.3}
         - {interface: IF-102, role: consumes, child: N-2.4}
         - {interface: IF-103, role: consumes, child: N-2.4}
+        # A-376 (D-1031, D-1038): MIA's side of the core's boundary
+        - {interface: IF-406, role: consumes, child: N-2.1}
+        - {interface: IF-407, role: consumes, child: N-2.1}
+        - {interface: IF-408, role: consumes, child: N-2.1}
+        - {interface: IF-409, role: consumes, child: N-2.2}
+        - {interface: IF-410, role: provides, child: N-2.1}
 
     - id: N-3
       name: Database
@@ -285,6 +291,19 @@ decomposition:
       children: []
       tasks: 2
       test_stage: 1
+
+    # A-376 (D-1031, D-1038): the core MIA-kokoro, installed in MIA as one pinned commit of its own repository (D-1032, D-1037).
+    - id: N-7
+      name: MIA-kokoro core
+      level: high
+      subject: KokoroCore
+      folder: specs/mia/nodes/N-7-kokoro-core
+      status: Planned
+      children: []
+      tasks: 8
+      test_stage: 2
+      early_stop: "built and tested in its own repository (MIA-Kokoro); its inner cut belongs there. N-2.3, N-2.4, N-3, N-4.1 and N-6 keep their place in this record until a later cut"
+      leaf_exception: "the core's whole boundary: four provided interfaces (IF-406 to IF-409), the agent's access check (IF-410) and the database server (IF-411)"
 
   interfaces:
     - id: IF-101
@@ -584,6 +603,97 @@ decomposition:
       spec: contracts/IF-107-builder-result.md
       suite: tests/acceptance/contract/test_if_107_builder_result.py
 
+    - id: IF-406
+      name: Core set-up
+      provider: N-7
+      consumers: [N-2]
+      decided_by: N-0
+      version: v3
+      mock:
+        complexity: 2
+        kind: fake
+        location: tests/helpers/mocks/if_406_core_setup.py
+        does: ["build the services from an agent's settings in an in-memory store with a scripted model"]
+        does_not: ["a real model or database"]
+      spec: contracts/IF-406-core-setup.md
+      suite: tests/acceptance/contract/test_if_406_core_setup.py
+
+    - id: IF-407
+      name: Agent registration
+      provider: N-7
+      consumers: [N-2]
+      decided_by: N-0
+      version: v1
+      mock:
+        complexity: 1
+        kind: fake
+        location: tests/helpers/mocks/if_407_agent_registration.py
+        does: ["take an agent's tables, functions, scorers and texts as plain values"]
+        does_not: ["persistence"]
+      spec: contracts/IF-407-agent-registration.md
+      suite: tests/acceptance/contract/test_if_407_agent_registration.py
+
+    - id: IF-408
+      name: Context graphs
+      provider: N-7
+      consumers: [N-2]
+      decided_by: N-0
+      version: v1
+      mock:
+        complexity: 3
+        kind: fake
+        location: tests/helpers/mocks/if_408_context_graphs.py
+        does: ["a scripted builder and stored context graphs in memory"]
+        does_not: ["a real model"]
+      spec: contracts/IF-408-context-graphs.md
+      suite: tests/acceptance/contract/test_if_408_context_graphs.py
+
+    - id: IF-409
+      name: Model access
+      provider: N-7
+      consumers: [N-2]
+      decided_by: N-0
+      version: v1
+      mock:
+        complexity: 3
+        kind: fake
+        location: tests/helpers/mocks/if_409_model_access.py
+        does: ["scripted chat, profiles and the turn queue"]
+        does_not: ["quality and latency of a real model"]
+      spec: contracts/IF-409-model-access.md
+      suite: tests/acceptance/contract/test_if_409_model_access.py
+
+    - id: IF-410
+      name: Access check of the graph web part
+      provider: N-2
+      consumers: [N-7]
+      decided_by: N-0
+      version: v3
+      mock:
+        complexity: 1
+        kind: fake
+        location: tests/helpers/mocks/if_410_access_check.py
+        does: ["an object that answers account_of and is_owner"]
+        does_not: ["accounts, passwords, sessions"]
+      spec: contracts/IF-410-access-check.md
+      suite: tests/acceptance/contract/test_if_410_access_check.py
+
+    - id: IF-411
+      name: Database server (external)
+      provider: ext:postgres
+      owner: N-7
+      consumers: [N-7]
+      decided_by: N-0
+      version: v1
+      mock:
+        complexity: 3
+        kind: simulator
+        location: tools/contract_postgres.sh
+        does: ["a throw-away PostgreSQL 16 under podman"]
+        does_not: ["the owner's server and its data"]
+      spec: contracts/IF-411-database-server.md
+      suite: tests/acceptance/contract/test_if_102_storage.py
+
   integration:
     - node: N-0
       skeleton: tests/integration/N-0/step_00   # the thinnest end-to-end scenario is the example workflow lookup on the mocks (D-50)
@@ -594,6 +704,8 @@ decomposition:
         - {child: N-2, test: tests/integration/N-0/step_04}
         - {child: N-5, test: tests/integration/N-0/step_05, reason: "an add-on tool (owner, 2026-10-25): MIA is complete and usable without it, so it is integrated last"}
         - {child: N-6, test: tests/integration/N-0/step_06, reason: "an add-on like N-5 (A-290, D-531): reached from the graph viewer, MIA is usable without it; it needs a real N-2 (the runner) and N-3 (context graphs)"}
+      # A-376: the core is integrated by the pin in requirements.txt (REPO T-23)
+        - {child: N-7, test: tests/integration/N-0/step_07, reason: "cut out of the built system after the other steps (G-V4.KOKORO): MIA's existing parts run on it"}
     - node: N-2
       skeleton: tests/integration/N-2/step_00
       order:
@@ -601,7 +713,7 @@ decomposition:
         - {child: N-2.3, test: tests/integration/N-2/step_02}
         - {child: N-2.4, test: tests/integration/N-2/step_03, reason: "risky first: the model-dependent part (FR-9, FR-11) and the largest node; its interfaces IF-202 and IF-203 are mocks until then"}
         - {child: N-2.2, test: tests/integration/N-2/step_04}
-        - {child: N-2.1, test: tests/integration/N-2/step_05}
+        - {child: N-2.1, test: tests/integration/N-2/step_05, decides: [IF-410]}
     - node: N-1
       skeleton: tests/integration/N-1/step_00
       order:

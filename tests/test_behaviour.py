@@ -15,6 +15,7 @@ sys.path.insert(0, REPO)
 import behaviour as B                                 # noqa: E402
 import harness as H                                   # noqa: E402
 import metrics as M                                   # noqa: E402
+import mia_registrations                              # noqa: E402
 from core import Core                                 # noqa: E402
 from library import Library, validate_node            # noqa: E402
 from run_log import RunLog                            # noqa: E402
@@ -160,7 +161,7 @@ class LibraryRules(unittest.TestCase):
 
     def test_the_pipeline_runs_without_a_model(self):
         with tempfile.TemporaryDirectory() as folder:
-            core = Core(os.path.join(REPO, "skills"), self.library, folder, model=None)
+            core = Core(os.path.join(REPO, "skills"), self.library, folder, model=None, registry=mia_registrations.registry())      # MIA hands in her parts (D-973)
             result = core.run("check_speech", {"text": "**Hi** 2*3"})
             self.assertEqual(result.status, "done", result.error)
             self.assertIn("Hi 2 times 3", json.dumps(result.answer))

@@ -8,6 +8,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import context_builder as cb  # noqa: E402
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for _p in (os.path.join(ROOT, "tests", "helpers"), os.path.join(ROOT, "tests", "helpers", "mocks"), os.path.join(ROOT, "tests", "acceptance")):
@@ -318,7 +320,8 @@ class Flag(unittest.TestCase):
 
 
 def _json(*parts):
-    with open(os.path.join(ROOT, *parts), encoding="utf-8") as fp:
+    """a library file of the core (D-1060)"""
+    with open(os.path.join(DEFAULT_LIBRARY_DIR, *parts[1:]), encoding="utf-8") as fp:
         return json.load(fp)
 
 
@@ -349,7 +352,7 @@ def by_nodes(name, data, chat, settings=None, clock=None):
                     got[step] = None
         judgements.append(cb.node_check_chunk(doc["text"], ticket, offer, **got))
     merged = cb.node_merge(judgements)
-    return cb.node_collect(name, "sha", doc["text"], doc["format"], flagged, merged, settings)
+    return cb.node_collect(name, "sha", doc["text"], doc["format"], flagged, merged=merged, settings=settings)
 
 
 class StoredWorkflow(unittest.TestCase):
@@ -402,7 +405,7 @@ class StoredWorkflow(unittest.TestCase):
         Example: view.builder_items template == ITEMS_PROMPT with {{text}}."""
         # Given the library nodes, the pipeline and the skill
         items, definitions = _json("library", "nodes", "view.builder_items", "1.json"), _json("library", "nodes", "view.builder_definitions", "1.json")
-        with open(os.path.join(ROOT, "skills", "context_build.md"), encoding="utf-8") as fp:
+        with open(os.path.join(DEFAULT_SKILLS_DIR, "context_build.md"), encoding="utf-8") as fp:
             skill = fp.read()
         # Then prompts and schemas are the code's
         self.assertEqual(items["body"]["template"], cb.ITEMS_PROMPT.replace("{text}", "{{text}}"))

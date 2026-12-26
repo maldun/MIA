@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import constants                                          # noqa: E402
-from storage import Storage                               # noqa: E402
+from mia_storage import Storage                               # noqa: E402
 from storage_files import FileBackend                     # noqa: E402
 from workflow_library import WorkflowLibrary, pins_from_config  # noqa: E402
 
@@ -38,10 +38,10 @@ class PinsFromConfig(unittest.TestCase):
         self.assertEqual((lib.read_snapshot("a")["pins"]["MP-light"], lib.read_snapshot("b")["pins"]["MP-light"]), ("gemma4:12b-it-qat", "other:1"))
 
     def test_the_app_gives_the_library_the_pins(self):
-        """web_app.py cannot be imported in a test (it starts the service), so the line that builds the library is read as text"""
+        """web_app.py cannot be imported in a test (it starts the service), so the call that builds her services is read as text: the workflow options of make_services carry the pins"""
         text = open(os.path.join(os.path.dirname(HERE), "web_app.py"), encoding="utf-8").read()
-        call = re.search(r"WorkflowLibrary\(([^\n]*)\)", text).group(1)
-        self.assertIn("pins=lambda: pins_from_config(cfg)", call)
+        call = re.search(r"make_services\((.*?)\n    workflow_options=([^\n]*)\)\n", text, re.S).group(2)
+        self.assertIn('"pins": lambda: pins_from_config(cfg)', call)
 
 
 if __name__ == "__main__":

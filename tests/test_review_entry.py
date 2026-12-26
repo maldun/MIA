@@ -10,7 +10,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from extensions.review import entry as entry_
 from extensions.review import review_entry as re_
-from storage import Storage
+from mia_storage import Storage
 from storage_files import FileBackend
 
 

@@ -28,7 +28,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
 
 from markers import mark                                                                       # noqa: E402
 import storage                                                                                 # noqa: E402
-from storage import Storage, StorageError, table_definitions                                   # noqa: E402
+from mia_agent import Storage, table_definitions
+from storage import StorageError                                   # noqa: E402
 from graph_model import GraphModel                                                             # noqa: E402
 import graph_store_transfer as transfer                                                        # noqa: E402
 from core_stores import FailingBackend, Interrupted, fresh_backend, stop_database              # noqa: E402

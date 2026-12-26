@@ -65,7 +65,7 @@ def main(argv=None):
     import graph_api_v2
     import graph_store_transfer as transfer
     import transfer_stores as ts
-    from storage import Storage
+    from mia_agent import Storage
     from storage_files import FileBackend
     from storage_postgres import PostgresBackend
 

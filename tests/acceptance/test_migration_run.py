@@ -19,6 +19,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = HERE
@@ -69,6 +70,7 @@ def run_on(test, store, skill="verify_claim", inputs=None, library=LIBRARY, **kw
 def library_copy(test, change):
     """a copy of library/ whose pipeline verify.single@1 is changed by `change(pipeline)`; the graph ID stays verify.single@1"""
     folder = temporary(test, "library-")
+    shutil.copytree(DEFAULT_LIBRARY_DIR, folder, dirs_exist_ok=True)
     shutil.copytree(LIBRARY, folder, dirs_exist_ok=True)
     path = os.path.join(folder, "pipelines", "verify.single", "1.json")
     with open(path, encoding="utf-8") as f:
@@ -80,7 +82,7 @@ def library_copy(test, change):
 
 
 def core_store_call(source):
-    """(the function whose result web_app.py gives its Core as graph_store=, or None; the other assignments of core.graph_store)"""
+    """(the function whose result web_app.py gives its Core as graph_store= (directly, or as graphs= of make_services), or None; the other assignments of core.graph_store)"""
     tree = ast.parse(source)
     calls = {}
     for node in tree.body:
@@ -91,9 +93,9 @@ def core_store_call(source):
     name = lambda call: getattr(call.func, "attr", getattr(call.func, "id", None))      # noqa: E731
     found = None
     for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and name(node) == "Core":
+        if isinstance(node, ast.Call) and name(node) in ("Core", "make_services"):      # the app builds its Core through the set-up's make_services (A-358, G-V4.KOKORO T-05)
             for keyword in node.keywords:
-                if keyword.arg == "graph_store":
+                if keyword.arg in ("graph_store", "graphs"):
                     value = calls.get(keyword.value.id) if isinstance(keyword.value, ast.Name) else keyword.value
                     found = name(value) if isinstance(value, ast.Call) else None
     others = [node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assign)

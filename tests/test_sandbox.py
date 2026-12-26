@@ -151,7 +151,7 @@ class RunTests(unittest.TestCase):
         SANDBOX.run("state = 1\nresult = 1")
         run = SANDBOX.run("try:\n    state\n    result = 'LEAK'\nexcept NameError:\n    result = 'clean'")
         self.assertEqual(run.result, "clean")
-        self.assertEqual({n for n in os.listdir(tempfile.gettempdir()) if n.startswith("mia-sandbox-")} - before, set())
+        self.assertEqual({n for n in os.listdir(tempfile.gettempdir()) if n.startswith("sandbox-")} - before, set())
 
     def test_deterministic_hash_seed(self):
         a = SANDBOX.run("result = hash('abc')").result
@@ -412,7 +412,7 @@ class BrokerTests(unittest.TestCase):
         # the script writes forged and broken protocol lines on the real stdout, then asks normally: every line is answered or ignored and the broker keeps serving
         broker, session, _ = make_broker({"https://a.example/page": FakeResponse(self.PAGE)})
         with broker:
-            run = wall("import sys\nREQ = '\\x01MIA-REQ\\x01'\ndef raw(text):\n    sys.__stdout__.write(REQ + text + '\\n')\n    sys.__stdout__.flush()\n    return sys.stdin.readline()[:60]\n"
+            run = wall("import sys\nREQ = '\\x01SBX-REQ\\x01'\ndef raw(text):\n    sys.__stdout__.write(REQ + text + '\\n')\n    sys.__stdout__.flush()\n    return sys.stdin.readline()[:60]\n"
                        "answers = [raw('garbage'), raw('{\"op\": \"shell\", \"cmd\": \"id\"}'), raw('{\"op\": \"get\"}'), raw('[1, 2]'), raw('\"text\"')]\n"
                        "sys.__stdout__.write(REQ + 'x' * 20000 + '\\n')\nsys.__stdout__.flush()\nanswers.append(sys.stdin.readline()[:60])\n"
                        "sys.__stdout__.write('not a request, just noise\\n')\nsys.__stdout__.flush()\n"
@@ -426,7 +426,7 @@ class BrokerTests(unittest.TestCase):
         broker, _, _ = make_broker({"https://a.example/page": FakeResponse(self.PAGE)})
         started = time.time()
         with broker:
-            run = wall("import sys\nfor i in range(200):\n    sys.__stdout__.write('\\x01MIA-REQ\\x01{\"op\": \"search\", \"query\": \"x\"}\\n')\nsys.__stdout__.flush()\nresult = 'sent'", broker=broker, timeout=10)
+            run = wall("import sys\nfor i in range(200):\n    sys.__stdout__.write('\\x01SBX-REQ\\x01{\"op\": \"search\", \"query\": \"x\"}\\n')\nsys.__stdout__.flush()\nresult = 'sent'", broker=broker, timeout=10)
         self.assertLess(time.time() - started, 10)
         self.assertIn(run.status, ("ok", "timeout", "crashed", "error"))
         self.assertLessEqual(broker.calls["search"], 3)                                      # the budget held
@@ -549,7 +549,7 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(S.podman_seccomp_profile("/nonexistent/profile.json"), None)
 
 
-PODMAN = S.PodmanSandbox()
+PODMAN = S.PodmanSandbox(image="localhost/mia-sandbox:1")
 needs_podman = unittest.skipUnless(PODMAN.available, "no podman sandbox here: %s" % PODMAN.reason)
 
 
@@ -560,7 +560,7 @@ def podman_wall(code, **kw):
 
 def leftover_containers():
     import subprocess
-    return subprocess.run(["podman", "ps", "-a", "--format", "{{.Names}}", "--filter", "name=mia-sbx"], capture_output=True, text=True).stdout.split()
+    return subprocess.run(["podman", "ps", "-a", "--format", "{{.Names}}", "--filter", "name=sbx"], capture_output=True, text=True).stdout.split()
 
 
 @needs_podman

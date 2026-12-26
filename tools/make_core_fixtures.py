@@ -2,7 +2,7 @@
 Workflow management sees a graph (local IDs, no kind for a workflow graph).
 
 Usage: python3 tools/make_core_fixtures.py [--check]
-  - the 15 converted skill graphs: every skills/*.md converted with pipeline_graph.convert and bound with bind_skill, as in prototype round 02
+  - the 15 converted skill graphs: every skill of skills/ and of the core converted with pipeline_graph.convert and bound with bind_skill, as in prototype round 02
   - sample.code: a graph with a loop-controlling (master) step, a code step and names that look like markup (prototype round 02, make_sample_store.py)
   - context.cp13: the context graph of prototype round 03 (cp13_check.py): category steps claim, source, note and two connections
 --check: rebuild in memory and report a difference to the files instead of writing (exit 1 on a difference).
@@ -19,6 +19,7 @@ import pipeline_graph                         # noqa: E402
 from library import Library                   # noqa: E402
 from skill_converter import _latest_nodes     # noqa: E402
 from skill_store import load_skill            # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # noqa: E402
 
 OUT = os.path.join(REPO, "tests", "fixtures", "graphs")
 
@@ -57,8 +58,9 @@ CONTEXT_CP13 = {
 
 def converted():
     nodes, lib, out = _latest_nodes("library/nodes"), Library("library"), []
-    for path in sorted(glob.glob("skills/*.md")):
-        skill = load_skill(path)
+    files = {os.path.basename(p): p for d in (DEFAULT_SKILLS_DIR, "skills") for p in glob.glob(os.path.join(d, "*.md"))}   # MIA's replaces the core's
+    for name in sorted(files):
+        skill = load_skill(files[name])
         found = pipeline_graph.convert({k: v for k, v in lib.resolve(skill["pipeline"], "pipeline").items() if not k.startswith("_")},
                                         nodes, (skill.get("budget") or {}).get("seconds", 300))     # the skill's own budget, as tools/eval.py store_skill_graph converts (D-574)
         out.append(pipeline_graph.bind_skill(found["graph"], nodes, skill, None))

@@ -5,6 +5,7 @@ Checks bracket balance of every .sysml file, id parity between architecture.sysm
 high-level spec (FR, NFR, CON; items of later goals may come from specs/mia/goals/*/top-level-spec.md), satisfy/allocate coverage, allocation paths, existence of the code
 files named in the model, and that baseline ids cited by the model and the spec exist in
 baseline-requirements.md. It does not parse SysML."""
+import importlib.util
 import re, sys, pathlib
 
 root = pathlib.Path(sys.argv[1])
@@ -114,13 +115,23 @@ for s, d in sys_parts.items():
         if (s, leaf) not in allocated:
             print(f"  note: part {s}.{leaf} carries no requirement")
 
-# 4. code files named in the model exist
-missing = set()
+# 4. code files named in the model exist; "MIA-Kokoro:<file>" is a file of the core, looked up where this Python imports it from
+# (a Python without the core leaves those to tests/test_core_model_files.py, which the unit step runs)
+CORE_PREFIX = "MIA-Kokoro:"
+core_spec = importlib.util.find_spec("mia_kokoro")
+core = pathlib.Path(core_spec.origin).parent if core_spec and core_spec.origin else None
+missing, unchecked = set(), set()
 for mod in re.findall(r'"([^"]+\.(?:py|json|md|sh|yaml|html|js)|[^"]+/[^"]*)"', arch):
     if " " in mod or mod.endswith(".schema.json") or mod.startswith("none"):
         continue
-    if not (root / mod).exists():
+    if mod.startswith(CORE_PREFIX) and core is None:
+        unchecked.add(mod)
+        continue
+    found = core / mod.removeprefix(CORE_PREFIX) if mod.startswith(CORE_PREFIX) else root / mod
+    if not found.exists():
         missing.add(mod)
+if unchecked:
+    print(f"  note: {len(unchecked)} files of the core not looked up (this Python has no mia_kokoro)")
 if missing:
     problems.append(f"files not found in repo: {sorted(missing)}")
 

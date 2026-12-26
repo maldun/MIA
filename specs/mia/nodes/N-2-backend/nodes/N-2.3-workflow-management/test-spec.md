@@ -148,9 +148,9 @@ TC-WFM-110 to 114 (the five eval criteria of the converted skills) are statistic
 
 ### TC-WFM-060 – Record of the check
 - Verifies: REQ-WFM-060
-- Given: the skill files of `skills/` (every one, whatever their number); a copy of that folder with one more skill file that no table knows
+- Given: the skill files of `skills/` and of the core's skills folder (every one, whatever their number); a copy of that folder with one more skill file that no table knows
 - When: a script lists the record of each folder and a person reads it
-- Then: every skill of `skills/` names the form it runs on (`old` or `converted`) and carries either suite, run, pins and verdict or a reason; the copy's extra skill is named as lacking both; a reason that names the user interface also says "another goal" or "later goal"
+- Then: every skill of the two folders names the form it runs on (`old` or `converted`) and carries either suite, run, pins and verdict or a reason; the copy's extra skill is named as lacking both; a reason that names the user interface also says "another goal" or "later goal"
 - And: the check itself is shown able to fail on hand-made records (no form, neither verdict nor reason, a user-interface reason without the revisit)
 
 ### TC-WFM-061 – Take a snapshot

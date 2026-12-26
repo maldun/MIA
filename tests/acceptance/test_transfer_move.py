@@ -24,7 +24,8 @@ sys.path.insert(0, os.path.join(REPO, "tests", "helpers"))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
 
 from markers import mark                                                                       # noqa: E402
-from storage import Storage, StorageError                                                      # noqa: E402
+from mia_agent import Storage
+from storage import StorageError                                                      # noqa: E402
 from storage_copy import seed_library, export_library                                          # noqa: E402
 import graph_store_transfer as transfer                                                        # noqa: E402
 from core_stores import FailingBackend, fresh_backend, stop_database                           # noqa: E402

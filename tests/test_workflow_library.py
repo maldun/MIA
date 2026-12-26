@@ -11,7 +11,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from storage import Storage                      # noqa: E402
+from mia_storage import Storage                      # noqa: E402
 from storage_files import FileBackend            # noqa: E402
 from workflow_library import WorkflowLibrary, WorkflowLibraryError   # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))

@@ -31,7 +31,7 @@ from transfer_stores import entries                          # noqa: E402
 import migration_stores as ms                                # noqa: E402
 import review_entry                                          # noqa: E402
 from graph_model import GraphModel                           # noqa: E402
-from storage import Storage                                  # noqa: E402
+from mia_agent import Storage                                  # noqa: E402
 from storage_files import FileBackend                        # noqa: E402
 from workflow_library import WorkflowLibrary                 # noqa: E402
 

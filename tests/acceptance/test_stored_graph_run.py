@@ -11,6 +11,7 @@ import os
 import sys
 import tempfile
 import unittest
+from mia_kokoro.skill_store import skill_file   # the core's own files (D-1060, A-390)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = HERE
@@ -213,7 +214,7 @@ def variant_graph(skill, variant):
     os.chdir(REPO)
     try:
         nodes, lib = _latest_nodes("library/nodes"), Library("library")
-        bound = dict(load_skill(os.path.join("skills", skill + ".md")), pipeline=variant)
+        bound = dict(load_skill(skill_file("skills", skill)), pipeline=variant)
         found = pipeline_graph.convert({k: v for k, v in lib.resolve(variant, "pipeline").items() if not k.startswith("_")}, nodes, 300)
         graph = pipeline_graph.bind_skill(found["graph"], nodes, bound, None)
     finally:

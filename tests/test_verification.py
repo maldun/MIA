@@ -13,6 +13,7 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 
 import verification as V                              # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # noqa: E402
 from core import Core                                 # noqa: E402
 from library import Library                           # noqa: E402
 
@@ -68,7 +69,7 @@ class Scripted:
 
 
 class Styles(unittest.TestCase):
-    TEMPLATE = open(os.path.join(REPO, "skills", "verify_claim.md"), encoding="utf-8").read()
+    TEMPLATE = open(os.path.join(DEFAULT_SKILLS_DIR, "verify_claim.md"), encoding="utf-8").read()
 
     def run_style(self, pipeline, answer, **inputs):
         folder = tempfile.mkdtemp()

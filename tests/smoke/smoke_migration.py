@@ -28,7 +28,7 @@ if REPO not in sys.path:
 
 def fingerprint(folder):
     """(SHA-256 of every record of every table with all entries, the old graphs [(table, id)]) of a files store"""
-    from storage import table_definitions
+    from mia_agent import table_definitions
     from storage_files import FileBackend
     backend = FileBackend(folder)
     rows, old = [], []

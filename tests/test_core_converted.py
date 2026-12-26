@@ -21,6 +21,7 @@ from library import Library                              # noqa: E402
 from pipeline import PipelineError                       # noqa: E402
 from skill_store import load_skill                       # noqa: E402
 import skill_converter                                   # noqa: E402
+from mia_kokoro import converted_run                     # noqa: E402   where core and harness call it
 import plain_modules                                       # noqa: E402
 
 setUpModule, tearDownModule = plain_modules.hooks()      # the package MIA is not importable while this module runs: F-3, tests/plain_modules.py
@@ -61,7 +62,7 @@ class CoreRun(unittest.TestCase):
 
     def test_without_a_record_the_old_runner_runs(self):
         """Example: no record for plan_question: run_converted is not called and the run is done on the old runner."""
-        with mock.patch.object(skill_converter, "run_converted") as spy:
+        with mock.patch.object(converted_run, "run_converted") as spy:
             result = self.core().run("plan_question", PLAN, started_by="command")
         spy.assert_not_called()
         self.assertEqual(result.status, "done")
@@ -70,7 +71,7 @@ class CoreRun(unittest.TestCase):
         """Example: with a record for plan_question the run goes through run_converted once; the result has run_id, status done, an answer with subquestions, seconds, events, missing and cost."""
         self.record("plan_question")
         core = self.core()
-        with mock.patch.object(skill_converter, "run_converted", wraps=skill_converter.run_converted) as spy:
+        with mock.patch.object(converted_run, "run_converted", wraps=converted_run.run_converted) as spy:
             result = core.run("plan_question", PLAN, started_by="command")
         self.assertEqual([c.args[0] for c in spy.call_args_list], ["plan_question"])
         self.assertEqual((result.status, result.ok), ("done", True))
@@ -91,14 +92,14 @@ class CoreRun(unittest.TestCase):
     def test_a_pipeline_variant_stays_on_the_old_runner(self):
         """Example: core.run(..., pipeline="plan.free@1") with a record: the variant is not the converted skill, so run_converted is not called."""
         self.record("plan_question")
-        with mock.patch.object(skill_converter, "run_converted") as spy:
+        with mock.patch.object(converted_run, "run_converted") as spy:
             self.core().run("plan_question", PLAN, pipeline="plan.free@1", started_by="command")
         spy.assert_not_called()
 
     def test_a_message_may_not_start_a_skill_that_reaches_the_internet(self):
         """Example: research with a record, started by a message: PipelineError as on the old runner and nothing ran."""
         self.record("research")
-        with mock.patch.object(skill_converter, "run_converted") as spy:
+        with mock.patch.object(converted_run, "run_converted") as spy:
             with self.assertRaises(PipelineError):
                 self.core().run("research", {"question": "q"}, started_by="message")
         spy.assert_not_called()
@@ -107,7 +108,7 @@ class CoreRun(unittest.TestCase):
         """Example: run_converted refuses (ConversionError): the old runner runs the skill, the run is done, and exactly one record is in the run log."""
         self.record("plan_question")
         core = self.core()
-        with mock.patch.object(skill_converter, "run_converted", side_effect=skill_converter.ConversionError("nope")):
+        with mock.patch.object(converted_run, "run_converted", side_effect=skill_converter.ConversionError("nope")):
             result = core.run("plan_question", PLAN, started_by="command")
         self.assertEqual(result.status, "done")
         self.assertEqual(len(core.run_log.read()), 1)
@@ -116,7 +117,7 @@ class CoreRun(unittest.TestCase):
         """Example: the converted run ends with a budget end (search_calls): status budget, missing ["search_calls"], an error that says so."""
         self.record("plan_question")
         ended = mock.Mock(status="budget", answer=None, values={}, error="budget: search_calls", events=[{"kind": "budget_spent"}], named=None)
-        with mock.patch.object(skill_converter, "run_converted", return_value=ended):
+        with mock.patch.object(converted_run, "run_converted", return_value=ended):
             result = self.core().run("plan_question", PLAN, started_by="command")
         self.assertEqual((result.status, result.missing), ("budget", ["search_calls"]))
         self.assertIn("budget", result.error)
@@ -125,7 +126,7 @@ class CoreRun(unittest.TestCase):
         """Example: the graph run failed at a node: status error and the error names it."""
         self.record("plan_question")
         failed = mock.Mock(status="failed", answer=None, values={}, error="the graph run ended with failed ['step.draw']", events=[], named=["step.draw"])
-        with mock.patch.object(skill_converter, "run_converted", return_value=failed):
+        with mock.patch.object(converted_run, "run_converted", return_value=failed):
             result = self.core().run("plan_question", PLAN, started_by="command")
         self.assertEqual(result.status, "error")
         self.assertIn("step.draw", result.error)
@@ -148,7 +149,7 @@ class CoreRun(unittest.TestCase):
     def test_the_records_are_read_at_every_run(self):
         """Example: a record written after the core was made counts at the next run (accept_conversion.py needs no restart)."""
         core = self.core()
-        with mock.patch.object(skill_converter, "run_converted", wraps=skill_converter.run_converted) as spy:
+        with mock.patch.object(converted_run, "run_converted", wraps=converted_run.run_converted) as spy:
             core.run("plan_question", PLAN, started_by="command")
             self.record("plan_question")
             core.run("plan_question", PLAN, started_by="command")

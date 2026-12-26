@@ -9,11 +9,13 @@ Run with: python tests/acceptance/test_migration_writers.py
 """
 import ast
 import glob
+import importlib.util
 import os
 import shutil
 import sys
 import tempfile
 import unittest
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # the core's own files (D-1060, A-390)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = HERE
@@ -29,15 +31,25 @@ from run_store import LIBRARY, SKILLS                     # noqa: E402
 import migration_stores as ms                             # noqa: E402
 from library import Library                               # noqa: E402
 from run_workflow import sync_skills                      # noqa: E402
-from storage import Storage                               # noqa: E402
+from mia_agent import Storage                               # noqa: E402
 from workflow_library import WorkflowLibrary              # noqa: E402
 
-ALLOWED = {"workflow_library.py", "graph_api.py"}         # the library and the IF-104 v1 routes (REQ-WFM-227)
+# the library and the IF-104 v1 routes (REQ-WFM-227), in the package of the core since G-V4.KOKORO.FOLDER (A-365)
+ALLOWED = {os.path.join("mia_kokoro", "workflow_library.py"), os.path.join("mia_kokoro", "web", "graph_api.py")}
+
+
+CORE = os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)
+
+
+def relative(path):
+    """the path as the checks name it: the core's is mia_kokoro/... wherever it is installed (A-374)"""
+    return os.path.relpath(path, os.path.dirname(CORE) if path.startswith(CORE + os.sep) else REPO)
 
 
 def production_modules():
-    """the modules of the package and of its extensions; tests, tools and the prototypes are not production"""
-    return sorted(glob.glob(os.path.join(REPO, "*.py")) + glob.glob(os.path.join(REPO, "extensions", "**", "*.py"), recursive=True))
+    """the modules of the package, of the core (mia_kokoro) and of the extensions; tests, tools and the prototypes are not production"""
+    return sorted(glob.glob(os.path.join(REPO, "*.py")) + glob.glob(os.path.join(CORE, "**", "*.py"), recursive=True)
+                  + glob.glob(os.path.join(REPO, "extensions", "**", "*.py"), recursive=True))
 
 
 def writers_of_the_document_form():
@@ -50,14 +62,14 @@ def writers_of_the_document_form():
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("save", "put"):
                 named = node.args[:1] + [k.value for k in node.keywords if k.arg in ("kind", "table")]
                 if any(isinstance(a, ast.Constant) and a.value in ms.OLD_TABLES for a in named):
-                    found.add(os.path.relpath(path, REPO))
+                    found.add(relative(path))
     return found
 
 
 class NoWriterLeft(unittest.TestCase):
     @mark.req("REQ-WFM-227")
     def test_only_the_library_and_the_v1_routes_write_the_document_form(self):
-        """TC-WFM-216: the production modules write `workflows` or `context_graphs` only in workflow_library.py and graph_api.py; sync_skills on a
+        """TC-WFM-216: the production modules write `workflows` or `context_graphs` only in the core's workflow_library.py and web/graph_api.py; sync_skills on a
         store with the skills of the folder `skills/` writes no workflows row.
 
         Example: writers outside the two modules: []; after sync_skills: ids("workflows") == [].
@@ -69,7 +81,7 @@ class NoWriterLeft(unittest.TestCase):
         runs = tempfile.mkdtemp(prefix="writers-runs-")
         self.addCleanup(shutil.rmtree, runs, True)
         core = Core(SKILLS, Library(LIBRARY), runs)
-        self.assertEqual(len(core.skills.names()), len(glob.glob(os.path.join(SKILLS, "*.md"))))
+        self.assertEqual(len(core.skills.names()), len({os.path.basename(p) for folder in (SKILLS, DEFAULT_SKILLS_DIR) for p in glob.glob(os.path.join(folder, "*.md"))}))
         # When: the writes of the document form are listed and sync_skills runs
         outside = sorted(writers_of_the_document_form() - ALLOWED)
         sync_skills(WorkflowLibrary(Storage(backend)), core)

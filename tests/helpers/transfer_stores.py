@@ -23,7 +23,7 @@ while not os.path.exists(os.path.join(REPO, "storage.py")):
     REPO = os.path.dirname(REPO)
 sys.path.insert(0, REPO)
 
-from storage import Storage, table_definitions                     # noqa: E402
+from mia_agent import Storage, table_definitions                     # noqa: E402
 from graph_model import GraphModel                                  # noqa: E402
 from core_stores import converted_graphs, fixture_graph             # noqa: E402
 

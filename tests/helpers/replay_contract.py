@@ -49,7 +49,7 @@ def real_routes(test, kind="files", backend=None):
         import accounts
         import core_stores
         import graph_api_v2
-        from storage import Storage
+        from mia_agent import Storage
         api.accounts_store = Storage(core_stores.fresh_backend("files", test))
         for name, password in (("anna", "pw-anna"), ("ben", "pw-ben")):
             accounts.create(api.accounts_store, name, password, "contract")
@@ -119,11 +119,11 @@ def run_js(requests):
 
 def python_apply(graph, entries):
     """the backend's play-back of `entries` on `graph`, one at a time: (states, index of the first refused entry or None)"""
-    import graph_api_v2
+    import graph_edit
     states = []
     for i, entry in enumerate(entries):
         try:
-            graph = graph_api_v2.apply_change(graph, entry)
+            graph = graph_edit.apply_change(graph, entry)
         except (ValueError, KeyError, TypeError):
             return states, i
         states.append(graph)
@@ -131,8 +131,8 @@ def python_apply(graph, entries):
 
 
 def same_content(a, b):
-    import graph_api_v2
-    return graph_api_v2.content(a) == graph_api_v2.content(b)
+    import graph_edit
+    return graph_edit.content(a) == graph_edit.content(b)
 
 
 def difference_key(entries):

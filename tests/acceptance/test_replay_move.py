@@ -27,8 +27,8 @@ def tearDownModule():
 
 def steps_key(steps):
     """the steps of a playback as the check compares them: kind, version, entry number, kind of jump and the played graph's content"""
-    import graph_api_v2
-    return [json.dumps({"kind": s["kind"], "version": s["version"], "n": s.get("n"), "jump": s.get("jump"), "graph": graph_api_v2.content(s["graph"])},
+    import graph_edit
+    return [json.dumps({"kind": s["kind"], "version": s["version"], "n": s.get("n"), "jump": s.get("jump"), "graph": graph_edit.content(s["graph"])},
                        sort_keys=True) for s in steps]
 
 

@@ -12,9 +12,12 @@ from flask import Flask                      # noqa: E402
 
 import accounts                              # noqa: E402
 import graph_api_v2                          # noqa: E402
+import graph_edit                            # noqa: E402
+import mia_graph_web                         # noqa: E402
+import graph_service                         # noqa: E402
 import graph_model                           # noqa: E402
 from markers import mark                     # noqa: E402
-from storage import Storage                  # noqa: E402
+from mia_storage import Storage                  # noqa: E402
 from storage_files import FileBackend        # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))
 from editplus_stores import put_raw          # noqa: E402
@@ -27,6 +30,16 @@ class Down:
 
     def ids(self, table):
         raise OSError("down")
+
+
+class NobodyLoggedIn:
+    """MIA's check with the accounts switch off (IF-410 v2): no request has an account"""
+
+    def account_of(self, request):
+        return None
+
+    def is_owner(self, account):
+        return True
 
 
 class StoreSetting(unittest.TestCase):
@@ -105,7 +118,8 @@ class Provider(unittest.TestCase):
         """Example: the blueprint on an app without the guard (accounts switched off) -> /api/v2/me 401 unauthenticated."""
         # Given the v2 routes on an app that sets no account
         app = Flask(__name__)
-        app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(self.backend, "files", lambda a: True, lambda: [ORIGIN]))
+        app.register_blueprint(mia_graph_web.in_mias_words(
+            graph_api_v2.create_graph_v2_blueprint(self.backend, "files", NobodyLoggedIn(), lambda: [ORIGIN])))
         # When me and store are asked
         answers = [app.test_client().get(p) for p in ("/api/v2/me", "/api/v2/store")]
         # Then both need a session
@@ -175,7 +189,7 @@ class Reading(Stored):
         graph["nodes"] += [dict(graph["nodes"][1]), dict(graph["nodes"][1])]
         graph["edges"].append({"id": "e2", "from": "step.a", "to": "var.gone", "data": {}})
         # When its problems are named
-        found = graph_api_v2.problems_of(graph)
+        found = graph_edit.problems_of(graph)
         # Then the duplicate is named once and the missing end once
         self.assertEqual(found, [{"problem": "duplicate_step", "step": "step.a"},
                                  {"problem": "missing_step", "connection": "e2", "step": "var.gone", "end": "to"}])
@@ -186,7 +200,7 @@ class Reading(Stored):
         # Given a context graph
         graph = {"kind": "context", "nodes": [{"id": "c.a", "data": {"type": "transform", "toolbox_id": "tool.a"}}, {"id": "c.b", "data": None}], "edges": []}
         # When its steps are described
-        steps = graph_api_v2.steps_of(graph, toolbox=None)
+        steps = graph_service.steps_of(graph, toolbox=None)
         # Then only the kind is given, unknown where none is stored
         self.assertEqual(steps, {"c.a": {"kind": "transform"}, "c.b": {"kind": "unknown"}})
 
@@ -247,7 +261,7 @@ class Saving(Stored):
         after = {**before, "nodes": [before["nodes"][1], {"id": "var.new", "data": {"type": "data"}}],
                  "edges": [{"id": "e2", "from": "var.new", "to": "step.a", "data": {}}]}
         # When the entries are derived
-        entries = graph_api_v2.derive(before, after)
+        entries = graph_edit.derive(before, after)
         # Then the step removal carries its connection, then the addition, then the new connection
         self.assertEqual([(e["op"], e["target"]) for e in entries], [("remove_step", "var.in"), ("add_step", "var.new"), ("add_connection", "e2")])
         self.assertEqual(entries[0]["connections"], [{"id": "e1", "from": "var.in", "to": "step.a", "data": {}}])
@@ -401,7 +415,7 @@ class CheckRestoreArrange(Stored):
         self.assertEqual(answers, [(422, {"error": "invalid", "detail": d}) for d in ("positions", "positions", "var.in", "var.in")])
         self.assertEqual(self.web.get("/api/v2/graphs/g.one/arrangement").get_json(), {"positions": None})
         # And an infinite number is refused by the place check itself (JSON cannot carry it)
-        self.assertFalse(graph_api_v2.a_place({"x": float("inf"), "y": 0}))
+        self.assertFalse(graph_service.a_place({"x": float("inf"), "y": 0}))
 
 
 
@@ -633,6 +647,14 @@ class CopySet(unittest.TestCase):
                          {"store": "files", "reachable": True, "shown": "copy", "live_reachable": False, "lag": {"graphs": 0, "since": None}})
         answer = web.put("/api/v2/graphs/g.one", json={"graph": sent(small("g.one")), "expected_version": 2}, headers={"Origin": ORIGIN})
         self.assertEqual((answer.status_code, answer.get_json()["error"]), (503, "store_unreachable"))
+
+
+class NoReExportsOfTheEditing(unittest.TestCase):
+    def test_the_editing_functions_are_read_from_graph_edit_not_from_the_web_module(self):
+        """G-V4.KOKORO T-06 (D-975): the web module is a provider of routes; apply_change, content, derive and restore_version live in graph_edit"""
+        for name in ("apply_change", "content", "derive", "restore_version"):
+            self.assertFalse(hasattr(graph_api_v2, name), name)
+            self.assertTrue(hasattr(graph_edit, name), name)
 
 
 if __name__ == "__main__":

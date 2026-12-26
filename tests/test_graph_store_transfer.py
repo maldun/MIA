@@ -17,12 +17,14 @@ import graph_store_transfer as transfer          # noqa: E402
 import migrate                                    # noqa: E402
 import transfer_stores as ts                      # noqa: E402
 from markers import mark                          # noqa: E402
-from storage import Storage, StorageError         # noqa: E402
+from mia_storage import Storage         # noqa: E402
+import mia_registrations                # noqa: E402
+from storage import StorageError
 from storage_copy import export_library           # noqa: E402
 from storage_files import FileBackend             # noqa: E402
 
 # the storage module the helpers write through: plain `storage` alone, or MIA.storage when the suite put the checkout copy first
-STORAGE = sys.modules[Storage.__module__]
+import storage as STORAGE      # noqa: E402
 
 
 class Move(unittest.TestCase):
@@ -46,7 +48,7 @@ class Move(unittest.TestCase):
         Storage(self.source).put("memory", "m", {"text": "t", "source": "chat"}, "anna")
         target = ts.RecordingBackend(self.folder("target"))
         # When: the store is moved
-        counts = transfer.move_store(self.source, target)
+        counts = transfer.move_store(self.source, target, mia_registrations.tables())      # MIA's tables are handed in (D-973)
         # Then: every record arrived, in a good order
         self.assertEqual(ts.entries(target), ts.entries(self.source))
         self.assertEqual(ts.members_before_headers(target.log, target), [])

@@ -14,7 +14,7 @@ for path in (REPO, os.path.join(REPO, "tests", "helpers"), os.path.join(REPO, "t
 
 from toolbox_fakes import EventRecord, exchange_file    # noqa: E402
 from toolbox import Toolbox                              # noqa: E402
-from storage import Storage                              # noqa: E402
+from mia_storage import Storage                              # noqa: E402
 from storage_files import FileBackend                    # noqa: E402
 from workflow_library import WorkflowLibrary             # noqa: E402
 import common_operations as ops                          # noqa: E402

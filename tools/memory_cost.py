@@ -6,6 +6,7 @@ import argparse
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from memory_records import MemoryRecords, tokens
 from storage import Storage
+from mia_registrations import tables as mia_tables
 from storage_files import FileBackend
 
 def main():
@@ -43,7 +44,7 @@ def main():
         sys.exit(2)
 
     questions = lines[-args.n:]
-    storage = Storage(FileBackend(args.db))
+    storage = Storage(FileBackend(args.db), tables=mia_tables())
     records = MemoryRecords(storage, budget_tokens=args.budget)
 
     structured_costs = []

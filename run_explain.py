@@ -177,9 +177,10 @@ def make_core_factory(cfg):
     def factory(model, tools):
         from core import Core
         from library import Library
+        from mia_registrations import registry
         scratch = tempfile.mkdtemp(prefix="mia-reproduce-")
         library = Library(_path(cfg, "library_dir", "library"), os.path.join(scratch, "user_library"), os.path.join(scratch, "library.sqlite"))
-        return Core(_path(cfg, "skills_dir", "skills"), library, scratch, model=model, tools=tools)
+        return Core(_path(cfg, "skills_dir", "skills"), library, scratch, model=model, tools=tools, registry=registry())
     return factory
 
 
