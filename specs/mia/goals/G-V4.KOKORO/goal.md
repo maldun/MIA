@@ -8,13 +8,13 @@ Proposed 2026-12-01 by the owner (D-756), during BUILDER's Implement. Explore do
 - Exit criterion: (kept as drafted, owner 2026-12-13, D-978) OC-1 and OC-3 hold after stage 1 and again after stage 2, and OC-2, OC-4 and OC-5 hold after stage 2; each is decided by its measure in the high-level spec (HLS step 1a: the request comparison and the replay of recorded runs for OC-1, the second agent for OC-2, the quality gate with its baseline for OC-3, the import scan for OC-4, the pinned version for OC-5); VAL items are named there
 - Subgoals: G-V4.KOKORO.SEAMS, G-V4.KOKORO.FOLDER, G-V4.KOKORO.REPO (records written 2026-12-20 after the Agreement)
 - Supervision: supervised
-- Accepted by: [ ] Stefan Reiterer (owner), at the merge into `goal/v4`
+- Accepted by: [X] Stefan Reiterer (owner), at the merge into `goal/v4`
 - Line of work: goal/v4.kokoro
 - Worktree: `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-kokoro` (branch cut from `goal/v4` at `7b04de5d` on 2026-12-13, `explore/kokoro` merged in; D-976)
 - Depends on: every other G-V4 subgoal merged into `goal/v4` (D-756 (2): done in one go after them), **except G-V4.CHATPIPE and its subgoals EMOTION, RECORD, LEARN, which come after KOKORO's two stages** (owner 2026-12-05, D-TBD; changes D-756 (2) for these four); **G-V4.CTXQUALITY, G-V4.GRAPHAPI.CODE and G-V4.GRAPHAPI.SWITCH also come after KOKORO** (owner 2026-12-20, D-TBD: all three in early phases, none implemented; CTXQUALITY uses the separated core as its benchmark)
 - Note: written by the agent 2026-12-01 from the owner's words; the read-only first look below is not Explore. Plan step 0 (2026-12-13): proposed supervision is supervised (behaviour identity and the cuts of the seams are judged by people). The owner wants the quality slices to run unsupervised from the start (D-978): they are tasks inside FOLDER that the agent works through without a gate between them, against the agreed requirements, OC-3 and the characterization checks, accepted at FOLDER's gate; any amendment stops them. A formally unsupervised goal (`Accepted by`, GL rules) would need a subgoal of its own, for example G-V4.KOKORO.FOLDER.QUALITY; Plan proposes that only if the owner wants the formal status; proposed subgoals G-V4.KOKORO.SEAMS, .FOLDER and .REPO, whose goal records are written when the owner decides the split (see Split check); the `Subgoals` field stays `–` until they exist
-- Status: Agreed
-- History: Agreed confirmed in Emacs on 2026-12-20
+- Status: Closed
+- History: Agreed confirmed in Emacs on 2026-12-20; Verified confirmed in Emacs on 2026-12-26; Validated confirmed in Emacs on 2026-12-26
 
 ## Stages (owner, D-756 (3))
 1. MIA-kokoro is a folder of the MIA repository.
