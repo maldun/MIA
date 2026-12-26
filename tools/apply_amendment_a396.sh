@@ -13,6 +13,6 @@ if git apply --reverse --check "$P" 2>/dev/null; then echo "already applied"; el
 "$PY" -I tools/check_sysml_model.py .
 "$PY" tests/acceptance/kokoro/test_kokoro_client.py
 sed -i 's/Status: proposed (the owner installs[^)]*)\./Status: installed by the owner./' "$NOTE"
-git add $FILES "$P" "$NOTE" tools/apply_amendment_a395.sh
+git add $FILES "$P" "$NOTE" tools/apply_amendment_a396.sh
 git commit -q -m "plan: amend A-396, TC-KOK-021 compares what the model client sends"
 echo OK
