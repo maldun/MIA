@@ -104,7 +104,7 @@ This session implemented T-24 and wrote the two tests below, so this section is 
 
 | Finding | Owner's decision (D-1063) | State |
 |---|---|---|
-| F-12 | plan amendment: the narrowed checks count MIA plus core | open until installed: `specs/mia/amendments/A-393-note.md` drafted and tried in a scratch clone (`bash tools/apply_amendment_a393.sh --do`) |
+| F-12 | plan amendment: the narrowed checks count MIA plus core | **closed**: A-393 installed (`6e81cc51`); the install script ran the model and SysML checks and the four changed test files |
 | F-13 | closes with A-392 | **closed**: A-392 installed (`637b49f5`); TC-DEPS-006 and 008 pass on an image built from that commit (`localhost/mia:deps-a392`) |
 | F-14 | runbook line in Deploy | open |
 | F-16 | add the two tests | **closed**: MIA-Kokoro `8c4ab0a` (not pushed; the pin stays `7cf20eb`), `tests/test_default_files.py` 12 OK, both new tests fail on a planted fault, quality gate clean |
