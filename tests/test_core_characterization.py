@@ -5,6 +5,8 @@ Every scenario runs on scripted replies, what it saw (with temp folders, run ids
 before the cleanup. A digest that differs names the scenario whose behaviour changed. No network, no model.
 Run with the MIA virtualenv: python tests/test_core_characterization.py       (print the digests: ... --print)
 """
+import shutil
+import atexit
 import hashlib
 import json
 import os
@@ -25,8 +27,27 @@ from mia_kokoro import agent_registry, common_operations, converted_run, core, k
 from mia_kokoro.library import Library                                                      # noqa: E402
 from mia_kokoro.pipeline import PipelineError, Tool                                         # noqa: E402
 from mia_kokoro.storage import StorageError                                                 # noqa: E402
+from mia_kokoro import library, library_entries, skill_store                          # noqa: E402
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR                                # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR                             # noqa: E402
 
-SKILLS, LIBRARY = os.path.join(REPO, "skills"), os.path.join(REPO, "library")
+
+
+WHOLE = tempfile.mkdtemp(prefix="kok-whole-")
+atexit.register(shutil.rmtree, WHOLE, True)
+
+
+def _whole(name, core_dir):
+    """one folder with MIA's files and the core's (D-1060): the recorded behaviour is that of the agent with all of them"""
+    whole = os.path.join(WHOLE, name)
+    shutil.copytree(core_dir, whole)
+    shutil.copytree(os.path.join(REPO, name), whole, dirs_exist_ok=True)
+    return whole
+
+
+SKILLS, LIBRARY = _whole("skills", DEFAULT_SKILLS_DIR), _whole("library", DEFAULT_LIBRARY_DIR)
+# the whole folders hold everything: the core's own defaults are not read a second time, so the order of the entries is the one recorded
+skill_store.DEFAULT_SKILLS_DIR = library.DEFAULT_LIBRARY_DIR = library_entries.DEFAULT_NODES_DIR = os.path.join(SKILLS, "no-defaults")
 TEXT = "Quick check of the budget: 12 * 1.5 + 3 = 21, so we stay within limits."
 INPUTS = {"research": {"question": "When did the Rivertown Bridge open to traffic?"},
           "plan_question": {"question": "Which is older, the Tarn Museum or the company that built the Rivertown Bridge?"},
@@ -51,7 +72,7 @@ def plain(value):
     if isinstance(value, (set, frozenset)):
         return sorted(plain(v) for v in value)
     if isinstance(value, str):
-        value = value.replace(REPO, "<repo>").replace(WORK.name, "<work>")
+        value = value.replace(WHOLE, "<repo>").replace(REPO, "<repo>").replace(WORK.name, "<work>")
         value = re.sub(r"<work>/[\w-]+", "<work>/x", value)
         return re.sub(r"r-\d{8}[\w-]*-[0-9a-f]+", "<run>", value)
     if value is None or isinstance(value, (bool, int, float)):

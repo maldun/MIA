@@ -10,6 +10,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -18,6 +19,7 @@ sys.path.insert(0, REPO)
 import library as L                                   # noqa: E402
 from core import Core                                 # noqa: E402
 from pipeline import PipelineError, Tool              # noqa: E402
+from mia_kokoro import skill_store                        # noqa: E402
 
 SHIPPED = os.path.join(REPO, "library")
 
@@ -66,6 +68,13 @@ class Base(unittest.TestCase):
         self.shipped = os.path.join(self.tmp.name, "library")
         self.user = os.path.join(self.tmp.name, "user")
         self.index = os.path.join(self.tmp.name, "library.sqlite")
+        # these tests are about the folders they write: the entries the core brings (D-1060) are left out
+        patch = mock.patch.object(L, "DEFAULT_LIBRARY_DIR", os.path.join(self.tmp.name, "no-defaults"))
+        patch.start()
+        self.addCleanup(patch.stop)
+        skills = mock.patch.object(skill_store, "DEFAULT_SKILLS_DIR", os.path.join(self.tmp.name, "no-defaults"))
+        skills.start()
+        self.addCleanup(skills.stop)
 
     def tearDown(self):
         self.tmp.cleanup()

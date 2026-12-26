@@ -23,6 +23,7 @@ from pipeline import (BudgetExceeded, PipelineError, Runner, Tool, lookup, rende
 from pipeline_model import OllamaModel                # noqa: E402
 from run_log import RunLog                            # noqa: E402
 from skill_store import SkillError, SkillStore, parse_skill   # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # noqa: E402
 
 SKILL = """---
 name: demo
@@ -94,6 +95,11 @@ class SchemaTests(unittest.TestCase):
         self.assertTrue(schema_check.check("x", schema))
 
 
+def own(store):
+    """the skills of the store's own folder; the core's are offered beside them (D-1060)"""
+    return [n for n in store.names() if not store.get(n)["path"].startswith(DEFAULT_SKILLS_DIR)]
+
+
 class SkillTests(unittest.TestCase):
     def test_parsing(self):
         s = skill()
@@ -120,7 +126,7 @@ class SkillTests(unittest.TestCase):
             with open(bad, "w") as fp:
                 fp.write("broken")
             store = SkillStore(folder)
-            self.assertEqual(store.names(), ["demo"])
+            self.assertEqual(own(store), ["demo"])
             self.assertIn(bad, store.errors)
             with open(good, "w") as fp:
                 fp.write(SKILL.replace("version: 3", "version: 4"))

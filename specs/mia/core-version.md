@@ -7,3 +7,4 @@ commit without such a row. Change `requirements.lock` (`deploy/RUNBOOK.md`, 'The
 | Commit of MIA-Kokoro | Decision | Date |
 |---|---|---|
 | f818738d669799f7545c43df6347e981ecc0aeb0 | D-1038 | 2026-12-25 |
+| 7cf20eb60fd5ec8cb02b7af4237b2aab68525441 | D-1062 | 2026-12-26 |
