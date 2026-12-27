@@ -1,5 +1,5 @@
-Status: Draft (date 2026-12-27)
-Approved by: –
+Status: Approved (date 2026-12-27)
+Approved by: Mal'Dun Finsterschreck, 2026-12-27
 
 # Re-verification report: G-V4.CTXQUALITY, slice S1a (shared review steps)
 
@@ -79,7 +79,7 @@ Detached checkouts of `89a09660`, venv mia312, stub `tailscale`. There is no CI 
 
 ## Known open findings (F-05 to F-11)
 
-Still open; none found wrong. Notes: F-06, the statement that TC-CTQ-027 did not run is outdated. F-09, for MP-light the parts of 6000 characters are about a quarter of the context and are cut at blank lines; only a paragraph longer than that is cut hard. F-07, `A-345/installed.txt` still says `YOUR NAME`; A-347 carries a name. F-05, F-10, F-11 were not re-checked beyond reading that the code is unchanged.
+Still open; none found wrong. Notes: F-06, the statement that TC-CTQ-027 did not run is outdated, and the first report was wrong to call the four core-term cases unlabelled: all carry the owner's label "DevOps" of 2026-12-21, confirmed 2026-12-27 (correction added on the owner's request, not part of the verifier's run); they are in no suite. F-09, for MP-light the parts of 6000 characters are about a quarter of the context and are cut at blank lines; only a paragraph longer than that is cut hard. F-07, `A-345/installed.txt` still says `YOUR NAME`; A-347 carries a name. F-05, F-10, F-11 were not re-checked beyond reading that the code is unchanged.
 
 ## Not checked
 
