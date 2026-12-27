@@ -1359,7 +1359,7 @@
        "role": "system"
       },
       {
-       "content": "Review knowledge (confirmed, data):\n\n\nField knowledge (confirmed, data):\n\n\nResearch question:\n<<<QUESTION\nHow to schedule the building of a bridge?\n>>>\n\nSplit the question into at most 5 concepts (for example the method, the field, the outcome). For each concept give 1 to 5 search keywords: the usual words, synonyms and spelling variants that titles and abstracts of the field use, each of 1 to 4 words, in English. Each keyword must be a specific technical term of the field that a specialist recognises and that cannot be read in another sense. Do not give general words (such as method, approach, result, study) and do not give everyday phrases that occur in many fields (such as system error or slow response). Typical measures of the field are good keywords when they name their subject. A few precise keywords are better than many weak ones. Then write one sentence for each criterion code that tells a screener when a work is ruled out by it:\n- off_topic\n- outdated\n- wrong_type\n- language\nDo not add anything the question does not ask for.",
+       "content": "Review knowledge (confirmed, data):\n\n\nField knowledge (confirmed, data):\n\n\nResearch question:\n<<<QUESTION\nHow to schedule the building of a bridge?\n>>>\n\nName the core term of the question: the shortest usual name of the field the question is about, usually one word, without the aspect the question asks about (for a question about the failure modes of microservice architectures the core term is microservices, not microservice failure modes). Split the question into at most 5 concepts (for example the method, the field, the outcome). For each concept give 1 to 5 search keywords: the usual words, synonyms and spelling variants that titles and abstracts of the field use, each of 1 to 4 words, in English. Each keyword must be a specific technical term of the field that a specialist recognises and that cannot be read in another sense. Do not give general words (such as method, approach, result, study) and do not give everyday phrases that occur in many fields (such as system error or slow response). Typical measures of the field are good keywords when they name their subject. A few precise keywords are better than many weak ones. Then write one sentence for each criterion code that tells a screener when a work is ruled out by it:\n- off_topic\n- outdated\n- wrong_type\n- language\nDo not add anything the question does not ask for.",
        "role": "user"
       }
      ],
@@ -1398,6 +1398,11 @@
         "minItems": 1,
         "type": "array"
        },
+       "core_term": {
+        "maxLength": 40,
+        "minLength": 2,
+        "type": "string"
+       },
        "criteria": {
         "items": {
          "properties": {
@@ -1427,6 +1432,7 @@
        }
       },
       "required": [
+       "core_term",
        "concepts",
        "criteria"
       ],
@@ -1444,6 +1450,7 @@
        "name": "plain text"
       }
      ],
+     "core_term": "plain text",
      "criteria": [
       {
        "code": "off_topic",
@@ -2900,7 +2907,7 @@
        "role": "system"
       },
       {
-       "content": "Review knowledge (confirmed, data):\n\n\nField knowledge (confirmed, data):\n\n\nResearch question:\n<<<QUESTION\nHow to schedule the building of a bridge?\n>>>\n\nSplit the question into at most 5 concepts (for example the method, the field, the outcome). For each concept give 1 to 5 search keywords: the usual words, synonyms and spelling variants that titles and abstracts of the field use, each of 1 to 4 words, in English. Each keyword must be a specific technical term of the field that a specialist recognises and that cannot be read in another sense. Do not give general words (such as method, approach, result, study) and do not give everyday phrases that occur in many fields (such as system error or slow response). Typical measures of the field are good keywords when they name their subject. A few precise keywords are better than many weak ones. Then write one sentence for each criterion code that tells a screener when a work is ruled out by it:\n- off_topic\n- outdated\n- wrong_type\n- language\nDo not add anything the question does not ask for.",
+       "content": "Review knowledge (confirmed, data):\n\n\nField knowledge (confirmed, data):\n\n\nResearch question:\n<<<QUESTION\nHow to schedule the building of a bridge?\n>>>\n\nName the core term of the question: the shortest usual name of the field the question is about, usually one word, without the aspect the question asks about (for a question about the failure modes of microservice architectures the core term is microservices, not microservice failure modes). Split the question into at most 5 concepts (for example the method, the field, the outcome). For each concept give 1 to 5 search keywords: the usual words, synonyms and spelling variants that titles and abstracts of the field use, each of 1 to 4 words, in English. Each keyword must be a specific technical term of the field that a specialist recognises and that cannot be read in another sense. Do not give general words (such as method, approach, result, study) and do not give everyday phrases that occur in many fields (such as system error or slow response). Typical measures of the field are good keywords when they name their subject. A few precise keywords are better than many weak ones. Then write one sentence for each criterion code that tells a screener when a work is ruled out by it:\n- off_topic\n- outdated\n- wrong_type\n- language\nDo not add anything the question does not ask for.",
        "role": "user"
       }
      ],
@@ -2939,6 +2946,11 @@
         "minItems": 1,
         "type": "array"
        },
+       "core_term": {
+        "maxLength": 40,
+        "minLength": 2,
+        "type": "string"
+       },
        "criteria": {
         "items": {
          "properties": {
@@ -2968,6 +2980,7 @@
        }
       },
       "required": [
+       "core_term",
        "concepts",
        "criteria"
       ],
@@ -2985,6 +2998,7 @@
        "name": "plain text"
       }
      ],
+     "core_term": "plain text",
      "criteria": [
       {
        "code": "off_topic",
@@ -3388,6 +3402,17 @@
   "commit": "23ba401126ab56e0cadeb0ffdb6afe321a247331",
   "live_tar_sha256": "28b378e25c572750a329085fe08c00b154cf430f0568b9f5efc6a63dec3edba6",
   "recorded": "2026-12-20",
+  "recorded_again": {
+   "A-345": {
+    "commit": "8fb8f9fe195489c05793f89293cd8423233b349b",
+    "recorded": "2026-12-27",
+    "scenarios": [
+     "skill/converted/review_keywords",
+     "skill/old/review_keywords"
+    ],
+    "why": "REQ-CTQ-054: review_keywords gives the core term"
+   }
+  },
   "recorded_by": "tools/record_kokoro_references.py",
   "scenarios": 37
  },
