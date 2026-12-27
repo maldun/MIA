@@ -10,7 +10,7 @@ With the same papers, criteria and model, does the screening step decide better 
 
 ## Data
 - Papers: `~/.local/state/mia-live/ctxquality/screening/sample.json`, 198 with abstracts; 66 are among amaro-2025's included studies (positive), 132 are not.
-- Left out of the score: the items that are also graph sources ("A Survey of DevOps Concepts and Challenges", "Decision-Making Taxonomy of DevOps Success Factors …" if it is arXiv 2211.04101; check the DOI before the run).
+- Left out of the score: the one item that is also a graph source ("A Survey of DevOps Concepts and Challenges"); arXiv 2211.04101 is not in the sample.
 - Questions, criteria: the four of `corpus-2022-11/keywords.json`. A paper **passes** when any of the four decides include or maybe.
 - Limit of the label: "not among the 102" is not the same as irrelevant. All arms share this error, so it blurs a difference and does not create one.
 
@@ -22,7 +22,8 @@ Each call is `view.review_abstract@2`, MP-light pinned by digest, temperature 0.
 | A none | empty |
 | B DevOps | the confirmed DevOps graph, rendered by the product's `read_context`, budget 800 |
 | D DevOps with sentences | the same confirmed items, each as name and its source sentence, same budget of 800 (fewer items fit); rendered by the script, the product does not do this today |
-| C placebo | a graph on an unrelated subject in the same line format and size, rendered the same way |
+| C placebo | unrelated items (beekeeping) as names, rendered the same way |
+| C2 placebo with sentences | the same unrelated items with sentences, the control for D |
 
 Arm D was added by the owner on 2026-12-27, before any screening call: the product renders only an item's name (`source` is left out), and MP-light extracts no definitions or facts.
 
@@ -35,7 +36,7 @@ Arm D was added by the owner on 2026-12-27, before any screening call: the produ
 ## Measure and decision (fixed now)
 - Primary: balanced accuracy of pass, (recall on positives + share of the others rejected) / 2.
 - Also reported: recall and number passed per arm; papers whose decision changed, with direction.
-- Arm D is judged by the same rule as B (D − A, D − C).
+- Arm D is judged by the same rule as B, with C2 as its placebo (D − A, D − C2). C2 was added by the agent before any screening call: C is shorter than D, so it could not control for D's extra text.
 - Difference of B to A and of B to C: paired bootstrap over the papers (10 000 resamples, seed 20261227, within positives and negatives), 95 % interval.
 
 | Result | When |
@@ -48,7 +49,7 @@ Arm D was added by the owner on 2026-12-27, before any screening call: the produ
 - One run. No new seed, graph or metric to turn "not decided" into "helps".
 
 ## Cost
-About 3 140 calls (≤198 papers × 4 questions × 4 arms) at about 5 s: **about 4.5 hours** of Ollama. `ListAgents` and a hold message first.
+At most 4 180 calls (197 papers × 4 questions × 5 arms, plus the noise check) at about 5 s: **at most about 6 hours** of Ollama; a paper stops at the first question that passes it. `ListAgents` and a hold message first.
 
 ## Steps
 | # | Who | What |
@@ -56,7 +57,7 @@ About 3 140 calls (≤198 papers × 4 questions × 4 arms) at about 5 s: **about
 | 1 | agent | build proposals from the three sources into a copy of the store |
 | 2 | owner | confirm the items |
 | 3 | agent | script and placebo in `~/.local/state/mia-live/ctxquality/graph-experiment/`; check that the graph text reaches the prompt |
-| 4 | agent | noise check, then the four arms |
+| 4 | agent | noise check, then the five arms |
 | 5 | agent | result file beside this one; owner reads a sample of changed decisions |
 
 ## What the result can say
