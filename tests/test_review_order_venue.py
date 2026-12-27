@@ -3,10 +3,15 @@ a venue's 2-year mean citedness (OpenAlex) adds min(value, 10) / 11 to the score
 import json
 import os
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(HERE, "helpers"))
+
+from fake_openalex import FakeOpenAlex, Response, work                    # noqa: E402
+from web_tools import WebLog                                              # noqa: E402
 
 import scholar                                                            # noqa: E402
 import review_steps_core as core                                          # noqa: E402
@@ -28,6 +33,40 @@ class FakeHttp:
             return json.dumps({"results": [{"id": "https://openalex.org/" + i, "summary_stats": {"2yr_mean_citedness": self.cited[i]}} for i in ids if i in self.cited]})
         return json.dumps({"results": [{"id": "https://openalex.org/" + i, "primary_location": {"source": {"id": "https://openalex.org/" + self.source_of[i]} if self.source_of.get(i) else None}}
                                        for i in ids]})
+
+
+class VenueFake(FakeOpenAlex):
+    """the scripted OpenAlex plus the sources endpoint with a 2-year mean citedness"""
+
+    def get(self, url, params=None, headers=None, **kwargs):
+        if url.endswith("/sources"):
+            return Response(200, {"results": [{"id": "https://openalex.org/S9", "summary_stats": {"2yr_mean_citedness": 5.0}}]})
+        return super().get(url, params=params, headers=headers, **kwargs)
+
+
+class LibraryPathOrder(unittest.TestCase):
+    def test_the_library_steps_order_as_the_review_does(self):
+        """REQ-CTQ-040, REQ-CTQ-042 (verification finding F-04): the venue tie-break counts in code.review_order too.
+
+        Example: W1 and W2 score the same; W2 appeared in a cited venue, so it comes first in the review and in the recording.
+        """
+        # Given: two hits of one query with equal scores, only W2's venue is cited
+        cited = dict(work("W2", "Other two"), primary_location={"source": {"id": "https://openalex.org/S9"}})
+        records, hits = [work("W1", "Other one"), cited], {'"x" DevOps': ["W1", "W2"]}
+        plan = {"core_term": "DevOps", "concepts": {"c": ["x"]}}
+        with tempfile.TemporaryDirectory() as folder:
+            def http(name):
+                return scholar.ApiHttp(session=VenueFake(records, hits), log=WebLog(os.path.join(folder, name, "log")),
+                                       cache=scholar.ResponseCache(os.path.join(folder, name, "cache")), sleep=lambda s: None, max_wait=0)
+            # When: the review collects, and the library's three steps run on the same replies
+            review = [w["id"] for w in core.collect(plan, http("a"), "2022-11-30", 10)["passed"]]
+            second = http("b")
+            found = core.review_search(plan, "2022-11-30", http=second, key="")
+            snowed = core.review_snowball(found["works"], "DevOps", "2022-11-30", http=second, key="")
+            library = core.review_order(found, snowed, "DevOps", limit=10)["passed"]
+        # Then: the same order, the cited venue first
+        self.assertEqual(review, ["W2", "W1"])
+        self.assertEqual(library, review)
 
 
 class VenueOrder(unittest.TestCase):

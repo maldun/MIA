@@ -1,11 +1,11 @@
 {
- "id": "review.search",
- "version": 1,
- "title": "Search, snowball and order the works of a review",
- "description": "Search per keyword with the core term, snowball from the works that name it, order the candidates. The workflow around it is review_chat.py, which calls the same functions.",
- "goal": "Search, snowball and order the works of a review",
+ "id": "ctxquality.corpus",
+ "version": 2,
+ "title": "Record the corpus of a CTXQUALITY review",
+ "description": "The recording of the corpus uses the review's steps: search, snowball, order and the reader.",
+ "goal": "Record the corpus of a CTXQUALITY review",
  "tags": [
-  "review"
+  "ctxquality"
  ],
  "applies_to": {
   "tasks": [
@@ -27,7 +27,7 @@
   },
   {
    "id": "snowball",
-   "use": "code.review_snowball@1",
+   "use": "code.review_snowball@2",
    "wire": {
     "works": "$found.works",
     "core_term": "$input.plan.core_term",
@@ -38,7 +38,7 @@
   },
   {
    "id": "order",
-   "use": "code.review_order@1",
+   "use": "code.review_order@2",
    "wire": {
     "found": "$found",
     "snowed": "$snowed",
@@ -46,11 +46,20 @@
    },
    "output": "ordered",
    "plain": "ordering the candidates"
+  },
+  {
+   "id": "read",
+   "use": "code.read_paper@1",
+   "wire": {
+    "path": "$input.path"
+   },
+   "output": "paper",
+   "plain": "reading the paper"
   }
  ],
  "status": "draft",
  "origin": {
   "by": "manual",
-  "note": "G-V4.CTXQUALITY T-S1a-06: the review and the corpus recording share these steps (REQ-CTQ-042, HR-031)"
+  "note": "version 2: venue citedness counts in the order as in the review (verification finding F-04, REQ-CTQ-040, REQ-CTQ-042)"
  }
 }

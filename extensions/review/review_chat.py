@@ -294,7 +294,7 @@ def run_review(text, run_skill, scholar, full_text_source, ask, on_event=None, s
     openalex = next((c for c in getattr(scholar, "clients", []) if getattr(c, "name", "") == "openalex" and getattr(c, "http", None)), None)
 
     def search_shared(todo):
-        """the steps of review.search@1 (same code as code.review_search@1, code.review_snowball@1, code.review_order@1; the corpus recording uses the same versions, REQ-CTQ-042):
+        """the steps of review.search@2 (same code as code.review_search@1, code.review_snowball@2, code.review_order@2; the corpus recording uses the same versions, REQ-CTQ-042):
         search per keyword with the core term, snowball from the works that name it, order, and the best as many as the run screens (REQ-WFM-018)"""
         queries = {k: review_steps_core.search_queries({"core_term": plan["core_term"], "concepts": {"k": [k]}})[0] for k in todo}
         others = [c for c in scholar.clients if c is not openalex]

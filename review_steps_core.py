@@ -2,7 +2,7 @@
 workflows (HR-031). They live at the top level, like scholar.py, because the library code nodes code.review_search, code.review_snowball and
 code.review_order name them through common_operations.FUNCTIONS, and the core never imports from extensions/. extensions/review/review_steps.py re-exports this module.
 
-Library entries: code.review_search@1, code.review_snowball@1, code.review_order@1; workflows review.search@1 (the review) and ctxquality.corpus@1 (the recording)
+Library entries: code.review_search@1, code.review_snowball@2, code.review_order@2; workflows review.search@2 (the review) and ctxquality.corpus@2 (the recording)
 use the same versions (REQ-CTQ-042). Nothing here reaches the network at import; a call without `http` builds the default HTTP layer, one without `key` reads the owner's key.
 """
 
@@ -233,14 +233,18 @@ def candidates_of(searched, snowed, citedness=None):
     return works, candidates
 
 
+def venues_of(venue, found, collected):
+    """run the venue step on every candidate OpenAlex knows (the review and the library's snowball node both do this, so both order alike)"""
+    return venue.run(sorted(set(collected) | {work_id for work_id in found if not found[work_id].get("external")}))
+
+
 def collect(plan, http, until, limit, key=None, others=()):
     core = plan.get("core_term") or ""
     searched = SearchStep(http, until, key, others).run(plan)
     snow = SnowballStep(http, until, key)
     snowed = snow.run(searched["works"], core)
     venue = VenueStep(http, key)
-    found = searched["works"]
-    venues = venue.run(sorted(set(snowed["collected"]) | {work_id for work_id in found if not found[work_id].get("external")}))
+    venues = venues_of(venue, searched["works"], snowed["collected"])
     works, candidates = candidates_of(searched, snowed, venues["citedness"])
     ordered = order(candidates, core, limit)
     budget = searched["record"]["openalex_budget"]
@@ -272,13 +276,15 @@ def review_search(plan, until, http=None, key=None):
 
 
 def review_snowball(works, core_term, until, http=None, key=None):
+    """the result of SnowballStep plus "citedness" (VenueStep): the venue values come from OpenAlex, so this node fetches them and review_order, which reads no web, uses them"""
     http, key = _stack(http, key)
-    return SnowballStep(http, until, key).run(works, core_term)
+    snowed = SnowballStep(http, until, key).run(works, core_term)
+    return dict(snowed, citedness=venues_of(VenueStep(http, key), works, snowed["collected"])["citedness"])
 
 
 def review_order(found, snowed, core_term, limit=40):
     """the node takes the results of the two steps before it; `works` is every candidate by id, `passed` the ids that go on to screening"""
-    works, candidates = candidates_of(found, snowed)
+    works, candidates = candidates_of(found, snowed, snowed.get("citedness"))
     return dict(order(candidates, core_term, limit), works=works)
 
 

@@ -1,0 +1,80 @@
+{
+ "id": "code.review_order",
+ "version": 2,
+ "kind": "code",
+ "title": "Order the candidate works",
+ "description": "Merges the results of the search and the snowball step into candidates and scores them: links to seeds + 2 per query that found it + 5 for the core term in the title, plus less than one point for the venue's citedness. The best `limit` pass to screening, the rest are counted as left out.",
+ "tags": [
+  "review",
+  "literature"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "found",
+    "snowed",
+    "core_term"
+   ],
+   "properties": {
+    "found": {
+     "type": "object",
+     "description": "the output of code.review_search"
+    },
+    "snowed": {
+     "type": "object",
+     "description": "the output of code.review_snowball"
+    },
+    "core_term": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "passed",
+    "left_out",
+    "works"
+   ],
+   "properties": {
+    "passed": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "left_out": {
+     "type": "integer"
+    },
+    "works": {
+     "type": "object"
+    }
+   }
+  }
+ },
+ "params": {
+  "limit": {
+   "default": 40,
+   "description": "works that pass to screening"
+  }
+ },
+ "body": {
+  "function": "review_order",
+  "plain": "ordering the candidates"
+ },
+ "cost": {
+  "seconds": 0.01
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "trusted",
+ "origin": {
+  "by": "manual",
+  "note": "version 2: venue citedness counts in the order as in the review (verification finding F-04, REQ-CTQ-040, REQ-CTQ-042)"
+ }
+}
