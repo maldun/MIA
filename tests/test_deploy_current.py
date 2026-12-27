@@ -56,6 +56,12 @@ def searxng_image():
         return re.search(r"image: (docker.io/searxng/\S+)", fp.read()).group(1)
 
 
+def networks_of(*projects):
+    """the podman networks of these compose projects (podman-compose names them <project>_<network>)"""
+    names = sh("podman", "network", "ls", "--format", "{{.Name}}", check=False).stdout.split()
+    return [name for name in names if name.startswith(tuple(project + "_" for project in projects))]
+
+
 def why_not():
     for tool in ("podman", "podman-compose", "git", "curl", "flock"):
         if not shutil.which(tool):
@@ -155,15 +161,18 @@ class DeployCurrent(unittest.TestCase):
             sh("podman", "rm", "-f", *left, check=False)
             volumes = sh("podman", "volume", "ls", "-q", "--filter", "label=mia-live.project=" + project, check=False).stdout.split()
             sh("podman", "volume", "rm", "-f", *volumes, check=False)
-            sh("podman", "network", "rm", "-f", project + "_default", check=False)
             sh("podman", "volume", "rm", "-f", project + "_caddy-data", check=False)
         sh("podman", "rm", "-f", MODEL, check=False)
-        sh("podman", "network", "rm", "-f", NETWORK, check=False)
+        sh("podman", "network", "rm", "-f", *networks_of(PROJECT, PROJECT + "-other"), check=False)      # NETWORK is one of them
         sh("podman", "volume", "rm", "-f", SOURCE, check=False)
         images = sh("podman", "images", "--format", "{{.Repository}}:{{.Tag}}", IMAGE, check=False).stdout.split()
         if images:
             sh("podman", "rmi", "-f", *images, check=False)
         shutil.rmtree(cls.tmp, True)
+        # the run leaves no network behind, whichever networks deploy/compose.yaml names (verification finding N-06)
+        left = networks_of(PROJECT, PROJECT + "-other")
+        if left:
+            raise AssertionError("networks left behind: %s" % left)
 
     @classmethod
     def listing(cls, volume, where="."):
