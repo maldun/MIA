@@ -40,3 +40,4 @@
 ## Verification findings (S1a)
 
 - **F-01 fixed (2026-12-27):** works of other sources are marked `external` in `SearchStep`; neither the `openalex_id:` filter of `VenueStep` nor the `cites:` filter of `SnowballStep` asks OpenAlex for them. Test first: `tests/test_review_steps_snowball.py` `OtherSources` (red with two 400 answers, then green). Such a seed still gets no citing works: resolving its DOI to an OpenAlex id would be a new step. F-05 (same work from two sources) is unchanged.
+- **F-03 fixed (2026-12-27):** the reader's fallback reason is kept per work (`reader_fallback` in the run's report, which is the kept record) and named in the full report's list of screened works; the chat's end message is unchanged. Test first: `tests/test_review_stages.py` `TestReaderFallback` (red with an empty record, then green). The `.tex` file does not show it.

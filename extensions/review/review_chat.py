@@ -207,8 +207,9 @@ def format_report(report, question, until):
 
 def format_report_full(report, question, until):
     """the markdown file: the report of the chat and below it every screened work with its decision (the chat shows the excluded works of relevance 2 and 3 only)"""
-    rows = ["- **%s** (%s): %s, relevance %d%s%s" % (_md(w["title"]), _md(w["doi"] or "no DOI"), w["decision"], w["grade"], ", abstract only" if w["abstract_only"] else "",
-                                                     ", reason: " + _md(w["reason"]) if w.get("reason") else "") for w in report["works"]]
+    rows = ["- **%s** (%s): %s, relevance %d%s%s%s" % (_md(w["title"]), _md(w["doi"] or "no DOI"), w["decision"], w["grade"], ", abstract only" if w["abstract_only"] else "",
+                                                     ", reason: " + _md(w["reason"]) if w.get("reason") else "",
+                                                     ", read with pdftotext (%s)" % _md(w["reader_fallback"]) if w.get("reader_fallback") else "") for w in report["works"]]
     return format_report(report, question, until) + "\n\n### All screened works\n" + "\n".join(rows or ["- none"]) + "\n"
 
 
