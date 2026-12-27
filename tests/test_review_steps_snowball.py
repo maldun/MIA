@@ -1,5 +1,6 @@
 """Own checks of the snowball, order and collect steps (G-V4.CTXQUALITY S1a, T-S1a-03)."""
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -8,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 
-from fake_openalex import FakeOpenAlex, work                              # noqa: E402
+from fake_openalex import FakeOpenAlex, Response, work                              # noqa: E402
 import scholar                                                            # noqa: E402
 from web_tools import WebLog                                              # noqa: E402
 from extensions.review import review_steps                                # noqa: E402
@@ -19,6 +20,44 @@ UNTIL = "2022-11-30"
 def stack(session, folder):
     return scholar.ApiHttp(session=session, log=WebLog(os.path.join(folder, "log")), cache=scholar.ResponseCache(os.path.join(folder, "cache")),
                            sleep=lambda s: None, max_wait=0)
+
+
+class StrictOpenAlex(FakeOpenAlex):
+    """as the live API: an id in openalex_id: or cites: that is no OpenAlex id makes the whole request a 400"""
+
+    def get(self, url, params=None, headers=None, **kwargs):
+        for part in ((params or {}).get("filter") or "").split(","):
+            name, _, value = part.partition(":")
+            if name in ("openalex_id", "cites") and not all(re.fullmatch(r"W\d+", i) for i in value.split("|")):
+                self.requests.append((url, dict(params), dict(headers or {})))
+                return Response(400, {"error": "Invalid query parameters error."})
+        return super().get(url, params=params, headers=headers, **kwargs)
+
+
+class OtherSource:
+    name = "crossref"
+
+    def search(self, query, limit=10, until=None, since=None):
+        return [{"doi": "10.1000/x1", "title": "DevOps elsewhere", "date": "2020-01-01"}]
+
+
+class OtherSources(unittest.TestCase):
+    def test_a_work_of_another_source_is_never_asked_from_openalex_by_its_doi(self):
+        """REQ-CTQ-038, REQ-CTQ-040 (verification finding F-01): a DOI in an id filter lost the whole request.
+
+        Example: Crossref's "DevOps elsewhere" (id 10.1000/x1) beside W1, which W2 cites: no filter holds the DOI, W2 is collected.
+        """
+        # Given: one OpenAlex hit cited by W2, one hit of another source whose title makes it a seed too
+        records = [work("W1", "DevOps one"), work("W2", "Other", refs=("W1",))]
+        session = StrictOpenAlex(works=records, results={'"DevOps"': ["W1"]})
+        with tempfile.TemporaryDirectory() as folder:
+            # When
+            result = review_steps.collect({"core_term": "DevOps", "concepts": {"c": ["DevOps"]}}, stack(session, folder), UNTIL, 10, others=(OtherSource(),))
+        # Then: no request was refused, no filter names the DOI
+        self.assertEqual(result["record"]["errors"], {})
+        self.assertEqual([p["filter"] for _, p, _ in session.openalex() if "10.1000" in p.get("filter", "")], [])
+        # And: W2 is collected and the other source's work is still a candidate
+        self.assertEqual(sorted(w["id"] for w in result["passed"]), ["10.1000/x1", "W1", "W2"])
 
 
 class Snowball(unittest.TestCase):

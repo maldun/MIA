@@ -90,7 +90,7 @@ class SearchStep:
                 for item in found:
                     work_id = item.get("doi") or item.get("title")
                     if work_id:
-                        add(work_id, dict(item, id=work_id, refs=[]), (client.name, query))
+                        add(work_id, dict(item, id=work_id, refs=[], external=True), (client.name, query))      # its id is a DOI or title, not OpenAlex's
         hits = {work_id: len(found) for work_id, found in pairs.items()}
         found_by = {work_id: sorted({query for _, query in found}) for work_id, found in pairs.items()}      # which keyword's query found a work: the review reports per keyword
         return {"works": works, "query_hits": hits, "found_by": found_by, "record": {"queries": queries, "openalex_budget": budget, "errors": errors}}
@@ -146,6 +146,8 @@ class SnowballStep:
         for work in self._by_ids(wanted):
             collected[work["id"]] = work
         for seed in seeds:
+            if works[seed].get("external"):
+                continue                    # OpenAlex refuses a filter with any other id: nothing cites it there under this name
             for ref in refs.get(seed, []):
                 if ref in collected:
                     linked.setdefault(ref, set()).add(seed)
@@ -237,7 +239,8 @@ def collect(plan, http, until, limit, key=None, others=()):
     snow = SnowballStep(http, until, key)
     snowed = snow.run(searched["works"], core)
     venue = VenueStep(http, key)
-    venues = venue.run(sorted(set(snowed["collected"]) | set(searched["works"])))
+    found = searched["works"]
+    venues = venue.run(sorted(set(snowed["collected"]) | {work_id for work_id in found if not found[work_id].get("external")}))
     works, candidates = candidates_of(searched, snowed, venues["citedness"])
     ordered = order(candidates, core, limit)
     budget = searched["record"]["openalex_budget"]
