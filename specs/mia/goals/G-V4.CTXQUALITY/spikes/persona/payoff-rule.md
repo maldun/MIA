@@ -13,3 +13,8 @@ The graph pays off for a pair if the small model with the graph is better or equ
 **Code counts, no verdict:** "master" kept, answers with stage directions, answers repeating one fixed phrase (ghost line), live readings stated correctly (S01 to S03).
 
 **Limits:** one run per model and version; cases, sheet and graph written by the agent; version A is left out (it lacks the facts).
+
+## Same model, added 2026-12-28 before the reading
+
+**Question:** does the graph (C) play MIA at least as well as the whole sheet (B) on the same model, gemma4:12b-it-qat, round 2 files?
+**Verdict:** the owner's blind reading of `same12b/sheet` (31 cases, X and Y drawn per case); the graph helps on the same model if C is better or equal in at least 60 % of the cases. Reported with a two-sided sign test on the cases that are not equal.
