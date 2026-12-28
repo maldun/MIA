@@ -1,0 +1,120 @@
+# Review log: G-V4.CTXQUALITY
+
+| Item | Kind | Fingerprint | Reviewed by | Date | Result | Note |
+|---|---|---|---|---|---|---|
+| group:RR | group | 2377c3f04827 | Stefan Reiterer | 2026-12-20 | approved | group review 2026-12-20 |
+| REQ-CTQ-007 | requirement | 3dfeede48966 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RR: group review 2026-12-20 |
+| REQ-CTQ-008 | requirement | dcb077c73226 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RR: group review 2026-12-20 |
+| REQ-CTQ-009 | requirement | 65483e6700d0 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RR: group review 2026-12-20 |
+| REQ-CTQ-010 | requirement | 8c09973e20d1 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RR: group review 2026-12-20 |
+| group:CI | group | 035449dbf2b5 | Stefan Reiterer | 2026-12-20 | approved | group review 2026-12-20 |
+| REQ-CTQ-001 | requirement | 9a2bf9264607 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:CI: group review 2026-12-20 |
+| REQ-CTQ-002 | requirement | 2bc607c309e4 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:CI: group review 2026-12-20 |
+| REQ-CTQ-003 | requirement | 0188b4dd19d7 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:CI: group review 2026-12-20 |
+| REQ-CTQ-004 | requirement | 774bfb80482d | Stefan Reiterer | 2026-12-20 | approved | group verdict group:CI: group review 2026-12-20 |
+| REQ-CTQ-005 | requirement | 4a7d35f34818 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:CI: group review 2026-12-20 |
+| REQ-CTQ-006 | requirement | 6dab7cd7ceaf | Stefan Reiterer | 2026-12-20 | approved | group verdict group:CI: group review 2026-12-20 |
+| group:JD | group | 57d4bc6f8d11 | Stefan Reiterer | 2026-12-20 | approved | group review 2026-12-20 |
+| REQ-CTQ-011 | requirement | 02bf823104be | Stefan Reiterer | 2026-12-20 | approved | group verdict group:JD: group review 2026-12-20 |
+| REQ-CTQ-012 | requirement | 22e17f3b614b | Stefan Reiterer | 2026-12-20 | approved | group verdict group:JD: group review 2026-12-20 |
+| REQ-CTQ-013 | requirement | 717fbd517307 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:JD: group review 2026-12-20 |
+| REQ-CTQ-014 | requirement | b28129e45b69 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:JD: group review 2026-12-20 |
+| REQ-CTQ-015 | requirement | e97a56c506a8 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:JD: group review 2026-12-20 |
+| REQ-CTQ-016 | requirement | d05c7688ee49 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:JD: group review 2026-12-20 |
+| REQ-CTQ-017 | requirement | b9c48e340c7d | Stefan Reiterer | 2026-12-20 | approved | group verdict group:JD: group review 2026-12-20 |
+| REQ-CTQ-033 | requirement | e498bb76ed68 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:JD: group review 2026-12-20 |
+| REQ-CTQ-018 | requirement | 0f1056245bfc | Stefan Reiterer | 2026-12-20 | approved | group verdict group:JD: group review 2026-12-20 |
+| group:DR | group | c6b13e8a558f | Stefan Reiterer | 2026-12-20 | approved | group review 2026-12-20 |
+| REQ-CTQ-019 | requirement | 5889874d7c2c | Stefan Reiterer | 2026-12-20 | approved | group verdict group:DR: group review 2026-12-20 |
+| REQ-CTQ-020 | requirement | e835119571c2 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:DR: group review 2026-12-20 |
+| REQ-CTQ-021 | requirement | b3bc5fa2f397 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:DR: group review 2026-12-20 |
+| REQ-CTQ-022 | requirement | df7d9f181d31 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:DR: group review 2026-12-20 |
+| REQ-CTQ-023 | requirement | 20cbe30c3d1e | Stefan Reiterer | 2026-12-20 | approved | group verdict group:DR: group review 2026-12-20 |
+| group:SM | group | 9ef5ef4e59eb | Stefan Reiterer | 2026-12-20 | approved | group review 2026-12-20 |
+| REQ-CTQ-024 | requirement | df6a13082811 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SM: group review 2026-12-20 |
+| REQ-CTQ-025 | requirement | 395511a8d892 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SM: group review 2026-12-20 |
+| REQ-CTQ-026 | requirement | 2d91c1060dbb | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SM: group review 2026-12-20 |
+| REQ-CTQ-027 | requirement | 4f9087641a16 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SM: group review 2026-12-20 |
+| group:RP | group | f0278a89d9ef | Stefan Reiterer | 2026-12-20 | approved | group review 2026-12-20 |
+| REQ-CTQ-028 | requirement | ae85176f1459 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RP: group review 2026-12-20 |
+| REQ-CTQ-029 | requirement | a988b4ee44c6 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RP: group review 2026-12-20 |
+| REQ-CTQ-030 | requirement | a8a528520c23 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RP: group review 2026-12-20 |
+| REQ-CTQ-031 | requirement | 7e38c373fdd6 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RP: group review 2026-12-20 |
+| REQ-CTQ-032 | requirement | 1996532fba37 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RP: group review 2026-12-20 |
+| SMOKE-CTXQUALITY-001 | check | 661427157dff | Stefan Reiterer | 2026-12-20 | approved | group A: fixture and overview, 2026-12-20 |
+| test-spec:fixture-overview | section | 597d43a7bdce | Stefan Reiterer | 2026-12-20 | approved | group A: shared fixture, test case table, edge inputs, statistical checks, benchmarks, smoke, VAL-020 (test-spec.md lines 5-64) |
+| TC-CTQ-001 | check | a568122e181b | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-002 | check | 1d85340ad377 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-003 | check | 76d1be78929d | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-004 | check | b2e892e0f53f | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-005 | check | 27ebc993d580 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-006 | check | 4b1c7ac85992 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-007 | check | a1cd9fa67288 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-008 | check | 0da66b118129 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-009 | check | bda7dfce67a2 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-010 | check | 9857d3c5a656 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-012 | check | 263f000e18fd | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-013 | check | d249e2719f14 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-014 | check | 16ecae17f7e6 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-015 | check | e15aaac1a0a5 | Stefan Reiterer | 2026-12-20 | approved | group B: component scenarios, 2026-12-20 |
+| TC-CTQ-011 | check | ff652d9dc308 | Stefan Reiterer | 2026-12-20 | approved | group C: decision table, rows checked by hand, 2026-12-20 |
+| TC-CTQ-016 | check | 851eb0565f04 | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
+| EV-ctx_coverage | check | 92212c99a785 | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
+| EV-rt_judge | check | f82be6b05d6b | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
+| EV-ctx_control | check | 16686d982589 | Stefan Reiterer | 2026-12-20 | approved | group D: real runs and suites, 2026-12-20 |
+| TR-CTQ-001 | test requirement | e6136a617ff3 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-002 | test requirement | 276389d5ed61 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-003 | test requirement | bffb8424b0e2 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-004 | test requirement | 1345931f575e | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-005 | test requirement | 27a9c6a0373a | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-006 | test requirement | dcf8ae39b1fa | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-007 | test requirement | 1f799adbc031 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-008 | test requirement | 16f00cbc69f4 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-009 | test requirement | bb8f4fe7b6ae | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-010 | test requirement | 33fa6461d2dc | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-011 | test requirement | d8a251975fb2 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| TR-CTQ-012 | test requirement | 5afd56845250 | Stefan Reiterer | 2026-12-20 | approved | test requirements as one group, 2026-12-20 |
+| threat-model | document | b86e9eb9bf83 | Stefan Reiterer | 2026-12-20 | approved | THR-018 to THR-021, RT-030 to RT-034, trust boundaries and out of scope, one group |
+| group:SS | group | eead634726a9 | Stefan Reiterer | 2026-12-20 | approved | open requirements (D-1018) |
+| REQ-CTQ-034 | requirement | 4f88a4c631fe | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-035 | requirement | 6a709d18f76d | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-036 | requirement | a84dd8d25c88 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-037 | requirement | 341d5fb691a8 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-038 | requirement | 63536e66c782 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-039 | requirement | 7de72ef9216f | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-040 | requirement | f82ae8407338 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-041 | requirement | ec7c2178377d | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-042 | requirement | 718338bcb1e4 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-053 | requirement | 293d557021b1 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:SS: open requirements (D-1018) |
+| REQ-CTQ-054 | requirement | 6d90b98473b4 | Stefan Reiterer | 2026-12-20 | approved | open requirement (D-1018) |
+| group:RD | group | ed3adc2490fb | Stefan Reiterer | 2026-12-20 | approved | open requirements (D-1018) |
+| REQ-CTQ-043 | requirement | f07a922e2630 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-044 | requirement | 9e95f6db0cec | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-045 | requirement | e6875ee98a65 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-046 | requirement | b873fac92b5e | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-047 | requirement | 7afe5cebae5e | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-048 | requirement | b96a52a301a4 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| REQ-CTQ-049 | requirement | d23ac3d5e314 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:RD: open requirements (D-1018) |
+| group:OA | group | a920ce6de5a1 | Stefan Reiterer | 2026-12-20 | approved | open requirements (D-1018); secret file as podman secret decided in the deploy task |
+| REQ-CTQ-050 | requirement | 1bc1247433d6 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:OA: open requirements (D-1018); secret file as podman secret decided in the deploy task |
+| REQ-CTQ-051 | requirement | bd1f6764f735 | Stefan Reiterer | 2026-12-20 | approved | group verdict group:OA: open requirements (D-1018); secret file as podman secret decided in the deploy task |
+| REQ-CTQ-052 | requirement | ecac16ae867e | Stefan Reiterer | 2026-12-20 | approved | group verdict group:OA: open requirements (D-1018); secret file as podman secret decided in the deploy task |
+| TC-CTQ-017 | check | fd8cc2042499 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-018 | check | f67227d9dfc0 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-019 | check | cdee83f5ded9 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-020 | check | 65ccb4952de1 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-021 | check | fcab6915ce4d | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-022 | check | ee03e9a5dc13 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-023 | check | 7e2e4bd0b0d7 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-024 | check | 0d87a4a329f3 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-025 | check | 472595e239c9 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-026 | check | 2ba3819b1ad1 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-027 | check | 00bb8397e16d | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TC-CTQ-028 | check | 7f7d78a93876 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-013 | test requirement | 48f39bfa784e | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-014 | test requirement | 499fd9748176 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-015 | test requirement | 1c8decd87d25 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-016 | test requirement | 01851d3ff432 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-017 | test requirement | dd8660fae303 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| TR-CTQ-018 | test requirement | 9b8b3f47c6b5 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
+| REQ-CTQ-054 | requirement | 6664b041a0fb | Stefan Reiterer | 2026-12-21 | approved | sharpened text after TC-CTQ-027 (review_keywords 5), approved in chat 2026-12-21 |

@@ -447,7 +447,7 @@ Assumption ASM-RCX-001: the review skills have no stored graph when this subgoal
 - Verified by: TC-RCX-013
 - Binding: fixed
 - Status: Approved
-- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13
+- History: G-V4.REVIEWCTX Plan step 1b, 2026-12-13, new; Approved in batch in Emacs on 2026-12-13; A-343 (2026-12-20): met and verified on REVIEWCTX's branch, the branch check retired after the merge
 
 ### REQ-RCX-030 – The headers pass the rules
 - Level: low   Subject: Persistence

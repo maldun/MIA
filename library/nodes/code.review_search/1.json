@@ -1,0 +1,68 @@
+{
+ "id": "code.review_search",
+ "version": 1,
+ "kind": "code",
+ "title": "Search the literature per keyword",
+ "description": "One phrase query per keyword (the core term added when the keyword lacks it), each asked twice (default search, 50 results; title and abstract, 200), cut off at `until`; the other scholarly sources are asked beside OpenAlex. After a used-up OpenAlex budget no more OpenAlex request is sent and the record says when it comes back.",
+ "tags": [
+  "review",
+  "literature"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "plan",
+    "until"
+   ],
+   "properties": {
+    "plan": {
+     "type": "object",
+     "description": "{core_term, concepts: {name: [keyword]}}"
+    },
+    "until": {
+     "type": "string",
+     "description": "cut-off date YYYY-MM-DD"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "works",
+    "query_hits",
+    "record"
+   ],
+   "properties": {
+    "works": {
+     "type": "object"
+    },
+    "query_hits": {
+     "type": "object"
+    },
+    "record": {
+     "type": "object"
+    }
+   }
+  }
+ },
+ "params": {},
+ "body": {
+  "function": "review_search",
+  "plain": "searching the literature per keyword"
+ },
+ "cost": {
+  "seconds": 20
+ },
+ "safety": {
+  "reads_web": true,
+  "runs_code": false
+ },
+ "status": "trusted",
+ "origin": {
+  "by": "manual",
+  "note": "G-V4.CTXQUALITY T-S1a-06, REQ-CTQ-042"
+ }
+}

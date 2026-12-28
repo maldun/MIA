@@ -67,8 +67,10 @@ PREV_SHORT="" PREV_COMMIT="" PREV_CHECKOUT="" PREV_VOLUME="" PREV_COPIED_AT="" P
 
 compose() {      # compose DIR VOLUME IMAGE ARGS...: the project from the compose files of that checkout, on that copy of the store
   local dir="$1" volume="$2" image="$3"; shift 3
+  local extra=()      # the OpenAlex key only where the checkout knows the overlay and the owner made the secret (G-V4.CTXQUALITY REQ-CTQ-052)
+  if [ -f "$dir/deploy/compose.openalex.yaml" ] && podman secret exists openalex_key; then extra=(-f compose.openalex.yaml); fi
   (cd "$dir/deploy" && MIA_IMAGE="$image" MIA_PORT="$PORT" MIA_HTTPS_PORT="$HTTPS_PORT" MIA_BIND=127.0.0.1 MIA_LIVE_VOLUME="$volume" \
-     podman-compose -p "$PROJECT" -f compose.yaml -f compose.live.yaml "$@" 9>&-)      # 9>&-: conmon would keep the lock for the container's life
+     podman-compose -p "$PROJECT" -f compose.yaml -f compose.live.yaml "${extra[@]}" "$@" 9>&-)      # 9>&-: conmon would keep the lock for the container's life
 }
 mia_container() { podman ps -q --filter "label=com.docker.compose.project=$PROJECT" --filter label=com.docker.compose.service=mia | head -1; }
 port_answers() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
@@ -99,7 +101,7 @@ write_record() {      # write_record RESULT: the record of what runs now (curren
 **How to reach it:** http://127.0.0.1:$PORT and https://localhost:$HTTPS_PORT (loopback only; the https front has its own local CA, the browser asks once; log in there, as in the release); the label is in the About box of the menu, and \`podman exec <mia container> python -m MIA --version\`
 **Last refresh:** $STARTED, $REF -> $LABEL: $result
 **Data:** a copy of the release's whole data folder (volume \`$SOURCE_VOLUME\`, read only; D-754) made at ${copied_at:-–} into the volume \`${PREV_VOLUME:-–}\`: the store (files, folder \`$SOURCE_DIR\`) by the whole-store move (${copied:-–}), memories, chat log, calibration, library index and the other files as they are; the living MVP never writes the release's data (D-751)
-**Environment:** podman-compose project \`$PROJECT\` (deploy/compose.yaml with deploy/compose.live.yaml): mia, its https front, the graph container and searxng; no database, no Ollama of its own (the model server of OLLAMA_URL); the login settings of the release (D-753)
+**Environment:** podman-compose project \`$PROJECT\` (deploy/compose.yaml with deploy/compose.live.yaml): mia, its https front, the graph container, searxng and docling (with compose.openalex.yaml when the podman secret openalex_key exists); no database, no Ollama of its own (the model server of OLLAMA_URL); the login settings of the release (D-753)
 **Deploy command:** \`deploy/deploy-current.sh [<commit>]\` (default: the head of goal/v4); refreshed after each local merge of a goal/v4.* branch by \`tools/hooks/post-merge-living-mvp\` once the owner installed it (it also commits this record, D-752), or by the merging session
 **What it can show:** \`specs/mia/goals/G-V4/prototype/status.md\`
 **Rollback:** \`deploy/deploy-current.sh <earlier commit>\`; stop it: \`podman-compose -p $PROJECT down\` (in the checkout under \`$STATE/checkouts\`). No credentials in this record.

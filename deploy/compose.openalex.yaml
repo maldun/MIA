@@ -1,0 +1,15 @@
+# The owner's OpenAlex key for the review (G-V4.CTXQUALITY REQ-CTQ-052, DEP-12): laid over compose.yaml by deploy/up.sh and deploy/deploy-current.sh
+# only when the podman secret openalex_key exists (make it once:  secret-tool lookup service openalex user mia | podman secret create openalex_key - ).
+# The key is a file only the mia user can read (mode 0400; MIA refuses a wider one); it goes into OpenAlex request headers only, never into URLs or logs.
+services:
+  mia:
+    secrets:
+      - source: openalex_key
+        target: openalex_key          # /run/secrets/openalex_key, where openalex_access.read_key looks
+        uid: "1000"
+        gid: "1000"
+        mode: "0400"                  # quoted: unquoted YAML reads 0400 as the number 256 and podman sets mode 0256
+
+secrets:
+  openalex_key:
+    external: true

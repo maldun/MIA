@@ -86,7 +86,7 @@ Draft by the agent, 2026-12-13 (staged in A-330). Protected like the tests after
 - Applies to: TC-RCX-013
 - Group: setup
 - Kind: setup
-- Text: The script of TC-RCX-013 shall be run once on a copy with one product file changed and shall exit non-zero there, and zero on the branch.
+- Text: The script of TC-RCX-013 shall be run once on a copy with one product file changed and shall exit non-zero there, and zero on the branch (the branch part retired by A-343 after the merge).
 - Rationale: a list of changed files that is always empty would pass
 - Credibility aspect: detection power
 - Verified by: the run in Verify with both outputs

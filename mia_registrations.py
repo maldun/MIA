@@ -1,5 +1,6 @@
 """
-MIA's registrations with the core (G-V4.KOKORO prototype, finding 6): the functions of her speech rules for the library nodes, and the two evaluation targets that score
+MIA's registrations with the core (G-V4.KOKORO prototype, finding 6): the functions of her speech rules, her review steps and her
+paper reader for the library nodes, and the two evaluation targets that score
 what only MIA has, text_rules (behaviour.py) and digest (persona and the skill digest). The core imports none of these modules; MIA's wiring hands the Registry of registry() to
 the Core and the Harness (web_app.py, tools/eval.py), as any agent hands its own. The two targets are the bodies they had in Harness, with `h` for the harness.
 """
@@ -7,14 +8,16 @@ import json
 import os
 
 try:
-    from . import behaviour, common_operations, digest_score, persona, record_tables, skill_digest
+    from . import behaviour, common_operations, digest_score, paper_reader, persona, record_tables, review_steps_core, skill_digest
     from .storage import TableSet
 except ImportError:  # used as plain script / in tests
     import behaviour
     import common_operations
     import digest_score
+    import paper_reader
     import persona
     import record_tables
+    import review_steps_core
     import skill_digest
     from storage import TableSet
 
@@ -96,7 +99,7 @@ def _labels(suite):
 
 def parts(parts_class):
     """MIA's AgentParts: `parts_class` is agent_registry.AgentParts (handed in, so that this module is the only one that knows both sides)"""
-    return parts_class("mia", functions=behaviour.FUNCTIONS,
+    return parts_class("mia", functions={**behaviour.FUNCTIONS, **review_steps_core.FUNCTIONS, **paper_reader.FUNCTIONS},
                        targets=lambda h: {"text_rules": lambda *a: text_rules(h, *a), "digest": lambda *a: digest(h, *a)})
 
 

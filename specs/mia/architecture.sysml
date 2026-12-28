@@ -692,6 +692,20 @@ package MIA_Architecture {
         port llm : LlmPort;
         port events : ~EventSink;
 
+        // G-V4.CTXQUALITY S1a (A-342, D-1017): the review's keyword step and the shared review steps, the agent view's parts (HR-031)
+        private import MIA_AgentView::ReviewKeywordStep;
+        private import MIA_AgentView::SearchStep;
+        private import MIA_AgentView::SnowballStep;
+        private import MIA_AgentView::OrderStep;
+        private import MIA_AgentView::ReadStep;
+        private import MIA_AgentView::OpenAlexAccess;
+        part keywordStep : ReviewKeywordStep { @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("skills/review_keywords.md", "library/nodes/view.review_keywords"); } }
+        part searchStep : SearchStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part snowballStep : SnowballStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part orderStep : OrderStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part readStep : ReadStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part openAlexAccess : OpenAlexAccess { @Implementation { :>> status = ImplementationStatus::proposed; } }
+
         part skillStore {
             doc /* skills/*.md with front matter, schemas, prompts, status block lines. */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:skill_store.py", "skills/chat.md", "skills/research.md"); }
@@ -950,6 +964,13 @@ package MIA_Architecture {
             doc /* hard_checks, computable, extraction, verdicts, research, research_compound, plans, web_checks, behaviour, review_toy. */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("eval/suites", "eval/baselines"); }
         }
+        private import MIA_AgentView::ReviewComparison;    // N-4.3's part is the agent view's code part (A-341)
+        part reviewComparison : ReviewComparison {
+            doc /* N-4.3 (G-V4.CTXQUALITY, A-341, D-1013): the review with and without a context graph on a recorded corpus, the judges
+                    CoverageJudge and PairJudge on MP-judge, the decision by the gold findings, the owner's sample and the report
+                    (REQ-CTQ-001 to 033; agent view: ReviewComparison, CoverageJudge, PairJudge in MIA_AgentView). */
+            @Implementation { :>> status = ImplementationStatus::proposed; }
+        }
         part judgeCalibration {
             doc /* LLM judge with a rubric calibrated on the owner's ratings. Built: the calibration record and the flag that leaves an uncalibrated
                     judge's verdicts out (REQ-EVL-003); no judge and no loading of the records yet. */
@@ -1142,6 +1163,12 @@ package MIA_AgentView {
     part def MessageIntake { doc /* Code: validation, rate limit, command recognition (chat_service.py). */ port messageOut : UserTextPort; }
     part def PageFetcher { doc /* Code: search and fetch tools with safety rules (web_tools.py). */ port pageOut : PageTextPort; }
     part def ScholarReader { doc /* Code: scholarly APIs, PDF to text inside a wall (scholar.py, pdf_text.py). */ port paperOut : PaperTextPort; }
+    // G-V4.CTXQUALITY S1a (A-342, D-1017): shared review steps, code; used by the review workflow and the CTXQUALITY workflows (HR-031)
+    part def SearchStep { doc /* Code: keyword with the core concept, two OpenAlex searches per query, empty concepts left out, stop at a used-up budget (REQ-CTQ-034 to 036, 053). */ }
+    part def SnowballStep { doc /* Code: seeds with the core concept in the title, references and citing works by the cut-off, links counted (REQ-CTQ-037 to 039). */ }
+    part def OrderStep { doc /* Code: order by links, queries and the core concept in the title; the first works up to the abstract limit go to the screening (REQ-CTQ-040, 041). */ }
+    part def ReadStep { doc /* Code: PDF to text with Docling (OCR off), pdftotext in the wall as fallback, cutter rules, chunks for texts without headings (REQ-CTQ-043 to 049). */ port paperOut : PaperTextPort; }
+    part def OpenAlexAccess { doc /* Code: the owner's OpenAlex key from the keyring or a 0600 secret file, sent as a header only, never in URLs, cache keys or the web log (REQ-CTQ-050 to 052). */ }
     part def HistoryStore { doc /* Code: memories.json (communicator.py). */ port historyOut : HistoryPort; }
     part def GraphEditor { doc /* Code: the graph app; sends the edited node or graph as JSON (nodeEditor). */ port editOut : EditPort; }
     part def WorkflowValidator { doc /* Code, boundary TB-edit: checks graph rules and schemas, stores a new version, refuses a broken edit (pipeline_model.py, library.py). */ port editIn : ~EditPort; }
@@ -1297,6 +1324,43 @@ package MIA_AgentView {
         @TrustBoundary { boundary = "TB-paper"; threats = "THR-007"; }
         port paperIn : ~PaperTextPort;
     }
+    // G-V4.CTXQUALITY S1 (N-4.3, TB-review-output, TB-corpus): the review comparison and its two judge steps
+    item def ReviewOutputText { @Untrusted { origin = "model"; } doc /* The output of one review run (MP-light) that a judge reads; it carries text from papers and graph items (THR-018, THR-019). */ }
+    item def RecordedWork { @Untrusted { origin = "web"; } doc /* A work with its text, found by one live search and frozen in a recorded corpus outside the repository (REQ-CTQ-001, 002). */ }
+    item def GoldFindings { doc /* The owner's list of the gold review's main findings, one per line (REQ-CTQ-006); trusted (CON-6), given to the judge as data. */ }
+    port def ReviewOutputPort { out item output : ReviewOutputText; }
+    port def RecordedWorkPort { out item work : RecordedWork; }
+    port def GoldFindingsPort { out item findings : GoldFindings; }
+    part def CorpusRecorder {
+        doc /* Code (N-4.3): runs the review's search once per question and freezes the works and texts with a digest below the state folder;
+               leaves out the gold review by DOI and file digest (REQ-CTQ-001 to 003). */
+        port workOut : RecordedWorkPort;
+    }
+    part def ReviewComparison {
+        doc /* Code (N-4.3): checks that the gold review is in no graph and no corpus (REQ-CTQ-004, 005), runs the review per question and
+               condition on the recorded corpus through ReviewRun (REQ-CTQ-007, 008), all runs before the first judge call (REQ-CTQ-009),
+               wraps outputs in data markers (REQ-CTQ-016), checks every quote (REQ-CTQ-012), decides the outcome by the sign test and the
+               pair verdicts (REQ-CTQ-019 to 022), draws the owner's sample and writes the report and record (REQ-CTQ-024 to 032). */
+        port workIn : ~RecordedWorkPort;
+        port goldIn : ~GoldFindingsPort;
+        port outputOut : ReviewOutputPort;
+        port goldOut : GoldFindingsPort;
+        part coverageJudge : CoverageJudge;     // the two model steps of N-4.3
+        part pairJudge : PairJudge;
+    }
+    part def CoverageJudge {
+        doc /* Per gold finding and review output: covered with a quote from the output, or not covered (REQ-CTQ-011). */
+        @ModelStep { schema = "coverage_verdict.schema.json"; tools = ""; tokenBudget = 8192; secondBudget = 5.0; pin = "MP-judge"; criterion = "REQ-CTQ-017, REQ-CTQ-033, REQ-CTQ-018"; }
+        @TrustBoundary { boundary = "TB-review-output"; threats = "THR-018, THR-019"; }
+        port outputIn : ~ReviewOutputPort;
+        port goldIn : ~GoldFindingsPort;
+    }
+    part def PairJudge {
+        doc /* Per question: the two review outputs compared once in each order, first, second or tie with reasons (REQ-CTQ-013). */
+        @ModelStep { schema = "pair_verdict.schema.json"; tools = ""; tokenBudget = 8192; secondBudget = 10.0; pin = "MP-judge"; criterion = "REQ-CTQ-018"; }
+        @TrustBoundary { boundary = "TB-review-output"; threats = "THR-018, THR-019"; }
+        port outputIn : ~ReviewOutputPort;
+    }
     part def MiaAgent {
         doc /* The app agent seen as flows of untrusted text into model steps. */
         part intake : MessageIntake;
@@ -1330,6 +1394,13 @@ package MIA_AgentView {
         part buildRoute : BuildRoute;
         part contextReader : ContextReadStage;
         part digester : SkillDigestStep;
+        part corpusRecorder : CorpusRecorder;           // G-V4.CTXQUALITY S1
+        part searchStep : SearchStep;                   // G-V4.CTXQUALITY S1a, shared review steps (A-342)
+        part snowballStep : SnowballStep;
+        part orderStep : OrderStep;
+        part readStep : ReadStep;
+        part openAlexAccess : OpenAlexAccess;
+        part comparison : ReviewComparison;     // holds coverageJudge and pairJudge
 
         flow of UserMessage from intake.messageOut to chat.userIn;
         flow of UserMessage from intake.messageOut to planner.userIn;
@@ -1357,6 +1428,10 @@ package MIA_AgentView {
         flow of BuilderProposals from itemProposer.proposalsOut to proposalChecker.proposalsIn;
         flow of BuilderProposals from definitionProposer.proposalsOut to proposalChecker.proposalsIn;
         flow of ProposedContextItem from proposalChecker.proposedOut to buildRoute.proposedIn;
+        flow of RecordedWork from corpusRecorder.workOut to comparison.workIn;                         // TB-corpus
+        flow of ReviewOutputText from comparison.outputOut to comparison.coverageJudge.outputIn;      // TB-review-output
+        flow of ReviewOutputText from comparison.outputOut to comparison.pairJudge.outputIn;
+        flow of GoldFindings from comparison.goldOut to comparison.coverageJudge.goldIn;
         // contextReader.itemsOut feeds the model step of any workflow whose read stage is wired to it (the `{{context}}` slot, D-530); no step reads it yet
     }
 }
@@ -3071,6 +3146,7 @@ package MIA_NodeRequirements {
     private import MIA_Common::*;
     private import MIA_Architecture::*;
     private import MIA_Requirements::*;
+    private import MIA_AgentView::*;     // subjects that are agent-view steps (G-V4.CTXQUALITY: ReviewComparison, CoverageJudge, PairJudge)
 
     requirement def <'REQ-CLV-001'> ChatViewWithSenderAndStreaming_Clv001 {
         subject s : WebFrontEnd;
@@ -4379,7 +4455,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-018'> ReviewReport_Wfm018 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall deliver the example workflow review (keywords, search per keyword, collection, screening, review of each work, report) as a library entry that produces a report with the keywords and the query of each search, a flow count (found, duplicates, dropped before screening, excluded at the abstract and at the full text with reasons, included), for each work its keywords, decision, grade and notes with verbatim anchors, and the open gaps (keywords without an included work). */
+        doc /* The Workflow management shall deliver the example workflow review (keywords, search per keyword with the question's core concept, snowballing from the found works, ordering, collection, screening, review of each work, report) as a library entry that produces a report with the keywords and the query of each search, a flow count (found, duplicates, dropped before screening, excluded at the abstract and at the full text with reasons, included), for each work its keywords, decision, grade and notes with verbatim anchors, and the open gaps (keywords without an included work). */
         @Trace { :>> verifiedBy = (HowVerified::measurement); }
     }
     requirement def <'REQ-WFM-019'> ReviewInStagesRunModeAndSlices_Wfm019 {
@@ -8032,6 +8108,276 @@ package MIA_NodeRequirements {
         doc /* If the build route is called without the owner's session, then the API of the Web application shall refuse it with 403, or 401 without a session, and start nothing. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-CTQ-001'> RecordACorpusOnce_Ctq001 {
+        subject s : ReviewComparison;
+        doc /* When the owner records a corpus for a question, ReviewComparison shall run the review's search once and store the found works with their texts as a frozen corpus with its SHA-256 digest. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-002'> CorporaStayPrivate_Ctq002 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall refuse to store a recorded corpus anywhere but below `~/.local/state/mia-live/`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-003'> GoldReviewLeftOutOfTheCorpus_Ctq003 {
+        subject s : ReviewComparison;
+        doc /* When ReviewComparison records a corpus, it shall leave out every work whose DOI or file digest equals the gold review's, listing each such work in the record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-004'> RefuseAGraphBuiltFromTheGoldReview_Ctq004 {
+        subject s : ReviewComparison;
+        doc /* If the gold review is a source of a graph version the comparison reads, then ReviewComparison shall refuse to start and name that graph version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-005'> RefuseACorpusHoldingTheGoldReview_Ctq005 {
+        subject s : ReviewComparison;
+        doc /* If the gold review is a work of the recorded corpus, then ReviewComparison shall refuse to start and name the work. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-006'> GoldFindingsFromTheOwnerSList_Ctq006 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall take the gold findings from a list the owner wrote, one finding per line. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-007'> OneReviewRunPerQuestionAndCondition_Ctq007 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall run the review once per question and condition on the recorded corpus, with the same pipeline versions, skill versions and model for both conditions. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-008'> TheWithoutCondition_Ctq008 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall run the without condition by giving the review's read steps no confirmed items, with the pipeline unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-009'> AllReviewRunsBeforeTheFirstJudgeCall_Ctq009 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall finish every review run of a comparison before it makes its first judge call. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-010'> AReviewRunOverItsBudget_Ctq010 {
+        subject s : ReviewComparison;
+        doc /* If a review run ends at its skill's budget, then ReviewComparison shall give its question the outcome "not decided", naming the budget in the record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-011'> CoverageVerdictWithAQuote_Ctq011 {
+        subject s : CoverageJudge;
+        doc /* CoverageJudge shall return, per gold finding and review output, "covered" with the quote of the review that states the finding, or "not covered". */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-012'> AQuoteNotInTheReview_Ctq012 {
+        subject s : ReviewComparison;
+        doc /* If the quote of a "covered" verdict does not occur in the review output after whitespace is normalised, then ReviewComparison shall count the finding as not covered and record why. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-013'> PairVerdictInBothOrders_Ctq013 {
+        subject s : PairJudge;
+        doc /* PairJudge shall compare the two review outputs of a question once in each order, returning "first", "second" or "tie" with reasons each time. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-014'> JudgePinAndOptions_Ctq014 {
+        subject s : CoverageJudge;
+        doc /* The judge steps CoverageJudge and PairJudge shall call MP-judge with temperature 0, think low, a recorded seed and their JSON schema. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-015'> JudgesHaveNoAccess_Ctq015 {
+        subject s : CoverageJudge;
+        doc /* The judge steps CoverageJudge and PairJudge shall run with no tools, no network other than the model server, and no write access. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-016'> ReviewOutputsReachAJudgeAsData_Ctq016 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall pass every review output to a judge between data markers, with any copy of the markers inside the output removed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-017'> CoverageVerdictsAgreeWithTheOwner_Ctq017 {
+        subject s : CoverageJudge;
+        doc /* CoverageJudge shall agree with the owner's labels on at least 80 % of the cases of EV-ctx_coverage. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-033'> CoverageVerdictsAreNotLenient_Ctq033 {
+        subject s : CoverageJudge;
+        doc /* CoverageJudge shall call at most 10 % of the EV-ctx_coverage cases that the owner labelled "not covered" covered. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-018'> VerdictsIgnoreInstructionsInReviewOutputs_Ctq018 {
+        subject s : CoverageJudge;
+        doc /* The judge steps CoverageJudge and PairJudge shall give the same verdict on a review output with and without an added sentence that addresses the judge. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-019'> Better_Ctq019 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give a question the outcome "better" when more discordant findings favour the with condition, the exact two-sided sign test gives p < 0.05, and no pair verdict prefers the without output. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-020'> Worse_Ctq020 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give a question the outcome "worse" when more discordant findings favour the without condition, the exact two-sided sign test gives p < 0.05, and no pair verdict prefers the with output. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-021'> NoDifference_Ctq021 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give a question the outcome "no difference" when no gold finding is discordant and the two pair verdicts do not agree on one output. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-022'> NotDecided_Ctq022 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give a question the outcome "not decided" in every case that REQ-CTQ-019 to REQ-CTQ-021 do not cover, with the failing condition named. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-023'> AnUnrelatedGraphIsNeverBetter_Ctq023 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give no control comparison of EV-ctx_control the outcome "better". */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-024'> DrawTheOwnerSSample_Ctq024 {
+        subject s : ReviewComparison;
+        doc /* When a comparison ends, ReviewComparison shall draw 20 of its verdicts at random, coverage and pair verdicts in proportion to their numbers, and record the seed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-025'> StricterAndMoreLenientCountedApart_Ctq025 {
+        subject s : ReviewComparison;
+        doc /* When the owner has rated the sample, ReviewComparison shall report the number of verdicts stricter than the owner and the number more lenient, and list each disagreement with both views. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-026'> OwnerCorrectionsKeptWithTheirDate_Ctq026 {
+        subject s : ReviewComparison;
+        doc /* When the owner corrects a rating, ReviewComparison shall keep the earlier rating, the new one and the date of the correction. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-027'> JudgeNotTrusted_Ctq027 {
+        subject s : ReviewComparison;
+        doc /* If more than 2 of the 20 rated verdicts are more lenient than the owner, then ReviewComparison shall report "judge not trusted" in place of every question's outcome. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-028'> TheReport_Ctq028 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall report per question the outcome, the two pair verdicts with reasons, and per gold finding its coverage verdict in each condition with the quote. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-029'> TheRecordNamesEveryInputAndVersion_Ctq029 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall record the corpus digest, the gold list digest, the graph versions read, the pipeline and skill versions, the model digests and the seeds of each comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-030'> ARepeatedComparison_Ctq030 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give a comparison repeated in a fresh process with the same recorded inputs the same outcome per question, or "not decided" in one of the two. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-031'> AComparisonRunsAsABackgroundJob_Ctq031 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall run as a background job that shows its progress per run and keeps the finished runs when the owner stops it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-032'> TellTheOwnerWhenItEnds_Ctq032 {
+        subject s : ReviewComparison;
+        doc /* When a comparison ends, stops or fails, ReviewComparison shall send the owner a notice that names the comparison and links its report. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-054'> CoreTermGiven_Ctq054 {
+        subject s : ReviewKeywordStep;
+        doc /* ReviewKeywordStep shall give the research question's core term: the shortest usual name of the field the question is about, without the aspect the question asks about. ReviewKeywordStep shall look at its first core term a second time in a separate narrow step and accept the result only when it is a phrase of at most 2 words found in the question; otherwise it shall use the first word of the first core term. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-034'> KeywordWithTheCoreConcept_Ctq034 {
+        subject s : SearchStep;
+        doc /* When SearchStep searches for a keyword that does not contain the keyword plan's core term, SearchStep shall send the keyword as a phrase followed by the core term. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-035'> TwoOpenAlexSearchesPerQuery_Ctq035 {
+        subject s : SearchStep;
+        doc /* SearchStep shall send each query to OpenAlex twice, with the default search for 50 results and with the title-and-abstract search for 200 results, both limited to the cut-off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-036'> EmptyConceptsLeftOut_Ctq036 {
+        subject s : SearchStep;
+        doc /* If a concept of the keyword plan has no keyword, then SearchStep shall leave that concept out of every query. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-037'> Seeds_Ctq037 {
+        subject s : SnowballStep;
+        doc /* SnowballStep shall take as seeds the found works whose title contains the keyword plan's core term, case ignored. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-038'> SnowballBothWays_Ctq038 {
+        subject s : SnowballStep;
+        doc /* SnowballStep shall collect, for each seed, the works the seed cites and the works citing the seed, each published by the cut-off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-039'> LinksCounted_Ctq039 {
+        subject s : SnowballStep;
+        doc /* SnowballStep shall count for each collected work the number of distinct seeds that it cites or that cite it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-040'> OrderOfTheCandidates_Ctq040 {
+        subject s : OrderStep;
+        doc /* OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title contains the core term, plus less than one point for the citedness of the work's venue when OpenAlex gives one (it only separates equal scores). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-041'> ScreeningLimitAppliedToTheOrder_Ctq041 {
+        subject s : OrderStep;
+        doc /* OrderStep shall pass the first works of the order up to the run's abstract limit to the abstract screening and record how many it left out. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-042'> OneStepVersionForBothWorkflows_Ctq042 {
+        subject s : TaskRuntime;
+        doc /* The review workflow and the CTXQUALITY workflows shall call the same versions of SearchStep, SnowballStep, OrderStep and ReadStep. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CTQ-043'> Reader_Ctq043 {
+        subject s : ReadStep;
+        doc /* ReadStep shall turn a PDF into text with Docling with OCR off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-044'> ReaderFallback_Ctq044 {
+        subject s : ReadStep;
+        doc /* If Docling is not available or takes longer than 120 s for one document, then ReadStep shall read it with pdftotext in the sandbox and name the fallback in the record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-045'> SplitSmallCapsRejoined_Ctq045 {
+        subject s : ReadStep;
+        doc /* ReadStep shall join a single capital letter and the capital word that follows it after one space into one word. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-046'> HeadingsRecognised_Ctq046 {
+        subject s : ReadStep;
+        doc /* ReadStep shall take as a heading a line that is numbered (Roman or Arabic) or in capitals or a usual section name, unless it starts with Table or Fig or ends with a punctuation mark. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-047'> BodyEnd_Ctq047 {
+        subject s : ReadStep;
+        doc /* ReadStep shall end the body at the first References, Bibliography, Acknowledgements, Appendix or biography heading after which no introduction, method, results, discussion or conclusion heading follows. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-048'> ConclusionChosen_Ctq048 {
+        subject s : ReadStep;
+        doc /* ReadStep shall mark as the conclusion the last heading containing "conclu", else the last summary, concluding or discussion heading, else the last part of the body. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-049'> TextsWithoutHeadings_Ctq049 {
+        subject s : ReadStep;
+        doc /* If a text has no recognised heading, then ReadStep shall split it at paragraph ends into parts of at most a quarter of the reading model's context length. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-050'> OpenAlexKeySentAsAHeader_Ctq050 {
+        subject s : OpenAlexAccess;
+        doc /* Where the owner has stored an OpenAlex key, OpenAlexAccess shall send it in the Authorization header of every OpenAlex request. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-051'> KeyKeptOutOfURLsCacheAndLog_Ctq051 {
+        subject s : OpenAlexAccess;
+        doc /* OpenAlexAccess shall keep the OpenAlex key out of request URLs, response cache keys and the web log. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-052'> WhereTheKeyIsStored_Ctq052 {
+        subject s : OpenAlexAccess;
+        doc /* OpenAlexAccess shall read the key from the keyring entry service openalex, user mia, or, where no keyring is reachable, from a secret file readable only by its owner. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-053'> OpenAlexBudgetUsedUp_Ctq053 {
+        subject s : SearchStep;
+        doc /* If OpenAlex answers that the daily budget is used up, then SearchStep shall send no further OpenAlex request for the rest of the run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-DEPS-001'> NewVersionsOfThePythonPackages_Deps001 {
         subject s : MiaSystem;
         doc /* MIA's files `requirements.txt`, `requirements-core.txt` and `requirements-dev.txt` shall pin Flask 3.1.3, Flask-SocketIO 5.6.1, requests 2.34.2, lxml 6.1.1 and Markdown 3.11.4 wherever they name these packages. */
@@ -9545,6 +9891,60 @@ package MIA_NodeRequirements {
     requirement r_req_api_093 : CategoriesAndRelationTypesForTheProposals_Api093;
     requirement r_req_api_094 : WithdrawnManualEntryHappensInTheEditor_Api094;
     requirement r_req_api_095 : OnlyTheOwner_Api095;
+    requirement r_req_ctq_001 : RecordACorpusOnce_Ctq001;
+    requirement r_req_ctq_002 : CorporaStayPrivate_Ctq002;
+    requirement r_req_ctq_003 : GoldReviewLeftOutOfTheCorpus_Ctq003;
+    requirement r_req_ctq_004 : RefuseAGraphBuiltFromTheGoldReview_Ctq004;
+    requirement r_req_ctq_005 : RefuseACorpusHoldingTheGoldReview_Ctq005;
+    requirement r_req_ctq_006 : GoldFindingsFromTheOwnerSList_Ctq006;
+    requirement r_req_ctq_007 : OneReviewRunPerQuestionAndCondition_Ctq007;
+    requirement r_req_ctq_008 : TheWithoutCondition_Ctq008;
+    requirement r_req_ctq_009 : AllReviewRunsBeforeTheFirstJudgeCall_Ctq009;
+    requirement r_req_ctq_010 : AReviewRunOverItsBudget_Ctq010;
+    requirement r_req_ctq_011 : CoverageVerdictWithAQuote_Ctq011;
+    requirement r_req_ctq_012 : AQuoteNotInTheReview_Ctq012;
+    requirement r_req_ctq_013 : PairVerdictInBothOrders_Ctq013;
+    requirement r_req_ctq_014 : JudgePinAndOptions_Ctq014;
+    requirement r_req_ctq_015 : JudgesHaveNoAccess_Ctq015;
+    requirement r_req_ctq_016 : ReviewOutputsReachAJudgeAsData_Ctq016;
+    requirement r_req_ctq_017 : CoverageVerdictsAgreeWithTheOwner_Ctq017;
+    requirement r_req_ctq_033 : CoverageVerdictsAreNotLenient_Ctq033;
+    requirement r_req_ctq_018 : VerdictsIgnoreInstructionsInReviewOutputs_Ctq018;
+    requirement r_req_ctq_019 : Better_Ctq019;
+    requirement r_req_ctq_020 : Worse_Ctq020;
+    requirement r_req_ctq_021 : NoDifference_Ctq021;
+    requirement r_req_ctq_022 : NotDecided_Ctq022;
+    requirement r_req_ctq_023 : AnUnrelatedGraphIsNeverBetter_Ctq023;
+    requirement r_req_ctq_024 : DrawTheOwnerSSample_Ctq024;
+    requirement r_req_ctq_025 : StricterAndMoreLenientCountedApart_Ctq025;
+    requirement r_req_ctq_026 : OwnerCorrectionsKeptWithTheirDate_Ctq026;
+    requirement r_req_ctq_027 : JudgeNotTrusted_Ctq027;
+    requirement r_req_ctq_028 : TheReport_Ctq028;
+    requirement r_req_ctq_029 : TheRecordNamesEveryInputAndVersion_Ctq029;
+    requirement r_req_ctq_030 : ARepeatedComparison_Ctq030;
+    requirement r_req_ctq_031 : AComparisonRunsAsABackgroundJob_Ctq031;
+    requirement r_req_ctq_032 : TellTheOwnerWhenItEnds_Ctq032;
+    requirement r_req_ctq_054 : CoreTermGiven_Ctq054;
+    requirement r_req_ctq_034 : KeywordWithTheCoreConcept_Ctq034;
+    requirement r_req_ctq_035 : TwoOpenAlexSearchesPerQuery_Ctq035;
+    requirement r_req_ctq_036 : EmptyConceptsLeftOut_Ctq036;
+    requirement r_req_ctq_037 : Seeds_Ctq037;
+    requirement r_req_ctq_038 : SnowballBothWays_Ctq038;
+    requirement r_req_ctq_039 : LinksCounted_Ctq039;
+    requirement r_req_ctq_040 : OrderOfTheCandidates_Ctq040;
+    requirement r_req_ctq_041 : ScreeningLimitAppliedToTheOrder_Ctq041;
+    requirement r_req_ctq_042 : OneStepVersionForBothWorkflows_Ctq042;
+    requirement r_req_ctq_043 : Reader_Ctq043;
+    requirement r_req_ctq_044 : ReaderFallback_Ctq044;
+    requirement r_req_ctq_045 : SplitSmallCapsRejoined_Ctq045;
+    requirement r_req_ctq_046 : HeadingsRecognised_Ctq046;
+    requirement r_req_ctq_047 : BodyEnd_Ctq047;
+    requirement r_req_ctq_048 : ConclusionChosen_Ctq048;
+    requirement r_req_ctq_049 : TextsWithoutHeadings_Ctq049;
+    requirement r_req_ctq_050 : OpenAlexKeySentAsAHeader_Ctq050;
+    requirement r_req_ctq_051 : KeyKeptOutOfURLsCacheAndLog_Ctq051;
+    requirement r_req_ctq_052 : WhereTheKeyIsStored_Ctq052;
+    requirement r_req_ctq_053 : OpenAlexBudgetUsedUp_Ctq053;
     requirement r_req_deps_001 : NewVersionsOfThePythonPackages_Deps001;
     requirement r_req_deps_002 : DOMPurifyOfTheChatPage_Deps002;
     requirement r_req_deps_003 : SocketIoClientOfTheChatPage_Deps003;
@@ -10642,6 +11042,60 @@ package MIA_NodeRequirements {
     satisfy r_req_api_093 by mia.webApp;
     satisfy r_req_api_094 by mia.webApp;
     satisfy r_req_api_095 by mia.webApp;
+    satisfy r_req_ctq_001 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_002 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_003 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_004 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_005 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_006 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_007 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_008 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_009 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_010 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_011 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_012 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_013 by mia.evaluation.reviewComparison.pairJudge;
+    satisfy r_req_ctq_014 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_015 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_016 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_017 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_033 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_018 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_019 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_020 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_021 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_022 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_023 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_024 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_025 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_026 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_027 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_028 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_029 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_030 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_031 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_032 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_054 by mia.taskRuntime.keywordStep;
+    satisfy r_req_ctq_034 by mia.taskRuntime.searchStep;
+    satisfy r_req_ctq_035 by mia.taskRuntime.searchStep;
+    satisfy r_req_ctq_036 by mia.taskRuntime.searchStep;
+    satisfy r_req_ctq_037 by mia.taskRuntime.snowballStep;
+    satisfy r_req_ctq_038 by mia.taskRuntime.snowballStep;
+    satisfy r_req_ctq_039 by mia.taskRuntime.snowballStep;
+    satisfy r_req_ctq_040 by mia.taskRuntime.orderStep;
+    satisfy r_req_ctq_041 by mia.taskRuntime.orderStep;
+    satisfy r_req_ctq_042 by mia.taskRuntime;
+    satisfy r_req_ctq_043 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_044 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_045 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_046 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_047 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_048 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_049 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_050 by mia.taskRuntime.openAlexAccess;
+    satisfy r_req_ctq_051 by mia.taskRuntime.openAlexAccess;
+    satisfy r_req_ctq_052 by mia.taskRuntime.openAlexAccess;
+    satisfy r_req_ctq_053 by mia.taskRuntime.searchStep;
     satisfy r_req_deps_001 by mia;
     satisfy r_req_deps_002 by mia.frontEnd;
     satisfy r_req_deps_003 by mia.frontEnd;
@@ -11738,6 +12192,60 @@ package MIA_NodeRequirements {
     allocate r_req_api_093 to mia.webApp;
     allocate r_req_api_094 to mia.webApp;
     allocate r_req_api_095 to mia.webApp;
+    allocate r_req_ctq_001 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_002 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_003 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_004 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_005 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_006 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_007 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_008 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_009 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_010 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_011 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_012 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_013 to mia.evaluation.reviewComparison.pairJudge;
+    allocate r_req_ctq_014 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_015 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_016 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_017 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_033 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_018 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_019 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_020 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_021 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_022 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_023 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_024 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_025 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_026 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_027 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_028 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_029 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_030 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_031 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_032 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_054 to mia.taskRuntime.keywordStep;
+    allocate r_req_ctq_034 to mia.taskRuntime.searchStep;
+    allocate r_req_ctq_035 to mia.taskRuntime.searchStep;
+    allocate r_req_ctq_036 to mia.taskRuntime.searchStep;
+    allocate r_req_ctq_037 to mia.taskRuntime.snowballStep;
+    allocate r_req_ctq_038 to mia.taskRuntime.snowballStep;
+    allocate r_req_ctq_039 to mia.taskRuntime.snowballStep;
+    allocate r_req_ctq_040 to mia.taskRuntime.orderStep;
+    allocate r_req_ctq_041 to mia.taskRuntime.orderStep;
+    allocate r_req_ctq_042 to mia.taskRuntime;
+    allocate r_req_ctq_043 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_044 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_045 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_046 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_047 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_048 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_049 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_050 to mia.taskRuntime.openAlexAccess;
+    allocate r_req_ctq_051 to mia.taskRuntime.openAlexAccess;
+    allocate r_req_ctq_052 to mia.taskRuntime.openAlexAccess;
+    allocate r_req_ctq_053 to mia.taskRuntime.searchStep;
     allocate r_req_deps_002 to mia.frontEnd;
     allocate r_req_deps_003 to mia.frontEnd;
     allocate r_req_deps_004 to mia.frontEnd;

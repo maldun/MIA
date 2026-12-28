@@ -6,8 +6,9 @@ from . import review_chat, review_entry
 from .fulltext import FullTextSource
 
 try:
-    from ... import research_chat
+    from ... import openalex_access, research_chat
 except ImportError:  # used as plain script / in tests
+    import openalex_access
     import research_chat
 
 log = logging.getLogger("review")
@@ -16,6 +17,9 @@ log = logging.getLogger("review")
 def make(services):
     full_text = FullTextSource(services.web_get)                  # open access links only; a PDF only through the wall of pdf_text.py
     def run(text, on_delta, on_emotion, should_stop, ask=None, options=None, monitor=None, files=None, reports=None, run_report=None):
+        openalex_key, why = openalex_access.read_key()      # when a review starts, not when the app does; the key goes into OpenAlex headers only (REQ-CTQ-050)
+        if why:
+            log.warning("review: %s", why)
         # REQ-WFM-226: the review's graph is seeded as a stored graph when a review run starts, not when the app starts: a start writes no graph
         # into the live store (the copy and its lag of REQ-API-062, 064 stay as they were; D-576)
         try:
@@ -30,5 +34,5 @@ def make(services):
                 raise RuntimeError(research_chat.friendly_error(result.error))
             return result.answer
         return review_chat.run_review(text, run_skill, services.scholar, full_text, ask, on_event=services.pipeline_event, should_stop=should_stop, cfg=services.cfg,
-                                      speak=services.speaker("review"), options=options, monitor=monitor, files=files, reports=reports, run_report=run_report)
+                                      speak=services.speaker("review"), options=options, monitor=monitor, files=files, reports=reports, run_report=run_report, openalex_key=openalex_key)
     return run

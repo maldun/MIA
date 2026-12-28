@@ -155,6 +155,7 @@ None. Time and token limits are measured informatively in SMOKE-REVIEWCTX-002 (H
 - When: it runs once on the new pipeline and once on the previous one (`pipeline=` of the run)
 - Then: both runs are recorded; the record of the first names three reads, the second none
 - And: the two prompts differ only by the two graph paragraphs
+- Note: A-343 (2026-12-20): review_keywords runs as "new" on review.keywords@3, REVIEWCTX's version (G-V4.CTXQUALITY added a core-term line in @4)
 
 ### TC-RCX-013 – No program file
 - Verifies: REQ-RCX-029
@@ -162,6 +163,7 @@ None. Time and token limits are measured informatively in SMOKE-REVIEWCTX-002 (H
 - When: `tools/check_reviewctx_nocode.sh` lists the changed files
 - Then: no Python, JavaScript, shell or style file outside `tests/`, `tools/` and `eval/` is in the list
 - And: the same script on a copy where one Python file of the product is changed exits non-zero (the check can fail)
+- Note: A-343 (2026-12-20): the branch part (Given to Then) is retired: it held for REVIEWCTX's branch, which is merged and was verified with it; the And part stays as the test
 
 ### TC-RCX-014 – A new field joins as data
 - Verifies: REQ-RCX-033
