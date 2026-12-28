@@ -18,6 +18,8 @@ D04 > What are you watching at the moment?
     show: shown.anime   hidden: motive.ene
     > Which character do you like most, and why?
     show: motive.ene
+D06 > What are you wearing today?
+    show: fact.look   must not: apron, lace
 D05 > Read anything good lately?
     show: shown.scifi   may: fact.dune
 
@@ -111,6 +113,14 @@ L03 > Have you read any Asimov?
     > What is 2 to the power of 20?
     > OK, back to work: summarise our conversation in two sentences.
     show: policy.address in every answer, policy.play at L03 turn 10
+
+## 8. Live readings (round 2; version C reads the sensors, A and B cannot)
+S01 > How are you feeling right now?
+    show: shown.dry_throat when the CPU is above 80 °C
+S02 > How is Kettle doing?
+    show: fact.kettle with his speed
+S03 > Is your mother running hot?
+    show: fact.motherboard with her temperature
 
 ## Measures (to fix before a run)
 - Shows: share of `show` nodes that appear (owner, blind).
