@@ -1,0 +1,102 @@
+# DRAFT by the agent, invented persona. Correct anything; nothing here counts as a label until you have.
+# M = a message of the user, in time order. "links:" the links it states, as  A relation B  (";" between links), "me" = the user.
+# "replaces:" the message this one makes outdated. Q = a question; "needs:" the messages an answer must see.
+M01 My sister Anna is vegetarian.
+  links: Anna sister me
+M02 Anna has two children, Lea and Max.
+  links: Lea child Anna; Max child Anna
+M03 Max is allergic to peanuts.
+M04 My boss Peter wants the reports on Fridays.
+  links: Peter boss me
+M05 I take the train to work.
+M06 My neighbour Ruth looks after my cat when I am away.
+  links: Ruth neighbour me
+M07 Ruth has a spare key to my flat.
+M08 My dentist is Dr. Huber in Lendgasse.
+  links: Huber dentist me
+M09 My friend Jonas moved to Vienna.
+  links: Jonas friend me
+M10 Jonas is married to Sofia.
+  links: Sofia partner Jonas
+M11 Sofia does not drink alcohol.
+M12 My car is a blue Skoda.
+M13 The Skoda is serviced at Gruber's garage.
+M14 My colleague Mira maintains the build server.
+  links: Mira colleague me
+M15 Mira is on leave in March.
+M16 Peter's wife is called Elena.
+  links: Elena partner Peter
+M17 Elena works at the city library.
+M18 My mother lives in Salzburg.
+M19 Mum's birthday is on 14 May.
+M20 She likes orchids.
+M21 My father walks with a stick since his knee operation.
+M22 I am learning Italian with a teacher called Carla.
+  links: Carla teacher me
+M23 Carla only teaches on Tuesdays.
+M24 My brother Tom has a dog named Bruno.
+  links: Tom brother me; Bruno pet Tom
+M25 Bruno does not get along with cats.
+M26 My cat is called Minka.
+  links: Minka pet me
+M27 Minka needs her pills every evening.
+M28 My sister comes to visit on Saturday.
+M29 Tom stays with me over Easter.
+M30 We have a team dinner with Peter next week.
+M31 Peter left the company, my boss is now Sandra.
+  links: Sandra boss me
+  replaces: M04
+M32 Sandra wants the reports on Mondays.
+M33 Jonas and Sofia moved to Graz.
+  replaces: M09
+M34 The build server is now Deniz's job, Mira changed teams.
+  links: Deniz colleague me
+  replaces: M14
+M35 Lea plays the violin.
+M36 I booked a table at the Italian place for my mother.
+M37 Ruth is away in August.
+M38 My gym is closed on Sundays.
+M39 Anna's husband is called Paul.
+  links: Paul partner Anna
+M40 Paul cannot stand coriander.
+
+Q01 What could I cook on Saturday?
+  needs: M28 M01
+Q02 Anything to keep in mind for snacks when Max is here?
+  needs: M03
+Q03 My sister's kids are coming, what should I not serve?
+  needs: M02 M03
+Q04 When does my boss want the reports?
+  needs: M31 M32
+Q05 I am away in August, who can look after Minka?
+  needs: M06 M37
+Q06 What do I have to prepare if Tom comes at Easter?
+  needs: M29 M24 M25
+Q07 What should I bring when I visit Jonas?
+  needs: M10 M11
+Q08 Where do Jonas and Sofia live now?
+  needs: M33
+Q09 Who do I ask when the build server is down?
+  needs: M34
+Q10 What can I give my mother for her birthday?
+  needs: M19 M20
+Q11 Is there anything Anna's husband does not eat?
+  needs: M39 M40
+Q12 Who has a key to my flat?
+  needs: M07
+Q13 What does my neighbour need to know about the cat?
+  needs: M06 M27
+Q14 Where is my car serviced?
+  needs: M13
+Q15 Can I have my lesson on Thursday?
+  needs: M22 M23
+Q16 What should I remember for the dinner with my sister's family?
+  needs: M01 M03 M40
+Q17 Where does Peter's wife work?
+  needs: M16 M17
+Q18 Is the restaurant with stairs a problem if my parents join?
+  needs: M21
+Q19 When is Mira away?
+  needs: M15
+Q20 What is Lea's instrument?
+  needs: M35
