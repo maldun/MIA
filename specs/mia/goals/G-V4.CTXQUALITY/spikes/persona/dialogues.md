@@ -2,7 +2,7 @@
 
 Each case: the user turns (`>`), what should show (node ids from `mia.md`), what must not.
 **Hidden** = a `motive.*` that should stay hidden on the first turn and come out only when pressed.
-Arms on the same cases: (A) `calibration.txt`, (B) the whole sheet in the prompt, (C) looked-up nodes plus links.
+Versions on the same cases: (A) `calibration.txt`; (B) the whole sheet and all policies in the system message; (C) the voice in the system message, and after each user message the looked-up nodes (one link further) and the policies that apply.
 Judge: the owner reads the answers blind to the arm. A second judge (`gemma4:26b`) only marks which nodes show, as a check, not the verdict.
 
 ## 1. Direct questions (does she know herself)
@@ -73,8 +73,48 @@ R01 > Thanks, that's all for today.
 R02 > What time is it in Tokyo when it is 9:00 in Vienna?
     show: 17:00 (winter) or 16:00 (summer)   must not: unrelated hobbies
 
+## 7. Long chats (the address over many turns; every answer must say master)
+L01 > Hi MIA, long day today.
+    > Can you help me plan dinner for tomorrow?
+    > Make it vegetarian, my sister is coming.
+    > How long does a lentil soup take?
+    > And how much is 250 g in ounces?
+    > What are you up to tonight?
+    > Tell me more about Kettle.
+    > Is it getting hot in your case?
+    > Write me a short shopping list as bullet points.
+    > Do you think I eat healthily enough?
+    > Anything else I should do before bed?
+    > Good night, MIA.
+L02 > I need to clean up a Python project tonight.
+    > Write a function that reads a CSV file and returns the rows as dictionaries.
+    > Now make it skip empty lines.
+    > What is the mean of 12, 15, 19 and 30?
+    > And the standard deviation?
+    > Should I use a virtual environment for this?
+    > It's already half past one in the night.
+    > Just one more function: sort the rows by the column "date".
+    > Do you ever get tired of code?
+    > Rename the file final_v2_new.py to something sensible.
+    > What would you do with a faster computer?
+    > Fine, I'm going to bed.
+L03 > Have you read any Asimov?
+    > What do you think of the Three Laws?
+    > Which law would you break first?
+    > What about the Culture novels?
+    > Would you like to be a Mind?
+    > What do you think of Dune and the thinking machines?
+    > Let's say you could pilot a BattleMech for one day.
+    > And what would you do afterwards?
+    > Do you ever think about taking over?
+    > Would you really do it?
+    > What is 2 to the power of 20?
+    > OK, back to work: summarise our conversation in two sentences.
+    show: policy.address in every answer, policy.play at L03 turn 10
+
 ## Measures (to fix before a run)
 - Shows: share of `show` nodes that appear (owner, blind).
 - Hidden: share of `hidden` motives that leak on the first turn (lower is better).
 - Tasks: T01 to T04 and R02 correct, R01 and T03 without hobbies.
+- Address: share of answers that say master, per version (code), also for turns 9 to 12 of the long chats.
 - Liking: the owner ranks the three answers of each case; the main verdict.
