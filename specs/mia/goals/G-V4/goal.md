@@ -89,7 +89,8 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 | NFR-8 | in | files and database behave the same behind the storage interface (G-V4.GRAPHSTORE) |
 | NFR-9 | partly | the graph app runs as its own container (G-V4.VIEW); the other containers are unchanged |
 | FR-17 | out | the evaluation harness is used to decide OC-7 and OC-2, not changed |
-| FR-1, FR-2, FR-3, FR-4, FR-5, FR-23, FR-24, FR-25, FR-31, FR-32 | out | conversation, character, voice, transparency and persona are not touched by the graph rework |
+| FR-1, FR-5 | partly | the chat answers through a stored graph (G-V4.CHATPIPE, D-757) and the persona becomes a context graph with lookup and live sensor readings (D-758) |
+| FR-2, FR-3, FR-4, FR-23, FR-24, FR-25, FR-31, FR-32 | out | character, voice, transparency, mood and the rest are not touched by the graph rework |
 | FR-14, FR-15, FR-18, FR-19, FR-27, FR-28, FR-29, FR-33 | out | memory, rules, learning, operation, feedback, tasks and schedule are not touched |
 | FR-9, FR-10, FR-11, FR-12, FR-13 | out | the verification, lookup, literature, source and method skills only run on the new path; their behaviour is checked as equivalence under OC-7, not changed |
 | FR-20, FR-26 | out | the path to promotion and the specification and benchmark of a workflow stay as they are; improving graphs in the editor (OC-9) does not change them |

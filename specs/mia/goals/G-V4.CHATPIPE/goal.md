@@ -15,7 +15,7 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 - Status: Proposed
 
 ## Owner's decisions of 2026-12-05 (from the Explore questionnaire; record numbers D-TBD)
-1. First slice = rule router + sub-skill files; `Communicator` keeps persona, history, dreaming, emotion mapping and voice callbacks. A decision pipeline for emotions inside `Communicator` may be considered later (candidate slice 2, not in slice 1). The owner added: MIA keeps giving "emotion forgotten"; the pipeline could catch it so that the punishment and the apology are retired. That is slice 2's purpose (see scope and open decision 5).
+1. First slice = rule router + sub-skill files; `Communicator` keeps persona (persona changed 2026-12-29, D-758: a context graph with lookup, see the decisions of 2026-12-28 below), history, dreaming, emotion mapping and voice callbacks. A decision pipeline for emotions inside `Communicator` may be considered later (candidate slice 2, not in slice 1). The owner added: MIA keeps giving "emotion forgotten"; the pipeline could catch it so that the punishment and the apology are retired. That is slice 2's purpose (see scope and open decision 5).
 2. Router: rule router first. A model router is a later option, after a routing suite is labelled by the owner.
 3. Internet skills: a per-session setting allows or forbids them (default **off**, see "Open: internet setting"). This changes REQ-RUN-001 and needs an amendment; nothing is built on it before the owner approves it.
 4. Order: after BUILDER merge (done) and **after KOKORO, both stages** (owner 2026-12-05, replacing the earlier "before KOKORO"). The tolerant reading of the emotion word is not done as a quick fix; it waits for EMOTION.
@@ -27,7 +27,7 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 1. Order and split as in the Order line: the chat leaves G-V4.GRAPHAPI.SWITCH and moves to the graph path here; removing the old runner is this goal's last task.
 2. Live sensor readings (CPU temperature, fan, motherboard, read by code) are in scope; they need a read permission for a chat step, planned explicitly (Explore and Plan).
 3. The personal knowledge graph stays out, a goal of its own later.
-4. Proposed by the agent, to decide in this goal's Explore: the persona as a context graph with lookup (spike `goal/v4.ctxquality`, `specs/mia/goals/G-V4.CTXQUALITY/spikes/persona/`, results `result-same-model.md` and `result-payoff.md`), which would change decision 1 of 2026-12-05 and G-V4's "persona out".
+4. **Decided 2026-12-29 (D-758):** the persona becomes a context graph with lookup in this goal (spike `goal/v4.ctxquality`, `specs/mia/goals/G-V4.CTXQUALITY/spikes/persona/`, results `result-same-model.md` and `result-payoff.md`), replacing `calibration.txt`. This changes decision 1 of 2026-12-05 (`Communicator` no longer keeps the persona text) and G-V4's "persona out" (FR-5 now partly in G-V4). Explore decides whether it goes into slice 1 or its own slice right after the router; the 31 spike cases are the start of a persona suite, labelled by the owner, holdout split before any prompt.
 
 ## Outcome criteria (technology independent, to confirm in Plan)
 | ID | Expected outcome | Derived from |
