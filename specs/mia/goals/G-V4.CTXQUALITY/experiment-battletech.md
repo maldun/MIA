@@ -52,3 +52,16 @@ Share of facts **0.801**; above M by +0.367 (+0.254 to +0.465), above MR by +0.4
 - 79 s per question on average (up to 170 s) against about 25 s.
 - One clear miss: Clans, 2 of 16, although the fetched text holds 15; 9 facts kept from 12 pieces.
 - Not judged: whether the list reads as an answer. One run per question, the mapped page given, one wiki.
+
+## Fifth test: condensing the facts into a timeline (2026-12-28)
+`condense.py`: one more call per question turns the facts of the fourth test into at most 20 dated entries of at most 160 characters; code drops entries with a number that no fact has and orders by year. 17 questions, one run, same model.
+- **Rule, fixed before the run:** helps if the share of facts is at least 0.10 above M of the third design with the 95 % bootstrap interval above 0. Reported besides: the loss against the uncondensed list, length, dropped entries, extra time.
+
+### Results
+| | Share of facts | mean chars | facts per 1000 chars |
+|---|---|---|---|
+| Uncondensed list (fourth test) | 0.801 | 3766 | 2.14 |
+| Timeline, as fixed (`condense.py`) | **0.706** | 1264 | 5.58 |
+| Timeline, date check corrected after the run (`condense2.py`) | 0.737 | 1299 | 5.70 |
+
+As fixed: above M by +0.271 (95 % +0.150 to +0.376), so by the rule **it helps**; below the uncondensed list by -0.096 (-0.160 to -0.041). The date check of the fixed script dropped correct entries whose dates the model wrote as `2788-01-01` (15 entries dropped); the corrected script ignores month and day there (7 dropped, +0.302 over M), found after seeing the result, so it is not the rule's verdict. Month and day are then unchecked. One call and about 15 s more per question. Clans stays at 0 to 2 of 16.
