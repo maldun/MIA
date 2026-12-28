@@ -11,7 +11,7 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 - Line of work: goal/v4.chatpipe (to be cut from `goal/v4` after G-V4.BUILDER is merged)
 - Subgoals: G-V4.CHATPIPE.EMOTION, then G-V4.CHATPIPE.RECORD, then G-V4.CHATPIPE.LEARN (owner 2026-12-05: "four goals in this order"; this goal is the first of the four, slice 1)
 - Depends on: G-V4.BUILDER merged into `goal/v4` (`read_context`, owner decision 2026-12-05, D-TBD)
-- Order: **after G-V4.KOKORO, both stages** (owner 2026-12-05, later the same day; D-TBD; this replaces the earlier "after BUILDER, before KOKORO"): the router and call-node design is built once, against the final layout of MIA-kokoro
+- Order (owner 2026-12-28, D-757): after G-V4.BUILDER is closed, G-V4.GRAPHAPI.CODE and G-V4.GRAPHAPI.SWITCH (which leaves the chat to this goal); this goal moves the chat to the graph path and removes the old runner as its last task. Its Explore may start earlier (no code). Earlier order: **after G-V4.KOKORO, both stages** (owner 2026-12-05, later the same day; D-TBD; this replaces the earlier "after BUILDER, before KOKORO"): the router and call-node design is built once, against the final layout of MIA-kokoro
 - Status: Proposed
 
 ## Owner's decisions of 2026-12-05 (from the Explore questionnaire; record numbers D-TBD)
@@ -22,6 +22,12 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 5. The three larger directions the owner added are their own goals, in this order after slice 1: EMOTION (silent repair, new emotions that grow, auto-add after repeats with undo), RECORD (recorded sessions with the existing thumbs as feedback), LEARN (weights on the edges of the chat graph, debating nodes; starts with a spike). Their records are `../G-V4.CHATPIPE.EMOTION/goal.md`, `../G-V4.CHATPIPE.RECORD/goal.md`, `../G-V4.CHATPIPE.LEARN/goal.md`.
 6. TTS (speech) stays as it is.
 7. Consequence for slice 1: the chat must become a stored graph with real edges (router to sub-skills), because LEARN stores its weights on those edges; today the chat is one code node and not a converted skill.
+
+## Owner's decisions of 2026-12-28 (D-757)
+1. Order and split as in the Order line: the chat leaves G-V4.GRAPHAPI.SWITCH and moves to the graph path here; removing the old runner is this goal's last task.
+2. Live sensor readings (CPU temperature, fan, motherboard, read by code) are in scope; they need a read permission for a chat step, planned explicitly (Explore and Plan).
+3. The personal knowledge graph stays out, a goal of its own later.
+4. Proposed by the agent, to decide in this goal's Explore: the persona as a context graph with lookup (spike `goal/v4.ctxquality`, `specs/mia/goals/G-V4.CTXQUALITY/spikes/persona/`, results `result-same-model.md` and `result-payoff.md`), which would change decision 1 of 2026-12-05 and G-V4's "persona out".
 
 ## Outcome criteria (technology independent, to confirm in Plan)
 | ID | Expected outcome | Derived from |
