@@ -7,7 +7,7 @@ n = {'12B-C': 0, '12B-B': 0, 'equal': 0}; open_ = []
 for c, m in marks.items():
     m = m.strip().lower()
     if m in ('x', 'y'): n[key[c][m.upper()]] += 1
-    elif m.startswith('eq'): n['equal'] += 1
+    elif m.startswith('eq') or m == 'same': n['equal'] += 1
     else: open_.append(c)
 done = len(marks) - len(open_)
 share = (n['12B-C'] + n['equal']) / done if done else 0
