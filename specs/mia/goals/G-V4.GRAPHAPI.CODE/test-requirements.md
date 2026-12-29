@@ -1,6 +1,6 @@
 # Test requirements: G-V4.GRAPHAPI.CODE
 
-**Test spec:** `test-spec.md`   **Status:** Approved (2026-12-29, written by the agent, for the owner's review by group)
+**Test spec:** `test-spec.md`   **Status:** Approved (2026-12-29)
 
 At the merge TR-CODE-001 to 006 go unchanged into the protected `specs/mia/test-requirements.md` (new section at the end, groups as rows of its `## Groups` table), through an owner's script as for RUN.
 

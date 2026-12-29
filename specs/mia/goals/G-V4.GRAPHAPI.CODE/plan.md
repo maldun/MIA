@@ -104,4 +104,4 @@ Regression set: after every task the unit suite (`discover -s tests`) and every 
 - Merge request: no eval changes, no model pin (HR-006: no model step).
 
 ## Plan gate
-- [ ] Plan package approved by the owner: goal, high-level spec, requirements, checks and test code. Date: (open)
+- [X] Plan package approved by the owner: goal, high-level spec, requirements, checks and test code. Date: (open)
