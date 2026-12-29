@@ -1,8 +1,49 @@
-# IF-104 – Workflow and graph API (REST with the backend's session), v3
+# IF-104 – Workflow and graph API (REST with the backend's session), v4
 
-Owner (provider): N-2 Backend (child N-2.1, workflow logic in N-2.3)   Consumers: N-5 Graph app   Decided by: N-0 (frozen at G-V4, D-368)   Mock complexity: 2 (fake REST server on the storage mock; for the JavaScript consumer a fake `fetch` on the routes)   Suites: v3 `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `test_if_104_v3_graph_api.test.mjs` (the v3 additions, golden 9 to 17; the v2 suites stay and keep passing); v1 `tests/acceptance/contract/test_if_104_graph_api.py` and `test_if_104_graph_api.test.mjs` (unchanged); v2 `tests/acceptance/contract/test_if_104_v2_graph_api.py` (the routes on the real backend, files and PostgreSQL) and `test_if_104_v2_graph_api.test.mjs` (the same cases on the JS mock)   Mocks: v3 `tests/helpers/mocks/if_104_v3_graph_api.py`, `.mjs` (the v2 mocks with the v3 routes, fields and refusals; v2 mocks unchanged); v1 `tests/helpers/mocks/if_104_graph_api.py`, `.mjs` (unchanged); v2 `tests/helpers/mocks/if_104_v2_graph_api.py`, `.mjs`
+Owner (provider): N-2 Backend (child N-2.1, workflow logic in N-2.3)   Consumers: N-5 Graph app   Decided by: N-0 (frozen at G-V4, D-368)   Mock complexity: 2 (fake REST server on the storage mock; for the JavaScript consumer a fake `fetch` on the routes)   Suites: v4 `tests/acceptance/contract/test_if_104_v4_graph_api.py` and `test_if_104_v4_graph_api.test.mjs` (the v4 additions, golden 18 to 20; the v2 and v3 suites stay and keep passing); v3 `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `test_if_104_v3_graph_api.test.mjs` (the v3 additions, golden 9 to 17; the v2 suites stay and keep passing); v1 `tests/acceptance/contract/test_if_104_graph_api.py` and `test_if_104_graph_api.test.mjs` (unchanged); v2 `tests/acceptance/contract/test_if_104_v2_graph_api.py` (the routes on the real backend, files and PostgreSQL) and `test_if_104_v2_graph_api.test.mjs` (the same cases on the JS mock)   Mocks: v4 `tests/helpers/mocks/if_104_v4_graph_api.py`, `.mjs` (the v3 mocks with the v4 routes and fields; v3 and v2 mocks unchanged); v3 `tests/helpers/mocks/if_104_v3_graph_api.py`, `.mjs` (the v2 mocks with the v3 routes, fields and refusals; v2 mocks unchanged); v1 `tests/helpers/mocks/if_104_graph_api.py`, `.mjs` (unchanged); v2 `tests/helpers/mocks/if_104_v2_graph_api.py`, `.mjs`
 
 Added by amendment 7 (D-47): the graph app has no database access and no login of its own. **v2** (A-171, G-V4.VIEW, D-425 A, D-430) adds the routes of the **stored form** (CORE: one header per graph, steps and connections as their own records, local IDs) under `/api/v2`, written from the prototype's routes (round 02, reuse map R5). **v1 stays as it is** beside v2 (D-430 (3)): its routes, mocks and suite are unchanged and are retired by the subgoal that replaces their last user. Everything below the heading "v1" is the text of v1, unchanged. **v3** (A-210, G-V4.EDIT with CONTEXT's part A-226, D-605, D-631, D-643, D-646 (1)) adds the editor's routes `kinds`, `toolbox` and `copy-step`, the header of a context graph in the graph body, the entry `change_header`, and the refusals of a kind the editor cannot change; the section "v3" says what changes, everything of v2 not named there stays as it is.
+
+# v4 (trusted code steps, G-V4.GRAPHAPI.CODE; changes against v3)
+
+Joint amendment A-260 (M35): IF-104 is shared; EDIT, REPLAY and CONTEXT agree (Joint amendments table of G-V4). Everything of v2 and v3 holds unless a row below says otherwise.
+
+## v4 Routes (added)
+| # | Operation | Route | Who | Request body | Answer (200) |
+|---|---|---|---|---|---|
+| 15 | `trust_step` | `POST /api/v2/graphs/<id>/trust-step` | owner | `{"step"}` | `{"graph", "step", "trusted": true, "fingerprint", "by", "time"}`: the step trust record of IF-203 for this graph and step is written with the fingerprint of the step as the current version of the graph has it, the account and the time (REQ-CODE-001); trusting a step again gives a new record version and the same answer shape. The graph itself gets no new version |
+| 16 | `untrust_step` | `POST /api/v2/graphs/<id>/untrust-step` | owner | `{"step"}` | `{"graph", "step", "trusted": false, "by", "time"}`: the trust is taken back; the earlier records stay readable (REQ-CODE-004) |
+
+A step is trusted for its **fingerprint** (REQ-CODE-003): the SHA-256 over its code text, its code tool ID, its settings, and the names of its inputs and outputs. Where the account is not the owner nothing is written (REQ-CODE-002). A graph that carries `trusted` in its data gets no trust from it (REQ-CODE-005).
+
+## v4 Fields (changes of route 4)
+- **`steps`**, for a step of kind `transform` or `master`: `changed_since_trusted` is `true` while the step has step trust and its current fingerprint differs from the trusted one, else `false` (a step without step trust and a step that is not a code step are `false`; D-720). It replaces v2's "always `false`".
+- **`steps`**, for a code step (`code` true) one more key, `step_trust`: `null` while the step has no step trust, else `{"fingerprint", "by", "time"}` of the newest record. A step that is not a code step has no `step_trust` key.
+- **`reason`** is the reason of the toolbox entry as IF-203 `look_up` gives it, as stored: empty when the entry has none (a trusted entry), else its text; an empty reason is answered empty (TD-95, REQ-CODE-020), not "it is in the toolbox". A step whose entry does not exist keeps the reason "it is not in the toolbox".
+
+## v4 Errors (added rows)
+| Condition | Signal | Routes |
+|---|---|---|
+| the account is not the owner | 403 `not_owner` (only the owner trusts) | 15, 16 |
+| a request from a foreign `Origin` | 403 `bad_origin` | 15, 16 |
+| unknown graph | 404 `not_found` | 15, 16 |
+| unknown step | 404 `not_found` with `"detail": "step"` | 15, 16 |
+| `step` is not a text | 422 `invalid` with `"detail": "step"` | 15, 16 |
+| the step is not a code step (no connection of role `code` into it, or not exactly one from a data step, REQ-CODE-008) | 422 `not_code_step` with `step` | 15 |
+| the step has no step trust to take back | 409 `not_trusted` with `step` | 16 |
+| the store cannot be reached | 503 `store_unreachable` | 15, 16 |
+
+A refused request changes nothing. Routes 15 and 16 do not need the sandbox: whether code can run is decided when a graph is run (REQ-CODE-009), not when the owner trusts it.
+
+## v4 Golden examples (added)
+On the store of v3's examples; `sample.code`'s hostile step (toolbox ID `import.demo`, a code step, untrusted entry) is called `hostile`; `anna` is the owner, `ben` a second account:
+18. Trust route: `ben` trusting `hostile` gets 403 `not_owner` and the step still has `step_trust: null`; `anna` trusting it gets `trusted: true` with the fingerprint, `by: "anna"` and a time, and route 4 then shows `step_trust` with the same three values and `changed_since_trusted: false`; the graph has no new version; a foreign `Origin` gets 403 `bad_origin` and writes nothing; `anna` taking trust back gets `trusted: false`, `step_trust` is `null` again, and taking it back a second time gives 409 `not_trusted`; trusting `var.in` (a data step) gives 422 `not_code_step`; an unknown step gives 404 `not_found` with `detail: "step"`.
+19. The mark: after `anna` trusted `hostile`, saving the graph with another code text in its data step changes the fingerprint: route 4 shows `changed_since_trusted: true` and `step_trust` still holds the old fingerprint; saving only a new place or description for the step leaves it `false`; trusting again makes it `false` and `step_trust` shows the new fingerprint; `step.check` (a transform that is not a code step) shows `false` and no `step_trust` key.
+20. The reason as stored: a trusted toolbox entry has no reason and is answered with `reason: ""` (the entry's own reason is empty while it is trusted, IF-203 `look_up`); an untrusted entry that has a reason (`tool.imp`, untrusted, reason "imported, not reviewed") is answered with that text; the hostile step (not in the toolbox) with "it is not in the toolbox"; the text "it is in the toolbox" is not answered for any step.
+
+## Not in v4
+The run of a graph with code steps (IF-203, REQ-CODE-006 to 016), what the sandbox allows (N-2.4.2), a list of all trusted steps of the store, trust for the code tool itself (the toolbox entry; the owner trusts it as any entry, D-729).
+
 
 # v3 (editor routes, header of a context graph; changes against v2)
 
@@ -200,3 +241,4 @@ An error answers its status with `{"error": code}`, plus `"rule"` for 422 and `"
 | v3 (interpretation) | 2026-11-29 | the play-back of an editor's `change_header` entry (target a header field of the stored kind, `before` the stored value) and the first header field named in `bad_request`, as the real side does; both v3 mocks follow it; golden 15 and TC-IF-104-32 extended; routes, bodies and answers unchanged | A-213 (D-682) |
 | v3 (CONTEXT) | 2026-11-29 | the `context` entry after CONTEXT's merge (REQ-API-067); route 8 names the record check's refusal as `refused` when no rule is broken (TD-120, D-656); golden 9 with the context entry, golden 13 replaced by golden 16 at CONTEXT's merge, `ctx.one` with a valid header, golden 17; both v3 mocks follow (the context rules of IF-301 v6, the record check of an empty tool); no new version of the interface (the context entry was announced, `refused` is a field added to route 8's answer) | A-230 (D-655, D-656) |
 | v3 (A-270) | 2026-11-29 | golden 11 and 12 copy the existing step `step.write` (TC-IF-104-33, 34), `plan.b` holds the one data step `var.b`; the answer key `copy` of routes 9, 10, 11, 14 while a copy is set, and their 503 while the live store does not answer; route 14's refusals in one order (the kinds first); both v3 mocks follow the order; additive, no new number | A-270 (D-673, D-794, D-800, D-803, D-804), joint amendment of G-V4 |
+| v4 | 2026-12-29 | routes `trust_step` and `untrust_step`; `steps` gets `step_trust` for a code step and a real `changed_since_trusted`; `reason` as stored (TD-95); errors `not_code_step`, `not_trusted`; golden 18 to 20 (TC-IF-104-039 to 041) | A-260 (D-720 to D-737, REQ-CODE-001, 002, 004, 014, 017, 020) |
