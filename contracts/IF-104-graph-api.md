@@ -1,8 +1,44 @@
-# IF-104 – Workflow and graph API (REST with the backend's session), v3
+# IF-104 – Workflow and graph API (REST with the backend's session), v4
 
-Owner (provider): N-2 Backend (child N-2.1, workflow logic in N-2.3)   Consumers: N-5 Graph app   Decided by: N-0 (frozen at G-V4, D-368)   Mock complexity: 2 (fake REST server on the storage mock; for the JavaScript consumer a fake `fetch` on the routes)   Suites: v3 `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `test_if_104_v3_graph_api.test.mjs` (the v3 additions, golden 9 to 17; the v2 suites stay and keep passing); v1 `tests/acceptance/contract/test_if_104_graph_api.py` and `test_if_104_graph_api.test.mjs` (unchanged); v2 `tests/acceptance/contract/test_if_104_v2_graph_api.py` (the routes on the real backend, files and PostgreSQL) and `test_if_104_v2_graph_api.test.mjs` (the same cases on the JS mock)   Mocks: v3 `tests/helpers/mocks/if_104_v3_graph_api.py`, `.mjs` (the v2 mocks with the v3 routes, fields and refusals; v2 mocks unchanged); v1 `tests/helpers/mocks/if_104_graph_api.py`, `.mjs` (unchanged); v2 `tests/helpers/mocks/if_104_v2_graph_api.py`, `.mjs`
+Owner (provider): N-2 Backend (child N-2.1, workflow logic in N-2.3)   Consumers: N-5 Graph app   Decided by: N-0 (frozen at G-V4, D-368)   Mock complexity: 2 (fake REST server on the storage mock; for the JavaScript consumer a fake `fetch` on the routes)   Suites: v4 `tests/acceptance/contract/test_if_104_v4_graph_api.py` and `test_if_104_v4_graph_api.test.mjs` (the v4 additions, golden 18 to 20; TC-IF-104-36 to 38; the v3 suites stay and keep passing); v3 `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `test_if_104_v3_graph_api.test.mjs` (the v3 additions, golden 9 to 17; the v2 suites stay and keep passing); v1 `tests/acceptance/contract/test_if_104_graph_api.py` and `test_if_104_graph_api.test.mjs` (unchanged); v2 `tests/acceptance/contract/test_if_104_v2_graph_api.py` (the routes on the real backend, files and PostgreSQL) and `test_if_104_v2_graph_api.test.mjs` (the same cases on the JS mock)   Mocks: v3 `tests/helpers/mocks/if_104_v3_graph_api.py`, `.mjs` (the v2 mocks with the v3 routes, fields and refusals; v2 mocks unchanged); v1 `tests/helpers/mocks/if_104_graph_api.py`, `.mjs` (unchanged); v2 `tests/helpers/mocks/if_104_v2_graph_api.py`, `.mjs`
 
 Added by amendment 7 (D-47): the graph app has no database access and no login of its own. **v2** (A-171, G-V4.VIEW, D-425 A, D-430) adds the routes of the **stored form** (CORE: one header per graph, steps and connections as their own records, local IDs) under `/api/v2`, written from the prototype's routes (round 02, reuse map R5). **v1 stays as it is** beside v2 (D-430 (3)): its routes, mocks and suite are unchanged and are retired by the subgoal that replaces their last user. Everything below the heading "v1" is the text of v1, unchanged. **v3** (A-210, G-V4.EDIT with CONTEXT's part A-226, D-605, D-631, D-643, D-646 (1)) adds the editor's routes `kinds`, `toolbox` and `copy-step`, the header of a context graph in the graph body, the entry `change_header`, and the refusals of a kind the editor cannot change; the section "v3" says what changes, everything of v2 not named there stays as it is.
+
+# v4 (create a graph, the limits for the page; changes against v3)
+
+Added by amendment A-400 (G-V4.CTXQUALITY, S1b; FB-024, FB-027). A joint amendment at G-V4: IF-104 is frozen there (D-368); VIEW, EDIT, EDITPLUS, REPLAY and CONTEXT agree.
+
+## v4 Routes (added)
+| # | Operation | Route | Who | Request body | Answer (200) |
+|---|---|---|---|---|---|
+| 15 | `create` | `POST /api/v2/graphs` | owner | `{"id", "kind", "description"?}` | `{"graph", "kind", "version"}`: an empty graph of `kind` is stored as version 1 under `id`, authored by the account; `description` is the text sent, else `""`. The graph has no steps and no connections; a graph of kind `context` has the header `{"categories": [], "relations": []}`, a graph of kind `workflow` has `context_graph_id` and `testbench_id` empty. Its record of changes (route 7) has one item: version 1, `kind` `editor`, `author` the account, `entries` `[]`, `from_version` `null` |
+
+## v4 Fields
+- **`limits`** (route 1, any session): `{"label_chars": n}`, the number of characters after which the page shortens the label of a step or a connection. The backend reads it from its option `char_limit_ctx_name` (default 50). The page keeps no number of its own.
+- **The ID limit** is the option `graph_id_max_chars` (default 64); route 15 refuses a longer ID. It is not part of any answer.
+
+## v4 Order of the refusals (route 15)
+After the guards of every write route (no session `401 unauthenticated`, a foreign `Origin` `403 bad_origin`, not the owner `403 not_owner`, the store down `503 store_unreachable`), in this order: the ID (`422 invalid`, `detail: "id"`), the kind (not a text `422 invalid`, `detail: "kind"`; not in route 12's answer `422 unknown_kind` with `kind`; not editable `422 not_editable` with `kind` and `reason`), the ID in use (`409 graph_exists`), the rules and the record check as a save does (`422 rules_broken` with `rules`, `422 refused` with `rule` and `detail`). A refused request writes nothing. Two requests for one new ID at once give one `200` and one `409`.
+
+An ID is refused when it is not a text, is empty, is longer than the ID limit, contains a slash, or is `.` or `..`; `a..b` is an ID.
+
+## v4 Errors (added rows)
+| Condition | Signal | Routes |
+|---|---|---|
+| the ID is not a text, empty, too long, has a slash, or is `.` or `..` | 422 `invalid` with `detail: "id"` | 15 |
+| the kind is not a text | 422 `invalid` with `detail: "kind"` | 15 |
+| a stored graph has this ID | 409 `graph_exists` | 15 |
+| the kind is not in route 12's answer, or not editable | 422 `unknown_kind` with `kind`, 422 `not_editable` with `kind`, `reason` | 15 |
+| the empty graph breaks a rule of its kind, or a record check refuses it | 422 `rules_broken` with `rules`, 422 `refused` with `rule`, `detail` | 15 |
+
+## v4 Golden examples (added)
+On the golden store of v3 (TC-IF-104-36 to 38; `anna` is the owner, `ben` the guest):
+18. Create: `anna` posts `{"id": "tester1", "kind": "context"}`: `{"graph": "tester1", "kind": "context", "version": 1}`. Route 4 shows `tester1` as version 1 (current) of kind `context` with no steps, no connections, `categories` `[]` and `relations` `[]`; the list (route 3) names it with kind `context`, 0 steps and 0 connections; route 7 lists one item: version 1, kind `editor`, author `anna`, `entries` `[]`, `from_version` `null`. `anna` posts `{"id": "fresh.wf", "kind": "workflow", "description": "made for a test"}`: version 1, no steps, that description (the three rules of a workflow graph hold on no steps). Posting `tester1` again and posting `cp2.multi` (four versions) give `409 graph_exists` and change nothing; after a save of `tester1` with `expected_version` 1 that changes its description (version 2) posting `tester1` again is still `409` and the version is 2.
+19. Refusals: `anna` posts the IDs `""`, `"a/b"`, `"."`, `".."`, `"x/.."`, 65 times `a` and the number `123`: each `422 invalid` with `detail: "id"`; the IDs of 64 times `a` and `"a..b"` give `200`. The kind `plan` (a stored but unknown kind) and `nonsense`: `422 unknown_kind` with the kind; a kind that is not a text: `422 invalid` with `detail: "kind"`. The ID `".."` with the kind `plan`: the ID is refused first; `cp2.multi` with the kind `plan`: the kind is refused first. `ben` posting `{"id": "g1", "kind": "context"}` gets `403 not_owner`, a request with no session `401 unauthenticated`; `g1` and every refused ID are absent from the list afterwards.
+20. Limits: `anna` and `ben` each get `limits` `{"label_chars": 50}` in route 1 beside `user` and `owner`.
+
+## Not in v4
+Deleting a graph, renaming a graph, creating a graph from another (a copy of a whole graph), the check of an ID against the store's own file-name rules beyond the four above (the store may refuse more, as `422 invalid`), and the option `char_limit_ctx_name` below 10 (the backend does not start, REQ-API-111; not a route).
 
 # v3 (editor routes, header of a context graph; changes against v2)
 
@@ -200,3 +236,4 @@ An error answers its status with `{"error": code}`, plus `"rule"` for 422 and `"
 | v3 (interpretation) | 2026-11-29 | the play-back of an editor's `change_header` entry (target a header field of the stored kind, `before` the stored value) and the first header field named in `bad_request`, as the real side does; both v3 mocks follow it; golden 15 and TC-IF-104-32 extended; routes, bodies and answers unchanged | A-213 (D-682) |
 | v3 (CONTEXT) | 2026-11-29 | the `context` entry after CONTEXT's merge (REQ-API-067); route 8 names the record check's refusal as `refused` when no rule is broken (TD-120, D-656); golden 9 with the context entry, golden 13 replaced by golden 16 at CONTEXT's merge, `ctx.one` with a valid header, golden 17; both v3 mocks follow (the context rules of IF-301 v6, the record check of an empty tool); no new version of the interface (the context entry was announced, `refused` is a field added to route 8's answer) | A-230 (D-655, D-656) |
 | v3 (A-270) | 2026-11-29 | golden 11 and 12 copy the existing step `step.write` (TC-IF-104-33, 34), `plan.b` holds the one data step `var.b`; the answer key `copy` of routes 9, 10, 11, 14 while a copy is set, and their 503 while the live store does not answer; route 14's refusals in one order (the kinds first); both v3 mocks follow the order; additive, no new number | A-270 (D-673, D-794, D-800, D-803, D-804), joint amendment of G-V4 |
+| v4 (A-400) | 2026-12-29 | route 15 `create` (`POST /api/v2/graphs`, golden 18 and 19), the key `limits` of route 1 (golden 20), the errors `graph_exists` and `invalid` with `detail: "id"`; suites TC-IF-104-36 to 38 | A-400 |

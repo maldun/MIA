@@ -1,6 +1,6 @@
 # A-400: IF-104 v4, create a graph and the label limit (G-V4.CTXQUALITY, slice S1b, 2026-12-29)
 
-Status: proposed (the owner installs it; nothing is installed). Patch: `specs/mia/amendments/A-400.patch` (5 files); installer: `tools/apply_amendment_a400.sh`.
+Status: installed, approved by maldun. Patch: `specs/mia/amendments/A-400.patch` (5 files); installer: `tools/apply_amendment_a400.sh`.
 
 - From: FB-024 (no way to create a graph; owner's request for a "create new graph" button), FB-027 and the owner's answer in the S1b group review of 2026-12-29 (limits are settings with defaults, not numbers in code).
 - Joint amendment (M35): IF-104 is frozen at G-V4 (D-368); VIEW, EDIT, EDITPLUS, REPLAY and CONTEXT agree (G-V4's Joint amendments table, row A-400, to be ticked by the owner).
