@@ -99,13 +99,13 @@ Inside the scope of G-V4.GRAPHAPI (`../G-V4.GRAPHAPI/goal.md`); every row of the
 | Subgoal | Agreed by | Date |
 |---|---|---|
 | G-V4.GRAPHAPI.CODE | [x] Stefan Reiterer (owner) | 2026-11-20 |
-| G-V4.GRAPHAPI.CODE, step-0 refinement of 2026-11-29 (statement, exit criterion, OC-3 to OC-5, scope rows) | [ ] Stefan Reiterer (owner) | |
+| G-V4.GRAPHAPI.CODE, step-0 refinement of 2026-11-29 (statement, exit criterion, OC-3 to OC-5, scope rows) | [x] Stefan Reiterer (owner), approved in chat, recorded by the agent at their word | 2026-12-29 |
 
 ## Phases
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | the group's research, spikes and top-level spec (approved 2026-11-20, D-389, D-390) |
-| Plan | in progress | started 2026-11-29 on `goal/v4.graphapi.code` (from `goal/v4` at `d3d449bb`); step 0 drafted and answered (D-720 to D-732), step 1a (`high-level-spec.md`, THR-013 outline) drafted on those answers; branch brought up to date with `goal/v4` (KOKORO) 2026-12-29 and the records re-checked; first owner gate (goal and scope) open |
+| Plan | in progress | started 2026-11-29 on `goal/v4.graphapi.code` (from `goal/v4` at `d3d449bb`); step 0 drafted and answered (D-720 to D-732), step 1a (`high-level-spec.md`, THR-013 outline) drafted on those answers; branch brought up to date with `goal/v4` (KOKORO) 2026-12-29 and the records re-checked; first owner gate (goal and scope) passed 2026-12-29; step 1b: requirements drafted (REQ-CODE-001 to 020) |
 | Implement | open | |
 | Verify | open | |
 | Commit | open | |
