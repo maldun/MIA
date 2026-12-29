@@ -29,3 +29,21 @@ Hits listed above come from searching the protected tests of VIEW, EDIT, REPLAY,
 
 ## Next
 Group review of NG, LB, ED (18 items) -> scenarios and test requirements (TC-API-104, 105, TC-GA-213 to 216, one TR for fake fidelity of the create route) -> amendment scripts -> red tests -> plan.md tasks.
+
+## Numbers in code: options, constants, fixed (checked 2026-12-29)
+Owner's rule: a number that depends on the machine or the owner's taste is an option of `setup_cfg.json` with a default; any other number has a name in one place. `constants.py` (root) holds config key names and shared names of the app, not tuning numbers.
+
+| Number | Today | Decision |
+|---|---|---|
+| Docling time limit 120 s (REQ-CTQ-044) | the literal `120` as a default argument three times (`paper_reader.py` lines 153, 168, 183) | **option** `reader_docling_seconds`, default 120 (REQ-CTQ-055, 056); amendment A-401 for the protected `tests/acceptance/test_read_step.py` (TC-CTQ-026), to draft |
+| Docling health check 2 s | literal (`paper_reader.py:143`) | named constant |
+| chars per token 3, a quarter of the context (`paper_reader.py:111, 116`) | literals | named constants |
+| OpenAlex result counts 50 and 200 (REQ-CTQ-035) | `MODES` in `review_steps_core.py` (named) | **fixed** (owner 2026-12-29): the measure HR-030 is pinned to them |
+| `CITING_PAGE` 200, `BATCH` 100 | named in `review_steps_core.py` | stay: OpenAlex's own limits |
+| order weights: 2 per query, 5 for the title (REQ-CTQ-040) | literals in `_score` | **fixed**, but named constants; `VENUE_CAP` 10 is named already |
+| core term at most 2 words (REQ-CTQ-054) | `MAX_CORE_WORDS` (named) | stays |
+| S1's sample 20, "more than 2 of 20", alpha 0.05, 80 %, 10 %, repeats | not coded yet | **fixed by statistics (M19)**, never options; one named block when coded |
+| graph label limit 50, ID limit 64 (REQ-API-111) | not coded yet | **options** `graph_label_max_chars`, `graph_id_max_chars` |
+| builder limits 300 proposals, 600 s (FB-025, REQ-CGB-022) | `DEFAULTS` in the core (`context_builder_constants.py`) | **options** in S2 |
+
+Open for the owner: where the named constants of the search and reading steps live. Proposal: one `review_constants.py` beside `review_steps_core.py` and `paper_reader.py` (a structure-only refactoring task in its own commit, M31), the options' defaults named there too; the alternative is to add them to the root `constants.py`.

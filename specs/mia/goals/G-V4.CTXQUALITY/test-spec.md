@@ -42,7 +42,7 @@ Draft by the agent, 2026-12-20, from `requirements.md` (REQ-CTQ-001 to 033), `hi
 | TC-CTQ-023 | REQ-CTQ-042 (S1a) | inspection | 0 | test over the library entries |
 | TC-CTQ-024 | REQ-CTQ-043, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048 (S1a) | component (ReadStep) | 2 | test on the owner-checked sample, Docling |
 | TC-CTQ-025 | REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-049 (S1a) | unit (ReadStep) | 0 | test, fictional texts |
-| TC-CTQ-026 | REQ-CTQ-044 (S1a) | component (ReadStep) | 1 | test, Docling stand-in that is missing or slow, fake clock |
+| TC-CTQ-026 | REQ-CTQ-044, REQ-CTQ-055, REQ-CTQ-056 (S1a) | component (ReadStep) | 1 | test, Docling stand-in that is missing or slow, fake clock, the option through a real `setup_cfg.json` |
 | TC-CTQ-027 | REQ-CTQ-054 (S1a) | eval | 4 | real model, MP-light, 4 questions x 3 seeds |
 | TC-CTQ-028 | HR-030; REQ-CTQ-034 to REQ-CTQ-041 (S1a) | system | 4 | real OpenAlex with the owner's key, gold list |
 | SMOKE-CTXQUALITY-001 | REQ-CTQ-007, REQ-CTQ-009, REQ-CTQ-028 | smoke | 3 | Deploy, owner's host, real Ollama |
@@ -318,10 +318,12 @@ No benchmark of this slice. The time of a comparison is measured in the first ba
 
 ### TC-CTQ-026 – Reader fallback
 - Verifies: REQ-CTQ-044
-- Given: a fictional two-page PDF; (a) a Docling stand-in that is not available, (b) one that needs 121 s on a fake clock, (c) one that answers in 5 s
-- When: ReadStep reads the PDF in each case
+- Given: a fictional two-page PDF; (a) a Docling stand-in that is not available, (b) one that needs 121 s on a fake clock, (c) one that answers in 5 s; for (d) and (e) a `setup_cfg.json` in a temporary folder that the configuration loader reads
+- When: ReadStep reads the PDF in each case; in (d) the file sets `reader_docling_seconds` to 30 and ReadStep reads with a stand-in that needs 31 s, then one that needs 29 s; in (e) the loader is started with the option at 9, 0, -1, 2.5, "long" and 10
 - Then: (a) and (b) give the text of pdftotext in the sandbox, and the record names the fallback and its reason
 - And: (c) gives Docling's text and names no fallback
+- And: in (d) the 31 s stand-in falls back and the 29 s one does not; the option reaches ReadStep only through the file (REQ-CTQ-055, TR-CTQ-023's rule)
+- And: in (e) the loader refuses 9, 0, -1, 2.5 and "long" and names `reader_docling_seconds`, and starts with 10 (REQ-CTQ-056)
 
 ### TC-CTQ-027 – Core term given (eval)
 - Verifies: REQ-CTQ-054

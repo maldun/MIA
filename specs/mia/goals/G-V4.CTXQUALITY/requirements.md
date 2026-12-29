@@ -19,7 +19,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 | 5 | SM | Owner sample, stricter and lenient, judge not trusted (HR-021, FR-137) | REQ-CTQ-024, REQ-CTQ-025, REQ-CTQ-026, REQ-CTQ-027 | discuss – the owner's time and the trust rule |
 | 6 | RP | Report, record, reproducibility, job (HR-019, HR-022, HR-026, NFR-040) | REQ-CTQ-028, REQ-CTQ-029, REQ-CTQ-030, REQ-CTQ-031, REQ-CTQ-032 | discuss – what the owner reads |
 | 7 | SS | Shared search steps: keyword with the core concept, two OpenAlex searches, snowball, order, screening limit (HR-030, HR-031, D-1017; proposed with A-342) | REQ-CTQ-054, REQ-CTQ-034, REQ-CTQ-035, REQ-CTQ-036, REQ-CTQ-037, REQ-CTQ-038, REQ-CTQ-039, REQ-CTQ-040, REQ-CTQ-041, REQ-CTQ-042 | discuss – changes what every review finds |
-| 8 | RD | Shared reader: Docling, fallback, cutter rules, texts without headings (FR-128, D-1016; proposed with A-342) | REQ-CTQ-043, REQ-CTQ-044, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048, REQ-CTQ-049 | accept – checked on the owner-checked expected values of 20 papers |
+| 8 | RD | Shared reader: Docling, fallback, cutter rules, texts without headings (FR-128, D-1016; proposed with A-342) | REQ-CTQ-043, REQ-CTQ-044, REQ-CTQ-055, REQ-CTQ-056, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048, REQ-CTQ-049 | accept – checked on the owner-checked expected values of 20 papers |
 | 9 | OA | OpenAlex access with the owner's key and its budget (proposed with A-342) | REQ-CTQ-050, REQ-CTQ-051, REQ-CTQ-052, REQ-CTQ-053 | discuss – where a secret lives |
 | 10 | NG | S1b: create a graph: the route, its refusals, its record, the button and the form (FB-024) | REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-109, REQ-API-110, REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223 | discuss – a new route of IF-104 (amendment) and what the owner clicks |
 | 11 | LB | S1b: names, state and relations on the picture, and the limits as options (FB-027) | REQ-API-111, REQ-API-112, REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 | discuss – what the owner sees |
@@ -664,15 +664,41 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Level: low   Subject: ReadStep
 - Node: N-2.3
 - Group: RD
-- Text: If Docling is not available or takes longer than 120 s for one document, then ReadStep shall read it with pdftotext in the sandbox and name the fallback in the record.
-- Rationale: D-1016; Docling took 4 to 66 s per sample paper; 120 s leaves room for long papers
+- Text: If Docling is not available or takes longer than the reader time limit for one document, then ReadStep shall read it with pdftotext in the sandbox and name the fallback in the record.
+- Rationale: D-1016; Docling took 4 to 66 s per sample paper; the limit is the option of REQ-CTQ-055 (default 120 s, which leaves room for long papers; owner 2026-12-29)
 - Parent: FR-128
 - Priority: Must
 - Verification method: Test
 - Acceptance criterion: with Docling stopped, w03 is read by pdftotext and the record names the fallback and the reason
 - Verified by: TC-CTQ-026
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; change log 2026-12-29 (owner's answer, D-1018): the 120 s became the default of the option reader_docling_seconds (REQ-CTQ-055); back to review (text changed)
+
+### REQ-CTQ-055 – The reader time limit is an option
+- Level: low   Subject: ReadStep   Node: N-2.3
+- Group: RD
+- Text: ReadStep shall take its Docling time limit from the option reader_docling_seconds of setup_cfg.json, and 120 seconds when the option is not set.
+- Rationale: owner 2026-12-29: a limit that depends on the machine and the papers is a setting with a default, not a number in the code; the same path as the builder's limits (FB-025), where only a settings dictionary made the requirement true in the tests
+- Parent: FR-128
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: a Docling stand-in that needs 121 s on a fake clock falls back with no option; with a setup_cfg.json that sets the option to 30, one that needs 31 s falls back and one that needs 29 s does not; the option is given only through the file that the configuration loader reads, never as an argument (exact)
+- Verified by: TC-CTQ-026
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (owner's answer: make the Docling time limit an option, keep the OpenAlex result counts fixed); open requirement (D-1018); Draft for the owner's review
+
+### REQ-CTQ-056 – A bad reader time limit stops the start
+- Level: low   Subject: ReadStep   Node: N-2.3
+- Group: RD
+- Text: If the option reader_docling_seconds is not a whole number of at least 10, then the configuration loader shall refuse to start and name the option.
+- Rationale: the same rule as the graph limits (REQ-API-111): a wrong value is found at start, not after a long paper; 10 s is the proposed lowest sane value
+- Parent: FR-128
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: with the values 9, 0, -1, 2.5 and "long" the start is refused and the message names reader_docling_seconds; with 10 it starts (exact)
+- Verified by: TC-CTQ-026
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (owner's answer: make the Docling time limit an option, keep the OpenAlex result counts fixed); open requirement (D-1018); Draft for the owner's review
 
 ### REQ-CTQ-045 – Split small caps rejoined
 - Level: low   Subject: ReadStep

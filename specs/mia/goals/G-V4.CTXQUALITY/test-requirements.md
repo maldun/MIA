@@ -255,11 +255,11 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
 
 ### TR-CTQ-023 – The options on the real path
-- Applies to: TC-API-105
-- Requirement: REQ-API-111, REQ-API-112
+- Applies to: TC-API-105, TC-CTQ-026
+- Requirement: REQ-API-111, REQ-API-112, REQ-CTQ-055, REQ-CTQ-056
 - Group: setup
 - Kind: setup
-- Text: TC-API-105 shall give the options only through a `setup_cfg.json` file that the backend's configuration loader reads, and shall not pass them as an argument or a settings dictionary of a function.
+- Text: TC-API-105 and TC-CTQ-026 shall give the options only through a `setup_cfg.json` file that the backend's configuration loader reads, and shall not pass them as an argument or a settings dictionary of a function.
 - Rationale: FB-025: REQ-CGB-022 held only through a settings dictionary that nothing in the running app fills; a check that sets the value the way the test seam does cannot find that
 - Credibility aspect: validity domain
 - Verified by: inspection: the test writes a file and starts the backend through its normal entry
