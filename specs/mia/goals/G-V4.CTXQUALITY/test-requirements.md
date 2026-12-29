@@ -205,3 +205,87 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Credibility aspect: validity domain (one field, one gold review)
 - Verified by: the run record in Verify
 - Status: Approved
+
+### TR-CTQ-019 – Exact values of the S1b checks
+- Applies to: TC-API-104, TC-API-105, TC-GA-214, TC-GA-215
+- Requirement: REQ-API-105, REQ-API-107, REQ-API-111, REQ-API-112, REQ-GA-215, REQ-GA-217, REQ-GA-219
+- Group: unit
+- Kind: unit
+- Text: The checks shall compare counts, lengths, statuses and error codes exactly, and pixel moves within ±2 px; a shortened label has at most the limit's number of characters, the ellipsis (one character, "…") included, so a 60-character name at limit 50 is 49 characters and the ellipsis.
+- Rationale: the expected values are hand counts in the scenarios (49 + 1 = 50; 64 allowed and 65 refused), not read back from the product
+- Credibility aspect: reference accuracy
+- Verified by: review of the scenarios, and recomputing three values by hand in Verify
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
+
+### TR-CTQ-020 – The real backend on a throw-away store
+- Applies to: TC-API-104, TC-API-105, TC-GA-215, TC-GA-216
+- Requirement: REQ-API-105, REQ-API-106, REQ-API-108, REQ-API-110
+- Group: setup
+- Kind: setup
+- Text: These checks shall run the real backend (IF-104 v4) on a throw-away files store that each check builds from the fixture and deletes after it, logged in through `/api/login` with the accounts `owner` and `guest`; they shall never touch the living MVP's store, and the race of REQ-API-106 shall use two requests started together.
+- Rationale: a create that overwrites or races must show in a real store; the owner's `tester1` and the MVP volume stay as they are (the lesson of the smoke that wrote into the store directly)
+- Credibility aspect: measurement conditions
+- Verified by: inspection: the store path is a temporary folder; no check opens the MVP's state folder
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
+
+### TR-CTQ-021 – The page on the IF-104 v4 mock
+- Applies to: TC-GA-213, TC-GA-214
+- Requirement: REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223, REQ-GA-215
+- Group: setup
+- Kind: setup
+- Text: These checks shall run the real page modules of `graph_app/` under `node --test` on the fake DOM against the protected JS mock of IF-104 v4, only through its routes, and shall count only while the v4 contract suite passes on that mock, including golden examples for the create route (200, 409 `graph_exists`, 422 `invalid`, 422 `rules_broken`) and the `limits` key of route 1.
+- Rationale: the mock is only as good as its contract suite (decomposition rule); TR-EDIT-004 states it for v3
+- Credibility aspect: stand-in fidelity
+- Verified by: the IF-104 v4 contract suite on both sides
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
+
+### TR-CTQ-022 – The real page in Firefox
+- Applies to: TC-GA-215, TC-GA-216
+- Requirement: REQ-GA-219, REQ-GA-220, REQ-GA-221, REQ-GA-222
+- Group: setup
+- Kind: setup
+- Text: These checks shall run the product's page in headless Firefox through Playwright 1.64.1 with device scale 1 and locale en-US, TC-GA-215 at 1500 × 900 px as TR-EDIT-005 and TC-GA-216 at 1280 × 800 px as TC-GA-033; the Shift key is held with the keyboard's down and up around the mouse drag, and every wait is on page state, never on a fixed sleep.
+- Rationale: the same pages and sizes as the checks these replace (TC-GA-054 at 1500 px, TC-GA-033 at 1280 px), so a change of result comes from the change, not the setup
+- Credibility aspect: measurement conditions
+- Verified by: inspection: no `wait_for_timeout`; the viewport lines in the files
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
+
+### TR-CTQ-023 – The options on the real path
+- Applies to: TC-API-105
+- Requirement: REQ-API-111, REQ-API-112
+- Group: setup
+- Kind: setup
+- Text: TC-API-105 shall give the options only through a `setup_cfg.json` file that the backend's configuration loader reads, and shall not pass them as an argument or a settings dictionary of a function.
+- Rationale: FB-025: REQ-CGB-022 held only through a settings dictionary that nothing in the running app fills; a check that sets the value the way the test seam does cannot find that
+- Credibility aspect: validity domain
+- Verified by: inspection: the test writes a file and starts the backend through its normal entry
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
+
+### TR-CTQ-024 – Each check can fail
+- Applies to: TC-API-104, TC-GA-213, TC-GA-214, TC-GA-215, TC-GA-216
+- Requirement: REQ-API-106, REQ-GA-215, REQ-GA-216, REQ-GA-220, REQ-GA-222
+- Group: setup
+- Kind: setup
+- Text: Each check shall be shown to fail on a wrong stand-in: a create that saves a new version over an existing graph (TC-API-104), a label that shows the ID (TC-GA-214), a label that joins the state to the category (TC-GA-214), a page that connects on a plain drag (TC-GA-215) and a page that still draws the EDIT line (TC-GA-216).
+- Rationale: a check that cannot fail proves nothing (M41); the five are the ways the feedback items went wrong
+- Credibility aspect: stand-in fidelity
+- Verified by: the negative controls are run once in the red run and listed in the red-test record
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
+
+### TR-CTQ-025 – Protected material and the other goals' checks
+- Applies to: TC-GA-215, TC-GA-216
+- Requirement: REQ-GA-220, REQ-GA-222
+- Group: setup
+- Kind: setup
+- Text: TC-GA-215 shall replace the drag part of TC-GA-054 and TC-GA-216 the EDIT and REPLAY part of TC-GA-033 only through an approved amendment; the other parts of both checks stay as they are, and the page suites of VIEW, EDIT, EDITPLUS, REPLAY, CONTEXT and BUILDER shall all run in the red run, the ones that go red for a reason other than S1b's unbuilt work listed with their goal.
+- Rationale: lesson G-V4.EDITPLUS (2026-12-11): a change in one goal broke another goal's protected check, found only at implementation; hits so far are in `s1b-plan-notes.md`
+- Credibility aspect: validity domain
+- Verified by: the amendment record and the red-run list in Verify
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
