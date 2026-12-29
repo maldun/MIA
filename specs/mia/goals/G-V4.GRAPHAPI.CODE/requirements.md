@@ -210,7 +210,7 @@
 - Parent: HR-003
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: after each of the five content changes the mark is true; after moving the step or changing its reason text it is false (exact); non-code steps report false (D-720)
+- Acceptance criterion: after a change of the code text, the code tool ID, the settings, an input name or an output name the mark is true; after moving the step or changing its description or reason text it is false; after the owner trusts it again it is false; non-code steps report false (D-720) (exact)
 - Verified by: (test spec, step 3)
 - Status: Draft
 - History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
