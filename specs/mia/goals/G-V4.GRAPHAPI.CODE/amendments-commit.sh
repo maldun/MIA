@@ -20,6 +20,6 @@ commit_one() {
   run git commit -m "plan: amend $id, $summary" -m "Approved by: $who" -m "Patch: specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments/$id.patch"
 }
 
-commit_one A-267 'Red tests batch 3: the code tool in the sandbox, TC-CODE-010 (run part), 011, 012' tests/acceptance/test_code_tool.py specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments/A-267.patch
+commit_one A-268 'Red tests batch 4: the page action, TC-CODE-018 (stepActions of the panel, trustStep of the page client)' tests/js/graph-step-trust-page.test.mjs specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments/A-268.patch
 echo
 echo "Next: log each amendment as A-nn in implementation-log.md (if the patch didn't), re-run trace_check.py and goal_check.py."

@@ -13,9 +13,9 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 DIR=specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments
 LOG="$DIR/decisions.log"
-IDS=(A-267)
+IDS=(A-268)
 declare -A SUMMARY=(
-  [A-267]='Red tests batch 3: the code tool in the sandbox, TC-CODE-010 (run part), 011, 012'
+  [A-268]='Red tests batch 4: the page action, TC-CODE-018 (stepActions of the panel, trustStep of the page client)'
 )
 
 die() { echo "error: $*" >&2; exit 2; }
