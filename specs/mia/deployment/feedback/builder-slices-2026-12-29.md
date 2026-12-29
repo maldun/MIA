@@ -29,4 +29,4 @@ No limit was hit. Graph after the four builds: 221 items, 108 relations, 115 com
 - Q6 (surprises, wanted before daily use): "One should see the name instead of the identifier; it is not really human navigable that way." → FB-027 (confirmed).
 - From the stored graph: relation names are long sentence fragments → FB-030.
 
-All FB items go to G-V4.CTXQUALITY (FB-024 to FB-028 decided by the owner; FB-029 to FB-031 proposed).
+All FB items go to G-V4.CTXQUALITY (FB-024 to FB-028 decided by the owner; FB-029 to FB-031 too, decided 2026-12-29).
