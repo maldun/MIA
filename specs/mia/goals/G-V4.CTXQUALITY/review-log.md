@@ -192,3 +192,9 @@
 | TC-GA-213 | check | 07b9f037bf5e | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
 | TC-GA-215 | check | b04d06563e0f | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
 | TC-GA-216 | check | c39979187342 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| group:LB | group | bb2e3c1fa154 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29; after the rename D-1083 |
+| REQ-API-111 | requirement | ee08c2ee35f2 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:LB: executed by agent at the owner's request, 2026-12-29; after the rename D-1083 |
+| REQ-API-112 | requirement | fb697faa25de | Stefan Reiterer | 2026-12-29 | approved | group verdict group:LB: executed by agent at the owner's request, 2026-12-29; after the rename D-1083 |
+| REQ-GA-215 | requirement | 86b44244ca9a | Stefan Reiterer | 2026-12-29 | approved | group verdict group:LB: executed by agent at the owner's request, 2026-12-29; after the rename D-1083 |
+| TC-API-105 | check | 06305b6a013f | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29; after the rename D-1083 |
+| TC-GA-214 | check | 50fd93dfd144 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29; after the rename D-1083 |
