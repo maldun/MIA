@@ -18,9 +18,9 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 | 4 | DR | The decision rule per question (HR-010, NFR-039) | REQ-CTQ-019, REQ-CTQ-020, REQ-CTQ-021, REQ-CTQ-022, REQ-CTQ-023 | discuss – decides what "better" means |
 | 5 | SM | Owner sample, stricter and lenient, judge not trusted (HR-021, FR-137) | REQ-CTQ-024, REQ-CTQ-025, REQ-CTQ-026, REQ-CTQ-027 | discuss – the owner's time and the trust rule |
 | 6 | RP | Report, record, reproducibility, job (HR-019, HR-022, HR-026, NFR-040) | REQ-CTQ-028, REQ-CTQ-029, REQ-CTQ-030, REQ-CTQ-031, REQ-CTQ-032 | discuss – what the owner reads |
-| 7 | SS | Shared search steps: keyword with the core concept, two OpenAlex searches, snowball, order, screening limit (HR-030, HR-031, D-1017; proposed with A-342) | REQ-CTQ-054, REQ-CTQ-034, REQ-CTQ-035, REQ-CTQ-036, REQ-CTQ-053, REQ-CTQ-037, REQ-CTQ-038, REQ-CTQ-039, REQ-CTQ-040, REQ-CTQ-041, REQ-CTQ-042 | discuss – changes what every review finds |
+| 7 | SS | Shared search steps: keyword with the core concept, two OpenAlex searches, snowball, order, screening limit (HR-030, HR-031, D-1017; proposed with A-342) | REQ-CTQ-054, REQ-CTQ-034, REQ-CTQ-035, REQ-CTQ-036, REQ-CTQ-037, REQ-CTQ-038, REQ-CTQ-039, REQ-CTQ-040, REQ-CTQ-041, REQ-CTQ-042 | discuss – changes what every review finds |
 | 8 | RD | Shared reader: Docling, fallback, cutter rules, texts without headings (FR-128, D-1016; proposed with A-342) | REQ-CTQ-043, REQ-CTQ-044, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048, REQ-CTQ-049 | accept – checked on the owner-checked expected values of 20 papers |
-| 9 | OA | OpenAlex access with the owner's key (proposed with A-342) | REQ-CTQ-050, REQ-CTQ-051, REQ-CTQ-052 | discuss – where a secret lives |
+| 9 | OA | OpenAlex access with the owner's key and its budget (proposed with A-342) | REQ-CTQ-050, REQ-CTQ-051, REQ-CTQ-052, REQ-CTQ-053 | discuss – where a secret lives |
 
 ### REQ-CTQ-001 – Record a corpus once
 - Level: low   Subject: ReviewComparison
@@ -786,7 +786,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-CTQ-053 – OpenAlex budget used up
 - Level: low   Subject: SearchStep
 - Node: N-2.3
-- Group: SS
+- Group: OA
 - Text: If OpenAlex answers that the daily budget is used up, then SearchStep shall send no further OpenAlex request for the rest of the run.
 - Rationale: experiment 1: the budget ran out mid-run; each further query waited and failed
 - Parent: HR-030
@@ -795,4 +795,4 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Acceptance criterion: a scripted 429 with "Insufficient budget" on query 3 of 10: queries 4 to 10 send no OpenAlex request; the run's record names the limit and its reset time (REQ-WFM-018 report)
 - Verified by: TC-CTQ-018
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20
+- History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; 2026-12-29: moved from group SS to OA (SS had 11 items; owner's verdict choice, Plan review)

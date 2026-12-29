@@ -118,3 +118,31 @@
 | TR-CTQ-017 | test requirement | dd8660fae303 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
 | TR-CTQ-018 | test requirement | 9b8b3f47c6b5 | Stefan Reiterer | 2026-12-20 | approved | S1a checks, approved in chat |
 | REQ-CTQ-054 | requirement | 6664b041a0fb | Stefan Reiterer | 2026-12-21 | approved | sharpened text after TC-CTQ-027 (review_keywords 5), approved in chat 2026-12-21 |
+| group:RD | group | 0af65005c662 | Stefan Reiterer | 2026-12-29 | approved | re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-043 | requirement | dc1f695367f8 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:RD: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-044 | requirement | 5603df56d315 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:RD: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-045 | requirement | 9ac5133a2c40 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:RD: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-046 | requirement | 5f6525d74dea | Stefan Reiterer | 2026-12-29 | approved | group verdict group:RD: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-047 | requirement | 658f5aa4a777 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:RD: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-048 | requirement | 7ca6859c444d | Stefan Reiterer | 2026-12-29 | approved | group verdict group:RD: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-049 | requirement | 11666b5ff3ad | Stefan Reiterer | 2026-12-29 | approved | group verdict group:RD: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| group:OA | group | 0379a4c70588 | Stefan Reiterer | 2026-12-29 | approved | re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-050 | requirement | 36c39f92574d | Stefan Reiterer | 2026-12-29 | approved | group verdict group:OA: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-051 | requirement | 81765dacf769 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:OA: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-052 | requirement | 7214a8ee8030 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:OA: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-053 | requirement | b798590b929d | Stefan Reiterer | 2026-12-29 | approved | group verdict group:OA: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| group:SS | group | bb735870c7b1 | Stefan Reiterer | 2026-12-29 | approved | re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-054 | requirement | f0a5c8100971 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:SS: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-034 | requirement | c9be61358768 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:SS: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-035 | requirement | 882670f252e9 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:SS: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-036 | requirement | c6a97e4734f5 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:SS: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-037 | requirement | 906f3aa5891c | Stefan Reiterer | 2026-12-29 | approved | group verdict group:SS: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-038 | requirement | 8f1ecbb709e7 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:SS: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-039 | requirement | bbeb4b692b03 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:SS: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-040 | requirement | 41d06d344d3f | Stefan Reiterer | 2026-12-29 | approved | group verdict group:SS: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-041 | requirement | 3aeefd1fa871 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:SS: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| REQ-CTQ-042 | requirement | dd5646082d09 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:SS: re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| TC-CTQ-017 | check | 6e9d6caaa2af | Stefan Reiterer | 2026-12-29 | approved | re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| TC-CTQ-021 | check | 4443cfb6e220 | Stefan Reiterer | 2026-12-29 | approved | re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| TC-CTQ-027 | check | f6741703609f | Stefan Reiterer | 2026-12-29 | approved | re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
+| TC-CTQ-028 | check | 0dd0d2268161 | Stefan Reiterer | 2026-12-29 | approved | re-approved 2026-12-29 after S1a changes; executed by agent at the owner's request (questionnaire) |
