@@ -17,10 +17,10 @@ import shutil
 import sys
 
 try:
-    from .constants import READER_DOCLING_SECONDS_KEY
+    from .constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY
     from .review_constants import READER_DOCLING_SECONDS_MIN
 except ImportError:
-    from constants import READER_DOCLING_SECONDS_KEY
+    from constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY
     from review_constants import READER_DOCLING_SECONDS_MIN
 
 NAME = "setup_cfg.json"
@@ -64,6 +64,7 @@ def load(path):
             raise ValueError("%s must be a json object" % LOCAL)
         doc.update(extra)
     _check_reader_seconds(doc)
+    _check_graph_limits(doc)
     return doc
 
 
@@ -74,6 +75,16 @@ def _check_reader_seconds(doc):
     value = doc[READER_DOCLING_SECONDS_KEY]
     if isinstance(value, bool) or not isinstance(value, int) or value < READER_DOCLING_SECONDS_MIN:
         raise ValueError("%s must be a whole number of at least %d, not %r" % (READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN, value))
+
+
+def _check_graph_limits(doc):
+    """REQ-API-111: a bad graph limit stops the start; an absent option is fine (the default applies)"""
+    for key in (CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY):
+        if key not in doc:
+            continue
+        value = doc[key]
+        if isinstance(value, bool) or not isinstance(value, int) or value < GRAPH_LIMIT_MIN:
+            raise ValueError("%s must be a whole number of at least %d, not %r" % (key, GRAPH_LIMIT_MIN, value))
 
 
 def set_local(path, key, value):

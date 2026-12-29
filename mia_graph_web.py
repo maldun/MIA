@@ -42,10 +42,11 @@ def create_graph_blueprint(library):
     return core_v1.create_graph_blueprint(library, GuardAccess())
 
 
-def create_app(backend, accounts_store, store, allowed_origins, *, live=None, log=None, build=None):
+def create_app(backend, accounts_store, store, allowed_origins, *, live=None, log=None, build=None, **limits):
     """IF-104 v2 as a Flask app of its own: the account routes of IF-101, the guard, and the v2 routes on `backend` (REQ-API-030); the owner is the first account.
     `live`: with a copy set, `backend` is the copy the routes read (REQ-API-060) and `live()` opens the live store (keyword only, D-470).
-    `build`: the builder run of the build route (IF-106, G-V4.BUILDER); the tests give it a fixed record"""
+    `build`: the builder run of the build route (IF-106, G-V4.BUILDER); the tests give it a fixed record
+    `limits`: `label_chars` and `id_max_chars` of the core's blueprint (IF-104 v4); the core's defaults without them"""
     core_v2.store_setting({"store": store})
     origins = list(allowed_origins)
     app = Flask(__name__)
@@ -53,6 +54,6 @@ def create_app(backend, accounts_store, store, allowed_origins, *, live=None, lo
     app.register_blueprint(accounts_api.create_accounts_blueprint(service))
     accounts_api.install_guard(app, service, open_paths=(), open_prefixes=(), allowed_origins=lambda: origins)
     access = accounts_api.AccessCheck(accounts.owner_check({}, accounts_store), lambda: service)
-    app.register_blueprint(in_mias_words(core_v2.create_graph_v2_blueprint(backend, store, access, lambda: origins, live=live, log=log, transfer=graph_store_transfer)))
+    app.register_blueprint(in_mias_words(core_v2.create_graph_v2_blueprint(backend, store, access, lambda: origins, live=live, log=log, transfer=graph_store_transfer, **limits)))
     app.register_blueprint(in_mias_words(core_v2.create_builder_blueprint(backend, access, lambda: origins, build)))
     return app
