@@ -11,8 +11,8 @@ Sign with: M-x requirement-sign
 - Kind: amendment (new requirement, TLS)
 - Change of the fixed set (M52): none
 - Status: proposed
-- Decided by:
-- Date:
+- Decided by: Mal'Dun Finsterschreck
+- Date: 2026-12-29
 
 ## What it changes
 1. `specs/mia/goals/G-V4.CTXQUALITY/top-level-spec.md`: FR-153 with its outcome after FR-139; FR-153 in the S3 row; the ID line. The Status line (Approved) is not touched.

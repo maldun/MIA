@@ -12,8 +12,8 @@ Sign with: M-x requirement-sign
 - Change of the fixed set (M52): none
 - Status: proposed
 - Follows with: REQ-API-105 to 112, REQ-GA-212 to 214 (CTXQUALITY `requirements.md`) as the lower-level requirements; the contract change is A-400.
-- Decided by:
-- Date:
+- Decided by: Mal'Dun Finsterschreck
+- Date: 2026-12-29
 
 ## What it changes
 1. `specs/mia/goals/G-V4.EDIT/top-level-spec.md`: one added outcome line under FR-68. Nothing else in the file changes (the Status line is not touched).
