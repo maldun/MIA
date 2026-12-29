@@ -9,11 +9,11 @@ Sign with: M-x requirement-sign
 
 **Kind:** prototype
 **Spec set fingerprint:** –
-**Authorized by:** 
-**Date:** 
+**Authorized by:** Mal'Dun Finsterschreck
+**Date:** 2026-12-29
 **Level:** MVP
 **Scope:** FR-143 to FR-150, NFR-043, NFR-045, NFR-046 (the chat graph with a rule choice, two kinds of answer, the persona lookup of the spike with embeddings, live readings, a token fit). Not FR-151, not the old runner's removal.
-**Budget:** <proposal: one session of about 3 hours and at most 2 short model runs on MP-light (announced to other sessions first)>
+**Budget:** one session of about 3 hours and at most 2 short model runs on MP-light (announced to other sessions first); approved by the owner 2026-12-29, written by the agent at the owner's request
 **Worktree:** /home/maldun/prog/Python/MIA/.claude/worktrees/prototype-g-v4-chatpipe
 **Branch:** prototype/g-v4-chatpipe
 
@@ -34,9 +34,9 @@ Sign with: M-x requirement-sign
 Stop at the budget, when an outcome looks unreachable, or when the run would need a core change, a new permission or another model than MP-light and the embedding model. Write the report either way.
 
 ## TLS fingerprint (the protected part)
-| Fingerprint | Reason | Decided by | Date |
-|---|---|---|---|
-| c4eca109a192 | run authorized (signed by Authorized by above) | [ ] Stefan Reiterer (owner) | |
+| Fingerprint  | Reason                                         | Decided by                  | Date |
+|--------------|------------------------------------------------|-----------------------------|------|
+| c4eca109a192 | run authorized (signed by Authorized by above) | [X] Stefan Reiterer (owner) | 2026-12-29     |
 
 ## Validation plan
 The owner tries the prototype in a chat session against FR-143 to FR-150 with `validation.md` (one row per item in scope), after the run's report.
