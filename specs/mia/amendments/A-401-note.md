@@ -1,6 +1,6 @@
 # A-401: plain drag moves, Shift-drag connects in edit mode (G-V4.CTXQUALITY, slice S1b, 2026-12-29)
 
-Status: proposed (the owner installs it; nothing is installed). Patch: `specs/mia/amendments/A-401.patch` (5 files); installer: `tools/apply_amendment_a401.sh`.
+Status: installed, approved by maldun. Patch: `specs/mia/amendments/A-401.patch` (5 files); installer: `tools/apply_amendment_a401.sh`.
 
 - From: FB-029 (nothing could be moved or found in edit mode on a built graph) and the owner's decision in the S1b group review of 2026-12-29: REQ-GA-219 (plain drag moves), REQ-GA-220 (Shift-drag connects), REQ-GA-221 (the hint).
 - Changes finished and merged G-V4.EDIT: REQ-GA-059 (D-617) is superseded by REQ-GA-219 and REQ-GA-220; TC-GA-054 changes.

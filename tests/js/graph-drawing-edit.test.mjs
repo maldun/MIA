@@ -35,11 +35,12 @@ function drawn(nodes) {
   drawing.show({ nodes: nodes.map((n) => ({ label: n.id, shape: 'box', marks: [], ...n })), edges: [] },
     { physics: true, layout: 'free', solver: 'barnesHut', seed: 1, edges: 'rounded' });
   const node = (id) => record.network.data.nodes.get(id);
-  /** the library's drag of step `id` from DOM point `from` to `to` (getNodeAt answers `id` at `from`) */
-  const drag = (id, from, to) => {
+  /** the library's drag of step `id` from DOM point `from` to `to` (getNodeAt answers `id` at `from`); `shiftKey`: the Shift key is held (REQ-GA-220) */
+  const drag = (id, from, to, shiftKey = false) => {
     record.at[`${from.x},${from.y}`] = id;
-    record.handlers.dragStart?.({ nodes: [id], pointer: { DOM: from } });
-    record.handlers.dragEnd({ nodes: [id], pointer: { DOM: to } });
+    const event = { srcEvent: { shiftKey } };
+    record.handlers.dragStart?.({ nodes: [id], pointer: { DOM: from }, event });
+    record.handlers.dragEnd({ nodes: [id], pointer: { DOM: to }, event });
   };
   return { drawing, record, node, drag };
 }
@@ -78,8 +79,9 @@ test('REQ-GA-064, REQ-GA-032: a dropped step is not fixed, and is held again whi
   assert.deepEqual([node('a').x, node('a').y], [500, 7]);
 });
 
-test('page-interface-note section 4: while connecting a drag from one step to another calls onConnect and moves nothing', () => {
-  // Example: setConnecting(true); drag a (0, 0) onto b (90, 0) -> onConnect {from: a, to: b}; onto itself -> nothing; dragEnd not reported.
+test('page-interface-note section 4 (A-401): while connecting a Shift-drag from one step to another calls onConnect and moves nothing; a plain drag moves', () => {
+  // Example: setConnecting(true); Shift-drag a (0, 0) onto b (90, 0) -> onConnect {from: a, to: b}; onto itself -> nothing; dragEnd not reported;
+  // the same drag without Shift -> dragEnd for a, onConnect not called (REQ-GA-219, REQ-GA-220).
   // Given a settled picture, connecting on, both callbacks recorded
   const { drawing, record, drag } = drawn([{ id: 'a' }, { id: 'b' }]);
   record.handlers.stabilizationIterationsDone();
@@ -89,16 +91,21 @@ test('page-interface-note section 4: while connecting a drag from one step to an
   drawing.onDragEnd((m) => moves.push(m.id));
   record.at['90,0'] = 'b';
   drawing.setConnecting(true);
-  const noMove = record.options.at(-1).interaction;
-  // When a is dragged onto b, then onto itself, then onto empty space
-  drag('a', { x: 0, y: 0 }, { x: 90, y: 0 });
-  drag('a', { x: 0, y: 0 }, { x: 3, y: 3 });
+  const options = record.options.at(-1).interaction;
+  // When a is Shift-dragged onto b, then onto itself, then onto empty space
+  drag('a', { x: 0, y: 0 }, { x: 90, y: 0 }, true);
+  drag('a', { x: 0, y: 0 }, { x: 3, y: 3 }, true);
   record.at['3,3'] = 'a';
-  drag('a', { x: 0, y: 0 }, { x: 3, y: 3 });
-  // Then one connection a -> b was reported, no move, and the library neither drags steps nor the view
+  drag('a', { x: 0, y: 0 }, { x: 3, y: 3 }, true);
+  // Then one connection a -> b was reported and no move
   assert.deepEqual(connects, [{ from: 'a', to: 'b' }]);
   assert.deepEqual(moves, []);
-  assert.deepEqual([noMove.dragNodes, noMove.dragView], [false, false]);
+  // When a is dragged onto b without Shift
+  drag('a', { x: 0, y: 0 }, { x: 90, y: 0 });
+  // Then it is a move and no connection, and the library drags steps and the view as outside edit mode
+  assert.deepEqual(connects, [{ from: 'a', to: 'b' }]);
+  assert.deepEqual(moves, ['a']);
+  assert.deepEqual([options.dragNodes, options.dragView], [true, true]);
 });
 
 test('page-interface-note section 4: with connecting off a drag between steps is a move and calls no onConnect', () => {
