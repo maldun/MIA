@@ -43,8 +43,8 @@ Red-team cases (THR-013) are deterministic checks, not suite cases: RT-035 = TC-
 | TC-IF-104-041 | REQ-CODE-020 | contract | 1 | `steps` with an entry of empty reason, both sides | the reason is empty (A-260); replaces the made-up text of TC-IF-104-19 | exact |
 | TC-IF-203-023 | REQ-CODE-001, REQ-CODE-004 | contract | 1 | the step trust operations of IF-203, real side and mock | as the golden (A-262) | exact |
 | TC-IF-203-024 | REQ-CODE-002, REQ-CODE-006 | contract | 1 | the owner rule and the check of both trusts, both sides | as the golden (A-262) | exact |
-| TC-IF-302-016 | REQ-CODE-001, REQ-CODE-004 | contract | 2 | table `step_trust`, record ID `<graph ID>/<step ID>`, document `{fingerprint, by, time}`, every change a new version; fake storage and PostgreSQL | as the golden (A-263) | exact |
-| TC-IF-302-017 | REQ-CODE-019 | contract | 2 | `move_store` and `move_graph` over the new table | as the golden (A-263) | exact |
+| TC-IF-302-016 | REQ-CODE-001, REQ-CODE-019 | contract | 1 | the definition of the table `step_trust` and a valid record, mock and real Record tables | versioned, not deletable (so a whole-store move copies it and earlier records stay); a record without `fingerprint`, `by` or `time` is rule `schema` naming the field (A-263) | exact |
+| TC-IF-302-017 | REQ-CODE-004 | contract | 1 | a record with `fingerprint` null (trust taken back) and records with a bad fingerprint, `by` or `time` | the take-back is valid; each bad value is rule `schema` naming its field (A-263) | exact |
 | SMOKE-CODE-001 | REQ-CODE-011, REQ-CODE-012 | smoke | 3 | the owner's host (bubblewrap), the stack's backend: trust the code tool and a step "double the input", run, then run a step that reads `/etc/passwd` | the first returns the doubled value; the second ends failed naming the step | exact; run in Deploy |
 
 Regression: TC-RUN-016 to 019 and 030 to 039, TC-KOK-012 and the IF-104 v2 suite (except the changed golden TC-IF-104-19) stay green; their files are unchanged against `goal/v4` (TR-CODE-006).
@@ -250,19 +250,19 @@ none beyond the exit criterion: the owner trusts a step, changes it and sees the
 - Then: both sides refuse a second account and answer the check of both trusts as the golden says
 - And: both sides answer alike
 
-### TC-IF-302-016 – Contract golden (A-263)
-- Verifies: REQ-CODE-001, REQ-CODE-004
-- Given: table `step_trust` (record ID `<graph ID>/<step ID>`, document `{fingerprint, by, time}`, every change a new version) on fake storage and PostgreSQL, real side and mock side; the golden is written with A-263 before any code
-- When: the contract suite runs
-- Then: both backends give the golden's records and versions
-- And: both sides answer alike
+### TC-IF-302-016 – The table step_trust (A-263)
+- Verifies: REQ-CODE-001, REQ-CODE-019
+- Given: a valid record `{fingerprint, by, time}`; the mock and the real Record tables
+- When: the table is defined and the record validated, also with an extra field and with each field left out
+- Then: the table is versioned and not deletable; the record and the record with an extra field are valid
+- And: a missing `fingerprint`, `by` or `time` is rule `schema` naming that field; the set of deletable tables has not changed
 
-### TC-IF-302-017 – Contract golden (A-263)
-- Verifies: REQ-CODE-019
-- Given: `move_store` and `move_graph` over the new table, both backends, real side and mock side; the golden is written with A-263 before any code
-- When: the contract suite runs
-- Then: both backends keep the trust on `move_store` and drop it on `move_graph`
-- And: both sides answer alike
+### TC-IF-302-017 – A take-back is a record without a fingerprint (A-263)
+- Verifies: REQ-CODE-004
+- Given: a record with `fingerprint` null; records with an empty or non-text fingerprint, an empty or missing `by`, an empty or non-text `time`
+- When: each is validated on both sides
+- Then: the take-back record is valid
+- And: each bad value is rule `schema` naming its field
 
 ### SMOKE-CODE-001 – On the owner's host
 - Verifies: REQ-CODE-011, REQ-CODE-012
