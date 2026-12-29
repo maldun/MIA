@@ -182,7 +182,7 @@
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: code that opens a socket, reads `/etc/passwd`, writes outside its temp space, forks or loops ends the run as failed naming the step; nothing outside the run changed (exact, per case, on the host with bubblewrap)
+- Acceptance criterion: code that opens a socket, reads `/etc/passwd`, writes outside its temp space, forks or loops gets no access, and a script that fails or is stopped because of it ends the run as failed naming the step; nothing outside the run changed (exact, per case, on the host with bubblewrap)
 - Verified by: (test spec, step 3)
 - Status: Draft
 - History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new

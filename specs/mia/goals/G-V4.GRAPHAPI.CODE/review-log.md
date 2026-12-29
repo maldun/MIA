@@ -13,3 +13,8 @@
 | REQ-CODE-008 | requirement | 5a8a2342b84c | maldun (owner) | 2026-12-29 | approved | group RF, item by item, 2026-12-29; 007 criterion and 008 wording corrected before the verdict |
 | REQ-CODE-009 | requirement | ae31386e6d05 | maldun (owner) | 2026-12-29 | approved | group RF, item by item, 2026-12-29; 007 criterion and 008 wording corrected before the verdict |
 | group:RF | group | 91d041a56a56 | maldun (owner) | 2026-12-29 | approved | all four members approved |
+| group:CT | group | b3595df6e13c | maldun (owner) | 2026-12-29 | approved | group verdict 2026-12-29; 012 criterion tightened before the verdict |
+| REQ-CODE-010 | requirement | 4c37f1b63f64 | maldun (owner) | 2026-12-29 | approved | group verdict group:CT: group verdict 2026-12-29; 012 criterion tightened before the verdict |
+| REQ-CODE-011 | requirement | 962224835680 | maldun (owner) | 2026-12-29 | approved | group verdict group:CT: group verdict 2026-12-29; 012 criterion tightened before the verdict |
+| REQ-CODE-012 | requirement | 68667f8c6928 | maldun (owner) | 2026-12-29 | approved | group verdict group:CT: group verdict 2026-12-29; 012 criterion tightened before the verdict |
+| REQ-CODE-013 | requirement | 6194e0eb0c4a | maldun (owner) | 2026-12-29 | approved | group verdict group:CT: group verdict 2026-12-29; 012 criterion tightened before the verdict |
