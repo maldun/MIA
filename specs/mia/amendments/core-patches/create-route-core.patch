@@ -1,0 +1,508 @@
+diff --git a/graph_edit.py b/graph_edit.py
+index 4a3f5da..9966272 100644
+--- a/graph_edit.py
++++ b/graph_edit.py
+@@ -25,6 +25,7 @@ from .graph_edit_constants import (
+     HEADER_FIELDS,
+     KEEP_POSITIONAL,
+     KIND_HEADER_FIELDS,
++    NO_VERSION,
+     STEP_OPS,
+     UNPROCESSABLE,
+ )
+@@ -46,6 +47,7 @@ __all__ = [
+     "editor_entries",
+     "header_of",
+     "keep",
++    "keep_first",
+     "problems_of",
+     "restore_version",
+     "stored_call",
+@@ -436,6 +438,37 @@ def keep(
+     return version, len(entries), _log(storage, graph_id, version, record, author)
+ 
+ 
++def keep_first(
++    storage: Storage, graph_id: str, graph: Json, author: str
++) -> tuple[int, bool]:
++    """Keep `graph` as the first version of `graph_id` with its record of changes.
++
++    The same rules and record checks as `keep`; the record has no entries and
++    `from_version` 0, which IF-302 v16 allows for a first version and route 7 answers
++    as null for kind `editor` (IF-104 v4 route 15). The caller has seen the ID is free.
++
++    Returns:
++        (version, whether the record was written).
++    """
++    rules = graph_rule_set.rule_report(graph)
++    if rules:
++        raise RefusedError(UNPROCESSABLE, "rules_broken", rules=rules)
++    result = graph_model.GraphModel(storage, author=author).save_graph(graph)
++    version = result.version
++    if not result.saved or version is None:  # a saved result has its version
++        raise RefusedError(
++            UNPROCESSABLE, "refused", rule=result.rule, detail=result.detail
++        )
++    record: Json = {
++        "graph": graph_id,
++        "version": version,
++        "from_version": NO_VERSION,
++        "kind": "editor",
++        "entries": [],
++    }
++    return version, _log(storage, graph_id, version, record, author)
++
++
+ def _log(
+     storage: Storage, graph_id: str, version: int, record: Json, author: str
+ ) -> bool:
+diff --git a/graph_edit_constants.py b/graph_edit_constants.py
+index fa3ac60..2a331ae 100644
+--- a/graph_edit_constants.py
++++ b/graph_edit_constants.py
+@@ -23,3 +23,6 @@ UNPROCESSABLE: Final = 422
+ 
+ # keep: the options that may be given by position, in their order
+ KEEP_POSITIONAL: Final = ("author", "kind", "entries_of")
++
++# IF-302 v16: the `from_version` of a first version, which has no version before it
++NO_VERSION: Final = 0
+diff --git a/graph_service.py b/graph_service.py
+index 2ee7af1..2209591 100644
+--- a/graph_service.py
++++ b/graph_service.py
+@@ -17,9 +17,18 @@ import uuid
+ from collections.abc import Callable
+ from copy import deepcopy
+ from dataclasses import dataclass
+-from typing import Any, cast
+-
+-from . import context_builder, graph_model, graph_profiles, graph_rule_set
++from typing import Any, TypeGuard, cast
++
++# the modules, not their names: the public names of this module stay as they were
++from . import (
++    context_builder,
++    graph_edit,
++    graph_edit_constants,
++    graph_model,
++    graph_profiles,
++    graph_rule_set,
++    graph_service_constants,
++)
+ from .graph_edit import (
+     HEADER_FIELDS,
+     KIND_HEADER_FIELDS,
+@@ -192,9 +201,15 @@ class GraphReader:
+         record_id = f"{graph_id}/{entry['version']:d}"
+         try:
+             doc = self.storage.get("graph_changes", record_id)["doc"]
++            # the first version made by an editor has no version before it: stored as 0
++            # (IF-302 v16), answered as null (IF-104 v4 route 15)
++            first = (
++                doc["kind"] == "editor"
++                and doc["from_version"] == graph_edit_constants.NO_VERSION
++            )
+             record: Json = {
+                 "kind": doc["kind"],
+-                "from_version": doc["from_version"],
++                "from_version": None if first else doc["from_version"],
+                 "entries": doc["entries"],
+             }
+         except StorageError as err:
+@@ -287,6 +302,16 @@ def a_place(xy: object) -> bool:
+     return is_dict(xy) and _finite_number(xy.get("x")) and _finite_number(xy.get("y"))
+ 
+ 
++def _is_new_id(value: object, id_max_chars: int) -> TypeGuard[str]:
++    """An ID of 1 to `id_max_chars` safe characters that is not `.` or `..`."""
++    return (
++        isinstance(value, str)
++        and 1 <= len(value) <= id_max_chars
++        and graph_service_constants.GRAPH_ID_CHARACTERS.fullmatch(value) is not None
++        and value not in graph_service_constants.GRAPH_ID_RESERVED
++    )
++
++
+ def _is_version(value: object) -> bool:
+     return isinstance(value, int) and not isinstance(value, bool)
+ 
+@@ -345,6 +370,30 @@ def _step_data(source: Json, stored: Json, step: str, name: str) -> Json:
+     return deepcopy(_data(node))
+ 
+ 
++# two creations of one new ID at once give one version and one refusal; the lock is
++# the process's, so it holds for every writer of it
++_CREATING = threading.Lock()
++
++
++def _empty_graph(graph_id: str, kind: str, body: Json) -> Json:
++    """The graph with no steps and no connections of `kind` (IF-104 v4 route 15)."""
++    description = body.get("description")
++    graph: Json = {
++        "id": graph_id,
++        "context_graph_id": "",
++        "testbench_id": "",
++        "description": description if isinstance(description, str) else "",
++        "nodes": [],
++        "edges": [],
++    }
++    if kind == "workflow":  # a workflow graph keeps the shape it had before
++        return graph
++    graph["kind"] = kind
++    if kind == "context":
++        graph.update(categories=[], relations=[])
++    return graph
++
++
+ class GraphWriter:
+     """The routes that check or change (REQ-API-031 to 037, 041, 044, 048).
+ 
+@@ -418,6 +467,43 @@ class GraphWriter:
+             "entries": entries,
+         }
+ 
++    def create(self, body: object, author: str, id_max_chars: int) -> Json:
++        """Store an empty graph of the sent kind as version 1, or refuse (route 15).
++
++        The refusals come in the order of the contract: the ID, the kind (not a text,
++        unknown, not editable), the ID in use, then the rules and record checks as a
++        save does. A refusal writes nothing.
++        """
++        sent: Json = body if is_dict(body) else {}
++        graph_id, kind = sent.get("id"), sent.get("kind")
++        if not _is_new_id(graph_id, id_max_chars):
++            raise RefusedError(HTTP_UNPROCESSABLE, "invalid", detail="id")
++        if not isinstance(kind, str):
++            raise RefusedError(HTTP_UNPROCESSABLE, "invalid", detail="kind")
++        entry = graph_profiles.kinds_answer()["kinds"].get(kind)
++        if entry is None:
++            raise RefusedError(HTTP_UNPROCESSABLE, "unknown_kind", kind=kind)
++        if not entry["editable"]:
++            raise RefusedError(
++                HTTP_UNPROCESSABLE, "not_editable", kind=kind, reason=entry["reason"]
++            )
++        with _CREATING:
++            if self._stored(graph_id):
++                raise RefusedError(HTTP_CONFLICT, "graph_exists")
++            version, _ = graph_edit.keep_first(
++                self.storage, graph_id, _empty_graph(graph_id, kind, sent), author
++            )
++        return {"graph": graph_id, "kind": kind, "version": version}
++
++    def _stored(self, graph_id: str) -> bool:
++        try:
++            self.storage.get("graphs", graph_id)
++        except StorageError as err:
++            if err.code == "not_found":
++                return False
++            raise
++        return True
++
+     def restore(self, graph_id: str, body: object, author: str) -> Json:
+         """The content of an earlier version as a new version with a `restore` entry.
+ 
+diff --git a/graph_service_constants.py b/graph_service_constants.py
+index 0f15f07..94c199c 100644
+--- a/graph_service_constants.py
++++ b/graph_service_constants.py
+@@ -2,8 +2,9 @@
+ # This Source Code Form is subject to the terms of the Mozilla Public License,
+ # v. 2.0. If a copy of the MPL was not distributed with this file, You can
+ # obtain one at https://mozilla.org/MPL/2.0/.
+-"""The constants of the graph services: the statuses and the build models."""
++"""The constants of the graph services: statuses, build models, limits of a graph."""
+ 
++import re
+ from typing import Final
+ 
+ # the statuses of the refusals (IF-104 v2/v3, IF-106)
+@@ -13,3 +14,12 @@ HTTP_CONFLICT: Final = 409
+ HTTP_UNPROCESSABLE: Final = 422
+ # the model profiles a build may name (IF-106)
+ BUILD_MODELS: Final = ("light", "full")
++
++# the limits of the graph web part; the app passes its own to create_graph_v2_blueprint
++# (IF-104 v4: route 1 `limits.label_chars`, route 15 the ID limit)
++DEFAULT_LABEL_CHARS: Final = 50
++DEFAULT_GRAPH_ID_MAX_CHARS: Final = 64
++# an ID the stores keep as a file name or a path part: ASCII only, so that no ID
++# exceeds a file-name limit or holds a NUL or a lone surrogate (IF-104 v4, A-408)
++GRAPH_ID_CHARACTERS: Final = re.compile(r"[A-Za-z0-9._:-]+")
++GRAPH_ID_RESERVED: Final = (".", "..")
+diff --git a/tests/test_common_operations_characterization.py b/tests/test_common_operations_characterization.py
+index 74e6784..e9f2dd1 100644
+--- a/tests/test_common_operations_characterization.py
++++ b/tests/test_common_operations_characterization.py
+@@ -620,7 +620,7 @@ CASES = {f.__name__: f for f in (surface, picks, late_and_bind, quote_checked, r
+ 
+ 
+ EXPECTED = {
+-    'surface': 'f9d060710ed66515',
++    'surface': 'a3d8e295bc3dcdd1',
+     'picks': '19a4bae4e4cf4e42',
+     'late_and_bind': '34550f95cf43bfae',
+     'quote_checked': 'a5f9a4c88e4f0d34',
+diff --git a/tests/test_graph_create.py b/tests/test_graph_create.py
+new file mode 100644
+index 0000000..631b091
+--- /dev/null
++++ b/tests/test_graph_create.py
+@@ -0,0 +1,137 @@
++# SPDX-License-Identifier: MPL-2.0
++# This Source Code Form is subject to the terms of the Mozilla Public License,
++# v. 2.0. If a copy of the MPL was not distributed with this file, You can
++# obtain one at https://mozilla.org/MPL/2.0/.
++"""Unit tests of the create route of the graph web part and of its service (IF-104 v4 route 15, route 1 `limits`; REQ-API-105 to 110, 112 of MIA's G-V4.CTXQUALITY).
++The contract and the options through setup_cfg.json are checked on MIA's side (TC-IF-104-36 to 38, TC-API-104, 105); these run the core alone on a files store
++in a fresh folder and name the cases a direct call has: the ID rule with its limit as an argument, the order of the refusals, the record of changes.
++Run with: python tests/test_graph_create.py"""
++import os
++import shutil
++import sys
++import tempfile
++import unittest
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++sys.path.insert(0, ROOT)
++
++from flask import Flask                                              # noqa: E402
++
++from mia_kokoro.graph_edit import Refused                            # noqa: E402
++from mia_kokoro.graph_service import GraphReader, GraphWriter        # noqa: E402
++from mia_kokoro.storage_files import FileBackend                     # noqa: E402
++from mia_kokoro.web import graph_api_v2                              # noqa: E402
++
++ORIGIN = "http://localhost"
++
++
++class Agent:
++    """the agent's check: the header X-Account is the login, anna is the owner"""
++
++    def account_of(self, request):
++        return request.headers.get("X-Account")
++
++    def is_owner(self, account):
++        return account == "anna"
++
++
++class Service(unittest.TestCase):
++    def setUp(self):
++        root = tempfile.mkdtemp(prefix="create-")
++        self.addCleanup(shutil.rmtree, root, True)
++        self.backend = FileBackend(root)
++        self.writer = GraphWriter(self.backend, GraphReader(self.backend))
++
++    def refusal(self, body, limit=64):
++        with self.assertRaises(Refused) as caught:
++            self.writer.create(body, "anna", limit)
++        return caught.exception.status, caught.exception.code, caught.exception.fields
++
++    def test_an_empty_graph_of_each_kind_is_version_1_with_its_record(self):
++        """REQ-API-105, 110: Example: context and workflow give version 1; the record is editor, no entries, from_version null; the description is kept."""
++        # When a context and a workflow graph are created
++        self.assertEqual(self.writer.create({"id": "c1", "kind": "context"}, "anna", 64), {"graph": "c1", "kind": "context", "version": 1})
++        self.writer.create({"id": "w1", "kind": "workflow", "description": "made"}, "anna", 64)
++        reader = self.writer.reader
++        # Then they read empty with their header, and the record of changes holds one item
++        context = reader.read_graph("c1")["graph"]
++        self.assertEqual((context["kind"], context["nodes"], context["edges"], context["categories"], context["relations"]), ("context", [], [], [], []))
++        workflow = reader.read_graph("w1")["graph"]
++        self.assertEqual((workflow["description"], workflow["context_graph_id"], workflow["testbench_id"], workflow["nodes"]), ("made", "", "", []))
++        item = reader.changes("c1")
++        self.assertEqual([(i["version"], i["kind"], i["author"], i["entries"], i["from_version"]) for i in item], [(1, "editor", "anna", [], None)])
++        self.assertIn("from_version", item[0])
++
++    def test_the_id_rule_with_the_limit_as_an_argument(self):
++        """REQ-API-107: Example: 64 refused above 64; with the limit 20 a 21-character ID is refused and 20 kept; non-ASCII, NUL, a lone surrogate and "..", "." are refused."""
++        bad = ["", "a/b", ".", "..", "x/..", "a b", " ", "\u00e4", "a\x00b", "\ud800", 123, None, "a\nb", "a" * 65]
++        for graph_id in bad:
++            with self.subTest(graph_id=graph_id):
++                self.assertEqual(self.refusal({"id": graph_id, "kind": "context"}), (422, "invalid", {"detail": "id"}))
++        for graph_id in ("a..b", "a_b", "a:b", "A-1.x", "a" * 64):
++            with self.subTest(graph_id=graph_id):
++                self.assertEqual(self.writer.create({"id": graph_id, "kind": "context"}, "anna", 64)["version"], 1)
++        self.assertEqual(self.refusal({"id": "b" * 21, "kind": "context"}, 20)[2], {"detail": "id"})
++        self.assertEqual(self.writer.create({"id": "b" * 20, "kind": "context"}, "anna", 20)["version"], 1)
++
++    def test_the_refusals_come_in_the_contract_order(self):
++        """REQ-API-106, 107, 109: Example: a bad ID and a bad kind -> id; kind 7 -> invalid kind; unknown kind before an ID in use; an ID in use -> graph_exists and no new version."""
++        self.writer.create({"id": "taken", "kind": "context"}, "anna", 64)
++        self.assertEqual(self.refusal({"id": "a/b", "kind": 7})[2], {"detail": "id"})
++        self.assertEqual(self.refusal({"id": "x", "kind": 7}), (422, "invalid", {"detail": "kind"}))
++        self.assertEqual(self.refusal({"id": "x"})[2], {"detail": "kind"})
++        self.assertEqual(self.refusal({"id": "taken", "kind": "nonsense"}), (422, "unknown_kind", {"kind": "nonsense"}))
++        self.assertEqual(self.refusal({"id": "taken", "kind": "context"}), (409, "graph_exists", {}))
++        self.assertEqual(self.refusal(["not", "an", "object"])[2], {"detail": "id"})
++        self.assertEqual(self.writer.reader.read_graph("taken")["current"], 1)
++        self.assertEqual(self.backend.ids("graph_changes"), ["taken/1"])
++
++    def test_a_refusal_writes_nothing(self):
++        """REQ-API-107, 109: Example: after four refusals the store holds no graph and no record."""
++        for body in ({"id": "..", "kind": "context"}, {"id": "x", "kind": "nonsense"}, {"id": "y", "kind": 1}, {"id": "", "kind": "context"}):
++            self.refusal(body)
++        self.assertEqual((self.backend.ids("graphs"), self.backend.ids("graph_changes")), ([], []))
++
++
++class Routes(unittest.TestCase):
++    def setUp(self):
++        root = tempfile.mkdtemp(prefix="create-web-")
++        self.addCleanup(shutil.rmtree, root, True)
++        self.backend = FileBackend(root)
++
++    def client(self, **limits):
++        app = Flask("create-web")
++        app.register_blueprint(graph_api_v2.create_graph_v2_blueprint(self.backend, "files", Agent(), lambda: [ORIGIN], **limits))
++        return app.test_client()
++
++    def post(self, web, body, account="anna", origin=ORIGIN):
++        answer = web.post("/api/v2/graphs", json=body, headers={"Origin": origin, "X-Account": account} if account else {"Origin": origin})
++        return answer.status_code, answer.get_json()
++
++    def test_route_1_answers_the_label_limit_and_the_default_is_50(self):
++        """REQ-API-112: Example: no argument -> limits.label_chars 50 for the owner and a guest; label_chars=20 -> 20."""
++        for limits, expected in (({}, 50), ({"label_chars": 20}, 20)):
++            web = self.client(**limits)
++            for account in ("anna", "ben"):
++                answer = web.get("/api/v2/me", headers={"Origin": ORIGIN, "X-Account": account}).get_json()
++                self.assertEqual(answer, {"user": account, "owner": account == "anna", "limits": {"label_chars": expected}})
++
++    def test_the_write_guards_come_before_the_body(self):
++        """REQ-API-108: Example: no login 401, a guest 403 not_owner, a foreign Origin 403 bad_origin, each with a bad ID in the body; nothing is stored."""
++        web = self.client()
++        bad = {"id": "..", "kind": "nonsense"}
++        self.assertEqual(self.post(web, bad, account=None), (401, {"error": "not_logged_in"}))
++        self.assertEqual(self.post(web, bad, account="ben"), (403, {"error": "not_owner"}))
++        self.assertEqual(self.post(web, bad, origin="https://evil.example"), (403, {"error": "bad_origin"}))
++        self.assertEqual(self.backend.ids("graphs"), [])
++
++    def test_the_id_limit_is_the_blueprints_argument(self):
++        """REQ-API-107, 111: Example: id_max_chars=20: 21 characters -> 422 invalid id, 20 -> 200; the default allows 64."""
++        web = self.client(id_max_chars=20)
++        self.assertEqual(self.post(web, {"id": "a" * 21, "kind": "context"}), (422, {"error": "invalid", "detail": "id"}))
++        self.assertEqual(self.post(web, {"id": "a" * 20, "kind": "context"})[0], 200)
++        self.assertEqual(self.post(self.client(), {"id": "b" * 64, "kind": "context"})[0], 200)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_graph_web_access.py b/tests/test_graph_web_access.py
+index 4d1d068..87aeff1 100644
+--- a/tests/test_graph_web_access.py
++++ b/tests/test_graph_web_access.py
+@@ -107,10 +107,10 @@ class Owners(Web):
+ 
+     @mark.req("REQ-KOK-029")
+     def test_me_says_what_the_agent_says(self):
+-        """Example: anna -> {"user": "anna", "owner": true}; ben -> owner false."""
++        """Example: anna -> {"user": "anna", "owner": true, "limits": {"label_chars": 50}}; ben -> owner false (IF-104 v4 adds `limits`)."""
+         web = self.client(Agent())
+         answers = [web.get("/api/v2/me", headers={"X-Account": name}).get_json() for name in ("anna", "ben")]
+-        self.assertEqual(answers, [{"user": "anna", "owner": True}, {"user": "ben", "owner": False}])
++        self.assertEqual(answers, [{"user": "anna", "owner": True, "limits": {"label_chars": 50}}, {"user": "ben", "owner": False, "limits": {"label_chars": 50}}])
+ 
+ 
+ class FailingCheck(Web):
+diff --git a/web/graph_api_v2.py b/web/graph_api_v2.py
+index db7bfd9..1bac20d 100644
+--- a/web/graph_api_v2.py
++++ b/web/graph_api_v2.py
+@@ -26,6 +26,7 @@ from flask.typing import ResponseReturnValue
+ from .. import graph_profiles
+ from ..graph_edit import NotFoundError, RefusedError
+ from ..graph_service import BuilderRefusedError, BuilderRuns, GraphReader, GraphWriter
++from ..graph_service_constants import DEFAULT_GRAPH_ID_MAX_CHARS, DEFAULT_LABEL_CHARS
+ from ..json_types import Json
+ from ..storage import Backend
+ from .access import AccessCheck, judge
+@@ -68,6 +69,19 @@ class CopyOptions(TypedDict, total=False):
+     log: Callable[[str], object] | None
+ 
+ 
++class Options(CopyOptions, total=False):
++    """The read copy and the limits of the routes.
++
++    Attributes:
++        label_chars: the number of characters after which the page shortens a label;
++            route 1 answers it as `limits.label_chars` (IF-104 v4).
++        id_max_chars: the most characters of the ID of a created graph (route 15).
++    """
++
++    label_chars: int
++    id_max_chars: int
++
++
+ def _error(status: int, code: str, **fields: Any) -> ResponseReturnValue:
+     return jsonify({"error": code, **fields}), status
+ 
+@@ -86,8 +100,10 @@ def _bad_origin(allowed_origins: Callable[[], Any]) -> bool:
+ class _Routes:
+     """The v2 routes on one backend, the reader and the writers they share."""
+ 
+-    def __init__(self, backend: Backend, store: str, chosen: CopyOptions) -> None:
++    def __init__(self, backend: Backend, store: str, chosen: Options) -> None:
+         self.backend, self.store = backend, store
++        self.label_chars = chosen.get("label_chars", DEFAULT_LABEL_CHARS)
++        self.id_max_chars = chosen.get("id_max_chars", DEFAULT_GRAPH_ID_MAX_CHARS)
+         self.live = chosen.get("live")
+         self.transfer = chosen.get("transfer")
+         if self.live is not None and self.transfer is None:
+@@ -138,7 +154,13 @@ class _Routes:
+         return jsonify(answer)
+ 
+     def me(self) -> ResponseReturnValue:
+-        return jsonify({"user": g.graph_account, "owner": g.graph_owner})
++        return jsonify(
++            {
++                "user": g.graph_account,
++                "owner": g.graph_owner,
++                "limits": {"label_chars": self.label_chars},
++            }
++        )
+ 
+     def store_route(self) -> ResponseReturnValue:
+         return jsonify(store_answer(self.backend, self.store, self.live, self.transfer))
+@@ -152,6 +174,11 @@ class _Routes:
+     def save(self, graph_id: str) -> ResponseReturnValue:
+         return self.kept(lambda w: w.save(graph_id, _body(), g.graph_account), graph_id)
+ 
++    def create(self) -> ResponseReturnValue:
++        return self.kept(
++            lambda w: w.create(_body(), g.graph_account, self.id_max_chars), ""
++        )
++
+     def restore(self, graph_id: str) -> ResponseReturnValue:
+         return self.kept(
+             lambda w: w.restore(graph_id, _body(), g.graph_account), graph_id
+@@ -241,7 +268,7 @@ def create_graph_v2_blueprint(
+     store: str,
+     access: AccessCheck,
+     allowed_origins: Origins,
+-    **chosen: Unpack[CopyOptions],
++    **chosen: Unpack[Options],
+ ) -> Blueprint:
+     """The v2 routes on `backend` (an IF-102 backend).
+ 
+@@ -250,12 +277,12 @@ def create_graph_v2_blueprint(
+         store: the configured name of the store.
+         access: the agent's access check (IF-410 v2).
+         allowed_origins: gives the origins of the page.
+-        chosen: the read copy, see `CopyOptions`.
++        chosen: the read copy and the limits, see `Options`.
+ 
+     Returns:
+         The blueprint, under /api/v2.
+     """
+-    unknown = sorted(set(chosen) - set(CopyOptions.__optional_keys__))
++    unknown = sorted(set(chosen) - set(Options.__optional_keys__))
+     if unknown:
+         raise TypeError(f"unknown settings: {', '.join(unknown)}")
+     routes = _Routes(backend, store, chosen)
+@@ -278,6 +305,7 @@ def create_graph_v2_blueprint(
+     for rule, endpoint, view in reads:
+         bp.add_url_rule(rule, endpoint, view, methods=["GET"])
+     writes: list[tuple[str, str, str, Callable[..., ResponseReturnValue]]] = [
++        ("POST", "/graphs", "create", routes.create),
+         ("POST", one + "/check", "check", routes.check),
+         ("PUT", one, "save", routes.save),
+         ("POST", one + "/restore", "restore", routes.restore),
