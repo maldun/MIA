@@ -1,6 +1,6 @@
 # A-406: the red tests of slice S1b (G-V4.CTXQUALITY, 2026-12-29)
 
-Status: proposed (the owner installs it; nothing is installed). Patch: `specs/mia/amendments/A-406.patch` (3 new files); installer: `tools/apply_amendment_a406.sh`.
+Status: installed, approved by maldun. Patch: `specs/mia/amendments/A-406.patch` (3 new files); installer: `tools/apply_amendment_a406.sh`.
 
 - From: the red-test step of S1b: TC-API-104, TC-API-105, TC-GA-213 to 216 of `test-spec.md` under TR-CTQ-019 to 025. TC-IF-104-36 to 38 are A-400's.
 - Adds only new files under `tests/acceptance/`; no existing file, helper or mock changes. The page checks use A-400's v4 mock and EDIT's and VIEW's helpers as they are.
