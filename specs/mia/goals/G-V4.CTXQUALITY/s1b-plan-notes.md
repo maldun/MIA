@@ -21,7 +21,7 @@ Hits listed above come from searching the protected tests of VIEW, EDIT, REPLAY,
 
 ## Open points for the owner
 - **Q-1** (answered 2026-12-29) any kind the editor may change can be created; an empty graph that breaks a rule of its kind is refused (REQ-API-109).
-- **Q-2** (answered) label length 50 characters.
+- **Q-2** (answered) label limit 50 characters as the default of the option graph_label_max_chars (REQ-API-111, 112); likewise the ID limit 64 (graph_id_max_chars).
 - **Q-3** ID limit 64 characters and no slash or `..` (REQ-API-107): proposal; the core's own limit is to be checked in the core repo (`MIA-Kokoro`, not in this worktree).
 - **Q-4** "Into a new context graph" option on the build form (FB-024 proposed change, Could): not drafted; ask if wanted.
 - **Q-5** (answered) controls of the editors for touch devices are out of scope for now.

@@ -22,7 +22,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 | 8 | RD | Shared reader: Docling, fallback, cutter rules, texts without headings (FR-128, D-1016; proposed with A-342) | REQ-CTQ-043, REQ-CTQ-044, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048, REQ-CTQ-049 | accept – checked on the owner-checked expected values of 20 papers |
 | 9 | OA | OpenAlex access with the owner's key and its budget (proposed with A-342) | REQ-CTQ-050, REQ-CTQ-051, REQ-CTQ-052, REQ-CTQ-053 | discuss – where a secret lives |
 | 10 | NG | S1b: create a graph: the route, its refusals, its record, the button and the form (FB-024) | REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-109, REQ-API-110, REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223 | discuss – a new route of IF-104 (amendment) and what the owner clicks |
-| 11 | LB | S1b: names, state and relations on the picture (FB-027) | REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 | discuss – what the owner sees |
+| 11 | LB | S1b: names, state and relations on the picture, and the limits as options (FB-027) | REQ-API-111, REQ-API-112, REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 | discuss – what the owner sees |
 | 12 | ED | S1b: moving and connecting in edit mode, the later lines (FB-029, FB-031) | REQ-GA-219, REQ-GA-220, REQ-GA-221, REQ-GA-222 | discuss – changes a finished gesture and protected checks |
 
 ### REQ-CTQ-001 – Record a corpus once
@@ -829,12 +829,12 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-API-107 – An ID or kind the store cannot keep is refused
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
 - Group: NG
-- Text: If the ID sent to the create route is empty, longer than 64 characters or holds a slash or "..", then BackendGraphApi shall answer 422 invalid with detail id and change nothing.
-- Rationale: FB-024, THR-011 spirit: the ID becomes a file name in the files store and a path in the routes; 64 characters is the proposal of this draft (the store's own limit is to be checked in the HLS)
+- Text: If the ID sent to the create route is empty, longer than the ID limit or holds a slash or "..", then BackendGraphApi shall answer 422 invalid with detail id and change nothing.
+- Rationale: FB-024, THR-011 spirit: the ID becomes a file name in the files store and a path in the routes; the limit is the setting graph_id_max_chars of REQ-API-111, default 64 (owner 2026-12-29: no hard limits in code)
 - Parent: FB-024
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: IDs "", "a/b", "..", "x/.." and a 65-character ID each answer 422 invalid with detail id and write nothing; a 64-character ID of letters, digits, dots and dashes is accepted (exact)
+- Acceptance criterion: with the default limit of 64: IDs "", "a/b", "..", "x/.." and a 65-character ID each answer 422 invalid with detail id and write nothing, and a 64-character ID of letters, digits, dots and dashes is accepted; with graph_id_max_chars set to 20 a 21-character ID is refused and a 20-character one accepted (exact)
 - Verified by: TC-API-104
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
@@ -930,15 +930,41 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024), split from REQ-GA-214; Draft for the owner's review
 
-### REQ-GA-215 – An item shows its name
-- Level: low   Subject: GraphApp   Node: N-5
+### REQ-API-111 – The graph limits are options
+- Level: low   Subject: BackendGraphApi   Node: N-2.1
 - Group: LB
-- Text: GraphApp shall label each step of a context graph with its name, shortened after 50 characters with an ellipsis, above its category; a step without a name keeps its ID as the name.
-- Rationale: FB-027, confirmed by the owner in slice 2 (Q6): "one should see the name instead of the identifier"; 50 characters (owner 2026-12-29); workflow graphs keep their labels; REQ-GA-029 holds for names (plain text)
+- Text: BackendGraphApi shall read the options graph_label_max_chars (default 50) and graph_id_max_chars (default 64) from setup_cfg.json at start and refuse a value that is not a whole number of at least 10.
+- Rationale: owner 2026-12-29: "instead of hard limits … a setting file with those suggestions as default"; the same place as the builder's limits of FB-025; 10 is the proposal for the lowest sane value
 - Parent: FB-027
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: item tester1/…n6 with name "Jonathan Cefalu" is labelled "Jonathan Cefalu" over "Item"; a 60-character name shows its first 49 characters and an ellipsis, a 50-character name in full; a step without name shows its ID; a step of a workflow graph is labelled as before; a name with markup stays plain text (exact)
+- Acceptance criterion: without the options the limits are 50 and 64; with graph_label_max_chars 20 route 1 answers 20; with the value 5, 0, -1 or "many" the backend does not start and the message names the option (exact)
+- Verified by: TC-API-105
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review
+
+### REQ-API-112 – The label limit reaches the page
+- Level: low   Subject: BackendGraphApi   Node: N-2.1
+- Group: LB
+- Text: BackendGraphApi shall answer the label limit in route 1 as limits.label_chars.
+- Rationale: the page keeps no number of its own (REQ-GA-215, 217); added to IF-104's v4 as a key of route 1
+- Parent: FB-027
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: GET /api/v2/me answers {"user": …, "owner": …, "limits": {"label_chars": 50}} with the default and 20 with graph_label_max_chars 20; a guest gets the same key (exact)
+- Verified by: TC-API-105
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review
+
+### REQ-GA-215 – An item shows its name
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: LB
+- Text: GraphApp shall label each step of a context graph with its name, shortened after the label limit with an ellipsis, above its category; a step without a name keeps its ID as the name.
+- Rationale: FB-027, confirmed by the owner in slice 2 (Q6): "one should see the name instead of the identifier"; the label limit comes from the backend (REQ-API-112, setting graph_label_max_chars, default 50, owner 2026-12-29); workflow graphs keep their labels; REQ-GA-029 holds for names (plain text)
+- Parent: FB-027
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: with the default limit of 50: item tester1/…n6 with name "Jonathan Cefalu" is labelled "Jonathan Cefalu" over "Item"; a 60-character name shows its first 49 characters and an ellipsis, a 50-character name in full; with the limit answered as 20 a 30-character name shows 19 characters and an ellipsis; a step without name shows its ID; a step of a workflow graph is labelled as before; a name with markup stays plain text (exact)
 - Verified by: TC-GA-214
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
@@ -959,12 +985,12 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-GA-217 – A connection shows its relation
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: LB
-- Text: GraphApp shall label each connection of a context graph with its relation, shortened after 50 characters with an ellipsis.
+- Text: GraphApp shall label each connection of a context graph with its relation, shortened after the label limit with an ellipsis.
 - Rationale: FB-027: on the picture a line did not say what it meant; the compare view keeps its own labels for changed connections (REPLAY)
 - Parent: FB-027
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: a connection with relation "reported it to" carries that label; a 60-character relation shows 49 characters and an ellipsis on the line and all 60 in the detail panel; a connection without relation has no label; connections of workflow graphs and the compare view's labels are as before (exact)
+- Acceptance criterion: with the default limit of 50: a connection with relation "reported it to" carries that label; a 60-character relation shows 49 characters and an ellipsis on the line and all 60 in the detail panel; with the limit answered as 20 a 30-character relation shows 19 characters and an ellipsis; a connection without relation has no label; connections of workflow graphs and the compare view's labels are as before (exact)
 - Verified by: TC-GA-214
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
