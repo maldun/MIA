@@ -1,6 +1,6 @@
 # Test requirements: G-V4.GRAPHAPI.CODE
 
-**Test spec:** `test-spec.md`   **Status:** Draft (2026-12-29, written by the agent, for the owner's review by group)
+**Test spec:** `test-spec.md`   **Status:** Approved (2026-12-29, written by the agent, for the owner's review by group)
 
 At the merge TR-CODE-001 to 006 go unchanged into the protected `specs/mia/test-requirements.md` (new section at the end, groups as rows of its `## Groups` table), through an owner's script as for RUN.
 
@@ -24,7 +24,7 @@ At the merge TR-CODE-001 to 006 go unchanged into the protected `specs/mia/test-
 - Credibility aspect: reference accuracy
 - Verified by: known answer
 - Sign-off: skimmed as a group
-- Status: Draft
+- Status: Approved
 
 ### TR-CODE-002 – The fake sandbox is as strict as the real one
 - Applies to: TC-CODE-009, TC-CODE-010, TC-CODE-011, TC-CODE-013, TC-CODE-015, TC-CODE-016
@@ -35,7 +35,7 @@ At the merge TR-CODE-001 to 006 go unchanged into the protected `specs/mia/test-
 - Rationale: a fake that ran the code in the runner's process would make REQ-CODE-011 pass while the runner runs code itself; the shared case keeps the fake honest.
 - Credibility aspect: fidelity of fakes
 - Verified by: comparison with the real sandbox (stage 2 case)
-- Status: Draft
+- Status: Approved
 
 ### TR-CODE-003 – Hostile code runs on the real sandbox, each case alone
 - Applies to: TC-CODE-012, SMOKE-CODE-001
@@ -46,7 +46,7 @@ At the merge TR-CODE-001 to 006 go unchanged into the protected `specs/mia/test-
 - Rationale: "no access" is shown only by looking where access would leave a trace; a case never seen failing proves nothing; a silent skip must not read as green.
 - Credibility aspect: ability to fail
 - Verified by: planted defect (`tools/plant_defects.py`: sandbox replaced by a subprocess)
-- Status: Draft
+- Status: Approved
 
 ### TR-CODE-004 – Owner and second account on every route
 - Applies to: TC-CODE-001, TC-CODE-002, TC-CODE-017, TC-CODE-018, TC-IF-104-039, TC-IF-203-024
@@ -57,7 +57,7 @@ At the merge TR-CODE-001 to 006 go unchanged into the protected `specs/mia/test-
 - Rationale: the owner rule is easy to enforce on one route and forget on another; "nothing changed" must be looked at in the store, not read from the answer.
 - Credibility aspect: coverage of entry points
 - Verified by: planted defect (the owner check removed from one route; each route's case must go red)
-- Status: Draft
+- Status: Approved
 
 ### TR-CODE-005 – Both storage backends
 - Applies to: TC-CODE-001, TC-CODE-004, TC-CODE-019, TC-IF-302-016, TC-IF-302-017
@@ -68,7 +68,7 @@ At the merge TR-CODE-001 to 006 go unchanged into the protected `specs/mia/test-
 - Rationale: IF-302 has two backends and `move_store` crosses them (REQ-CODE-019); a table that works only on the fake would pass in the fast stage and fail in use.
 - Credibility aspect: fidelity of stand-ins
 - Verified by: contract suite on both backends
-- Status: Draft
+- Status: Approved
 
 ### TR-CODE-006 – What must stay as it is
 - Applies to: TC-CODE-006, TC-CODE-007, TC-CODE-008, TC-CODE-020
@@ -79,4 +79,4 @@ At the merge TR-CODE-001 to 006 go unchanged into the protected `specs/mia/test-
 - Rationale: CODE adds a check to the run path and a field to the API; the cross-goal check found no other conflict, and this requirement keeps it that way (a step trust argument on `Toolbox` would turn two protected checks red).
 - Credibility aspect: reference accuracy
 - Verified by: diff of protected files against `goal/v4` and the stage run
-- Status: Draft
+- Status: Approved
