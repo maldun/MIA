@@ -20,6 +20,9 @@ PART = {"MiaSystem": "mia", "WebFrontEnd": "mia.frontEnd", "WebApplication": "mi
         "ReviewKeywordStep": "mia.taskRuntime.keywordStep", "SearchStep": "mia.taskRuntime.searchStep", "SnowballStep": "mia.taskRuntime.snowballStep",
         "OrderStep": "mia.taskRuntime.orderStep", "ReadStep": "mia.taskRuntime.readStep", "OpenAlexAccess": "mia.taskRuntime.openAlexAccess",
         "KokoroCore": "mia.kokoro", "KokoroGraphWebPart": "mia.kokoro.graphWeb"}
+# Goals may name the subject in glossary words (G-V4.GRAPHAPI.CODE); the model needs the part (D-736 questionnaire, 2026-12-29)
+WORDS = {"Workflow management": "TaskRuntime", "Pipeline runner": "TaskRuntime", "Tools and sandbox": "TaskRuntime",
+         "API and accounts": "WebApplication", "Graph app": "GraphApp", "Graph tables": "Persistence"}
 HOW = {"test": "test", "measurement": "measurement", "inspection": "inspection", "demonstration": "demonstration"}
 
 
@@ -63,7 +66,7 @@ def read(root):
             seen.add(rid)
             field = lambda k: (re.search(r"- %s: (.*)" % k, block) or [0, ""])[1].strip()
             methods = [HOW[m.strip().lower()] for m in field("Verification method").split(",") if m.strip().lower() in HOW] or ["test"]
-            subject = re.search(r"Subject: (\w+)", block)
+            subject = re.search(r"Subject: ([A-Za-z][A-Za-z ]*?)\s*$", block, re.M) or re.search(r"Subject: (\w+)", block)
             parents = [p.strip() for p in field("Parent").split(",") if p.strip()]
             # HR ids repeat from goal to goal, so an HR parent stands here for its own parents in that goal's high-level spec (D-420);
             # after the merge moved an item into a node file, its goal is the first one its History names
@@ -75,7 +78,7 @@ def read(root):
                 hr = high_level_parents(goal_dir)
                 parents = list(dict.fromkeys(q for p in parents for q in hr.get(p, [p])))
             out.append(dict(id=head[4:].split(" ")[0], title=head.split(" – ", 1)[1], text=field("Text"), parent=parents,
-                            methods=methods, subject=subject.group(1) if subject else "MiaSystem"))
+                            methods=methods, subject=WORDS.get(subject.group(1), subject.group(1)) if subject else "MiaSystem"))
     return out
 
 

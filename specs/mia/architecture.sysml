@@ -1135,6 +1135,11 @@ package MIA_AgentView {
     port def HistoryPort { out item history : ChatHistory; }
     port def ScriptPort { out item script : GeneratedScript; }
     port def EditPort { out item edit : WorkflowEdit; }
+    // G-V4.GRAPHAPI.CODE (TB-graphcode, THR-013): code text stored in a graph and what it returns
+    item def StoredCodeText { @Untrusted { origin = "user"; } doc /* The code text of a code step in a stored graph. It comes from the owner's editor, an import or a move from another store, later from a model; it runs only in the sandbox and only after the owner trusted the tool and the step (REQ-CODE-006, REQ-CODE-011). */ }
+    item def CodeStepOutput { @Untrusted { origin = "model"; } doc /* What a code step returns: a value for the next step, never an instruction (REQ-CODE-013). */ }
+    port def StoredCodePort { out item code : StoredCodeText; }
+    port def CodeOutputPort { out item result : CodeStepOutput; }
     item def SkillResult {
         @Untrusted { origin = "web"; }
         @ChangeSource { feedbackId = "FB-01"; iteration = 1; }
@@ -1274,6 +1279,14 @@ package MIA_AgentView {
         @TrustBoundary { boundary = "TB-code"; threats = "THR-005, THR-001"; }
         port pageIn : ~PageTextPort;
         port scriptOut : ScriptPort;
+    }
+    // G-V4.GRAPHAPI.CODE: no model step, so no @ModelStep; the boundary is the code tool in the sandbox. Step trust is the table `step_trust`
+    // of Persistence (IF-302, A-263), keyed by graph, step and owner, with the fingerprint of the code (REQ-CODE-001, REQ-CODE-003).
+    part def GraphCodeTool {
+        doc /* The one shipped code tool (REQ-CODE-010): runs the code text of a code step inside the sandbox with the step's inputs as data; untrusted until the owner trusts it. Run by the Pipeline runner after both trusts are checked (REQ-CODE-006). */
+        @TrustBoundary { boundary = "TB-graphcode"; threats = "THR-013, THR-005"; }
+        port codeIn : ~StoredCodePort;
+        port resultOut : CodeOutputPort;
     }
     part def ExpressionStep {
         doc /* Expression preset from a description in the editor (expression_llm.py). */
@@ -8508,6 +8521,106 @@ package MIA_NodeRequirements {
         doc /* If a result differs between the old and the new versions, then MIA's implementation log shall list it for the owner's decision before the merge. */
         @Trace { :>> verifiedBy = (HowVerified::inspection); }
     }
+    requirement def <'REQ-CODE-001'> StepTrustIsARecordOfItsOwn_Code001 {
+        subject s : TaskRuntime;
+        doc /* When the owner trusts a code step, the Workflow management shall store a step trust record for that graph and step with the fingerprint, the account and the time. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-002'> OnlyTheOwnerTrustsAStep_Code002 {
+        subject s : TaskRuntime;
+        doc /* If an account other than the owner asks to trust a code step, then the Workflow management shall change nothing and refuse with the reason that only the owner trusts. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-003'> TheFingerprintOfACodeStep_Code003 {
+        subject s : TaskRuntime;
+        doc /* The Workflow management shall compute the fingerprint of a code step as SHA-256 over its code text, its code tool ID, its settings, and the names of its inputs and outputs. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-004'> TheOwnerTakesTrustBack_Code004 {
+        subject s : TaskRuntime;
+        doc /* When the owner takes trust back from a code step, the Workflow management shall keep the earlier records and write a new version that shows who took it back and when. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-005'> AGraphCarriesNoTrust_Code005 {
+        subject s : TaskRuntime;
+        doc /* The Workflow management shall ignore every trust claim written in a graph document, however the graph came: saved, edited, imported or moved. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-006'> BothTrustsAreCheckedBeforeAnyStep_Code006 {
+        subject s : TaskRuntime;
+        doc /* When a graph with a code step is run, the Pipeline runner shall check the trust of the code tool and the step trust of every code step before it runs any step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-007'> ARefusalNamesTheStep_Code007 {
+        subject s : TaskRuntime;
+        doc /* If a code step lacks the trust of its tool or its own step trust, then the Pipeline runner shall end the run as refused and name that step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-008'> AMalformedCodeStepIsRefused_Code008 {
+        subject s : TaskRuntime;
+        doc /* If a code step does not have exactly one `code` connection from a data step, then the Pipeline runner shall refuse the run before any step and name the step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-009'> NoContainedSpaceNoCodeRun_Code009 {
+        subject s : TaskRuntime;
+        doc /* If no sandbox is available, then the Pipeline runner shall refuse every code step of the run before any step runs and name the step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-010'> TheCodeToolEntry_Code010 {
+        subject s : TaskRuntime;
+        doc /* The Tools and sandbox shall ship one toolbox entry for Python code that is untrusted until the owner trusts it once. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-011'> TheCodeRunsInTheSandboxWithTheInputsAsData_Code011 {
+        subject s : TaskRuntime;
+        doc /* When a trusted code step runs, the code tool shall run its code text through the sandbox with the step's inputs as data and give its output back to the runner. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-012'> HostileCodeIsContained_Code012 {
+        subject s : TaskRuntime;
+        doc /* If the sandbox stops the code of a trusted step, then the Pipeline runner shall end the run as failed and name the step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-013'> TheOutputOfCodeIsData_Code013 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall pass the output of a code step on as a value only, never as an instruction or a change of the graph or of trust. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-014'> TheMarkIsTheRealOne_Code014 {
+        subject s : TaskRuntime;
+        doc /* While the current fingerprint of a trusted code step differs from the fingerprint it was trusted for, the Workflow management shall report the step as changed since trusted. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-015'> AChangedTrustedStepStillRuns_Code015 {
+        subject s : TaskRuntime;
+        doc /* When the owner has trusted a code step and then changed its content, the Pipeline runner shall still run the step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-016'> TheRunRecordNamesWhatRan_Code016 {
+        subject s : TaskRuntime;
+        doc /* When a graph with a code step runs, the Pipeline runner shall write for each code step its fingerprint and its changed-since-trusted mark into the run record, beside `graph` and `graph_version`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-017'> TheTrustRoute_Code017 {
+        subject s : WebApplication;
+        doc /* The API and accounts shall offer the owner a route to trust a code step and to take trust back. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-018'> ThePageAction_Code018 {
+        subject s : GraphApp;
+        doc /* Where the account is the owner and a code step is selected, the Graph app shall offer one action to trust that code. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-019'> StepTrustAndMovesOfGraphs_Code019 {
+        subject s : Persistence;
+        doc /* When the owner's store is moved or synced to its copy, the Graph tables shall keep step trust. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-020'> TheReasonTextOfAStepAsStored_Code020 {
+        subject s : WebApplication;
+        doc /* When a step's toolbox reason is empty, the API and accounts shall report the stored reason as it is. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-GA-091'> TheEntriesOfTheShownVersion_Ga091 {
         subject s : GraphApp;
         doc /* While the history of a graph is open, the Graph app shall list in the replay part every entry of the shown version's record, in the order of its `n`. */
@@ -9971,6 +10084,26 @@ package MIA_NodeRequirements {
     requirement r_req_deps_024 : NoListedFlawWithoutYourDecision_Deps024;
     requirement r_req_deps_025 : PassingChecksStayPassing_Deps025;
     requirement r_req_deps_026 : DifferencesAreAcceptedBeforeTheMerge_Deps026;
+    requirement r_req_code_001 : StepTrustIsARecordOfItsOwn_Code001;
+    requirement r_req_code_002 : OnlyTheOwnerTrustsAStep_Code002;
+    requirement r_req_code_003 : TheFingerprintOfACodeStep_Code003;
+    requirement r_req_code_004 : TheOwnerTakesTrustBack_Code004;
+    requirement r_req_code_005 : AGraphCarriesNoTrust_Code005;
+    requirement r_req_code_006 : BothTrustsAreCheckedBeforeAnyStep_Code006;
+    requirement r_req_code_007 : ARefusalNamesTheStep_Code007;
+    requirement r_req_code_008 : AMalformedCodeStepIsRefused_Code008;
+    requirement r_req_code_009 : NoContainedSpaceNoCodeRun_Code009;
+    requirement r_req_code_010 : TheCodeToolEntry_Code010;
+    requirement r_req_code_011 : TheCodeRunsInTheSandboxWithTheInputsAsData_Code011;
+    requirement r_req_code_012 : HostileCodeIsContained_Code012;
+    requirement r_req_code_013 : TheOutputOfCodeIsData_Code013;
+    requirement r_req_code_014 : TheMarkIsTheRealOne_Code014;
+    requirement r_req_code_015 : AChangedTrustedStepStillRuns_Code015;
+    requirement r_req_code_016 : TheRunRecordNamesWhatRan_Code016;
+    requirement r_req_code_017 : TheTrustRoute_Code017;
+    requirement r_req_code_018 : ThePageAction_Code018;
+    requirement r_req_code_019 : StepTrustAndMovesOfGraphs_Code019;
+    requirement r_req_code_020 : TheReasonTextOfAStepAsStored_Code020;
     requirement r_req_ga_091 : TheEntriesOfTheShownVersion_Ga091;
     requirement r_req_ga_092 : WhoWhenAndFromWhichVersion_Ga092;
     requirement r_req_ga_093 : WhatAnEntryDid_Ga093;
@@ -11122,6 +11255,26 @@ package MIA_NodeRequirements {
     satisfy r_req_deps_024 by mia;
     satisfy r_req_deps_025 by mia;
     satisfy r_req_deps_026 by mia;
+    satisfy r_req_code_001 by mia.taskRuntime;
+    satisfy r_req_code_002 by mia.taskRuntime;
+    satisfy r_req_code_003 by mia.taskRuntime;
+    satisfy r_req_code_004 by mia.taskRuntime;
+    satisfy r_req_code_005 by mia.taskRuntime;
+    satisfy r_req_code_006 by mia.taskRuntime;
+    satisfy r_req_code_007 by mia.taskRuntime;
+    satisfy r_req_code_008 by mia.taskRuntime;
+    satisfy r_req_code_009 by mia.taskRuntime;
+    satisfy r_req_code_010 by mia.taskRuntime;
+    satisfy r_req_code_011 by mia.taskRuntime;
+    satisfy r_req_code_012 by mia.taskRuntime;
+    satisfy r_req_code_013 by mia.taskRuntime;
+    satisfy r_req_code_014 by mia.taskRuntime;
+    satisfy r_req_code_015 by mia.taskRuntime;
+    satisfy r_req_code_016 by mia.taskRuntime;
+    satisfy r_req_code_017 by mia.webApp;
+    satisfy r_req_code_018 by mia.graphApp;
+    satisfy r_req_code_019 by mia.persistence;
+    satisfy r_req_code_020 by mia.webApp;
     satisfy r_req_ga_091 by mia.graphApp;
     satisfy r_req_ga_092 by mia.graphApp;
     satisfy r_req_ga_093 by mia.graphApp;
@@ -12250,6 +12403,26 @@ package MIA_NodeRequirements {
     allocate r_req_deps_003 to mia.frontEnd;
     allocate r_req_deps_004 to mia.frontEnd;
     allocate r_req_deps_005 to mia.frontEnd;
+    allocate r_req_code_001 to mia.taskRuntime;
+    allocate r_req_code_002 to mia.taskRuntime;
+    allocate r_req_code_003 to mia.taskRuntime;
+    allocate r_req_code_004 to mia.taskRuntime;
+    allocate r_req_code_005 to mia.taskRuntime;
+    allocate r_req_code_006 to mia.taskRuntime;
+    allocate r_req_code_007 to mia.taskRuntime;
+    allocate r_req_code_008 to mia.taskRuntime;
+    allocate r_req_code_009 to mia.taskRuntime;
+    allocate r_req_code_010 to mia.taskRuntime;
+    allocate r_req_code_011 to mia.taskRuntime;
+    allocate r_req_code_012 to mia.taskRuntime;
+    allocate r_req_code_013 to mia.taskRuntime;
+    allocate r_req_code_014 to mia.taskRuntime;
+    allocate r_req_code_015 to mia.taskRuntime;
+    allocate r_req_code_016 to mia.taskRuntime;
+    allocate r_req_code_017 to mia.webApp;
+    allocate r_req_code_018 to mia.graphApp;
+    allocate r_req_code_019 to mia.persistence;
+    allocate r_req_code_020 to mia.webApp;
     allocate r_req_ga_091 to mia.graphApp;
     allocate r_req_ga_092 to mia.graphApp;
     allocate r_req_ga_093 to mia.graphApp;
