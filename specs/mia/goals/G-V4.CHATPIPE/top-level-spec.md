@@ -2,7 +2,7 @@
 
 Sign with: M-x requirement-sign
 
-**Status:** Approved (2026-12-29, Explore on Opus; for the owner's review)
+**Status:** Approved (2026-12-29, Explore on Opus)
 **Owner:** Stefan Reiterer   **Date:** 2026-12-29
 **Project / deliverable:** MIA, subgoal CHATPIPE of G-V4 (proposed 2026-12-05; order D-757; persona graph D-758; cut and tools D-760; persona, cases, lookup, prototype D-761). Requirement IDs FR-143 to FR-151, NFR-043 to NFR-047 and STAB-011 to STAB-013 are reserved in `ID-REGISTRY.md`; Plan confirms them in `requirements.md`. Refines FR-1 (conversation), FR-5 (persona as data) and FR-6 (tasks as skills) for the chat; their approved text stays. Research: `research.md`; questions: `questions.md`.
 
