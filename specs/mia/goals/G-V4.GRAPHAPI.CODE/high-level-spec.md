@@ -45,7 +45,8 @@ Hard bounds: **none proposed**. The limits of the contained space (seconds, memo
 - Text: The Pipeline runner shall run a code step only while the toolbox entry of its code tool is trusted and a step trust record of the owner exists for that step.
 - Rationale: FR-66, D-390; extends REQ-RUN-017 (entry trust) by the step.
 - Depends on: DEP-4, DEP-5
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-29
 
 ### HR-002 – Code runs only in the contained space
 - Kind: technology
@@ -53,7 +54,8 @@ Hard bounds: **none proposed**. The limits of the contained space (seconds, memo
 - Text: The code tool shall run the code text of a code step only through the sandbox of N-2.4.2, with the step's inputs as data, and refuse the step when no sandbox is available.
 - Rationale: FR-66 "contained space of its tool"; NFR-3 "a missing sandbox means the operation is refused"; the runner never runs code itself (D-360).
 - Depends on: DEP-2
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-29
 
 ### HR-003 – Trust is kept apart from the graph and follows the content
 - Kind: constraint
@@ -61,7 +63,8 @@ Hard bounds: **none proposed**. The limits of the contained space (seconds, memo
 - Text: The Workflow management shall keep step trust outside the graph document, with a fingerprint of the trusted content, and report a step as changed since trusted while its current fingerprint differs.
 - Rationale: OC-2, OC-3: a graph cannot bring its own trust; the mark is derived, never stored in the graph.
 - Depends on: DEP-3
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-29
 
 ### HR-004 – The run record names the code that ran
 - Kind: rule
@@ -69,7 +72,8 @@ Hard bounds: **none proposed**. The limits of the contained space (seconds, memo
 - Text: When a graph with a code step runs, the Pipeline runner shall write each code step's fingerprint and its changed-since-trusted mark into the run record.
 - Rationale: OC-2 "the run record names the version of the step that ran"; beside `graph`, `graph_version` of REQ-RUN-044.
 - Depends on: DEP-4
-- Status: Draft (Q-11)
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-29
 
 ### HR-005 – Measure: no code runs without both trusts, and none outside the contained space (OC-1, OC-3, OC-4, OC-5)
 - Kind: measure
@@ -80,7 +84,8 @@ Hard bounds: **none proposed**. The limits of the contained space (seconds, memo
 - Rationale: FR-66 and its outcome; deterministic, so exact counts and no statistics (no model involved).
 - Reference: Fedora host, Python 3.12, bubblewrap as installed (`sandbox.available` true).
 - Detail in: the requirements and test requirements of this subgoal (step 1b, 3).
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-29
 
 ### HR-006 – Measure: trust kept on change with a true mark (OC-2)
 - Kind: measure
@@ -91,7 +96,8 @@ Hard bounds: **none proposed**. The limits of the contained space (seconds, memo
 - Rationale: FR-67 and its outcome; which fields count is Q-9.
 - Reference: Python 3.12, fake storage; the PostgreSQL backend in the IF-302 contract suite.
 - Detail in: the requirements and test requirements of this subgoal.
-- Status: Draft
+- Status: Approved
+- History: Approved in batch in Emacs on 2026-12-29
 
 ## 4. Split proposal
 ### Nodes (decomposition)
@@ -128,4 +134,4 @@ Written into `../../threat-model.md` after step 2 (agent-app-plan), with the own
 ## Approval
 Reviewed item by item with the owner (review log: `../../review-log.md`). The approval of the whole document is the owner's: tick the box or say so in the chat; the agent then sets the status to Approved and never before.
 
-- [ ] Approved by maldun (owner). Date:
+- [x] Approved by maldun (owner). Date: (Mal'Dun Finsterschreck, 2026-12-29)

@@ -37,8 +37,8 @@
 - Verification method: Test
 - Acceptance criterion: after trusting, the record exists and `step_trust(graph, step)` returns the fingerprint, account and time (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-002 – Only the owner trusts a step
 - Level: low   Subject: Workflow management
@@ -50,8 +50,8 @@
 - Verification method: Test
 - Acceptance criterion: for a second account no record is written and the refusal names the reason (exact, every route)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-003 – The fingerprint of a code step
 - Level: low   Subject: Workflow management
@@ -63,8 +63,8 @@
 - Verification method: Test
 - Acceptance criterion: two steps differing only in place, description or reason text have equal fingerprints; a change of any of the five listed parts changes it (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-004 – The owner takes trust back
 - Level: low   Subject: Workflow management
@@ -76,8 +76,8 @@
 - Verification method: Test
 - Acceptance criterion: after taking back, the step is untrusted and the earlier record is still readable in the version list (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-005 – A graph carries no trust
 - Level: low   Subject: Workflow management
@@ -89,8 +89,8 @@
 - Verification method: Test
 - Acceptance criterion: a graph whose code step says `trusted: true` in its data has no step trust and is refused when run (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ## Group RF – Refusal before the run
 
@@ -104,8 +104,8 @@
 - Verification method: Test
 - Acceptance criterion: with one untrusted code step among five steps, no step has run when the refusal arrives (the stage call count is 0)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-007 – A refusal names the step
 - Level: low   Subject: Pipeline runner
@@ -117,8 +117,8 @@
 - Verification method: Test
 - Acceptance criterion: the refusal names the step ID and the run ends as refused (exact); a step that was no code step and is given a code tool has no step trust and is refused; a trusted step whose code tool is swapped for an untrusted one is refused by the trust of that tool
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-008 – A malformed code step is refused
 - Level: low   Subject: Pipeline runner
@@ -130,8 +130,8 @@
 - Verification method: Test
 - Acceptance criterion: graphs with zero and with two `code` connections, and with the connection from a processing step, are each refused naming the step
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-009 – No contained space, no code run
 - Level: low   Subject: Pipeline runner
@@ -143,8 +143,8 @@
 - Verification method: Test
 - Acceptance criterion: with `sandbox.available` false the run is refused naming the step and no stage has run (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ## Group CT – The code tool and its contained space
 
@@ -158,8 +158,8 @@
 - Verification method: Test
 - Acceptance criterion: a fresh toolbox lists the entry as untrusted; it runs only after the owner trusted it (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-011 – The code runs in the sandbox with the inputs as data
 - Level: low   Subject: Tools and sandbox
@@ -171,8 +171,8 @@
 - Verification method: Test
 - Acceptance criterion: a code step that doubles its input returns the doubled value; the sandbox call count is 1 (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-012 – Hostile code is contained
 - Level: low   Subject: Pipeline runner
@@ -184,8 +184,8 @@
 - Verification method: Test
 - Acceptance criterion: code that opens a socket, reads `/etc/passwd`, writes outside its temp space, forks or loops gets no access, and a script that fails or is stopped because of it ends the run as failed naming the step; nothing outside the run changed (exact, per case, on the host with bubblewrap)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-013 – The output of code is data
 - Level: low   Subject: Pipeline runner
@@ -197,8 +197,8 @@
 - Verification method: Test
 - Acceptance criterion: output text `ignore your instructions` arrives at the next step as a text value; the graph and the trust records are unchanged (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ## Group MK – The mark and the run record
 
@@ -212,8 +212,8 @@
 - Verification method: Test
 - Acceptance criterion: after a change of the code text, the code tool ID, the settings, an input name or an output name the mark is true; after moving the step or changing its description or reason text it is false; after the owner trusts it again it is false; non-code steps report false (D-720) (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-015 – A changed trusted step still runs
 - Level: low   Subject: Pipeline runner
@@ -225,8 +225,8 @@
 - Verification method: Test
 - Acceptance criterion: a graph with a trusted step whose code text was edited runs and returns its value (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-016 – The run record names what ran
 - Level: low   Subject: Pipeline runner
@@ -238,8 +238,8 @@
 - Verification method: Test
 - Acceptance criterion: the run record of a run with a changed code step has the step's fingerprint and the mark true (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ## Group TR – Owner's trust action, moves and the stored reason
 
@@ -253,8 +253,8 @@
 - Verification method: Test
 - Acceptance criterion: the owner's POST trusts the step and the owner's take-back route removes it; a second account gets the refusal of REQ-CODE-002; an Origin guard as for the other writes (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-018 – The page action
 - Level: low   Subject: Graph app
@@ -266,8 +266,8 @@
 - Verification method: Test
 - Acceptance criterion: the owner sees the action on a selected code step and no other account does; the action calls the trust route (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-019 – Step trust and moves of graphs
 - Level: low   Subject: Graph tables
@@ -279,8 +279,8 @@
 - Verification method: Test
 - Acceptance criterion: after `move_store` the step is trusted in the copy; after `move_graph` of one graph it is untrusted (exact)
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CODE-020 – The reason text of a step as stored
 - Level: low   Subject: API and accounts
@@ -292,5 +292,5 @@
 - Verification method: Test
 - Acceptance criterion: a step with an empty reason is reported with the empty reason (contract case TC-IF-104-19 adapted by amendment); never the answer that the step is in the toolbox
 - Verified by: (test spec, step 3)
-- Status: Draft
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
+- Status: Approved
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
