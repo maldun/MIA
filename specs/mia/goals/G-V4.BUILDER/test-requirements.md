@@ -116,11 +116,12 @@ At the merge TR-BUILDER-001 to 010 go unchanged into the protected `specs/mia/te
 - Status: Approved
 
 ### TR-BUILDER-010 – The network check
-- Applies to: TC-CGB-051, SMOKE-BUILDER-001
+- Applies to: TC-CGB-051
 - Requirement: NFR-24
 - Group: EP
 - Kind: setup
 - Text: TC-CGB-051 shall run with `tools/smoke_in_stack.sh` in a throw-away container on the network `mia_default` whose only reachable host is `ollama`, logging every connection attempt; the running sessions are told before, as for every real model run.
+- Changed: 2026-12-29, A-318 (SMOKE-BUILDER-001 left out of Applies to: it runs on the host network through the https front, not with `tools/smoke_in_stack.sh`), decided by the owner
 - Rationale: NFR-24's outcome "nothing is sent to any outside address"; the stack network is where the builder runs.
 - Credibility aspect: reference environment
 - Verified by: the connection log
