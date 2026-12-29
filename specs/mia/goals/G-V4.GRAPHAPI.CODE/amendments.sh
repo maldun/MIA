@@ -13,10 +13,9 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 DIR=specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments
 LOG="$DIR/decisions.log"
-IDS=(A-265 A-266)
+IDS=(A-267)
 declare -A SUMMARY=(
-  [A-265]='IF-203 v6 correction: the settings of a code step are the values of the data steps joined by a connection of role settings; description, reason text and place are not part of the fingerprint'
-  [A-266]='Red tests batch 2: step trust services and moves, TC-CODE-001 to 004, 010 (list part), 014, 019 (files and PostgreSQL)'
+  [A-267]='Red tests batch 3: the code tool in the sandbox, TC-CODE-010 (run part), 011, 012'
 )
 
 die() { echo "error: $*" >&2; exit 2; }

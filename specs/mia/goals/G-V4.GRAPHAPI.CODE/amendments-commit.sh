@@ -20,7 +20,6 @@ commit_one() {
   run git commit -m "plan: amend $id, $summary" -m "Approved by: $who" -m "Patch: specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments/$id.patch"
 }
 
-commit_one A-265 'IF-203 v6 correction: the settings of a code step are the values of the data steps joined by a connection of role settings; description, reason text and place are not part of the fingerprint' contracts/IF-203-workflow-library.md tests/helpers/mocks/if_203_step_trust.py specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments/A-265.patch
-commit_one A-266 'Red tests batch 2: step trust services and moves, TC-CODE-001 to 004, 010 (list part), 014, 019 (files and PostgreSQL)' tests/acceptance/test_code_step_trust.py specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments/A-266.patch
+commit_one A-267 'Red tests batch 3: the code tool in the sandbox, TC-CODE-010 (run part), 011, 012' tests/acceptance/test_code_tool.py specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments/A-267.patch
 echo
 echo "Next: log each amendment as A-nn in implementation-log.md (if the patch didn't), re-run trace_check.py and goal_check.py."
