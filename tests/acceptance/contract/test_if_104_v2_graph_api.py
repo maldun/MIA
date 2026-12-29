@@ -475,7 +475,8 @@ class GraphApiV2Contract(unittest.TestCase):
         self.assertEqual((down["reachable"], down["live_reachable"]), (False, False))
         # And the graph routes answer 503 store_unreachable
         self.assertEqual([(e.status, e.code) for e in (listing, reading)], [(503, "store_unreachable")] * 2)
-        self.assertEqual(api.me(s), {"user": "ben", "owner": False})
+        # me names the account; the key `limits` came with IF-104 v4 (A-409) and is checked by TC-IF-104-38
+        self.assertEqual({k: v for k, v in api.me(s).items() if k != "limits"}, {"user": "ben", "owner": False})
 
     @mark.req("IF-104", "REQ-GA-007")
     @each_store
@@ -495,7 +496,7 @@ class GraphApiV2Contract(unittest.TestCase):
         # And nothing changed; a real login works and names the owner
         anna = api.login("anna", "pw-anna")
         self.assertEqual(len(api.versions(anna, "cp2.multi")), 4)
-        self.assertEqual(api.me(anna), {"user": "anna", "owner": True})
+        self.assertEqual({k: v for k, v in api.me(anna).items() if k != "limits"}, {"user": "anna", "owner": True})
         self.assertEqual(error_of(lambda: api.login("anna", "wrong")).status, 401)
 
 
