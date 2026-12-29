@@ -1,6 +1,6 @@
 # Requirements: G-V4.GRAPHAPI.CODE (low level, new and changed items)
 
-**Top-level spec:** `specs/mia/goals/G-V4.GRAPHAPI/top-level-spec.md` (FR-66, FR-67; FR-38, NFR-3)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-006, Draft)   **Status:** Draft, 2026-12-29 (Plan step 1b)
+**Top-level spec:** `specs/mia/goals/G-V4.GRAPHAPI/top-level-spec.md` (FR-66, FR-67; FR-38, NFR-3)   **High-level spec:** `high-level-spec.md` (HR-001 to HR-006, Approved)   **Status:** Approved, 2026-12-29 (Plan step 1b)
 
 <!-- Draft in the safe worktree (D-733): where each requirement ends up (MIA-Kokoro `specs/requirements.md` or MIA's nodes) is settled when it is clear which change belongs to the core. The IDs REQ-CODE-001 to 020 come from the shared register and stay; they are not renumbered when a requirement moves.
      Basis: D-390, D-426, D-720 to D-735, the re-check of 2026-12-29, REQ-RUN-017, REQ-RUN-036 to 038, REQ-RUN-044, REQ-API-027 and 028, REQ-WFM-052 to 055, `KOK/` at the pin 7cf20eb.

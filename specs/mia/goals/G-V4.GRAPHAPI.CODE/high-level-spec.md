@@ -1,6 +1,6 @@
 # High-Level Specification: G-V4.GRAPHAPI.CODE – code steps through trusted tools
 
-**Status:** Draft (2026-11-29), written on the step-0 answers (handover `../../handover-2026-11-29-g-v4-code-plan-step0.md`; Q-1 to Q-13 answered as recommended, D-720 to D-732); re-checked against the core after KOKORO 2026-12-29 (`handover-2026-12-29-recheck.md`: places in MIA-Kokoro at the pin `7cf20eb`, IF-104 v3, IF-203 v5). Re-checked after the owner's answers, then reviewed by group.
+**Status:** Approved (2026-11-29), written on the step-0 answers (handover `../../handover-2026-11-29-g-v4-code-plan-step0.md`; Q-1 to Q-13 answered as recommended, D-720 to D-732); re-checked against the core after KOKORO 2026-12-29 (`handover-2026-12-29-recheck.md`: places in MIA-Kokoro at the pin `7cf20eb`, IF-104 v3, IF-203 v5). Re-checked after the owner's answers, then reviewed by group.
 **Top-level spec:** `../G-V4.GRAPHAPI/top-level-spec.md` (FR-66, FR-67; FR-38 and NFR-3 of the product spec)   **Owner:** Stefan Reiterer   **Date:** 2026-11-29
 **Basis:** D-360 (code as a data step reached through the toolbox reference), D-390 (trust per tool and step, kept on change with a mark, imports untrusted; replaces D-375), D-426 (a code step is one with a connection of role `code`; `changed_since_trusted` real in CODE), D-603 (`rt_edit` handed to CODE), TD-95; RUN as merged (IF-301 v5, run check, REQ-RUN-044); the toolbox (`KOK/toolbox.py`) and IF-203 v5; the sandbox (`KOK/sandbox.py`); `KOK/` = MIA-Kokoro at the pin `7cf20eb`; the group's research F8 and the THR-013 candidate.
 
