@@ -215,12 +215,54 @@ none beyond the exit criterion: the owner trusts a step, changes it and sees the
 - Then: the empty reason is reported empty and the other as stored
 - And: the unknown entry says "it is not in the toolbox"; the text "it is in the toolbox" appears nowhere
 
-### TC-IF-104-039 to 041, TC-IF-203-023 and 024, TC-IF-302-016 and 017 – The contract goldens
-- Verifies: as the table says
-- Given: the golden of each amendment (A-260, A-262, A-263), run against the real side and the mock side (PostgreSQL included for IF-302)
-- When: the suite runs
-- Then: both sides give the golden's answers
-- And: the goldens are written with the amendments, before any code
+### TC-IF-104-039 – Contract golden (A-260)
+- Verifies: REQ-CODE-017
+- Given: the trust route of IF-104 (trust, take back, second account, foreign Origin), real side and mock side; the golden is written with A-260 before any code
+- When: the contract suite runs
+- Then: the owner's requests trust and remove the trust; the second account and the foreign Origin are refused and nothing is written
+- And: both sides answer alike
+
+### TC-IF-104-040 – Contract golden (A-260)
+- Verifies: REQ-CODE-014
+- Given: `steps` of a graph with a trusted, a changed and a non-code step, real side and mock side; the golden is written with A-260 before any code
+- When: the contract suite runs
+- Then: `changed_since_trusted` is false, true and false
+- And: both sides answer alike
+
+### TC-IF-104-041 – Contract golden (A-260)
+- Verifies: REQ-CODE-020
+- Given: `steps` with a toolbox entry of empty reason, real side and mock side; the golden is written with A-260 before any code
+- When: the contract suite runs
+- Then: the reason is reported empty; this replaces the made-up text of TC-IF-104-19
+- And: both sides answer alike
+
+### TC-IF-203-023 – Contract golden (A-262)
+- Verifies: REQ-CODE-001, REQ-CODE-004
+- Given: the step trust operations of IF-203 (trust, take back, read the record), real side and mock side; the golden is written with A-262 before any code
+- When: the contract suite runs
+- Then: both sides give the golden's records and versions
+- And: both sides answer alike
+
+### TC-IF-203-024 – Contract golden (A-262)
+- Verifies: REQ-CODE-002, REQ-CODE-006
+- Given: the owner rule and the check of both trusts of IF-203, real side and mock side; the golden is written with A-262 before any code
+- When: the contract suite runs
+- Then: both sides refuse a second account and answer the check of both trusts as the golden says
+- And: both sides answer alike
+
+### TC-IF-302-016 – Contract golden (A-263)
+- Verifies: REQ-CODE-001, REQ-CODE-004
+- Given: table `step_trust` (record ID `<graph ID>/<step ID>`, document `{fingerprint, by, time}`, every change a new version) on fake storage and PostgreSQL, real side and mock side; the golden is written with A-263 before any code
+- When: the contract suite runs
+- Then: both backends give the golden's records and versions
+- And: both sides answer alike
+
+### TC-IF-302-017 – Contract golden (A-263)
+- Verifies: REQ-CODE-019
+- Given: `move_store` and `move_graph` over the new table, both backends, real side and mock side; the golden is written with A-263 before any code
+- When: the contract suite runs
+- Then: both backends keep the trust on `move_store` and drop it on `move_graph`
+- And: both sides answer alike
 
 ### SMOKE-CODE-001 – On the owner's host
 - Verifies: REQ-CODE-011, REQ-CODE-012

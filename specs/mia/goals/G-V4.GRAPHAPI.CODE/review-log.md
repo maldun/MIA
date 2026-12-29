@@ -43,3 +43,15 @@
 | TC-CODE-014 | check | 0f76e47998f9 | maldun (owner) | 2026-12-29 | approved | batch 3 (group MK), scenarios approved 2026-12-29 |
 | TC-CODE-015 | check | bf77aad9dd9a | maldun (owner) | 2026-12-29 | approved | batch 3 (group MK), scenarios approved 2026-12-29 |
 | TC-CODE-016 | check | dd4da2719a37 | maldun (owner) | 2026-12-29 | approved | batch 3 (group MK), scenarios approved 2026-12-29 |
+| TC-CODE-017 | check | a3bf5b5d6489 | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| TC-CODE-018 | check | 8935dc61ffe2 | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| TC-CODE-019 | check | cdc55007b1fe | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| TC-CODE-020 | check | f2e2c757edbc | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| TC-IF-104-039 | check | d9289eab81fa | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| TC-IF-104-040 | check | e22d84eef4f1 | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| TC-IF-104-041 | check | 8f77d057ca12 | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| TC-IF-203-023 | check | f02946cb8c5b | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| TC-IF-203-024 | check | 4f1171006f13 | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| TC-IF-302-016 | check | 810d828fff87 | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| TC-IF-302-017 | check | 803bd04487fa | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| SMOKE-CODE-001 | check | c115f418a3d4 | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
