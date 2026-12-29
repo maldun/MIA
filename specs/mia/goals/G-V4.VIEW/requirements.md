@@ -540,7 +540,7 @@
 - Verification method: Test
 - Acceptance criterion: the actions row, the replay part, the start-with-input part and the search band each hold one line naming its subgoal and no button, field or link (exact)
 - Verified by: TC-GA-033
-- Status: Approved
+- Status: Superseded
 - History: G-V4.VIEW Plan step 1b, 2026-11-22, new (Track B; basis: prototype round 02 R6, R7, the owner's layout D-425, D-426, D-430, D-431, D-436); superseded by REQ-GA-222 (G-V4.CTXQUALITY, FB-031; amendment A-402): a line only in an area that no subgoal fills yet; Status for the owner to set
 
 ### REQ-GA-014 – The main app's design tokens
