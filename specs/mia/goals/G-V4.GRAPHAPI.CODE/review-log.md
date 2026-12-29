@@ -32,3 +32,11 @@
 | TC-CODE-003 | check | 6fa898f5f3be | maldun (owner) | 2026-12-29 | approved | batch 1 (group ST), scenarios approved 2026-12-29; TR-CODE drafts not yet installed |
 | TC-CODE-004 | check | ce7bfb986444 | maldun (owner) | 2026-12-29 | approved | batch 1 (group ST), scenarios approved 2026-12-29; TR-CODE drafts not yet installed |
 | TC-CODE-005 | check | 3de1e921acc3 | maldun (owner) | 2026-12-29 | approved | batch 1 (group ST), scenarios approved 2026-12-29; TR-CODE drafts not yet installed |
+| TC-CODE-006 | check | 1b3699f70665 | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
+| TC-CODE-007 | check | 31f58cc8d2fc | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
+| TC-CODE-008 | check | 805b271c9058 | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
+| TC-CODE-009 | check | 6a2d4aaa36bb | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
+| TC-CODE-010 | check | 482483e6360f | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
+| TC-CODE-011 | check | e838711f109d | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
+| TC-CODE-012 | check | caf70f39aa54 | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
+| TC-CODE-013 | check | cf0a2a5ce410 | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
