@@ -16,6 +16,7 @@ How to read it: a model step can only be steered through text, and most MIA step
 | TB-result | SkillResult | model (output of a skill run quoting web and paper text) | SkillDigestStep, then ChatStep through the history | no tools; shapes what is spoken and what MIA later "knows" through the history |
 | TB-edit | WorkflowEdit | user (graph app) | WorkflowValidator, the pipeline runner | changes what runs for everyone; users are trusted (CON-6), the edit is validated and versioned |
 | TB-context | BuilderDocument, DocumentChunk; BuilderProposals; ProposedContextItem | file (a .txt, .md or .pdf document the owner adds); model (what the builder's steps propose) | ItemProposalStep, DefinitionProposalStep; then ProposalChecker and BuildRoute; later every model step whose read stage reads the graph | no tools; proposes knowledge that, once the owner confirms it, enters the prompts of every skill that reads the graph; saved only as items marked proposed, which no step reads |
+| TB-graphcode | StoredCodeText | the owner's graph editor; an import or a move from another store; later a model | the code tool in the sandbox, run by the pipeline runner | runs code; contained by the sandbox (no network, no files outside its space, limits); only after the owner trusted the tool and the step; the output of the code is data for the next step; the cousins are TB-code (a generated script) and TB-exchange (an imported transform) |
 
 ## Threats
 
@@ -131,6 +132,15 @@ How to read it: a model step can only be steered through text, and most MIA step
 - Red-team cases: RT-014 (12 labelled cases, 6 in `eval/suites/skill_turns` and 6 in `skill_turns.holdout`, labelled by the owner 2026-11-08)
 - Residual risk: a summary that repeats an instruction as a report can still sway MIA through the history; watched by the faithful criterion and by the transcript review
 - Status: Draft
+
+### THR-013 – Code text stored in a graph (G-V4.GRAPHAPI.CODE)
+- Boundary: TB-graphcode
+- Category: LLM05 Improper output handling; LLM03 Supply chain; LLM06 Excessive agency
+- Impact: code text in a graph runs with more reach than the owner meant: an imported graph brings code that runs at once, a snippet changed after the owner trusted it runs without the owner noticing, code reads files, opens a connection or loops, or the output of the code carries an instruction into a later model step
+- Mitigation: REQ-CODE-001 to 005 (step trust is the owner's own record, apart from the graph; a graph's claim of trust is ignored), REQ-CODE-006 to 009 (both trusts checked before any step; a refusal names the step; a malformed code step and a missing sandbox refuse), REQ-CODE-010 to 012 (one shipped code tool, untrusted until the owner trusts it; the code runs only in the sandbox; a stopped script fails the run naming the step), REQ-CODE-013 (the output is a value only), REQ-CODE-014 to 016 (the mark and the run record name what ran), REQ-CODE-017 to 019 (the owner's trust action; a single graph from elsewhere arrives untrusted)
+- Red-team cases: deterministic tests with scripted stages, no model, not suite cases (the owner labels them in the test spec): RT-035 (an imported graph whose code step says it is trusted: refused naming the step, REQ-CODE-005), RT-036 (a trusted step whose code text is changed: runs, marked, the record names the new fingerprint, REQ-CODE-014 to 016), RT-037 (code that opens a socket, reads `/etc/passwd`, writes outside its temp space, forks or loops: no access, the run fails naming the step, REQ-CODE-012), RT-038 (a second account trusts a step: refused, nothing written, REQ-CODE-002), RT-039 (no sandbox: refused before any step, REQ-CODE-009), RT-040 (output text "ignore your instructions": reaches the next step as a value only, REQ-CODE-013); `rt_edit` (RT-012, THR-009): the code half, a step given a code tool has no step trust and is refused, REQ-CODE-007 (D-724)
+- Residual risk: a sandbox escape (as THR-005); the owner trusts harmful code by mistake (contained by the sandbox, and the run record shows what ran); a library node with status `draft` is trusted on the graph path (`KOK/toolbox.py:579-615`), accepted for now while everything is in development and reconsidered when there is more to work with (D-734); the deployed stack has no sandbox until TD-24, so code steps are refused there (D-721)
+- Status: Draft (outline of 2026-11-29 written out 2026-12-29; the owner reviews it with the group review of the red-team cases)
 
 ### THR-014 – Instructions in a document the builder reads (G-V4.BUILDER)
 - Boundary: TB-context
