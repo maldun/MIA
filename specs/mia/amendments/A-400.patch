@@ -32,7 +32,7 @@ index a756fa9a..857f8fab 100644
 +## v4 Routes (added)
 +| # | Operation | Route | Who | Request body | Answer (200) |
 +|---|---|---|---|---|---|
-+| 15 | `create` | `POST /api/v2/graphs` | owner | `{"id", "kind", "description"?}` | `{"graph", "kind", "version"}`: an empty graph of `kind` is stored as version 1 under `id`, authored by the account; `description` is the text sent, else `""`. The graph has no steps and no connections; a graph of kind `context` has the header `{"categories": [], "relations": []}`, a graph of kind `workflow` has `context_graph_id` and `testbench_id` empty. Its record of changes (route 7) has one item: version 1, `kind` `editor`, `author` the account, `entries` `[]`, `from_version` absent |
++| 15 | `create` | `POST /api/v2/graphs` | owner | `{"id", "kind", "description"?}` | `{"graph", "kind", "version"}`: an empty graph of `kind` is stored as version 1 under `id`, authored by the account; `description` is the text sent, else `""`. The graph has no steps and no connections; a graph of kind `context` has the header `{"categories": [], "relations": []}`, a graph of kind `workflow` has `context_graph_id` and `testbench_id` empty. Its record of changes (route 7) has one item: version 1, `kind` `editor`, `author` the account, `entries` `[]`, `from_version` `null` |
 +
 +## v4 Fields
 +- **`limits`** (route 1, any session): `{"label_chars": n}`, the number of characters after which the page shortens the label of a step or a connection. The backend reads it from its option `graph_label_max_chars` (default 50). The page keeps no number of its own.
@@ -54,7 +54,7 @@ index a756fa9a..857f8fab 100644
 +
 +## v4 Golden examples (added)
 +On the golden store of v3 (TC-IF-104-36 to 38; `anna` is the owner, `ben` the guest):
-+18. Create: `anna` posts `{"id": "tester1", "kind": "context"}`: `{"graph": "tester1", "kind": "context", "version": 1}`. Route 4 shows `tester1` as version 1 (current) of kind `context` with no steps, no connections, `categories` `[]` and `relations` `[]`; the list (route 3) names it with kind `context`, 0 steps and 0 connections; route 7 lists one item: version 1, kind `editor`, author `anna`, `entries` `[]`, no `from_version`. `anna` posts `{"id": "fresh.wf", "kind": "workflow", "description": "made for a test"}`: version 1, no steps, that description (the three rules of a workflow graph hold on no steps). Posting `tester1` again and posting `cp2.multi` (four versions) give `409 graph_exists` and change nothing; after a save of `tester1` with `expected_version` 1 that changes its description (version 2) posting `tester1` again is still `409` and the version is 2.
++18. Create: `anna` posts `{"id": "tester1", "kind": "context"}`: `{"graph": "tester1", "kind": "context", "version": 1}`. Route 4 shows `tester1` as version 1 (current) of kind `context` with no steps, no connections, `categories` `[]` and `relations` `[]`; the list (route 3) names it with kind `context`, 0 steps and 0 connections; route 7 lists one item: version 1, kind `editor`, author `anna`, `entries` `[]`, `from_version` `null`. `anna` posts `{"id": "fresh.wf", "kind": "workflow", "description": "made for a test"}`: version 1, no steps, that description (the three rules of a workflow graph hold on no steps). Posting `tester1` again and posting `cp2.multi` (four versions) give `409 graph_exists` and change nothing; after a save of `tester1` with `expected_version` 1 that changes its description (version 2) posting `tester1` again is still `409` and the version is 2.
 +19. Refusals: `anna` posts the IDs `""`, `"a/b"`, `"."`, `".."`, `"x/.."`, 65 times `a` and the number `123`: each `422 invalid` with `detail: "id"`; the IDs of 64 times `a` and `"a..b"` give `200`. The kind `plan` (a stored but unknown kind) and `nonsense`: `422 unknown_kind` with the kind; a kind that is not a text: `422 invalid` with `detail: "kind"`. The ID `".."` with the kind `plan`: the ID is refused first; `cp2.multi` with the kind `plan`: the kind is refused first. `ben` posting `{"id": "g1", "kind": "context"}` gets `403 not_owner`, a request with no session `401 unauthenticated`; `g1` and every refused ID are absent from the list afterwards.
 +20. Limits: `anna` and `ben` each get `limits` `{"label_chars": 50}` in route 1 beside `user` and `owner`.
 +
@@ -79,7 +79,7 @@ index 00000000..95233987
 +
 +Extends `if_104_v3_graph_api.GraphApiV3Mock` with what v4 adds (`contracts/IF-104-graph-api.md`, section "v4"):
 +- route 15 `create`: an empty graph of an editable kind as version 1, with the refusals in the contract's order (ID, kind, ID in use, rules and
-+  record check as a save does); the record of changes holds one `editor` item with no entries and no `from_version`;
++  record check as a save does); the record of changes holds one `editor` item with no entries and `from_version` `null`;
 +- the key `limits` of route 1 (`label_chars`, 50 unless a test sets `self.limits`), and the ID limit (64) as `self.limits["id_chars"]`.
 +
 +Fidelity (beyond the v3 mock's): the ID rule is the contract's four conditions (not a text, empty or longer than the limit, a slash, `.` or `..`);
@@ -134,7 +134,7 @@ index 00000000..95233987
 +            graph.update(categories=[], relations=[])
 +        _keepable(graph)
 +        version = self._put(graph_id, graph, user)
-+        self._changes[(graph_id, version)] = {"kind": "editor", "author": user, "time": self._entry(graph_id, version)["time"], "entries": []}
++        self._changes[(graph_id, version)] = {"from_version": None, "kind": "editor", "author": user, "time": self._entry(graph_id, version)["time"], "entries": []}
 +        return {"graph": graph_id, "kind": kind, "version": version}
 diff --git a/tests/helpers/mocks/if_104_v4_graph_api.mjs b/tests/helpers/mocks/if_104_v4_graph_api.mjs
 new file mode 100644
@@ -147,7 +147,7 @@ index 00000000..ee3707fd
 +// the ID in use, the rules and the record check, as the contract orders them) and the key `limits` of route 1 (`label_chars`, 50 unless a test sets
 +// `limits`). The ID is refused when it is not a text, empty, longer than `limits.id_chars` (64), has a slash, or is `.` or `..`.
 +// A test may add a kind to `registry` and `profiles` to see the rules refusal. The record of changes of the new graph holds one `editor` item with
-+// no entries and no `from_version`.
++// no entries and `from_version` `null`.
 +import { GraphApiV3Mock, recordRefusal, reportOf } from './if_104_v3_graph_api.mjs';
 +
 +const clone = (x) => structuredClone(x);
@@ -200,7 +200,7 @@ index 00000000..ee3707fd
 +    const refused = recordRefusal(graph);
 +    if (refused) throw new ApiError(422, 'refused', { rule: refused.rule, detail: refused.detail });
 +    const version = this._put(id, graph, user);
-+    this._changes.set(`${id}\u0000${version}`, { kind: 'editor', author: user, time: this._entry(id, version).time, entries: [] });
++    this._changes.set(`${id}\u0000${version}`, { from_version: null, kind: 'editor', author: user, time: this._entry(id, version).time, entries: [] });
 +    return { graph: id, kind, version };
 +  }
 +}
@@ -318,11 +318,11 @@ index 00000000..8f6a0613
 +        # And the list names tester1 with its kind and zero counts
 +        listed = next(g for g in api.list_graphs(anna) if g["id"] == "tester1")
 +        self.assertEqual([listed["kind"], listed["version"], listed["steps"], listed["connections"]], ["context", 1, 0, 0])
-+        # And its record has one item: version 1, kind editor, by anna, no entries, no from_version
++        # And its record has one item: version 1, kind editor, by anna, no entries, from_version null
 +        items = api.changes(anna, "tester1")
 +        self.assertEqual(len(items), 1)
 +        self.assertEqual([items[0]["version"], items[0]["kind"], items[0]["author"], items[0]["entries"]], [1, "editor", "anna", []])
-+        self.assertNotIn("from_version", items[0])
++        self.assertIsNone(items[0]["from_version"])
 +        # When anna posts tester1 again and cp2.multi (four versions)
 +        again = error_of(lambda: api.create(anna, "tester1", "context"), "tester1 again")
 +        taken = error_of(lambda: api.create(anna, "cp2.multi", "workflow"), "cp2.multi")
@@ -465,11 +465,11 @@ index 00000000..e6e36fcf
 +  // And the list names tester1 with its kind and zero counts
 +  const listed = (await call(api, 'GET', '/api/v2/graphs')).body.find((g) => g.id === 'tester1');
 +  assert.deepEqual([listed.kind, listed.version, listed.steps, listed.connections], ['context', 1, 0, 0]);
-+  // And its record has one item: version 1, kind editor, by anna, no entries, no from_version
++  // And its record has one item: version 1, kind editor, by anna, no entries, from_version null
 +  const items = (await call(api, 'GET', G('tester1', '/changes'))).body;
 +  assert.equal(items.length, 1);
 +  assert.deepEqual([items[0].version, items[0].kind, items[0].author, items[0].entries], [1, 'editor', 'anna', []]);
-+  assert.ok(!('from_version' in items[0]));
++  assert.strictEqual(items[0].from_version, null);
 +  // When anna posts tester1 again and cp2.multi (four versions)
 +  const again = await create(api, { id: 'tester1', kind: 'context' });
 +  const taken = await create(api, { id: 'cp2.multi', kind: 'workflow' });

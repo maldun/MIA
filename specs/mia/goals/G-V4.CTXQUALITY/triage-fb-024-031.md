@@ -1,6 +1,6 @@
 # Triage of FB-024 to FB-031 for G-V4.CTXQUALITY (2026-12-29)
 
-Owner's answers of 2026-12-29 (questionnaire). D-numbers are pending: the goal's block D-1000 to D-1019 is used up (`id_registry.py next D` refuses); the log lines go into `review-log.md` once the owner gives a new block.
+Owner's answers of 2026-12-29 (questionnaire). Logged as D-1080 (decisions) in `specs/mia/review-log.md`; the owner's block for this goal is D-1080 to D-1099.
 
 ## Decisions (owner maldun)
 1. **New slice S1b "app and API" inside CTXQUALITY** for FB-024, FB-027, FB-029, FB-031 (graph app and API only; the builder's proposals do not change, so S1's measure is not affected). FB-025, FB-026, FB-030 go into S2.

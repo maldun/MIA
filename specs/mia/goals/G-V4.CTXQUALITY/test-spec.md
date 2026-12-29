@@ -399,7 +399,7 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the 
 - Verifies: REQ-API-105, REQ-API-106, REQ-API-110
 - Given: the golden store of IF-104 v3 on the v4 mock, and on the real backend over files and PostgreSQL; `anna` the owner
 - When: `anna` creates `tester1` (context) and `fresh.wf` (workflow, with a description), reads, lists and asks for the changes of `tester1`, posts `tester1` and `cp2.multi` again, saves `tester1` with a new description and posts it a third time
-- Then: version 1 each; `tester1` has no steps, no connections, `categories` and `relations` `[]`; the list shows kind `context` and zero counts; the record has one `editor` item with no entries and no `from_version`
+- Then: version 1 each; `tester1` has no steps, no connections, `categories` and `relations` `[]`; the list shows kind `context` and zero counts; the record has one `editor` item with no entries and `from_version` `null`
 - And: both repeated posts are 409 `graph_exists` and keep their versions (`cp2.multi` 4, `tester1` 1, then 2 after the save)
 
 ### TC-IF-104-37 – Contract: refusals and their order (golden 19)

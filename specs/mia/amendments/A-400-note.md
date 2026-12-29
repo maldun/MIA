@@ -23,7 +23,7 @@ Status: proposed (the owner installs it; nothing is installed). Patch: `specs/mi
 
 ## Open for the owner
 - The ID rule (not a text, empty, longer than 64, a slash, `.` or `..`) adds the single dot and non-text IDs to REQ-API-107 as drafted at the group review; REQ-API-107 is back in review.
-- `from_version` is absent in the record of a created graph (as for a version kept without a record); the alternative is `null`.
+- Decided by the owner 2026-12-29: `from_version` is `null` in the record of a created graph (the key is present).
 
 ## Install
 Look: `bash tools/apply_amendment_a400.sh`. Install: `bash tools/apply_amendment_a400.sh --do --approved-by "<name>"`.
