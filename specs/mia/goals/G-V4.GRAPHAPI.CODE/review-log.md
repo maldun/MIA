@@ -27,3 +27,8 @@
 | REQ-CODE-019 | requirement | d10e34c93039 | maldun (owner) | 2026-12-29 | approved | group TR, item by item, 2026-12-29; 017 refusal clause moved to REQ-CODE-002 before the verdict |
 | REQ-CODE-020 | requirement | 0e266053003c | maldun (owner) | 2026-12-29 | approved | group TR, item by item, 2026-12-29; 017 refusal clause moved to REQ-CODE-002 before the verdict |
 | group:TR | group | 46ec57e8c2d3 | maldun (owner) | 2026-12-29 | approved | all four members approved |
+| TC-CODE-001 | check | 230a1c0313a1 | maldun (owner) | 2026-12-29 | approved | batch 1 (group ST), scenarios approved 2026-12-29; TR-CODE drafts not yet installed |
+| TC-CODE-002 | check | 38300adf8879 | maldun (owner) | 2026-12-29 | approved | batch 1 (group ST), scenarios approved 2026-12-29; TR-CODE drafts not yet installed |
+| TC-CODE-003 | check | 6fa898f5f3be | maldun (owner) | 2026-12-29 | approved | batch 1 (group ST), scenarios approved 2026-12-29; TR-CODE drafts not yet installed |
+| TC-CODE-004 | check | ce7bfb986444 | maldun (owner) | 2026-12-29 | approved | batch 1 (group ST), scenarios approved 2026-12-29; TR-CODE drafts not yet installed |
+| TC-CODE-005 | check | 3de1e921acc3 | maldun (owner) | 2026-12-29 | approved | batch 1 (group ST), scenarios approved 2026-12-29; TR-CODE drafts not yet installed |
