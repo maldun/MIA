@@ -1,17 +1,54 @@
 {
+ "budget": 2000,
+ "categories": [
+  {
+   "fields": [
+    {
+     "input": "text",
+     "name": "text",
+     "required": true
+    }
+   ],
+   "id": "claim"
+  },
+  {
+   "fields": [
+    {
+     "input": "text",
+     "name": "url",
+     "required": true
+    }
+   ],
+   "id": "source"
+  },
+  {
+   "fields": [
+    {
+     "input": "text",
+     "name": "text",
+     "required": true
+    }
+   ],
+   "id": "note"
+  }
+ ],
  "context_graph_id": "",
  "description": "context graph of prototype round 03",
  "edges": [
   {
    "data": {
-    "relation": "supports"
+    "relation": "supports",
+    "source": "book-1 p. 12"
    },
    "from": "source",
    "id": "e1",
    "to": "claim"
   },
   {
-   "data": {},
+   "data": {
+    "relation": "noted_in",
+    "source": "own note"
+   },
    "from": "claim",
    "id": "e2",
    "to": "note"
@@ -22,6 +59,7 @@
  "nodes": [
   {
    "data": {
+    "source": "book-1 p. 12",
     "text": "water boils at 100 C",
     "type": "claim"
    },
@@ -29,6 +67,7 @@
   },
   {
    "data": {
+    "source": "library shelf 3",
     "type": "source",
     "url": "local:book-1"
    },
@@ -36,10 +75,40 @@
   },
   {
    "data": {
+    "source": "own note",
     "text": "ctx",
     "type": "note"
    },
    "id": "note"
+  }
+ ],
+ "relations": [
+  {
+   "from": [
+    "source"
+   ],
+   "name": "supports",
+   "to": [
+    "claim"
+   ]
+  },
+  {
+   "from": [
+    "source"
+   ],
+   "name": "refutes",
+   "to": [
+    "claim"
+   ]
+  },
+  {
+   "from": [
+    "claim"
+   ],
+   "name": "noted_in",
+   "to": [
+    "note"
+   ]
   }
  ],
  "testbench_id": ""

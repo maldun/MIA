@@ -1,0 +1,14 @@
+[
+  {"name": "a delete control on an entry (plan's defect, REQ-GA-134)", "file": "graph_app/replay.js",
+   "old": "el('span', { 'data-reason': '' }, reasonText(e))))];",
+   "new": "el('span', { 'data-reason': '' }, reasonText(e)), el('button', { type: 'button', class: 'delete' }, 'Delete')))];",
+   "checks": ["tests/acceptance/test_graph_replay_browser.py"]},
+  {"name": "the reason left out of an entry's line (D-719 (2), finding 11: TC-GA-109; REQ-GA-132, 094)", "file": "graph_app/replay.js",
+   "old": "el('span', { 'data-reason': '' }, reasonText(e))))];",
+   "new": "el('span', { 'data-reason': '' }, '')))];",
+   "checks": ["tests/acceptance/test_graph_replay_browser.py"]},
+  {"name": "a step added between the versions left out of the comparison (D-719 (2), finding 7: TC-GA-110; REQ-GA-133)", "file": "graph_app/comparison.js",
+   "old": "if (!bn.has(id)) out.push(entry('add_step'",
+   "new": "if (false) out.push(entry('add_step'",
+   "checks": ["tests/acceptance/test_graph_replay_browser.py"]}
+]

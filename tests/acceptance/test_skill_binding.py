@@ -16,6 +16,8 @@ import json
 import os
 import sys
 import unittest
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
+from mia_kokoro.library_entries import node_entries   # the core's own files (D-1060, A-390)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = HERE
@@ -36,6 +38,7 @@ from graph_run import GraphRunner                                     # noqa: E4
 from pipeline import render                                           # noqa: E402
 from toolbox import Toolbox                                           # noqa: E402
 import common_operations as ops                                       # noqa: E402
+import mia_agent                                                  # noqa: E402
 import pipeline_graph                                                 # noqa: E402
 import skill_converter                                                # noqa: E402
 import skill_store                                                    # noqa: E402
@@ -47,16 +50,16 @@ SKILL = {"name": "verify_claim", "model": {"profile": "light", "options": {"num_
 
 def library_nodes():
     latest = {}
-    for path in sorted(glob.glob(os.path.join(LIBRARY, "nodes", "*", "*.json"))):
-        with open(path, encoding="utf-8") as handle:
-            node = json.load(handle)
+    for node in node_entries(os.path.join(LIBRARY, "nodes")):
         if node["version"] > latest.get(node["id"], {"version": 0})["version"]:
             latest[node["id"]] = node
     return latest
 
 
 def pipeline_of(pipeline_id, version):
-    with open(os.path.join(LIBRARY, "pipelines", pipeline_id, "%d.json" % version), encoding="utf-8") as handle:
+    name = os.path.join("pipelines", pipeline_id, "%d.json" % version)
+    own = os.path.join(LIBRARY, name)
+    with open(own if os.path.isfile(own) else os.path.join(DEFAULT_LIBRARY_DIR, name), encoding="utf-8") as handle:
         return json.load(handle)
 
 
@@ -71,7 +74,7 @@ class SkillBinding(unittest.TestCase):
         self.nodes = library_nodes()
         self.library = TransformLibraryMock()
         self.box = Toolbox(self.library, lambda account: True, EventRecord())
-        self.box.seed_shipped(os.path.join(LIBRARY, "nodes"))
+        self.box.seed_shipped(os.path.join(LIBRARY, "nodes"), with_core=True)
         self.recording = Recording()
 
     def ok(self, call, what):
@@ -94,7 +97,7 @@ class SkillBinding(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(calls[0]["messages"][-1]["content"], render(view["body"]["template"], {"text": text, "guide": view["params"]["guide"]["default"]}))
         self.assertEqual(calls[1]["messages"][-1]["content"], render(view["body"]["template"], {"text": text, "guide": "my guide"}))
-        apply_rules = ops.FUNCTIONS["apply_rules"]
+        apply_rules = mia_agent.functions()["apply_rules"]
         said = "**Hello** and *emphasis* here"
         self.assertEqual(self.ok(lambda: self.box.run("rule.speech.no_bold", {"text": said}), "rule default"), apply_rules(said, rules=["speech.no_bold"], repair=True))
         both = ["speech.no_bold", "speech.no_emphasis"]
@@ -154,7 +157,7 @@ class SkillBinding(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0]["messages"][-1]["content"], render(view["body"]["template"], {"question": question}))
         self.assertEqual(calls[0]["profile"], skill["model"]["profile"])
-        self.assertEqual(result.values["var.plan"], ops.FUNCTIONS["normalize_plan"](plan=reply, question=question))
+        self.assertEqual(result.values["var.plan"], mia_agent.functions()["normalize_plan"](plan=reply, question=question))
 
     @mark.req("REQ-WFM-058")
     def test_an_untrusted_entry_refuses_the_run_before_any_node_ran(self):

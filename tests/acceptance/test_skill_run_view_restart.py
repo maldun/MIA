@@ -69,7 +69,7 @@ class SkillRunViewAfterRestart(unittest.TestCase):
         self.addCleanup(shutil.rmtree, data, True)
         os.chmod(data, 0o777)
         import accounts
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         store = Storage(FileBackend(data))
         accounts.create(store, "anna", "pw-anna-1234", "test")

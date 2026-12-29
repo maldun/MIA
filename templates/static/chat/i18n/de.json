@@ -73,6 +73,7 @@
   "banner.reconnecting": "Verbinde neu ...",
   "chip.light": "leicht",
   "chip.full": "voll",
+  "chip.tiny": "winzig",
   "character.unavailable": "Der 3D-Charakter konnte nicht geladen werden. Der Chat funktioniert auch ohne.",
   "menu.view": "Kamera",
   "view.body": "Körper",

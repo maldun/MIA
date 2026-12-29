@@ -8,6 +8,8 @@ Replaces `handover-2026-11-28-g-v4-run-commit-ready.md` for the graph line (kept
 - Not started: MIGRATION (Plan open), SWITCH (Proposed, the owner's agreement box is empty; after RUN, D-474), CODE, REPLAY (after EDIT's plan), BUILDER.
 - Checks on `goal/v4` (2026-11-28): traceability 585 ERROR lines, all known (none about RUN apart from TD-99 on REQ-RUN-042, which `trace_check.py` cannot express next to TD-96). `goal_check.py`: the GL2 lines of moved RUN and RULES items at G-V4, and GL3/GL10 of EDIT's Plan state. `agent_check.py`: 2 A8 errors on THR-011 (D-494, known) and 3 on THR-009 (EDIT's threat-model change).
 
+- TRANSFER after its merge (D-553, 2026-11-29): the live store moves to the database only after MIGRATION is merged into `goal/v4` (rebuild, backup, `files-to-db`, `store: database` with copy and AutoSync; the script is written then). The IF-102 row of G-V4's `goal.md` is updated. TRANSFER's sign-off dates stay optional; Validate stays parked (G-V5).
+
 ## What MIGRATION starts from
 - Goal record `specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/goal.md` (Agreed 2026-11-20; Explore done; OC-1 to OC-3; group spec FR-61, FR-62; D-361, D-373, D-374). Line of work `goal/v4.graphstore.migration` (the branch does not exist yet).
 - **Cut with RUN (D-473 (1)):** RUN built the path from a stored graph to a run (load, one loaded graph, the order, rules and run on it; a skill with a graph `<pipeline name>@<pipeline version>` in the store runs from its newest version, REQ-RUN-042 to 048). MIGRATION stores the converted skills and switches each skill to its stored graph; the real import of the skills is MIGRATION's.

@@ -2,7 +2,7 @@
 
 - step(), data(), transform(), master(), connection(), graph(): small graphs in the stored form, written out in each check (TR-RULES-002).
 - TEXT: the fixed sentence of each rule, word for word from IF-301 v4 (A-170, D-419).
-- converted_skills(): the 15 skill graphs, built at test time from skills/*.md and library/ (TR-RULES-004); fails when fewer than 15 are built.
+- converted_skills(): the 15 skill graphs, built at test time from skills/*.md and library/, MIA's and the core's (TR-RULES-004, D-1061); fails when fewer than 15 are built.
 - old_document_as_graph(doc): a document of the five older rules in the stored form, as prototype round 04 did (cp17_check.to_graph, D-424).
 - check_route(graph): the stand-in of the editor's check route of IF-104 v2: it answers with the rule report (D-416 (2)); a wiring check only (TR-RULES-007).
 """
@@ -29,8 +29,13 @@ TEXT = {
     "unsupplied_input": "an input of the step has no writer, no start value in the graph and no value given with the run",
 }
 WORKFLOW_RULES = ["step_identity", "step_kind", "connection_endpoints", "duplicate_connection", "adjacency", "single_writer", "stop_limit", "cycle"]
-CONTEXT_RULES = ["step_identity", "connection_endpoints", "duplicate_connection"]
-SKILL_COUNT = 15
+# A-225 (IF-301 v6, REQ-GTB-035 changed): the eight rules of the context kind
+CONTEXT_RULES = ["header", "step_identity", "connection_endpoints", "duplicate_connection", "category", "budget", "source_note", "relation"]
+SKILL_COUNT = 18      # A-344: review_core_term.md
+# Skills added after the oracle was recorded at goal/v4 (A-300, D-888): the oracle holds no answer for them, so the checks against it skip them.
+# G-V4.BUILDER adds context_build.md (A-300) and context_build_full.md (A-310, D-947: one skill file per profile); a later skill is added here by an amendment of its own.
+# G-V4.CTXQUALITY adds review_core_term.md (A-344, REQ-CTQ-054: the second look at the core term).
+ADDED_SINCE_ORACLE = ("context_build.md", "context_build_full.md", "review_core_term.md")
 
 
 def step(step_id, step_type, **fields):
@@ -54,6 +59,18 @@ def master(step_id, stop=None):
 
 def connection(conn_id, start, end, **fields):
     return {"id": conn_id, "from": start, "to": end, "data": dict(fields)}
+
+
+def sound_context(graph_to_fill, category="entity", relation="linked"):
+    """A-225: the context graph with a header that lists `category` and a relation `relation` from it to it, a source note on every step and
+    connection and the relation on every connection, so that it keeps the rules header, category, budget, source_note and relation of IF-301 v6"""
+    graph_to_fill["categories"] = [{"id": category, "fields": []}]
+    graph_to_fill["relations"] = [{"name": relation, "from": [category], "to": [category]}]
+    for part in graph_to_fill["nodes"] + graph_to_fill["edges"]:
+        part["data"]["source"] = "the check"
+    for edge in graph_to_fill["edges"]:
+        edge["data"]["relation"] = relation
+    return graph_to_fill
 
 
 def graph(nodes, edges, kind=None, graph_id="g"):
@@ -83,11 +100,12 @@ def converted_skills():
     from library import Library
     from skill_converter import _latest_nodes
     from skill_store import load_skill
+    from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR
     cwd = os.getcwd()
     os.chdir(REPO)
     try:
         nodes, lib, out = _latest_nodes("library/nodes"), Library("library"), []
-        for path in sorted(glob.glob("skills/*.md")):
+        for path in sorted(glob.glob("skills/*.md") + glob.glob(os.path.join(DEFAULT_SKILLS_DIR, "*.md")), key=os.path.basename):
             skill = load_skill(path)
             found = pipeline_graph.convert({k: v for k, v in lib.resolve(skill["pipeline"], "pipeline").items() if not k.startswith("_")}, nodes, 300)
             out.append((os.path.basename(path), pipeline_graph.bind_skill(found["graph"], nodes, skill, None)))

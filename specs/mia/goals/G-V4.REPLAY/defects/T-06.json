@@ -1,0 +1,14 @@
+[
+  {"name": "the fit check taken out of the page's playback (an entry applied whatever its before, TR-REPLAY-013)", "file": "graph_app/playback.js",
+   "old": "  if (!sameValue(entry.before, valueBefore(op, target, graph))) throw new Error(`${op} ${target}: before is not the stored value`);\n",
+   "new": "\n",
+   "checks": ["tests/acceptance/test_replay_contract.py"]},
+  {"name": "the boundary check always saying identical (TR-REPLAY-013)", "file": "graph_app/playback.js",
+   "old": "const identical = contentOf(graph) === contentOf(contents[v]);",
+   "new": "const identical = true;",
+   "checks": ["tests/acceptance/test_replay_contract.py"]},
+  {"name": "the comparison listing more than the net difference: every step as changed, as the records in between would (TR-REPLAY-013; the contract op takes two contents, so the in-between listing is shown by an unchanged step listed)", "file": "graph_app/comparison.js",
+   "old": "if (bn.has(id) && !sameValue(bn.get(id), d)) out.push(entry('change_step'",
+   "new": "if (bn.has(id)) out.push(entry('change_step'",
+   "checks": ["tests/acceptance/test_replay_contract.py"]}
+]

@@ -1,0 +1,693 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Systematic_review.txt",
+  "sha256": "7e86537af1b9711ea4ccc3a55d33e1d0031d0c44ffd02af9b3b2ae6d46659b5d",
+  "format": "txt",
+  "chars": 12000
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [
+  {
+   "name": "systematic review",
+   "kind": "item",
+   "passages": [
+    "A systematic review is a scholarly synthesis of the evidence on a clearly presented topic using critical methods to identify, define and assess research on the topic.",
+    "A scoping review may often be a preliminary stage before a systematic review, which 'scopes' out an area of inquiry and maps the language and key concepts to determine if a systematic review is possible or appropriate, or to lay the groundwork for a full systematic review."
+   ],
+   "matches": null,
+   "id": "p1"
+  },
+  {
+   "name": "meta-analyses",
+   "kind": "item",
+   "passages": [
+    "Systematic reviews, sometimes along with meta-analyses, are generally considered the highest level in the hierarchy of evidence in scientific and medical research."
+   ],
+   "matches": null,
+   "id": "p2"
+  },
+  {
+   "name": "narrative review",
+   "kind": "item",
+   "passages": [
+    "Systematic reviews contrast with a type of review often called a narrative review."
+   ],
+   "matches": null,
+   "id": "p3"
+  },
+  {
+   "name": "literature review",
+   "kind": "item",
+   "passages": [
+    "Systematic reviews and narrative reviews both review the literature (the scientific literature), but the term literature review without further specification refers to a narrative review."
+   ],
+   "matches": null,
+   "id": "p4"
+  },
+  {
+   "source": "systematic review",
+   "target": "meta-analyses",
+   "relation": "closely related to",
+   "kind": "relation",
+   "passages": [
+    "Systematic reviews are closely related to meta-analyses, and often the same instance will combine both (being published with a subtitle of \"a systematic review and meta-analysis\")."
+   ],
+   "matches": null,
+   "id": "p5"
+  },
+  {
+   "source": "systematic review",
+   "target": "narrative review",
+   "relation": "contrast with",
+   "kind": "relation",
+   "passages": [
+    "Systematic reviews contrast with a type of review often called a narrative review."
+   ],
+   "matches": null,
+   "id": "p6"
+  },
+  {
+   "source": "literature review",
+   "target": "narrative review",
+   "relation": "refers to",
+   "kind": "relation",
+   "passages": [
+    "Systematic reviews and narrative reviews both review the literature (the scientific literature), but the term literature review without further specification refers to a narrative review."
+   ],
+   "matches": null,
+   "id": "p7"
+  },
+  {
+   "name": "Cochrane Library",
+   "kind": "item",
+   "passages": [
+    "Scoring levels are sometimes used to rate the quality of the evidence depending on the methodology used, although this is discouraged by the Cochrane Library."
+   ],
+   "matches": null,
+   "id": "p8"
+  },
+  {
+   "name": "EPPI-Centre",
+   "kind": "item",
+   "passages": [
+    "The EPPI-Centre, Cochrane, and the Joanna Briggs Institute have been influential in developing methods for combining both qualitative and quantitative research in systematic reviews."
+   ],
+   "matches": null,
+   "id": "p9"
+  },
+  {
+   "name": "Cochrane",
+   "kind": "item",
+   "passages": [
+    "The EPPI-Centre, Cochrane, and the Joanna Briggs Institute have been influential in developing methods for combining both qualitative and quantitative research in systematic reviews."
+   ],
+   "matches": null,
+   "id": "p10"
+  },
+  {
+   "name": "Joanna Briggs Institute",
+   "kind": "item",
+   "passages": [
+    "The EPPI-Centre, Cochrane, and the Joanna Briggs Institute have been influential in developing methods for combining both qualitative and quantitative research in systematic reviews."
+   ],
+   "matches": null,
+   "id": "p11"
+  },
+  {
+   "name": "Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA)",
+   "kind": "item",
+   "passages": [
+    "The Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) statement suggests a standardized way to ensure a transparent and complete reporting of systematic reviews, and is now required for this kind of research by more than 170 medical journals worldwide."
+   ],
+   "matches": null,
+   "id": "p12"
+  },
+  {
+   "name": "PRISMA 2020",
+   "kind": "item",
+   "passages": [
+    "The latest version of this commonly used statement corresponds to PRISMA 2020 (the respective article was published in 2021)."
+   ],
+   "matches": null,
+   "id": "p13"
+  },
+  {
+   "name": "PRISMA-P",
+   "kind": "item",
+   "passages": [
+    "Several specialized PRISMA guideline extensions have been developed to support particular types of studies or aspects of the review process, including PRISMA-P for review protocols and PRISMA-ScR for scoping reviews."
+   ],
+   "matches": null,
+   "id": "p14"
+  },
+  {
+   "name": "PRISMA-ScR",
+   "kind": "item",
+   "passages": [
+    "Several specialized PRISMA guideline extensions have been developed to support particular types of studies or aspects of the review process, including PRISMA-P for review protocols and PRISMA-ScR for scoping reviews."
+   ],
+   "matches": null,
+   "id": "p15"
+  },
+  {
+   "name": "EQUATOR (Enhancing the QUAlity and Transparency Of health Research) Network",
+   "kind": "item",
+   "passages": [
+    "A list of PRISMA guideline extensions is hosted by the EQUATOR (Enhancing the QUAlity and Transparency Of health Research) Network."
+   ],
+   "matches": null,
+   "id": "p16"
+  },
+  {
+   "name": "Non-Interventional, Reproducible, and Open (NIRO) Systematic Reviews",
+   "kind": "item",
+   "passages": [
+    "As a result, Non-Interventional, Reproducible, and Open (NIRO) Systematic Reviews was created to counter this limitation."
+   ],
+   "matches": null,
+   "id": "p17"
+  },
+  {
+   "name": "ENTREQ (Enhancing transparency in reporting the synthesis of qualitative research)",
+   "kind": "item",
+   "passages": [
+    "For qualitative reviews, reporting guidelines include ENTREQ (Enhancing transparency in reporting the synthesis of qualitative research) for qualitative evidence syntheses; RAMESES (Realist And MEta-narrative Evidence Syntheses: Evolving Standards) for meta-narrative and realist reviews; and eMERGe (Improving reporting of Meta-Ethnography) for meta-ethnograph."
+   ],
+   "matches": null,
+   "id": "p18"
+  },
+  {
+   "name": "RAMESES (Realist And MEta-narrative Evidence Syntheses: Evolving Standards)",
+   "kind": "item",
+   "passages": [
+    "For qualitative reviews, reporting guidelines include ENTREQ (Enhancing transparency in reporting the synthesis of qualitative research) for qualitative evidence syntheses; RAMESES (Realist And MEta-narrative Evidence Syntheses: Evolving Standards) for meta-narrative and realist reviews; and eMERGe (Improving reporting of Meta-Ethnography) for meta-ethnograph."
+   ],
+   "matches": null,
+   "id": "p19"
+  },
+  {
+   "name": "eMERGe (Improving reporting of Meta-Ethnography)",
+   "kind": "item",
+   "passages": [
+    "For qualitative reviews, reporting guidelines include ENTREQ (Enhancing transparency in reporting the synthesis of qualitative research) for qualitative evidence syntheses; RAMESES (Realist And MEta-narrative Evidence Syntheses: Evolving Standards) for meta-narrative and realist reviews; and eMERGe (Improving reporting of Meta-Ethnography) for meta-ethnograph."
+   ],
+   "matches": null,
+   "id": "p20"
+  },
+  {
+   "source": "Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA)",
+   "target": "PRISMA 2020",
+   "relation": "corresponds to",
+   "kind": "relation",
+   "passages": [
+    "The latest version of this commonly used statement corresponds to PRISMA 2020 (the respective article was published in 2021)."
+   ],
+   "matches": null,
+   "id": "p21"
+  },
+  {
+   "source": "PRISMA-P",
+   "target": "PRISMA",
+   "relation": "is a specialized PRISMA guideline extension",
+   "kind": "relation",
+   "passages": [
+    "Several specialized PRISMA guideline extensions have been developed to support particular types of studies or aspects of the review process, including PRISMA-P for review protocols and PRISMA-ScR for scoping reviews."
+   ],
+   "matches": null,
+   "id": "p22"
+  },
+  {
+   "source": "PRISMA-ScR",
+   "target": "PRISMA",
+   "relation": "is a specialized PRISMA guideline extension",
+   "kind": "relation",
+   "passages": [
+    "Several specialized PRISMA guideline extensions have been developed to support particular types of studies or aspects of the review process, including PRISMA-P for review protocols and PRISMA-ScR for scoping reviews."
+   ],
+   "matches": null,
+   "id": "p23"
+  },
+  {
+   "source": "EQUATOR (Enhancing the QUAlity and Transparency Of health Research) Network",
+   "target": "PRISMA guideline extensions",
+   "relation": "hosts a list of",
+   "kind": "relation",
+   "passages": [
+    "A list of PRISMA guideline extensions is hosted by the EQUATOR (Enhancing the QUAlity and Transparency Of health Research) Network."
+   ],
+   "matches": null,
+   "id": "p24"
+  },
+  {
+   "name": "scoping review",
+   "kind": "item",
+   "passages": [
+    "A scoping review is an attempt to search for concepts by mapping the language and data which surrounds those concepts and adjusting the search method iteratively to synthesize evidence and assess the scope of an area of inquiry."
+   ],
+   "matches": null,
+   "id": "p25"
+  },
+  {
+   "name": "academic publishers",
+   "kind": "item",
+   "passages": [
+    "As a scoping review should be systematically conducted and reported (with a transparent and repeatable method), some academic publishers categorize them as a kind of 'systematic review', which may cause confusion."
+   ],
+   "matches": null,
+   "id": "p26"
+  },
+  {
+   "name": "Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) guideline extension for scoping reviews (PRISMA-ScR)",
+   "kind": "item",
+   "passages": [
+    "There have been several attempts to improve the standardisation of the method, for example via a Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) guideline extension for scoping reviews (PRISMA-ScR)."
+   ],
+   "matches": null,
+   "id": "p27"
+  },
+  {
+   "name": "PROSPERO (the International Prospective Register of Systematic Reviews)",
+   "kind": "item",
+   "passages": [
+    "PROSPERO (the International Prospective Register of Systematic Reviews) does not permit the submission of protocols of scoping reviews, although some journals will publish protocols for scoping reviews."
+   ],
+   "matches": null,
+   "id": "p28"
+  },
+  {
+   "name": "PICO",
+   "kind": "item",
+   "passages": [
+    "Clinical reviews of quantitative data are often structured using the mnemonic PICO, which stands for 'Population or Problem', 'Intervention or Exposure', 'Comparison', and 'Outcome', with other variations existing for other kinds of research.",
+    "For qualitative reviews, PICo is 'Population or Problem', 'Interest', and 'Context'."
+   ],
+   "matches": null,
+   "id": "p29"
+  },
+  {
+   "source": "scoping review",
+   "target": "systematic review",
+   "relation": "preliminary stage before",
+   "kind": "relation",
+   "passages": [
+    "A scoping review may often be a preliminary stage before a systematic review, which 'scopes' out an area of inquiry and maps the language and key concepts to determine if a systematic review is possible or appropriate, or to lay the groundwork for a full systematic review."
+   ],
+   "matches": null,
+   "id": "p30"
+  },
+  {
+   "source": "academic publishers",
+   "target": "systematic review",
+   "relation": "categorize them as a kind of",
+   "kind": "relation",
+   "passages": [
+    "As a scoping review should be systematically conducted and reported (with a transparent and repeatable method), some academic publishers categorize them as a kind of 'systematic review', which may cause confusion."
+   ],
+   "matches": null,
+   "id": "p31"
+  },
+  {
+   "source": "PROSPERO (the International Prospective Register of Systematic Reviews)",
+   "target": "scoping reviews",
+   "relation": "does not permit the submission of protocols of",
+   "kind": "relation",
+   "passages": [
+    "PROSPERO (the International Prospective Register of Systematic Reviews) does not permit the submission of protocols of scoping reviews, although some journals will publish protocols for scoping reviews."
+   ],
+   "matches": null,
+   "id": "p32"
+  },
+  {
+   "name": "methodology section",
+   "kind": "item",
+   "passages": [
+    "The methodology section of a systematic review should list all of the databases and citation indices that were searched."
+   ],
+   "matches": null,
+   "id": "p33"
+  },
+  {
+   "name": "databases",
+   "kind": "item",
+   "passages": [
+    "The methodology section of a systematic review should list all of the databases and citation indices that were searched."
+   ],
+   "matches": null,
+   "id": "p34"
+  },
+  {
+   "name": "citation indices",
+   "kind": "item",
+   "passages": [
+    "The methodology section of a systematic review should list all of the databases and citation indices that were searched."
+   ],
+   "matches": null,
+   "id": "p35"
+  },
+  {
+   "name": "Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) statement",
+   "kind": "item",
+   "passages": [
+    "Each included study may be assigned an objective assessment of methodological quality, preferably by using methods conforming to the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) statement, or the standards of Cochrane."
+   ],
+   "matches": null,
+   "id": "p36"
+  },
+  {
+   "name": "standards of Cochrane",
+   "kind": "item",
+   "passages": [
+    "Each included study may be assigned an objective assessment of methodological quality, preferably by using methods conforming to the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) statement, or the standards of Cochrane."
+   ],
+   "matches": null,
+   "id": "p37"
+  },
+  {
+   "name": "MEDLINE",
+   "kind": "item",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p38"
+  },
+  {
+   "name": "Web of Science",
+   "kind": "item",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p39"
+  },
+  {
+   "name": "Embase",
+   "kind": "item",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p40"
+  },
+  {
+   "name": "PubMed",
+   "kind": "item",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p41"
+  },
+  {
+   "name": "clinical trial registries",
+   "kind": "item",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p42"
+  },
+  {
+   "name": "grey literature collections",
+   "kind": "item",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p43"
+  },
+  {
+   "name": "database subject headings",
+   "kind": "item",
+   "passages": [
+    "To be systematic, searchers must use a combination of search skills and tools such as database subject headings, keyword searching, Boolean operators, and proximity searching while attempting to balance sensitivity (systematicity) and precision (accuracy)."
+   ],
+   "matches": null,
+   "id": "p44"
+  },
+  {
+   "name": "keyword searching",
+   "kind": "item",
+   "passages": [
+    "To be systematic, searchers must use a combination of search skills and tools such as database subject headings, keyword searching, Boolean operators, and proximity searching while attempting to balance sensitivity (systematicity) and precision (accuracy)."
+   ],
+   "matches": null,
+   "id": "p45"
+  },
+  {
+   "name": "Boolean operators",
+   "kind": "item",
+   "passages": [
+    "To be systematic, searchers must use a combination of search skills and tools such as database subject headings, keyword searching, Boolean operators, and proximity searching while attempting to balance sensitivity (systematicity) and precision (accuracy)."
+   ],
+   "matches": null,
+   "id": "p46"
+  },
+  {
+   "name": "proximity searching",
+   "kind": "item",
+   "passages": [
+    "To be systematic, searchers must use a combination of search skills and tools such as database subject headings, keyword searching, Boolean operators, and proximity searching while attempting to balance sensitivity (systematicity) and precision (accuracy)."
+   ],
+   "matches": null,
+   "id": "p47"
+  },
+  {
+   "name": "experienced information professional or librarian",
+   "kind": "item",
+   "passages": [
+    "Inviting and involving an experienced information professional or librarian can improve the quality of systematic review search strategies and reporting."
+   ],
+   "matches": null,
+   "id": "p48"
+  },
+  {
+   "name": "intervention effect review",
+   "kind": "item",
+   "passages": [
+    "Relevant data are being extracted and 'combined' in an intervention effect review, where a meta-analysis is possible."
+   ],
+   "matches": null,
+   "id": "p49"
+  },
+  {
+   "name": "meta-analysis",
+   "kind": "item",
+   "passages": [
+    "Relevant data are being extracted and 'combined' in an intervention effect review, where a meta-analysis is possible."
+   ],
+   "matches": null,
+   "id": "p50"
+  },
+  {
+   "name": "Software programmes",
+   "kind": "item",
+   "passages": [
+    "Software programmes can be used to support the selection process, including text mining tools and machine learning, which can automate aspects of the process."
+   ],
+   "matches": null,
+   "id": "p51"
+  },
+  {
+   "name": "text mining tools",
+   "kind": "item",
+   "passages": [
+    "Software programmes can be used to support the selection process, including text mining tools and machine learning, which can automate aspects of the process."
+   ],
+   "matches": null,
+   "id": "p52"
+  },
+  {
+   "name": "machine learning",
+   "kind": "item",
+   "passages": [
+    "Software programmes can be used to support the selection process, including text mining tools and machine learning, which can automate aspects of the process."
+   ],
+   "matches": null,
+   "id": "p53"
+  },
+  {
+   "source": "methodology section",
+   "target": "databases",
+   "relation": "should list",
+   "kind": "relation",
+   "passages": [
+    "The methodology section of a systematic review should list all of the databases and citation indices that were searched."
+   ],
+   "matches": null,
+   "id": "p54"
+  },
+  {
+   "source": "methodology section",
+   "target": "citation indices",
+   "relation": "should list",
+   "kind": "relation",
+   "passages": [
+    "The methodology section of a systematic review should list all of the databases and citation indices that were searched."
+   ],
+   "matches": null,
+   "id": "p55"
+  },
+  {
+   "source": "Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) statement",
+   "target": "methodological quality",
+   "relation": "conforming to",
+   "kind": "relation",
+   "passages": [
+    "Each included study may be assigned an objective assessment of methodological quality, preferably by using methods conforming to the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) statement, or the standards of Cochrane."
+   ],
+   "matches": null,
+   "id": "p56"
+  },
+  {
+   "source": "MEDLINE",
+   "target": "scholarly databases of peer-reviewed articles",
+   "relation": "such as",
+   "kind": "relation",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p57"
+  },
+  {
+   "source": "Web of Science",
+   "target": "scholarly databases of peer-reviewed articles",
+   "relation": "such as",
+   "kind": "relation",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p58"
+  },
+  {
+   "source": "Embase",
+   "target": "scholarly databases of peer-reviewed articles",
+   "relation": "such as",
+   "kind": "relation",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p59"
+  },
+  {
+   "source": "PubMed",
+   "target": "scholarly databases of peer-reviewed articles",
+   "relation": "such as",
+   "kind": "relation",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p60"
+  },
+  {
+   "source": "clinical trial registries",
+   "target": "sources of unpublished literature",
+   "relation": "such as",
+   "kind": "relation",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p61"
+  },
+  {
+   "source": "grey literature collections",
+   "target": "sources of unpublished literature",
+   "relation": "such as",
+   "kind": "relation",
+   "passages": [
+    "Common information sources used in searches include scholarly databases of peer-reviewed articles such as MEDLINE, Web of Science, Embase, and PubMed, as well as sources of unpublished literature such as clinical trial registries and grey literature collections."
+   ],
+   "matches": null,
+   "id": "p62"
+  },
+  {
+   "source": "experienced information professional or librarian",
+   "target": "systematic review search strategies",
+   "relation": "can improve the quality of",
+   "kind": "relation",
+   "passages": [
+    "Inviting and involving an experienced information professional or librarian can improve the quality of systematic review search strategies and reporting."
+   ],
+   "matches": null,
+   "id": "p63"
+  },
+  {
+   "source": "meta-analysis",
+   "target": "intervention effect review",
+   "relation": "is possible in",
+   "kind": "relation",
+   "passages": [
+    "Relevant data are being extracted and 'combined' in an intervention effect review, where a meta-analysis is possible."
+   ],
+   "matches": null,
+   "id": "p64"
+  },
+  {
+   "source": "Software programmes",
+   "target": "the selection process",
+   "relation": "can be used to support",
+   "kind": "relation",
+   "passages": [
+    "Software programmes can be used to support the selection process, including text mining tools and machine learning, which can automate aspects of the process."
+   ],
+   "matches": null,
+   "id": "p65"
+  },
+  {
+   "source": "text mining tools",
+   "target": "Software programmes",
+   "relation": "including",
+   "kind": "relation",
+   "passages": [
+    "Software programmes can be used to support the selection process, including text mining tools and machine learning, which can automate aspects of the process."
+   ],
+   "matches": null,
+   "id": "p66"
+  },
+  {
+   "source": "machine learning",
+   "target": "Software programmes",
+   "relation": "including",
+   "kind": "relation",
+   "passages": [
+    "Software programmes can be used to support the selection process, including text mining tools and machine learning, which can automate aspects of the process."
+   ],
+   "matches": null,
+   "id": "p67"
+  },
+  {
+   "name": "Systematic Review Toolbox",
+   "kind": "item",
+   "passages": [
+    "The 'Systematic Review Toolbox' is a community-driven, web-based catalog of tools, to help reviewers chose appropriate tools for reviews."
+   ],
+   "matches": null,
+   "id": "p68"
+  }
+ ],
+ "refused": [
+  {
+   "kind": "relation",
+   "text": "Non-Interventional, Reproducible, and Open (NIRO) Systematic Reviews was created to counter the limitation of PRISMA guidelines",
+   "passage": "As a result, Non-Interventional, Reproducible, and Open (NIRO) Systematic Reviews was created to counter this limitation.",
+   "reason": "relation_ends_not_near_quote"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 5,
+ "seconds": 107.9
+}

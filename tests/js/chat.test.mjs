@@ -1,6 +1,7 @@
 // Pure parts of the conversation: node --test "tests/js/*.test.mjs"
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { upsert, trimOldest, continuesGroup, dayKey, dayLabel, relativeTime, linkify, filterCommands, emojiFor, modelLabel } from '../../templates/static/chat/chat-model.js';
 
 const t = (key, vars = {}) => key + (vars.n !== undefined ? `:${vars.n}` : '');
@@ -85,4 +86,14 @@ test('emotion badges and model chip', () => {
   assert.equal(emojiFor(null), '');
   assert.equal(modelLabel('light'), 'light');
   assert.equal(modelLabel('x'), '');
+});
+
+test('FB-13: the model chip names every profile, tiny too, with a text in each language (REQ-CLV-008)', () => {
+  for (const profile of ['light', 'full', 'tiny']) {
+    assert.equal(modelLabel(profile), profile);
+    for (const lang of ['en', 'de']) {
+      const texts = JSON.parse(readFileSync(new URL(`../../templates/static/chat/i18n/${lang}.json`, import.meta.url), 'utf8'));
+      assert.ok(texts[`chip.${profile}`], `chip.${profile} in ${lang}.json`);
+    }
+  }
 });

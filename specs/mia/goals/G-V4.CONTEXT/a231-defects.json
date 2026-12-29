@@ -1,0 +1,12 @@
+[
+ {
+  "name": "the relation rule no longer checks the to end (A-231, D-860, V-1)",
+  "file": "graph_rule_set.py",
+  "old": "(start not in relation[\"from\"] or end not in relation[\"to\"])",
+  "new": "(start not in relation[\"from\"])",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ }
+]

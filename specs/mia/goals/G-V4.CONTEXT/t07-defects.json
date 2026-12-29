@@ -1,0 +1,23 @@
+[
+ {
+  "name": "AC-1: the page's Restore sends the next version (restoring version 1 restores version 2: no version 3 equal to version 1)",
+  "file": "graph_app/editor.js",
+  "old": "api.restore(opened.graph.id, version, null)",
+  "new": "api.restore(opened.graph.id, version + 1, null)",
+  "checks": ["tests/acceptance/test_context_browser.py"]
+ },
+ {
+  "name": "rule graphs: the refused restore of rule.budget checks the graph without its relations (its report names relation beside budget)",
+  "file": "graph_api_v2.py",
+  "old": "        kept = self._keep(graph_id, stored, old, author, \"restore\", lambda: [entry])",
+  "new": "        old = dict(old, relations=[]) if graph_id == \"rule.budget\" else old\n        kept = self._keep(graph_id, stored, old, author, \"restore\", lambda: [entry])",
+  "checks": ["tests/acceptance/test_context_browser.py"]
+ },
+ {
+  "name": "rule graphs: a refused restore drops the header fields of the restored version (every rule graph's report names header)",
+  "file": "graph_api_v2.py",
+  "old": "        kept = self._keep(graph_id, stored, old, author, \"restore\", lambda: [entry])",
+  "new": "        old = {k: v for k, v in old.items() if k not in (\"categories\", \"relations\", \"budget\")} if graph_id.startswith(\"rule.\") else old\n        kept = self._keep(graph_id, stored, old, author, \"restore\", lambda: [entry])",
+  "checks": ["tests/acceptance/test_context_browser.py"]
+ }
+]

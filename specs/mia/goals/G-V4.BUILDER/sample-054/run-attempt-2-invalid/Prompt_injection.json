@@ -1,0 +1,48 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Prompt_injection.txt",
+  "sha256": "1e6992eecdf1b815d1b023f684d612a0b437bf128118822dfb97a4ab8663cae0",
+  "format": "txt",
+  "chars": 11516
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "Prompt injection is a cybersecurity exploit and an attack vector in which innocu",
+   "passage": "Prompt injection is a cybersecurity exploit and an attack vector in which innocu",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "Indirect injection happens when the prompt is located in external data sources s",
+   "passage": "Indirect injection happens when the prompt is located in external data sources s",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "Cybersecurity agencies, including the UK National Cyber Security Centre (NCSC) a",
+   "passage": "Cybersecurity agencies, including the UK National Cyber Security Centre (NCSC) a",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "== Mitigation == Prompt injection has been identified as a significant security ",
+   "passage": "== Mitigation == Prompt injection has been identified as a significant security ",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 4,
+ "seconds": 0.0
+}

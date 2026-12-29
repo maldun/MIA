@@ -1,0 +1,48 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Meta_analysis.txt",
+  "sha256": "c576538f4d1517a4a1b263b26c211144b39b72df472155af2d887195cd491591",
+  "format": "txt",
+  "chars": 12000
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "Meta-analysis is a method of synthesis of quantitative data from multiple indepe",
+   "passage": "Meta-analysis is a method of synthesis of quantitative data from multiple indepe",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "A number of databases are available (e.g., PubMed, Embase, PsycINFO), but it is ",
+   "passage": "A number of databases are available (e.g., PubMed, Embase, PsycINFO), but it is ",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "A final consideration is whether to include studies from the grey literature, wh",
+   "passage": "A final consideration is whether to include studies from the grey literature, wh",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "Most importantly, the fixed effects model assumes that all included studies inve",
+   "passage": "Most importantly, the fixed effects model assumes that all included studies inve",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 4,
+ "seconds": 0.0
+}

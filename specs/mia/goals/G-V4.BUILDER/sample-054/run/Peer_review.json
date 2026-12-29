@@ -1,0 +1,715 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Peer_review.txt",
+  "sha256": "1f24073871c953eb0940355609ac8ccad0d4a2d18d278dd695ef2c5d4f084d52",
+  "format": "txt",
+  "chars": 12000
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [
+  {
+   "name": "Peer review",
+   "kind": "item",
+   "passages": [
+    "Peer review is the evaluation of work by one or more people with similar competencies as the producers of the work (peers).",
+    "Peer review can help students not get discouraged but rather feel determined to improve their writing.",
+    "In contrast, the effectiveness of peer review is often limited due to the lack of structured feedback, characterized by scattered, meaningless summaries and evaluations that fail to meet the author's expectations for revising their work."
+   ],
+   "matches": null,
+   "id": "p1"
+  },
+  {
+   "name": "Henry Oldenburg (1619\u20131677)",
+   "kind": "item",
+   "passages": [
+    "Henry Oldenburg (1619\u20131677) was a German-born British philosopher who is seen as the 'father' of modern scientific peer review."
+   ],
+   "matches": null,
+   "id": "p2"
+  },
+  {
+   "name": "Nature",
+   "kind": "item",
+   "passages": [
+    "It developed over the following centuries with, for example, the journal Nature making it standard practice in 1973.",
+    "The (possibly not declared) use of artificial intelligence to assist or perform the process of peer review has been confirmed by interviews in a survey by Nature."
+   ],
+   "matches": null,
+   "id": "p3"
+  },
+  {
+   "name": "Higher School of Economics",
+   "kind": "item",
+   "passages": [
+    "A monument to peer review has been at the Higher School of Economics in Moscow since 2017."
+   ],
+   "matches": null,
+   "id": "p4"
+  },
+  {
+   "name": "Ish\u0101q ibn \u02bbAl\u012b al-Ruh\u0101w\u012b (854\u2013931)",
+   "kind": "item",
+   "passages": [
+    "A prototype professional peer review process was recommended in the Ethics of the Physician written by Ish\u0101q ibn \u02bbAl\u012b al-Ruh\u0101w\u012b (854\u2013931)."
+   ],
+   "matches": null,
+   "id": "p5"
+  },
+  {
+   "name": "Ethics of the Physician",
+   "kind": "item",
+   "passages": [
+    "A prototype professional peer review process was recommended in the Ethics of the Physician written by Ish\u0101q ibn \u02bbAl\u012b al-Ruh\u0101w\u012b (854\u2013931)."
+   ],
+   "matches": null,
+   "id": "p6"
+  },
+  {
+   "name": "Bloom's taxonomy",
+   "kind": "item",
+   "passages": [
+    "Peer review is used in education to achieve certain learning objectives, particularly as a tool to reach higher order processes in the affective and cognitive domains as defined by Bloom's taxonomy."
+   ],
+   "matches": null,
+   "id": "p7"
+  },
+  {
+   "source": "Henry Oldenburg (1619\u20131677)",
+   "target": "modern scientific peer review",
+   "relation": "is seen as the 'father' of",
+   "kind": "relation",
+   "passages": [
+    "Henry Oldenburg (1619\u20131677) was a German-born British philosopher who is seen as the 'father' of modern scientific peer review."
+   ],
+   "matches": null,
+   "id": "p8"
+  },
+  {
+   "source": "Ish\u0101q ibn \u02bbAl\u012b al-Ruh\u0101w\u012b (854\u2013931)",
+   "target": "Ethics of the Physician",
+   "relation": "written",
+   "kind": "relation",
+   "passages": [
+    "A prototype professional peer review process was recommended in the Ethics of the Physician written by Ish\u0101q ibn \u02bbAl\u012b al-Ruh\u0101w\u012b (854\u2013931)."
+   ],
+   "matches": null,
+   "id": "p9"
+  },
+  {
+   "name": "progressing proficient practice assessment",
+   "kind": "item",
+   "passages": [
+    "It is a piece of progressing proficient practice assessment and centered proficient practice assessment\u2014significant supporters of supplier credentialing and privileging."
+   ],
+   "matches": null,
+   "id": "p10"
+  },
+  {
+   "name": "centered proficient practice assessment",
+   "kind": "item",
+   "passages": [
+    "It is a piece of progressing proficient practice assessment and centered proficient practice assessment\u2014significant supporters of supplier credentialing and privileging."
+   ],
+   "matches": null,
+   "id": "p11"
+  },
+  {
+   "name": "supplier credentialing",
+   "kind": "item",
+   "passages": [
+    "It is a piece of progressing proficient practice assessment and centered proficient practice assessment\u2014significant supporters of supplier credentialing and privileging."
+   ],
+   "matches": null,
+   "id": "p12"
+  },
+  {
+   "name": "privileging",
+   "kind": "item",
+   "passages": [
+    "It is a piece of progressing proficient practice assessment and centered proficient practice assessment\u2014significant supporters of supplier credentialing and privileging."
+   ],
+   "matches": null,
+   "id": "p13"
+  },
+  {
+   "name": "physicians",
+   "kind": "item",
+   "passages": [
+    "Peer evaluation of clinical teaching skills for both physicians and nurses."
+   ],
+   "matches": null,
+   "id": "p14"
+  },
+  {
+   "name": "nurses",
+   "kind": "item",
+   "passages": [
+    "Peer evaluation of clinical teaching skills for both physicians and nurses."
+   ],
+   "matches": null,
+   "id": "p15"
+  },
+  {
+   "name": "medical peer review",
+   "kind": "item",
+   "passages": [
+    "Additionally, \"medical peer review\" has been used by the American Medical Association to refer not only to the process of improving quality and safety in health care organizations, but also to the process of rating clinical behavior or compliance with professional society membership standards."
+   ],
+   "matches": null,
+   "id": "p16"
+  },
+  {
+   "name": "American Medical Association",
+   "kind": "item",
+   "passages": [
+    "Additionally, \"medical peer review\" has been used by the American Medical Association to refer not only to the process of improving quality and safety in health care organizations, but also to the process of rating clinical behavior or compliance with professional society membership standards."
+   ],
+   "matches": null,
+   "id": "p17"
+  },
+  {
+   "name": "the clinical network",
+   "kind": "item",
+   "passages": [
+    "The clinical network believes it to be the most ideal method of guaranteeing that distributed exploration is dependable and that any clinical medicines that it advocates are protected and viable for individuals."
+   ],
+   "matches": null,
+   "id": "p18"
+  },
+  {
+   "name": "technical peer review",
+   "kind": "item",
+   "passages": [
+    "In engineering, technical peer review is a type of engineering review."
+   ],
+   "matches": null,
+   "id": "p19"
+  },
+  {
+   "name": "engineering review",
+   "kind": "item",
+   "passages": [
+    "In engineering, technical peer review is a type of engineering review."
+   ],
+   "matches": null,
+   "id": "p20"
+  },
+  {
+   "name": "European Union",
+   "kind": "item",
+   "passages": [
+    "The European Union has been using peer review in the \"Open Method of Co-ordination\" of policies in the fields of active labour market policy since 1999."
+   ],
+   "matches": null,
+   "id": "p21"
+  },
+  {
+   "name": "Open Method of Co-ordination",
+   "kind": "item",
+   "passages": [
+    "The European Union has been using peer review in the \"Open Method of Co-ordination\" of policies in the fields of active labour market policy since 1999."
+   ],
+   "matches": null,
+   "id": "p22"
+  },
+  {
+   "name": "United Nations Economic Commission for Europe",
+   "kind": "item",
+   "passages": [
+    "The United Nations Economic Commission for Europe, through UNECE Environmental Performance Reviews, uses peer review, referred to as \"peer learning\", to evaluate progress made by its member countries in improving their environmental policies."
+   ],
+   "matches": null,
+   "id": "p23"
+  },
+  {
+   "name": "UNECE Environmental Performance Reviews",
+   "kind": "item",
+   "passages": [
+    "The United Nations Economic Commission for Europe, through UNECE Environmental Performance Reviews, uses peer review, referred to as \"peer learning\", to evaluate progress made by its member countries in improving their environmental policies."
+   ],
+   "matches": null,
+   "id": "p24"
+  },
+  {
+   "name": "State of California",
+   "kind": "item",
+   "passages": [
+    "The State of California is the only U.S. state to mandate scientific peer review."
+   ],
+   "matches": null,
+   "id": "p25"
+  },
+  {
+   "name": "Governor of California",
+   "kind": "item",
+   "passages": [
+    "In 1997, the Governor of California signed into law Senate Bill 1320 (Sher), Chapter 295, statutes of 1997, which mandates that, before any CalEPA Board, Department, or Office adopts a final version of a rule-making, the scientific findings, conclusions, and assumptions on which the proposed rule are based must be submitted for independent external scientific peer review."
+   ],
+   "matches": null,
+   "id": "p26"
+  },
+  {
+   "name": "Senate Bill 1320 (Sher)",
+   "kind": "item",
+   "passages": [
+    "In 1997, the Governor of California signed into law Senate Bill 1320 (Sher), Chapter 295, statutes of 1997, which mandates that, before any CalEPA Board, Department, or Office adopts a final version of a rule-making, the scientific findings, conclusions, and assumptions on which the proposed rule are based must be submitted for independent external scientific peer review."
+   ],
+   "matches": null,
+   "id": "p27"
+  },
+  {
+   "name": "CalEPA Board",
+   "kind": "item",
+   "passages": [
+    "In 1997, the Governor of California signed into law Senate Bill 1320 (Sher), Chapter 295, statutes of 1997, which mandates that, before any CalEPA Board, Department, or Office adopts a final version of a rule-making, the scientific findings, conclusions, and assumptions on which the proposed rule are based must be submitted for independent external scientific peer review."
+   ],
+   "matches": null,
+   "id": "p28"
+  },
+  {
+   "source": "progressing proficient practice assessment",
+   "target": "supplier credentialing",
+   "relation": "significant supporters of",
+   "kind": "relation",
+   "passages": [
+    "It is a piece of progressing proficient practice assessment and centered proficient practice assessment\u2014significant supporters of supplier credentialing and privileging."
+   ],
+   "matches": null,
+   "id": "p29"
+  },
+  {
+   "source": "progressing proficient practice assessment",
+   "target": "privileging",
+   "relation": "significant supporters of",
+   "kind": "relation",
+   "passages": [
+    "It is a piece of progressing proficient practice assessment and centered proficient practice assessment\u2014significant supporters of supplier credentialing and privileging."
+   ],
+   "matches": null,
+   "id": "p30"
+  },
+  {
+   "source": "centered proficient practice assessment",
+   "target": "supplier credentialing",
+   "relation": "significant supporters of",
+   "kind": "relation",
+   "passages": [
+    "It is a piece of progressing proficient practice assessment and centered proficient practice assessment\u2014significant supporters of supplier credentialing and privileging."
+   ],
+   "matches": null,
+   "id": "p31"
+  },
+  {
+   "source": "centered proficient practice assessment",
+   "target": "privileging",
+   "relation": "significant supporters of",
+   "kind": "relation",
+   "passages": [
+    "It is a piece of progressing proficient practice assessment and centered proficient practice assessment\u2014significant supporters of supplier credentialing and privileging."
+   ],
+   "matches": null,
+   "id": "p32"
+  },
+  {
+   "source": "American Medical Association",
+   "target": "medical peer review",
+   "relation": "used \"medical peer review\" to refer to",
+   "kind": "relation",
+   "passages": [
+    "Additionally, \"medical peer review\" has been used by the American Medical Association to refer not only to the process of improving quality and safety in health care organizations, but also to the process of rating clinical behavior or compliance with professional society membership standards."
+   ],
+   "matches": null,
+   "id": "p33"
+  },
+  {
+   "source": "technical peer review",
+   "target": "engineering review",
+   "relation": "is a type of",
+   "kind": "relation",
+   "passages": [
+    "In engineering, technical peer review is a type of engineering review."
+   ],
+   "matches": null,
+   "id": "p34"
+  },
+  {
+   "source": "European Union",
+   "target": "Open Method of Co-ordination",
+   "relation": "has been using peer review in the",
+   "kind": "relation",
+   "passages": [
+    "The European Union has been using peer review in the \"Open Method of Co-ordination\" of policies in the fields of active labour market policy since 1999."
+   ],
+   "matches": null,
+   "id": "p35"
+  },
+  {
+   "source": "United Nations Economic Commission for Europe",
+   "target": "UNECE Environmental Performance Reviews",
+   "relation": "through",
+   "kind": "relation",
+   "passages": [
+    "The United Nations Economic Commission for Europe, through UNECE Environmental Performance Reviews, uses peer review, referred to as \"peer learning\", to evaluate progress made by its member countries in improving their environmental policies."
+   ],
+   "matches": null,
+   "id": "p36"
+  },
+  {
+   "source": "Governor of California",
+   "target": "Senate Bill 1320 (Sher)",
+   "relation": "signed into law",
+   "kind": "relation",
+   "passages": [
+    "In 1997, the Governor of California signed into law Senate Bill 1320 (Sher), Chapter 295, statutes of 1997, which mandates that, before any CalEPA Board, Department, or Office adopts a final version of a rule-making, the scientific findings, conclusions, and assumptions on which the proposed rule are based must be submitted for independent external scientific peer review."
+   ],
+   "matches": null,
+   "id": "p37"
+  },
+  {
+   "name": "California Health and Safety Code Section 57004",
+   "kind": "item",
+   "passages": [
+    "This requirement is incorporated into the California Health and Safety Code Section 57004."
+   ],
+   "matches": null,
+   "id": "p38"
+  },
+  {
+   "name": "Richard Smith",
+   "kind": "item",
+   "passages": [
+    "\"Who wants to read something that doesn't work?\" asks Richard Smith in the Journal of the Royal Society of Medicine."
+   ],
+   "matches": null,
+   "id": "p39"
+  },
+  {
+   "name": "Journal of the Royal Society of Medicine",
+   "kind": "item",
+   "passages": [
+    "\"Who wants to read something that doesn't work?\" asks Richard Smith in the Journal of the Royal Society of Medicine."
+   ],
+   "matches": null,
+   "id": "p40"
+  },
+  {
+   "name": "Registered reports",
+   "kind": "item",
+   "passages": [
+    "Registered reports and peer-replication can mitigate the replication crisis."
+   ],
+   "matches": null,
+   "id": "p41"
+  },
+  {
+   "name": "peer-replication",
+   "kind": "item",
+   "passages": [
+    "Registered reports and peer-replication can mitigate the replication crisis."
+   ],
+   "matches": null,
+   "id": "p42"
+  },
+  {
+   "name": "replication crisis",
+   "kind": "item",
+   "passages": [
+    "Registered reports and peer-replication can mitigate the replication crisis."
+   ],
+   "matches": null,
+   "id": "p43"
+  },
+  {
+   "name": "Adversarial systems",
+   "kind": "item",
+   "passages": [
+    "Adversarial systems can reduce ideological biases."
+   ],
+   "matches": null,
+   "id": "p44"
+  },
+  {
+   "name": "visual peer review",
+   "kind": "item",
+   "passages": [
+    "The concept of peer review has been extended to other practices, including the use of visual peer review for evaluating peer-produced data visualizations."
+   ],
+   "matches": null,
+   "id": "p45"
+  },
+  {
+   "source": "This requirement",
+   "target": "California Health and Safety Code Section 57004",
+   "relation": "is incorporated into",
+   "kind": "relation",
+   "passages": [
+    "This requirement is incorporated into the California Health and Safety Code Section 57004."
+   ],
+   "matches": null,
+   "id": "p46"
+  },
+  {
+   "source": "Richard Smith",
+   "target": "Journal of the Royal Society of Medicine",
+   "relation": "asks in",
+   "kind": "relation",
+   "passages": [
+    "\"Who wants to read something that doesn't work?\" asks Richard Smith in the Journal of the Royal Society of Medicine."
+   ],
+   "matches": null,
+   "id": "p47"
+  },
+  {
+   "source": "interviews in a survey",
+   "target": "Nature",
+   "relation": "by",
+   "kind": "relation",
+   "passages": [
+    "The (possibly not declared) use of artificial intelligence to assist or perform the process of peer review has been confirmed by interviews in a survey by Nature."
+   ],
+   "matches": null,
+   "id": "p48"
+  },
+  {
+   "source": "Registered reports and peer-replication",
+   "target": "the replication crisis",
+   "relation": "can mitigate",
+   "kind": "relation",
+   "passages": [
+    "Registered reports and peer-replication can mitigate the replication crisis."
+   ],
+   "matches": null,
+   "id": "p49"
+  },
+  {
+   "source": "Adversarial systems",
+   "target": "ideological biases",
+   "relation": "can reduce",
+   "kind": "relation",
+   "passages": [
+    "Adversarial systems can reduce ideological biases."
+   ],
+   "matches": null,
+   "id": "p50"
+  },
+  {
+   "name": "students",
+   "kind": "item",
+   "passages": [
+    "It has been found that students are more positive than negative when reviewing their classmates' writing."
+   ],
+   "matches": null,
+   "id": "p51"
+  },
+  {
+   "name": "Peer seminar",
+   "kind": "item",
+   "passages": [
+    "Peer seminar is a method that involves a speaker that presents ideas to an audience that also acts as a \"contest\"."
+   ],
+   "matches": null,
+   "id": "p52"
+  },
+  {
+   "name": "speaker",
+   "kind": "item",
+   "passages": [
+    "Peer seminar is a method that involves a speaker that presents ideas to an audience that also acts as a \"contest\"."
+   ],
+   "matches": null,
+   "id": "p53"
+  },
+  {
+   "name": "audience",
+   "kind": "item",
+   "passages": [
+    "Peer seminar is a method that involves a speaker that presents ideas to an audience that also acts as a \"contest\"."
+   ],
+   "matches": null,
+   "id": "p54"
+  },
+  {
+   "name": "Professional peer review",
+   "kind": "item",
+   "passages": [
+    "Professional peer review focuses on the performance of professionals, with a view to improving quality, upholding standards, or providing certification."
+   ],
+   "matches": null,
+   "id": "p55"
+  },
+  {
+   "name": "Peer review in writing",
+   "kind": "item",
+   "passages": [
+    "Peer review in writing is a pivotal component among various peer review mechanisms, often spearheaded by educators and involving student participation, particularly in academic settings."
+   ],
+   "matches": null,
+   "id": "p56"
+  },
+  {
+   "name": "educators",
+   "kind": "item",
+   "passages": [
+    "Peer review in writing is a pivotal component among various peer review mechanisms, often spearheaded by educators and involving student participation, particularly in academic settings.",
+    "Some educators recommend that for any school related assignments, instead of h"
+   ],
+   "matches": null,
+   "id": "p57"
+  },
+  {
+   "name": "Magda Tigchelaar",
+   "kind": "item",
+   "passages": [
+    "Magda Tigchelaar compares peer review with self-assessment through an experiment that divided students into three groups: self-assessment, peer review, and no review."
+   ],
+   "matches": null,
+   "id": "p58"
+  },
+  {
+   "name": "self-assessment",
+   "kind": "item",
+   "passages": [
+    "Magda Tigchelaar compares peer review with self-assessment through an experiment that divided students into three groups: self-assessment, peer review, and no review."
+   ],
+   "matches": null,
+   "id": "p59"
+  },
+  {
+   "source": "Peer review",
+   "target": "students",
+   "relation": "helps",
+   "kind": "relation",
+   "passages": [
+    "Peer review can help students not get discouraged but rather feel determined to improve their writing."
+   ],
+   "matches": null,
+   "id": "p60"
+  },
+  {
+   "source": "Peer seminar",
+   "target": "speaker",
+   "relation": "involves",
+   "kind": "relation",
+   "passages": [
+    "Peer seminar is a method that involves a speaker that presents ideas to an audience that also acts as a \"contest\"."
+   ],
+   "matches": null,
+   "id": "p61"
+  },
+  {
+   "source": "speaker",
+   "target": "audience",
+   "relation": "presents ideas to",
+   "kind": "relation",
+   "passages": [
+    "Peer seminar is a method that involves a speaker that presents ideas to an audience that also acts as a \"contest\"."
+   ],
+   "matches": null,
+   "id": "p62"
+  },
+  {
+   "source": "Peer review in writing",
+   "target": "educators",
+   "relation": "spearheaded by",
+   "kind": "relation",
+   "passages": [
+    "Peer review in writing is a pivotal component among various peer review mechanisms, often spearheaded by educators and involving student participation, particularly in academic settings."
+   ],
+   "matches": null,
+   "id": "p63"
+  },
+  {
+   "source": "Peer review in writing",
+   "target": "students",
+   "relation": "involving",
+   "kind": "relation",
+   "passages": [
+    "Peer review in writing is a pivotal component among various peer review mechanisms, often spearheaded by educators and involving student participation, particularly in academic settings."
+   ],
+   "matches": null,
+   "id": "p64"
+  },
+  {
+   "source": "Magda Tigchelaar",
+   "target": "peer review",
+   "relation": "compares",
+   "kind": "relation",
+   "passages": [
+    "Magda Tigchelaar compares peer review with self-assessment through an experiment that divided students into three groups: self-assessment, peer review, and no review."
+   ],
+   "matches": null,
+   "id": "p65"
+  },
+  {
+   "source": "Magda Tigchelaar",
+   "target": "self-assessment",
+   "relation": "compares",
+   "kind": "relation",
+   "passages": [
+    "Magda Tigchelaar compares peer review with self-assessment through an experiment that divided students into three groups: self-assessment, peer review, and no review."
+   ],
+   "matches": null,
+   "id": "p66"
+  },
+  {
+   "name": "author",
+   "kind": "item",
+   "passages": [
+    "In contrast, the effectiveness of peer review is often limited due to the lack of structured feedback, characterized by scattered, meaningless summaries and evaluations that fail to meet the author's expectations for revising their work."
+   ],
+   "matches": null,
+   "id": "p67"
+  },
+  {
+   "name": "school related assignments",
+   "kind": "item",
+   "passages": [
+    "Some educators recommend that for any school related assignments, instead of h"
+   ],
+   "matches": null,
+   "id": "p68"
+  },
+  {
+   "source": "peer review",
+   "target": "author",
+   "relation": "fails to meet expectations of",
+   "kind": "relation",
+   "passages": [
+    "In contrast, the effectiveness of peer review is often limited due to the lack of structured feedback, characterized by scattered, meaningless summaries and evaluations that fail to meet the author's expectations for revising their work."
+   ],
+   "matches": null,
+   "id": "p69"
+  },
+  {
+   "source": "educators",
+   "target": "school related assignments",
+   "relation": "recommend for",
+   "kind": "relation",
+   "passages": [
+    "Some educators recommend that for any school related assignments, instead of h"
+   ],
+   "matches": null,
+   "id": "p70"
+  }
+ ],
+ "refused": [
+  {
+   "kind": "relation",
+   "text": "Nature making it standard practice in 1973 Peer review",
+   "passage": "It developed over the following centuries with, for example, the journal Nature making it standard practice in 1973.",
+   "reason": "relation_ends_not_near_quote"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 5,
+ "seconds": 99.7
+}

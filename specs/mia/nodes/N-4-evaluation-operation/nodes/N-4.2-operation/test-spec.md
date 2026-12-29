@@ -29,7 +29,7 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 
 | Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
 |---|---|---|---|---|---|---|
-| TC-OPR-011 | REQ-OPR-011 | inspection (file check) | 0 | `deploy/Containerfile`, `requirements-db.txt` | the image build installs `requirements-db.txt` in the stage that makes the release image | exact |
+| TC-OPR-011 | REQ-OPR-011 | inspection (file check) | 0 | `deploy/Containerfile`, `requirements-db.txt`, `requirements.lock` | the stage that makes the release image installs `requirements.lock`, which holds the packages of `requirements-db.txt` | exact |
 
 ## Smoke tests of G-V4.VIEW (run in Phase 6, target environment)
 | Test ID | Verifies | Target | Conditions | Expected result |
@@ -40,9 +40,10 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 
 ### TC-OPR-011 – The image installs the database driver
 - Verifies: REQ-OPR-011
-- Given: `deploy/Containerfile` and `requirements-db.txt` as committed
-- When: the Containerfile is read
-- Then: the stage that makes the release image installs `requirements-db.txt` (a `pip install` naming the file, after it is copied in)
+- Given: `deploy/Containerfile`, `requirements-db.txt` and `requirements.lock` as committed
+- When: the Containerfile and the lock are read
+- Then: the stage that makes the release image installs `requirements.lock` (a `pip install` naming the file, after it is copied in)
+- And: the lock names every package of `requirements-db.txt`, extras included (`psycopg`, `psycopg-binary`)
 
 ### SMOKE-VIEW-001 – The database store from the release image
 - Verifies: REQ-OPR-011
@@ -50,3 +51,18 @@ Unchanged from `specs/mia/goals/G-V4.VIEW/test-spec.md`; their test requirements
 - When: the stack starts and `python -c "import psycopg"` runs in the MIA container; the owner asks `GET /api/v2/store`
 - Then: the import succeeds
 - And: the store route answers `database` and reachable
+
+## Test cases of G-V4.EDITPLUS (moved at the merge 2026-12-13)
+New checks of the subgoal G-V4.EDITPLUS (goal record `specs/mia/goals/G-V4.EDITPLUS/`); the changed checks are changed in place above. Their test requirements TR-EDITPLUS-001 to 013 go into `specs/mia/test-requirements.md` by the owner's script. All checks are exact.
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| SMOKE-EDITPLUS-002 | REQ-OPR-013 | smoke | 2 | the living MVP after a refresh (TR-EDITPLUS-009); Firefox as the owner | route 2 answers `shown: "live"`; after one Keep of `cp2.multi` and one "Save arrangement" through the page the checksum of the release's data folder (as `deploy/deploy-current.sh` computes it) equals the one before, and the living MVP's volume holds the new version | exact |
+
+## Scenarios (G-V4.EDITPLUS)
+### SMOKE-EDITPLUS-002 – The living MVP writes only its own data
+- Verifies: REQ-OPR-013
+- Given: the living MVP just refreshed; the checksum of the release's data folder taken
+- When: the owner keeps one change of `cp2.multi` and saves the arrangement in Firefox
+- Then: the store answer says `shown: live` and the living MVP's volume holds the new version
+- And: the release's data folder has the same checksum as before

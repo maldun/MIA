@@ -4,6 +4,7 @@ RED until the loader task: `load` raises NotImplementedError; TC-GTB-052 is gree
 Run with: python tests/acceptance/test_graph_loader.py
 """
 import copy
+import importlib.util
 import os
 import shutil
 import sys
@@ -19,10 +20,18 @@ sys.path.insert(0, os.path.join(REPO, "tests", "helpers"))
 sys.path.insert(0, os.path.join(REPO, "tests", "helpers", "mocks"))
 
 from markers import mark                                                        # noqa: E402
-from rules_graphs import SKILL_COUNT, connection, converted_skills, data, graph, step, transform   # noqa: E402
+from rules_graphs import ADDED_SINCE_ORACLE, SKILL_COUNT, connection, converted_skills, data, graph, step, transform   # noqa: E402
+# A-332 (G-V4.REVIEWCTX): the four review skills got a new pipeline version with three read steps in front; the oracle of goal/v4 holds the old graphs,
+# so they are not compared with it; they must still pass every rule and the run check (TC-GTB-052, second half)
+CHANGED_SINCE_ORACLE = ("review_abstract.md", "review_full.md", "review_section.md", "review_keywords.md", "research.md")
 from run_graphs import random_graphs                                            # noqa: E402
 from run_store import oracle                                                    # noqa: E402
 import graph_rule_set as rules                                                  # noqa: E402
+
+
+def core_dir():
+    """the folder of the core's package where Python finds it: in the repository until KOKORO.REPO, installed after it (A-374)"""
+    return os.path.dirname(importlib.util.find_spec("mia_kokoro").origin)
 
 
 def golden33():
@@ -60,7 +69,7 @@ class LoadedGraph(unittest.TestCase):
 
     @mark.req("REQ-GTB-054", "REQ-GTB-055", "REQ-GTB-056")
     def test_everything_the_run_needs_is_on_the_loaded_graph(self):
-        """TC-GTB-049: data and position of every step and connection, six names on one step of review_full, the header fields as graph attributes.
+        """TC-GTB-049: data and position of every step and connection, eight names on one step of review_full, the header fields as graph attributes.
 
         Example: G.graph == {"id": "g1", "description": "test", "kind": "workflow"} for a form without kind.
         """
@@ -75,10 +84,11 @@ class LoadedGraph(unittest.TestCase):
                 for index, e in enumerate(stored["edges"]):
                     attributes = loaded.edges[e["from"], e["to"], e["id"]]
                     self.assertEqual((attributes["data"], attributes["position"]), (e["data"], index))
-        # And: the step of review_full that reads six data steps has six incoming edges with six different names
+        # And: the step of review_full that reads eight data steps has eight incoming edges with eight different names
         loaded = rules.load(skills()["review_full.md"])
-        names = sorted(a["data"]["as"] for _, _, a in loaded.in_edges("step.step", data=True))
-        self.assertEqual(names, ["abstract_statement", "conclusion", "criteria", "model", "question", "section_notes"])
+        names = sorted(a["data"]["as"] for _, _, a in loaded.in_edges("step.step", data=True) if "as" in a["data"])      # A-332: the ordering edge of the field read has a role, no name
+        # A-332 (G-V4.REVIEWCTX): review_full's step also reads the review's and the field's graphs, so two more names (`review`, `field`) come with the three reads
+        self.assertEqual(names, ["abstract_statement", "conclusion", "criteria", "field", "model", "question", "review", "section_notes"])
         # And: the graph attributes hold the header fields, with the kind workflow where none is named
         with_kind = {"id": "g1", "kind": "workflow", "description": "test", "nodes": [], "edges": []}
         self.assertEqual(dict(rules.load(with_kind).graph), {"id": "g1", "kind": "workflow", "description": "test"})
@@ -130,16 +140,20 @@ class LoadedGraph(unittest.TestCase):
 class RulesReadTheLoadedGraph(unittest.TestCase):
     @mark.req("REQ-GTB-059")
     def test_the_rule_set_has_no_view_of_its_own(self):
-        """TC-GTB-051 (the search of TR-RUN-008; the checklist is read by a person): no cycle finder or adjacency map in graph_rule_set.py, networkx imported.
+        """TC-GTB-051 (the search of TR-RUN-008; the checklist is read by a person): no cycle finder or adjacency map in graph_rule_set.py and graph_rule_checks.py
+        (both in mia_kokoro since A-365), networkx imported.
 
         Example: the source has no `def _find_cycle` and no `following = {`; it imports networkx.
         """
         # Given: the source of graph_rule_set.py; When: it is searched; Then: the copies of old views are gone and the loader is the place that builds the graph
-        with open(os.path.join(REPO, "graph_rule_set.py"), encoding="utf-8") as fp:
-            source = fp.read()
-        for forbidden in ("def _find_cycle", "following = {", "waiting = {", "writers = {"):
-            self.assertFalse(forbidden in source, "graph_rule_set.py still contains %r" % forbidden)
-        self.assertIn("networkx", source)
+        sources = {}
+        for module in ("graph_rule_set.py", "graph_rule_checks.py"):
+            with open(os.path.join(core_dir(), module), encoding="utf-8") as fp:
+                sources[module] = fp.read()
+        for module, source in sources.items():
+            for forbidden in ("def _find_cycle", "following = {", "waiting = {", "writers = {"):
+                self.assertFalse(forbidden in source, "%s still contains %r" % (module, forbidden))
+        self.assertIn("networkx", sources["graph_rule_set.py"])
 
 
 class AnswersAsBefore(unittest.TestCase):
@@ -154,11 +168,18 @@ class AnswersAsBefore(unittest.TestCase):
         built = skills()
         randoms = random_graphs()
         self.assertEqual(len(randoms), recorded["header"]["random_graphs"])
-        self.assertEqual(sorted(built), recorded["header"]["converted_skills"])
+        self.assertEqual(sorted(n for n in built if n not in ADDED_SINCE_ORACLE), recorded["header"]["converted_skills"])
         # When: every graph is checked with the changed code
         # Then: no answer differs from the recorded one
         differences = []
         for name, stored in built.items():
+            if name in ADDED_SINCE_ORACLE:                  # A-300: the oracle was recorded before this skill existed
+                continue
+            if name in CHANGED_SINCE_ORACLE:                # A-332: a new pipeline version; no rule broken and the run check accepts it
+                supplied = {n["id"] for n in stored["nodes"] if n["id"].startswith("input.")}
+                if rules.rule_report(stored) or rules.run_check(stored, supplied)["status"] == "refused":
+                    differences.append(name)
+                continue
             if (rules.rule_report(stored), rules.run_check(stored)) != (recorded["converted"][name]["rule_report"], recorded["converted"][name]["run_check"]):
                 differences.append(name)
         for index, (stored, was) in enumerate(zip(randoms, recorded["random"])):
@@ -187,7 +208,7 @@ class ConnectionIds(unittest.TestCase):
         Example: a connection a -> t without id gives connection_endpoints ["None"]; save_graph refuses the graph with named ["None"].
         """
         from graph_model import GraphModel
-        from storage import Storage
+        from mia_agent import Storage
         from storage_files import FileBackend
         folder = tempfile.mkdtemp(prefix="gtb-053-")
         self.addCleanup(shutil.rmtree, folder, True)

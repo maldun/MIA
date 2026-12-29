@@ -1,0 +1,844 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Knowledge_graph.txt",
+  "sha256": "97330f64f99e52b78cba08d43e8832b324967be9c851465f1288333d2417d454",
+  "format": "txt",
+  "chars": 10826
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [
+  {
+   "name": "knowledge graph",
+   "kind": "item",
+   "passages": [
+    "In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data."
+   ],
+   "matches": null,
+   "id": "p1"
+  },
+  {
+   "name": "Google",
+   "kind": "item",
+   "passages": [
+    "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+    "The Google Knowledge Graph became a complement to string-based search within Google, and its popularity online brought the term into more common use."
+   ],
+   "matches": null,
+   "id": "p2"
+  },
+  {
+   "name": "Bing",
+   "kind": "item",
+   "passages": [
+    "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook."
+   ],
+   "matches": null,
+   "id": "p3"
+  },
+  {
+   "name": "Yahoo",
+   "kind": "item",
+   "passages": [
+    "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook."
+   ],
+   "matches": null,
+   "id": "p4"
+  },
+  {
+   "name": "WolframAlpha",
+   "kind": "item",
+   "passages": [
+    "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook."
+   ],
+   "matches": null,
+   "id": "p5"
+  },
+  {
+   "name": "Apple's Siri",
+   "kind": "item",
+   "passages": [
+    "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook."
+   ],
+   "matches": null,
+   "id": "p6"
+  },
+  {
+   "name": "Amazon Alexa",
+   "kind": "item",
+   "passages": [
+    "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook."
+   ],
+   "matches": null,
+   "id": "p7"
+  },
+  {
+   "name": "LinkedIn",
+   "kind": "item",
+   "passages": [
+    "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+    "These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay.",
+    "In addition to the above examples, the term has been used to describe open knowledge projects such as YAGO and Wikidata; federations like the Linked Open Data cloud; a range of commercial search tools, including Yahoo's semantic search assistant Spark, Google's Knowledge Graph, and Microsoft's Satori; and the LinkedIn and Facebook entity graphs."
+   ],
+   "matches": null,
+   "id": "p8"
+  },
+  {
+   "name": "Facebook",
+   "kind": "item",
+   "passages": [
+    "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+    "These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay.",
+    "In addition to the above examples, the term has been used to describe open knowledge projects such as YAGO and Wikidata; federations like the Linked Open Data cloud; a range of commercial search tools, including Yahoo's semantic search assistant Spark, Google's Knowledge Graph, and Microsoft's Satori; and the LinkedIn and Facebook entity graphs."
+   ],
+   "matches": null,
+   "id": "p9"
+  },
+  {
+   "name": "Human Resources Research Organization (HumRRO)",
+   "kind": "item",
+   "passages": [
+    "In December 1968, the Human Resources Research Organization (HumRRO) delivered a presentation for the Society for General Systems Research's Annual Meeting in which they described the \"Subject-Matter Map,\" and formalized the idea of representing knowledge as a graph."
+   ],
+   "matches": null,
+   "id": "p10"
+  },
+  {
+   "name": "Society for General Systems Research",
+   "kind": "item",
+   "passages": [
+    "In December 1968, the Human Resources Research Organization (HumRRO) delivered a presentation for the Society for General Systems Research's Annual Meeting in which they described the \"Subject-Matter Map,\" and formalized the idea of representing knowledge as a graph."
+   ],
+   "matches": null,
+   "id": "p11"
+  },
+  {
+   "name": "Edgar W. Schneider",
+   "kind": "item",
+   "passages": [
+    "In 1972, the Austrian linguist Edgar W. Schneider cited HumRRO's presentation in his discussion of how to build modular instructional systems for courses, and coined the term \"Knowledge Graph.\""
+   ],
+   "matches": null,
+   "id": "p12"
+  },
+  {
+   "name": "University of Groningen",
+   "kind": "item",
+   "passages": [
+    "In the late 1980s, the University of Groningen and University of Twente jointly began a project called Knowledge Graphs, focusing on the design of semantic networks with edges restricted to a limited set of relations, to facilitate algebras on the graph."
+   ],
+   "matches": null,
+   "id": "p13"
+  },
+  {
+   "name": "University of Twente",
+   "kind": "item",
+   "passages": [
+    "In the late 1980s, the University of Groningen and University of Twente jointly began a project called Knowledge Graphs, focusing on the design of semantic networks with edges restricted to a limited set of relations, to facilitate algebras on the graph."
+   ],
+   "matches": null,
+   "id": "p14"
+  },
+  {
+   "name": "Wordnet",
+   "kind": "item",
+   "passages": [
+    "In 1985, Wordnet was founded, capturing semantic relationships between words and meanings \u2013 an application of this idea to language itself."
+   ],
+   "matches": null,
+   "id": "p15"
+  },
+  {
+   "name": "Marc Wirk",
+   "kind": "item",
+   "passages": [
+    "In 2005, Marc Wirk founded Geonames to capture relationships between different geographic names and locales and associated entities."
+   ],
+   "matches": null,
+   "id": "p16"
+  },
+  {
+   "name": "Geonames",
+   "kind": "item",
+   "passages": [
+    "In 2005, Marc Wirk founded Geonames to capture relationships between different geographic names and locales and associated entities."
+   ],
+   "matches": null,
+   "id": "p17"
+  },
+  {
+   "name": "Andrew Edmonds",
+   "kind": "item",
+   "passages": [
+    "In 1998, Andrew Edmonds of Science in Finance Ltd in the UK created a system called ThinkBase that offered fuzzy-logic based reasoning in a graphical context."
+   ],
+   "matches": null,
+   "id": "p18"
+  },
+  {
+   "name": "Science in Finance Ltd",
+   "kind": "item",
+   "passages": [
+    "In 1998, Andrew Edmonds of Science in Finance Ltd in the UK created a system called ThinkBase that offered fuzzy-logic based reasoning in a graphical context."
+   ],
+   "matches": null,
+   "id": "p19"
+  },
+  {
+   "name": "ThinkBase",
+   "kind": "item",
+   "passages": [
+    "In 1998, Andrew Edmonds of Science in Finance Ltd in the UK created a system called ThinkBase that offered fuzzy-logic based reasoning in a graphical context."
+   ],
+   "matches": null,
+   "id": "p20"
+  },
+  {
+   "name": "DBpedia",
+   "kind": "item",
+   "passages": [
+    "In 2007, both DBpedia and Freebase were founded as graph-based knowledge repositories for general-purpose knowledge."
+   ],
+   "matches": null,
+   "id": "p21"
+  },
+  {
+   "name": "Freebase",
+   "kind": "item",
+   "passages": [
+    "In 2007, both DBpedia and Freebase were founded as graph-based knowledge repositories for general-purpose knowledge."
+   ],
+   "matches": null,
+   "id": "p22"
+  },
+  {
+   "name": "Wikipedia",
+   "kind": "item",
+   "passages": [
+    "DBpedia focused exclusively on data extracted from Wikipedia, while Freebase also included a range of public datasets.",
+    "They later incorporated RDFa, Microdata, JSON-LD content extracted from indexed web pages, including the CIA World Factbook, Wikidata, and Wikipedia."
+   ],
+   "matches": null,
+   "id": "p23"
+  },
+  {
+   "source": "Human Resources Research Organization (HumRRO)",
+   "target": "Society for General Systems Research",
+   "relation": "delivered a presentation for",
+   "kind": "relation",
+   "passages": [
+    "In December 1968, the Human Resources Research Organization (HumRRO) delivered a presentation for the Society for General Systems Research's Annual Meeting in which they described the \"Subject-Matter Map,\" and formalized the idea of representing knowledge as a graph."
+   ],
+   "matches": null,
+   "id": "p24"
+  },
+  {
+   "source": "Edgar W. Schneider",
+   "target": "HumRRO",
+   "relation": "cited",
+   "kind": "relation",
+   "passages": [
+    "In 1972, the Austrian linguist Edgar W. Schneider cited HumRRO's presentation in his discussion of how to build modular instructional systems for courses, and coined the term \"Knowledge Graph.\""
+   ],
+   "matches": null,
+   "id": "p25"
+  },
+  {
+   "source": "University of Groningen",
+   "target": "University of Twente",
+   "relation": "jointly began a project with",
+   "kind": "relation",
+   "passages": [
+    "In the late 1980s, the University of Groningen and University of Twente jointly began a project called Knowledge Graphs, focusing on the design of semantic networks with edges restricted to a limited set of relations, to facilitate algebras on the graph."
+   ],
+   "matches": null,
+   "id": "p26"
+  },
+  {
+   "source": "Marc Wirk",
+   "target": "Geonames",
+   "relation": "founded",
+   "kind": "relation",
+   "passages": [
+    "In 2005, Marc Wirk founded Geonames to capture relationships between different geographic names and locales and associated entities."
+   ],
+   "matches": null,
+   "id": "p27"
+  },
+  {
+   "source": "Andrew Edmonds",
+   "target": "Science in Finance Ltd",
+   "relation": "of",
+   "kind": "relation",
+   "passages": [
+    "In 1998, Andrew Edmonds of Science in Finance Ltd in the UK created a system called ThinkBase that offered fuzzy-logic based reasoning in a graphical context."
+   ],
+   "matches": null,
+   "id": "p28"
+  },
+  {
+   "source": "DBpedia",
+   "target": "Wikipedia",
+   "relation": "focused exclusively on data extracted from",
+   "kind": "relation",
+   "passages": [
+    "DBpedia focused exclusively on data extracted from Wikipedia, while Freebase also included a range of public datasets."
+   ],
+   "matches": null,
+   "id": "p29"
+  },
+  {
+   "source": "Google",
+   "target": "DBpedia",
+   "relation": "introduced their Knowledge Graph, building on",
+   "kind": "relation",
+   "passages": [
+    "In 2012, Google introduced their Knowledge Graph, building on DBpedia and Freebase among other sources."
+   ],
+   "matches": null,
+   "id": "p30"
+  },
+  {
+   "source": "Google",
+   "target": "Freebase",
+   "relation": "introduced their Knowledge Graph, building on",
+   "kind": "relation",
+   "passages": [
+    "In 2012, Google introduced their Knowledge Graph, building on DBpedia and Freebase among other sources."
+   ],
+   "matches": null,
+   "id": "p31"
+  },
+  {
+   "name": "RDFa",
+   "kind": "item",
+   "passages": [
+    "They later incorporated RDFa, Microdata, JSON-LD content extracted from indexed web pages, including the CIA World Factbook, Wikidata, and Wikipedia."
+   ],
+   "matches": null,
+   "id": "p32"
+  },
+  {
+   "name": "Microdata",
+   "kind": "item",
+   "passages": [
+    "They later incorporated RDFa, Microdata, JSON-LD content extracted from indexed web pages, including the CIA World Factbook, Wikidata, and Wikipedia."
+   ],
+   "matches": null,
+   "id": "p33"
+  },
+  {
+   "name": "JSON-LD",
+   "kind": "item",
+   "passages": [
+    "They later incorporated RDFa, Microdata, JSON-LD content extracted from indexed web pages, including the CIA World Factbook, Wikidata, and Wikipedia."
+   ],
+   "matches": null,
+   "id": "p34"
+  },
+  {
+   "name": "CIA World Factbook",
+   "kind": "item",
+   "passages": [
+    "They later incorporated RDFa, Microdata, JSON-LD content extracted from indexed web pages, including the CIA World Factbook, Wikidata, and Wikipedia."
+   ],
+   "matches": null,
+   "id": "p35"
+  },
+  {
+   "name": "Wikidata",
+   "kind": "item",
+   "passages": [
+    "They later incorporated RDFa, Microdata, JSON-LD content extracted from indexed web pages, including the CIA World Factbook, Wikidata, and Wikipedia.",
+    "In addition to the above examples, the term has been used to describe open knowledge projects such as YAGO and Wikidata;",
+    "Wikidata - Free Knowledge Database Project"
+   ],
+   "matches": null,
+   "id": "p36"
+  },
+  {
+   "name": "schema.org",
+   "kind": "item",
+   "passages": [
+    "Entity and relationship types associated with this knowledge graph have been further organized using terms from the schema.org vocabulary."
+   ],
+   "matches": null,
+   "id": "p37"
+  },
+  {
+   "name": "Google Knowledge Graph",
+   "kind": "item",
+   "passages": [
+    "The Google Knowledge Graph became a complement to string-based search within Google, and its popularity online brought the term into more common use."
+   ],
+   "matches": null,
+   "id": "p38"
+  },
+  {
+   "name": "Airbnb",
+   "kind": "item",
+   "passages": [
+    "These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p39"
+  },
+  {
+   "name": "Microsoft",
+   "kind": "item",
+   "passages": [
+    "These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p40"
+  },
+  {
+   "name": "Amazon",
+   "kind": "item",
+   "passages": [
+    "These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p41"
+  },
+  {
+   "name": "Uber",
+   "kind": "item",
+   "passages": [
+    "These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p42"
+  },
+  {
+   "name": "eBay",
+   "kind": "item",
+   "passages": [
+    "These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p43"
+  },
+  {
+   "name": "IEEE",
+   "kind": "item",
+   "passages": [
+    "In 2019, IEEE combined its annual international conferences on \"Big Knowledge\" and \"Data Mining and Intelligent Computing\" into the International Conference on Knowledge Graph."
+   ],
+   "matches": null,
+   "id": "p44"
+  },
+  {
+   "name": "International Conference on Knowledge Graph",
+   "kind": "item",
+   "passages": [
+    "In 2019, IEEE combined its annual international conferences on \"Big Knowledge\" and \"Data Mining and Intelligent Computing\" into the International Conference on Knowledge Graph."
+   ],
+   "matches": null,
+   "id": "p45"
+  },
+  {
+   "name": "Microsoft Research's GraphRAG (2024)",
+   "kind": "item",
+   "passages": [
+    "Microsoft Research's GraphRAG (2024) exemplified this development by integrating LLM-generated graphs into retrieval-augmented generation."
+   ],
+   "matches": null,
+   "id": "p46"
+  },
+  {
+   "source": "Google Knowledge Graph",
+   "target": "string-based search within Google",
+   "relation": "complement to",
+   "kind": "relation",
+   "passages": [
+    "The Google Knowledge Graph became a complement to string-based search within Google, and its popularity online brought the term into more common use."
+   ],
+   "matches": null,
+   "id": "p47"
+  },
+  {
+   "source": "Facebook",
+   "target": "knowledge graphs",
+   "relation": "advertised their use of knowledge graphs",
+   "kind": "relation",
+   "passages": [
+    "Since then, several large multinationals have advertised their use of knowledge graphs, further popularising the term. These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p48"
+  },
+  {
+   "source": "LinkedIn",
+   "target": "knowledge graphs",
+   "relation": "advertised their use of knowledge graphs",
+   "kind": "relation",
+   "passages": [
+    "Since then, several large multinationals have advertised their use of knowledge graphs, further popularising the term. These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p49"
+  },
+  {
+   "source": "Airbnb",
+   "target": "knowledge graphs",
+   "relation": "advertised their use of knowledge graphs",
+   "kind": "relation",
+   "passages": [
+    "Since then, several large multinationals have advertised their use of knowledge graphs, further popularising the term. These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p50"
+  },
+  {
+   "source": "Microsoft",
+   "target": "knowledge graphs",
+   "relation": "advertised their use of knowledge graphs",
+   "kind": "relation",
+   "passages": [
+    "Since then, several large multinationals have advertised their use of knowledge graphs, further popularising the term. These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p51"
+  },
+  {
+   "source": "Amazon",
+   "target": "knowledge graphs",
+   "relation": "advertised their use of knowledge graphs",
+   "kind": "relation",
+   "passages": [
+    "Since then, several large multinationals have advertised their use of knowledge graphs, further popularising the term. These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p52"
+  },
+  {
+   "source": "Uber",
+   "target": "knowledge graphs",
+   "relation": "advertised their use of knowledge graphs",
+   "kind": "relation",
+   "passages": [
+    "Since then, several large multinationals have advertised their use of knowledge graphs, further popularising the term. These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p53"
+  },
+  {
+   "source": "eBay",
+   "target": "knowledge graphs",
+   "relation": "advertised their use of knowledge graphs",
+   "kind": "relation",
+   "passages": [
+    "Since then, several large multinationals have advertised their use of knowledge graphs, further popularising the term. These include Facebook, LinkedIn, Airbnb, Microsoft, Amazon, Uber and eBay."
+   ],
+   "matches": null,
+   "id": "p54"
+  },
+  {
+   "source": "IEEE",
+   "target": "International Conference on Knowledge Graph",
+   "relation": "combined its annual international conferences... into",
+   "kind": "relation",
+   "passages": [
+    "In 2019, IEEE combined its annual international conferences on \"Big Knowledge\" and \"Data Mining and Intelligent Computing\" into the International Conference on Knowledge Graph."
+   ],
+   "matches": null,
+   "id": "p55"
+  },
+  {
+   "name": "YAGO",
+   "kind": "item",
+   "passages": [
+    "In addition to the above examples, the term has been used to describe open knowledge projects such as YAGO and Wikidata;"
+   ],
+   "matches": null,
+   "id": "p56"
+  },
+  {
+   "name": "Linked Open Data cloud",
+   "kind": "item",
+   "passages": [
+    "In addition to the above examples, the term has been used to describe open knowledge projects such as YAGO and Wikidata; federations like the Linked Open Data cloud;"
+   ],
+   "matches": null,
+   "id": "p57"
+  },
+  {
+   "name": "Yahoo's semantic search assistant Spark",
+   "kind": "item",
+   "passages": [
+    "In addition to the above examples, the term has been used to describe open knowledge projects such as YAGO and Wikidata; federations like the Linked Open Data cloud; a range of commercial search tools, including Yahoo's semantic search assistant Spark, Google's Knowledge Graph, and Microsoft's Satori;"
+   ],
+   "matches": null,
+   "id": "p58"
+  },
+  {
+   "name": "Google's Knowledge Graph",
+   "kind": "item",
+   "passages": [
+    "In addition to the above examples, the term has been used to describe open knowledge projects such as YAGO and Wikidata; federations like the Linked Open Data cloud; a range of commercial search tools, including Yahoo's semantic search assistant Spark, Google's Knowledge Graph, and Microsoft's Satori;"
+   ],
+   "matches": null,
+   "id": "p59"
+  },
+  {
+   "name": "Microsoft's Satori",
+   "kind": "item",
+   "passages": [
+    "In addition to the above examples, the term has been used to describe open knowledge projects such as YAGO and Wikidata; federations like the Linked Open Data cloud; a range of commercial search tools, including Yahoo's semantic search assistant Spark, Google's Knowledge Graph, and Microsoft's Satori;"
+   ],
+   "matches": null,
+   "id": "p60"
+  },
+  {
+   "name": "graph databases",
+   "kind": "item",
+   "passages": [
+    "The popularization of knowledge graphs and their accompanying methods have led to the development of graph databases."
+   ],
+   "matches": null,
+   "id": "p61"
+  },
+  {
+   "name": "virtual knowledge graphs",
+   "kind": "item",
+   "passages": [
+    "In contrast, virtual knowledge graphs do not store information in specialized databases."
+   ],
+   "matches": null,
+   "id": "p62"
+  },
+  {
+   "name": "relational database",
+   "kind": "item",
+   "passages": [
+    "They rely on an underlying relational database or data lake to answer queries on the graph."
+   ],
+   "matches": null,
+   "id": "p63"
+  },
+  {
+   "name": "data lake",
+   "kind": "item",
+   "passages": [
+    "They rely on an underlying relational database or data lake to answer queries on the graph."
+   ],
+   "matches": null,
+   "id": "p64"
+  },
+  {
+   "name": "knowledge graphs",
+   "kind": "item",
+   "passages": [
+    "Knowledge graphs may make use of ontologies as a schema layer.",
+    "As the amount of data stored in knowledge graphs grows, developing dependable methods for knowledge graph entity alignment becomes an increasingly crucial step in the integration and cohesion of knowledge graph data."
+   ],
+   "matches": null,
+   "id": "p65"
+  },
+  {
+   "name": "ontologies",
+   "kind": "item",
+   "passages": [
+    "Knowledge graphs may make use of ontologies as a schema layer."
+   ],
+   "matches": null,
+   "id": "p66"
+  },
+  {
+   "name": "knowledge graph embeddings",
+   "kind": "item",
+   "passages": [
+    "These knowledge graph embeddings allow them to be connected to machine learning methods that require feature vectors like word embeddings."
+   ],
+   "matches": null,
+   "id": "p67"
+  },
+  {
+   "name": "graph neural networks (GNNs)",
+   "kind": "item",
+   "passages": [
+    "Models for generating useful knowledge graph embeddings are commonly the domain of graph neural networks (GNNs)."
+   ],
+   "matches": null,
+   "id": "p68"
+  },
+  {
+   "source": "knowledge graphs",
+   "target": "ontologies",
+   "relation": "make use of",
+   "kind": "relation",
+   "passages": [
+    "Knowledge graphs may make use of ontologies as a schema layer."
+   ],
+   "matches": null,
+   "id": "p69"
+  },
+  {
+   "source": "knowledge graph embeddings",
+   "target": "machine learning methods",
+   "relation": "connected to",
+   "kind": "relation",
+   "passages": [
+    "These knowledge graph embeddings allow them to be connected to machine learning methods that require feature vectors like word embeddings."
+   ],
+   "matches": null,
+   "id": "p70"
+  },
+  {
+   "source": "graph neural networks (GNNs)",
+   "target": "knowledge graph embeddings",
+   "relation": "domain of",
+   "kind": "relation",
+   "passages": [
+    "Models for generating useful knowledge graph embeddings are commonly the domain of graph neural networks (GNNs)."
+   ],
+   "matches": null,
+   "id": "p71"
+  },
+  {
+   "name": "knowledge graph entity alignment",
+   "kind": "item",
+   "passages": [
+    "This task is known as knowledge graph entity alignment, and is an active area of research."
+   ],
+   "matches": null,
+   "id": "p72"
+  },
+  {
+   "name": "large language models (LLMs)",
+   "kind": "item",
+   "passages": [
+    "In 2023, researchers found success in using large language models (LLMs) in the task of entity alignment."
+   ],
+   "matches": null,
+   "id": "p73"
+  },
+  {
+   "name": "Diffbot",
+   "kind": "item",
+   "passages": [
+    "Diffbot is building the biggest-ever knowledge graph by applying image recognition and natural-language processing to billions of web pages."
+   ],
+   "matches": null,
+   "id": "p74"
+  },
+  {
+   "name": "Wikibase",
+   "kind": "item",
+   "passages": [
+    "Wikibase- Mediawiki Software extensions for creating knowledge bases"
+   ],
+   "matches": null,
+   "id": "p75"
+  },
+  {
+   "name": "YAGO (database)",
+   "kind": "item",
+   "passages": [
+    "YAGO (database) \u2013 Open-source information repository"
+   ],
+   "matches": null,
+   "id": "p76"
+  },
+  {
+   "name": "Vadalog",
+   "kind": "item",
+   "passages": [
+    "Vadalog \u2013 Type of Knowledge Graph Management System"
+   ],
+   "matches": null,
+   "id": "p77"
+  },
+  {
+   "source": "Diffbot",
+   "target": "knowledge graph",
+   "relation": "building",
+   "kind": "relation",
+   "passages": [
+    "Diffbot is building the biggest-ever knowledge graph by applying image recognition and natural-language processing to billions of web pages."
+   ],
+   "matches": null,
+   "id": "p78"
+  }
+ ],
+ "refused": [
+  {
+   "kind": "relation",
+   "text": "knowledge graph used by Google",
+   "passage": "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "knowledge graph used by Bing",
+   "passage": "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "knowledge graph used by Yahoo",
+   "passage": "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "knowledge graph used by WolframAlpha",
+   "passage": "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "knowledge graph used by Apple's Siri",
+   "passage": "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "knowledge graph used by Amazon Alexa",
+   "passage": "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "knowledge graph used by LinkedIn",
+   "passage": "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "knowledge graph used by Facebook",
+   "passage": "They are also historically associated with and used by search engines such as Google, Bing, and Yahoo; knowledge engines and question-answering services such as WolframAlpha, Apple's Siri, and Amazon Alexa; and social networks such as LinkedIn and Facebook.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "virtual knowledge graphs rely on relational database",
+   "passage": "They rely on an underlying relational database or data lake to answer queries on the graph.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "virtual knowledge graphs rely on data lake",
+   "passage": "They rely on an underlying relational database or data lake to answer queries on the graph.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "large language models (LLMs) used in knowledge graph entity alignment",
+   "passage": "In 2023, researchers found success in using large language models (LLMs) in the task of entity alignment.",
+   "reason": "relation_ends_not_near_quote"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 4,
+ "seconds": 218.3
+}

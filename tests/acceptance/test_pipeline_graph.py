@@ -21,6 +21,8 @@ import json
 import os
 import sys
 import unittest
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
+from mia_kokoro.library_entries import node_entries   # the core's own files (D-1060, A-390)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = HERE
@@ -38,15 +40,15 @@ BUDGET_SECONDS = 120
 
 
 def load_pipeline(pipeline_id, version):
-    with open(os.path.join(REPO, "library", "pipelines", pipeline_id, "%d.json" % version), encoding="utf-8") as handle:
+    name = os.path.join("pipelines", pipeline_id, "%d.json" % version)
+    own = os.path.join(os.path.join(REPO, "library"), name)
+    with open(own if os.path.isfile(own) else os.path.join(DEFAULT_LIBRARY_DIR, name), encoding="utf-8") as handle:
         return json.load(handle)
 
 
 def library_nodes():
     latest = {}
-    for path in sorted(glob.glob(os.path.join(REPO, "library", "nodes", "*", "*.json"))):
-        with open(path, encoding="utf-8") as handle:
-            node = json.load(handle)
+    for node in node_entries(os.path.join(REPO, "library", "nodes")):
         if node["version"] > latest.get(node["id"], {"version": 0})["version"]:
             latest[node["id"]] = node
     return latest

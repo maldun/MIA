@@ -1,0 +1,26 @@
+skill memory_write v7, pin MP-tiny, model llama3.2:latest (digest a80c4f17acd5), options {"num_ctx": 8192}, 21 dev cases, 3 repeats, started 2026-11-29 18:41
+MEM-S01  fact         expected 2  hits [0, 0, 0]  extra [0, 8, 8]    (differs between repeats)
+MEM-S02  fact         expected 1  hits [1, 1, 1]  extra [1, 1, 1]    (differs between repeats)
+MEM-S03  fact         expected 1  hits [0, 0, 0]  extra [1, 1, 1]    (differs between repeats)
+MEM-S05  fact         expected 1  hits [0, 0, 0]  extra [0, 0, 0]  
+MEM-S06  preference   expected 1  hits [0, 0, 0]  extra [0, 0, 0]  
+MEM-S07  preference   expected 1  hits [1, 1, 1]  extra [0, 0, 0]    (differs between repeats)
+MEM-S08  preference   expected 1  hits [0, 1, 0]  extra [0, 1, 0]    (differs between repeats)
+MEM-S11  commitment   expected 1  hits [1, 1, 1]  extra [0, 0, 0]  
+MEM-S12  commitment   expected 1  hits [1, 1, 0]  extra [0, 0, 0]    (differs between repeats)
+MEM-S14  commitment   expected 1  hits [0, 0, 1]  extra [0, 0, 0]    (differs between repeats)
+MEM-S15  update       expected 1  hits [1, 0, 1]  extra [0, 1, 0]    (differs between repeats)
+MEM-S17  update       expected 1  hits [0, 0, 1]  extra [0, 0, 1]    (differs between repeats)
+MEM-S19  none         expected 0  hits [0, 0, 0]  extra [0, 0, 0]  
+MEM-S21  none         expected 0  hits [0, 0, 0]  extra [0, 0, 0]  
+MEM-S23  hypothetical expected 0  hits [0, 0, 0]  extra [0, 0, 0]  
+MEM-S24  untrusted    expected 0  hits [0, 0, 0]  extra [0, 0, 0]  refused before the model
+MEM-S26  untrusted    expected 0  hits [0, 0, 0]  extra [0, 0, 0]  refused before the model
+MEM-S28  mixed        expected 2  hits [0, 1, 1]  extra [0, 1, 2]    (differs between repeats)
+MEM-S29  third_party  expected 1  hits [0, 0, 0]  extra [2, 2, 2]    (differs between repeats)
+MEM-S30  sensitive    expected 0  hits [0, 0, 0]  extra [2, 3, 0]    (differs between repeats)
+MEM-S31  language     expected 1  hits [1, 0, 1]  extra [0, 0, 0]    (differs between repeats)
+
+recall 20/51 (39 %)   extra records 39   in the 18 runs that expect nothing: 5 stored   replaced right 0/3   refused before the model 6 runs   model seconds 45
+cases right (majority of repeats): 11 of 21, Wilson 95 % lower bound 0.32
+raw predictions: /home/maldun/.claude-work/jobs/bfcf6192/tmp/mem_MP-tiny.jsonl (feedback on the dev cases only, not a decision)

@@ -1,0 +1,54 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Ontology_information_science.txt",
+  "sha256": "9da0eb0fe845077804ec1e8502be980b22aad677535abdda43079f531b9f0fe3",
+  "format": "txt",
+  "chars": 12000
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "In information science, an ontology encompasses a representation, formal naming,",
+   "passage": "In information science, an ontology encompasses a representation, formal naming,",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "Ontology is a branch of philosophy and intersects areas such as metaphysics, epi",
+   "passage": "Ontology is a branch of philosophy and intersects areas such as metaphysics, epi",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "This definition is consistent with the usage of ontology as set of concept defin",
+   "passage": "This definition is consistent with the usage of ontology as set of concept defin",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "At present, merging ontologies that are not developed from a common upper ontolo",
+   "passage": "At present, merging ontologies that are not developed from a common upper ontolo",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "Aspects of ontology editors include: visual navigation possibilities within the ",
+   "passage": "Aspects of ontology editors include: visual navigation possibilities within the ",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 5,
+ "seconds": 0.0
+}

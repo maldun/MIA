@@ -1,0 +1,98 @@
+{
+ "id": "review.section",
+ "version": 2,
+ "title": "Grade one section of a full text",
+ "description": "Grade how much one section helps to answer the question. One model step; the workflow around it is review_stages.py.",
+ "goal": "Grade how much one section helps to answer the question.",
+ "tags": [
+  "review"
+ ],
+ "applies_to": {
+  "tasks": [
+   "review_section"
+  ]
+ },
+ "cost_class": "cheap",
+ "result": "answer",
+ "nodes": [
+  {
+   "id": "rev",
+   "use": "code.read_context@1",
+   "wire": {
+    "question": "$input.question",
+    "descriptor": {
+     "graph": "ctx.review",
+     "budget": 800
+    }
+   },
+   "output": "review",
+   "on_error": "default",
+   "default": {
+    "text": "",
+    "event": {},
+    "items": []
+   },
+   "plain": "reading the review's context"
+  },
+  {
+   "id": "reg",
+   "use": "code.read_context@1",
+   "wire": {
+    "question": "$input.question",
+    "descriptor": {
+     "graph": "ctx.fields",
+     "budget": 400
+    }
+   },
+   "output": "registry",
+   "on_error": "default",
+   "default": {
+    "text": "",
+    "event": {},
+    "items": [
+     {
+      "graph": "ctx.none"
+     }
+    ]
+   },
+   "plain": "choosing the field"
+  },
+  {
+   "id": "fld",
+   "use": "code.read_context@1",
+   "wire": {
+    "question": "$input.question",
+    "descriptor": {
+     "graph": "$registry.items.0.graph",
+     "budget": 800
+    }
+   },
+   "output": "field",
+   "on_error": "default",
+   "default": {
+    "text": "",
+    "event": {},
+    "items": []
+   },
+   "plain": "reading the field's context"
+  },
+  {
+   "id": "step",
+   "use": "view.review_section@2",
+   "wire": {
+    "question": "$input.question",
+    "section": "$input.section",
+    "text": "$input.text",
+    "review": "$review.text",
+    "field": "$field.text"
+   },
+   "output": "answer",
+   "plain": "grade one section of a full text"
+  }
+ ],
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "version 2: three reads (review, registry, field) before the model step (G-V4.REVIEWCTX)"
+ }
+}

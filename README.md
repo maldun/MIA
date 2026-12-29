@@ -37,7 +37,8 @@ Prerequisites:
 ### Create virtual environment (example)
 - `python3.12 -m venv <venvfolder>/mia`
 - `source <venvfolder>/mia/bin/activate`
-- `python -m pip install -r requirements.txt` (web app, chat, research and the Kokoro voice with the effect; no torch)
+- `python -m pip install --require-hashes -r requirements.lock` (web app, chat, research, the Kokoro voice with the effect and the PostgreSQL driver; no torch)
+- The research core (graphs, pipelines, skills, run log) is the package `mia_kokoro` of its own repository, [MIA-Kokoro](https://github.com/maldun/MIA-Kokoro) (MPL-2.0). The lock install fetches the one commit that `requirements.txt` names; a move to another commit is recorded in `specs/mia/core-version.md`.
 
 ### GPU for Ollama (Fedora, AMD; Ollama brings its own GPU runtime in its container, the host needs the driver and the device access):
 - `sudo usermod -a -G video $LOGNAME`
@@ -54,7 +55,7 @@ Prerequisites:
 ### Clone
 - `git clone https://github.com/maldun/MIA.git`
 - Go into MIA folder
-- Install/Check requirements in requirements.txt (`python -m pip install -r requirements.txt`)
+- Install the packages of `requirements.lock` (`python -m pip install --require-hashes -r requirements.lock`); `requirements.txt` names the direct ones
 
 ### Running as a service (podman compose)
 MIA with Ollama, SearXNG, the graph page, an HTTPS front and PostgreSQL as containers with one command (`deploy/up.sh db`), including the zipped 3D character (`deploy/up.sh character <zip>`): see `deploy/README.md`.
@@ -64,6 +65,9 @@ MIA with Ollama, SearXNG, the graph page, an HTTPS front and PostgreSQL as conta
 
 ### Scholarly sources (research, phase 1; no chat command yet)
 `python tools/scholar_check.py "your query" --until 1999-12-31 --retraction` searches OpenAlex, Crossref, PubMed and arXiv (Semantic Scholar only with `semantic_scholar_key`, its free pool is rate-limited), merges duplicates, applies the date cut-off strictly, looks up retraction notices at Crossref and shows the trust class of every work. Only the query leaves the machine (no e-mail address unless you set `scholar_email`, which gives you the faster "polite" pools of OpenAlex and Crossref). The trust numbers are in `library/source_trust.json`; your own changes go in `data/source_trust.json`. Design and status: `ui/REQUIREMENTS_RESEARCH.md`, sources: `ui/RESEARCH_FINDINGS.md`.
+
+### Known flaws in what MIA delivers
+`python tools/flaw_check.py` asks the public service [OSV](https://osv.dev) about every delivered third-party part: the packages of `requirements.lock`, the pip of the image, the vendored web libraries and the libraries built into them. It sends only each part's name, version and ecosystem, runs only when you run it and needs nothing to install. It names each flaw with the version that removes it, and what it did not check (the parts inside vis-network, the Godot engine of the character page, the native libraries inside Python packages, the Python interpreter, the system packages of the images). Exit status: 1 a flaw was found, else 2 a part was not checked or a list cannot be read, else 0. `--json` prints the report as one object.
 
 ### Configuration
 - The real configuration of a machine is `setup_cfg.json`. It is **not in version control** (a deployment on another machine would otherwise fight with the one in git at every commit). The tracked template is
@@ -83,6 +87,8 @@ MIA with Ollama, SearXNG, the graph page, an HTTPS front and PostgreSQL as conta
     - "llm_options":{"num_ctx":8192}, (ollama model options, e.g. context size)
     - "version_light":"gemma4:12b-it-qat", (optional: smaller model; switch with /light! and back with /full!, e.g. if the GPU is needed for other programs)
     - "llm_options_light":{"num_ctx":8192}, (options of the light model)
+    - "version_tiny":null, (optional: a tiny model, e.g. "llama3.2", for times of low load; switch with /tiny! and back with /light! or /full!; null = none. Chat turns and memory_write then run on it, the other skills keep their pinned models)
+    - "llm_options_tiny":{"num_ctx":8192}, (options of the tiny model; `{"num_gpu": 0}` keeps it off the GPU, it then runs on the CPU)
     - "keep_alive":"30m", (how long the model stays loaded after a request; avoids cold starts, e.g. for the hourly time check)
     - "think":false, (thinking mode of the model; leave out for model default)
     - "mode":"rocm", (gpu of Ollama: "rocm" (AMD), "nvidia" (needs nvidia-container-toolkit with CDI, see deploy/compose.nvidia.yaml) or "cpu")
@@ -200,6 +206,7 @@ The 3D character only runs in a *secure context*: on `localhost` or over HTTPS. 
     - /break! : shuts down MIA (service). Re-Start where you left of, so itś like she is on break.
     - /light! : switches to the light model (`version_light`) and unloads the full one, to free GPU memory for other programs.
     - /full! : switches back to the full model.
+    - /tiny! : switches to the tiny model (`version_tiny`) and unloads the model before; /light! or /full! switch back.
 
 
 Programm Structure

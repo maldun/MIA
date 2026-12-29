@@ -408,7 +408,8 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Target check: specified only
 - Decision: the owner's instruction in the session of 2026-11-12 (no D-number yet)
 - Sign-off: maldun, 2026-11-12
-- Status: open
+- Status: done
+- Closed: 2026-12-24, at G-V4.DEPS's Commit (A-382): the 6 alerts open on 2026-12-23 (25 on 2026-11-12) are each fixed by a version change on `goal/v4.deps`, confirmed against the owner's list on 2026-12-24; the tests of the new versions are green; verified by the Verify of G-V4.DEPS (`goals/G-V4.DEPS/verification-report.md`). GitHub closes the alerts only when the default branch holds the new versions.
 
 ## TD-81 – A skill run left `running` by a crash is shown as running after every restart
 - Kind: defer
@@ -569,11 +570,14 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about two hours (the band line, three mock cases)
 - Risk of the gap: the owner clicks a graph and nothing happens, with no hint why. Mitigation: read-only viewer, nothing is lost; the browser console shows the failed request
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.EDIT, or 2026-12-31, whichever first
-- Target check: specified only
+- Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
+- Target check: TC-GA-160 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (2), 2026-11-25
+- Closed by: G-V4.EDITPLUS, REQ-GA-045 (changed), D-608, D-783
 - Sign-off: [X]
-- Status: open
+- Closing sign-off: [x] (Mal'Dun Finsterschreck, 2026-12-13)
+- Status: done
+- Closed: 2026-12-13, at G-V4.EDITPLUS's Commit (staged by `tools/apply_merge_g_v4_editplus.sh`, installed by the owner; done with the merge of `goal/v4.editplus` into `goal/v4`, `7387efc4`): the target is built (REQ-GA-045 widened to every route, one status-band line names the failure and its reason, the picture stays) and its target check is green on `goal/v4.editplus`: TC-GA-160; verified by the Verify of G-V4.EDITPLUS (`verification-report.md`, approved by the owner 2026-12-13)
 
 ## TD-92 – An untrusted step's dashed border looks like a missing step
 - Kind: defer
@@ -584,11 +588,14 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about an hour
 - Risk of the gap: the owner mistakes an untrusted step for a broken connection or the other way round. Mitigation: the word mark and the left column
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.EDIT, or the owner's close look in Deploy if it shows the mix-up, or 2026-12-31, whichever first
-- Target check: specified only
+- Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
+- Target check: TC-GA-162, TC-GA-163 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (3), 2026-11-25
+- Closed by: G-V4.EDITPLUS, REQ-GA-027 (changed), REQ-GA-158, D-608, D-783, D-796
 - Sign-off: [X]
-- Status: open
+- Closing sign-off: [x] (Mal'Dun Finsterschreck, 2026-12-13)
+- Status: done
+- Closed: 2026-12-13, at G-V4.EDITPLUS's Commit (staged by `tools/apply_merge_g_v4_editplus.sh`, installed by the owner; done with the merge of `goal/v4.editplus` into `goal/v4`, `7387efc4`): the target is built (an untrusted step is told from a missing one by its border colour, `--danger` in both themes) and its target checks are green on `goal/v4.editplus`: TC-GA-162 (page) and TC-GA-163 (Firefox, light and dark); verified by the Verify of G-V4.EDITPLUS (`verification-report.md`, approved by the owner 2026-12-13); the owner's Firefox look at REQ-GA-158 (F-4) is done, no change wanted (`merge-request.md`)
 
 ## TD-93 – A transform step without trust hides its trust fields
 - Kind: defer
@@ -599,11 +606,14 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about an hour
 - Risk of the gap: the picture says untrusted and the column says nothing about why. Mitigation: the mark is shown
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.EDIT, or 2026-12-31, whichever first
-- Target check: specified only
+- Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
+- Target check: TC-GA-164 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (3), 2026-11-25
+- Closed by: G-V4.EDITPLUS, REQ-GA-037 (changed), D-608, D-783
 - Sign-off: [X]
-- Status: open
+- Closing sign-off: [x] (Mal'Dun Finsterschreck, 2026-12-13)
+- Status: done
+- Closed: 2026-12-13, at G-V4.EDITPLUS's Commit (staged by `tools/apply_merge_g_v4_editplus.sh`, installed by the owner; done with the merge of `goal/v4.editplus` into `goal/v4`, `7387efc4`): the target is built (the trust fields of every processing step are shown, also of a transform step without trust data of its own) and its target check is green on `goal/v4.editplus`: TC-GA-164; verified by the Verify of G-V4.EDITPLUS (`verification-report.md`, approved by the owner 2026-12-13)
 
 ## TD-94 – Answers that arrive out of order when two graphs are opened quickly
 - Kind: defer
@@ -614,11 +624,14 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about two hours (a request counter or abort per opening)
 - Risk of the gap: the list shows one graph chosen and the picture another. Mitigation: the status bar names the drawn graph
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.EDIT, or 2026-12-31, whichever first
-- Target check: specified only
+- Trigger: met: the Plan of G-V4.EDIT (D-600 (2)); carried by G-V4.EDITPLUS (D-608), closes at its merge (A-270, D-783)
+- Target check: TC-GA-161 (G-V4.EDITPLUS, staged by A-270)
 - Decision: D-502 (3), 2026-11-25
+- Closed by: G-V4.EDITPLUS, REQ-GA-021 (changed), D-608, D-783
 - Sign-off: [X]
-- Status: open
+- Closing sign-off: [x] (Mal'Dun Finsterschreck, 2026-12-13)
+- Status: done
+- Closed: 2026-12-13, at G-V4.EDITPLUS's Commit (staged by `tools/apply_merge_g_v4_editplus.sh`, installed by the owner; done with the merge of `goal/v4.editplus` into `goal/v4`, `7387efc4`): the target is built (only the graph chosen last is drawn; an answer for an earlier choice is dropped) and its target check is green on `goal/v4.editplus`: TC-GA-161; verified by the Verify of G-V4.EDITPLUS (`verification-report.md`, approved by the owner 2026-12-13)
 
 ## TD-95 – An empty toolbox reason becomes "it is in the toolbox"
 - Kind: defer
@@ -644,11 +657,14 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about an hour plus a check, once the target is decided
 - Risk of the gap: an eval or a run log shows the old runner where a stored graph was expected. Mitigation: the run record has no `graph` field then (REQ-RUN-044)
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Trigger: the Plan of G-V4.GRAPHSTORE.MIGRATION (moved from SWITCH, D-561 (4))
 - Target check: specified only
 - Decision: D-488, 2026-11-28
+- Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
-- Status: open
+- Closing sign-off: [X]
+- Status: done
+- Closed: 2026-12-01, at G-V4.GRAPHSTORE.MIGRATION's Commit (staged by `tools/apply_merge_g_v4_migration.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (T-04, REQ-RUN-062) and its target check is green on `goal/v4.graphstore.migration`: TC-RUN-062 (a stored graph that is not used is named: `graph_unused` with its reason); verified by the Verify of G-V4.GRAPHSTORE.MIGRATION, owner's verdict 2026-12-01 (D-561 (4), D-562 (5))
 
 ## TD-97 – A stored graph without its result step
 - Kind: defer
@@ -659,11 +675,14 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: under an hour plus a check
 - Risk of the gap: an edited graph answers nothing without saying why. Mitigation: no stored graph is edited before EDIT's merge
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Trigger: the Plan of G-V4.GRAPHSTORE.MIGRATION (moved from SWITCH, D-561 (4))
 - Target check: specified only
 - Decision: D-488, 2026-11-28
+- Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
 - Sign-off: [x] (Mal'Dun Finsterschreck, 2026-11-28)
-- Status: open
+- Closing sign-off: [X]
+- Status: done
+- Closed: 2026-12-01, at G-V4.GRAPHSTORE.MIGRATION's Commit (staged by `tools/apply_merge_g_v4_migration.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (T-04, REQ-RUN-064) and its target check is green on `goal/v4.graphstore.migration`: TC-RUN-064 (a stored graph without its answer step ends the run refused, naming the step, the graph and the version); verified by the Verify of G-V4.GRAPHSTORE.MIGRATION, owner's verdict 2026-12-01 (D-561 (4), D-562 (5))
 
 ## TD-98 – `tests/plain_modules.py` may no longer be needed
 - Kind: defer
@@ -689,8 +708,57 @@ Proposed on 2026-10-29 after the usability work of N-2.3 T-09 to T-11 and N-1.1 
 - Effort: about an hour plus a check, once the target is decided
 - Risk of the gap: a broken or unreachable store stops every skill run with a storage error instead of an answer. Mitigation: no Core in use gets `graph_store=` before SWITCH
 - Owner: Stefan Reiterer
-- Trigger: the Plan of G-V4.GRAPHAPI.SWITCH
+- Trigger: the Plan of G-V4.GRAPHSTORE.MIGRATION (moved from SWITCH, D-561 (4))
 - Target check: specified only
 - Decision: D-493, 2026-11-28
+- Closed by: G-V4.GRAPHSTORE.MIGRATION, REQ-RUN-062 (TD-96) / REQ-RUN-064 (TD-97) / REQ-RUN-063 (TD-99), D-561 (4), D-562 (5)
+- Sign-off: [X]
+- Closing sign-off: [X]
+- Status: done
+- Closed: 2026-12-01, at G-V4.GRAPHSTORE.MIGRATION's Commit (staged by `tools/apply_merge_g_v4_migration.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (T-04, REQ-RUN-063) and its target check is green on `goal/v4.graphstore.migration`: TC-RUN-063 (a store error does not stop the skill: the run goes on and records `store_error`); verified by the Verify of G-V4.GRAPHSTORE.MIGRATION, owner's verdict 2026-12-01 (D-561 (4), D-562 (5))
+
+## TD-120 – A record check's refusal shows only on Keep, not in the rule report while editing
+- Kind: defer
+- Requirement: HR-008 ("every refused change shall be refused with the same rules while editing and on keep") and REQ-GA-073 (its rationale: the rule report names an unknown key of a closed type) of G-V4.EDIT (Verify V-1 and V-2 of G-V4.EDIT)
+- Interim criterion: route 8 `check` reports the workflow rules only; a change that a record check refuses (for example `schema_break` for the old type's keys after a type change) is offered for Keep and then refused on Keep with `refused`, its rule and detail, which the page names while keeping the working copy (REQ-GA-067, TC-GA-059); a step with an empty `toolbox_id` is kept until G-V4.CONTEXT's REQ-GTB-067 is merged, and after that refused on Keep the same way
+- Target: route 8 also reports the record check's refusal, so the page shows it in the rule report and withholds Keep before the owner tries (a contract case of IF-104 and a page check)
+- Reason: the owner accepted V-1 and V-2 as deviations for now, to be fixed after the merge of G-V4.EDIT (D-680); route 8 is also changed by G-V4.CONTEXT (T-04, the API's context entries), so the fix is planned together with it
+- Effort: about half a day (route 8 runs the record check of the sent graph and answers its refusal beside the rules; IF-104 v3 text, both mocks and a suite case; the page shows the refusal like a broken rule)
+- Risk of the gap: the owner is offered Keep for a change that Keep refuses, or keeps a processing step without a tool until REQ-GTB-067 is merged. Mitigation: the refusal is named on Keep and nothing of the working copy is lost; nothing is stored that the record check refuses
+- Owner: Stefan Reiterer
+- Trigger: the Plan of G-V4.CONTEXT's T-04 (the API's context entries), or 2026-12-31, whichever first (met: G-V4.CONTEXT Plan step 4 part 2, 2026-11-29)
+- Target check: specified only until G-V4.CONTEXT's T-04 and T-05 build it; written as plain red checks by amendment A-230 (not as an xfail): TC-IF-104-35 (IF-104 v3 golden 17, both mocks, files and PostgreSQL), the record-check part of TC-API-070 and the TD-120 part of TC-GA-043
+- Decision: D-680, 2026-11-29; target built in G-V4.CONTEXT: D-656, 2026-11-29; Status becomes `done` at G-V4.CONTEXT's merge into `goal/v4`, with its target checks green
+- Sign-off: [X]
+- Status: done
+- Closed: 2026-11-30, at G-V4.CONTEXT's Commit (staged by `tools/apply_merge_g_v4_context.sh`, installed by the owner; done with the merge into `goal/v4`): the target is built (route 8 answers the record check's refusal as `refused`, `GraphModel.record_refusal`, the page shows it in the rule report and withholds Keep; T-04, T-05, D-656) and its target checks are green on `goal/v4.context` after the update with `goal/v4`: TC-IF-104-35 (IF-104 v3 golden 17, both mocks, files and PostgreSQL), the record-check part of TC-API-070, the TD-120 part of TC-GA-043; Verify of G-V4.CONTEXT, 2026-11-30. `Relaxed: TD-120` removed from REQ-GA-073 (N-5) and HR-008 (`specs/mia/goals/G-V4.EDIT/high-level-spec.md`)
+
+## TD-150 – The builder's prompt does not mark the document text as data (spotlighting)
+- Kind: defer
+- Requirement: NFR-25 of G-V4.BUILDER (instructions inside a document are data) and HR-009 of its high-level spec
+- Interim criterion: the builder flags instruction-like text with `check.injection_signals` before the owner reads the proposals (HR-009); the owner's confirmation is the defense (TB-context, D-523); the prompt is option 1's, unchanged, so the owner's marks carry over (D-521 (2))
+- Target: the document text in the builder's prompt is wrapped in delimiters the document cannot close (`code.untrusted_wrap`, spotlighting), as a new version of the builder's model steps, measured with a sample of its own of at least 120 per kind against NFR-23
+- Reason: wrapping changes the prompt and so the proposals; the marks of spike C, the n6 sample and samples A and B would no longer carry over (D-525 (2))
+- Effort: about a day for the prompt version plus the owner's marking of a new sample (about two hours per 120 cards)
+- Risk of the gap: instruction-like text in a document may steer what the model proposes; nothing is confirmed without the owner, and the flag names the passages first
+- Owner: Stefan Reiterer
+- Trigger: the first builder run in real use whose flag the owner finds missed or wrong, or the start of the next prompt version of the builder, whichever first
+- Target check: specified only
+- Decision: D-525 (2), 2026-11-29
+- Sign-off: [X]
+- Status: open
+
+## TD-161 – MIA's two functions sit in the core's process-wide table
+- Kind: defer
+- Requirement: HR-003
+- Interim criterion: importing MIA's registrations adds exactly `apply_rules` and `converse` to `common_operations.FUNCTIONS`; a second agent runs in a process of its own (the living MVP and test 3 of `goals/G-V4.KOKORO/validation-tests.md`)
+- Target: an agent hands its functions in at set-up and the core holds no agent's part in a module-level variable
+- Reason: the text of shipped code nodes calls them through `ops.call`; the bridge was left to a later goal (D-1027) and accepted with this record (D-1064)
+- Effort: about a day (registration of functions per agent, and the replay of recorded runs)
+- Risk of the gap: a second agent in MIA's process shares the table and could call MIA's `converse` or `apply_rules`; no such agent exists
+- Owner: Stefan Reiterer
+- Trigger: a second agent that is to run in MIA's process, or the Plan of the next goal that changes the core's registration, whichever first
+- Target check: specified only
+- Decision: D-1064, 2026-12-26
 - Sign-off: [X]
 - Status: open

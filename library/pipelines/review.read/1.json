@@ -1,0 +1,33 @@
+{
+ "id": "review.read",
+ "version": 1,
+ "title": "Read the PDF of a work",
+ "description": "Docling with pdftotext as fallback, cut into sections. The review's FullTextSource calls the same function.",
+ "goal": "Read the PDF of a work",
+ "tags": [
+  "review"
+ ],
+ "applies_to": {
+  "tasks": [
+   "review"
+  ]
+ },
+ "cost_class": "normal",
+ "result": "paper",
+ "nodes": [
+  {
+   "id": "read",
+   "use": "code.read_paper@1",
+   "wire": {
+    "path": "$input.path"
+   },
+   "output": "paper",
+   "plain": "reading the paper"
+  }
+ ],
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "G-V4.CTXQUALITY T-S1a-06: the review and the corpus recording share these steps (REQ-CTQ-042, HR-031)"
+ }
+}

@@ -42,6 +42,8 @@ def build_queries(concepts):
     """concepts: {concept: [keyword, ...]} -> {"per_keyword": {keyword: query}, "combined": text}"""
     per_keyword, groups = {}, []
     for words in concepts.values():
+        if not words:
+            continue            # an empty concept would add "()" and break the combined query
         for word in words:
             per_keyword[word] = '"%s"' % word
         groups.append("(" + " OR ".join('"%s"' % w for w in words) + ")")
@@ -320,6 +322,7 @@ class ReviewRun:
             if not self._go("read"):
                 return False
             entry["full"] = check_full(self.screen_full(work, text), text, self.criteria)
+            entry["reader_fallback"] = text.get("fallback")          # why the PDF was not read by Docling (REQ-CTQ-044)
             self._note("reading full texts", "read the full texts")
         return True
 
@@ -366,6 +369,8 @@ class ReviewRun:
             notes = [e["statement"] + " [" + e["quote"] + "]" for e in (entry["abstract"], entry["full"]) if e and e.get("statement")]
             works.append({"doi": work.get("doi"), "title": work.get("title"), "keywords": work.get("keywords", []), **final, "notes": notes,
                           "verified": entry["abstract"]["verified"] and (entry["full"] or {"verified": True})["verified"]})
+            if entry.get("reader_fallback"):
+                works[-1]["reader_fallback"] = entry["reader_fallback"]
         included = {k for w in works if w["decision"] == "include" for k in w["keywords"]}
         keywords = [{"keyword": k, "query": self.queries.get(k), "origin": self.pool.origin[k], "hits": self.hits.get(k, 0)} for k in self.pool.keywords() if k in self.hits]
         return {"keywords": keywords, "flow": flow, "works": works, "dropped": self.collected["dropped"], "by_keyword": self.collected["by_keyword"],

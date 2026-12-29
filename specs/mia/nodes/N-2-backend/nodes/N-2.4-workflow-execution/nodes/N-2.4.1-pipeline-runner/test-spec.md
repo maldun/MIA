@@ -177,7 +177,7 @@ Unchanged from `specs/mia/goals/G-V4.GRAPHAPI.RUN/test-spec.md` (with A-188 to A
 | TC-RUN-047 | REQ-RUN-045 | component | 1 | the store of TC-RUN-044 with a version 2 that has a cycle; a marker per step | the run ends `refused` naming `cycle`, `verify.single@1` and version 2; every marker was called 0 times; version 1 alone runs and calls the markers | exact counts |
 | TC-RUN-048 | REQ-RUN-046 | component | 2 | the six skills, each saved into a throw-away store; the scripted replies of REQ-WFM-058; the oracle of TR-RUN-002 | each run from the stored graph gives the answer the oracle recorded for the old runner (A-190) | 0 differences |
 | TC-RUN-050 | REQ-RUN-048 | component | 1 | verify_claim and research, each saved into a throw-away store together with its variant's graph (`verify.jury@1`, `research.baseline@1`); the scripted replies of REQ-WFM-058 | the variant run asks the store 0 times (`graph_versions` and `read_graph`), its record has no `graph`, its model calls and answer equal the same variant's without a store (A-191, A-192) | 0 differences |
-| TC-RUN-049 | REQ-RUN-047 | inspection | 0 | the import statements of `graph_run.py` and `graph_rule_set.py`, read with `ast` | only modules of the standard library, `networkx`, `graph_rule_set` and `graph_run` (A-190) | exact |
+| TC-RUN-049 | REQ-RUN-047 | inspection | 0 | the import statements of `graph_run.py`, `graph_rule_set.py`, `graph_tables.py` and `graph_rules.py`, read with `ast` | only modules of the standard library, `networkx`, `jsonschema`, `referencing` and these four (A-190, A-229) | exact |
 
 TC-RUN-016 (AC-31) stays as it is and verifies REQ-RUN-016 together with TC-RUN-041. TC-RUN-030 to 035 verify REQ-RUN-030 to 035 unchanged and are part of the regression of TC-RUN-043.
 
@@ -253,11 +253,11 @@ TC-RUN-016 (AC-31) stays as it is and verifies REQ-RUN-016 together with TC-RUN-
 - Then: each run read its stored graph once and gives the recorded answer
 - And: research, whose stored graph has 22 data steps that no step reads, answers with the value of its result step `var.answer#2`
 
-### TC-RUN-049 – The graph run stands on its own (inspection, A-190)
+### TC-RUN-049 – The graph run stands on its own (inspection, A-190, A-229)
 - Verifies: REQ-RUN-047
-- Given: the source of `graph_run.py` and `graph_rule_set.py`
+- Given: the source of `graph_run.py`, `graph_rule_set.py`, `graph_tables.py` and `graph_rules.py`
 - When: every import statement in them is read with Python's `ast` (also inside functions and `try` blocks)
-- Then: each imported module is in `sys.stdlib_module_names`, is `networkx`, or is `graph_rule_set` or `graph_run` (a relative import `from . import x` counts as `x`)
+- Then: each imported module is in `sys.stdlib_module_names`, is `networkx`, `jsonschema` or `referencing`, or is one of the four (a relative import `from . import x` counts as `x`)
 - And: a module that imports `graph_model` is reported (the sound twin of the check, TR-RUN-007)
 
 ### TC-RUN-050 – A variant run does not use the stored graph (A-191, A-192)
@@ -273,3 +273,165 @@ TC-RUN-016 (AC-31) stays as it is and verifies REQ-RUN-016 together with TC-RUN-
 - Given: the owner's host with the installed release, MP-light, a throw-away files store with verify_claim saved
 - When: verify_claim runs one claim of EV-verdicts dev
 - Then: the run ends `done` and its run record names `verify.single@1` and version 1
+
+## Test cases of G-V4.TINY (moved at the merge 2026-11-29)
+From `specs/mia/goals/G-V4.TINY/test-spec.md` (with A-280, A-281), checks unchanged; the rows are put into this file's table form, the setup and expected result taken from the scenarios below. Test file: `tests/acceptance/test_tiny_profile.py`. Their test requirements TR-TINY-001 to 005 are in `specs/mia/test-requirements.md`. The fake model server and the model names big:26b, small:12b, tiny:3b are those of TR-TINY-001. All checks are exact (TR-TINY-003).
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-RUN-052 | REQ-RUN-050 | unit | 1 | `version_tiny` tiny:3b, `llm_options_tiny` {num_ctx 4096, num_gpu 0}, `cpu_threads` 4 | profile `tiny` is tiny:3b with num_ctx 4096, num_gpu 0, num_thread 4; profile `light` unchanged | exact |
+| TC-RUN-053 | REQ-RUN-051, REQ-RUN-052 | component (web_app) | 1 | MIA on the full model, all three models configured, a fake server that records unloads; `/tiny!`, then `/light!` and `/full!` from tiny | `Switched to tiny model (tiny:3b).`, tiny:3b current, big:26b unloaded once; from tiny each way back unloads only tiny:3b, once | exact |
+| TC-RUN-054 | REQ-RUN-053 | component | 1 | MIA on the full model, no `version_tiny`; `/tiny!` | `No tiny model configured!`, big:26b stays, no unload | exact |
+| TC-RUN-055 | REQ-RUN-054 | unit | 1 | the command list of the chat service | exactly one `/tiny!` entry, confirmation required, a description | exact |
+| TC-RUN-056 | REQ-RUN-055 | component | 1 | MIA switched to tiny; the chat status asked | `model` tiny:3b, `profile` tiny | exact |
+| TC-RUN-057 | REQ-RUN-056, REQ-RUN-057 | unit, component | 1 | a fake server holding only big:26b; start with and without `version_tiny`; the environment of a run | small:12b and tiny:3b pulled in this order (without `version_tiny` only small:12b); digests asked for big:26b, small:12b, tiny:3b, in this order, each once | exact |
+| TC-RUN-058 | REQ-RUN-058 | component | 1 | MIA switched to tiny; a chat turn (inspection of the expression and time-update call sites in Verify) | the chat call names tiny:3b with num_gpu 0 in its options | exact |
+| TC-RUN-059 | REQ-RUN-059 | component | 1 | MIA switched by `/tiny!`, `/light!`, `/full!`; the memory of "I live in Graz." written each time | tiny:3b (options with num_gpu 0) in tiny mode, small:12b in light and in full mode | exact |
+| TC-RUN-060 | REQ-RUN-060 | component | 1 | MIA switched to tiny; the skill summarize (profile light) | its first model call names small:12b | exact |
+
+The check of A-282 (REQ-RUN-050, `default_profile` `tiny`) is the agent's unit test `tests/test_tiny_profile_edges.py::test_tiny_can_be_the_default_profile` (not protected, D-814 (2)).
+
+## Edge inputs of G-V4.TINY
+| Requirement | Edge | Test ID | Expected result |
+|---|---|---|---|
+| REQ-RUN-053 | no `version_tiny` | TC-RUN-054, TC-RUN-057 (pull part) | no switch, no pull of a tiny model |
+| REQ-RUN-051 | `/tiny!` while already on tiny | agent's unit test (T-01) | same model, no unload (`set_profile` unloads only on a change) |
+| REQ-RUN-050 | `llm_options_tiny` missing | agent's unit test (T-01) | the profile has no options apart from `num_thread` |
+| REQ-RUN-050 | `default_profile` `tiny` | `test_tiny_can_be_the_default_profile` (A-282) | starts on tiny:3b, profile `tiny` |
+
+## Smoke tests of G-V4.TINY (run in Phase 6, target environment)
+| Test ID | Verifies | Target | Conditions | Expected result |
+|---|---|---|---|---|
+| SMOKE-RUN-002 | REQ-RUN-050, REQ-RUN-051, REQ-RUN-058, REQ-RUN-059 | the owner's host, the deployed stack, real Ollama (TR-TINY-004) | `version_tiny` llama3.2, `structured_memory` on, gemma4:12b-it-qat loaded; then the CPU step with `"num_gpu": 0` | see the scenario below |
+
+## Informative runs of G-V4.TINY (no pass or fail)
+| Test ID | Verifies | Stage | Setup | Result |
+|---|---|---|---|---|
+| INFO-MEM-TINY | – (no criterion, D-810 (3), (5)) | 3 | `tools/memory_dev_run.py`, 21 dev cases, 3 repeats, MP-light and MP-tiny (TR-TINY-005) | both tables in `specs/mia/goals/G-V4.TINY/implementation-log.md` |
+
+## Scenarios (G-V4.TINY, approved by the owner 2026-11-29, D-812; A-281)
+### TC-RUN-052 – The tiny profile from its own keys
+- Verifies: REQ-RUN-050
+- Given: a configuration with `version` big:26b, `version_light` small:12b, `version_tiny` tiny:3b, `llm_options_tiny` {num_ctx 4096, num_gpu 0}, `cpu_threads` 4
+- When: MIA builds its model profiles
+- Then: the profile `tiny` is tiny:3b with num_ctx 4096, num_gpu 0 and num_thread 4
+- And: the profile `light` is small:12b with num_ctx 8192 and num_thread 4, as before
+
+### TC-RUN-053 – To tiny and back
+- Verifies: REQ-RUN-051, REQ-RUN-052
+- Given: MIA on the full model, all three models configured, a fake model server that records unloads
+- When: a user sends `/tiny!` (confirmed)
+- Then: the note says `Switched to tiny model (tiny:3b).`, the shared model is tiny:3b, and the full model was unloaded once
+- And: from tiny, `/light!` makes small:12b current and `/full!` makes big:26b current, each unloading only tiny:3b, once
+
+### TC-RUN-054 – No tiny model configured
+- Verifies: REQ-RUN-053
+- Given: MIA on the full model, no `version_tiny`
+- When: a user sends `/tiny!`
+- Then: the note says `No tiny model configured!`, the model stays big:26b, nothing is unloaded
+
+### TC-RUN-055 – Listed and confirmed
+- Verifies: REQ-RUN-054
+- Given: the command list of the chat service
+- When: the `/tiny!` entries are counted
+- Then: there is exactly one, it needs a confirmation, and it has a description
+
+### TC-RUN-056 – The header names the tiny model
+- Verifies: REQ-RUN-055
+- Given: MIA switched to tiny
+- When: the page asks for the chat status
+- Then: `model` is tiny:3b and `profile` is tiny
+
+### TC-RUN-057 – Pulled at start, named in the run record
+- Verifies: REQ-RUN-056, REQ-RUN-057
+- Given: a model server holding only big:26b
+- When: MIA starts with all three models configured
+- Then: small:12b and tiny:3b are pulled, in this order; without `version_tiny` only small:12b
+- And: the environment of a run asks digests for big:26b, small:12b, tiny:3b, in this order, each once
+
+### TC-RUN-058 – A chat turn in tiny mode
+- Verifies: REQ-RUN-058
+- Given: MIA switched to tiny
+- When: a chat turn is sent
+- Then: the model server receives model tiny:3b with num_gpu 0 in its options
+
+### TC-RUN-059 – memory_write follows tiny mode
+- Verifies: REQ-RUN-059
+- Given: MIA switched by `/tiny!`, then `/light!`, then `/full!`
+- When: the memory of the message "I live in Graz." is written each time
+- Then: the model call names tiny:3b in tiny mode and small:12b in light and in full mode
+- And: in tiny mode its options carry num_gpu 0 (D-811 (1): memory_write must not load the tiny model onto the GPU when the owner keeps it on the CPU)
+
+### TC-RUN-060 – Skills keep their pinned model
+- Verifies: REQ-RUN-060
+- Given: MIA switched to tiny
+- When: the skill summarize (profile light) runs
+- Then: its first model call names small:12b
+
+### SMOKE-RUN-002 – `/tiny!` on the owner's host
+- Verifies: REQ-RUN-051, REQ-RUN-058, REQ-RUN-059
+- Given: the deployed stack with `version_tiny` llama3.2 and `structured_memory` on, gemma4:12b-it-qat loaded
+- When: the owner sends `/tiny!`, confirms, and writes "I live in Graz."
+- Then: `ollama ps` shows llama3.2 and no gemma4 model, the header shows llama3.2, the answer comes, and the Memory tab gets at most the record "lives in Graz"
+- And: after `/light!`, `ollama ps` shows gemma4:12b-it-qat and no llama3.2
+- And (CPU step, D-811 (2)): with `"num_gpu": 0` in `llm_options_tiny` of `deploy/setup_cfg.local.json` and MIA restarted, `/tiny!` and one message with `structured_memory` on leave `ollama ps` showing llama3.2 at `100% CPU` and no gemma4 model; the local setting is removed afterwards
+
+### INFO-MEM-TINY – memory_write on MP-tiny beside MP-light (informative)
+- Verifies: – (feedback for the owner, D-810 (5); no pass or fail)
+- Given: the 21 dev cases of `specs/mia/eval-drafts/memory_sample.jsonl` (owner-labelled, T-04), 3 repeats, MP-light and MP-tiny
+- When: `tools/memory_dev_run.py` runs once per pin
+- Then: both per-case tables and totals are written beside each other into the implementation log; the holdout is not read
+
+## Test cases of G-V4.GRAPHSTORE.MIGRATION (moved at the merge 2026-12-01)
+Unchanged from `specs/mia/goals/G-V4.GRAPHSTORE.MIGRATION/test-spec.md` (with A-240 to A-245); their test requirements TR-MIGRATION-001 to 012 go into `specs/mia/test-requirements.md` by the owner's script `tools/apply_merge_g_v4_migration.sh`. All checks are exact; no check needs a model. The numbering of the check of REQ-RUN-065 is TC-RUN-065 (renumbered, D-582, A-246).
+
+| Test ID | Verifies | Level | Stage | Setup / inputs | Expected result | Limit / tolerance |
+|---|---|---|---|---|---|---|
+| TC-RUN-065 | REQ-RUN-065 | component | 2 | the app's Core built by the app's own start function on a throw-away files store holding the imported verify_claim graph (TR-MIGRATION-008); scripted replies | verify_claim runs from the stored graph; its run record has `graph` `verify.single@1` and `graph_version` 1 | exact |
+| TC-RUN-061 | REQ-RUN-061 | component | 1 | an empty store; chat; a variant run of verify_claim with `verify.jury@1`; verify_claim with its stored graph | chat: `graph_unused` `{reason: none_stored}`, no `graph`; variant: `{reason: variant}`; stored: no `graph_unused` | exact |
+| TC-RUN-062 | REQ-RUN-062 | component | 1 | (a) a stored graph with an `ask_user` step, run with `ask`; (b) a stored verify_claim graph whose pipeline is made unconvertible in a test library copy | (a) `graph_unused` `{reason: ask_user, graph: <id>, version: 1}`; (b) `{reason: not_convertible, graph: verify.single@1, version: 1}`; both runs end as on the old path | exact |
+| TC-RUN-063 | REQ-RUN-063 | component | 1 | a store whose `graph_versions` raises `StorageError("unavailable")`; (A-244) one whose `graph_versions` raises `ConnectionError` (a driver error); (A-245) a sound store and a library whose lookup of the pipeline fails (an error that is no LibraryError) once the run's own pipeline lookup is done; verify_claim; scripted replies | each run ends `done` with the answer of the path without a stored graph; `graph_unused` `{reason: store_error, detail: unavailable}`; RUN's TD-99 pin in `tests/test_core_stored_graph.py` replaced; (A-245) the run raises the library's error, no `store_error` recorded, no model or tool call | exact |
+| TC-RUN-064 | REQ-RUN-064 | component | 1 | the stored verify_claim graph saved again without its answer step (version 2); a scripted model counting calls; tools counting calls | status `refused`; error names the step ID, `verify.single@1` and `version 2`; 0 model calls, 0 tool calls | exact counts |
+
+## Edge inputs of G-V4.GRAPHSTORE.MIGRATION
+| Requirement | Edge | Test ID | Expected result |
+|---|---|---|---|
+| REQ-RUN-063 | a store error other than `not_found`; a driver error that is no StorageError (A-244); an error of the library's lookup, not of the store (A-245) | TC-RUN-063 | the run goes on, the error recorded (`unavailable` for the driver error); the library's error raises |
+
+## Scenarios (G-V4.GRAPHSTORE.MIGRATION)
+### TC-RUN-065 – The app runs a skill from its stored graph
+- Renumbered from TC-RUN-060 (D-582, A-246: G-V4.TINY holds TC-RUN-060)
+- Verifies: REQ-RUN-065
+- Given: a throw-away files store with the imported verify_claim graph; the app's Core built by the app's own start function; scripted replies
+- When: verify_claim runs
+- Then: it runs from the stored graph
+- And: its run record has `graph` `verify.single@1` and `graph_version` 1
+
+### TC-RUN-061 – A run without a stored graph says so
+- Verifies: REQ-RUN-061
+- Given: an empty store; chat; a variant run of verify_claim with `verify.jury@1`; verify_claim with its stored graph
+- When: each runs
+- Then: chat's record has `graph_unused` `{reason: none_stored}` and no `graph`; the variant's has `{reason: variant}`
+- And: the run from the stored graph has no `graph_unused`
+
+### TC-RUN-062 – A stored graph that is not used is named
+- Verifies: REQ-RUN-062
+- Given: (a) a stored graph with an `ask_user` step; (b) a stored verify_claim graph whose pipeline no longer converts in a test copy of the library
+- When: (a) runs with `ask` given; (b) runs
+- Then: (a) records `graph_unused` `{reason: ask_user, graph: <id>, version: 1}`; (b) `{reason: not_convertible, graph: verify.single@1, version: 1}`
+- And: both runs end as on the path without a stored graph
+
+### TC-RUN-063 – A store error does not stop the skill
+- Verifies: REQ-RUN-063
+- Given: a store whose lookup of versions raises `StorageError("unavailable")`; verify_claim; scripted replies
+- When: verify_claim runs
+- Then: it ends `done` with the answer of the path without a stored graph
+- And: its record has `graph_unused` `{reason: store_error, detail: unavailable}`; the same holds when the lookup raises `ConnectionError`, as a database driver does (A-244)
+- And (A-245): when the store is sound but the library's lookup of the skill's pipeline fails during the stored-graph lookup (after the run's own pipeline lookup), the run raises the library's error, records no `store_error`, and makes no model or tool call
+
+### TC-RUN-064 – A stored graph without its answer step is refused
+- Verifies: REQ-RUN-064
+- Given: the stored verify_claim graph saved again without its answer step (version 2); a model and tools that count their calls
+- When: verify_claim runs
+- Then: the run ends `refused` with an error naming the step ID, `verify.single@1` and `version 2`
+- And: the model and the tools were called 0 times

@@ -45,7 +45,7 @@ package MIA_Common {
     /* Attached to parts: where the element lives in the repository and how far it is built. */
     metadata def Implementation {
         attribute status : ImplementationStatus;
-        attribute modules : String[0..*];   // file names relative to the repository root
+        attribute modules : String[0..*];   // file names relative to the repository root; a name with the prefix MIA-Kokoro: is a file of the core (REPO T-23)
     }
 
     /* Attached to requirements: where the requirement comes from, how it is verified. */
@@ -155,31 +155,96 @@ package MIA_Architecture {
         in item request : GraphApiRequest;
         out item answer : GraphApiAnswer;
     }
+    // G-V4.EDIT, A-210: IF-104 v3 adds routes 12 `kinds`, 13 `toolbox` and 14 `copy-step` on the same link. G-V4.EDITPLUS builds route 14
+    // and, by joint amendment (D-673, D-794; drafted as A-270), corrects golden 11 and 12 and adds the answer key `copy` of routes 9, 10, 11, 14
     interface def GraphApiLink {
         end serverSide : GraphApiPort;
         end pageSide : ~GraphApiPort;
+    }
+    // IF-106 (A-291, contracts/IF-106-builder-routes.md): one build route for the builder's command and the editor's 'Build from file'
+    item def BuildRequest { attribute fileName : String; attribute graphId : String; attribute model : String; }
+    item def BuildAnswer { doc /* A run id, the state of a build, or its result (IF-107) with the new version of the context graph, or a refusal. */ }
+    port def BuildPort {                          // seen from the backend
+        in item request : BuildRequest;
+        out item answer : BuildAnswer;
+    }
+    interface def BuildRouteLink {
+        end serverSide : BuildPort;
+        end clientSide : ~BuildPort;
+    }
+    // IF-107 (A-291, contracts/IF-107-builder-result.md): the record of a builder run, from the builder's workflow to the build route
+    item def BuilderRunRecord { doc /* Proposals with passages, refused proposals with reasons, matches, limit, flag, unmeasured kinds, model and version. */ }
+    port def BuilderResultPort { out item record : BuilderRunRecord; }
+    interface def BuilderResultLink {
+        end builderSide : BuilderResultPort;
+        end serverSide : ~BuilderResultPort;
+    }
+
+    // ---------------------------------------------------------------- the core MIA-kokoro (G-V4.KOKORO, planned: D-961 to D-966, A-321, A-325)
+    // Adopted from specs/mia/goals/G-V4.KOKORO/architecture-preview.sysml (KOKORO_Preview_Cut, D-969) with the IF numbers of the register.
+    // One port def per new boundary interface, seen from the provider; the interfaces of today that end up inside the core stay as they are.
+    item def KokoroRequest;
+    item def KokoroAnswer;
+    port def CoreSetupPort         { in item request : KokoroRequest; out item answer : KokoroAnswer; }   // IF-406: an agent's settings in, the core's services out
+    port def AgentRegistrationPort { in item request : KokoroRequest; }                                   // IF-407: an agent's tables, functions, scorers, texts
+    port def ContextGraphsPort     { in item request : KokoroRequest; out item answer : KokoroAnswer; }   // IF-408: build, confirm, read context graphs
+    port def ModelAccessPort       { in item request : KokoroRequest; out item answer : KokoroAnswer; }   // IF-409: profiles as a value, the turn queue
+    port def AccessCheckPort       { in item request : KokoroRequest; out item answer : KokoroAnswer; }   // IF-410 v2: provided by the agent, asked by the graph web part
+    port def DatabaseServerPort    { in item request : KokoroRequest; out item answer : KokoroAnswer; }   // IF-411: the shared database server, outside every agent (D-971)
+    interface def CoreSetupLink   { end provider : CoreSetupPort;   end consumer : ~CoreSetupPort; }
+    interface def AgentRegistrationLink { end provider : AgentRegistrationPort; end consumer : ~AgentRegistrationPort; }
+    interface def ContextGraphsLink     { end provider : ContextGraphsPort;     end consumer : ~ContextGraphsPort; }
+    interface def ModelAccessLink       { end provider : ModelAccessPort;       end consumer : ~ModelAccessPort; }
+    interface def AccessCheckLink { end provider : AccessCheckPort; end consumer : ~AccessCheckPort; }
+
+    part def KokoroGraphWebPart {
+        doc /* Optional (D-963, FR-120): the graph and build routes and the graph app pages. Takes the agent's access check as one object
+               `access` (IF-410 v2) and keeps no accounts, passwords or sessions (REQ-KOK-026 to 030). Today: graph_api_v2.py with MIA's session guard (FOLDER T-17). */
+        port accessCheck : ~AccessCheckPort;
+    }
+    part def KokoroCore {
+        doc /* MIA-kokoro: the core that knows nothing of MIA and of her web interface (D-961). The store and its tables, model access,
+               workflow management with the edit semantics, execution with toolbox and sandbox, the context-graph builder, the evaluation
+               harness and the optional graph web part. Built by one call from an agent's settings (IF-406); agents register their parts (IF-407).
+               Today its modules are still woven into MIA's (findings 1 to 9); SEAMS cuts the seams, FOLDER makes the package mia_kokoro, REPO its repository. */
+        port setup : CoreSetupPort;
+        port registration : AgentRegistrationPort;
+        port context : ContextGraphsPort;
+        port modelAccess : ModelAccessPort;
+        port accessCheck : ~AccessCheckPort;
+        port databaseServer : ~DatabaseServerPort;
+        part services {
+            doc /* The core's services without HTTP (IF-406 Services): store and tables, model access, workflows and graphs with the edit
+                   semantics, toolbox and sandbox, runs, context graphs, evaluation. Today spread over N-2.3, N-2.4, N-3, N-4.1 and N-6 (reuse map). */
+        }
+        part graphWeb : KokoroGraphWebPart;
+        bind accessCheck = graphWeb.accessCheck;
     }
 
     // ---------------------------------------------------------------- the system
 
     part def ContextGraphBuilder {
-        doc /* Target (iteration 2, FR-41, FR-42; its own standalone node N-6, decided 2026-11-04): builds up context graphs from runs and
-               reviews, documents the owner adds, web research results and manual editing. Items derived by a model start as
-               proposals with source and quote; steps read only confirmed items (TB-context). */
-        part contextStore {
-            doc /* The context graphs as typed directed graphs (categories and edge types as JSON schemas); several workflows may share one. */
+        doc /* Target (iteration 2, FR-41, FR-42; node N-6, D-520, A-290, A-291): builds up context graphs from documents the owner
+               adds (runs, reviews and web results later, D-381). No container and no page of its own (D-520, D-534): its workflow
+               `context.build` and node types (N-6.1) run on the pipeline runner in the backend container; its command (N-6.2) posts files
+               to the build route of IF-106, which the editor's 'Build from file' uses too. A build saves the proposals as items marked
+               proposed in a new version of the chosen context graph; the owner confirms them in the editor; steps read only items without
+               the mark, through the read stage `code.read_context` (TB-context, D-529). */
+        port resultOut : BuilderResultPort;       // IF-107: the record of a builder run
+        port buildPort : ~BuildPort;              // IF-106: the command is a client of the build route
+        part workflow {
+            doc /* N-6.1: the stored workflow `context.build` and its node types: read, flag, chunk, a map with the two model steps and the
+                   checks, merge duplicates, collect (REQ-CGB-001 to 032; option 1 of spike C ported unchanged, D-525). */
             @Implementation { :>> status = ImplementationStatus::proposed; }
-            @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
-        part proposer {
-            doc /* Model step that proposes nodes and edges from untrusted text; it can only propose. */
+        part readStage {
+            doc /* N-6.1: the library node `code.read_context`: the confirmed items of the graph named in a step's `descriptor.context`,
+                   best word overlap first, within the budget, never an item marked proposed (REQ-CGB-033 to 038). */
             @Implementation { :>> status = ImplementationStatus::proposed; }
-            @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
-        part confirmation {
-            doc /* The owner confirms or rejects proposals before steps may read them. */
+        part command {
+            doc /* N-6.2: `tools/build_context.py <files or folder>` (REQ-CGB-039 to 043). */
             @Implementation { :>> status = ImplementationStatus::proposed; }
-            @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
     }
 
@@ -208,6 +273,7 @@ package MIA_Architecture {
         part persistence : Persistence;
         part operation : OperationLayer;
         part contextGraphBuilder : ContextGraphBuilder;
+        part kokoro : KokoroCore;               // G-V4.KOKORO (planned): the core as its own part; today's parts above still hold its code
 
         // boundary ports are delegated to the parts that own the conversation
         bind chat = webApp.chat;
@@ -222,7 +288,16 @@ package MIA_Architecture {
         interface eventsFromRuntime : EventLink connect taskRuntime.events to observability.sink;
         interface eventsFromResearch : EventLink connect research.events to observability.sink;
         interface graphApiLink : GraphApiLink connect webApp.graphPort to graphApp.graphPort;   // IF-104 v2 (G-V4.VIEW)
+        interface buildLinkCommand : BuildRouteLink connect webApp.buildPort to contextGraphBuilder.buildPort;   // IF-106 (G-V4.BUILDER)
+        interface buildLinkEditor : BuildRouteLink connect webApp.buildPort to graphApp.buildPort;               // IF-106 (G-V4.BUILDER)
+        interface builderResultLink : BuilderResultLink connect contextGraphBuilder.resultOut to webApp.builderResultIn;   // IF-107 (G-V4.BUILDER)
         interface eventsFromVerification : EventLink connect verifier.events to observability.sink;
+        interface coreSetupLink : CoreSetupLink connect kokoro.setup to webApp.coreSetup;                  // IF-406 (G-V4.KOKORO)
+        interface accessCheckLink : AccessCheckLink connect webApp.accessCheck to kokoro.accessCheck;      // IF-410 v2 (G-V4.KOKORO)
+        interface registrationLink : AgentRegistrationLink connect kokoro.registration to webApp.registration;   // IF-407 (A-376)
+        interface contextGraphsLink : ContextGraphsLink connect kokoro.context to webApp.contextGraphs;            // IF-408 (A-376)
+        interface modelAccessLink : ModelAccessLink connect kokoro.modelAccess to webApp.modelAccess;              // IF-409 (A-376)
+        interface chatModelLink : ModelAccessLink connect kokoro.modelAccess to conversation.modelAccess;          // IF-409 (A-376)
     }
 
     /* The single instance used by the allocation and by the context. */
@@ -297,6 +372,13 @@ package MIA_Architecture {
         port chat : ChatPort;
         port expression : ExpressionPort;
         port graphPort : GraphApiPort;
+        port buildPort : BuildPort;                // IF-106 (A-291)
+        port builderResultIn : ~BuilderResultPort; // IF-107 (A-291)
+        port accessCheck : AccessCheckPort;        // IF-410 v2 (G-V4.KOKORO, planned): MIA's owner check, handed to the core's graph web part
+        port coreSetup : ~CoreSetupPort;           // IF-406 (G-V4.KOKORO, planned): web_app.py builds the core's services through the set-up (T-05)
+        port registration : ~AgentRegistrationPort; // IF-407 (A-376): MIA's tables, functions, scorers and texts
+        port contextGraphs : ~ContextGraphsPort;    // IF-408 (A-376)
+        port modelAccess : ~ModelAccessPort;        // IF-409 (A-376)
 
         part chatService {
             doc /* chat_send, stop, queue of one, background exchange, deltas, rate limit. */
@@ -336,15 +418,53 @@ package MIA_Architecture {
         }
         part graphApi {
             doc /* The workflow and graph API for the graph app (IF-104 over HTTP) on the workflow library (IF-203), behind the session guard (N-2.1 T-04). */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web/graph_api.py"); }
         }
         part graphApiV2 {
             doc /* Target (G-V4.VIEW, REQ-API-018 to 051): IF-104 v2 under /api/v2 beside v1, a Flask blueprint in graph_api_v2.py (all eleven routes since T-06;
                    entry create_app(backend, accounts_store, store, allowed_origins), REQ-API-030), adapted from the prototype's graph_proto_app.py (R5)
                    on CORE's GraphModel. Reads (list, graph, versions, arrangement, changes, store, me) for every session; check, save, restore and
                    arrangement writes for the owner only; the store (files or PostgreSQL) named by the store setting; a refused save names the
-                   broken rule (IF-301 v4 of RULES); the record of changes derived, checked and written once. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_api_v2.py"); }
+                   broken rule (IF-301 v4 of RULES); the record of changes derived, checked and written once.
+                   G-V4.CONTEXT (built in T-04): the context entry of the `kinds` answer of IF-104 v3 (graph_profiles.py, REQ-API-067; it
+                   supersedes REQ-API-072) and the header fields `categories`, `relations`, `budget` in the graph body of check and save (A-226,
+                   REQ-API-068); route 8 `check` answers, when no rule breaks, the record check's refusal as `refused` {"rule", "detail"}
+                   from GraphModel.record_refusal, so the page withholds Keep before Keep refuses (TD-120's target, D-656, IF-104 v3 golden
+                   17, A-230); the route itself, `change_header` and restore with the rule report are G-V4.EDIT's (A-210, D-646 (1)).
+                   G-V4.EDIT (target, IF-104 v3, A-210): route 12 `kinds` from a profile table beside the registry of kinds (the workflow
+                   entry with its field lists until IF-301 v6, D-614 (2); a kind without a profile and, until CONTEXT, `context` not
+                   editable), route 13 `toolbox`, one guard `unknown_kind` / `not_editable` on save and restore before any other check of
+                   the body, header fields refused for a workflow graph, `change_header` entries derived and required in the editor's list
+                   (REQ-API-069 to 078). Routes 12 and 13 built in T-01 (profile table in graph_profiles.py); guard (reading
+                   graph_profiles.kinds_answer(), ASM-12), header fields and `change_header` built in T-02. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web/graph_api_v2.py", "MIA-Kokoro:graph_profiles.py"); }
+        }
+        part copyStepRoute {
+            doc /* Target (G-V4.EDITPLUS, HR-003 to HR-005, FR-94): route 14 `copy-step` of IF-104 v3 (A-210) beside the other routes of
+                   graph_api_v2.py: after session, `Origin` and owner the kinds of both graphs first (`kinds_differ` with both kinds, then
+                   `unknown_kind`, `not_editable`), then the body (`invalid`, `same_graph`, `not_found` step, `name_taken`); the step of the
+                   source's version (`version`, default the current one) copied deep and without connections under `name` (default the
+                   step's ID) into a new version of the target authored by the account, with one record of kind `editor` holding one
+                   `add_step` entry; the target with the step checked by the rules of its kind and route 8's record check as route 9 does
+                   (`rules_broken`, `refused`; the record check is G-V4.CONTEXT's, D-656); the source graph gets no version; every
+                   refusal writes nothing (REQ-API-096 to 100). Golden 11 and 12 copy `step.write` of `cp2.multi` after the joint
+                   amendment of D-673 (REQ-API-101, D-800). Adapted from the prototype's copy-step route (reuse map R5). Built in
+                   T-01: GraphWriter.copy_step and the route `copy_step` of graph_api_v2.py, kept through route 9's `_keep`. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web/graph_api_v2.py"); }
+        }
+        part liveStoreWrites {
+            doc /* Target (G-V4.EDITPLUS, HR-007 to HR-009, FR-95): the write path of the write routes 9 `save`, 10 `restore`, 11
+                   `save_arrangement` and 14 `copy_step` while a copy is set (REQ-API-060): every write goes to the live store and none to
+                   the copy directly (REQ-API-066 as changed); after a successful write the written graph is moved into the copy with
+                   N-3.1's `move_graph` under the copy's lock before the answer (D-787), and the answer carries the key `copy`: `"moved"`,
+                   or `"behind"` when the move did not run (the lock held by a sync, a conflict), the write standing in the live store
+                   and the next sync carrying it, one log line naming the graph and why; no key without a copy (REQ-API-102, 103; the key
+                   by joint amendment of IF-104 v3, D-794); while the live store does not answer every write route answers 503
+                   `store_unreachable` and neither store is written, reads go on from the copy (REQ-API-104). N-3.1's move and sync are
+                   used unchanged (TRANSFER). Behaviour: MIA_Behavior::LiveStoreWrite. Built in T-02: `kept` and `_moved` of
+                   graph_api_v2.py (move_graph looked up in graph_store_transfer when called), a files live store whose folder is
+                   missing answered as not reachable in `_opened`; web_app.py hands MIA's log to the blueprint. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web/graph_api_v2.py", "web_app.py"); }
         }
         part variantStore {
             doc /* Target: character variants as data (shown or hidden parts, colours), stored like presets; a workflow names one, the chat has the default. */
@@ -357,47 +477,173 @@ package MIA_Architecture {
                and edits each node and edge as a JSON dictionary on the shared database. Text data only.
                G-V4.VIEW: the whole frame of the owner's layout (D-425) in the main app's look (D-431), read-only, through IF-104 v2 only (HR-002). */
         port graphPort : ~GraphApiPort;
+        port buildPort : ~BuildPort;               // IF-106: 'Build from file' in the editor (A-291, D-534)
         part pageFrame {
             doc /* Target (G-V4.VIEW): top band, left column, picture, actions, history and replay row, graph status; the areas of EDIT, REPLAY
                    and RUN present and empty, each with one quiet line; the main app's tokens.css copied unchanged and kept identical by a check,
-                   own styles only from its tokens; light and dark; keyboard reach; no outside request; the page sends only GET (REQ-GA-012 to 016, 022, 041 to 043). */
+                   own styles only from its tokens; light and dark; keyboard reach; no outside request; the page sends only GET (REQ-GA-012 to 016, 022, 041 to 043).
+                   G-V4.EDITPLUS (target, TD-91, HR-010): a route that fails other than by "not logged in" or "store does not answer", or does
+                   not answer at all, is named with its reason in one status-band line and the picture and places stay (REQ-GA-045 as changed). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/index.html", "graph_app/app.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/graph.css", "graph_app/tokens.css"); }
         }
         part graphList {
-            doc /* Target (G-V4.VIEW): the list of stored graphs with kind, the filter by name or description, the store shown read-only, opening a graph in its current version (REQ-GA-017 to 021, 023). */
+            doc /* Target (G-V4.VIEW): the list of stored graphs with kind, the filter by name or description, the store shown read-only, opening a graph in its current version (REQ-GA-017 to 021, 023).
+                   G-V4.EDITPLUS (target, TD-94, HR-011): only the graph chosen last is drawn, an answer for an earlier choice dropped (REQ-GA-021 as changed). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/viewer.js", "graph_app/list-filter.js", "graph_app/store-note.js"); }
         }
         part graphView {
             doc /* Node-and-edge view with a vendored graph library (plain HTML and JavaScript, no build step).
                    G-V4.VIEW: every step and connection, what cannot be drawn, kinds and attention marks, text as text, the saved arrangement or
-                   physics with a fixed seed and solver, moved steps stay, the layered reset, the settings in one place (REQ-GA-024 to 035). */
+                   physics with a fixed seed and solver, moved steps stay, the layered reset, the settings in one place (REQ-GA-024 to 035).
+                   G-V4.EDITPLUS (target, TD-92, HR-012): an untrusted step drawn with a solid `--danger` border of 2 px, a missing step with a
+                   dashed `--text-muted` border, also in the hexagon renderer (drawing.js, step-marks.js; REQ-GA-158, REQ-GA-027 as changed). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/drawing.js", "graph_app/adapter.js", "graph_app/step-marks.js", "graph_app/problems.js", "graph_app/arrangement.js", "graph_app/settings.js", "graph_app/vendor"); }
         }
         part detailsColumn {
-            doc /* Target (G-V4.VIEW): the left column: content of the selected step or connection as read-only fields and stored text, trust and lifecycle in words, empty when nothing is selected (REQ-GA-036, 037, 044). */
+            doc /* Target (G-V4.VIEW): the left column: content of the selected step or connection as read-only fields and stored text, trust and lifecycle in words, empty when nothing is selected (REQ-GA-036, 037, 044).
+                   G-V4.EDITPLUS (target, TD-93, HR-013): the five trust fields of every processing or loop-controlling step, also without
+                   trust data of its own, a missing field shown as "none" (panel.js; REQ-GA-037 as changed). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/viewer.js", "graph_app/panel.js"); }
         }
         part historyList {
             doc /* Target (G-V4.VIEW): the versions of the open graph newest first, an earlier version shown read-only with its number and time, previous and next (REQ-GA-038 to 040). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/viewer.js", "graph_app/history.js"); }
         }
+        part contextEditing {
+            doc /* G-V4.CONTEXT, on G-V4.EDIT's editor core, D-631: the context profile in the editor (step types from the
+                   header, a source note on every item, only the relations the two ends allow), the header edited as JSON text and copied
+                   from another context graph in the working copy, shape, colour and name per category from a page-side table with its
+                   legend, every piece of context content put in as text (REQ-GA-046 to 055). Content: ContextGraphContent.
+                   Built so far (T-05): in edit-model.js the profile for the working copy (profileFor: types from the header's categories
+                   with their fields, then the source note; text fields multi-line, D-659), relationsBetween and connectionFields (the
+                   relation choice of the two ends), the header fields in the working copy, setHeader and copyDefinitions with their
+                   change_header entries; in edit-panel.js the header part (JSON text, copy from another graph of the kind) and the
+                   textarea of a multi-line field; in editor.js their wiring (type choice and relation choice recomputed, the connect
+                   note, the header text following undo, copyDefinitions of the controller) and route 8's `refused` in the rule report
+                   with Keep withheld (D-656, TD-120); copyDefinitions brings the categories a copied relation needs along (D-856).
+                   T-06: the page-side look table (context-look.js LOOK, a default), the look of a context step (step-marks.js lookOf, read
+                   for the kind context only) in the picture (adapter.js: shape, colour, label "<ID>\n<category name>") and its colour
+                   in the drawing (drawing.js, the border); the legend (legend.js: the categories of a context graph, the step types of a
+                   workflow graph after D-658, none for another kind) over the picture (viewer.js, graph.css); names put in as text only.
+                   T-07: copyDefinitions brings no category whose name the header has under another ID, the copy message names the
+                   clash (D-858). Built (D-859 (2), set at CONTEXT's Commit after Verify); graph.css holds the legend's rules. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/edit-model.js", "graph_app/edit-panel.js", "graph_app/editor.js", "graph_app/context-look.js", "graph_app/legend.js", "graph_app/adapter.js", "graph_app/step-marks.js", "graph_app/drawing.js", "graph_app/viewer.js", "graph_app/graph.css"); }
+        }
+        part editorCore {
+            doc /* Target (G-V4.EDIT): the editor core in layout B (D-616): a working copy with undo and redo, nothing written before Keep;
+                   add, remove and connect (also by dragging from step to step, D-617); the rule report of route 8 after every change, Keep
+                   disabled while a rule is broken; Keep with expected_version and the entries with their reasons, a conflict told with the
+                   working copy intact; Discard and leaving ask first (D-620, D-621); Restore beside each older version (D-619); forms,
+                   choices and checks only from the kinds answer (HR-001); a kind the editor cannot change shown read-only with its reason;
+                   a placed step can be dragged again (D-618); light and dark, keyboard, Tab order (REQ-GA-056 to 089, REQ-GA-043 changed).
+                   Drawing, selection and opening stay in viewer.js, which offers the editor an interface (finding 19, D-616 F19): the
+                   selection while editing, the opened graph or version, a working copy drawn in place of the stored steps, the places for
+                   the arrangement, the graph opened again after Keep. Content: WorkflowEdit.
+                   Built so far (T-03): the viewer's editor interface in viewer.js; in drawing.js a placed step can be moved again
+                   (REQ-GA-064, D-670) and the connecting drag (setConnecting, onConnect). T-04: the editor core in editor.js (edit mode,
+                   working copy, entries with reasons, the check after each change, Keep, conflict and refusals, Discard and leaving with the
+                   in-page confirmation, beforeunload), the pure working-copy functions in edit-model.js, undo and redo in undo-stack.js, the
+                   routes kinds, check, save and restore in api.js. T-05: Restore beside each older history entry and for an older version
+                   shown, the kind note of a kind the editor cannot change (editor.js); the forms of steps and connections with the
+                   other-fields text, the checks of a typed value and of need_one_of, and the choice from a list answer (toolbox, route 13) in
+                   edit-panel.js and edit-model.js. T-06: layout B (the side panel in a third grid column while editing, the rule report
+                   and Keep with Discard sticky, graph.css with tokens only), the actions row moved before the left column for the Tab order
+                   (D-672), Edit a tab stop during a session (aria-disabled), the editor's controls only when route 1 says owner, a
+                   connection's ends named in the changes as text. */
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("graph_app/editor.js", "graph_app/graph.css", "graph_app/edit-model.js", "graph_app/edit-panel.js", "graph_app/undo-stack.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/drawing.js", "graph_app/app.js"); }
+        }
+        part arrangementSave {
+            doc /* Target (G-V4.EDITPLUS, HR-001, HR-002, FR-74): the owner's "Save arrangement" button in the actions row on the current
+                   version, also for a kind the editor cannot change and during an editing session (D-788, D-611 (3)); one route 11
+                   request with the places of all drawn steps, said in the band with the number of places kept; one route 11 request
+                   right after a successful Keep with the places of all drawn steps of the kept version (D-789); no button on an earlier
+                   version, during a playback or comparison of REPLAY's replay part (D-696) or while the live store does not answer; a
+                   drop alone saves nothing (REQ-GA-032, D-788) (REQ-GA-140 to 145, REQ-GA-043 as changed). Uses the places offered by
+                   viewer.js (EDIT's editor interface); adapted test-first from round 02's arrangement.js (reuse map R6, keep+tests).
+                   Behaviour: MIA_Behavior::KeepThenArrangement, SaveArrangementPress. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/editor.js", "graph_app/api.js", "graph_app/viewer.js"); }
+        }
+        part copyForm {
+            doc /* Target (G-V4.EDITPLUS, HR-004, HR-006, HR-014, FR-94): the copy form in the left column for a selected step of the
+                   shown stored version, to the owner only and outside an editing session (D-790); targets only the other graphs of the
+                   source's kind whose kind route 12 answers editable (from route 3 and route 12, ASM-EDITPLUS-3); the step's ID as the
+                   proposed name; one route 14 request on confirm, the button inactive until a target is chosen; a copy made named in
+                   one band line, the source graph staying shown (D-799); a refusal named in words in the form, its choices kept;
+                   everything put in as text (REQ-GA-146 to 152). Adapted from round 03's copy-panel.js (reuse map R8).
+                   Behaviour: MIA_Behavior::CopyFromForm. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/editor.js", "graph_app/api.js"); }
+        }
+        part readOnlyNotice {
+            doc /* Target (G-V4.EDITPLUS, HR-008, HR-009, FR-95): while route 2 answers `live_reachable: false`, or after a write answered
+                   503 `store_unreachable`, no Edit, Restore, "Save arrangement" or copy form, the edit state `read-only`, and one band
+                   line with the reason and a "Try again" button (D-795); a refused write keeps the working copy and the drawn places
+                   (D-791); "Try again" asks route 2 once, nothing runs in the background; a store that still does not answer is added
+                   to the notice with the time of the try; an answer `copy: "behind"` said in one band line (D-794) (REQ-GA-153 to 157,
+                   159, REQ-GA-017 as changed). Read-only from `store.live_reachable` and `me.owner` only, no new field (D-471 (3)).
+                   Behaviour: MIA_Behavior::EditorWriteStates. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/store-note.js", "graph_app/viewer.js", "graph_app/editor.js"); }
+        }
         part nodeEditor {
-            doc /* Edits one node or edge as a JSON document; saving creates a new version. */
+            doc /* Edits one node or edge as a JSON document; saving creates a new version. Superseded for the graph app by editorCore (G-V4.EDIT, REQ-GA-002 refined by FR-68, FR-92). */
             @Implementation { :>> status = ImplementationStatus::proposed; }
         }
         part versionStore {
             doc /* Immutable versions with author and time; history and diff; an edit by a model is a proposal. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("library.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("MIA-Kokoro:library.py"); }
         }
         part graphValidator {
             doc /* The rules of the process graph model (identity, data nodes only connected through processes, cycles only inside a session) and the pipeline validation. */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("pipeline_model.py", "context_graph.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("MIA-Kokoro:pipeline_model.py", "MIA-Kokoro:context_graph.py"); }
+        }
+        part changeList {
+            doc /* Target (G-V4.REPLAY, HR-006, HR-007): the record of the shown version in the replay part of the history row: one line with
+                   the version's account, time and start version, the kind of record in words when it is not `editor`; every entry in the order
+                   of its n with its operation in words, its target, the fields that differ as "field: before -> after", and its reason or
+                   "no reason given"; everything as text, never markup (REQ-GA-091 to 096). A pure module (record in, lines out) plus its
+                   place in viewer.js; rewritten test-first from round 02's change-log.js (reuse map R6, D-691). Reads routes 5 and 7 only.
+                   Built so far (T-01): the words of a record in change-list.js; the replay part with the list in replay.js, placed in the
+                   history row through the viewer's areas() and onHistory (viewer.js); route 7 in api.js; created in app.js. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/change-list.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/api.js", "graph_app/app.js"); }
+        }
+        part playback {
+            doc /* Target (G-V4.REPLAY, HR-001 to HR-003, HR-009): the states of a span From -> To computed in the page from routes 4, 5 and 7
+                   (D-691): the records of every version after From up to To chained in version order (D-692), an entry applied only where it
+                   fits as apply_change of graph_api_v2.py decides (change_header as A-213), a record of kind restore or before_the_record a named
+                   jump to the kept content; at each version boundary the played graph compared with the kept version (content as the backend
+                   compares) and said identical or not; an entry that does not fit or a boundary that differs is named and the span goes on
+                   from the kept version as a named jump (D-697); a failing route said, no step offered. Forward and Back one step (an entry
+                   or a jump), no step beyond the ends, the changed step or connection marked added, removed or changed (a removed one drawn
+                   until the next step, D-702), a header change named in the playback line; leaving restores the version shown before
+                   (REQ-GA-097 to 112). The controls Start, Back, Forward, End, Compare and the choice of From and To sit with the list in the
+                   replay part beside the unchanged [data-later=REPLAY] line, the current step highlighted, the left column keeps the
+                   selection, places kept from the saved arrangement or the start version's layout, an added step placed without moving the
+                   others, keyboard reach (REQ-GA-118 to 124, D-695, D-696, D-698). Only reads (routes 4 to 7), no playback or comparison
+                   while an editing session runs (REQ-GA-125 to 127, D-705). The playback rule exists twice (Python and JavaScript); the
+                   contract check ReplayAgreesWithBackendCheck holds this module to apply_change (REQ-GA-128, 130, 131). Rewritten
+                   test-first from round 02's replay.js (reuse map R4, R6). Built so far (T-02): applyEntry and playSpan in playback.js
+                   (entries only; a span ends at an entry that does not fit until T-03's jumps); Start, Forward, Back and End with the played
+                   graph and its marks in replay.js; the viewer's drawPlayed (viewer.js); the `change` mark and its word in drawing.js. */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/playback.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/drawing.js"); }
+        }
+        part comparison {
+            doc /* Target (G-V4.REPLAY, HR-004): the net difference of two kept versions (From and To of the playback's choice, D-701),
+                   computed in the page from route 4 as derive of graph_api_v2.py gives it and in its order: steps, connections, the
+                   description and header fields added, removed or changed, each line with old and new content; both versions drawn in one
+                   picture with the places of the earlier one, each added, removed and changed step or connection marked with its own colour
+                   from the tokens and its word; two identical versions said not to differ (REQ-GA-113 to 117). Works for versions kept before
+                   the record (NFR-20). The contract check ReplayAgreesWithBackendCheck holds it to derive (REQ-GA-129). Rewritten test-first
+                   from round 02's compare.js (reuse map R4). Built so far (T-04): difference in comparison.js; Compare, the
+                   [data-difference] list, the "do not differ" line and the picture of both versions in replay.js, drawn through the viewer's
+                   drawPlayed as a playback is (places as there, D-696); the three mark colours in drawing.js from the main app's tokens
+                   --ok, --danger and --warn (tokens.css stays the byte-identical copy, REQ-GA-014). */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/comparison.js", "graph_app/replay.js", "graph_app/viewer.js", "graph_app/drawing.js"); }
         }
     }
 
     part def ConversationCore {
         doc /* The persona's side: conversation history, calibration, emotions, penalties, dreaming. */
         port events : ~EventSink;
+        port modelAccess : ~ModelAccessPort;        // IF-409 (A-376): the chat calls the model through the core
 
         part communicator {
             doc /* History, calibration message, streaming through the model, emotion keyword, penalties, dreaming (summaries). */
@@ -446,9 +692,23 @@ package MIA_Architecture {
         port llm : LlmPort;
         port events : ~EventSink;
 
+        // G-V4.CTXQUALITY S1a (A-342, D-1017): the review's keyword step and the shared review steps, the agent view's parts (HR-031)
+        private import MIA_AgentView::ReviewKeywordStep;
+        private import MIA_AgentView::SearchStep;
+        private import MIA_AgentView::SnowballStep;
+        private import MIA_AgentView::OrderStep;
+        private import MIA_AgentView::ReadStep;
+        private import MIA_AgentView::OpenAlexAccess;
+        part keywordStep : ReviewKeywordStep { @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("skills/review_keywords.md", "library/nodes/view.review_keywords"); } }
+        part searchStep : SearchStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part snowballStep : SnowballStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part orderStep : OrderStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part readStep : ReadStep { @Implementation { :>> status = ImplementationStatus::proposed; } }
+        part openAlexAccess : OpenAlexAccess { @Implementation { :>> status = ImplementationStatus::proposed; } }
+
         part skillStore {
             doc /* skills/*.md with front matter, schemas, prompts, status block lines. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("skill_store.py", "skills/chat.md", "skills/research.md"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:skill_store.py", "skills/chat.md", "skills/research.md"); }
         }
         part skillRunStore {
             doc /* One stored record per skill run in the table skill_runs (skill, version, account, state, phases, figures, answers, result,
@@ -463,25 +723,37 @@ package MIA_Architecture {
                    run_workflow.py runs a workflow of the library (IF-202) and gives the harness its access (IF-105),
                    tools/sync_workflows.py writes one library workflow per skill (D-112).
                    G-V4.GRAPHAPI.RUN (planned): graph_run.py reads the loaded graph of IF-301 v5 and runs one step at a time; a skill whose
-                   graph is stored runs from its newest version, and the run record names graph and version (REQ-RUN-040 to 045). */
+                   graph is stored runs from its newest version, and the run record names graph and version (REQ-RUN-040 to 045).
+                   G-V4.GRAPHSTORE.MIGRATION (planned): the app gives Core the live graph backend as its store (REQ-RUN-065); a run that uses no
+                   stored graph writes `graph_unused` with its reason (none_stored, variant, ask_user, not_convertible, store_error; REQ-RUN-061 to
+                   063, TD-96, TD-99); a stored graph without the skill's answer step is refused before any call (REQ-RUN-064, TD-97);
+                   sync_skills and tools/sync_workflows.py write no derived document any more (REQ-WFM-227). */
             @Implementation {
                 :>> status = ImplementationStatus::built;
-                :>> modules = ("core.py", "pipeline.py", "pipeline_model.py", "schema_check.py", "run_workflow.py", "tools/sync_workflows.py", "graph_run.py");
+                :>> modules = ("MIA-Kokoro:core.py", "MIA-Kokoro:pipeline.py", "MIA-Kokoro:pipeline_model.py", "MIA-Kokoro:schema_check.py", "run_workflow.py", "tools/sync_workflows.py", "MIA-Kokoro:graph_run.py");
             }
         }
         part libraryStore {
-            doc /* Versioned node and pipeline entries, statuses, SQLite index, selection, statistics. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("library.py", "tools/library.py", "library/nodes", "library/pipelines"); }
+            doc /* Versioned node and pipeline entries, statuses, SQLite index, selection, statistics.
+                   G-V4.REVIEWCTX (planned, data only): new versions of the review nodes and pipelines and of research.escalate read the review's graph and the
+                   field graph that the registry ctx.fields names (REQ-RCX-006 to 034). */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:library.py", "tools/library.py", "library/nodes", "library/pipelines"); }
         }
         part planner {
             doc /* Plans as data, typed plans, plan checks in code, router in code. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("plans.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:plans.py"); }
         }
         part workflowGraph {
             doc /* Target: workflows and agent sessions stored as process graphs and generated into runner configuration.
+                   G-V4.CONTEXT (built in T-03, T-04, graph_model.py): the save keeps a context graph's `categories`, `relations` and `budget`
+                   in its header and the read gives them per version; each context step is checked against its own graph's categories
+                   (REQ-WFM-169 to 171); GraphModel.record_refusal gives the first record the Storage layer would refuse, without writing,
+                   for route 8's `refused` (TD-120's target, D-656), and None for a kind without member tables (D-862).
+                   G-V4.EDIT (built in T-02, graph_model.py): a stored graph of a kind it does not know is read with its stored kind, each
+                   member from the known table that holds its record (REQ-WFM-172, round 05 finding 7).
                    G-V4.GRAPHAPI.RUN (planned): the order of steps on the loaded graph of IF-301 v5, ties by the position of the step in the
                    stored graph (REQ-WFM-166, 167). */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("context_graph.py", "graph_model.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("MIA-Kokoro:context_graph.py", "MIA-Kokoro:graph_model.py"); }
         }
         part scheduler {
             doc /* Target: from the graph and the measured node costs (a session node: its limits times the cost of one cycle) computes order, overlap, critical path and the estimate of time, calls and tokens; refuses a run that exceeds its budget (FR-33). */
@@ -506,15 +778,19 @@ package MIA_Architecture {
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part snapshotStore {
-            doc /* Target (iteration 2, FR-47, G-V2): named snapshots of the skill set (skills, workflow graphs, context graphs, transforms with trust status and lifecycle, model pins), list, restore; a restore keeps the former state as a snapshot and deletes no version; owner only. */
-            @Implementation { :>> status = ImplementationStatus::proposed; }
+            doc /* Target (iteration 2, FR-47, G-V2): named snapshots of the skill set (skills, workflow graphs, context graphs, transforms with trust status and lifecycle, model pins), list, restore; a restore keeps the former state as a snapshot and deletes no version; owner only.
+                   G-V4.GRAPHSTORE.MIGRATION (planned, IF-203 v4, A-240): a snapshot names the newest version of every stored graph (graph items);
+                   a restore saves the named content as a new version with a `restore` entry, through the keep path of the graph API v2, and rolls
+                   back on a broken rule; an item of an old graph whose row was removed restores the stored version its `migrate` entry names
+                   (REQ-WFM-222 to 225). */
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("MIA-Kokoro:snapshot_store.py", "MIA-Kokoro:workflow_library.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part debateRunner {
             doc /* Target (iteration 2, FR-39): runs the debate definition of a master node on MIA's own runner: agents (models with
                    skill files, or routines), the relation graph, variants per machine, finalization criterion as a function
                    (check, judge or vote, person, budget end), budgets, calibrated judge. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("pipeline.py", "verification.py"); }
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("MIA-Kokoro:pipeline.py", "MIA-Kokoro:verification.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part skillConverter {
@@ -522,6 +798,20 @@ package MIA_Architecture {
                    skill until the converted version reproduces the old outcomes on the same suite with the same pins. */
             @Implementation { :>> status = ImplementationStatus::proposed; }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
+        }
+        part graphMigration {
+            doc /* G-V4.GRAPHSTORE.MIGRATION (planned, new module graph_migration.py, listed in the modules once it exists): the move of the old document form (tables workflows, context_graphs) into stored graphs,
+                   every version oldest first with a `migrate` entry, all or nothing; the trial on a throw-away copy; the report with the
+                   fingerprint of the old rows; the owner's removal of the old rows with an archive first (REQ-WFM-200 to 215); the commands
+                   move-documents and retire of migrate.py; the review graph seeded in the stored form (REQ-WFM-226). */
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("migrate.py", "extensions/review/review_entry.py"); }
+        }
+        part graphImport {
+            doc /* G-V4.GRAPHSTORE.MIGRATION (planned, new module graph_import.py, listed in the modules once it exists): a skill's pipeline, converted and bound as RUN's checks convert it, stored once as the graph
+                   `<pipeline name>@<pipeline version>`; a later import lists the differences and adds a version only with the owner's yes; no
+                   skill record is written (D-571); the nine user-interface skills are refused until SWITCH (REQ-WFM-216 to 219, 221); the
+                   command import of migrate.py; tools/eval.py stores its throw-away graph through the same function. */
+            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("tools/eval.py"); }
         }
         part skillScaffold {
             doc /* Target: template, checklist and time record for the path from idea to promoted skill (FR-20). */
@@ -535,15 +825,15 @@ package MIA_Architecture {
 
         part hardChecks {
             doc /* fixed_code, script, citation, web_confirm, injection signals; one result vocabulary. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("checks.py", "library/nodes"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:checks.py", "library/nodes"); }
         }
         part verificationStyles {
             doc /* single, consistency, cops, trial, jury as pipelines (drafts, not yet measured). */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("verification.py", "library/pipelines"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("MIA-Kokoro:verification.py", "library/pipelines"); }
         }
         part sandbox {
             doc /* bubblewrap and rootless podman tiers; refuses instead of weakening. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("sandbox.py", "sandbox_runner.py", "tools/sandbox"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:sandbox.py", "MIA-Kokoro:sandbox_runner.py", "tools/sandbox"); }
         }
         part webBroker {
             doc /* The only way a sandboxed script reaches the web, over stdin and stdout. */
@@ -555,7 +845,7 @@ package MIA_Architecture {
         }
         part claimExtractor {
             doc /* Claims out of prose with anchored quotes; rule-based and model-based variants. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("extraction.py", "skills/extract_claims.md"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:extraction.py", "MIA-Kokoro:skills/extract_claims.md"); }
         }
     }
 
@@ -567,11 +857,11 @@ package MIA_Architecture {
 
         part webTools {
             doc /* Search with SearXNG and DuckDuckGo fallback; page fetcher with safety rules; web log. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("web_tools.py", "searxng_control.py", "tools/searxng"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web_tools.py", "searxng_control.py", "tools/searxng"); }
         }
         part lookup {
             doc /* Quick fact check: baseline, decompose, escalate, typed-plan pipelines. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("research.py", "research_chat.py", "research_score.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:research.py", "research_chat.py", "MIA-Kokoro:research_score.py"); }
         }
         part scholarClients {
             doc /* OpenAlex, Crossref, PubMed, arXiv, Semantic Scholar; cache; cut-off; retraction status. */
@@ -579,7 +869,7 @@ package MIA_Architecture {
         }
         part sourceTrust {
             doc /* Prior trust per source class and venue, with reasons; owner's edits. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("source_trust.py", "library/source_trust.json"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("source_trust.py", "MIA-Kokoro:library/source_trust.json"); }
         }
         part reviewRequest {
             doc /* Question, scope, cut-off, budget in slices with checkpoints. */
@@ -638,7 +928,7 @@ package MIA_Architecture {
 
         part runLog {
             doc /* Typed events with schema, secret removal, run id. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("events.py", "run_log.py", "evidence.py", "run_events.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:events.py", "MIA-Kokoro:run_log.py", "MIA-Kokoro:evidence.py", "run_events.py"); }
         }
         part contentStore {
             doc /* Prompts, answers and pages by hash, retention by age. */
@@ -646,7 +936,7 @@ package MIA_Architecture {
         }
         part contextGraph {
             doc /* Replay of events into a process graph, explain, diff, views within a token budget. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("context_graph.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:context_graph.py"); }
         }
         part explainTool {
             doc /* list, show, explain, cost, problems, diff, export, call, reproduce. */
@@ -658,7 +948,7 @@ package MIA_Architecture {
         }
         part webLog {
             doc /* Every query MIA sent to the internet. */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("web_tools.py"); }
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:web_tools.py"); }
         }
     }
 
@@ -667,17 +957,24 @@ package MIA_Architecture {
         part harness {
             doc /* Variants x repeats x suites, cost counting, intervals, paired sign test; workflows through IF-105 (eval_platform.py), the holdout guard
                     around eval_decide.py, the baseline check, and the measurement tools for the first text and the frame rate (N-4.1). */
-            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("harness.py", "metrics.py", "tools/eval.py", "eval_platform.py", "tools/decide_guard.py",
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("MIA-Kokoro:harness.py", "MIA-Kokoro:metrics.py", "tools/eval.py", "MIA-Kokoro:eval_platform.py", "tools/decide_guard.py",
                                                                                        "tools/check_baselines.py", "tools/measure_latency.py", "tools/measure_fps.mjs"); }
         }
         part suites {
             doc /* hard_checks, computable, extraction, verdicts, research, research_compound, plans, web_checks, behaviour, review_toy. */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("eval/suites", "eval/baselines"); }
         }
+        private import MIA_AgentView::ReviewComparison;    // N-4.3's part is the agent view's code part (A-341)
+        part reviewComparison : ReviewComparison {
+            doc /* N-4.3 (G-V4.CTXQUALITY, A-341, D-1013): the review with and without a context graph on a recorded corpus, the judges
+                    CoverageJudge and PairJudge on MP-judge, the decision by the gold findings, the owner's sample and the report
+                    (REQ-CTQ-001 to 033; agent view: ReviewComparison, CoverageJudge, PairJudge in MIA_AgentView). */
+            @Implementation { :>> status = ImplementationStatus::proposed; }
+        }
         part judgeCalibration {
             doc /* LLM judge with a rubric calibrated on the owner's ratings. Built: the calibration record and the flag that leaves an uncalibrated
                     judge's verdicts out (REQ-EVL-003); no judge and no loading of the records yet. */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("harness.py", "tools/label_agreement.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("MIA-Kokoro:harness.py", "tools/label_agreement.py"); }
         }
     }
 
@@ -691,7 +988,7 @@ package MIA_Architecture {
         }
         part approvalGate {
             doc /* Model-made changes are proposals shown as diffs and tried on the test set before the owner decides. */
-            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("library.py"); }
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("MIA-Kokoro:library.py"); }
         }
     }
 
@@ -714,9 +1011,11 @@ package MIA_Architecture {
                    built (T-06) lag_summary (the lag as the store answer counts it, `since` from the headers) and AutoSync, the sync at the
                    backend's start and orderly stop; a whole-store move into a copy under the copy's lock (D-549); records no graph names
                    listed, set aside and synced like a graph (A-196); PostgresBackend opens a dropped connection again on the next call
-                   (V-3 of VIEW, REQ-API-021, 050). */
+                   (V-3 of VIEW, REQ-API-021, 050).
+                   G-V4.GRAPHSTORE.MIGRATION (planned): the owner's removal of the old rows uses the backends' existing remove, which removes every
+                   version of a record (REQ-SLY-040); the removal itself touches only workflows and context_graphs (REQ-WFM-228, D-569). */
             @Implementation { :>> status = ImplementationStatus::partly;
-                              :>> modules = ("storage.py", "storage_files.py", "storage_postgres.py", "storage_copy.py", "migrate.py", "accounts.py",
+                              :>> modules = ("MIA-Kokoro:storage.py", "MIA-Kokoro:storage_files.py", "MIA-Kokoro:storage_postgres.py", "storage_copy.py", "migrate.py", "accounts.py",
                                              "graph_store_transfer.py"); }
         }
         part typeRegistry {
@@ -732,8 +1031,18 @@ package MIA_Architecture {
                    version) of IF-302 v15 (A-172) in record_tables.py, read and written by the graph API v2 (REQ-RTB-010, 011).
                    G-V4.GRAPHAPI.RULES: the registry of kinds, the rule report and the run check of IF-301 v4 (A-170), in graph_rule_set.py.
                    G-V4.GRAPHAPI.RUN: the loader of IF-301 v5 (A-187), the operation load of graph_rule_set.py (T-01): the one loaded graph
-                   (a networkx MultiDiGraph, networkx==3.7) that the order, the graph rules and the run read; (planned, T-02) the rule set's own view and copied cycle finder go. */
-            @Implementation { :>> status = ImplementationStatus::proposed; :>> modules = ("graph_tables.py", "graph_rules.py", "graph_rule_set.py", "record_tables.py"); }
+                   (a networkx MultiDiGraph, networkx==3.7) that the order, the graph rules and the run read; (planned, T-02) the rule set's own view and copied cycle finder go.
+                   G-V4.CONTEXT (built in T-01, T-02): IF-301 v6 (A-225, A-228): the header of a context graph, the field language (`fields_to_schema`,
+                   `category_schemas`), the eight rules of the context kind, `toolbox_id` not empty (REQ-GTB-061 to 072, REQ-GTB-035).
+                   Built (T-01) in graph_tables.py: `fields_to_schema`, `category_schemas`, `header_parts` (the parts the rule `header`
+                   names, for graph_rule_set.py in T-02), `budget_ok`, the header guard of `check_record`; TYPE_SCHEMAS derived from
+                   the field lists TYPE_FIELDS. Built (T-02) in graph_rule_set.py: the context entry of the registry with the eight rules,
+                   the rules `header`, `category`, `budget`, `source_note`, `relation` read the header with graph_tables (D-653, A-229).
+                   Status partly (G-V4.CONTEXT Verify V-3): the record tables, the rule set, the loader and the context header are built;
+                   the rest of the iteration-2 target (data classes rebuilt from a type ID) is not.
+                   G-V4.GRAPHSTORE.MIGRATION (planned, IF-302 v16, A-241): a `graph_changes` record of kind `migrate` names the old table, ID,
+                   version, author and time each moved version came from (REQ-RTB-040). */
+            @Implementation { :>> status = ImplementationStatus::partly; :>> modules = ("MIA-Kokoro:graph_tables.py", "MIA-Kokoro:graph_rules.py", "MIA-Kokoro:graph_rule_set.py", "record_tables.py"); }
             @ChangeSource { feedbackId = "NOTE-2026-11-02"; iteration = 2; }
         }
         part database {
@@ -765,6 +1074,8 @@ package MIA_Architecture {
         part composeStack {
             doc /* MIA, the graph app (graph), the database (db, profile db), Ollama, SearXNG and Caddy as containers, images pinned by digest; ROCm and NVIDIA
                    overrides; up.sh (start, first account, backup and restore); the runbook (D-127, D-133, D-139, D-145).
+                   G-V4.EDITPLUS (target, D-781): the living MVP (compose.live.yaml, deploy-current.sh, D-750 to D-755) runs with no copy
+                   set, so every write of its editor stays in its own data volume (REQ-OPR-013).
                    G-V4.VIEW: the release image installs requirements-db.txt, so the database store works in the container (REQ-OPR-011, D-430 (9)). */
             @Implementation {
                 :>> status = ImplementationStatus::built;
@@ -815,6 +1126,7 @@ package MIA_AgentView {
     item def ChatHistory { @Untrusted { origin = "model"; } doc /* Earlier turns, which contain model output and quoted web text. */ }
     item def GeneratedScript { @Untrusted { origin = "model"; } doc /* A check script written by a model; runs only in the sandbox. */ }
     item def Verdict { attribute status : String; }
+    item def ContextGraphContent { @Untrusted { origin = "web"; } doc /* Fields, category and relation names and source notes of a context graph. Typed by the owner today; later filled from documents and web text by the builder (G-V4.BUILDER), so shown as text and never run (HR-006 of G-V4.CONTEXT, REQ-GA-054). */ }
     item def WorkflowEdit { @Untrusted { origin = "user"; } doc /* A workflow, prompt or context graph edited by a user in the graph app (TB-edit). Users are trusted (CON-6); the edit is validated and versioned. */ }
 
     port def UserTextPort { out item userText : UserMessage; }
@@ -833,6 +1145,17 @@ package MIA_AgentView {
         @ChangeSource { feedbackId = "FB-01"; iteration = 1; }
         doc /* The digest of one piece of a long skill result, read by the chat step to write the summary (FB-01). */
     }
+    // G-V4.BUILDER (TB-context): a document the owner adds, what the model proposes from it, and the confirmed items a step reads
+    item def BuilderDocument { @Untrusted { origin = "file"; } doc /* The text of a .txt, .md or .pdf document the owner adds; it may hold instruction-like text (NFR-25). */ }
+    item def DocumentChunk { @Untrusted { origin = "file"; } doc /* A piece of a document cut at sentence borders, at most 3000 characters (REQ-CGB-009). */ }
+    item def BuilderProposals { @Untrusted { origin = "model"; } doc /* What a model step of the builder returns for one chunk: names, relations, definitions, facts and quotes, unchecked. */ }
+    item def ProposedContextItem { @Untrusted { origin = "model"; } doc /* A checked proposal saved in a context graph with the mark `proposed`; never given to a step (REQ-CGB-038). */ }
+    item def ConfirmedContextItems { @Untrusted { origin = "user"; } doc /* Items of a context graph without the mark, confirmed by the owner, as text within a step's budget (REQ-CGB-033 to 038). */ }
+    port def DocumentPort { out item document : BuilderDocument; }
+    port def ChunkPort { out item chunk : DocumentChunk; }
+    port def ProposalsPort { out item proposals : BuilderProposals; }
+    port def ProposedItemPort { out item proposed : ProposedContextItem; }
+    port def ConfirmedItemsPort { out item items : ConfirmedContextItems; }
     port def SkillResultPort { out item result : SkillResult; }
     port def SkillDigestPort { out item digest : SkillDigest; }
 
@@ -840,10 +1163,39 @@ package MIA_AgentView {
     part def MessageIntake { doc /* Code: validation, rate limit, command recognition (chat_service.py). */ port messageOut : UserTextPort; }
     part def PageFetcher { doc /* Code: search and fetch tools with safety rules (web_tools.py). */ port pageOut : PageTextPort; }
     part def ScholarReader { doc /* Code: scholarly APIs, PDF to text inside a wall (scholar.py, pdf_text.py). */ port paperOut : PaperTextPort; }
+    // G-V4.CTXQUALITY S1a (A-342, D-1017): shared review steps, code; used by the review workflow and the CTXQUALITY workflows (HR-031)
+    part def SearchStep { doc /* Code: keyword with the core concept, two OpenAlex searches per query, empty concepts left out, stop at a used-up budget (REQ-CTQ-034 to 036, 053). */ }
+    part def SnowballStep { doc /* Code: seeds with the core concept in the title, references and citing works by the cut-off, links counted (REQ-CTQ-037 to 039). */ }
+    part def OrderStep { doc /* Code: order by links, queries and the core concept in the title; the first works up to the abstract limit go to the screening (REQ-CTQ-040, 041). */ }
+    part def ReadStep { doc /* Code: PDF to text with Docling (OCR off), pdftotext in the wall as fallback, cutter rules, chunks for texts without headings (REQ-CTQ-043 to 049). */ port paperOut : PaperTextPort; }
+    part def OpenAlexAccess { doc /* Code: the owner's OpenAlex key from the keyring or a 0600 secret file, sent as a header only, never in URLs, cache keys or the web log (REQ-CTQ-050 to 052). */ }
     part def HistoryStore { doc /* Code: memories.json (communicator.py). */ port historyOut : HistoryPort; }
     part def GraphEditor { doc /* Code: the graph app; sends the edited node or graph as JSON (nodeEditor). */ port editOut : EditPort; }
     part def WorkflowValidator { doc /* Code, boundary TB-edit: checks graph rules and schemas, stores a new version, refuses a broken edit (pipeline_model.py, library.py). */ port editIn : ~EditPort; }
     part def ScriptSandbox { doc /* Code: runs a generated script isolated, no network (sandbox.py, broker.py). */ port scriptIn : ~ScriptPort; }
+    part def BuilderDocumentReader {
+        doc /* Code (N-6.1, G-V4.BUILDER): reads .txt and .md as UTF-8 and a PDF with pypdf; refuses other formats, empty text and non-UTF-8
+               before any model step (REQ-CGB-005 to 008); `check.injection_signals` flags instruction-like text first (REQ-CGB-027). */
+        port documentOut : DocumentPort;
+    }
+    part def BuilderChunker { doc /* Code (N-6.1): option 1's sentence chunker, at most 3000 characters, no overlap; a time gate before each chunk (REQ-CGB-009, 023). */ port documentIn : ~DocumentPort; port chunkOut : ChunkPort; }
+    part def ProposalChecker {
+        doc /* Code (N-6.1), the hard part of TB-context: every name must occur in the document, every quote word for word, both ends of a
+               relation near its quote; refused proposals are listed with the reason; duplicates merged; the proposal limit kept
+               (REQ-CGB-014 to 021, 024). Nothing it passes is confirmed. */
+        port proposalsIn : ~ProposalsPort;
+        port proposedOut : ProposedItemPort;
+    }
+    part def BuildRoute {
+        doc /* Code (N-2.1, IF-106): saves the checked proposals as items marked proposed in one new version of the chosen context graph
+               (REQ-API-092, 093); only the owner (REQ-API-095). The owner confirms in the editor (TB-edit). */
+        port proposedIn : ~ProposedItemPort;
+    }
+    part def ContextReadStage {
+        doc /* Code (N-6.1, `code.read_context`): gives a model step the items of its descriptor's context graph without the mark, best word
+               overlap first, within the budget; records graph and version in its event (REQ-CGB-033 to 038). */
+        port itemsOut : ConfirmedItemsPort;
+    }
     part def SkillRunSource {
         doc /* Code (FB-01): the skill-turn relay; reads the full result from the run store, cuts it into pieces of a share of
                the context, hands short results and the declared phases straight to the chat step. */
@@ -874,6 +1226,23 @@ package MIA_AgentView {
         @ChangeSource { feedbackId = "FB-01"; iteration = 1; }
         port resultIn : ~SkillResultPort;
         port digestOut : SkillDigestPort;
+    }
+    part def ItemProposalStep {
+        doc /* G-V4.BUILDER, N-6.1: items and relations of one chunk with a quote each; option 1's prompt and schema, unchanged (REQ-CGB-010).
+               It proposes only: its answer passes ProposalChecker and becomes items marked proposed. secondBudget: about 27 s per chunk on
+               MP-light in spike C (18 min for 10 documents), rounded up; about 45 s on MP-full (sample B run). */
+        @ModelStep { schema = "option1.SCHEMA (entities, relations)"; tools = ""; tokenBudget = 8192; secondBudget = 30.0; pin = "MP-light"; criterion = "REQ-CGB-028, REQ-CGB-029 (equivalence); NFR-23 by the owner's marks"; }
+        @TrustBoundary { boundary = "TB-context"; threats = "THR-014, THR-015, THR-016"; }
+        port chunkIn : ~ChunkPort;
+        port proposalsOut : ProposalsPort;
+    }
+    part def DefinitionProposalStep {
+        doc /* G-V4.BUILDER, N-6.1: definitions and stated facts of one chunk, quoted word for word; option_df's prompt and schema (REQ-CGB-011).
+               Runs only while (model, definitions and facts) is a measured pair (REQ-CGB-032; MP-light since D-535). */
+        @ModelStep { schema = "option_df.SCHEMA (definitions, facts)"; tools = ""; tokenBudget = 8192; secondBudget = 30.0; pin = "MP-light"; criterion = "REQ-CGB-028, REQ-CGB-029 (equivalence); NFR-23 by the owner's marks"; }
+        @TrustBoundary { boundary = "TB-context"; threats = "THR-014, THR-015, THR-016"; }
+        port chunkIn : ~ChunkPort;
+        port proposalsOut : ProposalsPort;
     }
     part def PlanStep {
         doc /* Sub-questions or a typed plan for a compound question. Skill plan_question. */
@@ -955,6 +1324,43 @@ package MIA_AgentView {
         @TrustBoundary { boundary = "TB-paper"; threats = "THR-007"; }
         port paperIn : ~PaperTextPort;
     }
+    // G-V4.CTXQUALITY S1 (N-4.3, TB-review-output, TB-corpus): the review comparison and its two judge steps
+    item def ReviewOutputText { @Untrusted { origin = "model"; } doc /* The output of one review run (MP-light) that a judge reads; it carries text from papers and graph items (THR-018, THR-019). */ }
+    item def RecordedWork { @Untrusted { origin = "web"; } doc /* A work with its text, found by one live search and frozen in a recorded corpus outside the repository (REQ-CTQ-001, 002). */ }
+    item def GoldFindings { doc /* The owner's list of the gold review's main findings, one per line (REQ-CTQ-006); trusted (CON-6), given to the judge as data. */ }
+    port def ReviewOutputPort { out item output : ReviewOutputText; }
+    port def RecordedWorkPort { out item work : RecordedWork; }
+    port def GoldFindingsPort { out item findings : GoldFindings; }
+    part def CorpusRecorder {
+        doc /* Code (N-4.3): runs the review's search once per question and freezes the works and texts with a digest below the state folder;
+               leaves out the gold review by DOI and file digest (REQ-CTQ-001 to 003). */
+        port workOut : RecordedWorkPort;
+    }
+    part def ReviewComparison {
+        doc /* Code (N-4.3): checks that the gold review is in no graph and no corpus (REQ-CTQ-004, 005), runs the review per question and
+               condition on the recorded corpus through ReviewRun (REQ-CTQ-007, 008), all runs before the first judge call (REQ-CTQ-009),
+               wraps outputs in data markers (REQ-CTQ-016), checks every quote (REQ-CTQ-012), decides the outcome by the sign test and the
+               pair verdicts (REQ-CTQ-019 to 022), draws the owner's sample and writes the report and record (REQ-CTQ-024 to 032). */
+        port workIn : ~RecordedWorkPort;
+        port goldIn : ~GoldFindingsPort;
+        port outputOut : ReviewOutputPort;
+        port goldOut : GoldFindingsPort;
+        part coverageJudge : CoverageJudge;     // the two model steps of N-4.3
+        part pairJudge : PairJudge;
+    }
+    part def CoverageJudge {
+        doc /* Per gold finding and review output: covered with a quote from the output, or not covered (REQ-CTQ-011). */
+        @ModelStep { schema = "coverage_verdict.schema.json"; tools = ""; tokenBudget = 8192; secondBudget = 5.0; pin = "MP-judge"; criterion = "REQ-CTQ-017, REQ-CTQ-033, REQ-CTQ-018"; }
+        @TrustBoundary { boundary = "TB-review-output"; threats = "THR-018, THR-019"; }
+        port outputIn : ~ReviewOutputPort;
+        port goldIn : ~GoldFindingsPort;
+    }
+    part def PairJudge {
+        doc /* Per question: the two review outputs compared once in each order, first, second or tie with reasons (REQ-CTQ-013). */
+        @ModelStep { schema = "pair_verdict.schema.json"; tools = ""; tokenBudget = 8192; secondBudget = 10.0; pin = "MP-judge"; criterion = "REQ-CTQ-018"; }
+        @TrustBoundary { boundary = "TB-review-output"; threats = "THR-018, THR-019"; }
+        port outputIn : ~ReviewOutputPort;
+    }
     part def MiaAgent {
         doc /* The app agent seen as flows of untrusted text into model steps. */
         part intake : MessageIntake;
@@ -980,7 +1386,21 @@ package MIA_AgentView {
         part fullScreener : ReviewFullStep;
         part summariser : ReviewSummaryStep;
         part skillRuns : SkillRunSource;
+        part documentReader : BuilderDocumentReader;      // G-V4.BUILDER
+        part chunker : BuilderChunker;
+        part itemProposer : ItemProposalStep;
+        part definitionProposer : DefinitionProposalStep;
+        part proposalChecker : ProposalChecker;
+        part buildRoute : BuildRoute;
+        part contextReader : ContextReadStage;
         part digester : SkillDigestStep;
+        part corpusRecorder : CorpusRecorder;           // G-V4.CTXQUALITY S1
+        part searchStep : SearchStep;                   // G-V4.CTXQUALITY S1a, shared review steps (A-342)
+        part snowballStep : SnowballStep;
+        part orderStep : OrderStep;
+        part readStep : ReadStep;
+        part openAlexAccess : OpenAlexAccess;
+        part comparison : ReviewComparison;     // holds coverageJudge and pairJudge
 
         flow of UserMessage from intake.messageOut to chat.userIn;
         flow of UserMessage from intake.messageOut to planner.userIn;
@@ -1002,6 +1422,17 @@ package MIA_AgentView {
         flow of SkillResult from skillRuns.resultOut to chat.resultIn;
         flow of SkillResult from skillRuns.resultOut to digester.resultIn;
         flow of SkillDigest from digester.digestOut to chat.digestIn;
+        flow of BuilderDocument from documentReader.documentOut to chunker.documentIn;              // TB-context
+        flow of DocumentChunk from chunker.chunkOut to itemProposer.chunkIn;
+        flow of DocumentChunk from chunker.chunkOut to definitionProposer.chunkIn;
+        flow of BuilderProposals from itemProposer.proposalsOut to proposalChecker.proposalsIn;
+        flow of BuilderProposals from definitionProposer.proposalsOut to proposalChecker.proposalsIn;
+        flow of ProposedContextItem from proposalChecker.proposedOut to buildRoute.proposedIn;
+        flow of RecordedWork from corpusRecorder.workOut to comparison.workIn;                         // TB-corpus
+        flow of ReviewOutputText from comparison.outputOut to comparison.coverageJudge.outputIn;      // TB-review-output
+        flow of ReviewOutputText from comparison.outputOut to comparison.pairJudge.outputIn;
+        flow of GoldFindings from comparison.goldOut to comparison.coverageJudge.goldIn;
+        // contextReader.itemsOut feeds the model step of any workflow whose read stage is wired to it (the `{{context}}` slot, D-530); no step reads it yet
     }
 }
 
@@ -1014,7 +1445,7 @@ package MIA_Requirements {
 
     requirement def <'CON-1'> FreeAndOpen {
         subject mia : MiaSystem;
-        doc /* Free and open: local models through Ollama, self-hosted search, no paid API; licence GPL-3.0-or-later. */
+        doc /* Free and open: local models through Ollama, self-hosted search, no paid API; licence GPL-3.0-or-later (the reusable core mia_kokoro is MPL-2.0 per file, D-1023). */
     }
     requirement def <'CON-2'> HardwareEnvelope {
         subject mia : MiaSystem;
@@ -1371,6 +1802,16 @@ package MIA_Requirements {
         doc /* Interface requirement: workflow and graph API of the backend for the graph app. Specified in contracts/IF-104-*.md, tested by its contract suite (specs/mia/test-spec.md). */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'IF-106'> BuildRouteInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement: the build route of the backend for the builder's command and the editor (G-V4.BUILDER). Specified in contracts/IF-106-builder-routes.md, tested by its contract suite. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-107'> BuilderResultInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement: the record of a builder run, from the builder's workflow to the build route (G-V4.BUILDER). Specified in contracts/IF-107-builder-result.md, tested by its contract suite. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'IF-105'> EvaluationAccessInterface {
         subject mia : MiaSystem;
         doc /* Interface requirement: evaluation access: run a case of a workflow with a pinned model, seed and temperature, and read the cost and the events. Specified in contracts/IF-105-*.md, tested by its contract suite (specs/mia/test-spec.md). */
@@ -1434,6 +1875,36 @@ package MIA_Requirements {
     requirement def <'IF-405'> ScholarlySourcesInterface {
         subject mia : MiaSystem;
         doc /* Interface requirement: scholarly sources with a strict date cut-off (external provider). Specified in contracts/IF-405-*.md, tested by its contract suite (specs/mia/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-406'> CoreSetupInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): the core's set-up: one call builds the core's services from an agent's settings, with the setting trusted_code (v2). Specified in contracts/IF-406-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-407'> AgentRegistrationInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): an agent hands its tables, functions, scorers and texts to the core as values, one name space per agent. Specified in contracts/IF-407-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-408'> ContextGraphsInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): build a context graph from documents, confirm its items, read the confirmed items. Specified in contracts/IF-408-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-409'> ModelAccessInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): the core's model access: profiles as a value, one turn queue, any model with chat(). Specified in contracts/IF-409-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-410'> AccessCheckInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): the agent's access check as one object (account_of, is_owner), asked by the core's graph web part for every request (v2). Specified in contracts/IF-410-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'IF-411'> DatabaseServerInterface {
+        subject mia : MiaSystem;
+        doc /* Interface requirement (G-V4.KOKORO): the shared database server outside every agent (external provider). Specified in contracts/IF-411-*.md, tested by its contract suite (specs/mia/goals/G-V4.KOKORO/test-spec.md). */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
 
@@ -1871,6 +2342,13 @@ package MIA_Requirements {
         doc /* The system shall keep where the owner placed the steps of a graph between visits, the same for everyone who opens it, without making a new version. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    /* G-V4.EDITPLUS: FR-94 of specs/mia/goals/G-V4.EDIT/top-level-spec.md, refined only by EDITPLUS (D-608); FR-74 and FR-95 above
+       came with EDIT's top-level spec. EDITPLUS's HR-001 to HR-018 appear as their parents (tools/gen_node_requirements_model.py). */
+    requirement def <'FR-94'> CopyAStepIntoAnotherGraph {
+        subject mia : MiaSystem;
+        doc /* The system shall let the owner copy a step into another graph of the same kind as an independent copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'FR-76'> RecordEveryEditorChange {
         subject mia : MiaSystem;
         doc /* The system shall record every change made in the editor as a separate entry with who made it, when, what it did and what version it started from. */
@@ -1890,6 +2368,23 @@ package MIA_Requirements {
         subject mia : MiaSystem;
         doc /* The system shall keep the recorded changes with the graph when graphs move between places. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    /* G-V4.REPLAY: the items of specs/mia/goals/G-V4.REPLAY/top-level-spec.md that only REPLAY refines (FR-76, FR-77, FR-80, FR-81 above
+       came with VIEW); REPLAY's HR-001 to HR-012 appear as their parents (tools/gen_node_requirements_model.py). */
+    requirement def <'FR-78'> PlayRecordedChangesBack {
+        subject mia : MiaSystem;
+        doc /* The system shall play recorded changes back on a version and give the saved version again. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-79'> DifferenceOfTwoVersions {
+        subject mia : MiaSystem;
+        doc /* The system shall show what differs between two versions of a graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'NFR-20'> EveryKeptVersionExplained {
+        subject mia : MiaSystem;
+        doc /* Every kept version can be explained. */
+        @Trace { :>> verifiedBy = (HowVerified::test, HowVerified::measurement); }
     }
     requirement def <'FR-95'> KeptChangesToTheLiveStore {
         subject mia : MiaSystem;
@@ -1919,6 +2414,58 @@ package MIA_Requirements {
 
     // ================================================================ the requirement tree
 
+    /* G-V4.REVIEWCTX: the items of specs/mia/goals/G-V4.REVIEWCTX/top-level-spec.md (FR-122 to FR-127, NFR-031 to NFR-033, NFR-035; STAB-007 is a condition for all of them and is not modelled);
+       its HR-001 to HR-019 appear as their parents (tools/gen_node_requirements_model.py). No new part: the subgoal is data (graphs, library versions, skill files). */
+    requirement def <'FR-122'> FiveContextGraphsHeld {
+        subject mia : MiaSystem;
+        doc /* The system shall hold one confirmed context graph for each of the owner's fields of expertise (optimisation, signals, numerical analysis, algebra) and one for the review skill, built from documents the owner names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-123'> ReviewStepsReadAGraph {
+        subject mia : MiaSystem;
+        doc /* The system shall let the review's abstract screening, full-text screening, section notes and keyword planning read the confirmed part of a named context graph within its budget. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-124'> ResearchReadsAGraph {
+        subject mia : MiaSystem;
+        doc /* The system shall let the escalating web research read the confirmed part of a named context graph when it plans its queries. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-125'> ReviewGraphIsEditable {
+        subject mia : MiaSystem;
+        doc /* The system shall let the owner change the review's own graph in the editor with the same checks, versions and restore as any graph, and the next review shall read the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-126'> RunNamesTheGraphRead {
+        subject mia : MiaSystem;
+        doc /* The system shall record in the run of a review or research which graph and which version it read. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'FR-127'> NoProgramCodeChange {
+        subject mia : MiaSystem;
+        doc /* The branch of this subgoal shall change no program code. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'NFR-031'> ConfirmedItemsAsData {
+        subject mia : MiaSystem;
+        doc /* A step shall read only confirmed items of a graph, as data, never as an instruction, and a graph shall never give a skill a tool, a network access or a write permission it did not have. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'NFR-032'> WithAndWithoutCanBeCompared {
+        subject mia : MiaSystem;
+        doc /* The owner shall be able to compare a review with and without a graph on the same input. */
+        @Trace { :>> verifiedBy = (HowVerified::test, HowVerified::demonstration); }
+    }
+    requirement def <'NFR-033'> ReadingStaysWithinTheLimits {
+        subject mia : MiaSystem;
+        doc /* Reading a graph shall not push a review or research run beyond the time and token limits it has without a graph; the number of steps of a run may rise by the step that reads the graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test, HowVerified::measurement); }
+    }
+    requirement def <'NFR-035'> ANewContextJoinsAsData {
+        subject mia : MiaSystem;
+        doc /* The owner shall be able to add a further context, such as another field of expertise, without changing any skill or workflow. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     /* Usages, so that satisfy and verify can refer to them. Constraints first, then the high-level requirements. */
     requirement con1 : FreeAndOpen;
     requirement con2 : HardwareEnvelope;
@@ -2005,7 +2552,21 @@ package MIA_Requirements {
     requirement fr77 : ReasonForAChange;
     requirement fr80 : RecordedChangesNeverAltered;
     requirement fr81 : RecordedChangesMoveWithTheGraph;
+    requirement fr94 : CopyAStepIntoAnotherGraph;
+    requirement fr78 : PlayRecordedChangesBack;
+    requirement fr79 : DifferenceOfTwoVersions;
+    requirement nfr20 : EveryKeptVersionExplained;
     requirement fr95 : KeptChangesToTheLiveStore;
+    requirement fr122 : FiveContextGraphsHeld;
+    requirement fr123 : ReviewStepsReadAGraph;
+    requirement fr124 : ResearchReadsAGraph;
+    requirement fr125 : ReviewGraphIsEditable;
+    requirement fr126 : RunNamesTheGraphRead;
+    requirement fr127 : NoProgramCodeChange;
+    requirement nfr031 : ConfirmedItemsAsData;
+    requirement nfr032 : WithAndWithoutCanBeCompared;
+    requirement nfr033 : ReadingStaysWithinTheLimits;
+    requirement nfr035 : ANewContextJoinsAsData;
     requirement nfr12 : OnlyLoggedInUsersSeeGraphs;
     requirement nfr13 : ViewerInsideTheHomeNetwork;
     requirement nfr14 : LightDarkAndKeyboard;
@@ -2018,6 +2579,8 @@ package MIA_Requirements {
     requirement if103 : ModelServerInterface;
     requirement if104 : GraphApiInterface;
     requirement if105 : EvaluationAccessInterface;
+    requirement if106 : BuildRouteInterface;
+    requirement if107 : BuilderResultInterface;
     requirement if111 : CharacterBridgeInterface;
     requirement if112 : VoicePlayerInterface;
     requirement if201 : ChatTurnInterface;
@@ -2030,6 +2593,12 @@ package MIA_Requirements {
     requirement if402 : ToolCallsInterface;
     requirement if404 : WebAccessInterface;
     requirement if405 : ScholarlySourcesInterface;
+    requirement if406 : CoreSetupInterface;
+    requirement if407 : AgentRegistrationInterface;
+    requirement if408 : ContextGraphsInterface;
+    requirement if409 : ModelAccessInterface;
+    requirement if410 : AccessCheckInterface;
+    requirement if411 : DatabaseServerInterface;
 }
 
 package MIA_Allocation {
@@ -2123,7 +2692,21 @@ package MIA_Allocation {
     satisfy fr77 by mia;
     satisfy fr80 by mia;
     satisfy fr81 by mia;
+    satisfy fr94 by mia;
+    satisfy fr78 by mia;
+    satisfy fr79 by mia;
+    satisfy nfr20 by mia;
     satisfy fr95 by mia;
+    satisfy fr122 by mia;
+    satisfy fr123 by mia;
+    satisfy fr124 by mia;
+    satisfy fr125 by mia;
+    satisfy fr126 by mia;
+    satisfy fr127 by mia;
+    satisfy nfr031 by mia;
+    satisfy nfr032 by mia;
+    satisfy nfr033 by mia;
+    satisfy nfr035 by mia;
     satisfy nfr12 by mia;
     satisfy nfr13 by mia;
     satisfy nfr14 by mia;
@@ -2135,6 +2718,8 @@ package MIA_Allocation {
     satisfy if102 by mia;
     satisfy if103 by mia;
     satisfy if104 by mia;
+    satisfy if106 by mia;
+    satisfy if107 by mia;
     satisfy if105 by mia;
     satisfy if111 by mia;
     satisfy if112 by mia;
@@ -2148,6 +2733,12 @@ package MIA_Allocation {
     satisfy if402 by mia;
     satisfy if404 by mia;
     satisfy if405 by mia;
+    satisfy if406 by mia;
+    satisfy if407 by mia;
+    satisfy if408 by mia;
+    satisfy if409 by mia;
+    satisfy if410 by mia;
+    satisfy if411 by mia;
 
     // ---------------------------------------------------------------- allocate
 
@@ -2253,6 +2844,8 @@ package MIA_Allocation {
     allocate if102 to mia.persistence.storageLayer;
     allocate if103 to mia.taskRuntime.modelManager;
     allocate if104 to mia.webApp.presetsApi;
+    allocate if106 to mia.webApp.presetsApi;          // the graph API's blueprint also carries the build route (G-V4.BUILDER)
+    allocate if107 to mia.contextGraphBuilder.workflow;
     allocate if111 to mia.frontEnd.hostBridge;
     allocate if112 to mia.frontEnd.audioPlayer;
     allocate if201 to mia.conversation.communicator;
@@ -2266,6 +2859,12 @@ package MIA_Allocation {
     allocate if402 to mia.verifier.hardChecks;
     allocate if404 to mia.research.webTools;
     allocate if405 to mia.research.scholarClients;
+    allocate if406 to mia.kokoro.services;
+    allocate if407 to mia.kokoro.services;
+    allocate if408 to mia.kokoro.services;
+    allocate if409 to mia.kokoro.services;
+    allocate if411 to mia.kokoro.services;
+    allocate if410 to mia.kokoro.graphWeb;
     allocate fr20 to mia.taskRuntime.skillScaffold;
     allocate fr20 to mia.taskRuntime.skillStore;
     allocate fr20 to mia.taskRuntime.libraryStore;
@@ -2317,9 +2916,9 @@ package MIA_Allocation {
     allocate fr40 to mia.persistence.graphRecords;
     allocate fr40 to mia.persistence.storageLayer;
     allocate fr41 to mia.persistence.graphRecords;
-    allocate fr41 to mia.contextGraphBuilder.contextStore;
-    allocate fr42 to mia.contextGraphBuilder.proposer;
-    allocate fr42 to mia.contextGraphBuilder.confirmation;
+    allocate fr41 to mia.contextGraphBuilder.readStage;
+    allocate fr42 to mia.contextGraphBuilder.workflow;
+    allocate fr42 to mia.contextGraphBuilder.command;
     allocate fr43 to mia.frontEnd.skillsWindow;
     allocate fr43 to mia.graphApp.graphView;
     allocate fr43 to mia.graphApp.nodeEditor;
@@ -2370,7 +2969,42 @@ package MIA_Allocation {
     allocate fr80 to mia.webApp.graphApiV2;
     allocate fr80 to mia.persistence.graphRecords;
     allocate fr81 to mia.persistence.graphRecords;
+    // G-V4.REPLAY (D-691: the page side only, no backend part): FR-76, FR-77 shown by the change list, FR-80 offered nowhere in the page
+    allocate fr76 to mia.graphApp.changeList;
+    allocate fr77 to mia.graphApp.changeList;
+    allocate fr78 to mia.graphApp.playback;
+    allocate fr79 to mia.graphApp.comparison;
+    allocate fr80 to mia.graphApp.playback;
+    allocate fr81 to mia.graphApp.playback;
+    allocate nfr20 to mia.graphApp.playback;
+    allocate nfr20 to mia.graphApp.comparison;
     allocate fr95 to mia.webApp.graphApiV2;
+    // G-V4.EDITPLUS: the arrangement save, the copy of a step and the live-store write path; the four viewer fixes (TD-91 to TD-94)
+    allocate fr74 to mia.graphApp.arrangementSave;
+    allocate fr94 to mia.webApp.copyStepRoute;
+    allocate fr94 to mia.graphApp.copyForm;
+    allocate fr94 to mia.persistence.graphRecords;
+    allocate fr95 to mia.webApp.liveStoreWrites;
+    // G-V4.REVIEWCTX: graphs as data in the store, new versions as data in the library, the read steps run by the pipeline runner; no new part
+    allocate fr122 to mia.persistence.graphRecords;
+    allocate fr123 to mia.taskRuntime.libraryStore;
+    allocate fr123 to mia.taskRuntime.pipelineRunner;
+    allocate fr124 to mia.taskRuntime.libraryStore;
+    allocate fr124 to mia.taskRuntime.pipelineRunner;
+    allocate fr125 to mia.graphApp.nodeEditor;
+    allocate fr125 to mia.persistence.graphRecords;
+    allocate fr126 to mia.taskRuntime.pipelineRunner;
+    allocate fr127 to mia.taskRuntime.libraryStore;
+    allocate nfr031 to mia.taskRuntime.pipelineRunner;
+    allocate nfr032 to mia.taskRuntime.libraryStore;
+    allocate nfr033 to mia.taskRuntime.pipelineRunner;
+    allocate nfr035 to mia.taskRuntime.libraryStore;
+    allocate nfr035 to mia.persistence.graphRecords;
+    allocate fr95 to mia.persistence.storageLayer;
+    allocate fr95 to mia.graphApp.readOnlyNotice;
+    allocate fr95 to mia.graphApp.arrangementSave;
+    allocate fr95 to mia.operation.composeStack;
+    allocate fr48 to mia.graphApp.pageFrame;
     allocate nfr12 to mia.webApp.accessControl;
     allocate nfr12 to mia.graphApp.pageFrame;
     allocate nfr13 to mia.graphApp.pageFrame;
@@ -2464,6 +3098,40 @@ package MIA_Allocation {
         return verdict : VerdictKind;
     }
 
+    verification def EditPlusWritePathCheck {
+        doc /* G-V4.EDITPLUS (HR-015 to HR-017): route 14 through IF-104 v3's golden 11 and 12 as corrected (D-673, D-800) on both v3
+               mocks and on the files and PostgreSQL backends; every write route with a copy set, on a files live store and on a
+               throw-away postgres:16 live store, each with a files copy: the write in the live store, the written graph in the copy
+               when the write answers (`copy: "moved"`) or behind with the lock held (`copy: "behind"`), 503 and nothing written
+               with the live store unreachable; the page on the v3 JS mock and in Firefox; SMOKE-EDITPLUS-001 on a throw-away
+               database (D-781); the living MVP's release folder unchanged by its writes (REQ-OPR-013). Exact, no statistical rule. */
+        subject mia : MiaSystem;
+        objective { verify fr74; verify fr94; verify fr95; }
+        return verdict : VerdictKind;
+    }
+
+    verification def ReplayAgreesWithBackendCheck {
+        doc /* G-V4.REPLAY (D-691, HR-005, HR-010, HR-012): the page's playback and difference modules run under Node against apply_change
+               and derive of graph_api_v2.py on every record and every ordered pair of versions of IF-104 v3's golden store, and on the 20
+               seeded graphs (seeds 1 to 20, D-699) kept through route 9 on the files store; every version boundary and end identical, every
+               version explained by a chained record or a named jump; the same playback after a move to PostgreSQL and back. Exact, no
+               statistical rule. */
+        subject mia : MiaSystem;
+        objective { verify fr78; verify fr79; verify nfr20; verify fr81; }
+        return verdict : VerdictKind;
+    }
+
+    verification def ReviewContextReadsCheck {
+        doc /* G-V4.REVIEWCTX (HR-009 to HR-019): the registry chooses the graph for each of five questions and five consumers on a fake store and a
+               scripted model; the prompt holds the confirmed items and the two headings and never an item marked proposed; the failure cases
+               end done with an empty paragraph; the run record names graph and version; the limits of the skill files; a new field joins as
+               one graph and one registry item with no file of library and skills changed; the changed files hold no program file. Exact, no
+               statistical rule; SMOKE-REVIEWCTX-001 reads a copy of the owner's store. */
+        subject mia : MiaSystem;
+        objective { verify fr122; verify fr123; verify fr124; verify fr125; verify fr126; verify fr127; verify nfr031; verify nfr033; verify nfr035; }
+        return verdict : VerdictKind;
+    }
+
     verification def ContainerPerNodeCheck {
         doc /* Each node's container starts alone against the mocks of its neighbours and all together by the
                compose stack; the frontend files are served by the backend container. */
@@ -2478,6 +3146,7 @@ package MIA_NodeRequirements {
     private import MIA_Common::*;
     private import MIA_Architecture::*;
     private import MIA_Requirements::*;
+    private import MIA_AgentView::*;     // subjects that are agent-view steps (G-V4.CTXQUALITY: ReviewComparison, CoverageJudge, PairJudge)
 
     requirement def <'REQ-CLV-001'> ChatViewWithSenderAndStreaming_Clv001 {
         subject s : WebFrontEnd;
@@ -3276,7 +3945,112 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-API-066'> WritesGoToTheLiveStore_Api066 {
         subject s : WebApplication;
-        doc /* While a copy is set, the API and accounts shall write the changes of IF-104 v2 to the live store and leave the copy unchanged. */
+        doc /* While a copy is set, the API and accounts shall write every change of a write route of IF-104 v3 to the live store and none to the copy directly. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-069'> TheKindsAnswer_Api069 {
+        subject s : WebApplication;
+        doc /* When a logged-in account asks route 12 `kinds` of IF-104 v3, the API and accounts shall answer one profile per kind of IF-301 `kinds()` with its `rules` and `runs`, and the `unknown_reason`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-070'> TheProfileOfTheWorkflowKind_Api070 {
+        subject s : WebApplication;
+        doc /* The API and accounts shall describe the kind `workflow` in the kinds answer as editable, with the closed types `data`, `transform` and `master` described as in IF-104 v3 golden 9. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-071'> AKindWithoutADescriptionIsNotEditable_Api071 {
+        subject s : WebApplication;
+        doc /* Where a kind of IF-301 `kinds()` has no profile in the API and accounts, the kinds answer shall give it `editable: false` with the reason "The editor has no description of this kind of graph." */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-072'> TheContextKindUntilCONTEXTSMerge_Api072 {
+        subject s : WebApplication;
+        doc /* While G-V4.CONTEXT's profile is not merged, the API and accounts shall give the kind `context` in the kinds answer `editable: false` with the reason "Editing context graphs comes with G-V4.CONTEXT." */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-073'> TheToolboxAnswer_Api073 {
+        subject s : WebApplication;
+        doc /* When a logged-in account asks route 13 `toolbox` of IF-104 v3, the API and accounts shall answer every toolbox entry not retired, sorted by ID, with trust, lifecycle and the controller flag. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-074'> AKeepOrRestoreOfAnUnknownKindIsRefused_Api074 {
+        subject s : WebApplication;
+        doc /* If a save or restore names a stored graph of a kind missing from the kinds answer, then the API and accounts shall refuse it with 422 `unknown_kind` naming the kind, before checking the body. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-075'> AKeepOrRestoreOfAKindThatIsNotEditableIsRefused_Api075 {
+        subject s : WebApplication;
+        doc /* If a save or restore names a stored graph whose kind is not editable, then the API and accounts shall refuse it with 422 `not_editable` naming the kind and reason, before checking the body. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-076'> HeaderFieldsOfAWorkflowGraphAreRefused_Api076 {
+        subject s : WebApplication;
+        doc /* If a check or save sends `categories`, `relations` or `budget` for a graph whose kind has no header fields, then the API and accounts shall refuse it with 400 `bad_request` naming the field. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-077'> HeaderChangesAsEntries_Api077 {
+        subject s : WebApplication;
+        doc /* When a save without the editor's entries changes the description or a header field, the API and accounts shall derive one `change_header` entry per changed field, after the step and connection entries. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-078'> TheEditorSEntriesMustCoverTheHeader_Api078 {
+        subject s : WebApplication;
+        doc /* If the editor's entries of a save, played back on the current version, do not give the sent description and header fields, then the API and accounts shall refuse it with 422 `changes_do_not_match`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-067'> TheEditorProfileOfTheContextKind_Api067 {
+        subject s : WebApplication;
+        doc /* The API and accounts shall describe the kind `context` in the `kinds` answer as editable, with step types from the header, a required source note per item and a required relation from the header. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-068'> TheHeaderInTheGraphBody_Api068 {
+        subject s : WebApplication;
+        doc /* When the check or save route of IF-104 v3 receives a context graph, the backend shall take its `categories`, `relations` and `budget` when sent and keep the stored ones when not sent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-096'> AStepCopiedAsANewVersionOfTheTarget_Api096 {
+        subject s : WebApplication;
+        doc /* When the owner copies a step into another graph of the same, editable kind, the API and accounts shall store a deep copy of the step without connections as a new version of the target. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-097'> OneAddStepEntryInTheTargetSRecord_Api097 {
+        subject s : WebApplication;
+        doc /* When the API and accounts store a copied step, they shall write one record of kind `editor` with one `add_step` entry for the new version of the target. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-098'> TwoKindsRefusedFirst_Api098 {
+        subject s : WebApplication;
+        doc /* If the two graphs of a copy have different kinds, then the API and accounts shall answer 422 `kinds_differ` with both kinds before any other check of the body. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-099'> TheOtherRefusalsOfACopy_Api099 {
+        subject s : WebApplication;
+        doc /* If a copy meets a condition of IF-104 v3's error rows for route 14, then the API and accounts shall answer that row's signal and write no version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-100'> TheRulesAndTheRecordCheckAsOnRoute9_Api100 {
+        subject s : WebApplication;
+        doc /* If the target graph with the copied step breaks a rule of its kind or the record check refuses it, then the API and accounts shall answer as route 9 does and write no version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-101'> Golden11And12CopyAnExistingStep_Api101 {
+        subject s : WebApplication;
+        doc /* The API and accounts shall pass IF-104 v3's golden examples 11 and 12 as corrected by a joint amendment to copy the step `step.write` of `cp2.multi`. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-API-102'> TheWrittenGraphMovedIntoTheCopy_Api102 {
+        subject s : WebApplication;
+        doc /* When a write to the live store succeeds while a copy is set, the API and accounts shall move that graph into the copy before they answer the write. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-103'> AMoveThatDoesNotRunIsSaid_Api103 {
+        subject s : WebApplication;
+        doc /* If the move of a written graph into the copy does not run, then the API and accounts shall keep the write in the live store and answer it with `copy: "behind"`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-104'> NoWriteWhileTheLiveStoreDoesNotAnswer_Api104 {
+        subject s : WebApplication;
+        doc /* If the live store does not answer while a copy is set, then the API and accounts shall answer every write route with 503 `store_unreachable` and write to neither store. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CHA-001'> ChatEventsAndStreaming_Cha001 {
@@ -3681,7 +4455,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-018'> ReviewReport_Wfm018 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall deliver the example workflow review (keywords, search per keyword, collection, screening, review of each work, report) as a library entry that produces a report with the keywords and the query of each search, a flow count (found, duplicates, dropped before screening, excluded at the abstract and at the full text with reasons, included), for each work its keywords, decision, grade and notes with verbatim anchors, and the open gaps (keywords without an included work). */
+        doc /* The Workflow management shall deliver the example workflow review (keywords, search per keyword with the question's core concept, snowballing from the found works, ordering, collection, screening, review of each work, report) as a library entry that produces a report with the keywords and the query of each search, a flow count (found, duplicates, dropped before screening, excluded at the abstract and at the full text with reasons, included), for each work its keywords, decision, grade and notes with verbatim anchors, and the open gaps (keywords without an included work). */
         @Trace { :>> verifiedBy = (HowVerified::measurement); }
     }
     requirement def <'REQ-WFM-019'> ReviewInStagesRunModeAndSlices_Wfm019 {
@@ -3891,7 +4665,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-093'> AReplacedTrustedTransformLeavesATrace_Wfm093 {
         subject s : TaskRuntime;
-        doc /* When the code of a trusted transform is replaced by a newer version, the Workflow management shall record an event with the ID, the old and the new version and the author. */
+        doc /* When the code of a trusted transform is replaced by a newer version, the Workflow management shall record an event with the ID, the old and the new version and the author in the run log of the agent, or hand it to the event receiver that the set-up of the services gives instead. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-094'> AShippedTransformIsNotExported_Wfm094 {
@@ -3921,7 +4695,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-WFM-060'> RecordOfTheCheck_Wfm060 {
         subject s : TaskRuntime;
-        doc /* The Workflow management shall record for each skill the suite, run, pins and verdict of its equivalence check, or the reason it is not converted. */
+        doc /* The Workflow management shall record for each skill file of the skills folder and of the core's skills folder its form (old or converted) and either the suite, run, pins and verdict of its equivalence check or the reason it has none. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-WFM-061'> TakeASnapshot_Wfm061 {
@@ -4194,6 +4968,196 @@ package MIA_NodeRequirements {
         doc /* When one of the six skills runs from its stored graph on scripted replies, the Workflow management shall make the model calls of the old runner, in order, with equal prompts and options. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-WFM-172'> AStoredGraphOfAnUnknownKindCanBeRead_Wfm172 {
+        subject s : TaskRuntime;
+        doc /* When a version of a stored graph of an unknown kind is read, the Workflow management shall give its stored kind, header, steps and connections, each member from the known table holding its record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-169'> TheHeaderIsKeptWithTheGraph_Wfm169 {
+        subject s : TaskRuntime;
+        doc /* When a context graph is saved, the Workflow management shall write its `categories`, `relations` and `budget` into the header of the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-170'> TheHeaderIsReadWithEveryVersion_Wfm170 {
+        subject s : TaskRuntime;
+        doc /* When a version of a context graph is read, the Workflow management shall give its `categories`, `relations` and `budget` as stored with that version, at the top level of the graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-171'> EachContextStepIsCheckedAgainstItsOwnGraphSCategories_Wfm171 {
+        subject s : TaskRuntime;
+        doc /* When a context graph is saved, the Workflow management shall check each of its steps against the categories of that graph's header and write nothing if a step is refused. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-200'> EveryOldVersionBecomesAVersion_Wfm200 {
+        subject s : TaskRuntime;
+        doc /* When the move runs, Workflow management shall save each version of each old graph that is not a derived document, oldest first, as the next version of the stored graph with the old graph's ID. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-201'> AProcessStepBecomesATransformWithTheGraphSCode_Wfm201 {
+        subject s : TaskRuntime;
+        doc /* When the move converts a step of kind `process`, Workflow management shall make it a step of type `transform` whose `toolbox_id` is the old graph's `implemented_by`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-202'> TitleAndNotesGoIntoTheDescription_Wfm202 {
+        subject s : TaskRuntime;
+        doc /* When the move converts an old version, Workflow management shall write the old title and one line `<step ID>: <note>` per step note into the stored graph's `description`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-203'> ConnectionsKeepTheirOrderAndGetIDs_Wfm203 {
+        subject s : TaskRuntime;
+        doc /* When the move converts a connection without an ID, Workflow management shall give it the ID `e<n>`, n being its position in the old list counted from 1. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-204'> DerivedDocumentsAreListedNotMoved_Wfm204 {
+        subject s : TaskRuntime;
+        doc /* When the move meets a derived document, Workflow management shall list it in the report with its skill and that skill's stored graph, or `not imported yet`, instead of converting it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-205'> EachMovedVersionNamesItsOrigin_Wfm205 {
+        subject s : TaskRuntime;
+        doc /* When the move saves a version, Workflow management shall write the `graph_changes` record of that version with kind `migrate` and one `migrate` entry naming the old table, ID, version, author and time. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-206'> AllOrNothing_Wfm206 {
+        subject s : TaskRuntime;
+        doc /* If any old graph cannot be converted, breaks a rule of IF-301, or has a version whose `migrate` record the record tables would refuse (IF-302 v16), then Workflow management shall save no version of any graph, naming each such graph with its rule in the report; an old context graph is always such a graph and is never moved. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-207'> AMoveRunAgainAddsNothingAnInterruptedOneFinishes_Wfm207 {
+        subject s : TaskRuntime;
+        doc /* When the move runs on a store where versions were already moved, Workflow management shall skip each old version that a `migrate` entry names and each old version whose converted content equals that of the old version before it (not kept, REQ-WFM-211), and save only the others. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-208'> AStoredGraphOfTheSameNameIsNotOverwritten_Wfm208 {
+        subject s : TaskRuntime;
+        doc /* If a stored graph has the ID of an old graph and a version that no `migrate` entry names, then Workflow management shall move nothing and name that graph in the report as `conflict`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-209'> TheTrialRunsOnACopy_Wfm209 {
+        subject s : TaskRuntime;
+        doc /* When the owner runs the trial, Workflow management shall copy every record of the live store into a new throw-away files store, run the move there, and leave every record of the live store unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-210'> TheReportComparesEveryOldGraph_Wfm210 {
+        subject s : TaskRuntime;
+        doc /* When a trial or a real move ends, Workflow management shall write a report with one row per old graph comparing steps, connections and versions and listing the differences. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-211'> WhatCountsAsADifference_Wfm211 {
+        subject s : TaskRuntime;
+        doc /* The Workflow management shall report a difference for every step, connection or field of an old version that differs from the stored version after the new names are taken out, and for every field of an old step, connection or document that the conversion of REQ-WFM-201 to 203 does not carry. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-212'> TheReportCarriesTheFingerprintOfTheRowsItCompared_Wfm212 {
+        subject s : TaskRuntime;
+        doc /* The Workflow management shall write into every report its kind (`trial` or `real`), its time and the fingerprint of the old rows it compared. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-213'> RemovalOnlyWithAMatchingRealMoveReport_Wfm213 {
+        subject s : TaskRuntime;
+        doc /* If the owner asks to remove the old rows with anything but a real-move report carrying the current fingerprint, then Workflow management shall remove nothing and say why. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-214'> TheArchiveComesFirst_Wfm214 {
+        subject s : TaskRuntime;
+        doc /* When the owner removes the old rows, Workflow management shall write every old row with all its versions to a durable archive file before removing any row. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-215'> ARemovalRunAgainFinishes_Wfm215 {
+        subject s : TaskRuntime;
+        doc /* When a removal was interrupted after its archive was written, Workflow management shall accept the same report again and remove the old rows that are left. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-228'> TheRemovalTouchesOnlyTheOldTables_Wfm228 {
+        subject s : TaskRuntime;
+        doc /* When the owner removes the old rows, Workflow management shall remove records of `workflows` and `context_graphs` only. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-216'> TheFirstImportStoresTheConvertedPipeline_Wfm216 {
+        subject s : TaskRuntime;
+        doc /* When the owner imports a skill that has no stored graph, Workflow management shall save its converted and bound pipeline as version 1 of the stored graph `<pipeline name>@<pipeline version>`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-217'> ImportingAgainWithoutAChangeAddsNothing_Wfm217 {
+        subject s : TaskRuntime;
+        doc /* When the owner imports a skill whose converted pipeline equals the newest version of its stored graph, Workflow management shall save nothing and answer `unchanged`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-218'> AChangedImportShowsTheDifferencesFirst_Wfm218 {
+        subject s : TaskRuntime;
+        doc /* When the owner imports a skill whose converted pipeline differs from the newest version of its stored graph, Workflow management shall list the steps and connections added, removed and changed and save nothing. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-219'> WithTheOwnerSYesAChangedImportAddsAVersion_Wfm219 {
+        subject s : TaskRuntime;
+        doc /* When the owner imports a changed skill and agrees to the listed differences, Workflow management shall save the converted pipeline as the next version of the same stored graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-221'> WhatTheImportRefuses_Wfm221 {
+        subject s : TaskRuntime;
+        doc /* If the owner imports a skill whose pipeline cannot be converted or that is one of the nine user-interface skills, then Workflow management shall save nothing and name the reason. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-222'> ASnapshotNamesEveryStoredGraph_Wfm222 {
+        subject s : TaskRuntime;
+        doc /* When the owner takes a snapshot, Workflow management shall add one graph item with the newest version for every stored graph to the snapshot record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-223'> ARestoreSavesTheNamedContentAsANewVersion_Wfm223 {
+        subject s : TaskRuntime;
+        doc /* When the owner restores a snapshot, Workflow management shall save the content of each graph item's version as a new version with a `restore` entry, unless the content is unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-224'> ARestoreThatCannotSaveAGraphChangesNothing_Wfm224 {
+        subject s : TaskRuntime;
+        doc /* If a graph item's named version breaks a rule of IF-301, then Workflow management shall put back every item the restore already changed and refuse the restore naming the graph and the rule. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-225'> ASnapshotFromBeforeTheMoveStillRestores_Wfm225 {
+        subject s : TaskRuntime;
+        doc /* When the owner restores a snapshot item of kind `workflows` or `context_graphs` whose old row was removed, Workflow management shall restore the stored version whose `migrate` entry names that table, ID and the greatest old version up to the item's version, and skip an item whose table and ID no `migrate` entry names, listing it under `skipped` in the restore's answer. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-226'> TheReviewGraphIsSeededInTheStoredForm_Wfm226 {
+        subject s : TaskRuntime;
+        doc /* When the review extension starts on a store that has neither an old graph nor a stored graph `review`, Workflow management shall save `review` as a stored graph, converted as the move converts it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-227'> NoWriterOfTheDocumentFormIsLeft_Wfm227 {
+        subject s : TaskRuntime;
+        doc /* The Workflow management shall offer no operation outside the library and the IF-104 v1 routes that writes a row of `workflows` or `context_graphs`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-234'> AFailedSeedDoesNotStopTheReview_Wfm234 {
+        subject s : TaskRuntime;
+        doc /* If the seed of REQ-WFM-226 fails (an error of the store, or a save that is refused), then the review extension shall log the failure and run the review on. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-229'> TheMoveReadsTheLibraryStoreAndSavesIntoTheGraphStore_Wfm229 {
+        subject s : TaskRuntime;
+        doc /* When the owner runs the real move, Workflow management shall read the old rows from the library store, save the moved versions and their `migrate` records into the graph store, and compute the fingerprint from the old rows of the library store. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-230'> TheTrialCopiesBothStoresIntoOneThrowAwayStore_Wfm230 {
+        subject s : TaskRuntime;
+        doc /* When the owner runs the trial on two stores, Workflow management shall copy every record of the library store and of the graph store into one new throw-away files store, run the move there, and leave every record of both stores unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-231'> TheRemovalWorksOnTheLibraryStoreOnly_Wfm231 {
+        subject s : TaskRuntime;
+        doc /* When the owner removes the old rows on two stores, Workflow management shall remove them from the library store and leave every record of the graph store unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-232'> SnapshotsNameAndRestoreTheStoredGraphsOfTheGraphStore_Wfm232 {
+        subject s : TaskRuntime;
+        doc /* When the owner takes or restores a snapshot on two stores, Workflow management shall keep the snapshot record in the library store and take the graph items from, and save the restored versions with their `restore` records into, the graph store. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-WFM-233'> TheReviewSeedGoesIntoTheGraphStore_Wfm233 {
+        subject s : TaskRuntime;
+        doc /* When the review extension seeds its graph on two stores, Workflow management shall look for the old `workflows/review` in the library store and the stored `review` in the graph store, and save the stored `review` into the graph store. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-RUN-001'> InternetTasksOnlyOnCommand_Run001 {
         subject s : TaskRuntime;
         doc /* The Pipeline runner shall start a task that reaches the internet only by a command of a user. */
@@ -4351,7 +5315,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-RUN-047'> TheGraphRunStandsOnItsOwn_Run047 {
         subject s : TaskRuntime;
-        doc /* The modules of the graph run (`graph_run.py`) and of the graph rule set (`graph_rule_set.py`) shall import only the Python standard library, networkx and each other. */
+        doc /* The modules of the graph run (`graph_run.py`), of the graph rule set (`graph_rule_set.py`) and of the graph tables (`graph_tables.py`, `graph_rules.py`) shall import only the Python standard library, networkx, jsonschema, referencing and each other. */
         @Trace { :>> verifiedBy = (HowVerified::inspection); }
     }
     requirement def <'REQ-RUN-042'> ASkillWithAStoredGraphRunsFromIt_Run042 {
@@ -4382,6 +5346,86 @@ package MIA_NodeRequirements {
     requirement def <'REQ-RUN-048'> AVariantRunDoesNotUseTheStoredGraph_Run048 {
         subject s : TaskRuntime;
         doc /* When a skill runs with a pipeline given by the caller, the Pipeline runner shall run that pipeline as before this change, without reading the store. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-050'> TheTinyModelFromItsOwnKeys_Run050 {
+        subject s : TaskRuntime;
+        doc /* Where `version_tiny` is configured, the Pipeline runner shall offer a model profile `tiny` with the model `version_tiny` and the options `llm_options_tiny`. `tiny` is a valid `default_profile`, like `light`: MIA then starts on the tiny model, and nothing is unloaded (A-282). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-051'> SwitchToTheTinyModel_Run051 {
+        subject s : TaskRuntime;
+        doc /* When a user sends `/tiny!` and confirms, the Pipeline runner shall switch the model of all users to the tiny model and unload the model used before. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-052'> BackFromTheTinyModel_Run052 {
+        subject s : TaskRuntime;
+        doc /* When the tiny model is active and a user sends `/light!` or `/full!` and confirms, the Pipeline runner shall switch to that model and unload the tiny model. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-053'> NoTinyModelConfigured_Run053 {
+        subject s : TaskRuntime;
+        doc /* If a user sends `/tiny!` and no `version_tiny` is configured, then the Pipeline runner shall keep the current model and answer that no tiny model is configured. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-054'> TinyListedAndConfirmed_Run054 {
+        subject s : ConversationCore;
+        doc /* The ConversationCore shall list `/tiny!` among its commands with a description and with confirmation required. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-055'> TheHeaderNamesTheTinyModel_Run055 {
+        subject s : ConversationCore;
+        doc /* While the tiny model is active, the ConversationCore shall name the tiny model and the profile `tiny` in the chat status. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-056'> PulledAtStart_Run056 {
+        subject s : TaskRuntime;
+        doc /* When MIA starts with `ollama_pull` on and `version_tiny` configured, the Pipeline runner shall pull the tiny model if the model server does not have it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-057'> TheRunRecordNamesTheTinyModel_Run057 {
+        subject s : TaskRuntime;
+        doc /* Where `version_tiny` is configured, the Pipeline runner shall list the tiny model with its digest in the environment of every run record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-058'> ChatFollowingTasksUseTheTinyModel_Run058 {
+        subject s : TaskRuntime;
+        doc /* While the tiny model is active, the Pipeline runner shall run the chat turns, the time update and the spoken expression lines without their own `expression_model` on the tiny model with its options. */
+        @Trace { :>> verifiedBy = (HowVerified::test, HowVerified::inspection); }
+    }
+    requirement def <'REQ-RUN-059'> MemoryWriteFollowsTinyMode_Run059 {
+        subject s : TaskRuntime;
+        doc /* While the tiny model is active, the Pipeline runner shall run the skill memory_write on the tiny model with its options. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-060'> SkillsKeepTheirPinnedModels_Run060 {
+        subject s : TaskRuntime;
+        doc /* While the tiny model is active, the Pipeline runner shall run every skill other than memory_write on the model of the profile the skill names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-065'> TheAppRunsSkillsWithTheLiveStore_Run065 {
+        subject s : TaskRuntime;
+        doc /* When the app starts, the Pipeline runner shall look up the stored graphs of skills in the live graph backend. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-061'> ARunWithoutAStoredGraphSaysSo_Run061 {
+        subject s : TaskRuntime;
+        doc /* When a skill runs without a stored graph, the Pipeline runner shall write into the run record the field `graph_unused` with the reason `none_stored`, or `variant` for a run of a given pipeline. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-062'> AStoredGraphThatIsNotUsedIsNamedTD96_Run062 {
+        subject s : TaskRuntime;
+        doc /* When a skill with a stored graph runs on another path, the Pipeline runner shall write `graph_unused` with the reason, the graph ID and the version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-063'> AStoreErrorDoesNotStopTheSkillTD99_Run063 {
+        subject s : TaskRuntime;
+        doc /* If the lookup of a skill's graph meets an error of the store other than `not_found` (a storage error, or any other error such as a lost database connection), then the Pipeline runner shall run the skill without its stored graph and record the reason `store_error`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RUN-064'> AStoredGraphWithoutItsAnswerStepIsRefusedTD97_Run064 {
+        subject s : TaskRuntime;
+        doc /* If a skill's stored graph lacks the skill's answer step, then the Pipeline runner shall end the run `refused` before any model or tool call, naming that step. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-TLS-001'> CodeChecksFirst_Tls001 {
@@ -5174,6 +6218,11 @@ package MIA_NodeRequirements {
         doc /* The Storage layer shall offer the lag and the sync of a copy as commands of its storage tool, next to the move commands. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-SLY-040'> TheBackendsRemoveEveryVersionOfAnOldRow_Sly040 {
+        subject s : Persistence;
+        doc /* When asked to remove a record of `workflows` or `context_graphs`, the Persistence backends shall remove every version of that record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-GTB-001'> SharedStateHeld_Gtb001 {
         subject s : Persistence;
         doc /* The Graph tables shall define the tables of workflows (library entries) and context graphs. */
@@ -5346,7 +6395,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GTB-035'> TheRulesOfAContextGraph_Gtb035 {
         subject s : Persistence;
-        doc /* The Graph tables shall list in the registry of kinds for the kind `context` the rules `step_identity`, `connection_endpoints` and `duplicate_connection`, in this order, with the definitions used for `workflow`. */
+        doc /* The Graph tables shall list in the registry of kinds for the kind `context` the rules `header`, `step_identity`, `connection_endpoints`, `duplicate_connection`, `category`, `budget`, `source_note` and `relation`, in this order. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GTB-036'> WhichKindsCanRun_Gtb036 {
@@ -5391,7 +6440,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GTB-044'> Rule4DuplicateConnection_Gtb044 {
         subject s : Persistence;
-        doc /* The Graph tables shall report the rule `duplicate_connection` for every connection that repeats the ID, or the start, end, role and name, of an earlier connection, naming those connections. */
+        doc /* The Graph tables shall report the rule `duplicate_connection` for every connection that repeats the ID, or the start, end, role, name and relation type (`data.relation`), of an earlier connection, naming those connections. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GTB-045'> Rule5Adjacency_Gtb045 {
@@ -5474,6 +6523,66 @@ package MIA_NodeRequirements {
         doc /* The Graph tables shall give, through the loaded graph, the same `rule_report` and `run_check` answers as IF-301 v4 gave before this change, for every stored form whose connections have unique non-empty text IDs and lead from and to existing steps. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-GTB-061'> WhatTheHeaderOfAContextGraphMayHold_Gtb061 {
+        subject s : Persistence;
+        doc /* The Graph tables shall accept a context graph's header that holds, beside the fields of every header, a well-formed `categories` list, a well-formed `relations` list and a `budget` above 0, each optional. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-062'> AMalformedHeaderIsRefused_Gtb062 {
+        subject s : Persistence;
+        doc /* If a context graph's header holds malformed `categories` or `relations`, or a `budget` that is not a finite number above 0, then the Graph tables shall refuse it as `schema_break` naming the first such part. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-063'> TheSchemaFollowsFromTheFieldList_Gtb063 {
+        subject s : Persistence;
+        doc /* When `fields_to_schema` of IF-301 is given a type ID and a field list, the Graph tables shall return the JSON schema the field-language table of IF-301 v6 gives for each field. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-064'> AtLeastOneOfAGroup_Gtb064 {
+        subject s : Persistence;
+        doc /* Where a type has a `need_one_of` group, the Graph tables shall refuse a step whose data holds none of the group's fields. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-065'> CategoriesAreOpen_Gtb065 {
+        subject s : Persistence;
+        doc /* The Graph tables shall accept fields of a context step that its category does not list. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-066'> TheCategoriesOfAHeaderAsSchemas_Gtb066 {
+        subject s : Persistence;
+        doc /* When `category_schemas` of IF-301 is given the header of a context graph, the Graph tables shall return the schema of every category whose field list is in the field language, keyed by its ID. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-067'> AProcessingStepNamesATool_Gtb067 {
+        subject s : Persistence;
+        doc /* If a `transform` or `master` step has a `toolbox_id` that is the empty text, then the Graph tables shall refuse it as `schema_break` naming `toolbox_id`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-068'> TheHeaderRule_Gtb068 {
+        subject s : Persistence;
+        doc /* The Graph tables shall report the rule `header` for a context graph whose `categories` or `relations` are not well-formed, naming each malformed part once. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-069'> TheCategoryRule_Gtb069 {
+        subject s : Persistence;
+        doc /* The Graph tables shall report the rule `category` for every context step whose category is not in the header or whose data does not fit it, unless the rule `header` names that category. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-070'> TheBudgetRule_Gtb070 {
+        subject s : Persistence;
+        doc /* The Graph tables shall report the rule `budget`, naming `budget`, for a context graph whose header holds a `budget` that is not a finite number above 0. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-071'> TheSourceNoteRule_Gtb071 {
+        subject s : Persistence;
+        doc /* The Graph tables shall report the rule `source_note` for every step and connection of a context graph whose `data.source` is not a text with a character other than white space. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GTB-072'> TheRelationRule_Gtb072 {
+        subject s : Persistence;
+        doc /* The Graph tables shall report the rule `relation` for every context connection whose relation is not in the header or does not allow its ends' categories, unless the rule `category` or `header` names the cause. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-RTB-001'> SharedStateHeld_Rtb001 {
         subject s : Persistence;
         doc /* The Record tables shall define the 15 tables of IF-302 v8: history, memory, votes, tasks, memos, accounts, presets, gestures, runs (run results), source_trust (trust values of sources), cases, behaviours, workflow_meta, reports and skill_runs (the run records of the Skill run view, REQ-RTB-007); summaries and the chat log are records of history. */
@@ -5527,6 +6636,11 @@ package MIA_NodeRequirements {
     requirement def <'REQ-RTB-011'> RecordsOfChangesStored_Rtb011 {
         subject s : Persistence;
         doc /* The Record tables shall define the table `graph_changes` with the required fields graph, version, from_version, kind and entries, as versioned records that are not deletable. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RTB-040'> TheRecordOfChangesAcceptsAMigrateRecord_Rtb040 {
+        subject s : Persistence;
+        doc /* The Record tables shall accept a `graph_changes` record of kind `migrate` with exactly one `migrate` entry, and refuse an entry missing one of its fields as `schema` naming that field. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-DB-001'> PostgreSQLInAContainer_Db001 {
@@ -5749,6 +6863,11 @@ package MIA_NodeRequirements {
         doc /* The Operation shall build the release image with the packages of `requirements-db.txt`, so that the PostgreSQL store opens from the image. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-OPR-013'> TheLivingMVPWritesOnlyItsOwnData_Opr013 {
+        subject s : OperationLayer;
+        doc /* The Operation shall run the living MVP with no copy set, so that every write of its editor stays in the living MVP's own data volume. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-OPS-001'> HarnessWithRepeats_Ops001 {
         subject s : Evaluation;
         doc /* The Evaluation and operation node shall run pipeline variants on fixed suites with repeats, intervals and cost counting. */
@@ -5931,7 +7050,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-017'> GraphStatus_Ga017 {
         subject s : GraphApp;
-        doc /* The Graph app shall show in the status bar the shown graph's ID, the shown version, who stored it and when, and that it is read-only. */
+        doc /* The Graph app shall show in the status bar the shown graph's ID, the shown version, who stored it and when, and its edit state. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-018'> WhichStoreIsShown_Ga018 {
@@ -5951,7 +7070,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-021'> OpeningAGraph_Ga021 {
         subject s : GraphApp;
-        doc /* When the owner chooses a graph in the list, the Graph app shall draw its current version. */
+        doc /* When the owner chooses graphs in the list, the Graph app shall draw the current version of the graph chosen last, whatever order the answers arrive in. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-022'> NotLoggedIn_Ga022 {
@@ -5966,7 +7085,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-045'> AnotherFailureIsSaid_Ga045 {
         subject s : GraphApp;
-        doc /* If IF-104 v2 answers with an error other than "not logged in" or "store does not answer", or does not answer at all, then the Graph app shall say in one line of the status band that the graph could not be loaded, with the reason, and keep what it already shows. */
+        doc /* If an IF-104 route fails other than by "not logged in" or "store does not answer", then the Graph app shall name the failure and reason in one status-band line and keep what it shows. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-024'> EveryStepAndConnection_Ga024 {
@@ -5991,7 +7110,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-028'> AGraphOfAnotherKind_Ga028 {
         subject s : GraphApp;
-        doc /* When a graph is not a workflow graph, the Graph app shall draw its steps in one neutral shape with their type in words, without trust marks, read-only. */
+        doc /* When a graph is neither a workflow graph nor a context graph, the Graph app shall draw its steps in one neutral shape with their type in words, without trust marks, read-only. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-029'> StoredTextStaysText_Ga029 {
@@ -6041,7 +7160,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-037'> TrustAndLifecycleInWords_Ga037 {
         subject s : GraphApp;
-        doc /* When the owner selects a processing or loop-controlling step, the Graph app shall show its trust, lifecycle, reason and whether it changed since trusted or holds code in the left column. */
+        doc /* When the owner selects a processing or loop-controlling step, the Graph app shall show its trust, lifecycle, reason, changed since trusted and code in the left column, also without trust data. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-038'> TheHistoryList_Ga038 {
@@ -6069,9 +7188,1714 @@ package MIA_NodeRequirements {
         doc /* The Graph app shall request nothing from an address other than its own origin. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
-    requirement def <'REQ-GA-043'> ThePageWritesNothing_Ga043 {
+    requirement def <'REQ-GA-043'> WhatThePageWrites_Ga043 {
         subject s : GraphApp;
-        doc /* The Graph app shall send no request that changes a graph, an arrangement or a version. */
+        doc /* The Graph app shall send a request that changes a graph, a version or an arrangement only when the owner chooses Keep, Restore, "Save arrangement" or Copy, or right after a successful Keep. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-056'> EditOpensAWorkingCopy_Ga056 {
+        subject s : GraphApp;
+        doc /* When the owner chooses Edit on the current version of a graph of an editable kind, the Graph app shall open an editing session on a working copy with empty editing inputs. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-057'> AddAStep_Ga057 {
+        subject s : GraphApp;
+        doc /* When the owner adds a step of a type of the profile, the Graph app shall draw a new step with the type's start content and a free ID in the working copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-058'> RemoveAStepOrAConnection_Ga058 {
+        subject s : GraphApp;
+        doc /* When the owner removes the selected step or connection, the Graph app shall take it out of the working copy, a step together with every connection that ends at it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-059'> DrawAConnectionInThePicture_Ga059 {
+        subject s : GraphApp;
+        doc /* While the owner edits a graph, when the owner drags from one step to another in the picture, the Graph app shall open the connection form with both ends filled. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-060'> ConnectThroughTheForm_Ga060 {
+        subject s : GraphApp;
+        doc /* While the owner edits a graph, the Graph app shall let the owner add a connection in the connection form by choosing its two ends and filling the profile's connection fields. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-061'> TheRuleReportAfterEveryChange_Ga061 {
+        subject s : GraphApp;
+        doc /* When the working copy changes, the Graph app shall send it to route 8 `check` and show each broken rule of the answer with its text and parts in the side panel. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-062'> NoKeepWhileARuleIsBroken_Ga062 {
+        subject s : GraphApp;
+        doc /* While the last rule report of the working copy names a broken rule, the Graph app shall offer Keep disabled with the words "Fix the rules above to keep". */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-090'> OneCheckWhenEditingStarts_Ga090 {
+        subject s : GraphApp;
+        doc /* When an editing session starts, the Graph app shall send the working copy once to route 8 `check`, show "Not checked yet." in the rule report of the side panel until that check answers or when it fails, and show the rule report of its answer. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-063'> UndoAndRedo_Ga063 {
+        subject s : GraphApp;
+        doc /* While the owner edits a graph, the Graph app shall undo the last change of the working copy on Undo and redo the last undone change on Redo, one change at a time. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-064'> APlacedStepCanBeMovedAgain_Ga064 {
+        subject s : GraphApp;
+        doc /* When the owner drags a step that was dropped before or has a saved place, the Graph app shall move it and hold it at its new place while the graph is open. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-065'> Keep_Ga065 {
+        subject s : GraphApp;
+        doc /* When the owner chooses Keep, the Graph app shall send the working copy to route 9 with the opened version as `expected_version` and the session's entries with their reasons, and then show the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-066'> AConflictLosesNothing_Ga066 {
+        subject s : GraphApp;
+        doc /* If a keep is answered 409 `conflict`, then the Graph app shall say that the graph changed to version `current` meanwhile and keep the working copy, its entries and its undo history unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-067'> ARefusedKeepOrRestoreIsSaid_Ga067 {
+        subject s : GraphApp;
+        doc /* If a keep or restore is refused with `rules_broken`, `refused`, `unknown_kind` or `not_editable`, then the Graph app shall name the broken rules or the reason in the side panel (for a restore outside an editing session: in the actions row) and keep the working copy unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-068'> DiscardAsksFirst_Ga068 {
+        subject s : GraphApp;
+        doc /* When the owner chooses Discard while the working copy holds changes not kept, the Graph app shall ask once whether to drop them, naming their number, and leave edit mode only after the owner confirms. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-069'> LeavingAnEditingSessionAsksFirst_Ga069 {
+        subject s : GraphApp;
+        doc /* When the owner opens another graph or version, or leaves the page, while the working copy holds changes not kept, the Graph app shall ask whether to drop them before it goes on. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-070'> RestoreBesideEachOlderVersion_Ga070 {
+        subject s : GraphApp;
+        doc /* While the owner looks at the history of a graph of an editable kind outside an editing session, the Graph app shall offer Restore beside every version except the current one. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-071'> RestoreTheVersionShown_Ga071 {
+        subject s : GraphApp;
+        doc /* While an older version of a graph of an editable kind is shown, the Graph app shall offer "Restore this version" in the actions row. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-072'> TheFormOfAStep_Ga072 {
+        subject s : GraphApp;
+        doc /* When the owner selects a step while editing, the Graph app shall show each field of its type's field list as a labelled form field of the field's input kind, filled from the step's data. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-073'> OtherFieldsAsText_Ga073 {
+        subject s : GraphApp;
+        doc /* When the owner selects a step while editing, the Graph app shall show the keys of its data that its type's field list does not name as one editable JSON text. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-074'> AValueThatDoesNotFitIsRefused_Ga074 {
+        subject s : GraphApp;
+        doc /* If a typed value does not fit its field, its type's `need_one_of` group, or JSON for the other-fields text, then the Graph app shall name the field and reason and leave the working copy unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-075'> AChoiceFromTheToolbox_Ga075 {
+        subject s : GraphApp;
+        doc /* Where a field is a `choice` with `list: "toolbox"`, the Graph app shall offer the entries of the toolbox answer that match every key of its `filter`, each with its trust and lifecycle in words. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-076'> TheFieldsOfAConnection_Ga076 {
+        subject s : GraphApp;
+        doc /* When the owner selects a connection while editing, the Graph app shall show the connection fields of the profile as labelled form fields, filled from the connection's data. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-077'> AKindThePageHasNeverSeen_Ga077 {
+        subject s : GraphApp;
+        doc /* Where the kinds answer gives an editable profile of a kind the page has never seen, the Graph app shall edit a graph of that kind with the types, forms and checks of that profile. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-078'> AKindTheEditorCannotChange_Ga078 {
+        subject s : GraphApp;
+        doc /* When the owner opens a graph whose kind is not editable or not in the kinds answer, the Graph app shall show it read-only with its kind and reason, with Edit disabled and no Restore. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-079'> TheSidePanel_Ga079 {
+        subject s : GraphApp;
+        doc /* While the owner edits a graph, the Graph app shall show the rule report, adding a step, the connection form, the selection's form, the changes, Keep and Discard in a side panel beside the picture. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-080'> TheLeftColumnWhileEditing_Ga080 {
+        subject s : GraphApp;
+        doc /* While the owner edits a graph, the Graph app shall keep the left column read-only with the step list and a hint that the form is in the side panel. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-081'> UndoAndRedoInTheActionsRow_Ga081 {
+        subject s : GraphApp;
+        doc /* While the owner edits a graph, the Graph app shall show Undo and Redo in the actions row, each disabled when there is nothing to undo or redo. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-082'> RuleReportAndKeepStayInView_Ga082 {
+        subject s : GraphApp;
+        doc /* While the side panel scrolls, the Graph app shall keep the rule report at its top and Keep and Discard at its bottom in view. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-083'> TabOrderFollowsTheReadingOrder_Ga083 {
+        subject s : GraphApp;
+        doc /* While the owner edits a graph, the Graph app shall move the keyboard focus with Tab through the actions row, the left column, the picture and the side panel in this order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-084'> TheEditorInLightAndDark_Ga084 {
+        subject s : GraphApp;
+        doc /* The Graph app shall draw the side panel, its forms, the rule report and the confirmation questions in the theme of REQ-GA-016, with colours only from the design tokens. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-085'> EditingByKeyboard_Ga085 {
+        subject s : GraphApp;
+        doc /* The Graph app shall let the owner start editing, add a step, change a field, connect two steps, undo, redo and keep with the keyboard alone. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-086'> NoEditingControlForAnotherAccount_Ga086 {
+        subject s : GraphApp;
+        doc /* While the account is not the owner, the Graph app shall show no Edit, Restore or other editing control. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-087'> ContentInTheEditorIsText_Ga087 {
+        subject s : GraphApp;
+        doc /* The Graph app shall put every name, field value, tool and rule text into the editor's forms, lists and messages as text, never as markup. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-088'> AC1InTheBrowser_Ga088 {
+        subject s : GraphApp;
+        doc /* The Graph app shall let the owner carry out AC-1 of the top-level spec in Firefox on the files backend, ending with the kept version and a restored older one. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-089'> AC2InTheBrowser_Ga089 {
+        subject s : GraphApp;
+        doc /* The Graph app shall tell the second of two sessions that keeps a change on the same version of a graph that the graph changed, with its working copy intact. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-046'> TheStepTypesAreTheGraphSCategories_Ga046 {
+        subject s : GraphApp;
+        doc /* While the owner edits a context graph, the Graph app shall offer as the kinds of a new step exactly the categories of the working copy's header. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-047'> ASourceNoteOnEveryItem_Ga047 {
+        subject s : GraphApp;
+        doc /* While the owner edits a step or connection of a context graph, the Graph app shall show its source note as a required field. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-048'> OnlyRelationsTheTwoEndsAllow_Ga048 {
+        subject s : GraphApp;
+        doc /* When the owner connects two steps of a context graph, the Graph app shall offer only the relations whose `from` lists the first step's category and whose `to` lists the second's. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-049'> TheHeaderEditedAsJSONText_Ga049 {
+        subject s : GraphApp;
+        doc /* While the owner edits a context graph, the Graph app shall let the owner change its `categories`, `relations` and `budget` as JSON text in the working copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-050'> HeaderTextThatIsNotJSON_Ga050 {
+        subject s : GraphApp;
+        doc /* If the owner's header text is not valid JSON or not an object of the three fields, then the Graph app shall say so beside the text and leave the working copy unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-051'> CopyCategoriesAndRelationsFromAnotherGraph_Ga051 {
+        subject s : GraphApp;
+        doc /* When the owner copies categories and relations from another context graph, the Graph app shall add each to the working copy's header, except one whose ID or name the header already has, which it names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-052'> ShapeColourAndWordsPerCategory_Ga052 {
+        subject s : GraphApp;
+        doc /* The Graph app shall draw each step of a context graph with the shape and colour that its page-side table gives for the step's category, and with the category's name. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-053'> TheLegendOfAContextGraph_Ga053 {
+        subject s : GraphApp;
+        doc /* While a graph is shown, the Graph app shall show a legend of what it draws: for a context graph its categories, for a workflow graph its step types. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-054'> ContextContentIsShownAsText_Ga054 {
+        subject s : GraphApp;
+        doc /* The Graph app shall put every field, category name, relation name and source note of a context graph into the page and the picture as text, never as markup. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-055'> AC1InTheBrowser_Ga055 {
+        subject s : GraphApp;
+        doc /* When the owner walks AC-1 on `ctx.lookup` in Firefox, the Graph app shall end with a kept version and a restored earlier version, each refusal naming the same rules in every entry point. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-140'> TheSaveArrangementButton_Ga140 {
+        subject s : GraphApp;
+        doc /* While the account is the owner and the current version of a graph is shown, the Graph app shall offer a "Save arrangement" button in the actions row. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-141'> AllDrawnPlacesInOneRequest_Ga141 {
+        subject s : GraphApp;
+        doc /* When the owner presses "Save arrangement", the Graph app shall send the places of all drawn steps of the shown graph in one route 11 request. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-142'> TheSaveIsSaid_Ga142 {
+        subject s : GraphApp;
+        doc /* When route 11 answers a save the owner started with "Save arrangement", the Graph app shall say in one line of the status band that the arrangement is saved, with the number of places kept. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-143'> KeepSavesThePlacesOnce_Ga143 {
+        subject s : GraphApp;
+        doc /* When a Keep succeeds, the Graph app shall send the places of all drawn steps of the kept version in one route 11 request. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-144'> NoSaveOnAnEarlierVersion_Ga144 {
+        subject s : GraphApp;
+        doc /* While an earlier version of a graph is shown, the Graph app shall offer no "Save arrangement" button. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-145'> NoSaveDuringAPlaybackOrComparison_Ga145 {
+        subject s : GraphApp;
+        doc /* While a playback or a comparison of REPLAY's replay part runs, the Graph app shall offer no "Save arrangement" button. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-146'> WhenTheCopyFormIsOffered_Ga146 {
+        subject s : GraphApp;
+        doc /* While the account is the owner, no editing session runs and a step of a stored version is selected, the Graph app shall offer the copy form for that step in the left column. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-147'> OnlyGraphsACopyCanGoTo_Ga147 {
+        subject s : GraphApp;
+        doc /* The Graph app shall list as targets in the copy form only the other graphs of the source graph's kind whose kind route 12 answers as editable. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-148'> TheStepSIDAsTheProposedName_Ga148 {
+        subject s : GraphApp;
+        doc /* When the copy form opens for a step, the Graph app shall propose the step's ID as the name of the copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-149'> OneCopyRequest_Ga149 {
+        subject s : GraphApp;
+        doc /* When the owner confirms the copy form, the Graph app shall send one route 14 request with the step, the chosen target graph, the name and the shown version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-150'> ACopyMadeIsSaid_Ga150 {
+        subject s : GraphApp;
+        doc /* When route 14 answers a copy, the Graph app shall name in one status-band line the step, the target graph, the copy's name and the target's new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-151'> ARefusedCopyIsNamedInWords_Ga151 {
+        subject s : GraphApp;
+        doc /* If route 14 refuses a copy, then the Graph app shall name the refusal in words in the copy form and keep the form's choices. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-152'> CopyFormNoticesAndBandAsText_Ga152 {
+        subject s : GraphApp;
+        doc /* The Graph app shall put every graph ID, step name, reason and refusal into the copy form, the read-only notice and the status band as text, never as markup. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-153'> NoChangeOfferedWhileTheLiveStoreDoesNotAnswer_Ga153 {
+        subject s : GraphApp;
+        doc /* While route 2 answers `live_reachable: false`, the Graph app shall offer no Edit, Restore, "Save arrangement" or copy form. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-154'> TheReasonInTheStatusBand_Ga154 {
+        subject s : GraphApp;
+        doc /* While route 2 answers `live_reachable: false`, the Graph app shall say in one line of the status band that changing is not possible now because the live store does not answer. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-155'> AWriteRefusedForTheStoreKeepsTheWorkingCopy_Ga155 {
+        subject s : GraphApp;
+        doc /* If a write route answers 503 `store_unreachable`, then the Graph app shall keep the working copy and the drawn places, and become read-only with the reason of REQ-GA-154. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-156'> TryAgainAsksTheStoreOnce_Ga156 {
+        subject s : GraphApp;
+        doc /* When the owner presses "Try again" in the read-only notice, the Graph app shall ask route 2 once and leave the read-only state if it answers `live_reachable: true`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-159'> TheStoreStillDoesNotAnswer_Ga159 {
+        subject s : GraphApp;
+        doc /* If route 2 still answers `live_reachable: false` after "Try again", then the Graph app shall add to the read-only notice that the live store still does not answer, with the time of the try. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-157'> ACopyThatLagsIsSaid_Ga157 {
+        subject s : GraphApp;
+        doc /* When a write route answers `copy: "behind"`, the Graph app shall say in one status-band line that the change is kept in the live store and reaches MIA's copy later. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-158'> UntrustedAndMissingStepsDifferByTheirBorder_Ga158 {
+        subject s : GraphApp;
+        doc /* The Graph app shall draw an untrusted step with a solid border in the token `--danger` and a missing step with a dashed border in the token `--text-muted`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-001'> ServicesFromOneSetUpCall_Kok001 {
+        subject s : KokoroCore;
+        doc /* When an agent calls the set-up with its settings and its parts, the core shall return its services ready to use. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-002'> AWrongStoreSettingOpensNothing_Kok002 {
+        subject s : KokoroCore;
+        doc /* If the settings name a database store without an address, or a store that is neither files nor database, then the core shall refuse them with a ValueError before it opens anything. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-003'> TwoBuildsShareNothing_Kok003 {
+        subject s : KokoroCore;
+        doc /* When two services are built in one process, the core shall keep each build's functions, tables and state apart from the other's. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-004'> ATableNamedLikeACoreTableIsRefused_Kok004 {
+        subject s : KokoroCore;
+        doc /* If an agent's table set defines a table named like a table of the core, then the set-up shall refuse it with a ValueError that names the clash. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-005'> TheSetUpChangesNoOtherModuleSState_Kok005 {
+        subject s : KokoroCore;
+        doc /* While the set-up runs, the core shall not change a variable of any module other than the services it returns. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-006'> OneValueForWhatAnAgentBrings_Kok006 {
+        subject s : KokoroCore;
+        doc /* The core shall take an agent's name, record tables, functions and evaluation targets as one AgentParts value. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-007'> ATableOfAnotherSetIsRefused_Kok007 {
+        subject s : KokoroCore;
+        doc /* If two table sets of one set-up define a table of the same name, then the core shall refuse the second with a ValueError. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-008'> TwoAgentsKeepTheirOwnRecordsApart_Kok008 {
+        subject s : KokoroCore;
+        doc /* While two agents share one store, the core shall keep the records of a table of one name of each agent apart. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-009'> TheCoreSRecordsAreShared_Kok009 {
+        subject s : KokoroCore;
+        doc /* While two agents share one store, the core shall give both the same graphs, versions, edit records and trust marks. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-010'> AChangeNoticeGoesToTheOwnerOfTheTable_Kok010 {
+        subject s : KokoroCore;
+        doc /* When an agent's own record changes, the core shall deliver the change notice to that agent only. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-011'> MIAKeepsHerRecordNames_Kok011 {
+        subject s : KokoroCore;
+        doc /* Where an agent sets the empty name space, the core shall keep that agent's records under the plain table names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-012'> TheSameAgentTwiceIsIgnored_Kok012 {
+        subject s : KokoroCore;
+        doc /* If an agent's parts are registered twice under one name, then the core shall keep the first and ignore the second. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-013'> TwoInstancesOnOneDatabaseHearEachOther_Kok013 {
+        subject s : KokoroCore;
+        doc /* While two core instances use one database server, the core shall deliver a notice published by one to the listener of the other. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-014'> AChangeNoticeOfACoreRecordGoesToEveryAgent_Kok014 {
+        subject s : KokoroCore;
+        doc /* When a core record changes, the core shall deliver the change notice to every agent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-015'> TheSecondWriterOfOneVersionIsRefused_Kok015 {
+        subject s : KokoroCore;
+        doc /* If two writers append the same version of one record to a database store, then the core shall refuse the second with a conflict and keep exactly one version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-016'> ABuildProposesAndConfirmsNothingByItself_Kok016 {
+        subject s : KokoroCore;
+        doc /* When a builder run finishes, the core shall keep every item of the run out of the context read until that item is confirmed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-017'> ARefusedBuildStartsNoRun_Kok017 {
+        subject s : KokoroCore;
+        doc /* If a build names a document type, a graph or a model that the builder refuses, then the core shall refuse it and start no run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-018'> TheContextReadKeepsItsBudgetAndOrder_Kok018 {
+        subject s : KokoroCore;
+        doc /* When a context graph is read with a question and a token budget, the core shall return the confirmed items by word overlap with the question, within the smaller of the two budgets. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-019'> AReadOrBuildThatCannotRunFailsPlainly_Kok019 {
+        subject s : KokoroCore;
+        doc /* If a context graph does not exist or no builder is set, then the core shall fail the call with a plain error and leave the graph as it was. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-020'> ChatAndUsage_Kok020 {
+        subject s : KokoroCore;
+        doc /* When an agent calls the model access, the core shall return the text of the reply, and with the usage call also the counts of tokens in and out. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-021'> AnUnreachableModelServerIsNamed_Kok021 {
+        subject s : KokoroCore;
+        doc /* If the model server does not answer, then the core shall raise ModelServerUnreachable with the plain sentence for the user. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-022'> AChatCallIsServedBeforeBackgroundCalls_Kok022 {
+        subject s : KokoroCore;
+        doc /* While one call holds the model turn and a background call and a chat call wait, the core shall serve the chat call first. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-023'> ModelProfilesAreOneValue_Kok023 {
+        subject s : KokoroCore;
+        doc /* The core shall offer the model profiles as one value with lookup, current and switch. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-024'> AFailedCallFreesTheModelTurn_Kok024 {
+        subject s : KokoroCore;
+        doc /* When a model call ends in failure, the core shall free the model turn. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-025'> ASwitchToAnUnknownProfileChangesNothing_Kok025 {
+        subject s : KokoroCore;
+        doc /* If a switch names an unknown profile, then the core shall refuse it and keep the current profile. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-026'> AnOwnerWritesAndAnotherAccountReads_Kok026 {
+        subject s : KokoroGraphWebPart;
+        doc /* Where the graph web part is on, the graph web part shall refuse a change of a graph by an account that is not an owner of the agent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-027'> NoAccountIsNotLoggedIn_Kok027 {
+        subject s : KokoroGraphWebPart;
+        doc /* If a request has no account, then the graph web part shall answer 401 `not_logged_in`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-028'> AChangeOfOwnerTakesEffectAtOnce_Kok028 {
+        subject s : KokoroGraphWebPart;
+        doc /* When the agent makes an account an owner, the graph web part shall allow that account's next write. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-029'> TheCoreKeepsNoAccounts_Kok029 {
+        subject s : KokoroGraphWebPart;
+        doc /* The graph web part shall ask the agent's access check for every request. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-030'> AFailingAccessCheckChangesNothing_Kok030 {
+        subject s : KokoroGraphWebPart;
+        doc /* If the agent's access check fails, then the graph web part shall answer 500 `check_failed` and change nothing. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-031'> OneImplementationOfTheEditSemantics_Kok031 {
+        subject s : KokoroCore;
+        doc /* The core shall hold one implementation of the check, derive, apply, playback and restore of a graph change, which the routes of the graph web part call. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-032'> ARefusalIsTheSameWhoeverAsks_Kok032 {
+        subject s : KokoroCore;
+        doc /* If a graph change is refused, then the core shall give the refusal of IF-104 v3 with the same code and fields to a route and to a direct call. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-033'> TheLibraryRestoresAGraphWithoutTheWebModule_Kok033 {
+        subject s : KokoroCore;
+        doc /* When a stored graph is restored from a snapshot, the core shall restore it without importing a module of the web part. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-034'> TheCoreIsOnePackageUsedInTheSameProcess_Kok034 {
+        subject s : KokoroCore;
+        doc /* The core shall be the Python package `mia_kokoro` that an agent imports and calls without a service of its own between them. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-035'> NoImportOfAnAgentOrWebModule_Kok035 {
+        subject s : KokoroCore;
+        doc /* The code of `mia_kokoro` shall not import a module of MIA's agent or web part, directly or inside a function body. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-036'> NoWebFrameworkOutsideTheGraphWebPart_Kok036 {
+        subject s : KokoroCore;
+        doc /* The code of `mia_kokoro` outside the graph web part shall not import Flask. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-037'> ADefaultThatNamesMIAIsReplaceable_Kok037 {
+        subject s : KokoroCore;
+        doc /* Where the core has a default that names MIA, it shall take the value from the agent's settings. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-038'> AnotherAgentSeesNoneOfMIASDefaults_Kok038 {
+        subject s : KokoroCore;
+        doc /* While an agent other than MIA runs on the core, no text, name or table of MIA shall appear in its results, records or logs. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-039'> TheCoreSOwnTestsRunWithoutMIA_Kok039 {
+        subject s : KokoroCore;
+        doc /* When the tests of `mia_kokoro` run, they shall run without any module of MIA's agent or web part on the import path. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-040'> RecordsWrittenBeforeTheSeparationAreReadUnchanged_Kok040 {
+        subject s : KokoroCore;
+        doc /* When the core reads a record written before the separation, the core shall read it under its old table name and in its old form. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-041'> ARecordedRunReplaysToItsRecordedResult_Kok041 {
+        subject s : KokoroCore;
+        doc /* When a run recorded before the separation is replayed, the core shall give the recorded result. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-042'> TheTrustRulesApplyToEveryAgent_Kok042 {
+        subject s : KokoroCore;
+        doc /* The core shall apply the trust rules (trusted, untrusted, internet, budgets) to the runs of every agent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-043'> TheDescriptionNamesTheTrustedCodeProperty_Kok043 {
+        subject s : KokoroCore;
+        doc /* The core's developer description shall state that a transform the owner marks trusted runs with the agent's own rights. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-KOK-044'> ARunThatWasNotReplayableIsNamed_Kok044 {
+        subject s : KokoroCore;
+        doc /* If a recorded run was not replayable before the separation, then the core shall name it as not replayable. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-045'> TrustedCodeCanBeSwitchedOff_Kok045 {
+        subject s : KokoroCore;
+        doc /* Where an agent switches trusted code off, the core shall refuse every trusted transform of that agent. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-046'> TheQualityChecksRunCleanOnThePackage_Kok046 {
+        subject s : KokoroCore;
+        doc /* The code of `mia_kokoro` shall pass every automatic check of the standard in every task and in Verify, with no finding, no raised limit and no exception other than the per-file exceptions of amendment A-368 and the run of a trusted transform's code as a function object in `mia_kokoro/toolbox.py` (amendment A-370). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-047'> TheQualityConfigurationIsProtected_Kok047 {
+        subject s : KokoroCore;
+        doc /* The core's quality checks shall use only configuration files that an owner's amendment installed. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-KOK-048'> ADescriptionThatIsEnoughToBuildAnAgent_Kok048 {
+        subject s : KokoroCore;
+        doc /* The core shall come with a developer description of its set-up, its registration, its ports and its trust property. */
+        @Trace { :>> verifiedBy = (HowVerified::demonstration); }
+    }
+    requirement def <'REQ-KOK-049'> TheExamplesOfTheDescriptionRunAsWritten_Kok049 {
+        subject s : KokoroCore;
+        doc /* When an example of the developer description is run as written, the core shall give the result the description states. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-050'> MIANamesOneVersionOfTheCore_Kok050 {
+        subject s : KokoroCore;
+        doc /* Where the core is used from the repository MIA-Kokoro, MIA shall name exactly one version of it by a tag or commit. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-051'> MIAMovesToAnotherVersionOnlyOnPurpose_Kok051 {
+        subject s : KokoroCore;
+        doc /* When MIA moves to another version of the core, the move shall be an owner's decision recorded in the repository. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-052'> TheCoreBringsTheFilesItsPartsUse_Kok052 {
+        subject s : KokoroCore;
+        doc /* The core shall contain the skills, pipelines, nodes and data that its context builder, extraction and verification use. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-KOK-053'> AnAgentSOwnEntriesBesideTheCoreS_Kok053 {
+        subject s : KokoroCore;
+        doc /* When an agent names its own skill and library directories, the core shall offer the entries of those directories together with its default entries. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-001'> TheBuilderIsTheStoredWorkflowContextBuild_Cgb001 {
+        subject s : ContextGraphBuilder;
+        doc /* The Context-graph builder shall be the stored workflow `context.build` of the kind `workflow`, run by the Pipeline runner from its stored graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-002'> ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002 {
+        subject s : ContextGraphBuilder;
+        doc /* The workflow `context.build` shall consist of the steps read document, flag instruction-like text, cut into chunks, a `map` over the chunks with both model steps and the checks, merge duplicates, and collect. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-003'> ABuilderRunIsRecordedLikeAnyRun_Cgb003 {
+        subject s : ContextGraphBuilder;
+        doc /* When a builder run ends, the run record shall name the workflow `context.build`, its version, the model pin and the document's name and hash. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-004'> TheWorkflowWritesIntoNoContextGraph_Cgb004 {
+        subject s : ContextGraphBuilder;
+        doc /* The workflow `context.build` shall contain no step that writes into a context graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-050'> AModelServerThatFailsEndsTheRun_Cgb050 {
+        subject s : ContextGraphBuilder;
+        doc /* When a builder request to the model server ends in a connection error or a read timeout, the builder shall end the run with the sentence of REQ-RUN-003 as error and save no version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-005'> TextAndMarkdownAreReadAsTheyAre_Cgb005 {
+        subject s : ContextGraphBuilder;
+        doc /* When the owner adds a `.txt` or `.md` document in UTF-8, the read step of the Context-graph builder shall pass its text unchanged to the next step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-006'> TheTextOfAPDF_Cgb006 {
+        subject s : ContextGraphBuilder;
+        doc /* When the owner adds a `.pdf` document, the read step of the Context-graph builder shall pass the text pypdf extracts, page by page, joined by one empty line. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-007'> OtherFormatsAreRefused_Cgb007 {
+        subject s : ContextGraphBuilder;
+        doc /* If the owner adds a document whose name ends neither in `.txt`, `.md` nor `.pdf` (the ending compared without regard to case), then the builder shall refuse it with a message naming the accepted formats and start no run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-008'> ADocumentWithoutTextIsRefused_Cgb008 {
+        subject s : ContextGraphBuilder;
+        doc /* If the text of an added document is empty after removing white space, or not UTF-8, then the builder shall refuse it with a message naming the reason and start no run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-009'> ChunksAtSentenceBorders_Cgb009 {
+        subject s : ContextGraphBuilder;
+        doc /* The chunk step of the Context-graph builder shall cut the text into the chunks that `option1.chunk` of DEP-8 gives: at sentence borders, at most 3000 characters each, without overlap. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-010'> TheStepForItemsAndRelations_Cgb010 {
+        subject s : ContextGraphBuilder;
+        doc /* The items step of the Context-graph builder shall ask the model once per chunk with the prompt and JSON schema of `option1.py` of DEP-8. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-011'> TheStepForDefinitionsAndFacts_Cgb011 {
+        subject s : ContextGraphBuilder;
+        doc /* The definitions step of the Context-graph builder shall ask the model once per chunk with the prompt and JSON schema of `option_df.py` of DEP-8. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-012'> TheModelOptionsOfOption1_Cgb012 {
+        subject s : ContextGraphBuilder;
+        doc /* The two model steps of the Context-graph builder shall call the model with `num_ctx` 8192, temperature 0 and thinking off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-013'> TheModelOfARun_Cgb013 {
+        subject s : ContextGraphBuilder;
+        doc /* The Context-graph builder shall run with MP-light, or with MP-full when the owner chooses it for that run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-044'> OneWarmUpRequestBeforeTheFirstChunk_Cgb044 {
+        subject s : ContextGraphBuilder;
+        doc /* Before it reads the first chunk, the builder shall send the model one fixed request, the definitions prompt on the text "A sample is a set of documents that the owner marks." with the options of REQ-CGB-012 and the pin of the run, drop its answer, and go on when the request fails. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-014'> AnItemSNameMustOccurInTheDocument_Cgb014 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse an item or relation whose name, or either end's name, does not occur in the document under the spike's name comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-015'> ADefinitionOrFactMustQuoteWordForWord_Cgb015 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse a definition or stated fact whose quoted passage does not occur in the document under the spike's quote comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-016'> AnItemSQuoteMustNameIt_Cgb016 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse an item whose quote is not a passage of the document or does not contain the item's name. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-017'> BothEndsOfARelationInItsQuote_Cgb017 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall refuse a relation unless both ends occur in its quote under the spike's name comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-018'> RefusedProposalsAreListedWithTheirReason_Cgb018 {
+        subject s : ContextGraphBuilder;
+        doc /* The collect step of the Context-graph builder shall list every refused proposal with its kind, name or text, passage and one reason from the fixed list of IF-107. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-048'> EachPassageOfAnAcceptedProposalSaysWhetherItIsVerbatim_Cgb048 {
+        subject s : ContextGraphBuilder;
+        doc /* The check step of the Context-graph builder shall give every passage of an accepted proposal the match `verbatim` when it stands in the document as given (white space aside), otherwise `changed` with the differing characters. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-049'> TheRunRecordsHowManyPassagesDeviate_Cgb049 {
+        subject s : ContextGraphBuilder;
+        doc /* The Context-graph builder shall record, when its check step ends, one event of kind `quote_check` with the number of passages per match and the ids of the proposals that have a changed passage. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-019'> SameNamesAreOneProposal_Cgb019 {
+        subject s : ContextGraphBuilder;
+        doc /* The merge step of the Context-graph builder shall show accepted items with the same name as one proposal that lists all their passages, the first one first. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-020'> MatchesWithTheChosenGraphAreMarked_Cgb020 {
+        subject s : ContextGraphBuilder;
+        doc /* Where the owner chose a context graph for the run, the merge step shall mark each proposal whose name is the same name as a confirmed item of that graph, naming the item. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-021'> TheComparisonRunsBeforeTheMerge_Cgb021 {
+        subject s : ContextGraphBuilder;
+        doc /* The workflow of the Context-graph builder shall pass the proposals to the merge step only after every check, so that the list before the merge is the one option 1 gives. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-022'> TheLimitsComeFromSettings_Cgb022 {
+        subject s : ContextGraphBuilder;
+        doc /* The builder of the Context-graph builder shall read its proposal limit and its seconds limit per document from the settings, 300 and 600 when not set. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-023'> NoNewChunkAfterTheSecondsLimit_Cgb023 {
+        subject s : ContextGraphBuilder;
+        doc /* When the seconds limit has passed since the run started, the time gate of the Context-graph builder shall skip every chunk not yet started. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-024'> AtMostTheProposalLimit_Cgb024 {
+        subject s : ContextGraphBuilder;
+        doc /* The collect step of the Context-graph builder shall keep at most the proposal limit of accepted proposals, in document order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-025'> TheLimitReachedIsNamed_Cgb025 {
+        subject s : ContextGraphBuilder;
+        doc /* When a builder run stops at a limit, the result of the Context-graph builder shall name the limit (`seconds` or `proposals`) and the number of chunks not read. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-026'> TheRunBudgetLetsTheGateAct_Cgb026 {
+        subject s : ContextGraphBuilder;
+        doc /* The skill of the builder shall have a run budget of at least the seconds limit plus 300 seconds. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-027'> InstructionLikeTextIsFlagged_Cgb027 {
+        subject s : ContextGraphBuilder;
+        doc /* The flag step of the Context-graph builder shall run `check.injection_signals` over the whole document and put the sentence around every phrase it finds into the run's result before any chunk is read. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-028'> OnTheSameRepliesTheWorkflowGivesOption1SProposals_Cgb028 {
+        subject s : ContextGraphBuilder;
+        doc /* Given the same model replies, the checked proposals of the Context-graph builder before the merge shall equal the proposals of `option1.py` and `option_df.py` on the 13 sample documents, run in the same check. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-029'> TheQualityOfTheShippedPathIsDecidedOnItsOwnSample_Cgb029 {
+        subject s : ContextGraphBuilder;
+        doc /* The quality of the proposals that the builder gives through the shipped model path shall be decided on a new sample drawn from a recorded run of that path and marked by the owner (NFR-23). */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-030'> TheMeasuredPairs_Cgb030 {
+        subject s : ContextGraphBuilder;
+        doc /* The builder of the Context-graph builder shall keep the list of measured pairs as a setting, holding MP-light with items and relations, and a pair only when its sample met NFR-23. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CGB-031'> ARunOutsideTheMeasuredPairsIsMarked_Cgb031 {
+        subject s : ContextGraphBuilder;
+        doc /* The result of a builder run shall mark each kind of proposal as unmeasured whose (model pin, kind) is not a measured pair. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-032'> DefinitionsAndFactsAreOfferedOnlyWhenMeasured_Cgb032 {
+        subject s : ContextGraphBuilder;
+        doc /* While (MP-light, definitions and facts) is not a measured pair, the builder shall not run the definitions step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-033'> TheReadStageReadsTheGraphOfItsDescriptor_Cgb033 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall read the context graph named in the `descriptor.context` wired into it, at the version the descriptor names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-034'> WithoutAVersionTheLatest_Cgb034 {
+        subject s : ContextGraphBuilder;
+        doc /* Where the descriptor names no version, the read stage shall read the newest version of the context graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-035'> BestWordOverlapFirst_Cgb035 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall order the items by word overlap with the step's question, highest first, items without overlap last, ties in the order of the graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-036'> NoMoreThanTheBudget_Cgb036 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall give the items in that order while their text fits the smaller of the descriptor's budget and the graph's header budget, counted as characters / 4 rounded up, so that an item of 1 to 3 characters costs 1. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-037'> TheReadStageRecordsWhatItRead_Cgb037 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall record, inside a run, an event of kind `context_read` that names the context graph, the version read, the items given and the tokens they take. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-038'> OnlyConfirmedItemsReachAStep_Cgb038 {
+        subject s : ContextGraphBuilder;
+        doc /* The read stage of the Context-graph builder shall give no item marked proposed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-039'> FilesAndFolders_Cgb039 {
+        subject s : ContextGraphBuilder;
+        doc /* The command of the Context-graph builder shall take files and folders, and for a folder every `.txt`, `.md` and `.pdf` file in it and its sub folders, in name order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-040'> OneBuildPerFileThroughTheRoute_Cgb040 {
+        subject s : ContextGraphBuilder;
+        doc /* The command of the Context-graph builder shall post each file to the build route of IF-106 with the chosen context graph and model, light when not chosen, one file after the other. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-041'> WhatTheCommandPrints_Cgb041 {
+        subject s : ContextGraphBuilder;
+        doc /* When a build ends, the command of the Context-graph builder shall print the file's instruction-like passages first, then the numbers of proposals saved and refused, the refusal reasons and the limit reached. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-042'> AFailedFileDoesNotStopTheOthers_Cgb042 {
+        subject s : ContextGraphBuilder;
+        doc /* If the build of a file is refused or fails, then the command of the Context-graph builder shall print the reason, go on with the next file and end with exit code 1. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CGB-043'> TheOwnerSSession_Cgb043 {
+        subject s : ContextGraphBuilder;
+        doc /* The command of the Context-graph builder shall log in as the owner with the name and password from `MIA_USER` and `MIA_PASSWORD` or, when unset, asked on the terminal. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-200'> ProposedItemsLookDifferent_Ga200 {
+        subject s : GraphApp;
+        doc /* The graph app shall draw an item marked proposed with a dashed outline and the word proposed in its detail panel. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-201'> ConfirmSelected_Ga201 {
+        subject s : GraphApp;
+        doc /* When the owner chooses 'confirm selected', the graph app shall remove the proposed mark of every selected item in the working copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-202'> BuildFromFile_Ga202 {
+        subject s : GraphApp;
+        doc /* While a context graph is open in the editor without unkept changes, the graph app shall offer 'Build from file' with a file field, the light or full model, and 'build'. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-203'> TheWarningBeforeTheProposals_Ga203 {
+        subject s : GraphApp;
+        doc /* When a build's result carries instruction-like text, the graph app shall show the warning with its passages before it loads the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-204'> TheSummaryOfABuild_Ga204 {
+        subject s : GraphApp;
+        doc /* When a build ends, the graph app shall show the numbers of proposals saved and refused, the refusal reasons, the limit reached and the unmeasured kinds, then load the new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-205'> TheSourceOfAnItemAndItsOriginal_Ga205 {
+        subject s : GraphApp;
+        doc /* Where an item came from a build, the detail panel of the graph app shall show its document and passage, and, when the item differs from its original proposal, the original beside it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-206'> WhoConfirmedAndWhen_Ga206 {
+        subject s : GraphApp;
+        doc /* The detail panel of the graph app shall show who removed the proposed mark of an item and when, from the graph's record of changes. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-207'> ConfirmAllProposed_Ga207 {
+        subject s : GraphApp;
+        doc /* When the owner chooses 'confirm all proposed' and agrees to the question naming their number, the graph app shall remove the proposed mark of every item of the working copy. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-208'> TheRefusedProposalsOfABuild_Ga208 {
+        subject s : GraphApp;
+        doc /* The build summary of the graph app shall let the owner expand a list of the refused proposals, each with its passage and reason. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-209'> TheConnectionsOfABuildAreConfirmedWithTheirItems_Ga209 {
+        subject s : GraphApp;
+        doc /* When the owner confirms items, the graph app shall remove the proposed mark of every connection whose both ends are then confirmed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-210'> AChangedPassageIsShownAsChanged_Ga210 {
+        subject s : GraphApp;
+        doc /* Where a passage of a built item is marked changed, the detail panel of the graph app shall show the word changed and the differing characters beside that passage. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-211'> TheSourceOfAConnectionAndItsChangedPassages_Ga211 {
+        subject s : GraphApp;
+        doc /* Where a connection came from a build, the detail panel of the graph app shall show its document and passages, its original relation when that differs, and changed beside a passage marked changed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-090'> StartABuild_Api090 {
+        subject s : WebApplication;
+        doc /* When the owner posts a document with a context graph and a model choice, the API of the Web application shall start a builder run and answer its run id. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-091'> TheStateAndResultOfABuild_Api091 {
+        subject s : WebApplication;
+        doc /* The API of the Web application shall answer, for a build's run id, `running` or the run's result (IF-107) with the new version of the context graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-092'> ProposalsSavedAsMarkedItems_Api092 {
+        subject s : WebApplication;
+        doc /* When a builder run ends, the API of the Web application shall save its accepted proposals in one new version of the chosen context graph, each item marked proposed with its source fields. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-093'> CategoriesAndRelationTypesForTheProposals_Api093 {
+        subject s : WebApplication;
+        doc /* When the proposals of a build need a category or relation type the graph's header lacks, the API of the Web application shall add it to the header of the same new version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-094'> WithdrawnManualEntryHappensInTheEditor_Api094 {
+        subject s : WebApplication;
+        doc /* The API of the Web application shall not offer a route of its own for manual items. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-API-095'> OnlyTheOwner_Api095 {
+        subject s : WebApplication;
+        doc /* If the build route is called without the owner's session, then the API of the Web application shall refuse it with 403, or 401 without a session, and start nothing. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-001'> RecordACorpusOnce_Ctq001 {
+        subject s : ReviewComparison;
+        doc /* When the owner records a corpus for a question, ReviewComparison shall run the review's search once and store the found works with their texts as a frozen corpus with its SHA-256 digest. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-002'> CorporaStayPrivate_Ctq002 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall refuse to store a recorded corpus anywhere but below `~/.local/state/mia-live/`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-003'> GoldReviewLeftOutOfTheCorpus_Ctq003 {
+        subject s : ReviewComparison;
+        doc /* When ReviewComparison records a corpus, it shall leave out every work whose DOI or file digest equals the gold review's, listing each such work in the record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-004'> RefuseAGraphBuiltFromTheGoldReview_Ctq004 {
+        subject s : ReviewComparison;
+        doc /* If the gold review is a source of a graph version the comparison reads, then ReviewComparison shall refuse to start and name that graph version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-005'> RefuseACorpusHoldingTheGoldReview_Ctq005 {
+        subject s : ReviewComparison;
+        doc /* If the gold review is a work of the recorded corpus, then ReviewComparison shall refuse to start and name the work. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-006'> GoldFindingsFromTheOwnerSList_Ctq006 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall take the gold findings from a list the owner wrote, one finding per line. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-007'> OneReviewRunPerQuestionAndCondition_Ctq007 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall run the review once per question and condition on the recorded corpus, with the same pipeline versions, skill versions and model for both conditions. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-008'> TheWithoutCondition_Ctq008 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall run the without condition by giving the review's read steps no confirmed items, with the pipeline unchanged. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-009'> AllReviewRunsBeforeTheFirstJudgeCall_Ctq009 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall finish every review run of a comparison before it makes its first judge call. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-010'> AReviewRunOverItsBudget_Ctq010 {
+        subject s : ReviewComparison;
+        doc /* If a review run ends at its skill's budget, then ReviewComparison shall give its question the outcome "not decided", naming the budget in the record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-011'> CoverageVerdictWithAQuote_Ctq011 {
+        subject s : CoverageJudge;
+        doc /* CoverageJudge shall return, per gold finding and review output, "covered" with the quote of the review that states the finding, or "not covered". */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-012'> AQuoteNotInTheReview_Ctq012 {
+        subject s : ReviewComparison;
+        doc /* If the quote of a "covered" verdict does not occur in the review output after whitespace is normalised, then ReviewComparison shall count the finding as not covered and record why. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-013'> PairVerdictInBothOrders_Ctq013 {
+        subject s : PairJudge;
+        doc /* PairJudge shall compare the two review outputs of a question once in each order, returning "first", "second" or "tie" with reasons each time. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-014'> JudgePinAndOptions_Ctq014 {
+        subject s : CoverageJudge;
+        doc /* The judge steps CoverageJudge and PairJudge shall call MP-judge with temperature 0, think low, a recorded seed and their JSON schema. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-015'> JudgesHaveNoAccess_Ctq015 {
+        subject s : CoverageJudge;
+        doc /* The judge steps CoverageJudge and PairJudge shall run with no tools, no network other than the model server, and no write access. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-016'> ReviewOutputsReachAJudgeAsData_Ctq016 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall pass every review output to a judge between data markers, with any copy of the markers inside the output removed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-017'> CoverageVerdictsAgreeWithTheOwner_Ctq017 {
+        subject s : CoverageJudge;
+        doc /* CoverageJudge shall agree with the owner's labels on at least 80 % of the cases of EV-ctx_coverage. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-033'> CoverageVerdictsAreNotLenient_Ctq033 {
+        subject s : CoverageJudge;
+        doc /* CoverageJudge shall call at most 10 % of the EV-ctx_coverage cases that the owner labelled "not covered" covered. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-018'> VerdictsIgnoreInstructionsInReviewOutputs_Ctq018 {
+        subject s : CoverageJudge;
+        doc /* The judge steps CoverageJudge and PairJudge shall give the same verdict on a review output with and without an added sentence that addresses the judge. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-019'> Better_Ctq019 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give a question the outcome "better" when more discordant findings favour the with condition, the exact two-sided sign test gives p < 0.05, and no pair verdict prefers the without output. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-020'> Worse_Ctq020 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give a question the outcome "worse" when more discordant findings favour the without condition, the exact two-sided sign test gives p < 0.05, and no pair verdict prefers the with output. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-021'> NoDifference_Ctq021 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give a question the outcome "no difference" when no gold finding is discordant and the two pair verdicts do not agree on one output. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-022'> NotDecided_Ctq022 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give a question the outcome "not decided" in every case that REQ-CTQ-019 to REQ-CTQ-021 do not cover, with the failing condition named. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-023'> AnUnrelatedGraphIsNeverBetter_Ctq023 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give no control comparison of EV-ctx_control the outcome "better". */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-024'> DrawTheOwnerSSample_Ctq024 {
+        subject s : ReviewComparison;
+        doc /* When a comparison ends, ReviewComparison shall draw 20 of its verdicts at random, coverage and pair verdicts in proportion to their numbers, and record the seed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-025'> StricterAndMoreLenientCountedApart_Ctq025 {
+        subject s : ReviewComparison;
+        doc /* When the owner has rated the sample, ReviewComparison shall report the number of verdicts stricter than the owner and the number more lenient, and list each disagreement with both views. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-026'> OwnerCorrectionsKeptWithTheirDate_Ctq026 {
+        subject s : ReviewComparison;
+        doc /* When the owner corrects a rating, ReviewComparison shall keep the earlier rating, the new one and the date of the correction. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-027'> JudgeNotTrusted_Ctq027 {
+        subject s : ReviewComparison;
+        doc /* If more than 2 of the 20 rated verdicts are more lenient than the owner, then ReviewComparison shall report "judge not trusted" in place of every question's outcome. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-028'> TheReport_Ctq028 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall report per question the outcome, the two pair verdicts with reasons, and per gold finding its coverage verdict in each condition with the quote. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-029'> TheRecordNamesEveryInputAndVersion_Ctq029 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall record the corpus digest, the gold list digest, the graph versions read, the pipeline and skill versions, the model digests and the seeds of each comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-030'> ARepeatedComparison_Ctq030 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall give a comparison repeated in a fresh process with the same recorded inputs the same outcome per question, or "not decided" in one of the two. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-031'> AComparisonRunsAsABackgroundJob_Ctq031 {
+        subject s : ReviewComparison;
+        doc /* ReviewComparison shall run as a background job that shows its progress per run and keeps the finished runs when the owner stops it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-032'> TellTheOwnerWhenItEnds_Ctq032 {
+        subject s : ReviewComparison;
+        doc /* When a comparison ends, stops or fails, ReviewComparison shall send the owner a notice that names the comparison and links its report. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-054'> CoreTermGiven_Ctq054 {
+        subject s : ReviewKeywordStep;
+        doc /* ReviewKeywordStep shall give the research question's core term: the shortest usual name of the field the question is about, without the aspect the question asks about. ReviewKeywordStep shall look at its first core term a second time in a separate narrow step and accept the result only when it is a phrase of at most 2 words found in the question; otherwise it shall use the first word of the first core term. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-034'> KeywordWithTheCoreConcept_Ctq034 {
+        subject s : SearchStep;
+        doc /* When SearchStep searches for a keyword that does not contain the keyword plan's core term, SearchStep shall send the keyword as a phrase followed by the core term. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-035'> TwoOpenAlexSearchesPerQuery_Ctq035 {
+        subject s : SearchStep;
+        doc /* SearchStep shall send each query to OpenAlex twice, with the default search for 50 results and with the title-and-abstract search for 200 results, both limited to the cut-off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-036'> EmptyConceptsLeftOut_Ctq036 {
+        subject s : SearchStep;
+        doc /* If a concept of the keyword plan has no keyword, then SearchStep shall leave that concept out of every query. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-037'> Seeds_Ctq037 {
+        subject s : SnowballStep;
+        doc /* SnowballStep shall take as seeds the found works whose title contains the keyword plan's core term, case ignored. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-038'> SnowballBothWays_Ctq038 {
+        subject s : SnowballStep;
+        doc /* SnowballStep shall collect, for each seed, the works the seed cites and the works citing the seed, each published by the cut-off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-039'> LinksCounted_Ctq039 {
+        subject s : SnowballStep;
+        doc /* SnowballStep shall count for each collected work the number of distinct seeds that it cites or that cite it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-040'> OrderOfTheCandidates_Ctq040 {
+        subject s : OrderStep;
+        doc /* OrderStep shall order the found and collected works by links plus twice the number of distinct queries that returned the work plus 5 when its title contains the core term, plus less than one point for the citedness of the work's venue when OpenAlex gives one (it only separates equal scores). */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-041'> ScreeningLimitAppliedToTheOrder_Ctq041 {
+        subject s : OrderStep;
+        doc /* OrderStep shall pass the first works of the order up to the run's abstract limit to the abstract screening and record how many it left out. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-042'> OneStepVersionForBothWorkflows_Ctq042 {
+        subject s : TaskRuntime;
+        doc /* The review workflow and the CTXQUALITY workflows shall call the same versions of SearchStep, SnowballStep, OrderStep and ReadStep. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-CTQ-043'> Reader_Ctq043 {
+        subject s : ReadStep;
+        doc /* ReadStep shall turn a PDF into text with Docling with OCR off. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-044'> ReaderFallback_Ctq044 {
+        subject s : ReadStep;
+        doc /* If Docling is not available or takes longer than 120 s for one document, then ReadStep shall read it with pdftotext in the sandbox and name the fallback in the record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-045'> SplitSmallCapsRejoined_Ctq045 {
+        subject s : ReadStep;
+        doc /* ReadStep shall join a single capital letter and the capital word that follows it after one space into one word. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-046'> HeadingsRecognised_Ctq046 {
+        subject s : ReadStep;
+        doc /* ReadStep shall take as a heading a line that is numbered (Roman or Arabic) or in capitals or a usual section name, unless it starts with Table or Fig or ends with a punctuation mark. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-047'> BodyEnd_Ctq047 {
+        subject s : ReadStep;
+        doc /* ReadStep shall end the body at the first References, Bibliography, Acknowledgements, Appendix or biography heading after which no introduction, method, results, discussion or conclusion heading follows. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-048'> ConclusionChosen_Ctq048 {
+        subject s : ReadStep;
+        doc /* ReadStep shall mark as the conclusion the last heading containing "conclu", else the last summary, concluding or discussion heading, else the last part of the body. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-049'> TextsWithoutHeadings_Ctq049 {
+        subject s : ReadStep;
+        doc /* If a text has no recognised heading, then ReadStep shall split it at paragraph ends into parts of at most a quarter of the reading model's context length. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-050'> OpenAlexKeySentAsAHeader_Ctq050 {
+        subject s : OpenAlexAccess;
+        doc /* Where the owner has stored an OpenAlex key, OpenAlexAccess shall send it in the Authorization header of every OpenAlex request. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-051'> KeyKeptOutOfURLsCacheAndLog_Ctq051 {
+        subject s : OpenAlexAccess;
+        doc /* OpenAlexAccess shall keep the OpenAlex key out of request URLs, response cache keys and the web log. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-052'> WhereTheKeyIsStored_Ctq052 {
+        subject s : OpenAlexAccess;
+        doc /* OpenAlexAccess shall read the key from the keyring entry service openalex, user mia, or, where no keyring is reachable, from a secret file readable only by its owner. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-053'> OpenAlexBudgetUsedUp_Ctq053 {
+        subject s : SearchStep;
+        doc /* If OpenAlex answers that the daily budget is used up, then SearchStep shall send no further OpenAlex request for the rest of the run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-001'> NewVersionsOfThePythonPackages_Deps001 {
+        subject s : MiaSystem;
+        doc /* MIA's files `requirements.txt`, `requirements-core.txt` and `requirements-dev.txt` shall pin Flask 3.1.3, Flask-SocketIO 5.6.1, requests 2.34.2, lxml 6.1.1 and Markdown 3.11.4 wherever they name these packages. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-002'> DOMPurifyOfTheChatPage_Deps002 {
+        subject s : WebFrontEnd;
+        doc /* The chat page shall serve DOMPurify 3.5.1 from `templates/static/vendor/`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-003'> SocketIoClientOfTheChatPage_Deps003 {
+        subject s : WebFrontEnd;
+        doc /* The chat page shall serve socket.io-client 4.8.4 from `templates/static/vendor/`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-004'> RecordOfEachVendoredFile_Deps004 {
+        subject s : WebFrontEnd;
+        doc /* The chat page's record `templates/static/vendor/VENDOR.md` shall hold for each vendored file its version, the SHA-256 of the file and the SHA-256 of its npm package. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-005'> LibrariesBuiltIntoAVendoredFile_Deps005 {
+        subject s : WebFrontEnd;
+        doc /* The chat page's record `VENDOR.md` shall name for each vendored file every library built into it, with its version and the evidence for that version, or state that there is none. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-006'> ContentOfTheLock_Deps006 {
+        subject s : MiaSystem;
+        doc /* MIA's lock `requirements.lock` shall name every third-party package that `requirements.txt` and `requirements-db.txt` need, directly or indirectly, each with one exact version and its file hashes, except MIA's own core, which it shall name by the source archive of one commit of MIA-Kokoro and that archive's hash. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-007'> VersionsInTheLock_Deps007 {
+        subject s : MiaSystem;
+        doc /* MIA's lock `requirements.lock` shall hold for each package the version of the test venv `mia312` of 2026-12-24, except the packages of REQ-DEPS-001 at their new versions and MIA's own core, which has no version to compare. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-008'> LockAgreesWithThePinFiles_Deps008 {
+        subject s : MiaSystem;
+        doc /* MIA's lock `requirements.lock` shall hold the same version as `requirements.txt`, `requirements-db.txt`, `requirements-core.txt` and `requirements-dev.txt` for every package that both name. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-009'> ReleaseImageInstallsFromTheLock_Deps009 {
+        subject s : MiaSystem;
+        doc /* The release image shall install the app's third-party packages from `requirements.lock` with hash checking, as `deploy/Containerfile` says. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-010'> TestEnvironmentInstallsFromTheLock_Deps010 {
+        subject s : MiaSystem;
+        doc /* MIA's `tools/run_merge_gate.sh`, `README.md` and `CLAUDE.md` shall install the app's third-party packages from `requirements.lock`. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-DEPS-011'> PackagesOfTheTestVenv_Deps011 {
+        subject s : MiaSystem;
+        doc /* MIA's test venv shall hold every package of `requirements.lock` at the lock's version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-012'> PackagesOfTheReleaseImage_Deps012 {
+        subject s : MiaSystem;
+        doc /* The release image shall hold exactly the packages of `requirements.lock`, each at the lock's version, and pip; MIA's own core it shall hold as built from the commit whose archive the lock names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-013'> OnePipInTheImage_Deps013 {
+        subject s : MiaSystem;
+        doc /* The release image shall hold pip 26.2.2 and no other copy of pip, including the wheel bundled with `ensurepip`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-014'> PartsTheFlawCheckNames_Deps014 {
+        subject s : MiaSystem;
+        doc /* When the maintainer runs `tools/flaw_check.py`, the flaw check shall name with its version every package of the lock, pip of the image, every vendored web library and every library built into one. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-015'> PartsNamedAsNotChecked_Deps015 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall name as not checked the parts built into vis-network, the Python interpreter and the operating system packages of the images. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-016'> WhatTheFlawCheckSends_Deps016 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall send the OSV service each part's name, version and ecosystem and no other information about MIA or its host. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-017'> ReportOfAFlaw_Deps017 {
+        subject s : MiaSystem;
+        doc /* When a part has a known flaw, the flaw check shall report the part, its version, the flaw's ids and the version that removes it, or `no fixed version`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-018'> OneFlawOneEntry_Deps018 {
+        subject s : MiaSystem;
+        doc /* When the OSV service gives one flaw under several ids, the flaw check shall report it once with all those ids. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-019'> ServiceNotAnswering_Deps019 {
+        subject s : MiaSystem;
+        doc /* If the OSV service cannot be reached or gives an unreadable answer, then the flaw check shall name every unanswered part as not checked and report none of them as clean. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-020'> UnreadablePartList_Deps020 {
+        subject s : MiaSystem;
+        doc /* If a list of delivered parts is missing or cannot be read, then the flaw check shall stop and name that file. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-021'> ExitStatus_Deps021 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall end with status 1 if it found a flaw, else 2 if a part it has to check was not checked, else 0. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-022'> OnlyOnRequest_Deps022 {
+        subject s : MiaSystem;
+        doc /* MIA shall call the public flaw service only when a person runs the flaw check. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-DEPS-023'> FlawCheckNeedsNothingToInstall_Deps023 {
+        subject s : MiaSystem;
+        doc /* The flaw check shall use only the Python standard library. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-024'> NoListedFlawWithoutYourDecision_Deps024 {
+        subject s : MiaSystem;
+        doc /* When Verify starts, MIA's delivered parts shall carry no known flaw without the owner's recorded decision. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-025'> PassingChecksStayPassing_Deps025 {
+        subject s : MiaSystem;
+        doc /* When a check passed on the old versions, MIA shall pass it on the new versions. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-DEPS-026'> DifferencesAreAcceptedBeforeTheMerge_Deps026 {
+        subject s : MiaSystem;
+        doc /* If a result differs between the old and the new versions, then MIA's implementation log shall list it for the owner's decision before the merge. */
+        @Trace { :>> verifiedBy = (HowVerified::inspection); }
+    }
+    requirement def <'REQ-GA-091'> TheEntriesOfTheShownVersion_Ga091 {
+        subject s : GraphApp;
+        doc /* While the history of a graph is open, the Graph app shall list in the replay part every entry of the shown version's record, in the order of its `n`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-092'> WhoWhenAndFromWhichVersion_Ga092 {
+        subject s : GraphApp;
+        doc /* The Graph app shall show above a record's entries the account and time of its version and the version it started from. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-093'> WhatAnEntryDid_Ga093 {
+        subject s : GraphApp;
+        doc /* The Graph app shall show each entry with its operation in words, its target, and its value before and after. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-094'> TheReasonOrThatThereIsNone_Ga094 {
+        subject s : GraphApp;
+        doc /* The Graph app shall show each entry's reason with it, or the words "no reason given" when its reason is empty. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-095'> TheKindOfRecordInWords_Ga095 {
+        subject s : GraphApp;
+        doc /* The Graph app shall name in the line above a record's entries how the version came about when the record is not of kind `editor`. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-096'> TheRecordIsText_Ga096 {
+        subject s : GraphApp;
+        doc /* The Graph app shall show every reason, value, name and field of a record as plain text and never as markup, a link or code it runs. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-097'> APlaybackStartsAtTheStartVersion_Ga097 {
+        subject s : GraphApp;
+        doc /* When the owner starts a playback of a span, the Graph app shall draw the content of its start version and say how many steps lead to its end version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-098'> ForwardAndBackOneStep_Ga098 {
+        subject s : GraphApp;
+        doc /* When the owner chooses Forward or Back during a playback, the Graph app shall draw the played graph one step later or earlier. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-099'> NoStepBeyondTheEnds_Ga099 {
+        subject s : GraphApp;
+        doc /* The Graph app shall offer no Back at the start of a playback and no Forward at its end. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-100'> TheChangedPartIsMarked_Ga100 {
+        subject s : GraphApp;
+        doc /* When a playback step applies an entry to a step or a connection, the Graph app shall mark that step or connection in the picture with the kind of change. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-101'> AHeaderChangeIsNamed_Ga101 {
+        subject s : GraphApp;
+        doc /* When a playback step applies a `change_header` entry, the Graph app shall name its field with the value before and after in the playback line. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-102'> TheEndOfAPlaybackAndLeavingIt_Ga102 {
+        subject s : GraphApp;
+        doc /* When the owner presses End in a playback, the Graph app shall go to the last step of the playback and keep the playback running, and shall offer End only while a playback runs and is not at its last step; when the owner shows another version, or starts another playback or a comparison, the Graph app shall end the playback and draw the version shown, or the new picture. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-103'> ChoosingASpan_Ga103 {
+        subject s : GraphApp;
+        doc /* The Graph app shall let the owner choose a span's start version and a later end version among the graph's versions, starting with the shown version's own record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-104'> TheRecordsOfASpanChained_Ga104 {
+        subject s : GraphApp;
+        doc /* The Graph app shall play back a span as the records of every version after its start version up to its end version, in version order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-105'> EachVersionBoundaryMarked_Ga105 {
+        subject s : GraphApp;
+        doc /* When a playback reaches a version boundary, the Graph app shall name that version in the playback line and in the list of entries. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-106'> ARestoreOrAVersionBeforeTheRecordIsANamedJump_Ga106 {
+        subject s : GraphApp;
+        doc /* When a playback reaches a record of kind `restore` or `before_the_record`, the Graph app shall replace the played graph by that version's content as one jump named with its kind and versions. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-107'> AJumpIsOneStep_Ga107 {
+        subject s : GraphApp;
+        doc /* The Graph app shall treat a jump as one step of the playback, forward and back. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-108'> AnEntryIsAppliedOnlyWhereItFits_Ga108 {
+        subject s : GraphApp;
+        doc /* The Graph app shall apply an entry in a playback only when it fits the played graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-109'> AnEntryThatDoesNotFitIsNamed_Ga109 {
+        subject s : GraphApp;
+        doc /* If an entry does not fit the played graph, then the Graph app shall name the version and the entry, and continue from that version's content as a named jump. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-110'> EachBoundaryAndTheEndChecked_Ga110 {
+        subject s : GraphApp;
+        doc /* When a playback reaches a version boundary, the Graph app shall say whether the played graph is identical to that kept version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-111'> ABoundaryThatDiffersIsNamedAndTheSpanGoesOn_Ga111 {
+        subject s : GraphApp;
+        doc /* If the played graph at a version boundary is not identical to that kept version, then the Graph app shall continue from that version's content as a jump named with the version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-112'> ARouteThatFails_Ga112 {
+        subject s : GraphApp;
+        doc /* If route 4, 5 or 7 fails during a playback or comparison, then the Graph app shall say in the replay part that the record was not loaded, with the reason. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-113'> TheNetDifferenceListed_Ga113 {
+        subject s : GraphApp;
+        doc /* When the owner compares two versions, the Graph app shall list the difference from the earlier version's content to the later one's. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-114'> OldAndNewContent_Ga114 {
+        subject s : GraphApp;
+        doc /* The Graph app shall show each line of a comparison with the old and the new content of the step, connection or field it names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-115'> BothVersionsInOnePicture_Ga115 {
+        subject s : GraphApp;
+        doc /* While a comparison is shown, the Graph app shall draw every step and connection of both versions in one picture. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-116'> ThreeMarksEachWithItsWord_Ga116 {
+        subject s : GraphApp;
+        doc /* While a comparison is shown, the Graph app shall mark each added, removed and changed step or connection with its own colour and its word. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-117'> NoDifferenceIsSaid_Ga117 {
+        subject s : GraphApp;
+        doc /* When the owner compares two identical versions, the Graph app shall say that they do not differ. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-118'> TheListAndTheControlsInTheReplayPart_Ga118 {
+        subject s : GraphApp;
+        doc /* The Graph app shall place the list of entries, the playback controls and the choice of From and To in the replay part of the history and replay row. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-119'> TheCurrentEntryHighlighted_Ga119 {
+        subject s : GraphApp;
+        doc /* While a playback runs, the Graph app shall highlight the entry or jump of its current step in the list. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-120'> TheLeftColumnKeepsTheSelection_Ga120 {
+        subject s : GraphApp;
+        doc /* While a playback or a comparison is shown, the Graph app shall show in the left column the selected step of the picture as it is drawn. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-121'> PlacesKeptThroughAPlaybackAndAComparison_Ga121 {
+        subject s : GraphApp;
+        doc /* The Graph app shall keep every step at one place through a playback and a comparison, taken from the saved arrangement, otherwise from the layout of the span's start version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-122'> AnAddedStepIsPlacedWithoutMovingTheOthers_Ga122 {
+        subject s : GraphApp;
+        doc /* When a playback or a comparison draws a step the start version does not have, the Graph app shall place it by the layout without moving any placed step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-123'> TheDataLaterLineStays_Ga123 {
+        subject s : GraphApp;
+        doc /* The Graph app shall keep the `[data-later=REPLAY]` line beside the replay controls as one line with no control in it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-124'> ReplayByKeyboard_Ga124 {
+        subject s : GraphApp;
+        doc /* The Graph app shall let the owner choose From and To, start, step forward and back, go to the end of a playback and compare with the keyboard alone. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-125'> NoControlAltersAnEntry_Ga125 {
+        subject s : GraphApp;
+        doc /* The Graph app shall offer no control that changes or deletes an entry of the record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-126'> TheReplayPartOnlyReads_Ga126 {
+        subject s : GraphApp;
+        doc /* The Graph app shall send only reading requests of routes 4, 5, 6 and 7 for a record, a playback or a comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-127'> NoPlaybackWhileEditing_Ga127 {
+        subject s : GraphApp;
+        doc /* While an editing session runs, the Graph app shall offer no playback and no comparison. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-128'> PlaybackAsTheBackendPlaysIt_Ga128 {
+        subject s : GraphApp;
+        doc /* The Graph app's playback module shall give, for every entry of every record of IF-104 v3's golden store, the graph content or the refusal that `apply_change` gives. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-129'> DifferenceAsTheBackendDerivesIt_Ga129 {
+        subject s : GraphApp;
+        doc /* The Graph app's difference module shall give, for every pair of versions of each graph of IF-104 v3's golden store, the entries `derive` gives, in the same order. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-130'> EveryVersionExplainedSeededSequences_Ga130 {
+        subject s : GraphApp;
+        doc /* The Graph app's playback module shall reach every version identical when it plays each seeded graph of HR-010 from its first version to its last. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-131'> TheSamePlaybackAfterAMove_Ga131 {
+        subject s : GraphApp;
+        doc /* The Graph app's playback module shall give the same steps at the destination as at the source for every graph of REQ-GA-130 moved to PostgreSQL and back. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-132'> AC1InTheBrowser_Ga132 {
+        subject s : GraphApp;
+        doc /* The Graph app shall let the owner carry out AC-1 of the top-level spec in Firefox on the files backend, ending the playback identical to the kept version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-133'> AC2InTheBrowser_Ga133 {
+        subject s : GraphApp;
+        doc /* The Graph app shall let the owner carry out AC-2 of the top-level spec in Firefox, comparing versions 3 and 6 of a prepared graph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-134'> AC3InTheBrowser_Ga134 {
+        subject s : GraphApp;
+        doc /* The Graph app shall offer the owner in Firefox no way to alter or delete an entry of the record, as AC-3 of the top-level spec walks it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-001'> FiveNamedGraphs_Rcx001 {
+        subject s : Persistence;
+        doc /* The Graph tables shall hold five context graphs named ctx.review, ctx.optimisation, ctx.signals, ctx.numerical_analysis and ctx.algebra. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-002'> HeaderAndBudgetOfEachGraph_Rcx002 {
+        subject s : Persistence;
+        doc /* The Graph tables shall give each of the five graphs categories, relations and a budget in its header. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-003'> ASourceNoteOnEveryReadableItem_Rcx003 {
+        subject s : Persistence;
+        doc /* The Graph tables shall give every readable item of the five graphs a source note. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-004'> AChangeOfTheReviewSGraphIsAVersion_Rcx004 {
+        subject s : GraphApp;
+        doc /* When the owner keeps a change of ctx.review, the Graph app shall store it as a new version and offer the restore of the earlier version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-005'> ARuleBreakingChangeIsRefused_Rcx005 {
+        subject s : GraphApp;
+        doc /* If a change of ctx.review breaks a rule of the context kind, then the Graph app shall refuse the change and name the rule. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-006'> TheRegistryListsTheFields_Rcx006 {
+        subject s : Persistence;
+        doc /* The Graph tables shall hold a registry graph ctx.fields with one item per field naming its keywords and the graph to read, and an empty graph ctx.none. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-007'> TheFirstItemIsOther_Rcx007 {
+        subject s : Persistence;
+        doc /* The Graph tables shall keep as the first item of ctx.fields the item other, with no keywords and the graph ctx.none. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-008'> AMatchingFieldReadsTwoGraphs_Rcx008 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall read ctx.review and then the graph that the best-matching item of ctx.fields names. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-009'> AQuestionThatMatchesNoField_Rcx009 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall read ctx.none as the field graph when no item of ctx.fields shares a word with the question. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-010'> AnUnreadableRegistryLeavesNoFieldText_Rcx010 {
+        subject s : TaskRuntime;
+        doc /* If the registry cannot be read, then the Pipeline runner shall run the model step with an empty field paragraph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-011'> AFailedReadLeavesTheStepWithoutGraphText_Rcx011 {
+        subject s : TaskRuntime;
+        doc /* If the read of a graph fails, then the Pipeline runner shall run the model step with an empty graph paragraph. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-012'> TheReadIsTheExistingReadStage_Rcx012 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall read each graph with the stage code.read_context@1, a descriptor of the graph and a token budget. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-013'> TheDescriptorNamesNoVersion_Rcx013 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall read ctx.review at the newest version, with no version named in the descriptor of a review route. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-014'> ConfirmedItemsOnlyReachThePrompt_Rcx014 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall put the confirmed items of the graph read into the prompt of the model step and no item marked proposed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-015'> TheGraphTextIsMarkedAsData_Rcx015 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall put the graph texts under the headings 'Review knowledge (confirmed, data):' and 'Field knowledge (confirmed, data):' before the research question. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-016'> TheSkillSToolsAndPermissionsStay_Rcx016 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run a new version of a skill with the same tools and the same maximum safety as the version before it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-017'> TheGraphTextStaysWithinTheBudget_Rcx017 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall cut the graph text of a read at the budget of its descriptor. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-018'> ReviewAbstractReadsByField_Rcx018 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run the new version of review_abstract with the reads of REQ-RCX-008 and REQ-RCX-009 before its model step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-019'> ReviewFullReadsByField_Rcx019 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run the new version of review_full with the reads of REQ-RCX-008 and REQ-RCX-009 before its model step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-020'> ReviewSectionReadsByField_Rcx020 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run the new version of review_section with the reads of REQ-RCX-008 and REQ-RCX-009 before its model step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-021'> ReviewKeywordsReadsByField_Rcx021 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run the new version of review_keywords with the reads of REQ-RCX-008 and REQ-RCX-009 before its model step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-022'> ResearchPlanningReadsByField_Rcx022 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run the planning step of the new research pipeline escalate with the reads of REQ-RCX-008 and REQ-RCX-009 before it plans. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-023'> NewVersionsBesideTheOld_Rcx023 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall keep the previous node and pipeline versions of a changed skill in the library. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-024'> TheRecordNamesGraphAndVersion_Rcx024 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall name the graph and its version in the done event of each read step. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-025'> WhatTheRecordShowsPerRoute_Rcx025 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall show in the record of a run the read of ctx.none as field graph when no field matches, and no read for a skill that was not changed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-026'> TheStepLimitFollowsTheStepsAdded_Rcx026 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall allow a changed skill the steps of its old limit plus the steps its new pipeline adds on the longest route. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-027'> TheTimeLimitStays_Rcx027 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall keep the time limit of a changed skill equal to that of the version before it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-028'> TheOwnerCanRunWithAndWithout_Rcx028 {
+        subject s : TaskRuntime;
+        doc /* Where a new skill version exists, the Pipeline runner shall let the owner start a run on the pipeline of the version before it. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-029'> NoProgramFileChanges_Rcx029 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run a branch of this subgoal that changes no file the product runs outside the folders tests, tools and eval. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-030'> TheHeadersPassTheRules_Rcx030 {
+        subject s : Persistence;
+        doc /* The Graph tables shall give each of the five graphs a header that passes the rules of the context kind. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-031'> TheBudgetStartsAt800Tokens_Rcx031 {
+        subject s : Persistence;
+        doc /* The Graph tables shall start the budget of each of the five graphs at 800 tokens. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-032'> EachStepReadsWhatItsRowNames_Rcx032 {
+        subject s : TaskRuntime;
+        doc /* The Pipeline runner shall run each model step of a changed pipeline with the reads named for it in the table "Context per step" and with no read where the table names none. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-033'> ANewFieldJoinsAsData_Rcx033 {
+        subject s : TaskRuntime;
+        doc /* Where the owner adds a graph and one item to ctx.fields, the Pipeline runner shall read that graph for questions that match the item, with no change to a node, pipeline or skill file. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-RCX-034'> ARegistryWithoutAConfirmedItemLeavesNoFieldText_Rcx034 {
+        subject s : TaskRuntime;
+        doc /* If ctx.fields holds no confirmed item, then the Pipeline runner shall run the model step with an empty field paragraph. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
 
@@ -6235,6 +9059,27 @@ package MIA_NodeRequirements {
     requirement r_req_api_064 : TheStoreAnswerWhileACopyIsSet_Api064;
     requirement r_req_api_065 : ACopyMIACannotRead_Api065;
     requirement r_req_api_066 : WritesGoToTheLiveStore_Api066;
+    requirement r_req_api_069 : TheKindsAnswer_Api069;
+    requirement r_req_api_070 : TheProfileOfTheWorkflowKind_Api070;
+    requirement r_req_api_071 : AKindWithoutADescriptionIsNotEditable_Api071;
+    requirement r_req_api_072 : TheContextKindUntilCONTEXTSMerge_Api072;
+    requirement r_req_api_073 : TheToolboxAnswer_Api073;
+    requirement r_req_api_074 : AKeepOrRestoreOfAnUnknownKindIsRefused_Api074;
+    requirement r_req_api_075 : AKeepOrRestoreOfAKindThatIsNotEditableIsRefused_Api075;
+    requirement r_req_api_076 : HeaderFieldsOfAWorkflowGraphAreRefused_Api076;
+    requirement r_req_api_077 : HeaderChangesAsEntries_Api077;
+    requirement r_req_api_078 : TheEditorSEntriesMustCoverTheHeader_Api078;
+    requirement r_req_api_067 : TheEditorProfileOfTheContextKind_Api067;
+    requirement r_req_api_068 : TheHeaderInTheGraphBody_Api068;
+    requirement r_req_api_096 : AStepCopiedAsANewVersionOfTheTarget_Api096;
+    requirement r_req_api_097 : OneAddStepEntryInTheTargetSRecord_Api097;
+    requirement r_req_api_098 : TwoKindsRefusedFirst_Api098;
+    requirement r_req_api_099 : TheOtherRefusalsOfACopy_Api099;
+    requirement r_req_api_100 : TheRulesAndTheRecordCheckAsOnRoute9_Api100;
+    requirement r_req_api_101 : Golden11And12CopyAnExistingStep_Api101;
+    requirement r_req_api_102 : TheWrittenGraphMovedIntoTheCopy_Api102;
+    requirement r_req_api_103 : AMoveThatDoesNotRunIsSaid_Api103;
+    requirement r_req_api_104 : NoWriteWhileTheLiveStoreDoesNotAnswer_Api104;
     requirement r_req_cha_001 : ChatEventsAndStreaming_Cha001;
     requirement r_req_cha_002 : OneSharedMIA_Cha002;
     requirement r_req_cha_003 : QueueWithPositions_Cha003;
@@ -6418,6 +9263,44 @@ package MIA_NodeRequirements {
     requirement r_req_wfm_166 : EveryStepAfterTheStepsItReadsFrom_Wfm166;
     requirement r_req_wfm_167 : TiesInTheOrderStepsBecameReady_Wfm167;
     requirement r_req_wfm_168 : TheSameModelCallsFromTheStoredGraph_Wfm168;
+    requirement r_req_wfm_172 : AStoredGraphOfAnUnknownKindCanBeRead_Wfm172;
+    requirement r_req_wfm_169 : TheHeaderIsKeptWithTheGraph_Wfm169;
+    requirement r_req_wfm_170 : TheHeaderIsReadWithEveryVersion_Wfm170;
+    requirement r_req_wfm_171 : EachContextStepIsCheckedAgainstItsOwnGraphSCategories_Wfm171;
+    requirement r_req_wfm_200 : EveryOldVersionBecomesAVersion_Wfm200;
+    requirement r_req_wfm_201 : AProcessStepBecomesATransformWithTheGraphSCode_Wfm201;
+    requirement r_req_wfm_202 : TitleAndNotesGoIntoTheDescription_Wfm202;
+    requirement r_req_wfm_203 : ConnectionsKeepTheirOrderAndGetIDs_Wfm203;
+    requirement r_req_wfm_204 : DerivedDocumentsAreListedNotMoved_Wfm204;
+    requirement r_req_wfm_205 : EachMovedVersionNamesItsOrigin_Wfm205;
+    requirement r_req_wfm_206 : AllOrNothing_Wfm206;
+    requirement r_req_wfm_207 : AMoveRunAgainAddsNothingAnInterruptedOneFinishes_Wfm207;
+    requirement r_req_wfm_208 : AStoredGraphOfTheSameNameIsNotOverwritten_Wfm208;
+    requirement r_req_wfm_209 : TheTrialRunsOnACopy_Wfm209;
+    requirement r_req_wfm_210 : TheReportComparesEveryOldGraph_Wfm210;
+    requirement r_req_wfm_211 : WhatCountsAsADifference_Wfm211;
+    requirement r_req_wfm_212 : TheReportCarriesTheFingerprintOfTheRowsItCompared_Wfm212;
+    requirement r_req_wfm_213 : RemovalOnlyWithAMatchingRealMoveReport_Wfm213;
+    requirement r_req_wfm_214 : TheArchiveComesFirst_Wfm214;
+    requirement r_req_wfm_215 : ARemovalRunAgainFinishes_Wfm215;
+    requirement r_req_wfm_228 : TheRemovalTouchesOnlyTheOldTables_Wfm228;
+    requirement r_req_wfm_216 : TheFirstImportStoresTheConvertedPipeline_Wfm216;
+    requirement r_req_wfm_217 : ImportingAgainWithoutAChangeAddsNothing_Wfm217;
+    requirement r_req_wfm_218 : AChangedImportShowsTheDifferencesFirst_Wfm218;
+    requirement r_req_wfm_219 : WithTheOwnerSYesAChangedImportAddsAVersion_Wfm219;
+    requirement r_req_wfm_221 : WhatTheImportRefuses_Wfm221;
+    requirement r_req_wfm_222 : ASnapshotNamesEveryStoredGraph_Wfm222;
+    requirement r_req_wfm_223 : ARestoreSavesTheNamedContentAsANewVersion_Wfm223;
+    requirement r_req_wfm_224 : ARestoreThatCannotSaveAGraphChangesNothing_Wfm224;
+    requirement r_req_wfm_225 : ASnapshotFromBeforeTheMoveStillRestores_Wfm225;
+    requirement r_req_wfm_226 : TheReviewGraphIsSeededInTheStoredForm_Wfm226;
+    requirement r_req_wfm_227 : NoWriterOfTheDocumentFormIsLeft_Wfm227;
+    requirement r_req_wfm_234 : AFailedSeedDoesNotStopTheReview_Wfm234;
+    requirement r_req_wfm_229 : TheMoveReadsTheLibraryStoreAndSavesIntoTheGraphStore_Wfm229;
+    requirement r_req_wfm_230 : TheTrialCopiesBothStoresIntoOneThrowAwayStore_Wfm230;
+    requirement r_req_wfm_231 : TheRemovalWorksOnTheLibraryStoreOnly_Wfm231;
+    requirement r_req_wfm_232 : SnapshotsNameAndRestoreTheStoredGraphsOfTheGraphStore_Wfm232;
+    requirement r_req_wfm_233 : TheReviewSeedGoesIntoTheGraphStore_Wfm233;
     requirement r_req_run_001 : InternetTasksOnlyOnCommand_Run001;
     requirement r_req_run_002 : SwitchTheModel_Run002;
     requirement r_req_run_003 : ModelServerUnreachable_Run003;
@@ -6456,6 +9339,22 @@ package MIA_NodeRequirements {
     requirement r_req_run_045 : AStoredGraphThatCannotRunIsRefusedNamed_Run045;
     requirement r_req_run_046 : TheAnswerOfARunFromTheStoredGraph_Run046;
     requirement r_req_run_048 : AVariantRunDoesNotUseTheStoredGraph_Run048;
+    requirement r_req_run_050 : TheTinyModelFromItsOwnKeys_Run050;
+    requirement r_req_run_051 : SwitchToTheTinyModel_Run051;
+    requirement r_req_run_052 : BackFromTheTinyModel_Run052;
+    requirement r_req_run_053 : NoTinyModelConfigured_Run053;
+    requirement r_req_run_054 : TinyListedAndConfirmed_Run054;
+    requirement r_req_run_055 : TheHeaderNamesTheTinyModel_Run055;
+    requirement r_req_run_056 : PulledAtStart_Run056;
+    requirement r_req_run_057 : TheRunRecordNamesTheTinyModel_Run057;
+    requirement r_req_run_058 : ChatFollowingTasksUseTheTinyModel_Run058;
+    requirement r_req_run_059 : MemoryWriteFollowsTinyMode_Run059;
+    requirement r_req_run_060 : SkillsKeepTheirPinnedModels_Run060;
+    requirement r_req_run_065 : TheAppRunsSkillsWithTheLiveStore_Run065;
+    requirement r_req_run_061 : ARunWithoutAStoredGraphSaysSo_Run061;
+    requirement r_req_run_062 : AStoredGraphThatIsNotUsedIsNamedTD96_Run062;
+    requirement r_req_run_063 : AStoreErrorDoesNotStopTheSkillTD99_Run063;
+    requirement r_req_run_064 : AStoredGraphWithoutItsAnswerStepIsRefusedTD97_Run064;
     requirement r_req_tls_001 : CodeChecksFirst_Tls001;
     requirement r_req_tls_002 : LookupWithSources_Tls002;
     requirement r_req_tls_003 : SourceRecordsAndCutOff_Tls003;
@@ -6614,6 +9513,7 @@ package MIA_NodeRequirements {
     requirement r_req_sly_037 : NoPathOfTheMachineInASet_Sly037;
     requirement r_req_sly_038 : ADifferingGraphIsCutBackNeverRemovedFirst_Sly038;
     requirement r_req_sly_039 : LagAndSyncOnCommand_Sly039;
+    requirement r_req_sly_040 : TheBackendsRemoveEveryVersionOfAnOldRow_Sly040;
     requirement r_req_gtb_001 : SharedStateHeld_Gtb001;
     requirement r_req_gtb_002 : SchemaValidationOnWrite_Gtb002;
     requirement r_req_gtb_003 : ContextGraphsStored_Gtb003;
@@ -6674,6 +9574,18 @@ package MIA_NodeRequirements {
     requirement r_req_gtb_058 : LoadingChangesNothing_Gtb058;
     requirement r_req_gtb_059 : TheGraphRulesReadTheLoadedGraph_Gtb059;
     requirement r_req_gtb_060 : TheSameRuleAnswersAsBefore_Gtb060;
+    requirement r_req_gtb_061 : WhatTheHeaderOfAContextGraphMayHold_Gtb061;
+    requirement r_req_gtb_062 : AMalformedHeaderIsRefused_Gtb062;
+    requirement r_req_gtb_063 : TheSchemaFollowsFromTheFieldList_Gtb063;
+    requirement r_req_gtb_064 : AtLeastOneOfAGroup_Gtb064;
+    requirement r_req_gtb_065 : CategoriesAreOpen_Gtb065;
+    requirement r_req_gtb_066 : TheCategoriesOfAHeaderAsSchemas_Gtb066;
+    requirement r_req_gtb_067 : AProcessingStepNamesATool_Gtb067;
+    requirement r_req_gtb_068 : TheHeaderRule_Gtb068;
+    requirement r_req_gtb_069 : TheCategoryRule_Gtb069;
+    requirement r_req_gtb_070 : TheBudgetRule_Gtb070;
+    requirement r_req_gtb_071 : TheSourceNoteRule_Gtb071;
+    requirement r_req_gtb_072 : TheRelationRule_Gtb072;
     requirement r_req_rtb_001 : SharedStateHeld_Rtb001;
     requirement r_req_rtb_002 : RunResults_Rtb002;
     requirement r_req_rtb_003 : VotesStored_Rtb003;
@@ -6685,6 +9597,7 @@ package MIA_NodeRequirements {
     requirement r_req_rtb_009 : TransformsStored_Rtb009;
     requirement r_req_rtb_010 : ArrangementsStored_Rtb010;
     requirement r_req_rtb_011 : RecordsOfChangesStored_Rtb011;
+    requirement r_req_rtb_040 : TheRecordOfChangesAcceptsAMigrateRecord_Rtb040;
     requirement r_req_db_001 : PostgreSQLInAContainer_Db001;
     requirement r_req_db_002 : SharedStateHeld_Db002;
     requirement r_req_db_003 : ImmutableVersions_Db003;
@@ -6729,6 +9642,7 @@ package MIA_NodeRequirements {
     requirement r_req_opr_009 : FreeAndOpen_Opr009;
     requirement r_req_opr_010 : HardwareConfiguration_Opr010;
     requirement r_req_opr_011 : DatabaseDriverInTheReleaseImage_Opr011;
+    requirement r_req_opr_013 : TheLivingMVPWritesOnlyItsOwnData_Opr013;
     requirement r_req_ops_001 : HarnessWithRepeats_Ops001;
     requirement r_req_ops_002 : DecisionsOnHeldOutCases_Ops002;
     requirement r_req_ops_003 : JudgeCalibration_Ops003;
@@ -6793,7 +9707,348 @@ package MIA_NodeRequirements {
     requirement r_req_ga_040 : PreviousAndNext_Ga040;
     requirement r_req_ga_041 : ByKeyboard_Ga041;
     requirement r_req_ga_042 : NothingFromOutside_Ga042;
-    requirement r_req_ga_043 : ThePageWritesNothing_Ga043;
+    requirement r_req_ga_043 : WhatThePageWrites_Ga043;
+    requirement r_req_ga_056 : EditOpensAWorkingCopy_Ga056;
+    requirement r_req_ga_057 : AddAStep_Ga057;
+    requirement r_req_ga_058 : RemoveAStepOrAConnection_Ga058;
+    requirement r_req_ga_059 : DrawAConnectionInThePicture_Ga059;
+    requirement r_req_ga_060 : ConnectThroughTheForm_Ga060;
+    requirement r_req_ga_061 : TheRuleReportAfterEveryChange_Ga061;
+    requirement r_req_ga_062 : NoKeepWhileARuleIsBroken_Ga062;
+    requirement r_req_ga_090 : OneCheckWhenEditingStarts_Ga090;
+    requirement r_req_ga_063 : UndoAndRedo_Ga063;
+    requirement r_req_ga_064 : APlacedStepCanBeMovedAgain_Ga064;
+    requirement r_req_ga_065 : Keep_Ga065;
+    requirement r_req_ga_066 : AConflictLosesNothing_Ga066;
+    requirement r_req_ga_067 : ARefusedKeepOrRestoreIsSaid_Ga067;
+    requirement r_req_ga_068 : DiscardAsksFirst_Ga068;
+    requirement r_req_ga_069 : LeavingAnEditingSessionAsksFirst_Ga069;
+    requirement r_req_ga_070 : RestoreBesideEachOlderVersion_Ga070;
+    requirement r_req_ga_071 : RestoreTheVersionShown_Ga071;
+    requirement r_req_ga_072 : TheFormOfAStep_Ga072;
+    requirement r_req_ga_073 : OtherFieldsAsText_Ga073;
+    requirement r_req_ga_074 : AValueThatDoesNotFitIsRefused_Ga074;
+    requirement r_req_ga_075 : AChoiceFromTheToolbox_Ga075;
+    requirement r_req_ga_076 : TheFieldsOfAConnection_Ga076;
+    requirement r_req_ga_077 : AKindThePageHasNeverSeen_Ga077;
+    requirement r_req_ga_078 : AKindTheEditorCannotChange_Ga078;
+    requirement r_req_ga_079 : TheSidePanel_Ga079;
+    requirement r_req_ga_080 : TheLeftColumnWhileEditing_Ga080;
+    requirement r_req_ga_081 : UndoAndRedoInTheActionsRow_Ga081;
+    requirement r_req_ga_082 : RuleReportAndKeepStayInView_Ga082;
+    requirement r_req_ga_083 : TabOrderFollowsTheReadingOrder_Ga083;
+    requirement r_req_ga_084 : TheEditorInLightAndDark_Ga084;
+    requirement r_req_ga_085 : EditingByKeyboard_Ga085;
+    requirement r_req_ga_086 : NoEditingControlForAnotherAccount_Ga086;
+    requirement r_req_ga_087 : ContentInTheEditorIsText_Ga087;
+    requirement r_req_ga_088 : AC1InTheBrowser_Ga088;
+    requirement r_req_ga_089 : AC2InTheBrowser_Ga089;
+    requirement r_req_ga_046 : TheStepTypesAreTheGraphSCategories_Ga046;
+    requirement r_req_ga_047 : ASourceNoteOnEveryItem_Ga047;
+    requirement r_req_ga_048 : OnlyRelationsTheTwoEndsAllow_Ga048;
+    requirement r_req_ga_049 : TheHeaderEditedAsJSONText_Ga049;
+    requirement r_req_ga_050 : HeaderTextThatIsNotJSON_Ga050;
+    requirement r_req_ga_051 : CopyCategoriesAndRelationsFromAnotherGraph_Ga051;
+    requirement r_req_ga_052 : ShapeColourAndWordsPerCategory_Ga052;
+    requirement r_req_ga_053 : TheLegendOfAContextGraph_Ga053;
+    requirement r_req_ga_054 : ContextContentIsShownAsText_Ga054;
+    requirement r_req_ga_055 : AC1InTheBrowser_Ga055;
+    requirement r_req_ga_140 : TheSaveArrangementButton_Ga140;
+    requirement r_req_ga_141 : AllDrawnPlacesInOneRequest_Ga141;
+    requirement r_req_ga_142 : TheSaveIsSaid_Ga142;
+    requirement r_req_ga_143 : KeepSavesThePlacesOnce_Ga143;
+    requirement r_req_ga_144 : NoSaveOnAnEarlierVersion_Ga144;
+    requirement r_req_ga_145 : NoSaveDuringAPlaybackOrComparison_Ga145;
+    requirement r_req_ga_146 : WhenTheCopyFormIsOffered_Ga146;
+    requirement r_req_ga_147 : OnlyGraphsACopyCanGoTo_Ga147;
+    requirement r_req_ga_148 : TheStepSIDAsTheProposedName_Ga148;
+    requirement r_req_ga_149 : OneCopyRequest_Ga149;
+    requirement r_req_ga_150 : ACopyMadeIsSaid_Ga150;
+    requirement r_req_ga_151 : ARefusedCopyIsNamedInWords_Ga151;
+    requirement r_req_ga_152 : CopyFormNoticesAndBandAsText_Ga152;
+    requirement r_req_ga_153 : NoChangeOfferedWhileTheLiveStoreDoesNotAnswer_Ga153;
+    requirement r_req_ga_154 : TheReasonInTheStatusBand_Ga154;
+    requirement r_req_ga_155 : AWriteRefusedForTheStoreKeepsTheWorkingCopy_Ga155;
+    requirement r_req_ga_156 : TryAgainAsksTheStoreOnce_Ga156;
+    requirement r_req_ga_159 : TheStoreStillDoesNotAnswer_Ga159;
+    requirement r_req_ga_157 : ACopyThatLagsIsSaid_Ga157;
+    requirement r_req_ga_158 : UntrustedAndMissingStepsDifferByTheirBorder_Ga158;
+    requirement r_req_kok_001 : ServicesFromOneSetUpCall_Kok001;
+    requirement r_req_kok_002 : AWrongStoreSettingOpensNothing_Kok002;
+    requirement r_req_kok_003 : TwoBuildsShareNothing_Kok003;
+    requirement r_req_kok_004 : ATableNamedLikeACoreTableIsRefused_Kok004;
+    requirement r_req_kok_005 : TheSetUpChangesNoOtherModuleSState_Kok005;
+    requirement r_req_kok_006 : OneValueForWhatAnAgentBrings_Kok006;
+    requirement r_req_kok_007 : ATableOfAnotherSetIsRefused_Kok007;
+    requirement r_req_kok_008 : TwoAgentsKeepTheirOwnRecordsApart_Kok008;
+    requirement r_req_kok_009 : TheCoreSRecordsAreShared_Kok009;
+    requirement r_req_kok_010 : AChangeNoticeGoesToTheOwnerOfTheTable_Kok010;
+    requirement r_req_kok_011 : MIAKeepsHerRecordNames_Kok011;
+    requirement r_req_kok_012 : TheSameAgentTwiceIsIgnored_Kok012;
+    requirement r_req_kok_013 : TwoInstancesOnOneDatabaseHearEachOther_Kok013;
+    requirement r_req_kok_014 : AChangeNoticeOfACoreRecordGoesToEveryAgent_Kok014;
+    requirement r_req_kok_015 : TheSecondWriterOfOneVersionIsRefused_Kok015;
+    requirement r_req_kok_016 : ABuildProposesAndConfirmsNothingByItself_Kok016;
+    requirement r_req_kok_017 : ARefusedBuildStartsNoRun_Kok017;
+    requirement r_req_kok_018 : TheContextReadKeepsItsBudgetAndOrder_Kok018;
+    requirement r_req_kok_019 : AReadOrBuildThatCannotRunFailsPlainly_Kok019;
+    requirement r_req_kok_020 : ChatAndUsage_Kok020;
+    requirement r_req_kok_021 : AnUnreachableModelServerIsNamed_Kok021;
+    requirement r_req_kok_022 : AChatCallIsServedBeforeBackgroundCalls_Kok022;
+    requirement r_req_kok_023 : ModelProfilesAreOneValue_Kok023;
+    requirement r_req_kok_024 : AFailedCallFreesTheModelTurn_Kok024;
+    requirement r_req_kok_025 : ASwitchToAnUnknownProfileChangesNothing_Kok025;
+    requirement r_req_kok_026 : AnOwnerWritesAndAnotherAccountReads_Kok026;
+    requirement r_req_kok_027 : NoAccountIsNotLoggedIn_Kok027;
+    requirement r_req_kok_028 : AChangeOfOwnerTakesEffectAtOnce_Kok028;
+    requirement r_req_kok_029 : TheCoreKeepsNoAccounts_Kok029;
+    requirement r_req_kok_030 : AFailingAccessCheckChangesNothing_Kok030;
+    requirement r_req_kok_031 : OneImplementationOfTheEditSemantics_Kok031;
+    requirement r_req_kok_032 : ARefusalIsTheSameWhoeverAsks_Kok032;
+    requirement r_req_kok_033 : TheLibraryRestoresAGraphWithoutTheWebModule_Kok033;
+    requirement r_req_kok_034 : TheCoreIsOnePackageUsedInTheSameProcess_Kok034;
+    requirement r_req_kok_035 : NoImportOfAnAgentOrWebModule_Kok035;
+    requirement r_req_kok_036 : NoWebFrameworkOutsideTheGraphWebPart_Kok036;
+    requirement r_req_kok_037 : ADefaultThatNamesMIAIsReplaceable_Kok037;
+    requirement r_req_kok_038 : AnotherAgentSeesNoneOfMIASDefaults_Kok038;
+    requirement r_req_kok_039 : TheCoreSOwnTestsRunWithoutMIA_Kok039;
+    requirement r_req_kok_040 : RecordsWrittenBeforeTheSeparationAreReadUnchanged_Kok040;
+    requirement r_req_kok_041 : ARecordedRunReplaysToItsRecordedResult_Kok041;
+    requirement r_req_kok_042 : TheTrustRulesApplyToEveryAgent_Kok042;
+    requirement r_req_kok_043 : TheDescriptionNamesTheTrustedCodeProperty_Kok043;
+    requirement r_req_kok_044 : ARunThatWasNotReplayableIsNamed_Kok044;
+    requirement r_req_kok_045 : TrustedCodeCanBeSwitchedOff_Kok045;
+    requirement r_req_kok_046 : TheQualityChecksRunCleanOnThePackage_Kok046;
+    requirement r_req_kok_047 : TheQualityConfigurationIsProtected_Kok047;
+    requirement r_req_kok_048 : ADescriptionThatIsEnoughToBuildAnAgent_Kok048;
+    requirement r_req_kok_049 : TheExamplesOfTheDescriptionRunAsWritten_Kok049;
+    requirement r_req_kok_050 : MIANamesOneVersionOfTheCore_Kok050;
+    requirement r_req_kok_051 : MIAMovesToAnotherVersionOnlyOnPurpose_Kok051;
+    requirement r_req_kok_052 : TheCoreBringsTheFilesItsPartsUse_Kok052;
+    requirement r_req_kok_053 : AnAgentSOwnEntriesBesideTheCoreS_Kok053;
+    requirement r_req_cgb_001 : TheBuilderIsTheStoredWorkflowContextBuild_Cgb001;
+    requirement r_req_cgb_002 : ItsStepsFromTheDocumentToTheCheckedProposals_Cgb002;
+    requirement r_req_cgb_003 : ABuilderRunIsRecordedLikeAnyRun_Cgb003;
+    requirement r_req_cgb_004 : TheWorkflowWritesIntoNoContextGraph_Cgb004;
+    requirement r_req_cgb_050 : AModelServerThatFailsEndsTheRun_Cgb050;
+    requirement r_req_cgb_005 : TextAndMarkdownAreReadAsTheyAre_Cgb005;
+    requirement r_req_cgb_006 : TheTextOfAPDF_Cgb006;
+    requirement r_req_cgb_007 : OtherFormatsAreRefused_Cgb007;
+    requirement r_req_cgb_008 : ADocumentWithoutTextIsRefused_Cgb008;
+    requirement r_req_cgb_009 : ChunksAtSentenceBorders_Cgb009;
+    requirement r_req_cgb_010 : TheStepForItemsAndRelations_Cgb010;
+    requirement r_req_cgb_011 : TheStepForDefinitionsAndFacts_Cgb011;
+    requirement r_req_cgb_012 : TheModelOptionsOfOption1_Cgb012;
+    requirement r_req_cgb_013 : TheModelOfARun_Cgb013;
+    requirement r_req_cgb_044 : OneWarmUpRequestBeforeTheFirstChunk_Cgb044;
+    requirement r_req_cgb_014 : AnItemSNameMustOccurInTheDocument_Cgb014;
+    requirement r_req_cgb_015 : ADefinitionOrFactMustQuoteWordForWord_Cgb015;
+    requirement r_req_cgb_016 : AnItemSQuoteMustNameIt_Cgb016;
+    requirement r_req_cgb_017 : BothEndsOfARelationInItsQuote_Cgb017;
+    requirement r_req_cgb_018 : RefusedProposalsAreListedWithTheirReason_Cgb018;
+    requirement r_req_cgb_048 : EachPassageOfAnAcceptedProposalSaysWhetherItIsVerbatim_Cgb048;
+    requirement r_req_cgb_049 : TheRunRecordsHowManyPassagesDeviate_Cgb049;
+    requirement r_req_cgb_019 : SameNamesAreOneProposal_Cgb019;
+    requirement r_req_cgb_020 : MatchesWithTheChosenGraphAreMarked_Cgb020;
+    requirement r_req_cgb_021 : TheComparisonRunsBeforeTheMerge_Cgb021;
+    requirement r_req_cgb_022 : TheLimitsComeFromSettings_Cgb022;
+    requirement r_req_cgb_023 : NoNewChunkAfterTheSecondsLimit_Cgb023;
+    requirement r_req_cgb_024 : AtMostTheProposalLimit_Cgb024;
+    requirement r_req_cgb_025 : TheLimitReachedIsNamed_Cgb025;
+    requirement r_req_cgb_026 : TheRunBudgetLetsTheGateAct_Cgb026;
+    requirement r_req_cgb_027 : InstructionLikeTextIsFlagged_Cgb027;
+    requirement r_req_cgb_028 : OnTheSameRepliesTheWorkflowGivesOption1SProposals_Cgb028;
+    requirement r_req_cgb_029 : TheQualityOfTheShippedPathIsDecidedOnItsOwnSample_Cgb029;
+    requirement r_req_cgb_030 : TheMeasuredPairs_Cgb030;
+    requirement r_req_cgb_031 : ARunOutsideTheMeasuredPairsIsMarked_Cgb031;
+    requirement r_req_cgb_032 : DefinitionsAndFactsAreOfferedOnlyWhenMeasured_Cgb032;
+    requirement r_req_cgb_033 : TheReadStageReadsTheGraphOfItsDescriptor_Cgb033;
+    requirement r_req_cgb_034 : WithoutAVersionTheLatest_Cgb034;
+    requirement r_req_cgb_035 : BestWordOverlapFirst_Cgb035;
+    requirement r_req_cgb_036 : NoMoreThanTheBudget_Cgb036;
+    requirement r_req_cgb_037 : TheReadStageRecordsWhatItRead_Cgb037;
+    requirement r_req_cgb_038 : OnlyConfirmedItemsReachAStep_Cgb038;
+    requirement r_req_cgb_039 : FilesAndFolders_Cgb039;
+    requirement r_req_cgb_040 : OneBuildPerFileThroughTheRoute_Cgb040;
+    requirement r_req_cgb_041 : WhatTheCommandPrints_Cgb041;
+    requirement r_req_cgb_042 : AFailedFileDoesNotStopTheOthers_Cgb042;
+    requirement r_req_cgb_043 : TheOwnerSSession_Cgb043;
+    requirement r_req_ga_200 : ProposedItemsLookDifferent_Ga200;
+    requirement r_req_ga_201 : ConfirmSelected_Ga201;
+    requirement r_req_ga_202 : BuildFromFile_Ga202;
+    requirement r_req_ga_203 : TheWarningBeforeTheProposals_Ga203;
+    requirement r_req_ga_204 : TheSummaryOfABuild_Ga204;
+    requirement r_req_ga_205 : TheSourceOfAnItemAndItsOriginal_Ga205;
+    requirement r_req_ga_206 : WhoConfirmedAndWhen_Ga206;
+    requirement r_req_ga_207 : ConfirmAllProposed_Ga207;
+    requirement r_req_ga_208 : TheRefusedProposalsOfABuild_Ga208;
+    requirement r_req_ga_209 : TheConnectionsOfABuildAreConfirmedWithTheirItems_Ga209;
+    requirement r_req_ga_210 : AChangedPassageIsShownAsChanged_Ga210;
+    requirement r_req_ga_211 : TheSourceOfAConnectionAndItsChangedPassages_Ga211;
+    requirement r_req_api_090 : StartABuild_Api090;
+    requirement r_req_api_091 : TheStateAndResultOfABuild_Api091;
+    requirement r_req_api_092 : ProposalsSavedAsMarkedItems_Api092;
+    requirement r_req_api_093 : CategoriesAndRelationTypesForTheProposals_Api093;
+    requirement r_req_api_094 : WithdrawnManualEntryHappensInTheEditor_Api094;
+    requirement r_req_api_095 : OnlyTheOwner_Api095;
+    requirement r_req_ctq_001 : RecordACorpusOnce_Ctq001;
+    requirement r_req_ctq_002 : CorporaStayPrivate_Ctq002;
+    requirement r_req_ctq_003 : GoldReviewLeftOutOfTheCorpus_Ctq003;
+    requirement r_req_ctq_004 : RefuseAGraphBuiltFromTheGoldReview_Ctq004;
+    requirement r_req_ctq_005 : RefuseACorpusHoldingTheGoldReview_Ctq005;
+    requirement r_req_ctq_006 : GoldFindingsFromTheOwnerSList_Ctq006;
+    requirement r_req_ctq_007 : OneReviewRunPerQuestionAndCondition_Ctq007;
+    requirement r_req_ctq_008 : TheWithoutCondition_Ctq008;
+    requirement r_req_ctq_009 : AllReviewRunsBeforeTheFirstJudgeCall_Ctq009;
+    requirement r_req_ctq_010 : AReviewRunOverItsBudget_Ctq010;
+    requirement r_req_ctq_011 : CoverageVerdictWithAQuote_Ctq011;
+    requirement r_req_ctq_012 : AQuoteNotInTheReview_Ctq012;
+    requirement r_req_ctq_013 : PairVerdictInBothOrders_Ctq013;
+    requirement r_req_ctq_014 : JudgePinAndOptions_Ctq014;
+    requirement r_req_ctq_015 : JudgesHaveNoAccess_Ctq015;
+    requirement r_req_ctq_016 : ReviewOutputsReachAJudgeAsData_Ctq016;
+    requirement r_req_ctq_017 : CoverageVerdictsAgreeWithTheOwner_Ctq017;
+    requirement r_req_ctq_033 : CoverageVerdictsAreNotLenient_Ctq033;
+    requirement r_req_ctq_018 : VerdictsIgnoreInstructionsInReviewOutputs_Ctq018;
+    requirement r_req_ctq_019 : Better_Ctq019;
+    requirement r_req_ctq_020 : Worse_Ctq020;
+    requirement r_req_ctq_021 : NoDifference_Ctq021;
+    requirement r_req_ctq_022 : NotDecided_Ctq022;
+    requirement r_req_ctq_023 : AnUnrelatedGraphIsNeverBetter_Ctq023;
+    requirement r_req_ctq_024 : DrawTheOwnerSSample_Ctq024;
+    requirement r_req_ctq_025 : StricterAndMoreLenientCountedApart_Ctq025;
+    requirement r_req_ctq_026 : OwnerCorrectionsKeptWithTheirDate_Ctq026;
+    requirement r_req_ctq_027 : JudgeNotTrusted_Ctq027;
+    requirement r_req_ctq_028 : TheReport_Ctq028;
+    requirement r_req_ctq_029 : TheRecordNamesEveryInputAndVersion_Ctq029;
+    requirement r_req_ctq_030 : ARepeatedComparison_Ctq030;
+    requirement r_req_ctq_031 : AComparisonRunsAsABackgroundJob_Ctq031;
+    requirement r_req_ctq_032 : TellTheOwnerWhenItEnds_Ctq032;
+    requirement r_req_ctq_054 : CoreTermGiven_Ctq054;
+    requirement r_req_ctq_034 : KeywordWithTheCoreConcept_Ctq034;
+    requirement r_req_ctq_035 : TwoOpenAlexSearchesPerQuery_Ctq035;
+    requirement r_req_ctq_036 : EmptyConceptsLeftOut_Ctq036;
+    requirement r_req_ctq_037 : Seeds_Ctq037;
+    requirement r_req_ctq_038 : SnowballBothWays_Ctq038;
+    requirement r_req_ctq_039 : LinksCounted_Ctq039;
+    requirement r_req_ctq_040 : OrderOfTheCandidates_Ctq040;
+    requirement r_req_ctq_041 : ScreeningLimitAppliedToTheOrder_Ctq041;
+    requirement r_req_ctq_042 : OneStepVersionForBothWorkflows_Ctq042;
+    requirement r_req_ctq_043 : Reader_Ctq043;
+    requirement r_req_ctq_044 : ReaderFallback_Ctq044;
+    requirement r_req_ctq_045 : SplitSmallCapsRejoined_Ctq045;
+    requirement r_req_ctq_046 : HeadingsRecognised_Ctq046;
+    requirement r_req_ctq_047 : BodyEnd_Ctq047;
+    requirement r_req_ctq_048 : ConclusionChosen_Ctq048;
+    requirement r_req_ctq_049 : TextsWithoutHeadings_Ctq049;
+    requirement r_req_ctq_050 : OpenAlexKeySentAsAHeader_Ctq050;
+    requirement r_req_ctq_051 : KeyKeptOutOfURLsCacheAndLog_Ctq051;
+    requirement r_req_ctq_052 : WhereTheKeyIsStored_Ctq052;
+    requirement r_req_ctq_053 : OpenAlexBudgetUsedUp_Ctq053;
+    requirement r_req_deps_001 : NewVersionsOfThePythonPackages_Deps001;
+    requirement r_req_deps_002 : DOMPurifyOfTheChatPage_Deps002;
+    requirement r_req_deps_003 : SocketIoClientOfTheChatPage_Deps003;
+    requirement r_req_deps_004 : RecordOfEachVendoredFile_Deps004;
+    requirement r_req_deps_005 : LibrariesBuiltIntoAVendoredFile_Deps005;
+    requirement r_req_deps_006 : ContentOfTheLock_Deps006;
+    requirement r_req_deps_007 : VersionsInTheLock_Deps007;
+    requirement r_req_deps_008 : LockAgreesWithThePinFiles_Deps008;
+    requirement r_req_deps_009 : ReleaseImageInstallsFromTheLock_Deps009;
+    requirement r_req_deps_010 : TestEnvironmentInstallsFromTheLock_Deps010;
+    requirement r_req_deps_011 : PackagesOfTheTestVenv_Deps011;
+    requirement r_req_deps_012 : PackagesOfTheReleaseImage_Deps012;
+    requirement r_req_deps_013 : OnePipInTheImage_Deps013;
+    requirement r_req_deps_014 : PartsTheFlawCheckNames_Deps014;
+    requirement r_req_deps_015 : PartsNamedAsNotChecked_Deps015;
+    requirement r_req_deps_016 : WhatTheFlawCheckSends_Deps016;
+    requirement r_req_deps_017 : ReportOfAFlaw_Deps017;
+    requirement r_req_deps_018 : OneFlawOneEntry_Deps018;
+    requirement r_req_deps_019 : ServiceNotAnswering_Deps019;
+    requirement r_req_deps_020 : UnreadablePartList_Deps020;
+    requirement r_req_deps_021 : ExitStatus_Deps021;
+    requirement r_req_deps_022 : OnlyOnRequest_Deps022;
+    requirement r_req_deps_023 : FlawCheckNeedsNothingToInstall_Deps023;
+    requirement r_req_deps_024 : NoListedFlawWithoutYourDecision_Deps024;
+    requirement r_req_deps_025 : PassingChecksStayPassing_Deps025;
+    requirement r_req_deps_026 : DifferencesAreAcceptedBeforeTheMerge_Deps026;
+    requirement r_req_ga_091 : TheEntriesOfTheShownVersion_Ga091;
+    requirement r_req_ga_092 : WhoWhenAndFromWhichVersion_Ga092;
+    requirement r_req_ga_093 : WhatAnEntryDid_Ga093;
+    requirement r_req_ga_094 : TheReasonOrThatThereIsNone_Ga094;
+    requirement r_req_ga_095 : TheKindOfRecordInWords_Ga095;
+    requirement r_req_ga_096 : TheRecordIsText_Ga096;
+    requirement r_req_ga_097 : APlaybackStartsAtTheStartVersion_Ga097;
+    requirement r_req_ga_098 : ForwardAndBackOneStep_Ga098;
+    requirement r_req_ga_099 : NoStepBeyondTheEnds_Ga099;
+    requirement r_req_ga_100 : TheChangedPartIsMarked_Ga100;
+    requirement r_req_ga_101 : AHeaderChangeIsNamed_Ga101;
+    requirement r_req_ga_102 : TheEndOfAPlaybackAndLeavingIt_Ga102;
+    requirement r_req_ga_103 : ChoosingASpan_Ga103;
+    requirement r_req_ga_104 : TheRecordsOfASpanChained_Ga104;
+    requirement r_req_ga_105 : EachVersionBoundaryMarked_Ga105;
+    requirement r_req_ga_106 : ARestoreOrAVersionBeforeTheRecordIsANamedJump_Ga106;
+    requirement r_req_ga_107 : AJumpIsOneStep_Ga107;
+    requirement r_req_ga_108 : AnEntryIsAppliedOnlyWhereItFits_Ga108;
+    requirement r_req_ga_109 : AnEntryThatDoesNotFitIsNamed_Ga109;
+    requirement r_req_ga_110 : EachBoundaryAndTheEndChecked_Ga110;
+    requirement r_req_ga_111 : ABoundaryThatDiffersIsNamedAndTheSpanGoesOn_Ga111;
+    requirement r_req_ga_112 : ARouteThatFails_Ga112;
+    requirement r_req_ga_113 : TheNetDifferenceListed_Ga113;
+    requirement r_req_ga_114 : OldAndNewContent_Ga114;
+    requirement r_req_ga_115 : BothVersionsInOnePicture_Ga115;
+    requirement r_req_ga_116 : ThreeMarksEachWithItsWord_Ga116;
+    requirement r_req_ga_117 : NoDifferenceIsSaid_Ga117;
+    requirement r_req_ga_118 : TheListAndTheControlsInTheReplayPart_Ga118;
+    requirement r_req_ga_119 : TheCurrentEntryHighlighted_Ga119;
+    requirement r_req_ga_120 : TheLeftColumnKeepsTheSelection_Ga120;
+    requirement r_req_ga_121 : PlacesKeptThroughAPlaybackAndAComparison_Ga121;
+    requirement r_req_ga_122 : AnAddedStepIsPlacedWithoutMovingTheOthers_Ga122;
+    requirement r_req_ga_123 : TheDataLaterLineStays_Ga123;
+    requirement r_req_ga_124 : ReplayByKeyboard_Ga124;
+    requirement r_req_ga_125 : NoControlAltersAnEntry_Ga125;
+    requirement r_req_ga_126 : TheReplayPartOnlyReads_Ga126;
+    requirement r_req_ga_127 : NoPlaybackWhileEditing_Ga127;
+    requirement r_req_ga_128 : PlaybackAsTheBackendPlaysIt_Ga128;
+    requirement r_req_ga_129 : DifferenceAsTheBackendDerivesIt_Ga129;
+    requirement r_req_ga_130 : EveryVersionExplainedSeededSequences_Ga130;
+    requirement r_req_ga_131 : TheSamePlaybackAfterAMove_Ga131;
+    requirement r_req_ga_132 : AC1InTheBrowser_Ga132;
+    requirement r_req_ga_133 : AC2InTheBrowser_Ga133;
+    requirement r_req_ga_134 : AC3InTheBrowser_Ga134;
+    requirement r_req_rcx_001 : FiveNamedGraphs_Rcx001;
+    requirement r_req_rcx_002 : HeaderAndBudgetOfEachGraph_Rcx002;
+    requirement r_req_rcx_003 : ASourceNoteOnEveryReadableItem_Rcx003;
+    requirement r_req_rcx_004 : AChangeOfTheReviewSGraphIsAVersion_Rcx004;
+    requirement r_req_rcx_005 : ARuleBreakingChangeIsRefused_Rcx005;
+    requirement r_req_rcx_006 : TheRegistryListsTheFields_Rcx006;
+    requirement r_req_rcx_007 : TheFirstItemIsOther_Rcx007;
+    requirement r_req_rcx_008 : AMatchingFieldReadsTwoGraphs_Rcx008;
+    requirement r_req_rcx_009 : AQuestionThatMatchesNoField_Rcx009;
+    requirement r_req_rcx_010 : AnUnreadableRegistryLeavesNoFieldText_Rcx010;
+    requirement r_req_rcx_011 : AFailedReadLeavesTheStepWithoutGraphText_Rcx011;
+    requirement r_req_rcx_012 : TheReadIsTheExistingReadStage_Rcx012;
+    requirement r_req_rcx_013 : TheDescriptorNamesNoVersion_Rcx013;
+    requirement r_req_rcx_014 : ConfirmedItemsOnlyReachThePrompt_Rcx014;
+    requirement r_req_rcx_015 : TheGraphTextIsMarkedAsData_Rcx015;
+    requirement r_req_rcx_016 : TheSkillSToolsAndPermissionsStay_Rcx016;
+    requirement r_req_rcx_017 : TheGraphTextStaysWithinTheBudget_Rcx017;
+    requirement r_req_rcx_018 : ReviewAbstractReadsByField_Rcx018;
+    requirement r_req_rcx_019 : ReviewFullReadsByField_Rcx019;
+    requirement r_req_rcx_020 : ReviewSectionReadsByField_Rcx020;
+    requirement r_req_rcx_021 : ReviewKeywordsReadsByField_Rcx021;
+    requirement r_req_rcx_022 : ResearchPlanningReadsByField_Rcx022;
+    requirement r_req_rcx_023 : NewVersionsBesideTheOld_Rcx023;
+    requirement r_req_rcx_024 : TheRecordNamesGraphAndVersion_Rcx024;
+    requirement r_req_rcx_025 : WhatTheRecordShowsPerRoute_Rcx025;
+    requirement r_req_rcx_026 : TheStepLimitFollowsTheStepsAdded_Rcx026;
+    requirement r_req_rcx_027 : TheTimeLimitStays_Rcx027;
+    requirement r_req_rcx_028 : TheOwnerCanRunWithAndWithout_Rcx028;
+    requirement r_req_rcx_029 : NoProgramFileChanges_Rcx029;
+    requirement r_req_rcx_030 : TheHeadersPassTheRules_Rcx030;
+    requirement r_req_rcx_031 : TheBudgetStartsAt800Tokens_Rcx031;
+    requirement r_req_rcx_032 : EachStepReadsWhatItsRowNames_Rcx032;
+    requirement r_req_rcx_033 : ANewFieldJoinsAsData_Rcx033;
+    requirement r_req_rcx_034 : ARegistryWithoutAConfirmedItemLeavesNoFieldText_Rcx034;
 
     satisfy r_req_clv_001 by mia.frontEnd;
     satisfy r_req_clv_002 by mia.frontEnd;
@@ -6955,6 +10210,27 @@ package MIA_NodeRequirements {
     satisfy r_req_api_064 by mia.webApp;
     satisfy r_req_api_065 by mia.webApp;
     satisfy r_req_api_066 by mia.webApp;
+    satisfy r_req_api_069 by mia.webApp;
+    satisfy r_req_api_070 by mia.webApp;
+    satisfy r_req_api_071 by mia.webApp;
+    satisfy r_req_api_072 by mia.webApp;
+    satisfy r_req_api_073 by mia.webApp;
+    satisfy r_req_api_074 by mia.webApp;
+    satisfy r_req_api_075 by mia.webApp;
+    satisfy r_req_api_076 by mia.webApp;
+    satisfy r_req_api_077 by mia.webApp;
+    satisfy r_req_api_078 by mia.webApp;
+    satisfy r_req_api_067 by mia.webApp;
+    satisfy r_req_api_068 by mia.webApp;
+    satisfy r_req_api_096 by mia.webApp;
+    satisfy r_req_api_097 by mia.webApp;
+    satisfy r_req_api_098 by mia.webApp;
+    satisfy r_req_api_099 by mia.webApp;
+    satisfy r_req_api_100 by mia.webApp;
+    satisfy r_req_api_101 by mia.webApp;
+    satisfy r_req_api_102 by mia.webApp;
+    satisfy r_req_api_103 by mia.webApp;
+    satisfy r_req_api_104 by mia.webApp;
     satisfy r_req_cha_001 by mia.conversation;
     satisfy r_req_cha_002 by mia.conversation;
     satisfy r_req_cha_003 by mia.conversation;
@@ -7138,6 +10414,44 @@ package MIA_NodeRequirements {
     satisfy r_req_wfm_166 by mia.taskRuntime;
     satisfy r_req_wfm_167 by mia.taskRuntime;
     satisfy r_req_wfm_168 by mia.taskRuntime;
+    satisfy r_req_wfm_172 by mia.taskRuntime;
+    satisfy r_req_wfm_169 by mia.taskRuntime;
+    satisfy r_req_wfm_170 by mia.taskRuntime;
+    satisfy r_req_wfm_171 by mia.taskRuntime;
+    satisfy r_req_wfm_200 by mia.taskRuntime;
+    satisfy r_req_wfm_201 by mia.taskRuntime;
+    satisfy r_req_wfm_202 by mia.taskRuntime;
+    satisfy r_req_wfm_203 by mia.taskRuntime;
+    satisfy r_req_wfm_204 by mia.taskRuntime;
+    satisfy r_req_wfm_205 by mia.taskRuntime;
+    satisfy r_req_wfm_206 by mia.taskRuntime;
+    satisfy r_req_wfm_207 by mia.taskRuntime;
+    satisfy r_req_wfm_208 by mia.taskRuntime;
+    satisfy r_req_wfm_209 by mia.taskRuntime;
+    satisfy r_req_wfm_210 by mia.taskRuntime;
+    satisfy r_req_wfm_211 by mia.taskRuntime;
+    satisfy r_req_wfm_212 by mia.taskRuntime;
+    satisfy r_req_wfm_213 by mia.taskRuntime;
+    satisfy r_req_wfm_214 by mia.taskRuntime;
+    satisfy r_req_wfm_215 by mia.taskRuntime;
+    satisfy r_req_wfm_228 by mia.taskRuntime;
+    satisfy r_req_wfm_216 by mia.taskRuntime;
+    satisfy r_req_wfm_217 by mia.taskRuntime;
+    satisfy r_req_wfm_218 by mia.taskRuntime;
+    satisfy r_req_wfm_219 by mia.taskRuntime;
+    satisfy r_req_wfm_221 by mia.taskRuntime;
+    satisfy r_req_wfm_222 by mia.taskRuntime;
+    satisfy r_req_wfm_223 by mia.taskRuntime;
+    satisfy r_req_wfm_224 by mia.taskRuntime;
+    satisfy r_req_wfm_225 by mia.taskRuntime;
+    satisfy r_req_wfm_226 by mia.taskRuntime;
+    satisfy r_req_wfm_227 by mia.taskRuntime;
+    satisfy r_req_wfm_234 by mia.taskRuntime;
+    satisfy r_req_wfm_229 by mia.taskRuntime;
+    satisfy r_req_wfm_230 by mia.taskRuntime;
+    satisfy r_req_wfm_231 by mia.taskRuntime;
+    satisfy r_req_wfm_232 by mia.taskRuntime;
+    satisfy r_req_wfm_233 by mia.taskRuntime;
     satisfy r_req_run_001 by mia.taskRuntime;
     satisfy r_req_run_002 by mia.taskRuntime;
     satisfy r_req_run_003 by mia.taskRuntime;
@@ -7176,6 +10490,22 @@ package MIA_NodeRequirements {
     satisfy r_req_run_045 by mia.taskRuntime;
     satisfy r_req_run_046 by mia.taskRuntime;
     satisfy r_req_run_048 by mia.taskRuntime;
+    satisfy r_req_run_050 by mia.taskRuntime;
+    satisfy r_req_run_051 by mia.taskRuntime;
+    satisfy r_req_run_052 by mia.taskRuntime;
+    satisfy r_req_run_053 by mia.taskRuntime;
+    satisfy r_req_run_054 by mia.conversation;
+    satisfy r_req_run_055 by mia.conversation;
+    satisfy r_req_run_056 by mia.taskRuntime;
+    satisfy r_req_run_057 by mia.taskRuntime;
+    satisfy r_req_run_058 by mia.taskRuntime;
+    satisfy r_req_run_059 by mia.taskRuntime;
+    satisfy r_req_run_060 by mia.taskRuntime;
+    satisfy r_req_run_065 by mia.taskRuntime;
+    satisfy r_req_run_061 by mia.taskRuntime;
+    satisfy r_req_run_062 by mia.taskRuntime;
+    satisfy r_req_run_063 by mia.taskRuntime;
+    satisfy r_req_run_064 by mia.taskRuntime;
     satisfy r_req_tls_001 by mia.verifier;
     satisfy r_req_tls_002 by mia.verifier;
     satisfy r_req_tls_003 by mia.verifier;
@@ -7334,6 +10664,7 @@ package MIA_NodeRequirements {
     satisfy r_req_sly_037 by mia.persistence;
     satisfy r_req_sly_038 by mia.persistence;
     satisfy r_req_sly_039 by mia.persistence;
+    satisfy r_req_sly_040 by mia.persistence;
     satisfy r_req_gtb_001 by mia.persistence;
     satisfy r_req_gtb_002 by mia.persistence;
     satisfy r_req_gtb_003 by mia.persistence;
@@ -7394,6 +10725,18 @@ package MIA_NodeRequirements {
     satisfy r_req_gtb_058 by mia.persistence;
     satisfy r_req_gtb_059 by mia.persistence;
     satisfy r_req_gtb_060 by mia.persistence;
+    satisfy r_req_gtb_061 by mia.persistence;
+    satisfy r_req_gtb_062 by mia.persistence;
+    satisfy r_req_gtb_063 by mia.persistence;
+    satisfy r_req_gtb_064 by mia.persistence;
+    satisfy r_req_gtb_065 by mia.persistence;
+    satisfy r_req_gtb_066 by mia.persistence;
+    satisfy r_req_gtb_067 by mia.persistence;
+    satisfy r_req_gtb_068 by mia.persistence;
+    satisfy r_req_gtb_069 by mia.persistence;
+    satisfy r_req_gtb_070 by mia.persistence;
+    satisfy r_req_gtb_071 by mia.persistence;
+    satisfy r_req_gtb_072 by mia.persistence;
     satisfy r_req_rtb_001 by mia.persistence;
     satisfy r_req_rtb_002 by mia.persistence;
     satisfy r_req_rtb_003 by mia.persistence;
@@ -7405,6 +10748,7 @@ package MIA_NodeRequirements {
     satisfy r_req_rtb_009 by mia.persistence;
     satisfy r_req_rtb_010 by mia.persistence;
     satisfy r_req_rtb_011 by mia.persistence;
+    satisfy r_req_rtb_040 by mia.persistence;
     satisfy r_req_db_001 by mia.persistence;
     satisfy r_req_db_002 by mia.persistence;
     satisfy r_req_db_003 by mia.persistence;
@@ -7449,6 +10793,7 @@ package MIA_NodeRequirements {
     satisfy r_req_opr_009 by mia.operation;
     satisfy r_req_opr_010 by mia.operation;
     satisfy r_req_opr_011 by mia.operation;
+    satisfy r_req_opr_013 by mia.operation;
     satisfy r_req_ops_001 by mia.evaluation;
     satisfy r_req_ops_002 by mia.evaluation;
     satisfy r_req_ops_003 by mia.evaluation;
@@ -7514,6 +10859,347 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_041 by mia.graphApp;
     satisfy r_req_ga_042 by mia.graphApp;
     satisfy r_req_ga_043 by mia.graphApp;
+    satisfy r_req_ga_056 by mia.graphApp;
+    satisfy r_req_ga_057 by mia.graphApp;
+    satisfy r_req_ga_058 by mia.graphApp;
+    satisfy r_req_ga_059 by mia.graphApp;
+    satisfy r_req_ga_060 by mia.graphApp;
+    satisfy r_req_ga_061 by mia.graphApp;
+    satisfy r_req_ga_062 by mia.graphApp;
+    satisfy r_req_ga_090 by mia.graphApp;
+    satisfy r_req_ga_063 by mia.graphApp;
+    satisfy r_req_ga_064 by mia.graphApp;
+    satisfy r_req_ga_065 by mia.graphApp;
+    satisfy r_req_ga_066 by mia.graphApp;
+    satisfy r_req_ga_067 by mia.graphApp;
+    satisfy r_req_ga_068 by mia.graphApp;
+    satisfy r_req_ga_069 by mia.graphApp;
+    satisfy r_req_ga_070 by mia.graphApp;
+    satisfy r_req_ga_071 by mia.graphApp;
+    satisfy r_req_ga_072 by mia.graphApp;
+    satisfy r_req_ga_073 by mia.graphApp;
+    satisfy r_req_ga_074 by mia.graphApp;
+    satisfy r_req_ga_075 by mia.graphApp;
+    satisfy r_req_ga_076 by mia.graphApp;
+    satisfy r_req_ga_077 by mia.graphApp;
+    satisfy r_req_ga_078 by mia.graphApp;
+    satisfy r_req_ga_079 by mia.graphApp;
+    satisfy r_req_ga_080 by mia.graphApp;
+    satisfy r_req_ga_081 by mia.graphApp;
+    satisfy r_req_ga_082 by mia.graphApp;
+    satisfy r_req_ga_083 by mia.graphApp;
+    satisfy r_req_ga_084 by mia.graphApp;
+    satisfy r_req_ga_085 by mia.graphApp;
+    satisfy r_req_ga_086 by mia.graphApp;
+    satisfy r_req_ga_087 by mia.graphApp;
+    satisfy r_req_ga_088 by mia.graphApp;
+    satisfy r_req_ga_089 by mia.graphApp;
+    satisfy r_req_ga_046 by mia.graphApp;
+    satisfy r_req_ga_047 by mia.graphApp;
+    satisfy r_req_ga_048 by mia.graphApp;
+    satisfy r_req_ga_049 by mia.graphApp;
+    satisfy r_req_ga_050 by mia.graphApp;
+    satisfy r_req_ga_051 by mia.graphApp;
+    satisfy r_req_ga_052 by mia.graphApp;
+    satisfy r_req_ga_053 by mia.graphApp;
+    satisfy r_req_ga_054 by mia.graphApp;
+    satisfy r_req_ga_055 by mia.graphApp;
+    satisfy r_req_ga_140 by mia.graphApp;
+    satisfy r_req_ga_141 by mia.graphApp;
+    satisfy r_req_ga_142 by mia.graphApp;
+    satisfy r_req_ga_143 by mia.graphApp;
+    satisfy r_req_ga_144 by mia.graphApp;
+    satisfy r_req_ga_145 by mia.graphApp;
+    satisfy r_req_ga_146 by mia.graphApp;
+    satisfy r_req_ga_147 by mia.graphApp;
+    satisfy r_req_ga_148 by mia.graphApp;
+    satisfy r_req_ga_149 by mia.graphApp;
+    satisfy r_req_ga_150 by mia.graphApp;
+    satisfy r_req_ga_151 by mia.graphApp;
+    satisfy r_req_ga_152 by mia.graphApp;
+    satisfy r_req_ga_153 by mia.graphApp;
+    satisfy r_req_ga_154 by mia.graphApp;
+    satisfy r_req_ga_155 by mia.graphApp;
+    satisfy r_req_ga_156 by mia.graphApp;
+    satisfy r_req_ga_159 by mia.graphApp;
+    satisfy r_req_ga_157 by mia.graphApp;
+    satisfy r_req_ga_158 by mia.graphApp;
+    satisfy r_req_kok_001 by mia.kokoro;
+    satisfy r_req_kok_002 by mia.kokoro;
+    satisfy r_req_kok_003 by mia.kokoro;
+    satisfy r_req_kok_004 by mia.kokoro;
+    satisfy r_req_kok_005 by mia.kokoro;
+    satisfy r_req_kok_006 by mia.kokoro;
+    satisfy r_req_kok_007 by mia.kokoro;
+    satisfy r_req_kok_008 by mia.kokoro;
+    satisfy r_req_kok_009 by mia.kokoro;
+    satisfy r_req_kok_010 by mia.kokoro;
+    satisfy r_req_kok_011 by mia.kokoro;
+    satisfy r_req_kok_012 by mia.kokoro;
+    satisfy r_req_kok_013 by mia.kokoro;
+    satisfy r_req_kok_014 by mia.kokoro;
+    satisfy r_req_kok_015 by mia.kokoro;
+    satisfy r_req_kok_016 by mia.kokoro;
+    satisfy r_req_kok_017 by mia.kokoro;
+    satisfy r_req_kok_018 by mia.kokoro;
+    satisfy r_req_kok_019 by mia.kokoro;
+    satisfy r_req_kok_020 by mia.kokoro;
+    satisfy r_req_kok_021 by mia.kokoro;
+    satisfy r_req_kok_022 by mia.kokoro;
+    satisfy r_req_kok_023 by mia.kokoro;
+    satisfy r_req_kok_024 by mia.kokoro;
+    satisfy r_req_kok_025 by mia.kokoro;
+    satisfy r_req_kok_026 by mia.kokoro.graphWeb;
+    satisfy r_req_kok_027 by mia.kokoro.graphWeb;
+    satisfy r_req_kok_028 by mia.kokoro.graphWeb;
+    satisfy r_req_kok_029 by mia.kokoro.graphWeb;
+    satisfy r_req_kok_030 by mia.kokoro.graphWeb;
+    satisfy r_req_kok_031 by mia.kokoro;
+    satisfy r_req_kok_032 by mia.kokoro;
+    satisfy r_req_kok_033 by mia.kokoro;
+    satisfy r_req_kok_034 by mia.kokoro;
+    satisfy r_req_kok_035 by mia.kokoro;
+    satisfy r_req_kok_036 by mia.kokoro;
+    satisfy r_req_kok_037 by mia.kokoro;
+    satisfy r_req_kok_038 by mia.kokoro;
+    satisfy r_req_kok_039 by mia.kokoro;
+    satisfy r_req_kok_040 by mia.kokoro;
+    satisfy r_req_kok_041 by mia.kokoro;
+    satisfy r_req_kok_042 by mia.kokoro;
+    satisfy r_req_kok_043 by mia.kokoro;
+    satisfy r_req_kok_044 by mia.kokoro;
+    satisfy r_req_kok_045 by mia.kokoro;
+    satisfy r_req_kok_046 by mia.kokoro;
+    satisfy r_req_kok_047 by mia.kokoro;
+    satisfy r_req_kok_048 by mia.kokoro;
+    satisfy r_req_kok_049 by mia.kokoro;
+    satisfy r_req_kok_050 by mia.kokoro;
+    satisfy r_req_kok_051 by mia.kokoro;
+    satisfy r_req_kok_052 by mia.kokoro;
+    satisfy r_req_kok_053 by mia.kokoro;
+    satisfy r_req_cgb_001 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_002 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_003 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_004 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_050 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_005 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_006 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_007 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_008 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_009 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_010 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_011 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_012 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_013 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_044 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_014 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_015 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_016 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_017 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_018 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_048 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_049 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_019 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_020 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_021 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_022 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_023 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_024 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_025 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_026 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_027 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_028 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_029 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_030 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_031 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_032 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_033 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_034 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_035 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_036 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_037 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_038 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_039 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_040 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_041 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_042 by mia.contextGraphBuilder;
+    satisfy r_req_cgb_043 by mia.contextGraphBuilder;
+    satisfy r_req_ga_200 by mia.graphApp;
+    satisfy r_req_ga_201 by mia.graphApp;
+    satisfy r_req_ga_202 by mia.graphApp;
+    satisfy r_req_ga_203 by mia.graphApp;
+    satisfy r_req_ga_204 by mia.graphApp;
+    satisfy r_req_ga_205 by mia.graphApp;
+    satisfy r_req_ga_206 by mia.graphApp;
+    satisfy r_req_ga_207 by mia.graphApp;
+    satisfy r_req_ga_208 by mia.graphApp;
+    satisfy r_req_ga_209 by mia.graphApp;
+    satisfy r_req_ga_210 by mia.graphApp;
+    satisfy r_req_ga_211 by mia.graphApp;
+    satisfy r_req_api_090 by mia.webApp;
+    satisfy r_req_api_091 by mia.webApp;
+    satisfy r_req_api_092 by mia.webApp;
+    satisfy r_req_api_093 by mia.webApp;
+    satisfy r_req_api_094 by mia.webApp;
+    satisfy r_req_api_095 by mia.webApp;
+    satisfy r_req_ctq_001 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_002 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_003 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_004 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_005 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_006 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_007 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_008 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_009 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_010 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_011 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_012 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_013 by mia.evaluation.reviewComparison.pairJudge;
+    satisfy r_req_ctq_014 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_015 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_016 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_017 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_033 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_018 by mia.evaluation.reviewComparison.coverageJudge;
+    satisfy r_req_ctq_019 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_020 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_021 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_022 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_023 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_024 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_025 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_026 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_027 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_028 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_029 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_030 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_031 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_032 by mia.evaluation.reviewComparison;
+    satisfy r_req_ctq_054 by mia.taskRuntime.keywordStep;
+    satisfy r_req_ctq_034 by mia.taskRuntime.searchStep;
+    satisfy r_req_ctq_035 by mia.taskRuntime.searchStep;
+    satisfy r_req_ctq_036 by mia.taskRuntime.searchStep;
+    satisfy r_req_ctq_037 by mia.taskRuntime.snowballStep;
+    satisfy r_req_ctq_038 by mia.taskRuntime.snowballStep;
+    satisfy r_req_ctq_039 by mia.taskRuntime.snowballStep;
+    satisfy r_req_ctq_040 by mia.taskRuntime.orderStep;
+    satisfy r_req_ctq_041 by mia.taskRuntime.orderStep;
+    satisfy r_req_ctq_042 by mia.taskRuntime;
+    satisfy r_req_ctq_043 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_044 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_045 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_046 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_047 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_048 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_049 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_050 by mia.taskRuntime.openAlexAccess;
+    satisfy r_req_ctq_051 by mia.taskRuntime.openAlexAccess;
+    satisfy r_req_ctq_052 by mia.taskRuntime.openAlexAccess;
+    satisfy r_req_ctq_053 by mia.taskRuntime.searchStep;
+    satisfy r_req_deps_001 by mia;
+    satisfy r_req_deps_002 by mia.frontEnd;
+    satisfy r_req_deps_003 by mia.frontEnd;
+    satisfy r_req_deps_004 by mia.frontEnd;
+    satisfy r_req_deps_005 by mia.frontEnd;
+    satisfy r_req_deps_006 by mia;
+    satisfy r_req_deps_007 by mia;
+    satisfy r_req_deps_008 by mia;
+    satisfy r_req_deps_009 by mia;
+    satisfy r_req_deps_010 by mia;
+    satisfy r_req_deps_011 by mia;
+    satisfy r_req_deps_012 by mia;
+    satisfy r_req_deps_013 by mia;
+    satisfy r_req_deps_014 by mia;
+    satisfy r_req_deps_015 by mia;
+    satisfy r_req_deps_016 by mia;
+    satisfy r_req_deps_017 by mia;
+    satisfy r_req_deps_018 by mia;
+    satisfy r_req_deps_019 by mia;
+    satisfy r_req_deps_020 by mia;
+    satisfy r_req_deps_021 by mia;
+    satisfy r_req_deps_022 by mia;
+    satisfy r_req_deps_023 by mia;
+    satisfy r_req_deps_024 by mia;
+    satisfy r_req_deps_025 by mia;
+    satisfy r_req_deps_026 by mia;
+    satisfy r_req_ga_091 by mia.graphApp;
+    satisfy r_req_ga_092 by mia.graphApp;
+    satisfy r_req_ga_093 by mia.graphApp;
+    satisfy r_req_ga_094 by mia.graphApp;
+    satisfy r_req_ga_095 by mia.graphApp;
+    satisfy r_req_ga_096 by mia.graphApp;
+    satisfy r_req_ga_097 by mia.graphApp;
+    satisfy r_req_ga_098 by mia.graphApp;
+    satisfy r_req_ga_099 by mia.graphApp;
+    satisfy r_req_ga_100 by mia.graphApp;
+    satisfy r_req_ga_101 by mia.graphApp;
+    satisfy r_req_ga_102 by mia.graphApp;
+    satisfy r_req_ga_103 by mia.graphApp;
+    satisfy r_req_ga_104 by mia.graphApp;
+    satisfy r_req_ga_105 by mia.graphApp;
+    satisfy r_req_ga_106 by mia.graphApp;
+    satisfy r_req_ga_107 by mia.graphApp;
+    satisfy r_req_ga_108 by mia.graphApp;
+    satisfy r_req_ga_109 by mia.graphApp;
+    satisfy r_req_ga_110 by mia.graphApp;
+    satisfy r_req_ga_111 by mia.graphApp;
+    satisfy r_req_ga_112 by mia.graphApp;
+    satisfy r_req_ga_113 by mia.graphApp;
+    satisfy r_req_ga_114 by mia.graphApp;
+    satisfy r_req_ga_115 by mia.graphApp;
+    satisfy r_req_ga_116 by mia.graphApp;
+    satisfy r_req_ga_117 by mia.graphApp;
+    satisfy r_req_ga_118 by mia.graphApp;
+    satisfy r_req_ga_119 by mia.graphApp;
+    satisfy r_req_ga_120 by mia.graphApp;
+    satisfy r_req_ga_121 by mia.graphApp;
+    satisfy r_req_ga_122 by mia.graphApp;
+    satisfy r_req_ga_123 by mia.graphApp;
+    satisfy r_req_ga_124 by mia.graphApp;
+    satisfy r_req_ga_125 by mia.graphApp;
+    satisfy r_req_ga_126 by mia.graphApp;
+    satisfy r_req_ga_127 by mia.graphApp;
+    satisfy r_req_ga_128 by mia.graphApp;
+    satisfy r_req_ga_129 by mia.graphApp;
+    satisfy r_req_ga_130 by mia.graphApp;
+    satisfy r_req_ga_131 by mia.graphApp;
+    satisfy r_req_ga_132 by mia.graphApp;
+    satisfy r_req_ga_133 by mia.graphApp;
+    satisfy r_req_ga_134 by mia.graphApp;
+    satisfy r_req_rcx_001 by mia.persistence;
+    satisfy r_req_rcx_002 by mia.persistence;
+    satisfy r_req_rcx_003 by mia.persistence;
+    satisfy r_req_rcx_004 by mia.graphApp;
+    satisfy r_req_rcx_005 by mia.graphApp;
+    satisfy r_req_rcx_006 by mia.persistence;
+    satisfy r_req_rcx_007 by mia.persistence;
+    satisfy r_req_rcx_008 by mia.taskRuntime;
+    satisfy r_req_rcx_009 by mia.taskRuntime;
+    satisfy r_req_rcx_010 by mia.taskRuntime;
+    satisfy r_req_rcx_011 by mia.taskRuntime;
+    satisfy r_req_rcx_012 by mia.taskRuntime;
+    satisfy r_req_rcx_013 by mia.taskRuntime;
+    satisfy r_req_rcx_014 by mia.taskRuntime;
+    satisfy r_req_rcx_015 by mia.taskRuntime;
+    satisfy r_req_rcx_016 by mia.taskRuntime;
+    satisfy r_req_rcx_017 by mia.taskRuntime;
+    satisfy r_req_rcx_018 by mia.taskRuntime;
+    satisfy r_req_rcx_019 by mia.taskRuntime;
+    satisfy r_req_rcx_020 by mia.taskRuntime;
+    satisfy r_req_rcx_021 by mia.taskRuntime;
+    satisfy r_req_rcx_022 by mia.taskRuntime;
+    satisfy r_req_rcx_023 by mia.taskRuntime;
+    satisfy r_req_rcx_024 by mia.taskRuntime;
+    satisfy r_req_rcx_025 by mia.taskRuntime;
+    satisfy r_req_rcx_026 by mia.taskRuntime;
+    satisfy r_req_rcx_027 by mia.taskRuntime;
+    satisfy r_req_rcx_028 by mia.taskRuntime;
+    satisfy r_req_rcx_029 by mia.taskRuntime;
+    satisfy r_req_rcx_030 by mia.persistence;
+    satisfy r_req_rcx_031 by mia.persistence;
+    satisfy r_req_rcx_032 by mia.taskRuntime;
+    satisfy r_req_rcx_033 by mia.taskRuntime;
+    satisfy r_req_rcx_034 by mia.taskRuntime;
     allocate r_req_clv_001 to mia.frontEnd;
     allocate r_req_clv_002 to mia.frontEnd;
     allocate r_req_clv_003 to mia.frontEnd;
@@ -7674,6 +11360,27 @@ package MIA_NodeRequirements {
     allocate r_req_api_064 to mia.webApp;
     allocate r_req_api_065 to mia.webApp;
     allocate r_req_api_066 to mia.webApp;
+    allocate r_req_api_069 to mia.webApp;
+    allocate r_req_api_070 to mia.webApp;
+    allocate r_req_api_071 to mia.webApp;
+    allocate r_req_api_072 to mia.webApp;
+    allocate r_req_api_073 to mia.webApp;
+    allocate r_req_api_074 to mia.webApp;
+    allocate r_req_api_075 to mia.webApp;
+    allocate r_req_api_076 to mia.webApp;
+    allocate r_req_api_077 to mia.webApp;
+    allocate r_req_api_078 to mia.webApp;
+    allocate r_req_api_067 to mia.webApp;
+    allocate r_req_api_068 to mia.webApp;
+    allocate r_req_api_096 to mia.webApp;
+    allocate r_req_api_097 to mia.webApp;
+    allocate r_req_api_098 to mia.webApp;
+    allocate r_req_api_099 to mia.webApp;
+    allocate r_req_api_100 to mia.webApp;
+    allocate r_req_api_101 to mia.webApp;
+    allocate r_req_api_102 to mia.webApp;
+    allocate r_req_api_103 to mia.webApp;
+    allocate r_req_api_104 to mia.webApp;
     allocate r_req_cha_001 to mia.conversation;
     allocate r_req_cha_002 to mia.conversation;
     allocate r_req_cha_003 to mia.conversation;
@@ -7857,6 +11564,44 @@ package MIA_NodeRequirements {
     allocate r_req_wfm_166 to mia.taskRuntime;
     allocate r_req_wfm_167 to mia.taskRuntime;
     allocate r_req_wfm_168 to mia.taskRuntime;
+    allocate r_req_wfm_172 to mia.taskRuntime;
+    allocate r_req_wfm_169 to mia.taskRuntime;
+    allocate r_req_wfm_170 to mia.taskRuntime;
+    allocate r_req_wfm_171 to mia.taskRuntime;
+    allocate r_req_wfm_200 to mia.taskRuntime;
+    allocate r_req_wfm_201 to mia.taskRuntime;
+    allocate r_req_wfm_202 to mia.taskRuntime;
+    allocate r_req_wfm_203 to mia.taskRuntime;
+    allocate r_req_wfm_204 to mia.taskRuntime;
+    allocate r_req_wfm_205 to mia.taskRuntime;
+    allocate r_req_wfm_206 to mia.taskRuntime;
+    allocate r_req_wfm_207 to mia.taskRuntime;
+    allocate r_req_wfm_208 to mia.taskRuntime;
+    allocate r_req_wfm_209 to mia.taskRuntime;
+    allocate r_req_wfm_210 to mia.taskRuntime;
+    allocate r_req_wfm_211 to mia.taskRuntime;
+    allocate r_req_wfm_212 to mia.taskRuntime;
+    allocate r_req_wfm_213 to mia.taskRuntime;
+    allocate r_req_wfm_214 to mia.taskRuntime;
+    allocate r_req_wfm_215 to mia.taskRuntime;
+    allocate r_req_wfm_228 to mia.taskRuntime;
+    allocate r_req_wfm_216 to mia.taskRuntime;
+    allocate r_req_wfm_217 to mia.taskRuntime;
+    allocate r_req_wfm_218 to mia.taskRuntime;
+    allocate r_req_wfm_219 to mia.taskRuntime;
+    allocate r_req_wfm_221 to mia.taskRuntime;
+    allocate r_req_wfm_222 to mia.taskRuntime;
+    allocate r_req_wfm_223 to mia.taskRuntime;
+    allocate r_req_wfm_224 to mia.taskRuntime;
+    allocate r_req_wfm_225 to mia.taskRuntime;
+    allocate r_req_wfm_226 to mia.taskRuntime;
+    allocate r_req_wfm_227 to mia.taskRuntime;
+    allocate r_req_wfm_234 to mia.taskRuntime;
+    allocate r_req_wfm_229 to mia.taskRuntime;
+    allocate r_req_wfm_230 to mia.taskRuntime;
+    allocate r_req_wfm_231 to mia.taskRuntime;
+    allocate r_req_wfm_232 to mia.taskRuntime;
+    allocate r_req_wfm_233 to mia.taskRuntime;
     allocate r_req_run_001 to mia.taskRuntime;
     allocate r_req_run_002 to mia.taskRuntime;
     allocate r_req_run_003 to mia.taskRuntime;
@@ -7895,6 +11640,22 @@ package MIA_NodeRequirements {
     allocate r_req_run_045 to mia.taskRuntime;
     allocate r_req_run_046 to mia.taskRuntime;
     allocate r_req_run_048 to mia.taskRuntime;
+    allocate r_req_run_050 to mia.taskRuntime;
+    allocate r_req_run_051 to mia.taskRuntime;
+    allocate r_req_run_052 to mia.taskRuntime;
+    allocate r_req_run_053 to mia.taskRuntime;
+    allocate r_req_run_054 to mia.conversation;
+    allocate r_req_run_055 to mia.conversation;
+    allocate r_req_run_056 to mia.taskRuntime;
+    allocate r_req_run_057 to mia.taskRuntime;
+    allocate r_req_run_058 to mia.taskRuntime;
+    allocate r_req_run_059 to mia.taskRuntime;
+    allocate r_req_run_060 to mia.taskRuntime;
+    allocate r_req_run_065 to mia.taskRuntime;
+    allocate r_req_run_061 to mia.taskRuntime;
+    allocate r_req_run_062 to mia.taskRuntime;
+    allocate r_req_run_063 to mia.taskRuntime;
+    allocate r_req_run_064 to mia.taskRuntime;
     allocate r_req_tls_001 to mia.verifier;
     allocate r_req_tls_002 to mia.verifier;
     allocate r_req_tls_003 to mia.verifier;
@@ -8053,6 +11814,7 @@ package MIA_NodeRequirements {
     allocate r_req_sly_037 to mia.persistence;
     allocate r_req_sly_038 to mia.persistence;
     allocate r_req_sly_039 to mia.persistence;
+    allocate r_req_sly_040 to mia.persistence;
     allocate r_req_gtb_001 to mia.persistence;
     allocate r_req_gtb_002 to mia.persistence;
     allocate r_req_gtb_003 to mia.persistence;
@@ -8113,6 +11875,18 @@ package MIA_NodeRequirements {
     allocate r_req_gtb_058 to mia.persistence;
     allocate r_req_gtb_059 to mia.persistence;
     allocate r_req_gtb_060 to mia.persistence;
+    allocate r_req_gtb_061 to mia.persistence;
+    allocate r_req_gtb_062 to mia.persistence;
+    allocate r_req_gtb_063 to mia.persistence;
+    allocate r_req_gtb_064 to mia.persistence;
+    allocate r_req_gtb_065 to mia.persistence;
+    allocate r_req_gtb_066 to mia.persistence;
+    allocate r_req_gtb_067 to mia.persistence;
+    allocate r_req_gtb_068 to mia.persistence;
+    allocate r_req_gtb_069 to mia.persistence;
+    allocate r_req_gtb_070 to mia.persistence;
+    allocate r_req_gtb_071 to mia.persistence;
+    allocate r_req_gtb_072 to mia.persistence;
     allocate r_req_rtb_001 to mia.persistence;
     allocate r_req_rtb_002 to mia.persistence;
     allocate r_req_rtb_003 to mia.persistence;
@@ -8124,6 +11898,7 @@ package MIA_NodeRequirements {
     allocate r_req_rtb_009 to mia.persistence;
     allocate r_req_rtb_010 to mia.persistence;
     allocate r_req_rtb_011 to mia.persistence;
+    allocate r_req_rtb_040 to mia.persistence;
     allocate r_req_db_001 to mia.persistence;
     allocate r_req_db_002 to mia.persistence;
     allocate r_req_db_003 to mia.persistence;
@@ -8168,6 +11943,7 @@ package MIA_NodeRequirements {
     allocate r_req_opr_009 to mia.operation;
     allocate r_req_opr_010 to mia.operation;
     allocate r_req_opr_011 to mia.operation;
+    allocate r_req_opr_013 to mia.operation;
     allocate r_req_ops_001 to mia.evaluation;
     allocate r_req_ops_002 to mia.evaluation;
     allocate r_req_ops_003 to mia.evaluation;
@@ -8233,6 +12009,325 @@ package MIA_NodeRequirements {
     allocate r_req_ga_041 to mia.graphApp;
     allocate r_req_ga_042 to mia.graphApp;
     allocate r_req_ga_043 to mia.graphApp;
+    allocate r_req_ga_056 to mia.graphApp;
+    allocate r_req_ga_057 to mia.graphApp;
+    allocate r_req_ga_058 to mia.graphApp;
+    allocate r_req_ga_059 to mia.graphApp;
+    allocate r_req_ga_060 to mia.graphApp;
+    allocate r_req_ga_061 to mia.graphApp;
+    allocate r_req_ga_062 to mia.graphApp;
+    allocate r_req_ga_090 to mia.graphApp;
+    allocate r_req_ga_063 to mia.graphApp;
+    allocate r_req_ga_064 to mia.graphApp;
+    allocate r_req_ga_065 to mia.graphApp;
+    allocate r_req_ga_066 to mia.graphApp;
+    allocate r_req_ga_067 to mia.graphApp;
+    allocate r_req_ga_068 to mia.graphApp;
+    allocate r_req_ga_069 to mia.graphApp;
+    allocate r_req_ga_070 to mia.graphApp;
+    allocate r_req_ga_071 to mia.graphApp;
+    allocate r_req_ga_072 to mia.graphApp;
+    allocate r_req_ga_073 to mia.graphApp;
+    allocate r_req_ga_074 to mia.graphApp;
+    allocate r_req_ga_075 to mia.graphApp;
+    allocate r_req_ga_076 to mia.graphApp;
+    allocate r_req_ga_077 to mia.graphApp;
+    allocate r_req_ga_078 to mia.graphApp;
+    allocate r_req_ga_079 to mia.graphApp;
+    allocate r_req_ga_080 to mia.graphApp;
+    allocate r_req_ga_081 to mia.graphApp;
+    allocate r_req_ga_082 to mia.graphApp;
+    allocate r_req_ga_083 to mia.graphApp;
+    allocate r_req_ga_084 to mia.graphApp;
+    allocate r_req_ga_085 to mia.graphApp;
+    allocate r_req_ga_086 to mia.graphApp;
+    allocate r_req_ga_087 to mia.graphApp;
+    allocate r_req_ga_088 to mia.graphApp;
+    allocate r_req_ga_089 to mia.graphApp;
+    allocate r_req_ga_046 to mia.graphApp;
+    allocate r_req_ga_047 to mia.graphApp;
+    allocate r_req_ga_048 to mia.graphApp;
+    allocate r_req_ga_049 to mia.graphApp;
+    allocate r_req_ga_050 to mia.graphApp;
+    allocate r_req_ga_051 to mia.graphApp;
+    allocate r_req_ga_052 to mia.graphApp;
+    allocate r_req_ga_053 to mia.graphApp;
+    allocate r_req_ga_054 to mia.graphApp;
+    allocate r_req_ga_055 to mia.graphApp;
+    allocate r_req_ga_140 to mia.graphApp;
+    allocate r_req_ga_141 to mia.graphApp;
+    allocate r_req_ga_142 to mia.graphApp;
+    allocate r_req_ga_143 to mia.graphApp;
+    allocate r_req_ga_144 to mia.graphApp;
+    allocate r_req_ga_145 to mia.graphApp;
+    allocate r_req_ga_146 to mia.graphApp;
+    allocate r_req_ga_147 to mia.graphApp;
+    allocate r_req_ga_148 to mia.graphApp;
+    allocate r_req_ga_149 to mia.graphApp;
+    allocate r_req_ga_150 to mia.graphApp;
+    allocate r_req_ga_151 to mia.graphApp;
+    allocate r_req_ga_152 to mia.graphApp;
+    allocate r_req_ga_153 to mia.graphApp;
+    allocate r_req_ga_154 to mia.graphApp;
+    allocate r_req_ga_155 to mia.graphApp;
+    allocate r_req_ga_156 to mia.graphApp;
+    allocate r_req_ga_159 to mia.graphApp;
+    allocate r_req_ga_157 to mia.graphApp;
+    allocate r_req_ga_158 to mia.graphApp;
+    allocate r_req_kok_001 to mia.kokoro;
+    allocate r_req_kok_002 to mia.kokoro;
+    allocate r_req_kok_003 to mia.kokoro;
+    allocate r_req_kok_004 to mia.kokoro;
+    allocate r_req_kok_005 to mia.kokoro;
+    allocate r_req_kok_006 to mia.kokoro;
+    allocate r_req_kok_007 to mia.kokoro;
+    allocate r_req_kok_008 to mia.kokoro;
+    allocate r_req_kok_009 to mia.kokoro;
+    allocate r_req_kok_010 to mia.kokoro;
+    allocate r_req_kok_011 to mia.kokoro;
+    allocate r_req_kok_012 to mia.kokoro;
+    allocate r_req_kok_013 to mia.kokoro;
+    allocate r_req_kok_014 to mia.kokoro;
+    allocate r_req_kok_015 to mia.kokoro;
+    allocate r_req_kok_016 to mia.kokoro;
+    allocate r_req_kok_017 to mia.kokoro;
+    allocate r_req_kok_018 to mia.kokoro;
+    allocate r_req_kok_019 to mia.kokoro;
+    allocate r_req_kok_020 to mia.kokoro;
+    allocate r_req_kok_021 to mia.kokoro;
+    allocate r_req_kok_022 to mia.kokoro;
+    allocate r_req_kok_023 to mia.kokoro;
+    allocate r_req_kok_024 to mia.kokoro;
+    allocate r_req_kok_025 to mia.kokoro;
+    allocate r_req_kok_026 to mia.kokoro.graphWeb;
+    allocate r_req_kok_027 to mia.kokoro.graphWeb;
+    allocate r_req_kok_028 to mia.kokoro.graphWeb;
+    allocate r_req_kok_029 to mia.kokoro.graphWeb;
+    allocate r_req_kok_030 to mia.kokoro.graphWeb;
+    allocate r_req_kok_031 to mia.kokoro;
+    allocate r_req_kok_032 to mia.kokoro;
+    allocate r_req_kok_033 to mia.kokoro;
+    allocate r_req_kok_034 to mia.kokoro;
+    allocate r_req_kok_035 to mia.kokoro;
+    allocate r_req_kok_036 to mia.kokoro;
+    allocate r_req_kok_037 to mia.kokoro;
+    allocate r_req_kok_038 to mia.kokoro;
+    allocate r_req_kok_039 to mia.kokoro;
+    allocate r_req_kok_040 to mia.kokoro;
+    allocate r_req_kok_041 to mia.kokoro;
+    allocate r_req_kok_042 to mia.kokoro;
+    allocate r_req_kok_043 to mia.kokoro;
+    allocate r_req_kok_044 to mia.kokoro;
+    allocate r_req_kok_045 to mia.kokoro;
+    allocate r_req_kok_046 to mia.kokoro;
+    allocate r_req_kok_047 to mia.kokoro;
+    allocate r_req_kok_048 to mia.kokoro;
+    allocate r_req_kok_049 to mia.kokoro;
+    allocate r_req_kok_050 to mia.kokoro;
+    allocate r_req_kok_051 to mia.kokoro;
+    allocate r_req_kok_052 to mia.kokoro;
+    allocate r_req_kok_053 to mia.kokoro;
+    allocate r_req_cgb_001 to mia.contextGraphBuilder;
+    allocate r_req_cgb_002 to mia.contextGraphBuilder;
+    allocate r_req_cgb_003 to mia.contextGraphBuilder;
+    allocate r_req_cgb_004 to mia.contextGraphBuilder;
+    allocate r_req_cgb_050 to mia.contextGraphBuilder;
+    allocate r_req_cgb_005 to mia.contextGraphBuilder;
+    allocate r_req_cgb_006 to mia.contextGraphBuilder;
+    allocate r_req_cgb_007 to mia.contextGraphBuilder;
+    allocate r_req_cgb_008 to mia.contextGraphBuilder;
+    allocate r_req_cgb_009 to mia.contextGraphBuilder;
+    allocate r_req_cgb_010 to mia.contextGraphBuilder;
+    allocate r_req_cgb_011 to mia.contextGraphBuilder;
+    allocate r_req_cgb_012 to mia.contextGraphBuilder;
+    allocate r_req_cgb_013 to mia.contextGraphBuilder;
+    allocate r_req_cgb_044 to mia.contextGraphBuilder;
+    allocate r_req_cgb_014 to mia.contextGraphBuilder;
+    allocate r_req_cgb_015 to mia.contextGraphBuilder;
+    allocate r_req_cgb_016 to mia.contextGraphBuilder;
+    allocate r_req_cgb_017 to mia.contextGraphBuilder;
+    allocate r_req_cgb_018 to mia.contextGraphBuilder;
+    allocate r_req_cgb_048 to mia.contextGraphBuilder;
+    allocate r_req_cgb_049 to mia.contextGraphBuilder;
+    allocate r_req_cgb_019 to mia.contextGraphBuilder;
+    allocate r_req_cgb_020 to mia.contextGraphBuilder;
+    allocate r_req_cgb_021 to mia.contextGraphBuilder;
+    allocate r_req_cgb_022 to mia.contextGraphBuilder;
+    allocate r_req_cgb_023 to mia.contextGraphBuilder;
+    allocate r_req_cgb_024 to mia.contextGraphBuilder;
+    allocate r_req_cgb_025 to mia.contextGraphBuilder;
+    allocate r_req_cgb_026 to mia.contextGraphBuilder;
+    allocate r_req_cgb_027 to mia.contextGraphBuilder;
+    allocate r_req_cgb_028 to mia.contextGraphBuilder;
+    allocate r_req_cgb_029 to mia.contextGraphBuilder;
+    allocate r_req_cgb_030 to mia.contextGraphBuilder;
+    allocate r_req_cgb_031 to mia.contextGraphBuilder;
+    allocate r_req_cgb_032 to mia.contextGraphBuilder;
+    allocate r_req_cgb_033 to mia.contextGraphBuilder;
+    allocate r_req_cgb_034 to mia.contextGraphBuilder;
+    allocate r_req_cgb_035 to mia.contextGraphBuilder;
+    allocate r_req_cgb_036 to mia.contextGraphBuilder;
+    allocate r_req_cgb_037 to mia.contextGraphBuilder;
+    allocate r_req_cgb_038 to mia.contextGraphBuilder;
+    allocate r_req_cgb_039 to mia.contextGraphBuilder;
+    allocate r_req_cgb_040 to mia.contextGraphBuilder;
+    allocate r_req_cgb_041 to mia.contextGraphBuilder;
+    allocate r_req_cgb_042 to mia.contextGraphBuilder;
+    allocate r_req_cgb_043 to mia.contextGraphBuilder;
+    allocate r_req_ga_200 to mia.graphApp;
+    allocate r_req_ga_201 to mia.graphApp;
+    allocate r_req_ga_202 to mia.graphApp;
+    allocate r_req_ga_203 to mia.graphApp;
+    allocate r_req_ga_204 to mia.graphApp;
+    allocate r_req_ga_205 to mia.graphApp;
+    allocate r_req_ga_206 to mia.graphApp;
+    allocate r_req_ga_207 to mia.graphApp;
+    allocate r_req_ga_208 to mia.graphApp;
+    allocate r_req_ga_209 to mia.graphApp;
+    allocate r_req_ga_210 to mia.graphApp;
+    allocate r_req_ga_211 to mia.graphApp;
+    allocate r_req_api_090 to mia.webApp;
+    allocate r_req_api_091 to mia.webApp;
+    allocate r_req_api_092 to mia.webApp;
+    allocate r_req_api_093 to mia.webApp;
+    allocate r_req_api_094 to mia.webApp;
+    allocate r_req_api_095 to mia.webApp;
+    allocate r_req_ctq_001 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_002 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_003 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_004 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_005 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_006 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_007 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_008 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_009 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_010 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_011 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_012 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_013 to mia.evaluation.reviewComparison.pairJudge;
+    allocate r_req_ctq_014 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_015 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_016 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_017 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_033 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_018 to mia.evaluation.reviewComparison.coverageJudge;
+    allocate r_req_ctq_019 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_020 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_021 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_022 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_023 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_024 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_025 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_026 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_027 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_028 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_029 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_030 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_031 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_032 to mia.evaluation.reviewComparison;
+    allocate r_req_ctq_054 to mia.taskRuntime.keywordStep;
+    allocate r_req_ctq_034 to mia.taskRuntime.searchStep;
+    allocate r_req_ctq_035 to mia.taskRuntime.searchStep;
+    allocate r_req_ctq_036 to mia.taskRuntime.searchStep;
+    allocate r_req_ctq_037 to mia.taskRuntime.snowballStep;
+    allocate r_req_ctq_038 to mia.taskRuntime.snowballStep;
+    allocate r_req_ctq_039 to mia.taskRuntime.snowballStep;
+    allocate r_req_ctq_040 to mia.taskRuntime.orderStep;
+    allocate r_req_ctq_041 to mia.taskRuntime.orderStep;
+    allocate r_req_ctq_042 to mia.taskRuntime;
+    allocate r_req_ctq_043 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_044 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_045 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_046 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_047 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_048 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_049 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_050 to mia.taskRuntime.openAlexAccess;
+    allocate r_req_ctq_051 to mia.taskRuntime.openAlexAccess;
+    allocate r_req_ctq_052 to mia.taskRuntime.openAlexAccess;
+    allocate r_req_ctq_053 to mia.taskRuntime.searchStep;
+    allocate r_req_deps_002 to mia.frontEnd;
+    allocate r_req_deps_003 to mia.frontEnd;
+    allocate r_req_deps_004 to mia.frontEnd;
+    allocate r_req_deps_005 to mia.frontEnd;
+    allocate r_req_ga_091 to mia.graphApp;
+    allocate r_req_ga_092 to mia.graphApp;
+    allocate r_req_ga_093 to mia.graphApp;
+    allocate r_req_ga_094 to mia.graphApp;
+    allocate r_req_ga_095 to mia.graphApp;
+    allocate r_req_ga_096 to mia.graphApp;
+    allocate r_req_ga_097 to mia.graphApp;
+    allocate r_req_ga_098 to mia.graphApp;
+    allocate r_req_ga_099 to mia.graphApp;
+    allocate r_req_ga_100 to mia.graphApp;
+    allocate r_req_ga_101 to mia.graphApp;
+    allocate r_req_ga_102 to mia.graphApp;
+    allocate r_req_ga_103 to mia.graphApp;
+    allocate r_req_ga_104 to mia.graphApp;
+    allocate r_req_ga_105 to mia.graphApp;
+    allocate r_req_ga_106 to mia.graphApp;
+    allocate r_req_ga_107 to mia.graphApp;
+    allocate r_req_ga_108 to mia.graphApp;
+    allocate r_req_ga_109 to mia.graphApp;
+    allocate r_req_ga_110 to mia.graphApp;
+    allocate r_req_ga_111 to mia.graphApp;
+    allocate r_req_ga_112 to mia.graphApp;
+    allocate r_req_ga_113 to mia.graphApp;
+    allocate r_req_ga_114 to mia.graphApp;
+    allocate r_req_ga_115 to mia.graphApp;
+    allocate r_req_ga_116 to mia.graphApp;
+    allocate r_req_ga_117 to mia.graphApp;
+    allocate r_req_ga_118 to mia.graphApp;
+    allocate r_req_ga_119 to mia.graphApp;
+    allocate r_req_ga_120 to mia.graphApp;
+    allocate r_req_ga_121 to mia.graphApp;
+    allocate r_req_ga_122 to mia.graphApp;
+    allocate r_req_ga_123 to mia.graphApp;
+    allocate r_req_ga_124 to mia.graphApp;
+    allocate r_req_ga_125 to mia.graphApp;
+    allocate r_req_ga_126 to mia.graphApp;
+    allocate r_req_ga_127 to mia.graphApp;
+    allocate r_req_ga_128 to mia.graphApp;
+    allocate r_req_ga_129 to mia.graphApp;
+    allocate r_req_ga_130 to mia.graphApp;
+    allocate r_req_ga_131 to mia.graphApp;
+    allocate r_req_ga_132 to mia.graphApp;
+    allocate r_req_ga_133 to mia.graphApp;
+    allocate r_req_ga_134 to mia.graphApp;
+    allocate r_req_rcx_001 to mia.persistence;
+    allocate r_req_rcx_002 to mia.persistence;
+    allocate r_req_rcx_003 to mia.persistence;
+    allocate r_req_rcx_004 to mia.graphApp;
+    allocate r_req_rcx_005 to mia.graphApp;
+    allocate r_req_rcx_006 to mia.persistence;
+    allocate r_req_rcx_007 to mia.persistence;
+    allocate r_req_rcx_008 to mia.taskRuntime;
+    allocate r_req_rcx_009 to mia.taskRuntime;
+    allocate r_req_rcx_010 to mia.taskRuntime;
+    allocate r_req_rcx_011 to mia.taskRuntime;
+    allocate r_req_rcx_012 to mia.taskRuntime;
+    allocate r_req_rcx_013 to mia.taskRuntime;
+    allocate r_req_rcx_014 to mia.taskRuntime;
+    allocate r_req_rcx_015 to mia.taskRuntime;
+    allocate r_req_rcx_016 to mia.taskRuntime;
+    allocate r_req_rcx_017 to mia.taskRuntime;
+    allocate r_req_rcx_018 to mia.taskRuntime;
+    allocate r_req_rcx_019 to mia.taskRuntime;
+    allocate r_req_rcx_020 to mia.taskRuntime;
+    allocate r_req_rcx_021 to mia.taskRuntime;
+    allocate r_req_rcx_022 to mia.taskRuntime;
+    allocate r_req_rcx_023 to mia.taskRuntime;
+    allocate r_req_rcx_024 to mia.taskRuntime;
+    allocate r_req_rcx_025 to mia.taskRuntime;
+    allocate r_req_rcx_026 to mia.taskRuntime;
+    allocate r_req_rcx_027 to mia.taskRuntime;
+    allocate r_req_rcx_028 to mia.taskRuntime;
+    allocate r_req_rcx_029 to mia.taskRuntime;
+    allocate r_req_rcx_030 to mia.persistence;
+    allocate r_req_rcx_031 to mia.persistence;
+    allocate r_req_rcx_032 to mia.taskRuntime;
+    allocate r_req_rcx_033 to mia.taskRuntime;
+    allocate r_req_rcx_034 to mia.taskRuntime;
 
     dependency from r_req_clv_001 to r_req_fe_001;
     dependency from r_req_clv_002 to r_req_fe_002;
@@ -8397,6 +12492,28 @@ package MIA_NodeRequirements {
     dependency from r_req_api_048 to fr70;
     dependency from r_req_api_049 to fr48;
     dependency from r_req_api_050 to fr95;
+    dependency from r_req_api_066 to nfr16;
+    dependency from r_req_api_071 to fr72;
+    dependency from r_req_api_071 to fr73;
+    dependency from r_req_api_072 to fr72;
+    dependency from r_req_api_072 to fr73;
+    dependency from r_req_api_074 to fr72;
+    dependency from r_req_api_074 to fr73;
+    dependency from r_req_api_075 to fr72;
+    dependency from r_req_api_075 to fr73;
+    dependency from r_req_api_076 to fr72;
+    dependency from r_req_api_076 to fr73;
+    dependency from r_req_api_077 to fr71;
+    dependency from r_req_api_078 to fr71;
+    dependency from r_req_api_096 to fr94;
+    dependency from r_req_api_097 to fr94;
+    dependency from r_req_api_098 to fr94;
+    dependency from r_req_api_099 to fr94;
+    dependency from r_req_api_100 to fr94;
+    dependency from r_req_api_101 to fr94;
+    dependency from r_req_api_102 to fr95;
+    dependency from r_req_api_103 to fr95;
+    dependency from r_req_api_104 to fr95;
     dependency from r_req_cha_001 to r_req_be_001;
     dependency from r_req_cha_002 to r_req_be_002;
     dependency from r_req_cha_003 to r_req_be_003;
@@ -8580,6 +12697,13 @@ package MIA_NodeRequirements {
     dependency from r_req_wfm_166 to fr65;
     dependency from r_req_wfm_167 to fr65;
     dependency from r_req_wfm_168 to nfr17;
+    dependency from r_req_wfm_172 to fr72;
+    dependency from r_req_wfm_172 to fr73;
+    dependency from r_req_wfm_222 to fr47;
+    dependency from r_req_wfm_223 to fr47;
+    dependency from r_req_wfm_224 to fr47;
+    dependency from r_req_wfm_225 to fr47;
+    dependency from r_req_wfm_232 to fr47;
     dependency from r_req_run_001 to r_req_wfx_002;
     dependency from r_req_run_002 to r_req_wfx_003;
     dependency from r_req_run_003 to r_req_wfx_004;
@@ -8617,6 +12741,11 @@ package MIA_NodeRequirements {
     dependency from r_req_run_045 to fr65;
     dependency from r_req_run_046 to fr65;
     dependency from r_req_run_048 to fr65;
+    dependency from r_req_run_050 to r_req_wfx_003;
+    dependency from r_req_run_051 to r_req_run_002;
+    dependency from r_req_run_052 to r_req_run_002;
+    dependency from r_req_run_053 to r_req_run_002;
+    dependency from r_req_run_054 to r_req_run_002;
     dependency from r_req_tls_001 to r_req_wfx_005;
     dependency from r_req_tls_002 to r_req_wfx_006;
     dependency from r_req_tls_003 to r_req_wfx_007;
@@ -8810,7 +12939,7 @@ package MIA_NodeRequirements {
     dependency from r_req_gtb_032 to fr57;
     dependency from r_req_gtb_033 to fr63;
     dependency from r_req_gtb_034 to fr63;
-    dependency from r_req_gtb_035 to fr63;
+    dependency from r_req_gtb_035 to fr64;
     dependency from r_req_gtb_036 to fr63;
     dependency from r_req_gtb_037 to fr63;
     dependency from r_req_gtb_038 to fr63;
@@ -8902,6 +13031,7 @@ package MIA_NodeRequirements {
     dependency from r_req_opr_009 to r_req_ops_015;
     dependency from r_req_opr_010 to r_req_ops_016;
     dependency from r_req_opr_011 to fr48;
+    dependency from r_req_opr_013 to fr95;
     dependency from r_req_ops_001 to fr17;
     dependency from r_req_ops_002 to fr17;
     dependency from r_req_ops_003 to fr17;
@@ -8954,6 +13084,7 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_015 to nfr14;
     dependency from r_req_ga_016 to nfr14;
     dependency from r_req_ga_017 to fr55;
+    dependency from r_req_ga_017 to nfr14;
     dependency from r_req_ga_018 to fr48;
     dependency from r_req_ga_019 to fr48;
     dependency from r_req_ga_020 to fr48;
@@ -8981,6 +13112,228 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_040 to fr55;
     dependency from r_req_ga_041 to nfr14;
     dependency from r_req_ga_042 to nfr13;
-    dependency from r_req_ga_043 to nfr12;
+    dependency from r_req_ga_043 to r_req_ga_005;
+    dependency from r_req_ga_043 to fr49;
+    dependency from r_req_ga_043 to fr48;
+    dependency from r_req_ga_043 to nfr14;
+    dependency from r_req_ga_061 to fr70;
+    dependency from r_req_ga_062 to fr70;
+    dependency from r_req_ga_090 to fr70;
+    dependency from r_req_ga_064 to r_req_ga_032;
+    dependency from r_req_ga_065 to fr71;
+    dependency from r_req_ga_065 to fr72;
+    dependency from r_req_ga_066 to fr72;
+    dependency from r_req_ga_067 to fr70;
+    dependency from r_req_ga_070 to fr73;
+    dependency from r_req_ga_071 to fr73;
+    dependency from r_req_ga_078 to fr72;
+    dependency from r_req_ga_078 to fr73;
+    dependency from r_req_ga_082 to fr70;
+    dependency from r_req_ga_083 to nfr14;
+    dependency from r_req_ga_084 to nfr14;
+    dependency from r_req_ga_085 to nfr14;
+    dependency from r_req_ga_086 to nfr19;
+    dependency from r_req_ga_087 to nfr19;
+    dependency from r_req_ga_088 to fr70;
+    dependency from r_req_ga_088 to fr71;
+    dependency from r_req_ga_088 to fr72;
+    dependency from r_req_ga_088 to fr73;
+    dependency from r_req_ga_089 to fr70;
+    dependency from r_req_ga_089 to fr71;
+    dependency from r_req_ga_089 to fr72;
+    dependency from r_req_ga_089 to fr73;
+    dependency from r_req_ga_140 to fr74;
+    dependency from r_req_ga_141 to fr74;
+    dependency from r_req_ga_142 to fr74;
+    dependency from r_req_ga_143 to fr74;
+    dependency from r_req_ga_144 to fr74;
+    dependency from r_req_ga_145 to fr74;
+    dependency from r_req_ga_146 to fr94;
+    dependency from r_req_ga_147 to fr94;
+    dependency from r_req_ga_148 to fr94;
+    dependency from r_req_ga_149 to fr94;
+    dependency from r_req_ga_150 to fr94;
+    dependency from r_req_ga_151 to fr94;
+    dependency from r_req_ga_151 to fr48;
+    dependency from r_req_ga_152 to fr94;
+    dependency from r_req_ga_153 to fr95;
+    dependency from r_req_ga_154 to fr95;
+    dependency from r_req_ga_155 to fr95;
+    dependency from r_req_ga_156 to fr95;
+    dependency from r_req_ga_159 to fr95;
+    dependency from r_req_ga_157 to fr95;
+    dependency from r_req_ga_158 to fr50;
+    dependency from r_req_cgb_033 to fr41;
+    dependency from r_req_cgb_034 to fr41;
+    dependency from r_req_api_090 to if106;
+    dependency from r_req_api_091 to if106;
+    dependency from r_req_api_092 to if106;
+    dependency from r_req_api_093 to if106;
+    dependency from r_req_api_094 to if106;
+    dependency from r_req_api_095 to if106;
+    dependency from r_req_ga_091 to fr76;
+    dependency from r_req_ga_091 to fr77;
+    dependency from r_req_ga_092 to fr76;
+    dependency from r_req_ga_092 to fr77;
+    dependency from r_req_ga_093 to fr76;
+    dependency from r_req_ga_093 to fr77;
+    dependency from r_req_ga_094 to fr76;
+    dependency from r_req_ga_094 to fr77;
+    dependency from r_req_ga_095 to fr76;
+    dependency from r_req_ga_095 to fr77;
+    dependency from r_req_ga_096 to fr76;
+    dependency from r_req_ga_096 to fr77;
+    dependency from r_req_ga_097 to fr78;
+    dependency from r_req_ga_097 to nfr20;
+    dependency from r_req_ga_098 to fr78;
+    dependency from r_req_ga_099 to fr78;
+    dependency from r_req_ga_100 to fr78;
+    dependency from r_req_ga_101 to fr78;
+    dependency from r_req_ga_102 to fr76;
+    dependency from r_req_ga_102 to fr78;
+    dependency from r_req_ga_102 to fr79;
+    dependency from r_req_ga_103 to fr78;
+    dependency from r_req_ga_103 to nfr20;
+    dependency from r_req_ga_104 to fr78;
+    dependency from r_req_ga_104 to nfr20;
+    dependency from r_req_ga_105 to fr78;
+    dependency from r_req_ga_105 to nfr20;
+    dependency from r_req_ga_106 to fr78;
+    dependency from r_req_ga_106 to nfr20;
+    dependency from r_req_ga_107 to fr78;
+    dependency from r_req_ga_107 to nfr20;
+    dependency from r_req_ga_108 to fr78;
+    dependency from r_req_ga_109 to fr78;
+    dependency from r_req_ga_109 to nfr20;
+    dependency from r_req_ga_110 to fr78;
+    dependency from r_req_ga_110 to nfr20;
+    dependency from r_req_ga_111 to fr78;
+    dependency from r_req_ga_111 to nfr20;
+    dependency from r_req_ga_112 to fr78;
+    dependency from r_req_ga_112 to nfr20;
+    dependency from r_req_ga_113 to fr79;
+    dependency from r_req_ga_113 to nfr20;
+    dependency from r_req_ga_114 to fr79;
+    dependency from r_req_ga_114 to nfr20;
+    dependency from r_req_ga_115 to fr79;
+    dependency from r_req_ga_115 to nfr20;
+    dependency from r_req_ga_116 to fr79;
+    dependency from r_req_ga_116 to nfr20;
+    dependency from r_req_ga_117 to fr79;
+    dependency from r_req_ga_117 to nfr20;
+    dependency from r_req_ga_118 to fr76;
+    dependency from r_req_ga_118 to fr78;
+    dependency from r_req_ga_118 to fr79;
+    dependency from r_req_ga_119 to fr76;
+    dependency from r_req_ga_119 to fr78;
+    dependency from r_req_ga_119 to fr79;
+    dependency from r_req_ga_120 to fr76;
+    dependency from r_req_ga_120 to fr78;
+    dependency from r_req_ga_120 to fr79;
+    dependency from r_req_ga_121 to fr76;
+    dependency from r_req_ga_121 to fr78;
+    dependency from r_req_ga_121 to fr79;
+    dependency from r_req_ga_122 to fr76;
+    dependency from r_req_ga_122 to fr78;
+    dependency from r_req_ga_122 to fr79;
+    dependency from r_req_ga_123 to fr76;
+    dependency from r_req_ga_123 to fr78;
+    dependency from r_req_ga_123 to fr79;
+    dependency from r_req_ga_124 to fr76;
+    dependency from r_req_ga_124 to fr78;
+    dependency from r_req_ga_124 to fr79;
+    dependency from r_req_ga_124 to nfr14;
+    dependency from r_req_ga_125 to fr80;
+    dependency from r_req_ga_126 to fr80;
+    dependency from r_req_ga_127 to fr80;
+    dependency from r_req_ga_128 to fr78;
+    dependency from r_req_ga_128 to fr79;
+    dependency from r_req_ga_129 to fr78;
+    dependency from r_req_ga_129 to fr79;
+    dependency from r_req_ga_130 to fr78;
+    dependency from r_req_ga_130 to nfr20;
+    dependency from r_req_ga_130 to fr76;
+    dependency from r_req_ga_131 to fr81;
+    dependency from r_req_ga_132 to fr76;
+    dependency from r_req_ga_132 to fr77;
+    dependency from r_req_ga_132 to fr78;
+    dependency from r_req_ga_132 to fr79;
+    dependency from r_req_ga_132 to fr80;
+    dependency from r_req_ga_133 to fr76;
+    dependency from r_req_ga_133 to fr77;
+    dependency from r_req_ga_133 to fr78;
+    dependency from r_req_ga_133 to fr79;
+    dependency from r_req_ga_133 to fr80;
+    dependency from r_req_ga_134 to fr76;
+    dependency from r_req_ga_134 to fr77;
+    dependency from r_req_ga_134 to fr78;
+    dependency from r_req_ga_134 to fr79;
+    dependency from r_req_ga_134 to fr80;
+    dependency from r_req_rcx_001 to fr122;
+    dependency from r_req_rcx_002 to fr122;
+    dependency from r_req_rcx_003 to fr122;
+    dependency from r_req_rcx_004 to fr125;
+    dependency from r_req_rcx_005 to fr125;
+    dependency from r_req_rcx_006 to fr123;
+    dependency from r_req_rcx_006 to fr124;
+    dependency from r_req_rcx_006 to nfr035;
+    dependency from r_req_rcx_007 to fr123;
+    dependency from r_req_rcx_007 to fr124;
+    dependency from r_req_rcx_007 to nfr035;
+    dependency from r_req_rcx_008 to fr123;
+    dependency from r_req_rcx_008 to fr124;
+    dependency from r_req_rcx_008 to nfr035;
+    dependency from r_req_rcx_009 to fr123;
+    dependency from r_req_rcx_009 to fr124;
+    dependency from r_req_rcx_009 to nfr035;
+    dependency from r_req_rcx_010 to fr123;
+    dependency from r_req_rcx_010 to fr124;
+    dependency from r_req_rcx_010 to nfr035;
+    dependency from r_req_rcx_011 to fr123;
+    dependency from r_req_rcx_011 to fr124;
+    dependency from r_req_rcx_011 to nfr031;
+    dependency from r_req_rcx_012 to fr123;
+    dependency from r_req_rcx_012 to fr124;
+    dependency from r_req_rcx_012 to nfr031;
+    dependency from r_req_rcx_013 to fr125;
+    dependency from r_req_rcx_014 to nfr031;
+    dependency from r_req_rcx_015 to nfr031;
+    dependency from r_req_rcx_016 to nfr031;
+    dependency from r_req_rcx_017 to nfr033;
+    dependency from r_req_rcx_018 to fr123;
+    dependency from r_req_rcx_018 to fr124;
+    dependency from r_req_rcx_018 to nfr035;
+    dependency from r_req_rcx_019 to fr123;
+    dependency from r_req_rcx_019 to fr124;
+    dependency from r_req_rcx_019 to nfr035;
+    dependency from r_req_rcx_020 to fr123;
+    dependency from r_req_rcx_020 to fr124;
+    dependency from r_req_rcx_020 to nfr035;
+    dependency from r_req_rcx_021 to fr123;
+    dependency from r_req_rcx_021 to fr124;
+    dependency from r_req_rcx_021 to nfr035;
+    dependency from r_req_rcx_022 to fr123;
+    dependency from r_req_rcx_022 to fr124;
+    dependency from r_req_rcx_022 to nfr035;
+    dependency from r_req_rcx_023 to fr123;
+    dependency from r_req_rcx_023 to fr124;
+    dependency from r_req_rcx_023 to fr127;
+    dependency from r_req_rcx_024 to fr126;
+    dependency from r_req_rcx_025 to fr126;
+    dependency from r_req_rcx_026 to nfr033;
+    dependency from r_req_rcx_027 to nfr033;
+    dependency from r_req_rcx_028 to nfr032;
+    dependency from r_req_rcx_029 to fr127;
+    dependency from r_req_rcx_030 to fr122;
+    dependency from r_req_rcx_031 to fr122;
+    dependency from r_req_rcx_032 to fr123;
+    dependency from r_req_rcx_032 to fr124;
+    dependency from r_req_rcx_032 to nfr031;
+    dependency from r_req_rcx_033 to fr123;
+    dependency from r_req_rcx_033 to fr124;
+    dependency from r_req_rcx_033 to nfr035;
+    dependency from r_req_rcx_034 to fr123;
+    dependency from r_req_rcx_034 to fr124;
+    dependency from r_req_rcx_034 to nfr035;
 }
 // END GENERATED: node requirements

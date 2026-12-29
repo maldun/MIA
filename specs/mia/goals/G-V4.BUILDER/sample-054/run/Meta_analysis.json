@@ -1,0 +1,393 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Meta_analysis.txt",
+  "sha256": "c576538f4d1517a4a1b263b26c211144b39b72df472155af2d887195cd491591",
+  "format": "txt",
+  "chars": 12000
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [
+  {
+   "name": "PubMed",
+   "kind": "item",
+   "passages": [
+    "A number of databases are available (e.g., PubMed, Embase, PsycINFO), but it is up to the researcher to choose the most appropriate sources for their research area."
+   ],
+   "matches": null,
+   "id": "p1"
+  },
+  {
+   "name": "Embase",
+   "kind": "item",
+   "passages": [
+    "A number of databases are available (e.g., PubMed, Embase, PsycINFO), but it is up to the researcher to choose the most appropriate sources for their research area."
+   ],
+   "matches": null,
+   "id": "p2"
+  },
+  {
+   "name": "PsycINFO",
+   "kind": "item",
+   "passages": [
+    "A number of databases are available (e.g., PubMed, Embase, PsycINFO), but it is up to the researcher to choose the most appropriate sources for their research area."
+   ],
+   "matches": null,
+   "id": "p3"
+  },
+  {
+   "name": "PRIMSA flow diagram",
+   "kind": "item",
+   "passages": [
+    "These search results need to be detailed in a PRIMSA flow diagram, which details the flow of information through all stages of the review."
+   ],
+   "matches": null,
+   "id": "p4"
+  },
+  {
+   "name": "data-collection form",
+   "kind": "item",
+   "passages": [
+    "A data-collection form provides a standardized means of collecting data from eligible studies."
+   ],
+   "matches": null,
+   "id": "p5"
+  },
+  {
+   "name": "Pearson correlation coefficient (r)",
+   "kind": "item",
+   "passages": [
+    "For a meta-analysis of correlational data, effect size information is usually collected as Pearson correlation coefficient (r)."
+   ],
+   "matches": null,
+   "id": "p6"
+  },
+  {
+   "name": "Partial correlations",
+   "kind": "item",
+   "passages": [
+    "Partial correlations are often reported in research; however, these may inflate relationships in comparison to zero-order correlations."
+   ],
+   "matches": null,
+   "id": "p7"
+  },
+  {
+   "name": "zero-order correlations",
+   "kind": "item",
+   "passages": [
+    "Partial correlations are often reported in research; however, these may inflate relationships in comparison to zero-order correlations."
+   ],
+   "matches": null,
+   "id": "p8"
+  },
+  {
+   "name": "2024 simulation study",
+   "kind": "item",
+   "passages": [
+    "A 2024 simulation study found that standard meta-analysis methods are biased away from zero when applied to partial correlations, and proposed a correction that adjust the degrees of freedom used to compute the correlations."
+   ],
+   "matches": null,
+   "id": "p9"
+  },
+  {
+   "name": "plot digitizers",
+   "kind": "item",
+   "passages": [
+    "As a final resort, plot digitizers can be used to scrape data points from scatterplots (if available) for the calculation of Pearson's r."
+   ],
+   "matches": null,
+   "id": "p10"
+  },
+  {
+   "name": "scatterplots",
+   "kind": "item",
+   "passages": [
+    "As a final resort, plot digitizers can be used to scrape data points from scatterplots (if available) for the calculation of Pearson's r."
+   ],
+   "matches": null,
+   "id": "p11"
+  },
+  {
+   "name": "Pearson's r",
+   "kind": "item",
+   "passages": [
+    "As a final resort, plot digitizers can be used to scrape data points from scatterplots (if available) for the calculation of Pearson's r."
+   ],
+   "matches": null,
+   "id": "p12"
+  },
+  {
+   "source": "Partial correlations",
+   "target": "zero-order correlations",
+   "relation": "inflate relationships in comparison to",
+   "kind": "relation",
+   "passages": [
+    "Partial correlations are often reported in research; however, these may inflate relationships in comparison to zero-order correlations."
+   ],
+   "matches": null,
+   "id": "p13"
+  },
+  {
+   "source": "2024 simulation study",
+   "target": "partial correlations",
+   "relation": "found that standard meta-analysis methods are biased away from zero when applied to",
+   "kind": "relation",
+   "passages": [
+    "A 2024 simulation study found that standard meta-analysis methods are biased away from zero when applied to partial correlations, and proposed a correction that adjust the degrees of freedom used to compute the correlations."
+   ],
+   "matches": null,
+   "id": "p14"
+  },
+  {
+   "source": "plot digitizers",
+   "target": "scatterplots",
+   "relation": "can be used to scrape data points from",
+   "kind": "relation",
+   "passages": [
+    "As a final resort, plot digitizers can be used to scrape data points from scatterplots (if available) for the calculation of Pearson's r."
+   ],
+   "matches": null,
+   "id": "p15"
+  },
+  {
+   "source": "plot digitizers",
+   "target": "Pearson's r",
+   "relation": "can be used to scrape data points from scatterplots (if available) for the calculation of",
+   "kind": "relation",
+   "passages": [
+    "As a final resort, plot digitizers can be used to scrape data points from scatterplots (if available) for the calculation of Pearson's r."
+   ],
+   "matches": null,
+   "id": "p16"
+  },
+  {
+   "name": "grey literature",
+   "kind": "item",
+   "passages": [
+    "A final consideration is whether to include studies from the grey literature, which is defined as research that has not been formally published."
+   ],
+   "matches": null,
+   "id": "p17"
+  },
+  {
+   "name": "conference abstracts",
+   "kind": "item",
+   "passages": [
+    "This type of literature includes conference abstracts, dissertations, and pre-prints."
+   ],
+   "matches": null,
+   "id": "p18"
+  },
+  {
+   "name": "dissertations",
+   "kind": "item",
+   "passages": [
+    "This type of literature includes conference abstracts, dissertations, and pre-prints."
+   ],
+   "matches": null,
+   "id": "p19"
+  },
+  {
+   "name": "pre-prints",
+   "kind": "item",
+   "passages": [
+    "This type of literature includes conference abstracts, dissertations, and pre-prints."
+   ],
+   "matches": null,
+   "id": "p20"
+  },
+  {
+   "name": "conference proceedings",
+   "kind": "item",
+   "passages": [
+    "Reports from conference proceedings, which are the most common source of grey literature, are poorly reported, and data in the subsequent publication are often inconsistent, with differences observed in almost 20% of published studies."
+   ],
+   "matches": null,
+   "id": "p21"
+  },
+  {
+   "name": "individual participant data (IPD)",
+   "kind": "item",
+   "passages": [
+    "In general, two types of evidence can be distinguished when performing a meta-analysis: individual participant data (IPD), and aggregate data (AD)."
+   ],
+   "matches": null,
+   "id": "p22"
+  },
+  {
+   "name": "aggregate data (AD)",
+   "kind": "item",
+   "passages": [
+    "In general, two types of evidence can be distinguished when performing a meta-analysis: individual participant data (IPD), and aggregate data (AD)."
+   ],
+   "matches": null,
+   "id": "p23"
+  },
+  {
+   "name": "two-stage methods",
+   "kind": "item",
+   "passages": [
+    "This distinction has raised the need for different meta-analytic methods when evidence synthesis is desired, and has led to the development of one-stage and two-stage methods."
+   ],
+   "matches": null,
+   "id": "p24"
+  },
+  {
+   "name": "Fixed effect model",
+   "kind": "item",
+   "passages": [
+    "The fixed effect model provides a weighted average of a series of study estimates."
+   ],
+   "matches": null,
+   "id": "p25"
+  },
+  {
+   "source": "conference proceedings",
+   "target": "grey literature",
+   "relation": "is the most common source of",
+   "kind": "relation",
+   "passages": [
+    "Reports from conference proceedings, which are the most common source of grey literature, are poorly reported, and data in the subsequent publication are often inconsistent, with differences observed in almost 20% of published studies."
+   ],
+   "matches": null,
+   "id": "p26"
+  },
+  {
+   "source": "two-stage methods",
+   "target": "IPD is available",
+   "relation": "can be applied when",
+   "kind": "relation",
+   "passages": [
+    "By reducing IPD to AD, two-stage methods can also be applied when IPD is available; this makes them an appealing choice when performing a meta-analysis."
+   ],
+   "matches": null,
+   "id": "p27"
+  },
+  {
+   "name": "fixed effects model",
+   "kind": "item",
+   "passages": [
+    "Most importantly, the fixed effects model assumes that all included studies investigate the same population, use the same variable and outcome definitions, etc."
+   ],
+   "matches": null,
+   "id": "p28"
+  },
+  {
+   "name": "e_i",
+   "kind": "item",
+   "passages": [
+    "e_i is the sampling error"
+   ],
+   "matches": null,
+   "id": "p29"
+  },
+  {
+   "name": "random effects meta-analysis",
+   "kind": "item",
+   "passages": [
+    "The weight that is applied in this process of weighted averaging with a random effects meta-analysis is achieved in two steps:"
+   ],
+   "matches": null,
+   "id": "p30"
+  },
+  {
+   "name": "random effects variance component (REVC)",
+   "kind": "item",
+   "passages": [
+    "Step 2: Un-weighting of this inverse variance weighting by applying a random effects variance component (REVC) that is simply derived from the extent of variability of the effect sizes of the underlying studies."
+   ],
+   "matches": null,
+   "id": "p31"
+  },
+  {
+   "source": "e_i",
+   "target": "N(0, v_i)",
+   "relation": "is distributed as",
+   "kind": "relation",
+   "passages": [
+    "e_i \u223c N(0, v_i)"
+   ],
+   "matches": null,
+   "id": "p32"
+  }
+ ],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "Meta-analysis is a method of synthesis of quantitative data from multiple indepe",
+   "passage": "Meta-analysis is a method of synthesis of quantitative data from multiple indepe",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "one-stage methods",
+   "passage": "This distinction has raised the need for different meta-analytic methods when evidence synthesis is desired, and has led to the development of one-stage and two-stage methods.",
+   "reason": "quote_without_name"
+  },
+  {
+   "kind": "relation",
+   "text": "conference abstracts is a type of grey literature",
+   "passage": "This type of literature includes conference abstracts, dissertations, and pre-prints.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "dissertations is a type of grey literature",
+   "passage": "This type of literature includes conference abstracts, dissertations, and pre-prints.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "pre-prints is a type of grey literature",
+   "passage": "This type of literature includes conference abstracts, dissertations, and pre-prints.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "item",
+   "text": "y_i",
+   "passage": "where y_i denotes the observed effect in the i-th study",
+   "reason": "quote_not_in_document"
+  },
+  {
+   "kind": "item",
+   "text": "\u03b8_i",
+   "passage": "\u03b8_i the corresponding (unknown) true effect",
+   "reason": "quote_not_in_document"
+  },
+  {
+   "kind": "item",
+   "text": "v_i",
+   "passage": "The sampling variances (i.e., v_i values) are assumed to be known.",
+   "reason": "quote_not_in_document"
+  },
+  {
+   "kind": "item",
+   "text": "Random effects model",
+   "passage": "One way to model the heterogeneity is to treat it as purely random.",
+   "reason": "quote_without_name"
+  },
+  {
+   "kind": "relation",
+   "text": "y_i is assumed to be unbiased and normally distributed estimates of \u03b8_i",
+   "passage": "Therefore, the y_i's are assumed to be unbiased and normally distributed estimates of their corresponding true effects.",
+   "reason": "quote_not_in_document"
+  },
+  {
+   "kind": "relation",
+   "text": "random effects meta-analysis applies random effects variance component (REVC)",
+   "passage": "Step 2: Un-weighting of this inverse variance weighting by applying a random effects variance component (REVC) that is simply derived from the extent of variability of the effect sizes of the underlying studies.",
+   "reason": "relation_ends_not_near_quote"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 4,
+ "seconds": 87.1
+}

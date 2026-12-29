@@ -14,6 +14,10 @@
   "llm_options_light": {
     "num_ctx": 8192
   },
+  "version_tiny": "llama3.2",
+  "llm_options_tiny": {
+    "num_ctx": 8192
+  },
   "default_profile": "light",
   "think": false,
   "keep_alive": "30m",

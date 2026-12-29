@@ -10,7 +10,7 @@ deploy/up.sh                             # CPU      | deploy/up.sh rocm   (AMD) 
 deploy/up.sh down                        # stop (the volumes stay); deploy/up.sh logs -f mia
 ```
 
-A fresh checkout needs one file and one command (REQ-OPR-001): `deploy/.env` with the settings of this machine (all optional, see below; e.g. `OLLAMA_URL` for an Ollama that runs already), then `deploy/up.sh db` (the stack with its database). The first call adds the SearXNG secret of this machine to `deploy/.env` (not in git), also when you wrote the file yourself, and offers the owner account once (see "The login"). MIA waits for Ollama and pulls `version` and `version_light` of the config through its API when they are missing (the first start downloads the models, the log says so).
+A fresh checkout needs one file and one command (REQ-OPR-001): `deploy/.env` with the settings of this machine (all optional, see below; e.g. `OLLAMA_URL` for an Ollama that runs already), then `deploy/up.sh db` (the stack with its database). The first call adds the SearXNG secret of this machine to `deploy/.env` (not in git), also when you wrote the file yourself, and offers the owner account once (see "The login"). MIA waits for Ollama and pulls `version`, `version_light` and `version_tiny` (when set) of the config through its API when they are missing (the first start downloads the models, the log says so).
 
 ## HTTPS
 
@@ -41,7 +41,7 @@ For other devices set `MIA_BIND=0.0.0.0` in `deploy/.env` and open `https://<add
 Two files of the stack's config live in the data volume, so they are in every backup and survive a rebuild:
 
 - **`data/cache/scholar`** (`scholar_cache_dir`): the answers of the scholarly APIs (OpenAlex, Crossref, ...), one JSON file per request with its URL (the research query) and body. An entry is used for 7 days (`scholar_cache_days`); older entries are removed whenever MIA writes the cache, so the folder holds about one week of literature searches. No key is in it (the Semantic Scholar key goes in a header); `scholar_email`, when set, appears in the cached URLs. Delete the folder to empty the cache; nothing else depends on it.
-- **`data/source_trust.json`** (`source_trust_file`): your changes of the trust classes of sources, laid over `library/source_trust.json`. The stack reads it for every literature review; the page writes it through `POST /api/trust`. While the login is off (`accounts_enabled: false`) that route needs no login, so with `MIA_BIND=0.0.0.0` every device that reaches port 8586 can change the trust classes. This is accepted for trusted users in a controlled network (D-131); turn the login on (see "The login") when that does not hold.
+- **`data/source_trust.json`** (`source_trust_file`): your changes of the trust classes of sources, laid over the core's `library/source_trust.json` (part of the package `mia_kokoro`). The stack reads it for every literature review; the page writes it through `POST /api/trust`. While the login is off (`accounts_enabled: false`) that route needs no login, so with `MIA_BIND=0.0.0.0` every device that reaches port 8586 can change the trust classes. This is accepted for trusted users in a controlled network (D-131); turn the login on (see "The login") when that does not hold.
 
 ## The voice (Kokoro)
 
@@ -135,7 +135,9 @@ Put its address in `deploy/.env`, e.g. on another machine:
 OLLAMA_URL=http://192.168.1.50:11434
 ```
 
-`deploy/up.sh` then does not start the `ollama` service at all and MIA talks to that address (the environment variable `MIA_OLLAMA_HOST` overrides `ollama_host` of the config; the same works outside compose). The GPU files are not needed then, the GPU belongs to that machine. The other Ollama must be reachable from the container (on the other machine `OLLAMA_HOST=0.0.0.0` and an open port; Ollama has no login, so keep it inside your own network or a VPN). MIA pulls `version` and `version_light` there if they are missing; set `"ollama_pull": false` in the config to leave that Ollama's models alone. For an Ollama on the same machine use the address of the host (`http://host.containers.internal:11434` in podman) instead of `localhost`.
+`deploy/up.sh` then does not start the `ollama` service at all and MIA talks to that address (the environment variable `MIA_OLLAMA_HOST` overrides `ollama_host` of the config; the same works outside compose). The GPU files are not needed then, the GPU belongs to that machine. The other Ollama must be reachable from the container (on the other machine `OLLAMA_HOST=0.0.0.0` and an open port; Ollama has no login, so keep it inside your own network or a VPN). MIA pulls `version`, `version_light` and `version_tiny` (when set) there if they are missing; set `"ollama_pull": false` in the config to leave that Ollama's models alone. For an Ollama on the same machine use the address of the host (`http://host.containers.internal:11434` in podman) instead of `localhost`.
+
+The preflight (`deploy/preflight.sh`, `deploy/preflight_agent.py --pins specs/mia/eval-spec.md`) is strict: it checks every model pin of `specs/mia/eval-spec.md` on the model server, MP-full, MP-light and MP-tiny (`llama3.2:latest`), also where `version_tiny` is null. So every host needs `llama3.2:latest` at the MP-tiny digest before the preflight passes (owner's decision D-813 (2)); on an Ollama you share, pull it once (`ollama pull llama3.2`) and compare the digest the preflight prints with the pin.
 
 ## Settings in `.env` (all optional)
 

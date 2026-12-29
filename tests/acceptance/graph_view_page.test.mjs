@@ -177,12 +177,14 @@ test('TC-GA-024 REQ-GA-026 REQ-GA-027: kinds differ by shape and word; marks onl
 });
 
 test('TC-GA-025 REQ-GA-028: a graph of another kind is drawn in one neutral shape with its type in words, no marks', async () => {
-  // Example: ctx.small -> boxes "concept", "data", "source" (c.note of type data a box, not an ellipse: A-175); swarm.one -> boxes "agent", its untrusted step unmarked; the status bar names the kind.
-  // Given a context graph (one step of the workflow type data) and a graph of kind swarm with an untrusted step
-  const mock = await seededMock(['ctx.small', 'swarm.one']);
+  // Example: swarm.one -> boxes "agent", its untrusted step unmarked; the status bar names the kind.
+  // (Changed by A-230, G-V4.CONTEXT: a context graph is drawn with the look of its categories, REQ-GA-052 and TC-GA-048, so ctx.small is no
+  // longer an example of "another kind" here; the check of a graph of another kind stays on swarm.one.)
+  // Given a graph of kind swarm with an untrusted step
+  const mock = await seededMock(['swarm.one']);
   const { root, viewer, drawing } = await pageWith({ mock });
   await viewer.start();
-  for (const [id, kind, types] of [['ctx.small', 'context', ['concept', 'data', 'source']], ['swarm.one', 'swarm', ['agent']]]) {
+  for (const [id, kind, types] of [['swarm.one', 'swarm', ['agent']]]) {
     // When each is opened
     await viewer.open(id);
     const { nodes } = drawing.last().data;

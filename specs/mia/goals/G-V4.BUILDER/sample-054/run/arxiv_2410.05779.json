@@ -1,0 +1,133 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "arxiv_2410.05779.txt",
+  "sha256": "0ec97eee0077eebc3b3919d740568fd204dc317b21afa84fcd993a3be2d8c556",
+  "format": "txt",
+  "chars": 1487
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [
+  {
+   "name": "LightRAG",
+   "kind": "item",
+   "passages": [
+    "To address these challenges, we propose LightRAG, which incorporates graph structures into text indexing and retrieval processes."
+   ],
+   "matches": null,
+   "id": "p1"
+  },
+  {
+   "name": "Retrieval-Augmented Generation (RAG) systems",
+   "kind": "item",
+   "passages": [
+    "Retrieval-Augmented Generation (RAG) systems enhance large language models (LLMs) by integrating external knowledge sources, enabling more accurate and contextually relevant responses tailored to user needs."
+   ],
+   "matches": null,
+   "id": "p2"
+  },
+  {
+   "name": "large language models (LLMs)",
+   "kind": "item",
+   "passages": [
+    "Retrieval-Augmented Generation (RAG) systems enhance large language models (LLMs) by integrating external knowledge sources, enabling more accurate and contextually relevant responses tailored to user needs."
+   ],
+   "matches": null,
+   "id": "p3"
+  },
+  {
+   "name": "graph structures",
+   "kind": "item",
+   "passages": [
+    "To address these challenges, we propose LightRAG, which incorporates graph structures into text indexing and retrieval processes."
+   ],
+   "matches": null,
+   "id": "p4"
+  },
+  {
+   "name": "dual-level retrieval system",
+   "kind": "item",
+   "passages": [
+    "This innovative framework employs a dual-level retrieval system that enhances comprehensive information retrieval from both low-level and high-level knowledge discovery."
+   ],
+   "matches": null,
+   "id": "p5"
+  },
+  {
+   "name": "vector representations",
+   "kind": "item",
+   "passages": [
+    "Additionally, the integration of graph structures with vector representations facilitates efficient retrieval of related entities and their relationships, significantly improving response times while maintaining contextual relevance."
+   ],
+   "matches": null,
+   "id": "p6"
+  },
+  {
+   "name": "incremental update algorithm",
+   "kind": "item",
+   "passages": [
+    "This capability is further enhanced by an incremental update algorithm that ensures the timely integration of new data, allowing the system to remain effective and responsive in rapidly changing data environments."
+   ],
+   "matches": null,
+   "id": "p7"
+  },
+  {
+   "source": "Retrieval-Augmented Generation (RAG) systems",
+   "target": "large language models (LLMs)",
+   "relation": "enhance",
+   "kind": "relation",
+   "passages": [
+    "Retrieval-Augmented Generation (RAG) systems enhance large language models (LLMs) by integrating external knowledge sources, enabling more accurate and contextually relevant responses tailored to user needs."
+   ],
+   "matches": null,
+   "id": "p8"
+  },
+  {
+   "source": "LightRAG",
+   "target": "graph structures",
+   "relation": "incorporates",
+   "kind": "relation",
+   "passages": [
+    "To address these challenges, we propose LightRAG, which incorporates graph structures into text indexing and retrieval processes."
+   ],
+   "matches": null,
+   "id": "p9"
+  },
+  {
+   "source": "graph structures",
+   "target": "vector representations",
+   "relation": "integration with",
+   "kind": "relation",
+   "passages": [
+    "Additionally, the integration of graph structures with vector representations facilitates efficient retrieval of related entities and their relationships, significantly improving response times while maintaining contextual relevance."
+   ],
+   "matches": null,
+   "id": "p10"
+  }
+ ],
+ "refused": [
+  {
+   "kind": "relation",
+   "text": "LightRAG employs dual-level retrieval system",
+   "passage": "This innovative framework employs a dual-level retrieval system that enhances comprehensive information retrieval from both low-level and high-level knowledge discovery.",
+   "reason": "relation_ends_not_near_quote"
+  },
+  {
+   "kind": "relation",
+   "text": "incremental update algorithm enhanced by LightRAG",
+   "passage": "This capability is further enhanced by an incremental update algorithm that ensures the timely integration of new data, allowing the system to remain effective and responsive in rapidly changing data environments.",
+   "reason": "relation_ends_not_near_quote"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 1,
+ "seconds": 17.5
+}

@@ -1,0 +1,102 @@
+[
+ {
+  "name": "rule header removed from the context entry",
+  "file": "graph_rule_set.py",
+  "old": "\"context\": {\"rules\": [\"header\", \"step_identity\", \"connection_endpoints\", \"duplicate_connection\", \"category\", \"budget\", \"source_note\", \"relation\"],",
+  "new": "\"context\": {\"rules\": [\"step_identity\", \"connection_endpoints\", \"duplicate_connection\", \"category\", \"budget\", \"source_note\", \"relation\"],",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ },
+ {
+  "name": "rule category removed from the context entry",
+  "file": "graph_rule_set.py",
+  "old": "\"context\": {\"rules\": [\"header\", \"step_identity\", \"connection_endpoints\", \"duplicate_connection\", \"category\", \"budget\", \"source_note\", \"relation\"],",
+  "new": "\"context\": {\"rules\": [\"header\", \"step_identity\", \"connection_endpoints\", \"duplicate_connection\", \"budget\", \"source_note\", \"relation\"],",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ },
+ {
+  "name": "rule budget removed from the context entry",
+  "file": "graph_rule_set.py",
+  "old": "\"context\": {\"rules\": [\"header\", \"step_identity\", \"connection_endpoints\", \"duplicate_connection\", \"category\", \"budget\", \"source_note\", \"relation\"],",
+  "new": "\"context\": {\"rules\": [\"header\", \"step_identity\", \"connection_endpoints\", \"duplicate_connection\", \"category\", \"source_note\", \"relation\"],",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ },
+ {
+  "name": "rule source_note removed from the context entry",
+  "file": "graph_rule_set.py",
+  "old": "\"context\": {\"rules\": [\"header\", \"step_identity\", \"connection_endpoints\", \"duplicate_connection\", \"category\", \"budget\", \"source_note\", \"relation\"],",
+  "new": "\"context\": {\"rules\": [\"header\", \"step_identity\", \"connection_endpoints\", \"duplicate_connection\", \"category\", \"budget\", \"relation\"],",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ },
+ {
+  "name": "rule relation removed from the context entry",
+  "file": "graph_rule_set.py",
+  "old": "\"context\": {\"rules\": [\"header\", \"step_identity\", \"connection_endpoints\", \"duplicate_connection\", \"category\", \"budget\", \"source_note\", \"relation\"],",
+  "new": "\"context\": {\"rules\": [\"header\", \"step_identity\", \"connection_endpoints\", \"duplicate_connection\", \"category\", \"budget\", \"source_note\"],",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ },
+ {
+  "name": "header exception removed: a `fields` that is no list is named by categories.<id> as well",
+  "file": "graph_tables.py",
+  "old": "if _category_id(category) is not None and isinstance(category.get(\"fields\", []), list):",
+  "new": "if _category_id(category) is not None:",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ },
+ {
+  "name": "category exception removed: steps of a category C0 names are named again",
+  "file": "graph_rule_set.py",
+  "old": "        if isinstance(category, str) and category in named:\n            continue\n",
+  "new": "",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ },
+ {
+  "name": "budget exception removed: a boolean counts as a number",
+  "file": "graph_tables.py",
+  "old": "return \"budget\" not in header or _number(header[\"budget\"]) and header[\"budget\"] > 0",
+  "new": "return \"budget\" not in header or isinstance(header[\"budget\"], (int, float)) and math.isfinite(header[\"budget\"]) and header[\"budget\"] > 0",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ },
+ {
+  "name": "source_note exception removed: a note of only white space counts as a note",
+  "file": "graph_rule_set.py",
+  "old": "return isinstance(note, str) and bool(note.strip())",
+  "new": "return isinstance(note, str) and bool(note)",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ },
+ {
+  "name": "relation exception removed: the ends of a listed relation are judged while C0 names relations",
+  "file": "graph_rule_set.py",
+  "old": "if \"relations\" in view[\"header\"] or not isinstance(edge, dict):",
+  "new": "if not isinstance(edge, dict):",
+  "checks": [
+   "tests/acceptance/test_context_rule_set.py",
+   "tests/acceptance/contract/test_if_301_v6_context.py"
+  ]
+ }
+]

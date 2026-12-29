@@ -27,6 +27,7 @@ from markers import mark                                                        
 from if_203_transforms import TransformLibraryMock                                # noqa: E402
 from toolbox_fakes import GUEST, OWNER, Accounts, EventRecord, Marker, exchange_file, shipped_copy   # noqa: E402
 from toolbox import Toolbox, ToolboxError                                         # noqa: E402
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR                      # the core's own nodes (D-1060, A-393)
 
 
 class ToolboxAcceptance(unittest.TestCase):
@@ -171,18 +172,18 @@ class ToolboxAcceptance(unittest.TestCase):
 
     @mark.req("REQ-WFM-056")
     def test_every_id_of_the_shipped_nodes_of_the_checkout_is_seeded_once(self):
-        """TC-WFM-056 (TR-TOOLBOX-004): the folder library/nodes of the checkout: every ID once, trusted, shipped, in its highest version that is not retired."""
-        # Given: the real folder of shipped nodes
+        """TC-WFM-056 (TR-TOOLBOX-004): the folder library/nodes of the checkout and the core's: every ID once, trusted, shipped, in its highest version that is not retired."""
+        # Given: the real folders of shipped nodes
         folder = os.path.join(REPO, "library", "nodes")
         latest = {}
-        for path in glob.glob(os.path.join(folder, "*", "*.json")):
+        for path in [p for d in (os.path.join(DEFAULT_LIBRARY_DIR, "nodes"), folder) for p in glob.glob(os.path.join(d, "*", "*.json"))]:
             with open(path, encoding="utf-8") as handle:
                 doc = json.load(handle)
             if doc.get("status") != "retired" and doc["version"] > latest.get(doc["id"], 0):
                 latest[doc["id"]] = doc["version"]
         self.assertTrue(latest)
         # When: the toolbox is seeded
-        self.box.seed_shipped(folder)
+        self.box.seed_shipped(folder, with_core=True)
         # Then: every ID is there once, trusted and shipped, in the expected version
         self.assertEqual(self.library.list_ids("transforms"), sorted(latest))
         for tid, version in latest.items():

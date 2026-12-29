@@ -1,4 +1,5 @@
 """Compose stack (N-4.2 T-03): TC-OPR-007 (REQ-OPR-007, the files), TC-OPR-008 (REQ-OPR-008), TC-OPR-010 (REQ-OPR-010). Run with: python tests/test_compose_stack.py"""
+import itertools
 import os
 import re
 import sys
@@ -11,6 +12,7 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 
 from markers import mark                         # noqa: E402
+from core_path import CORE  # noqa: E402
 
 DEPLOY = os.path.join(REPO, "deploy")
 VARIANTS = ("compose.yaml", "compose.rocm.yaml", "compose.nvidia.yaml")
@@ -31,9 +33,9 @@ def published(name):
 
 
 def scripts():
-    """paths of the shell and Python files of the repository outside tests/, specs/ and hidden folders"""
+    """paths of the shell and Python files of the repository outside tests/, specs/ and hidden folders, and of the installed core"""
     found = []
-    for root, dirs, files in os.walk(REPO):
+    for root, dirs, files in itertools.chain(os.walk(REPO), os.walk(CORE)):
         dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("tests", "specs", "node_modules", "__pycache__")]
         found += [os.path.join(root, f) for f in files if f.endswith((".sh", ".py"))]
     return found
@@ -118,6 +120,32 @@ class ComposeStack(unittest.TestCase):
         self.assertIsNotNone(graph_route)
         self.assertIn(graph_route.group(1), load("compose.yaml")["graph"]["command"])
         self.assertIn("reverse_proxy mia:8585", caddyfile)
+
+    @mark.req('REQ-BE-065')
+    def test_the_pdf_reader_is_shut_in(self):
+        """NFR-3, THR-007 (verification finding F-02): Docling parses untrusted PDFs, so it has no route out, only mia reaches it, and it is limited.
+
+        Example: docling on the internal network "reader" alone, mia on "default" and "reader"; 8g, 512 processes, no capabilities.
+        """
+        # Given: the base compose file
+        with open(os.path.join(DEPLOY, "compose.yaml"), encoding="utf-8") as fp:
+            stack = yaml.safe_load(fp)
+        docling = stack["services"]["docling"]
+        # When / Then: its only network is internal (no route out), and mia is the only other service on it, keeping its way out
+        self.assertEqual(docling.get("networks"), ["reader"])
+        self.assertIs((stack.get("networks") or {}).get("reader", {}).get("internal"), True)
+        self.assertEqual(sorted(n for n, spec in stack["services"].items() if "reader" in (spec.get("networks") or [])), ["docling", "mia"])
+        self.assertIn("default", stack["services"]["mia"]["networks"])
+        # And: no published port, limited memory and processes, no capabilities, no new privileges
+        self.assertNotIn("ports", docling)
+        self.assertEqual(docling.get("mem_limit"), "8g")
+        self.assertEqual(docling.get("pids_limit"), 512)
+        self.assertEqual(docling.get("cap_drop"), ["ALL"])
+        self.assertIn("no-new-privileges:true", docling.get("security_opt", []))
+        # And: no overlay changes any of it
+        for name in ("compose.rocm.yaml", "compose.nvidia.yaml", "compose.live.yaml", "compose.openalex.yaml"):
+            extra = set(load(name).get("docling") or {}) - {"pull_policy"}
+            self.assertEqual(extra, set(), name)
 
     @mark.req('REQ-OPR-010')
     def test_the_model_server_loads_one_model_in_every_variant(self):

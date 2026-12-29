@@ -1,0 +1,29 @@
+[
+  {
+    "name": "the move skipped (TC-API-101)",
+    "file": "graph_api_v2.py",
+    "old": "        graph_store_transfer.move_graph(written, copy, graph_id)\n        return \"moved\"\n",
+    "new": "        return \"moved\"\n",
+    "checks": [
+      "tests/acceptance/test_editplus_backend.py"
+    ]
+  },
+  {
+    "name": "copy \"moved\" without a move (TC-API-102)",
+    "file": "graph_api_v2.py",
+    "old": "        return \"behind\"\n",
+    "new": "        return \"moved\"\n",
+    "checks": [
+      "tests/acceptance/test_editplus_backend.py"
+    ]
+  },
+  {
+    "name": "a write to the copy while the live store is away (TC-API-103)",
+    "file": "graph_api_v2.py",
+    "old": "        return backend if live is None else _opened(live)\n",
+    "new": "        return backend if live is None else (_opened(live) or backend)\n",
+    "checks": [
+      "tests/acceptance/test_editplus_backend.py"
+    ]
+  }
+]

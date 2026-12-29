@@ -25,3 +25,14 @@ test('REQ-GA-017: the status line names graph, kind, version, author, time and r
   assert.equal(graphStatus(current), 'cp2.multi · workflow · version 4 · stored by ben · 2026-11-20T12:00:04Z · read-only');
   assert.equal(graphStatus(older), 'cp2.multi · context · version 2 of 4 · stored by anna · 2026-11-20T12:00:02Z · read-only');
 });
+
+test('REQ-GA-017 (changed, A-213): the status line ends in the edit state it is given; read-only when none is given', () => {
+  // Example: cp2.multi version 4 by ben, "editing" -> "... · 2026-11-20T12:00:04Z · editing"; no state -> "... · read-only".
+  // Given the current version as the read route answers it
+  const shown = { graph: { id: 'cp2.multi', nodes: [], edges: [] }, version: 4, current: 4, author: 'ben', time: '2026-11-20T12:00:04Z' };
+  // When it is put into words with each edit state and with none
+  const lines = ['editing', 'editable', 'read-only', undefined].map((state) => graphStatus(shown, state));
+  // Then each line ends in its state, and VIEW's page without an editor still says read-only
+  const head = 'cp2.multi · workflow · version 4 · stored by ben · 2026-11-20T12:00:04Z · ';
+  assert.deepEqual(lines, [`${head}editing`, `${head}editable`, `${head}read-only`, `${head}read-only`]);
+});

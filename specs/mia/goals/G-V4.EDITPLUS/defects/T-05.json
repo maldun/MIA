@@ -1,0 +1,20 @@
+[
+  {
+    "name": "a step ID set as HTML (TC-GA-152)",
+    "file": "graph_app/editor.js",
+    "old": "      copy.message.textContent = copyRefusal(target, err);",
+    "new": "      copy.message.innerHTML = copyRefusal(target, err);",
+    "checks": [
+      "tests/acceptance/test_editplus_browser.py"
+    ]
+  },
+  {
+    "name": "targets not filtered by editability (TC-GA-147)",
+    "file": "graph_app/editor.js",
+    "old": "      const ids = profileOf(kindsAnswer, kind).editable\n        ? graphList.filter((g) => g.id !== opened.graph.id && kindOf(g) === kind).map((g) => g.id) : [];",
+    "new": "      const ids = graphList.filter((g) => g.id !== opened.graph.id).map((g) => g.id);",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  }
+]

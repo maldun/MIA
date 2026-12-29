@@ -1,0 +1,386 @@
+{
+ "about": "The sequences of TR-REPLAY-002 (G-V4.REPLAY), kept on cp2.multi after its four seeded versions (TR-VIEW-002), in this order, as the owner through routes 9 and 10. editor: the entries sent as `changes` (the graph sent is the current one with the entries applied); derived: the graph is version `base` with the entries applied, sent without `changes`; restore: route 10 with `version` and `reason`. Read by tests/helpers/replay_page.mjs, tests/helpers/replay_sequences.py and the browser checks, so every level keeps the same versions.",
+ "A": [
+  {
+   "kind": "editor",
+   "entries": [
+    {
+     "op": "change_step",
+     "target": "step.write",
+     "before": {
+      "type": "transform",
+      "toolbox_id": "t4"
+     },
+     "after": {
+      "type": "transform",
+      "toolbox_id": "t5"
+     },
+     "reason": "fix the tool"
+    },
+    {
+     "op": "remove_connection",
+     "target": "e2",
+     "before": {
+      "from": "step.write",
+      "to": "var.out",
+      "data": {}
+     },
+     "after": null,
+     "reason": null
+    },
+    {
+     "op": "change_header",
+     "target": "description",
+     "before": "a small workflow",
+     "after": "a checked workflow",
+     "reason": "   "
+    }
+   ]
+  }
+ ],
+ "B": [
+  {
+   "kind": "editor",
+   "entries": [
+    {
+     "op": "change_step",
+     "target": "step.write",
+     "before": {
+      "type": "transform",
+      "toolbox_id": "t4"
+     },
+     "after": {
+      "type": "transform",
+      "toolbox_id": "t5"
+     },
+     "reason": "fix the tool"
+    },
+    {
+     "op": "add_step",
+     "target": "var.note",
+     "before": null,
+     "after": {
+      "type": "data",
+      "value": "n"
+     },
+     "reason": null
+    }
+   ]
+  },
+  {
+   "kind": "editor",
+   "entries": [
+    {
+     "op": "change_header",
+     "target": "description",
+     "before": "a small workflow",
+     "after": "a checked workflow",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "kind": "editor",
+   "entries": [
+    {
+     "op": "change_step",
+     "target": "var.in",
+     "before": {
+      "type": "data",
+      "value": "x"
+     },
+     "after": {
+      "type": "data",
+      "value": "y"
+     },
+     "reason": null
+    },
+    {
+     "op": "add_connection",
+     "target": "e3",
+     "before": null,
+     "after": {
+      "from": "step.write",
+      "to": "var.note",
+      "data": {}
+     },
+     "reason": null
+    },
+    {
+     "op": "remove_connection",
+     "target": "e2",
+     "before": {
+      "from": "step.write",
+      "to": "var.out",
+      "data": {}
+     },
+     "after": null,
+     "reason": null
+    }
+   ]
+  }
+ ],
+ "C": [
+  {
+   "kind": "editor",
+   "entries": [
+    {
+     "op": "change_step",
+     "target": "step.write",
+     "before": {
+      "type": "transform",
+      "toolbox_id": "t4"
+     },
+     "after": {
+      "type": "transform",
+      "toolbox_id": "t5"
+     },
+     "reason": "fix the tool"
+    },
+    {
+     "op": "remove_connection",
+     "target": "e2",
+     "before": {
+      "from": "step.write",
+      "to": "var.out",
+      "data": {}
+     },
+     "after": null,
+     "reason": null
+    },
+    {
+     "op": "change_header",
+     "target": "description",
+     "before": "a small workflow",
+     "after": "a checked workflow",
+     "reason": "   "
+    }
+   ]
+  },
+  {
+   "kind": "restore",
+   "version": 1,
+   "reason": "back to the start"
+  }
+ ],
+ "D": [
+  {
+   "kind": "editor",
+   "entries": [
+    {
+     "op": "add_step",
+     "target": "var.tmp",
+     "before": null,
+     "after": {
+      "type": "data"
+     },
+     "reason": null
+    }
+   ]
+  },
+  {
+   "kind": "derived",
+   "base": 4,
+   "entries": [
+    {
+     "op": "remove_connection",
+     "target": "e2",
+     "before": {
+      "from": "step.write",
+      "to": "var.out",
+      "data": {}
+     },
+     "after": null,
+     "reason": null
+    },
+    {
+     "op": "add_step",
+     "target": "var.note",
+     "before": null,
+     "after": {
+      "type": "data",
+      "value": "n"
+     },
+     "reason": null
+    },
+    {
+     "op": "change_step",
+     "target": "step.write",
+     "before": {
+      "type": "transform",
+      "toolbox_id": "t4"
+     },
+     "after": {
+      "type": "transform",
+      "toolbox_id": "t5"
+     },
+     "reason": null
+    },
+    {
+     "op": "change_header",
+     "target": "description",
+     "before": "a small workflow",
+     "after": "a compared workflow",
+     "reason": null
+    }
+   ]
+  }
+ ],
+ "D'": [
+  {
+   "kind": "editor",
+   "entries": [
+    {
+     "op": "add_step",
+     "target": "var.tmp",
+     "before": null,
+     "after": {
+      "type": "data"
+     },
+     "reason": null
+    }
+   ]
+  },
+  {
+   "kind": "derived",
+   "base": 4,
+   "entries": [
+    {
+     "op": "remove_connection",
+     "target": "e2",
+     "before": {
+      "from": "step.write",
+      "to": "var.out",
+      "data": {}
+     },
+     "after": null,
+     "reason": null
+    },
+    {
+     "op": "add_step",
+     "target": "var.note",
+     "before": null,
+     "after": {
+      "type": "data",
+      "value": "n"
+     },
+     "reason": null
+    },
+    {
+     "op": "change_step",
+     "target": "step.write",
+     "before": {
+      "type": "transform",
+      "toolbox_id": "t4"
+     },
+     "after": {
+      "type": "transform",
+      "toolbox_id": "t5"
+     },
+     "reason": null
+    }
+   ]
+  }
+ ],
+ "E": [
+  {
+   "kind": "editor",
+   "entries": [
+    {
+     "op": "add_step",
+     "target": "var.note",
+     "before": null,
+     "after": {
+      "type": "data",
+      "value": "n"
+     },
+     "reason": null
+    },
+    {
+     "op": "change_connection",
+     "target": "e1",
+     "before": {
+      "from": "var.in",
+      "to": "step.write",
+      "data": {}
+     },
+     "after": {
+      "from": "var.in",
+      "to": "step.write",
+      "data": {
+       "role": "order"
+      }
+     },
+     "reason": null
+    },
+    {
+     "op": "remove_step",
+     "target": "var.note",
+     "before": {
+      "type": "data",
+      "value": "n"
+     },
+     "after": null,
+     "reason": null
+    },
+    {
+     "op": "change_step",
+     "target": "step.write",
+     "before": {
+      "type": "transform",
+      "toolbox_id": "t4"
+     },
+     "after": {
+      "type": "transform",
+      "toolbox_id": "t5"
+     },
+     "reason": null
+    }
+   ]
+  }
+ ],
+ "K": [
+  {
+   "kind": "derived",
+   "base": 4,
+   "entries": [
+    {
+     "op": "change_step",
+     "target": "step.write",
+     "before": {
+      "type": "transform",
+      "toolbox_id": "t4"
+     },
+     "after": {
+      "type": "transform",
+      "toolbox_id": "t5"
+     },
+     "reason": null
+    }
+   ]
+  },
+  {
+   "kind": "restore",
+   "version": 1,
+   "reason": null
+  },
+  {
+   "kind": "editor",
+   "entries": [
+    {
+     "op": "change_step",
+     "target": "step.write",
+     "before": {
+      "type": "transform",
+      "toolbox_id": "t1"
+     },
+     "after": {
+      "type": "transform",
+      "toolbox_id": "t5"
+     },
+     "reason": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Peer_review.txt",
+  "sha256": "1f24073871c953eb0940355609ac8ccad0d4a2d18d278dd695ef2c5d4f084d52",
+  "format": "txt",
+  "chars": 12000
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "Peer review is the evaluation of work by one or more people with similar compete",
+   "passage": "Peer review is the evaluation of work by one or more people with similar compete",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "It is a piece of progressing proficient practice assessment and centered profici",
+   "passage": "It is a piece of progressing proficient practice assessment and centered profici",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "This requirement is incorporated into the California Health and Safety Code Sect",
+   "passage": "This requirement is incorporated into the California Health and Safety Code Sect",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "The process can also bolster the confidence of students on both sides of the pro",
+   "passage": "The process can also bolster the confidence of students on both sides of the pro",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "In contrast, the effectiveness of peer review is often limited due to the lack o",
+   "passage": "In contrast, the effectiveness of peer review is often limited due to the lack o",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 5,
+ "seconds": 0.0
+}

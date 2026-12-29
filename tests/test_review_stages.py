@@ -9,6 +9,7 @@ import unittest
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from extensions.review import review_stages as rs
+from extensions.review import review_chat
 import scholar
 from extensions.review.review_request import ReviewRequest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "helpers"))
@@ -174,6 +175,33 @@ def scripted_run(works_by_keyword, agree=lambda report: True, approve=lambda pro
     run = rs.ReviewRun(request, ["graph"], CRITERIA, search=search, screen_abstract=abstract or (lambda w: judge(w)), screen_full=screen_full,
                        full_text=full_text or (lambda w: None), agree=counting_agree, approve_terms=approve, min_works=n, summarize=summarize)
     return run.run(), calls
+
+
+class TestReaderFallback(unittest.TestCase):
+    def test_the_record_names_why_a_work_was_read_with_pdftotext(self):
+        """REQ-CTQ-044 (verification finding F-03): the reader's reason reaches the run's record and the full report.
+
+        Example: 10.1/0 read by pdftotext ("Docling not available: refused"), 10.1/1 by Docling: only 10.1/0 is named.
+        """
+        # Given: two works with a full text, one of them read by the fallback
+        passage = "Graph methods for scheduling in practice."
+        texts = {"10.1/0": "Docling not available: refused", "10.1/1": None}
+
+        def full_text(w):
+            if w["doi"] not in texts:
+                return None
+            return {"sections": [{"name": "Intro", "text": passage}], "conclusion": passage, "fallback": texts[w["doi"]]}
+
+        def full(w, t):
+            return {"sections": [{"grade": 3}], "fits": True, "decision": "include", "reason": "", "quote": passage[:28], "statement": "ok"}
+        # When
+        report, _ = scripted_run(TestRun.WORKS, full=full, full_text=full_text)
+        markdown = review_chat.format_report_full(report, "how to schedule with graphs", TODAY.isoformat())
+        # Then: the record names the reason for the fallback work only
+        self.assertEqual({w["doi"]: w["reader_fallback"] for w in report["works"] if "reader_fallback" in w}, {"10.1/0": "Docling not available: refused"})
+        # And: the full report names it too, once
+        self.assertEqual(markdown.count("read with pdftotext"), 1)
+        self.assertIn("Docling not available", markdown)
 
 
 class TestRun(unittest.TestCase):

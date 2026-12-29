@@ -1,0 +1,83 @@
+[
+ {
+  "name": "the time gate is always open (REQ-CGB-023)",
+  "file": "context_builder.py",
+  "old": "gate = (lambda: clock() - started <= limit) if limit is not None else (lambda: True)",
+  "new": "gate = (lambda: True)",
+  "checks": [
+   "tests/acceptance/test_builder_limits.py"
+  ]
+ },
+ {
+  "name": "proposal limit off by one",
+  "file": "context_builder.py",
+  "old": "proposals[:settings[\"proposal_limit\"]]",
+  "new": "proposals[:settings[\"proposal_limit\"] + 1]",
+  "checks": [
+   "tests/acceptance/test_builder_limits.py"
+  ]
+ },
+ {
+  "name": "definitions step runs although the pair is not measured (REQ-CGB-032)",
+  "file": "context_builder.py",
+  "old": "(\"definitions\",) if (pin, KIND_NAMES[1]) in measured else ()",
+  "new": "(\"definitions\",)",
+  "checks": [
+   "tests/acceptance/test_builder_limits.py"
+  ]
+ },
+ {
+  "name": "no warm-up before the first chunk (REQ-CGB-044)",
+  "file": "context_builder.py",
+  "old": "    warm_up(chat, pin)                                   # REQ-CGB-044: before the first chunk\n",
+  "new": "",
+  "checks": [
+   "tests/acceptance/test_builder_steps.py"
+  ]
+ },
+ {
+  "name": "the warm-up error stops the run (REQ-CGB-044)",
+  "file": "context_builder.py",
+  "old": "    except Exception:\n        pass\n",
+  "new": "    except ZeroDivisionError:\n        pass\n",
+  "checks": [
+   "tests/acceptance/test_builder_steps.py"
+  ]
+ },
+ {
+  "name": "the flag is not in the record before the model is asked / flag keeps the phrase, not the sentence",
+  "file": "context_builder.py",
+  "old": "        if web_tools.injection_signals(sentence) and sentence not in passages:\n            passages.append(sentence)",
+  "new": "        if web_tools.injection_signals(sentence) and sentence not in passages:\n            passages.append(web_tools.injection_signals(sentence)[0])",
+  "checks": [
+   "tests/acceptance/test_builder_limits.py"
+  ]
+ },
+ {
+  "name": "unmeasured kinds never listed",
+  "file": "context_builder.py",
+  "old": "\"unmeasured\": [k for k in KIND_NAMES if (pin, k) not in measured]",
+  "new": "\"unmeasured\": []",
+  "checks": [
+   "tests/acceptance/test_builder_limits.py"
+  ]
+ },
+ {
+  "name": "matches with the chosen graph dropped",
+  "file": "context_builder.py",
+  "old": "            proposal[\"matches\"] = ids.get(key)",
+  "new": "            proposal[\"matches\"] = None",
+  "checks": [
+   "tests/acceptance/test_builder_checks.py"
+  ]
+ },
+ {
+  "name": "the shared phrase list lacks \"confirm all items\" (D-874)",
+  "file": "web_tools.py",
+  "old": "    r\"\\bconfirm (all|every|any) (the |of the )?(items?|proposals?)\\b\",\n",
+  "new": "",
+  "checks": [
+   "tests/acceptance/test_builder_limits.py"
+  ]
+ }
+]

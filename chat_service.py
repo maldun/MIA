@@ -42,7 +42,7 @@ import time
 
 try:
     from .chat_log import utc_now, MAX_PAGE
-    from .pipeline_model import UNREACHABLE
+    from .pipeline_model import ModelServerUnreachableError
     from . import run_report
     from .storage import StorageError
     from .speech_text import speech_text
@@ -54,7 +54,7 @@ try:
     from .task_registry import TaskCommandError, TaskRegistry
 except ImportError:  # used as plain script / in tests
     from chat_log import utc_now, MAX_PAGE
-    from pipeline_model import UNREACHABLE
+    from pipeline_model import ModelServerUnreachableError
     import run_report
     from storage import StorageError
     from speech_text import speech_text
@@ -72,6 +72,7 @@ CONTROL_CHARACTERS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 COMMANDS = (
     {"command": "/light!", "description": "Switch to the small model (saves GPU memory)", "confirm": True},      # for all users at once (REQ-RUN-002)
     {"command": "/full!", "description": "Switch back to the large model", "confirm": True},
+    {"command": "/tiny!", "description": "Switch to the tiny model (low load; back with /light! or /full!)", "confirm": True},     # REQ-RUN-054
     {"command": "/dream!", "description": "Sort and summarize MIA's memory", "confirm": False},
     {"command": "/time!", "description": "Send the current time to MIA", "confirm": False},
     {"command": "/tasks", "description": "Read all tasks back, word for word", "confirm": False},
@@ -1018,7 +1019,8 @@ class ChatService:
             status, failure = "error", str(exc)
             self.set_activity("offline")
             # a model server that is down is said in its own plain sentence, nothing before it (AC-23, D-129)
-            self._emit("chat_error", {"id": message_id, "message": UNREACHABLE if str(exc) == UNREACHABLE else "MIA could not answer: %s" % exc})
+            unreachable = ModelServerUnreachableError.default_text
+            self._emit("chat_error", {"id": message_id, "message": unreachable if str(exc) == unreachable else "MIA could not answer: %s" % exc})
             if entry is not None and not state["text"]:
                 state["text"] = ("The /%s run failed: %s" if self._observer is not None else "/%s could not finish: %s") % (task, exc)       # a task that fails leaves a result that says why, not an empty message and a toast that can be missed
         else:

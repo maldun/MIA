@@ -1,0 +1,36 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "wikinews.txt",
+  "sha256": "82e7356b296292b96cc9133c18bad45a69511f5fcb9794aee098a419dee04594",
+  "format": "txt",
+  "chars": 5101
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "Canadian scientists protest Harper's attacks on science Monday, October 13, 2008",
+   "passage": "Canadian scientists protest Harper's attacks on science Monday, October 13, 2008",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "The national police force, the Royal Canadian Mounted Police, engaged in a campa",
+   "passage": "The national police force, the Royal Canadian Mounted Police, engaged in a campa",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 2,
+ "seconds": 0.0
+}

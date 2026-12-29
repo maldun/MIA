@@ -385,26 +385,69 @@
     "context_graph_id": "",
     "testbench_id": "",
     "description": "a small context graph",
+    "categories": [
+     {
+      "id": "concept",
+      "fields": [
+       {
+        "name": "text",
+        "input": "text"
+       }
+      ]
+     },
+     {
+      "id": "source",
+      "fields": [
+       {
+        "name": "text",
+        "input": "text"
+       }
+      ]
+     },
+     {
+      "id": "data",
+      "fields": [
+       {
+        "name": "text",
+        "input": "text"
+       }
+      ]
+     }
+    ],
+    "relations": [
+     {
+      "name": "supports",
+      "from": [
+       "source"
+      ],
+      "to": [
+       "concept"
+      ]
+     }
+    ],
     "nodes": [
      {
       "id": "c.topic",
       "data": {
        "type": "concept",
-       "text": "graph viewer"
+       "text": "graph viewer",
+       "source": "view fixture"
       }
      },
      {
       "id": "c.paper",
       "data": {
        "type": "source",
-       "text": "layout notes"
+       "text": "layout notes",
+       "source": "view fixture"
       }
      },
      {
       "id": "c.note",
       "data": {
        "type": "data",
-       "text": "a step of another kind whose type is a workflow type (A-175)"
+       "text": "a step of another kind whose type is a workflow type (A-175)",
+       "source": "view fixture"
       }
      }
     ],
@@ -414,7 +457,9 @@
       "from": "c.paper",
       "to": "c.topic",
       "data": {
-       "role": "supports"
+       "role": "supports",
+       "relation": "supports",
+       "source": "view fixture"
       }
      }
     ]

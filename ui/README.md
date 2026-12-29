@@ -404,7 +404,7 @@ files; a skill names a pipeline, and the old `pipelines/` folder is gone.
 
 ## Core, phase 2b: the hard checks as library nodes
 
-`checks.py` holds the checks of `REQUIREMENTS_CORE.md` 12.2, the library holds them as nodes (`library/nodes/check.*`). Every check answers `{status: pass | fail | inconclusive | not_applicable, detail, evidence}`.
+`checks.py` holds the checks of `REQUIREMENTS_CORE.md` 12.2, the library holds them as nodes (`library/nodes/check.*` of the core, MIA-Kokoro). Every check answers `{status: pass | fail | inconclusive | not_applicable, detail, evidence}`.
 
 | Node | Claim type | What it decides |
 |---|---|---|

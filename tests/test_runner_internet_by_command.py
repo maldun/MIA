@@ -15,7 +15,10 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 
+from core_path import CORE  # noqa: E402
+
 from markers import mark                                               # noqa: E402
+from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR          # noqa: E402
 from pipeline import PipelineError, Runner, Tool, reaches_internet, validate_pipeline  # noqa: E402
 from skill_store import parse_skill                                    # noqa: E402
 
@@ -54,7 +57,7 @@ def runner(web):
     return Runner(tools={"web_search": Tool(web.search, "search_calls")}, functions={"say": lambda text: "ok " + text})
 
 
-COMMAND_PATHS = ("research_chat.py", "extensions/review/entry.py", "harness.py", "reproduce.py", "run_workflow.py")
+COMMAND_PATHS = ("research_chat.py", "extensions/review/entry.py", os.path.join(CORE, "harness.py"), "reproduce.py", "run_workflow.py")
 
 
 def runs_without_command(path):
@@ -172,13 +175,13 @@ class InternetByCommandTests(unittest.TestCase):
 
     @mark.req("REQ-RUN-001")
     def test_no_shipped_internet_skill_declares_triggers(self):
-        """TC-RUN-001: no shipped internet skill declares triggers.
+        """TC-RUN-001: no shipped internet skill, MIA's or the core's, declares triggers.
 
         Example: scan all skills -> no internet skill has a non-empty triggers list
         """
         # Given: the set of all shipped skills
         shipped = {}
-        for path in sorted(glob.glob(os.path.join(REPO, "skills", "*.md"))):
+        for path in sorted(p for d in (DEFAULT_SKILLS_DIR, os.path.join(REPO, "skills")) for p in glob.glob(os.path.join(d, "*.md"))):
             with open(path, encoding="utf-8") as fp:
                 shipped[os.path.basename(path)] = parse_skill(fp.read(), os.path.basename(path))
         # Then: research.md is an internet skill and no internet skill has triggers

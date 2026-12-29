@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(HERE, "helpers"))
 
 from extension_loader import load_extensions                  # noqa: E402
 from skill_record import SkillCatalog, SkillRecords, command_problem           # noqa: E402
-from storage import Storage                                   # noqa: E402
+from mia_storage import Storage                                   # noqa: E402
 from storage_files import FileBackend                         # noqa: E402
 from task_registry import Task, TaskRegistry                  # noqa: E402
 from markers import mark                                      # noqa: E402

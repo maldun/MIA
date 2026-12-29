@@ -1,0 +1,47 @@
+[
+  {
+    "name": "the controls offered from `reachable` instead of `live_reachable` (TC-GA-153)",
+    "file": "graph_app/store-note.js",
+    "old": "answer?.live_reachable !== false",
+    "new": "answer?.reachable !== false",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
+    "name": "the working copy cleared on 503 (TC-GA-155)",
+    "file": "graph_app/editor.js",
+    "old": "if (storeAway(err)) return viewer.storeAway();",
+    "new": "if (storeAway(err)) { endSession(true); return viewer.storeAway(); }",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
+    "name": "route 2 asked by a timer (TC-GA-156)",
+    "file": "graph_app/viewer.js",
+    "old": "        setLive(liveReachable(storeAnswer));\n",
+    "new": "        setLive(liveReachable(storeAnswer));\n        setInterval(() => controller.tryAgain(), 10000)?.unref?.();\n",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
+    "name": "a write on Discard (TC-GA-159)",
+    "file": "graph_app/editor.js",
+    "old": "      if (session && (await mayDrop())) endSession(true);",
+    "new": "      if (session && (await mayDrop())) { await api.saveArrangement(opened.graph.id, viewer.positions()); endSession(true); }",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  },
+  {
+    "name": "one press asks route 2 twice (TC-GA-156)",
+    "file": "graph_app/viewer.js",
+    "old": "      try {\n        answer = await api.store();\n      } catch (err) {\n        return say(`The store",
+    "new": "      try {\n        await api.store();\n        answer = await api.store();\n      } catch (err) {\n        return say(`The store",
+    "checks": [
+      "tests/acceptance/graph_editplus_page.test.mjs"
+    ]
+  }
+]

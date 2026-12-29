@@ -1,0 +1,274 @@
+diff --git a/stages.yaml b/stages.yaml
+index ccfb2008..640d5624 100644
+--- a/stages.yaml
++++ b/stages.yaml
+@@ -38,6 +38,6 @@ steps:
+   # They need the model server with the pinned digest and take hours together; TC-WFM-057 to 066, 069 and 115 run in stage 2 with the acceptance step, TC-WFM-060 (inspection) in stage 1.
+   - {id: conv-research,         stage: 4, cmd: "python tools/check_conversion.py research",          needs: [acceptance], paths: ["skill_converter.py", "requirements.txt", "library/nodes/**", "tools/check_conversion.py", "tools/eval.py", "skills/research.md", "library/pipelines/research.escalate/**", "eval/suites/research/**"]}
+   - {id: conv-plan-question,    stage: 4, cmd: "python tools/check_conversion.py plan_question",     needs: [acceptance], paths: ["skill_converter.py", "requirements.txt", "library/nodes/**", "tools/check_conversion.py", "tools/eval.py", "skills/plan_question.md", "library/pipelines/plan.free/**", "eval/suites/plans/**"]}
+-  - {id: conv-verify-claim,     stage: 4, cmd: "python tools/check_conversion.py verify_claim",      needs: [acceptance], paths: ["skill_converter.py", "requirements.txt", "library/nodes/**", "tools/check_conversion.py", "tools/eval.py", "skills/verify_claim.md", "library/pipelines/verify.single/**", "eval/suites/verdicts/**"]}
+-  - {id: conv-verify-computable, stage: 4, cmd: "python tools/check_conversion.py verify_computable", needs: [acceptance], paths: ["skill_converter.py", "requirements.txt", "library/nodes/**", "tools/check_conversion.py", "tools/eval.py", "skills/verify_computable.md", "library/pipelines/verify.computable/**", "eval/suites/computable/**"]}
+-  - {id: conv-extract-claims,   stage: 4, cmd: "python tools/check_conversion.py extract_claims",    needs: [acceptance], paths: ["skill_converter.py", "requirements.txt", "library/nodes/**", "tools/check_conversion.py", "tools/eval.py", "skills/extract_claims.md", "library/pipelines/extract.llm/**", "eval/suites/extraction/**"]}
++  - {id: conv-verify-claim,     stage: 4, cmd: "python tools/check_conversion.py verify_claim",      needs: [acceptance], paths: ["skill_converter.py", "requirements.txt", "library/nodes/**", "tools/check_conversion.py", "tools/eval.py", "eval/suites/verdicts/**"]}
++  - {id: conv-verify-computable, stage: 4, cmd: "python tools/check_conversion.py verify_computable", needs: [acceptance], paths: ["skill_converter.py", "requirements.txt", "library/nodes/**", "tools/check_conversion.py", "tools/eval.py", "eval/suites/computable/**"]}
++  - {id: conv-extract-claims,   stage: 4, cmd: "python tools/check_conversion.py extract_claims",    needs: [acceptance], paths: ["skill_converter.py", "requirements.txt", "library/nodes/**", "tools/check_conversion.py", "tools/eval.py", "eval/suites/extraction/**"]}
+diff --git a/tests/acceptance/test_builder_limits.py b/tests/acceptance/test_builder_limits.py
+index d56b95f1..4ef60c75 100644
+--- a/tests/acceptance/test_builder_limits.py
++++ b/tests/acceptance/test_builder_limits.py
+@@ -8,6 +8,7 @@ import unittest
+ from builder_common import REPO, RecordingModel, builder
+ from markers import mark
+ import builder_fixtures as fx
++from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # the core's own files (D-1060, A-390)
+ 
+ MANY = " ".join("Item %02d is named here. This filler sentence %02d makes the chunk long enough for one chunk per item block of text here." % (i, i)
+                 for i in range(1, 91))
+@@ -35,7 +36,7 @@ class Limits(unittest.TestCase):
+         # Then 5 proposals are kept
+         self.assertEqual(len(r["proposals"]), 5)
+         # And the skill's run budget covers the limit plus 300 s
+-        skill = open(os.path.join(REPO, "skills", "context_build.md"), encoding="utf-8").read()
++        skill = open(os.path.join(DEFAULT_SKILLS_DIR, "context_build.md"), encoding="utf-8").read()
+         seconds = int(re.search(r"budget:\s*\{[^}]*seconds:\s*(\d+)", skill).group(1))
+         self.assertGreaterEqual(seconds, cb.DEFAULTS.get("seconds_limit", 600) + 300)
+ 
+diff --git a/tests/acceptance/test_builder_workflow.py b/tests/acceptance/test_builder_workflow.py
+index 88cdf6b3..6d7d7ebe 100644
+--- a/tests/acceptance/test_builder_workflow.py
++++ b/tests/acceptance/test_builder_workflow.py
+@@ -14,6 +14,7 @@ from builder_common import REPO, builder
+ from markers import mark
+ import builder_fixtures as fx
+ from if_107_builder_result import problems
++from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
+ 
+ STEPS = ["read", "flag", "chunk", "map", "merge", "collect"]          # REQ-CGB-002, in this order; the map holds the model steps and the checks
+ 
+@@ -76,7 +77,7 @@ class StoredWorkflow(unittest.TestCase):
+         and the merge reads what the checks passed.
+         Example: the ids of the top-level nodes are read, flag, chunk, map, merge, collect."""
+         # Given the library entry of the pipeline
+-        path = os.path.join(REPO, "library", "pipelines", "context.build")
++        path = os.path.join(DEFAULT_LIBRARY_DIR, "pipelines", "context.build")
+         self.assertTrue(os.path.isdir(path), "the pipeline context.build is not built yet")
+         latest = sorted(os.listdir(path), key=lambda n: int(n.split(".")[0]))[-1]
+         pipeline = json.load(open(os.path.join(path, latest), encoding="utf-8"))
+diff --git a/tests/acceptance/test_common_operations.py b/tests/acceptance/test_common_operations.py
+index 69f7b17d..6362f3c4 100644
+--- a/tests/acceptance/test_common_operations.py
++++ b/tests/acceptance/test_common_operations.py
+@@ -13,6 +13,7 @@ import json
+ import os
+ import sys
+ import unittest
++from mia_kokoro.library_entries import node_entries   # the core's own files (D-1060, A-390)
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ REPO = os.path.dirname(os.path.dirname(HERE))
+@@ -38,9 +39,7 @@ LIGHT = {"model": "light", "options": {"temperature": 0}}
+ def latest_nodes():
+     """{id: node} of the highest version of every shipped node that is not retired (the rule of Toolbox.seed_shipped)"""
+     latest = {}
+-    for path in sorted(glob.glob(os.path.join(NODES, "*", "*.json"))):
+-        with open(path, encoding="utf-8") as handle:
+-            node = json.load(handle)
++    for node in node_entries(NODES):
+         if node.get("status") != "retired" and node["version"] > latest.get(node["id"], {"version": 0})["version"]:
+             latest[node["id"]] = node
+     return latest
+@@ -52,7 +51,7 @@ class CommonOperations(unittest.TestCase):
+         self.addCleanup(ops.reset)
+         self.library = TransformLibraryMock()
+         self.box = Toolbox(self.library, lambda account: True, EventRecord())
+-        self.box.seed_shipped(NODES)
++        self.box.seed_shipped(NODES, with_core=True)
+         self.nodes = latest_nodes()
+ 
+     def ok(self, call, what):
+diff --git a/tests/acceptance/test_contracts.py b/tests/acceptance/test_contracts.py
+index a8a563b9..e82af723 100644
+--- a/tests/acceptance/test_contracts.py
++++ b/tests/acceptance/test_contracts.py
+@@ -8,6 +8,7 @@ import json
+ import os
+ import sys
+ import unittest
++from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ REPO = os.path.dirname(os.path.dirname(HERE))
+@@ -21,7 +22,7 @@ from markers import mark                                 # noqa: E402
+ 
+ 
+ def schema_of(node):
+-    entry = json.load(open(os.path.join(REPO, "library", "nodes", node, "1.json"), encoding="utf-8"))
++    entry = json.load(open(os.path.join(DEFAULT_LIBRARY_DIR, "nodes", node, "1.json"), encoding="utf-8"))
+     return entry["body"]["schema"]
+ 
+ 
+diff --git a/tests/acceptance/test_migration_run.py b/tests/acceptance/test_migration_run.py
+index 7ff53463..1cfa4dbc 100644
+--- a/tests/acceptance/test_migration_run.py
++++ b/tests/acceptance/test_migration_run.py
+@@ -19,6 +19,7 @@ import shutil
+ import sys
+ import tempfile
+ import unittest
++from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ REPO = HERE
+@@ -69,6 +70,7 @@ def run_on(test, store, skill="verify_claim", inputs=None, library=LIBRARY, **kw
+ def library_copy(test, change):
+     """a copy of library/ whose pipeline verify.single@1 is changed by `change(pipeline)`; the graph ID stays verify.single@1"""
+     folder = temporary(test, "library-")
++    shutil.copytree(DEFAULT_LIBRARY_DIR, folder, dirs_exist_ok=True)
+     shutil.copytree(LIBRARY, folder, dirs_exist_ok=True)
+     path = os.path.join(folder, "pipelines", "verify.single", "1.json")
+     with open(path, encoding="utf-8") as f:
+diff --git a/tests/acceptance/test_migration_writers.py b/tests/acceptance/test_migration_writers.py
+index 09549edf..7f47b93a 100644
+--- a/tests/acceptance/test_migration_writers.py
++++ b/tests/acceptance/test_migration_writers.py
+@@ -15,6 +15,7 @@ import shutil
+ import sys
+ import tempfile
+ import unittest
++from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR   # the core's own files (D-1060, A-390)
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ REPO = HERE
+@@ -80,7 +81,7 @@ class NoWriterLeft(unittest.TestCase):
+         runs = tempfile.mkdtemp(prefix="writers-runs-")
+         self.addCleanup(shutil.rmtree, runs, True)
+         core = Core(SKILLS, Library(LIBRARY), runs)
+-        self.assertEqual(len(core.skills.names()), len(glob.glob(os.path.join(SKILLS, "*.md"))))
++        self.assertEqual(len(core.skills.names()), len({os.path.basename(p) for folder in (SKILLS, DEFAULT_SKILLS_DIR) for p in glob.glob(os.path.join(folder, "*.md"))}))
+         # When: the writes of the document form are listed and sync_skills runs
+         outside = sorted(writers_of_the_document_form() - ALLOWED)
+         sync_skills(WorkflowLibrary(Storage(backend)), core)
+diff --git a/tests/acceptance/test_pipeline_graph.py b/tests/acceptance/test_pipeline_graph.py
+index 4d92d2dd..4e52f370 100644
+--- a/tests/acceptance/test_pipeline_graph.py
++++ b/tests/acceptance/test_pipeline_graph.py
+@@ -21,6 +21,8 @@ import json
+ import os
+ import sys
+ import unittest
++from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
++from mia_kokoro.library_entries import node_entries   # the core's own files (D-1060, A-390)
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ REPO = HERE
+@@ -38,15 +40,15 @@ BUDGET_SECONDS = 120
+ 
+ 
+ def load_pipeline(pipeline_id, version):
+-    with open(os.path.join(REPO, "library", "pipelines", pipeline_id, "%d.json" % version), encoding="utf-8") as handle:
++    name = os.path.join("pipelines", pipeline_id, "%d.json" % version)
++    own = os.path.join(os.path.join(REPO, "library"), name)
++    with open(own if os.path.isfile(own) else os.path.join(DEFAULT_LIBRARY_DIR, name), encoding="utf-8") as handle:
+         return json.load(handle)
+ 
+ 
+ def library_nodes():
+     latest = {}
+-    for path in sorted(glob.glob(os.path.join(REPO, "library", "nodes", "*", "*.json"))):
+-        with open(path, encoding="utf-8") as handle:
+-            node = json.load(handle)
++    for node in node_entries(os.path.join(REPO, "library", "nodes")):
+         if node["version"] > latest.get(node["id"], {"version": 0})["version"]:
+             latest[node["id"]] = node
+     return latest
+diff --git a/tests/acceptance/test_skill_binding.py b/tests/acceptance/test_skill_binding.py
+index 64c01f7a..e0ca9567 100644
+--- a/tests/acceptance/test_skill_binding.py
++++ b/tests/acceptance/test_skill_binding.py
+@@ -16,6 +16,8 @@ import json
+ import os
+ import sys
+ import unittest
++from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # the core's own files (D-1060, A-390)
++from mia_kokoro.library_entries import node_entries   # the core's own files (D-1060, A-390)
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ REPO = HERE
+@@ -48,16 +50,16 @@ SKILL = {"name": "verify_claim", "model": {"profile": "light", "options": {"num_
+ 
+ def library_nodes():
+     latest = {}
+-    for path in sorted(glob.glob(os.path.join(LIBRARY, "nodes", "*", "*.json"))):
+-        with open(path, encoding="utf-8") as handle:
+-            node = json.load(handle)
++    for node in node_entries(os.path.join(LIBRARY, "nodes")):
+         if node["version"] > latest.get(node["id"], {"version": 0})["version"]:
+             latest[node["id"]] = node
+     return latest
+ 
+ 
+ def pipeline_of(pipeline_id, version):
+-    with open(os.path.join(LIBRARY, "pipelines", pipeline_id, "%d.json" % version), encoding="utf-8") as handle:
++    name = os.path.join("pipelines", pipeline_id, "%d.json" % version)
++    own = os.path.join(LIBRARY, name)
++    with open(own if os.path.isfile(own) else os.path.join(DEFAULT_LIBRARY_DIR, name), encoding="utf-8") as handle:
+         return json.load(handle)
+ 
+ 
+@@ -72,7 +74,7 @@ class SkillBinding(unittest.TestCase):
+         self.nodes = library_nodes()
+         self.library = TransformLibraryMock()
+         self.box = Toolbox(self.library, lambda account: True, EventRecord())
+-        self.box.seed_shipped(os.path.join(LIBRARY, "nodes"))
++        self.box.seed_shipped(os.path.join(LIBRARY, "nodes"), with_core=True)
+         self.recording = Recording()
+ 
+     def ok(self, call, what):
+diff --git a/tests/acceptance/test_stored_graph_run.py b/tests/acceptance/test_stored_graph_run.py
+index e20f4166..9cfc5460 100644
+--- a/tests/acceptance/test_stored_graph_run.py
++++ b/tests/acceptance/test_stored_graph_run.py
+@@ -11,6 +11,7 @@ import os
+ import sys
+ import tempfile
+ import unittest
++from mia_kokoro.skill_store import skill_file   # the core's own files (D-1060, A-390)
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ REPO = HERE
+@@ -213,7 +214,7 @@ def variant_graph(skill, variant):
+     os.chdir(REPO)
+     try:
+         nodes, lib = _latest_nodes("library/nodes"), Library("library")
+-        bound = dict(load_skill(os.path.join("skills", skill + ".md")), pipeline=variant)
++        bound = dict(load_skill(skill_file("skills", skill)), pipeline=variant)
+         found = pipeline_graph.convert({k: v for k, v in lib.resolve(variant, "pipeline").items() if not k.startswith("_")}, nodes, 300)
+         graph = pipeline_graph.bind_skill(found["graph"], nodes, bound, None)
+     finally:
+diff --git a/tests/helpers/rules_graphs.py b/tests/helpers/rules_graphs.py
+index 356faaac..02bde388 100644
+--- a/tests/helpers/rules_graphs.py
++++ b/tests/helpers/rules_graphs.py
+@@ -2,7 +2,7 @@
+ 
+ - step(), data(), transform(), master(), connection(), graph(): small graphs in the stored form, written out in each check (TR-RULES-002).
+ - TEXT: the fixed sentence of each rule, word for word from IF-301 v4 (A-170, D-419).
+-- converted_skills(): the 15 skill graphs, built at test time from skills/*.md and library/ (TR-RULES-004); fails when fewer than 15 are built.
++- converted_skills(): the 15 skill graphs, built at test time from skills/*.md and library/, MIA's and the core's (TR-RULES-004, D-1061); fails when fewer than 15 are built.
+ - old_document_as_graph(doc): a document of the five older rules in the stored form, as prototype round 04 did (cp17_check.to_graph, D-424).
+ - check_route(graph): the stand-in of the editor's check route of IF-104 v2: it answers with the rule report (D-416 (2)); a wiring check only (TR-RULES-007).
+ """
+@@ -99,11 +99,12 @@ def converted_skills():
+     from library import Library
+     from skill_converter import _latest_nodes
+     from skill_store import load_skill
++    from mia_kokoro.skill_store_constants import DEFAULT_SKILLS_DIR
+     cwd = os.getcwd()
+     os.chdir(REPO)
+     try:
+         nodes, lib, out = _latest_nodes("library/nodes"), Library("library"), []
+-        for path in sorted(glob.glob("skills/*.md")):
++        for path in sorted(glob.glob("skills/*.md") + glob.glob(os.path.join(DEFAULT_SKILLS_DIR, "*.md")), key=os.path.basename):
+             skill = load_skill(path)
+             found = pipeline_graph.convert({k: v for k, v in lib.resolve(skill["pipeline"], "pipeline").items() if not k.startswith("_")}, nodes, 300)
+             out.append((os.path.basename(path), pipeline_graph.bind_skill(found["graph"], nodes, skill, None)))

@@ -1,0 +1,54 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Systematic_review.txt",
+  "sha256": "7e86537af1b9711ea4ccc3a55d33e1d0031d0c44ffd02af9b3b2ae6d46659b5d",
+  "format": "txt",
+  "chars": 12000
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "A systematic review is a scholarly synthesis of the evidence on a clearly presen",
+   "passage": "A systematic review is a scholarly synthesis of the evidence on a clearly presen",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "Systematic reviews of quantitative data or mixed-method reviews sometimes use st",
+   "passage": "Systematic reviews of quantitative data or mixed-method reviews sometimes use st",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "A scoping review is an attempt to search for concepts by mapping the language an",
+   "passage": "A scoping review is an attempt to search for concepts by mapping the language an",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "=== Searching for sources === Relevant criteria can include selecting research t",
+   "passage": "=== Searching for sources === Relevant criteria can include selecting research t",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "The 'Systematic Review Toolbox' is a community-driven, web-based catalog of tool",
+   "passage": "The 'Systematic Review Toolbox' is a community-driven, web-based catalog of tool",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 5,
+ "seconds": 0.0
+}

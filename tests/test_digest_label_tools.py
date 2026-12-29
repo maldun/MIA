@@ -19,6 +19,7 @@ sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(HERE, "helpers"))
 
 import harness as H                                   # noqa: E402
+import mia_registrations                              # noqa: E402
 from markers import mark                              # noqa: E402
 
 
@@ -104,7 +105,7 @@ class LabelTools(unittest.TestCase):
         suite_dir = os.path.join(self.tmp.name, "eval", "suites", "skill_turns")
         os.makedirs(suite_dir)
         suite = types.SimpleNamespace(name="skill_turns", path=suite_dir, target={"kind": "digest"})
-        harness = H.Harness(types.SimpleNamespace(runner=types.SimpleNamespace(model=types.SimpleNamespace(chat=lambda messages, **kw: OUTPUT)), skills={}))
+        harness = H.Harness(types.SimpleNamespace(runner=types.SimpleNamespace(model=types.SimpleNamespace(chat=lambda messages, **kw: OUTPUT)), skills={}), registry=mia_registrations.registry())
         before = harness.targets["digest"](CASES[1], {"name": "default"}, suite)[0]
         # When: the marks are applied, twice
         with contextlib.redirect_stdout(io.StringIO()):

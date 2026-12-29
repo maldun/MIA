@@ -1,0 +1,75 @@
+{
+ "id": "code.read_context",
+ "version": 1,
+ "kind": "code",
+ "title": "Read the context graph",
+ "description": "The confirmed items of the context graph a descriptor.context names, at its version or else the newest, best word overlap with the question first, within the smaller of the two budgets (REQ-CGB-033 to 038). Answer: {event, text, items}; a model step names {{context.text}}.",
+ "tags": [
+  "builder",
+  "context",
+  "exact"
+ ],
+ "inputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "descriptor",
+    "question"
+   ],
+   "properties": {
+    "descriptor": {
+     "type": "object",
+     "required": [
+      "graph"
+     ],
+     "properties": {
+      "graph": {
+       "type": "string"
+      },
+      "version": {
+       "type": "integer"
+      },
+      "budget": {
+       "type": "number"
+      }
+     }
+    },
+    "question": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "outputs": {
+  "schema": {
+   "type": "object",
+   "required": [
+    "event",
+    "text",
+    "items"
+   ],
+   "properties": {
+    "event": {},
+    "text": {},
+    "items": {}
+   }
+  }
+ },
+ "params": {},
+ "body": {
+  "function": "read_context",
+  "plain": "reading the context graph"
+ },
+ "cost": {
+  "seconds": 0.05
+ },
+ "safety": {
+  "reads_web": false,
+  "runs_code": false
+ },
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "context_builder.build_read_context (G-V4.BUILDER T-05), unit tested; the event comes first because the run log keeps 200 characters of an output"
+ }
+}

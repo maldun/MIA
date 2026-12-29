@@ -123,8 +123,10 @@ export function filterCommands(commands, typed) {
   return commands.filter((c) => c.command.startsWith(wanted));
 }
 
+const MODEL_PROFILES = ['light', 'full', 'tiny'];        // the profiles of the chat status; each has a chip.<profile> text in i18n (FB-13)
+
 export function modelLabel(profile) {
-  return profile === 'light' ? 'light' : profile === 'full' ? 'full' : '';
+  return MODEL_PROFILES.includes(profile) ? profile : '';
 }
 
 /** plain text for the caption: markdown marks removed, the end of a long answer (what MIA says right now) */

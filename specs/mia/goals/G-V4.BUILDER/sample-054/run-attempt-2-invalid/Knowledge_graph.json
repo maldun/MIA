@@ -1,0 +1,48 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "Knowledge_graph.txt",
+  "sha256": "97330f64f99e52b78cba08d43e8832b324967be9c851465f1288333d2417d454",
+  "format": "txt",
+  "chars": 10826
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "In knowledge representation and reasoning, a knowledge graph is a knowledge base",
+   "passage": "In knowledge representation and reasoning, a knowledge graph is a knowledge base",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "They later incorporated RDFa, Microdata, JSON-LD content extracted from indexed ",
+   "passage": "They later incorporated RDFa, Microdata, JSON-LD content extracted from indexed ",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "=== Implementations === In addition to the above examples, the term has been use",
+   "passage": "=== Implementations === In addition to the above examples, the term has been use",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "However, because no single standard for the construction or representation of kn",
+   "passage": "However, because no single standard for the construction or representation of kn",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 4,
+ "seconds": 0.0
+}

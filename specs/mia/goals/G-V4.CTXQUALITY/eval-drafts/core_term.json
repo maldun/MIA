@@ -1,0 +1,74 @@
+[
+  {
+    "id": "core-term-devops-q1",
+    "skill": "review_keywords",
+    "input": {
+      "question": "How do DevOps capabilities relate to the technical processes of the software life cycle (requirements, architecture, design, implementation, integration, verification, transition, validation, operation, maintenance)?"
+    },
+    "proposed_expect": {
+      "core_term": "DevOps"
+    },
+    "seen": "DevOps capabilities (review_keywords 4, MP-light, 3 of 3 runs, 2026-12-21)",
+    "tags": [
+      "req:REQ-CTQ-054",
+      "category:known"
+    ],
+    "label": "people",
+    "note": "proposed from the TC-CTQ-027 run; truth to be set by a person",
+    "labelled_by": "Stefan Reiterer, 2026-12-21: truth from the approved acceptance criterion of REQ-CTQ-054 (\"DevOps\" on the four DevOps questions), recorded at his request"
+  },
+  {
+    "id": "core-term-devops-q2",
+    "skill": "review_keywords",
+    "input": {
+      "question": "How do DevOps capabilities relate to the technical management processes of the software life cycle (project planning, project assessment and control, decision management, risk management, configuration management, information management, measurement, quality assurance)?"
+    },
+    "proposed_expect": {
+      "core_term": "DevOps"
+    },
+    "seen": "DevOps capabilities (review_keywords 4, MP-light, 3 of 3 runs, 2026-12-21)",
+    "tags": [
+      "req:REQ-CTQ-054",
+      "category:known"
+    ],
+    "label": "people",
+    "note": "proposed from the TC-CTQ-027 run; truth to be set by a person",
+    "labelled_by": "Stefan Reiterer, 2026-12-21: truth from the approved acceptance criterion of REQ-CTQ-054 (\"DevOps\" on the four DevOps questions), recorded at his request"
+  },
+  {
+    "id": "core-term-devops-q3",
+    "skill": "review_keywords",
+    "input": {
+      "question": "How do DevOps capabilities relate to the organizational and agreement processes of the software life cycle (acquisition, supply, life cycle model management, infrastructure management, portfolio management, human resource management, quality management, knowledge management)?"
+    },
+    "proposed_expect": {
+      "core_term": "DevOps"
+    },
+    "seen": "DevOps capabilities (review_keywords 4, MP-light, 3 of 3 runs, 2026-12-21)",
+    "tags": [
+      "req:REQ-CTQ-054",
+      "category:known"
+    ],
+    "label": "people",
+    "note": "proposed from the TC-CTQ-027 run; truth to be set by a person",
+    "labelled_by": "Stefan Reiterer, 2026-12-21: truth from the approved acceptance criterion of REQ-CTQ-054 (\"DevOps\" on the four DevOps questions), recorded at his request"
+  },
+  {
+    "id": "core-term-devops-q4",
+    "skill": "review_keywords",
+    "input": {
+      "question": "Which categories of DevOps capabilities are most relevant to the software life cycle processes?"
+    },
+    "proposed_expect": {
+      "core_term": "DevOps"
+    },
+    "seen": "DevOps capabilities (review_keywords 4, MP-light, 3 of 3 runs, 2026-12-21)",
+    "tags": [
+      "req:REQ-CTQ-054",
+      "category:known"
+    ],
+    "label": "people",
+    "note": "proposed from the TC-CTQ-027 run; truth to be set by a person",
+    "labelled_by": "Stefan Reiterer, 2026-12-21: truth from the approved acceptance criterion of REQ-CTQ-054 (\"DevOps\" on the four DevOps questions), recorded at his request"
+  }
+]

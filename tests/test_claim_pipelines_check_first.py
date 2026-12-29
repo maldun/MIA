@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(HERE, "helpers"))
 from markers import mark                                       # noqa: E402
 from core import Core                                          # noqa: E402
 from library import Library                                    # noqa: E402
+from mia_kokoro.library_constants import DEFAULT_LIBRARY_DIR   # noqa: E402
 from run_events import RunEvents                               # noqa: E402
 
 NUMBER = {"claim": "The tower is 330 m high.", "evidence": "The tower is 330 m high."}
@@ -128,7 +129,7 @@ class ClaimPipelinesCheckFirst(unittest.TestCase):
 
     @staticmethod
     def latest(pipeline):
-        versions = [int(name[:-5]) for name in os.listdir(os.path.join(ROOT, "library", "pipelines", pipeline)) if name.endswith(".json")]
+        versions = [int(name[:-5]) for name in os.listdir(os.path.join(DEFAULT_LIBRARY_DIR, "pipelines", pipeline)) if name.endswith(".json")]
         return "%s@%d" % (pipeline, max(versions))
 
 

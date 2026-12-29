@@ -1,0 +1,11 @@
+{
+ "commit": "3d8c5bae",
+ "host": "http://127.0.0.1:11434",
+ "pin": "MP-light",
+ "model": "gemma4:12b-it-qat",
+ "digest": "38044be4f923e5a55264ed7df4eaac2676651a905f735197c504045140c02bd3",
+ "options": "as the skill context_build sets them (skills/context_build.md)",
+ "client": "ollama python client through OllamaModel, as web_app.py",
+ "started": "2026-12-05T15:39:52.802187+00:00",
+ "ended": "2026-12-05T16:01:15.640032+00:00"
+}

@@ -1,0 +1,65 @@
+{
+ "id": "ctxquality.corpus",
+ "version": 2,
+ "title": "Record the corpus of a CTXQUALITY review",
+ "description": "The recording of the corpus uses the review's steps: search, snowball, order and the reader.",
+ "goal": "Record the corpus of a CTXQUALITY review",
+ "tags": [
+  "ctxquality"
+ ],
+ "applies_to": {
+  "tasks": [
+   "review"
+  ]
+ },
+ "cost_class": "normal",
+ "result": "ordered",
+ "nodes": [
+  {
+   "id": "search",
+   "use": "code.review_search@1",
+   "wire": {
+    "plan": "$input.plan",
+    "until": "$input.until"
+   },
+   "output": "found",
+   "plain": "searching the literature per keyword"
+  },
+  {
+   "id": "snowball",
+   "use": "code.review_snowball@2",
+   "wire": {
+    "works": "$found.works",
+    "core_term": "$input.plan.core_term",
+    "until": "$input.until"
+   },
+   "output": "snowed",
+   "plain": "following references and citations"
+  },
+  {
+   "id": "order",
+   "use": "code.review_order@2",
+   "wire": {
+    "found": "$found",
+    "snowed": "$snowed",
+    "core_term": "$input.plan.core_term"
+   },
+   "output": "ordered",
+   "plain": "ordering the candidates"
+  },
+  {
+   "id": "read",
+   "use": "code.read_paper@1",
+   "wire": {
+    "path": "$input.path"
+   },
+   "output": "paper",
+   "plain": "reading the paper"
+  }
+ ],
+ "status": "draft",
+ "origin": {
+  "by": "manual",
+  "note": "version 2: venue citedness counts in the order as in the review (verification finding F-04, REQ-CTQ-040, REQ-CTQ-042)"
+ }
+}

@@ -32,9 +32,9 @@ class ReviewWiring(unittest.TestCase):
         self.assertGreaterEqual(len(w._scholar.clients), 1)
         self.assertTrue(hasattr(w._scholar, "search"))
 
-    def test_the_review_workflow_is_an_entry_of_the_library_of_the_app(self):
-        self.assertIn("review", w._workflow_library.list_ids("workflows"))
-        self.assertEqual(w._workflow_library.read("workflows", "review")["status"], "draft")
+    def test_the_start_of_the_app_writes_no_review_graph(self):
+        # REQ-WFM-226, D-576: the review graph is seeded when a review run starts, so the start leaves the store of the app without it
+        self.assertNotIn("review", w._workflow_library.storage.ids("graphs"))
 
     def test_every_review_skill_names_a_pipeline_that_the_library_resolves(self):
         library = w.core.library

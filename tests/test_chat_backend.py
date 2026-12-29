@@ -446,7 +446,7 @@ class ServiceTest(unittest.TestCase):
         Example: the exchange fails with UNREACHABLE -> chat_error message == UNREACHABLE; another error keeps the prefix
         """
         # Given: the model server is down
-        unreachable = importlib.import_module("MIA.pipeline_model").UNREACHABLE
+        unreachable = importlib.import_module("MIA.pipeline_model").ModelServerUnreachableError.default_text
         self.mode["error"] = unreachable
         # When: a message is sent
         self.service.send("Hi")
@@ -526,8 +526,8 @@ class ServiceTest(unittest.TestCase):
 
     def test_commands_are_listed_once(self):
         listed = {c["command"] for c in self.service_module.COMMANDS}      # the fixed ones; the commands of the tasks come from the registry (REQ-WFM-029)
-        self.assertEqual(listed, {"/light!", "/full!", "/dream!", "/time!", "/tasks", "/memos", "/goodnight!", "/break!"})
-        self.assertTrue(all(c["confirm"] for c in self.service_module.COMMANDS if c["command"] in ("/break!", "/goodnight!")))
+        self.assertEqual(listed, {"/light!", "/full!", "/tiny!", "/dream!", "/time!", "/tasks", "/memos", "/goodnight!", "/break!"})
+        self.assertTrue(all(c["confirm"] for c in self.service_module.COMMANDS if c["command"] in ("/break!", "/goodnight!", "/tiny!")))
 
 
 class ExchangeStopTest(unittest.TestCase):

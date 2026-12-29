@@ -10,6 +10,7 @@ Proposed 2026-11-20 by the owner (maldun), D-392: G-V4.GRAPHAPI is cut into thre
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4.graphapi.code
 - Subgoals: –
+- Order: after G-V4.BUILDER is closed, before G-V4.GRAPHAPI.SWITCH (owner 2026-12-28, D-757)
 - Depends on: G-V4.GRAPHAPI.RUN (merged into `goal/v4`, `1392e5ff`, `e3286ec4`: the loaded graph, the run check before any step, the run record with `graph` and `graph_version`); G-V4.VIEW (merged: the marks `code` and `changed_since_trusted` in IF-104 v2, REQ-API-027, REQ-API-028); G-V4.GRAPHSTORE.CORE and TRANSFER (merged: stored form, whole-store move of every record table)
 - Status: Agreed
 - Numbers reserved for CODE (main session, 2026-11-29): decisions D-720 to D-749, amendments A-260 to A-269, threat THR-013; RT-, EV-, TD- numbers only if needed, the next free across branches (on 2026-11-29: RT-015, TD-100; no EV- id is in use)

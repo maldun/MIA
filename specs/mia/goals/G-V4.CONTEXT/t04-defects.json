@@ -1,0 +1,12 @@
+[
+ {
+  "name": "route 8 without the record check (TD-120's target removed)",
+  "file": "graph_api_v2.py",
+  "old": "refused = None if rules else graph_model.GraphModel(self.storage).record_refusal(graph)",
+  "new": "refused = None",
+  "checks": [
+   "tests/acceptance/test_context_api.py",
+   "tests/acceptance/contract/test_if_104_v3_graph_api.py"
+  ]
+ }
+]

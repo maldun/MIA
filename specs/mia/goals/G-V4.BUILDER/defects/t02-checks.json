@@ -1,0 +1,17 @@
+[
+ {"name": "name check against the chunk instead of the document (TR-BUILDER-009)", "file": "context_builder.py",
+  "old": "                why = check(p, text)", "new": "                why = check(p, c)",
+  "checks": ["tests/acceptance/test_builder_steps.py"]},
+ {"name": "names compared by case and spaces only (before D-872)", "file": "context_builder.py",
+  "old": "    if not all(_occurs(e, text) for e in ends):", "new": "    if not all(' '.join(e.lower().split()) in ' '.join(text.lower().split()) for e in ends):",
+  "checks": ["tests/acceptance/test_builder_checks.py"]},
+ {"name": "quote compared without the spike's normalisation", "file": "context_builder.py",
+  "old": "    if not quote or norm(quote) not in norm(text):", "new": "    if not quote or quote not in text:",
+  "checks": ["tests/acceptance/test_builder_checks.py"]},
+ {"name": "an item's quote need not hold its name", "file": "context_builder.py",
+  "old": "    return None if _occurs(ends[0], quote) else \"quote_without_name\"", "new": "    return None",
+  "checks": ["tests/acceptance/test_builder_checks.py"]},
+ {"name": "a relation needs only one end in its quote", "file": "context_builder.py",
+  "old": "        return None if all(_occurs(e, quote) for e in ends) else", "new": "        return None if any(_occurs(e, quote) for e in ends) else",
+  "checks": ["tests/acceptance/test_builder_checks.py"]}
+]

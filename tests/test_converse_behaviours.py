@@ -159,7 +159,7 @@ class ShockedAfterAMinus(unittest.TestCase):
         w.socketio.sleep = slept.append
         w.play_sound = lambda path, url=None: played.append(path)
         w.voice_lines.pick = lambda mood: line if mood == "shocked" else None
-        w.chat_service._votes = w.Storage(w.FileBackend(folder))          # the app's own storage classes
+        w.chat_service._votes = w.Storage(w.FileBackend(folder), tables=w.mia_registrations.tables())          # the app's own storage classes
         w.mood = type("Mood", (), {"status": lambda self: {"emotion": "happy"}})()
         faces = lambda: [p["name"] for e, p in sent if e == "expression"]
         return faces, played, background, slept, line

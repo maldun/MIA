@@ -1,0 +1,20 @@
+[
+ {"name": "V fingerprint with other separators", "file": "graph_migration.py",
+  "old": "json.dumps(rows, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False)", "new": "json.dumps(rows, sort_keys=True, ensure_ascii=False)",
+  "checks": ["tests/acceptance/test_migration_move.py"]},
+ {"name": "V interrupted removal not accepted again", "file": "graph_migration.py",
+  "old": "if kept is None or any(row not in kept for row in rows):", "new": "if True:",
+  "checks": ["tests/acceptance/test_migration_move.py"]},
+ {"name": "V fingerprint of other rows accepted", "file": "graph_migration.py",
+  "old": "if fingerprint(backend) != report[\"fingerprint\"]:", "new": "if False:",
+  "checks": ["tests/acceptance/test_migration_move.py"]},
+ {"name": "V import never unchanged", "file": "graph_import.py",
+  "old": "if newest is not None and content(newest) == content(graph):", "new": "if False:",
+  "checks": ["tests/acceptance/test_migration_import.py"]},
+ {"name": "V no graph_unused on the old runner", "file": "core.py",
+  "old": "with self.run_log.next_run_fields(**({\"graph_unused\": unused} if unused else {})):", "new": "with self.run_log.next_run_fields():",
+  "checks": ["tests/acceptance/test_migration_run.py"]},
+ {"name": "V snapshot without graph items", "file": "snapshot_store.py",
+  "old": "return self.library.graph_ids() if self.graphs else []", "new": "return []",
+  "checks": ["tests/acceptance/test_migration_snapshots.py", "tests/acceptance/contract/test_if_203_v4_graph_snapshots.py"]}
+]

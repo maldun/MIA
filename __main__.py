@@ -21,6 +21,12 @@ import signal
 import subprocess
 import sys
 import threading
+
+# --version answers before the app is imported: the import already opens the stores and the model settings (T-LIVE-01)
+if __name__ == "__main__" and sys.argv[1:] == ["--version"]:
+    from .version import label
+    print(label())
+    sys.exit(0)
 from .web_app import socketio, app, comm, WEB_PORT, scheduler, time_update_trigger, _votes_store, sync_copy
 from .utils import get_own_ip
 from .tls_proxy import start_https_proxy

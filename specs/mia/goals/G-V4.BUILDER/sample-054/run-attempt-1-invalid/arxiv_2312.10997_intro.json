@@ -1,0 +1,42 @@
+{
+ "workflow": "context.build",
+ "version": 1,
+ "model": "MP-light",
+ "document": {
+  "name": "arxiv_2312.10997_intro.txt",
+  "sha256": "011c933792ddc0a858db36e22c46dc25ead4c683101a4b6ee3981fe0de44add2",
+  "format": "txt",
+  "chars": 7891
+ },
+ "flag": {
+  "found": false,
+  "passages": []
+ },
+ "proposals": [],
+ "refused": [
+  {
+   "kind": "item",
+   "text": "Large language models (LLMs) have achieved remarkable success, though they still",
+   "passage": "Large language models (LLMs) have achieved remarkable success, though they still",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "This paper considers both technical paradigms and research methods, summarizing ",
+   "passage": "This paper considers both technical paradigms and research methods, summarizing ",
+   "reason": "bad_reply"
+  },
+  {
+   "kind": "item",
+   "text": "RAG bridges this information gap by sourcing and incorporating knowledge from ex",
+   "passage": "RAG bridges this information gap by sourcing and incorporating knowledge from ex",
+   "reason": "bad_reply"
+  }
+ ],
+ "limit": null,
+ "unmeasured": [
+  "definitions and facts"
+ ],
+ "chunks": 3,
+ "seconds": 0.0
+}

@@ -1,22 +1,23 @@
-# Goal G-V4.GRAPHAPI.SWITCH – Every skill on the graph path, the old runner removed
+# Goal G-V4.GRAPHAPI.SWITCH – Every skill except the chat on the graph path (D-757)
 
 Proposed 2026-11-23 by the agent on the owner's split decision (D-474): G-V4.GRAPHAPI.RUN grew by D-473 (every skill to the graph path, the old runner removed) and is cut in two. Draft for Plan; agreement by the owner below is still open.
 
 - Kind: subgoal
 - Parent: G-V4.GRAPHAPI
-- Statement: The skills that still run on the old runner run on their graph with the same results, and the old runner is removed, so that a skill has one way of running.
+- Statement: The skills that still run on the old runner, except the chat, run on their graph with the same results (D-757: the chat moves in G-V4.CHATPIPE, which also removes the old runner as its last task).
 - Exit criterion: OC-1 and OC-2 (tests still to be written in Plan)
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4.graphapi.switch
 - Subgoals: –
+- Order: after G-V4.BUILDER is closed and G-V4.GRAPHAPI.CODE (owner 2026-12-28, D-757)
 - Depends on: G-V4.GRAPHAPI.RUN (the loader, one graph for order, rules and run, NFR-17 decided for the six suite skills); G-V4.GRAPHSTORE.MIGRATION where a skill runs from its stored graph
 - Status: Proposed
 
 ## Outcome criteria
 | ID | Expected outcome | Derived from |
 |---|---|---|
-| OC-1 | Given each of the skills kept on the old runner as part of the user interface (chat, check_speech, memory_write, review_abstract, review_full, review_keywords, review_section, review_summary, summarize), when it runs on its graph with the same scripted model replies, then it makes the same model calls and gives the same outputs as on the old runner, and the owner sees no difference in the app | OC-2 of G-V4.GRAPHAPI (D-473 (3); the owner's decision of 2026-11-07 revisited) |
+| OC-1 | Given each of the skills kept on the old runner as part of the user interface (check_speech, memory_write, review_abstract, review_full, review_keywords, review_section, review_summary, summarize), when it runs on its graph with the same scripted model replies, then it makes the same model calls and gives the same outputs as on the old runner, and the owner sees no difference in the app | OC-2 of G-V4.GRAPHAPI (D-473 (3); the owner's decision of 2026-11-07 revisited) |
 | OC-2 | Given MIA after the switch, when any skill runs, then it runs on its graph; there is no second way of running a skill | OC-1 of G-V4.GRAPHAPI (D-473 (4)) |
 
 ## Scope
@@ -36,7 +37,7 @@ Its items are named in its Plan, after RUN's plan is approved (D-474); SWITCH st
 ## Parts
 | Part | Real or stand-in | Notes |
 |---|---|---|
-| N-2.4.1 Pipeline runner (graph run, converter) | real | the old runner is removed |
+| N-2.4.1 Pipeline runner (graph run, converter) | real | the old runner stays for the chat until G-V4.CHATPIPE removes it (D-757) |
 | N-2 the app (chat, speech) | real | the user-interface skills |
 | local model server with the pinned models (Ollama) | stand-in | scripted replies decide; the owner's look uses the pinned model |
 

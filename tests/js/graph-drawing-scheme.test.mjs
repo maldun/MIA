@@ -33,7 +33,7 @@ function fakePage(scheme) {
   return { container: { ownerDocument: doc }, win, media };
 }
 
-test('V-2, REQ-GA-016, REQ-GA-032: a scheme change re-colours the shown graph and keeps a dropped step where it was dropped', () => {
+test('V-2, REQ-GA-016, REQ-GA-032, REQ-GA-064: a scheme change re-colours the shown graph and keeps a dropped step where it was dropped', () => {
   // Example: a, b drawn and settled; a dropped at (500, 7); dark -> light: no second setData, a still at (500, 7), its label in the new colour.
   // Given a drawn and settled graph with step a dropped
   const scheme = { colour: 'rgb(230, 230, 230)' };
@@ -51,7 +51,7 @@ test('V-2, REQ-GA-016, REQ-GA-032: a scheme change re-colours the shown graph an
   // Then the graph was not set again, a kept its place, and the labels and connections take the new colour
   const a = record.network.data.nodes.get('a');
   assert.equal(record.setData, 1);
-  assert.deepEqual([a.x, a.y, a.fixed], [500, 7, true]);
+  assert.deepEqual([a.x, a.y, Boolean(a.fixed)], [500, 7, false]);      // held by the solver being off, not by `fixed` (REQ-GA-064, D-670)
   assert.equal(a.font.color, 'rgb(20, 20, 20)');
   assert.equal(record.options.at(-1).edges.color.color, 'rgb(20, 20, 20)');
   assert.ok(!record.options.slice(2).some((o) => o.physics?.enabled), 'the solver stays off');
