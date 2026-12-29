@@ -43,9 +43,11 @@ def fingerprint(graph, step_id):
     data = nodes[step_id].get("data") or {}
     edges = code_edges(graph, step_id)
     code_text = (nodes[edges[0]["from"]].get("data") or {}).get("value") if edges else None
-    inputs = sorted((e.get("data") or {}).get("as", "") for e in graph["edges"] if e["to"] == step_id and (e.get("data") or {}).get("role") != "code")
+    inputs = sorted((e.get("data") or {}).get("as", "") for e in graph["edges"] if e["to"] == step_id and (e.get("data") or {}).get("role") not in ("code", "settings"))
     outputs = sorted((e.get("data") or {}).get("as", "") for e in graph["edges"] if e["from"] == step_id)
-    settings = {k: v for k, v in data.items() if k not in ("type", "toolbox_id")}
+    # the settings are the values of the data steps joined by a connection of role `settings`; description, reason text and place are not part of it
+    settings = sorted(json.dumps((nodes[e["from"]].get("data") or {}).get("value"), sort_keys=True) for e in graph["edges"]
+                      if e["to"] == step_id and (e.get("data") or {}).get("role") == "settings")
     return hashlib.sha256(json.dumps([code_text, data.get("toolbox_id"), settings, inputs, outputs], sort_keys=True).encode("utf-8")).hexdigest()
 
 
