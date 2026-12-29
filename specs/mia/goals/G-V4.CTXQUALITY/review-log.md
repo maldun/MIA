@@ -176,3 +176,19 @@
 | TC-CTQ-026 | check | 4de896ee1161 | Stefan Reiterer | 2026-12-29 | approved | re-review 2026-12-29: reader time limit as option / ID rule sharpened; executed by agent at the owner's request (questionnaire) |
 | group:NG | group | d788377c17dc | Stefan Reiterer | 2026-12-29 | approved | re-review 2026-12-29: reader time limit as option / ID rule sharpened; executed by agent at the owner's request (questionnaire) |
 | REQ-API-107 | requirement | 29305e902986 | Stefan Reiterer | 2026-12-29 | approved | group verdict group:NG: re-review 2026-12-29: reader time limit as option / ID rule sharpened; executed by agent at the owner's request (questionnaire) |
+| TC-API-104 | check | aef72a41a329 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29; owner's remark: limits as named constants with their defaults and, where it makes sense, an option (D-1080 (4)) |
+| TC-API-105 | check | 2ba48f593426 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29; owner's remark: limits as named constants with their defaults and, where it makes sense, an option (D-1080 (4)) |
+| TC-IF-104-36 | check | b9d3931eb964 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29; owner's remark: limits as named constants with their defaults and, where it makes sense, an option (D-1080 (4)) |
+| TC-IF-104-37 | check | d34cdce507cf | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29; owner's remark: limits as named constants with their defaults and, where it makes sense, an option (D-1080 (4)) |
+| TC-IF-104-38 | check | a0686d6b25cb | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29; owner's remark: limits as named constants with their defaults and, where it makes sense, an option (D-1080 (4)) |
+| TR-CTQ-019 | test requirement | 74ab62668765 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| TR-CTQ-020 | test requirement | d333f56a2586 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| TR-CTQ-021 | test requirement | 1239c90407e9 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| TR-CTQ-022 | test requirement | 5518a53ecbcf | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| TR-CTQ-023 | test requirement | f4f295b4c0c2 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| TR-CTQ-024 | test requirement | 979d33804c84 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| TR-CTQ-025 | test requirement | 83cbcde3cd35 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| TR-CTQ-026 | test requirement | 0cc492a9d8f0 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| TC-GA-213 | check | 07b9f037bf5e | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| TC-GA-215 | check | b04d06563e0f | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |
+| TC-GA-216 | check | c39979187342 | Stefan Reiterer | 2026-12-29 | approved | executed by agent at the owner's request, 2026-12-29 |

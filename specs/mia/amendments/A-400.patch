@@ -35,7 +35,7 @@ index a756fa9a..857f8fab 100644
 +| 15 | `create` | `POST /api/v2/graphs` | owner | `{"id", "kind", "description"?}` | `{"graph", "kind", "version"}`: an empty graph of `kind` is stored as version 1 under `id`, authored by the account; `description` is the text sent, else `""`. The graph has no steps and no connections; a graph of kind `context` has the header `{"categories": [], "relations": []}`, a graph of kind `workflow` has `context_graph_id` and `testbench_id` empty. Its record of changes (route 7) has one item: version 1, `kind` `editor`, `author` the account, `entries` `[]`, `from_version` `null` |
 +
 +## v4 Fields
-+- **`limits`** (route 1, any session): `{"label_chars": n}`, the number of characters after which the page shortens the label of a step or a connection. The backend reads it from its option `graph_label_max_chars` (default 50). The page keeps no number of its own.
++- **`limits`** (route 1, any session): `{"label_chars": n}`, the number of characters after which the page shortens the label of a step or a connection. The backend reads it from its option `char_limit_ctx_name` (default 50). The page keeps no number of its own.
 +- **The ID limit** is the option `graph_id_max_chars` (default 64); route 15 refuses a longer ID. It is not part of any answer.
 +
 +## v4 Order of the refusals (route 15)
@@ -59,7 +59,7 @@ index a756fa9a..857f8fab 100644
 +20. Limits: `anna` and `ben` each get `limits` `{"label_chars": 50}` in route 1 beside `user` and `owner`.
 +
 +## Not in v4
-+Deleting a graph, renaming a graph, creating a graph from another (a copy of a whole graph), the check of an ID against the store's own file-name rules beyond the four above (the store may refuse more, as `422 invalid`), and the option `graph_label_max_chars` below 10 (the backend does not start, REQ-API-111; not a route).
++Deleting a graph, renaming a graph, creating a graph from another (a copy of a whole graph), the check of an ID against the store's own file-name rules beyond the four above (the store may refuse more, as `422 invalid`), and the option `char_limit_ctx_name` below 10 (the backend does not start, REQ-API-111; not a route).
 +
  # v3 (editor routes, header of a context graph; changes against v2)
  

@@ -21,7 +21,7 @@ Hits listed above come from searching the protected tests of VIEW, EDIT, REPLAY,
 
 ## Open points for the owner
 - **Q-1** (answered 2026-12-29) any kind the editor may change can be created; an empty graph that breaks a rule of its kind is refused (REQ-API-109).
-- **Q-2** (answered) label limit 50 characters as the default of the option graph_label_max_chars (REQ-API-111, 112); likewise the ID limit 64 (graph_id_max_chars).
+- **Q-2** (answered) label limit 50 characters as the default of the option char_limit_ctx_name (REQ-API-111, 112); likewise the ID limit 64 (graph_id_max_chars).
 - **Q-3** ID limit 64 characters and no slash or `..` (REQ-API-107): proposal; the core's own limit is to be checked in the core repo (`MIA-Kokoro`, not in this worktree).
 - **Q-4** "Into a new context graph" option on the build form (FB-024 proposed change, Could): not drafted; ask if wanted.
 - **Q-5** (answered) controls of the editors for touch devices are out of scope for now.
@@ -43,7 +43,7 @@ Owner's rule: a number that depends on the machine or the owner's taste is an op
 | order weights: 2 per query, 5 for the title (REQ-CTQ-040) | literals in `_score` | **fixed**, but named constants; `VENUE_CAP` 10 is named already |
 | core term at most 2 words (REQ-CTQ-054) | `MAX_CORE_WORDS` (named) | stays |
 | S1's sample 20, "more than 2 of 20", alpha 0.05, 80 %, 10 %, repeats | not coded yet | **fixed by statistics (M19)**, never options; one named block when coded |
-| graph label limit 50, ID limit 64 (REQ-API-111) | not coded yet | **options** `graph_label_max_chars`, `graph_id_max_chars` |
+| graph label limit 50, ID limit 64 (REQ-API-111) | not coded yet | **options** `char_limit_ctx_name`, `graph_id_max_chars` |
 | builder limits 300 proposals, 600 s (FB-025, REQ-CGB-022) | `DEFAULTS` in the core (`context_builder_constants.py`) | **options** in S2 |
 
 **Decided (owner, 2026-12-29): `review_constants.py` beside `review_steps_core.py` and `paper_reader.py`** (not the root `constants.py`). It holds the named numbers of the search and reading steps (`MODES`, `CITING_PAGE`, `BATCH`, `VENUE_CAP`, the order weights, the Docling health-check time, characters per token, the share of the context, `MAX_CORE_WORDS`) and the defaults of the options (`reader_docling_seconds` 120). It is a structure-only refactoring task in its own commit (M31, no check file touched); it goes into `plan.md` as the first task of the S1a follow-up, before the option of REQ-CTQ-055 is built. The S1 statistics get their own named block in the same file when the comparison is coded, never as options.

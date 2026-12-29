@@ -19,7 +19,7 @@ Status: proposed (the owner installs it; nothing is installed). Patch: `specs/mi
 ## Not in it (comes next, own amendments)
 - The page's tests (TC-GA-213 to 216) and the backend's TC-API-104 and 105 (`tests/acceptance/`), written in the red-test step.
 - REQ-GA-059 and TC-GA-054 (Shift-drag), REQ-GA-013 and TC-GA-033 (the later lines), the label checks, the TLS outcome for creating a graph, FB-028's FR.
-- The backend (`graph_api_v2.py`, the options `graph_label_max_chars` and `graph_id_max_chars`, the core in MIA-Kokoro): Implement phase.
+- The backend (`graph_api_v2.py`, the options `char_limit_ctx_name` and `graph_id_max_chars`, the core in MIA-Kokoro): Implement phase.
 
 ## Open for the owner
 - The ID rule (not a text, empty, longer than 64, a slash, `.` or `..`) adds the single dot and non-text IDs to REQ-API-107 as drafted at the group review; REQ-API-107 is back in review.

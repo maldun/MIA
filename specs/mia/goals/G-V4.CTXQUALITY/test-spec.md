@@ -357,7 +357,7 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the 
 ### TC-API-105 – Kinds, rules and the two options
 - Verifies: REQ-API-109, REQ-API-111, REQ-API-112
 - Given: the real backend on the fixture's store; the options given only through a `setup_cfg.json` file in a temporary folder that the backend's configuration loader reads (never through a settings argument); `owner` and `guest` sessions
-- When: `owner` creates a graph of kind `plan` (unknown), of kind `nonsense`, of kind `strict`, of kind `workflow` and of kind `context`; route 1 is read as `owner` and as `guest` with no options, then with `graph_label_max_chars` 20 and `graph_id_max_chars` 20; the backend is started with `graph_label_max_chars` 5, 9, 0, -1, `"many"` and 10, and with `graph_id_max_chars` 9
+- When: `owner` creates a graph of kind `plan` (unknown), of kind `nonsense`, of kind `strict`, of kind `workflow` and of kind `context`; route 1 is read as `owner` and as `guest` with no options, then with `char_limit_ctx_name` 20 and `graph_id_max_chars` 20; the backend is started with `char_limit_ctx_name` 5, 9, 0, -1, `"many"` and 10, and with `graph_id_max_chars` 9
 - Then: `plan` and `nonsense` are 422 `unknown_kind` with the kind; `strict` is 422 `rules_broken` with the rule `needs_a_step` and the graph does not exist; `workflow` is 200 (the three rules `step_identity`, `connection_endpoints` and `cycle` hold on no steps) and `context` is 200
 - And: route 1 answers `limits.label_chars` 50 with no options and 20 with the option at 20, for `owner` and for `guest`; with the ID limit at 20 a 20-character ID is created and a 21-character one is 422 `invalid`
 - And: the backend does not start with the values 5, 9, 0, -1 and `"many"` for the label limit nor with 9 for the ID limit, each message names its option; it starts with 10
@@ -371,10 +371,10 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the 
 
 ### TC-GA-214 – Name, state, relation and ID on the picture
 - Verifies: REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218
-- Given: the page modules on the fake DOM against the JS mock of IF-104 v4 whose route 1 answers `limits.label_chars` 50 (a second run: 20); `ctx.names` opened; `cp2.multi` and the compare view of EDIT's/REPLAY's fixture for the unchanged labels
+- Given: the page modules on the fake DOM against the JS mock of IF-104 v4 whose route 1 answers `limits.label_chars`, the constant `char_limit_ctx_name` with its default 50 (a second run: the option set to 20); `ctx.names` opened; `cp2.multi` and the compare view of EDIT's/REPLAY's fixture for the unchanged labels
 - When: the picture is built, then the owner selects `n1`, `n6`, `n7` and `c2`
-- Then: with 50: `n1` is labelled "Jonathan Cefalu" over "Item"; `n2` shows its first 49 characters and "…" (50 characters in all), `n3` shows in full; `n4` shows its ID; `n5` shows the markup as plain text and no element or dialog comes of it; `c1` is labelled "reported it to", `c2` shows 49 `r` and "…", `c3` has no label
-- And: with 20: a 30-character name shows 19 characters and "…", `c2` shows 19 `r` and "…" (20 characters in all); with a name of only the limit, in full
+- Then: with the default limit (50): `n1` is labelled "Jonathan Cefalu" over "Item"; `n2` shows its first 49 characters and "…" (50 characters in all), `n3` shows in full; `n4` shows its ID; `n5` shows the markup as plain text and no element or dialog comes of it; `c1` is labelled "reported it to", `c2` shows 49 `r` and "…", `c3` has no label
+- And: with the limit 20: a 30-character name shows 19 characters and "…", `c2` shows 19 `r` and "…" (20 characters in all); with a name of only the limit, in full
 - And: `n6`'s label contains no word "proposed" and its panel has the line "State: proposed" with the dashed outline of REQ-GA-200; `n7`'s panel has "State: confirmed" with a solid outline
 - And: the panel of `n1` shows its ID as selectable text outside any button or link; the panel of `c2` shows all 60 `r`
 - And: the labels of `cp2.multi` and the compare view's labels of changed connections are exactly those of the stored VIEW and REPLAY fixtures

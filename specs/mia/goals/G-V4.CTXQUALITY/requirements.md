@@ -959,12 +959,12 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-API-111 – The graph limits are options
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
 - Group: LB
-- Text: BackendGraphApi shall read the options graph_label_max_chars (default 50) and graph_id_max_chars (default 64) from setup_cfg.json at start and refuse a value that is not a whole number of at least 10.
+- Text: BackendGraphApi shall read the options char_limit_ctx_name (default 50) and graph_id_max_chars (default 64) from setup_cfg.json at start and refuse a value that is not a whole number of at least 10.
 - Rationale: owner 2026-12-29: "instead of hard limits … a setting file with those suggestions as default"; the same place as the builder's limits of FB-025; 10 is the proposal for the lowest sane value
 - Parent: FB-027
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: without the options the limits are 50 and 64; with graph_label_max_chars 20 route 1 answers 20; with the value 5, 0, -1 or "many" the backend does not start and the message names the option (exact)
+- Acceptance criterion: without the options the limits are 50 and 64; with char_limit_ctx_name 20 route 1 answers 20; with the value 5, 0, -1 or "many" the backend does not start and the message names the option (exact)
 - Verified by: TC-API-105
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review
@@ -977,7 +977,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Parent: FB-027
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: GET /api/v2/me answers {"user": …, "owner": …, "limits": {"label_chars": 50}} with the default and 20 with graph_label_max_chars 20; a guest gets the same key (exact)
+- Acceptance criterion: GET /api/v2/me answers {"user": …, "owner": …, "limits": {"label_chars": 50}} with the default and 20 with char_limit_ctx_name 20; a guest gets the same key (exact)
 - Verified by: TC-API-105
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review
@@ -986,7 +986,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: LB
 - Text: GraphApp shall label each step of a context graph with its name, shortened after the label limit with an ellipsis, above its category; a step without a name keeps its ID as the name.
-- Rationale: FB-027, confirmed by the owner in slice 2 (Q6): "one should see the name instead of the identifier"; the label limit comes from the backend (REQ-API-112, setting graph_label_max_chars, default 50, owner 2026-12-29); workflow graphs keep their labels; REQ-GA-029 holds for names (plain text)
+- Rationale: FB-027, confirmed by the owner in slice 2 (Q6): "one should see the name instead of the identifier"; the label limit comes from the backend (REQ-API-112, setting char_limit_ctx_name, default 50, owner 2026-12-29); workflow graphs keep their labels; REQ-GA-029 holds for names (plain text)
 - Parent: FB-027
 - Priority: Should
 - Verification method: Test
