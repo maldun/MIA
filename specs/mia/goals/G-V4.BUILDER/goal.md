@@ -67,7 +67,7 @@ Decisions D-522 to D-539, amendments A-290 to A-300 (A-300: D-888), deferrals TD
 | Explore | done | `top-level-spec.md` approved 2026-11-20 (D-389 to D-391) |
 | Plan | done | plan gate ticked by the owner 2026-11-29 (`plan.md`, D-880); condition: A-294 (editor checks TC-GA-200 to 208, TC-CGB-050) after CONTEXT's merge; tag `plan-baseline-builder` |
 | Implement | done | T-01 to T-09, `implementation-log.md` (2026-12-01); TC-CGB-051 green on the real model (D-944); open: SMOKE-BUILDER-001 after the merge (D-944), feedback slices 1 and 2 with the owner (`deployment/feedback/builder-slices-protocol.md`) |
-| Verify | in progress | `verification-report.md` drafted 2026-12-01 (AI reviewer): proposed Not verified, V-1 to V-4 block; the owner's verdict is open |
+| Verify | done | `verification-report.md`: rounds one and two and two re-Verifies; the owner ticked "Verified with accepted deviations" 2026-12-05 (`6eb5b5f3`) |
 | Commit | done | merged into `goal/v4` by the owner on 2026-12-05: `e195f436`; merge request `merge-request.md`; checks on `goal/v4`: unit 2828 OK, acceptance 108 of 112 modules green (4 known reds: V-9 two, V-13 two), node 427 tests 0 fail |
-| Deploy | open | |
+| Deploy | in progress | 2026-12-29, living MVP `mia-live` (dev+bd086898): preflight green (pins, V-6 settled), SMOKE-BUILDER-001 green; findings 1 to 3 in the protected smoke for an amendment; open: feedback slices 1 and 2, TC-CGB-051 on the real stack; `deployment-record.md` |
 | Validate | open | the first test run, G-V5 (parked, D-386) |
