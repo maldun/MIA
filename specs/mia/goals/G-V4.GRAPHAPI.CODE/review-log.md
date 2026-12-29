@@ -55,3 +55,30 @@
 | TC-IF-302-016 | check | 810d828fff87 | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
 | TC-IF-302-017 | check | 803bd04487fa | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
 | SMOKE-CODE-001 | check | c115f418a3d4 | maldun (owner) | 2026-12-29 | approved | batch 4 (group TR and contract rows), scenarios approved 2026-12-29; contract rows split into one block each, same content |
+| group:ST | group | 28089d95270b | maldun (owner) | 2026-12-29 | approved | content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-001 | requirement | 1bdf36a7e5d4 | maldun (owner) | 2026-12-29 | approved | group verdict group:ST: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-002 | requirement | e195329c8a76 | maldun (owner) | 2026-12-29 | approved | group verdict group:ST: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-003 | requirement | 4a64f59ace23 | maldun (owner) | 2026-12-29 | approved | group verdict group:ST: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-004 | requirement | 288791d561e7 | maldun (owner) | 2026-12-29 | approved | group verdict group:ST: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-005 | requirement | 5ae6d73f0f1d | maldun (owner) | 2026-12-29 | approved | group verdict group:ST: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| group:RF | group | 6f83fba0576f | maldun (owner) | 2026-12-29 | approved | content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-006 | requirement | 77f48ddf7131 | maldun (owner) | 2026-12-29 | approved | group verdict group:RF: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-007 | requirement | a619bacfc567 | maldun (owner) | 2026-12-29 | approved | group verdict group:RF: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-008 | requirement | 3c1c0d28d99f | maldun (owner) | 2026-12-29 | approved | group verdict group:RF: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-009 | requirement | 692875986096 | maldun (owner) | 2026-12-29 | approved | group verdict group:RF: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| group:CT | group | 132fd33d62a5 | maldun (owner) | 2026-12-29 | approved | content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-010 | requirement | 26fe277b7291 | maldun (owner) | 2026-12-29 | approved | group verdict group:CT: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-011 | requirement | e2ec1169bc03 | maldun (owner) | 2026-12-29 | approved | group verdict group:CT: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-012 | requirement | a1695717491e | maldun (owner) | 2026-12-29 | approved | group verdict group:CT: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-013 | requirement | cc2eb7076659 | maldun (owner) | 2026-12-29 | approved | group verdict group:CT: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| group:MK | group | 005b9db1b5e8 | maldun (owner) | 2026-12-29 | approved | content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-014 | requirement | 31539e82e596 | maldun (owner) | 2026-12-29 | approved | group verdict group:MK: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-015 | requirement | 2f93c23c0190 | maldun (owner) | 2026-12-29 | approved | group verdict group:MK: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-016 | requirement | 4aa4e01cb3b9 | maldun (owner) | 2026-12-29 | approved | group verdict group:MK: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| group:TR | group | 4154c2e35b90 | maldun (owner) | 2026-12-29 | approved | content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-017 | requirement | 0f0f05babea5 | maldun (owner) | 2026-12-29 | approved | group verdict group:TR: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-018 | requirement | c56bd8aad5c4 | maldun (owner) | 2026-12-29 | approved | group verdict group:TR: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-019 | requirement | 633908d967bf | maldun (owner) | 2026-12-29 | approved | group verdict group:TR: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| REQ-CODE-020 | requirement | 5817bbea0d54 | maldun (owner) | 2026-12-29 | approved | group verdict group:TR: content unchanged since the verdict; Status Draft to Approved and History only (D-738) |
+| TC-IF-302-016 | check | c53b5bd82209 | maldun (owner) | 2026-12-29 | approved | re-scoped to table definition and validation, approved 2026-12-29 (D-738) |
+| TC-IF-302-017 | check | 694c8403d5a0 | maldun (owner) | 2026-12-29 | approved | re-scoped to table definition and validation, approved 2026-12-29 (D-738) |

@@ -16,7 +16,7 @@ LOG="$DIR/decisions.log"
 IDS=(A-260 A-262 A-263)
 declare -A SUMMARY=(
   [A-260]='IF-104 v4: trust route, step_trust, the real changed_since_trusted mark and the stored reason (joint amendment, G-V4.GRAPHAPI.CODE)'
-  [A-262]='IF-203 v6: the step trust services (core module step_trust, StepTrust), golden 18 and 19, TC-IF-203-023 and 024'
+  [A-262]='IF-203 v6: step trust, the library operations put_step_trust and step_trust_history and the Toolbox methods trust_step, untrust_step, step_trust, changed_since_trusted, run_check; golden 18 and 19, TC-IF-203-023 and 024'
   [A-263]='IF-302 v17: the record table step_trust (the owner'"'"'s trust in a code step), golden 7, TC-IF-302-016 and 017'
 )
 
