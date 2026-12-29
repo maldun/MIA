@@ -246,12 +246,12 @@
 ### REQ-CODE-017 – The trust route
 - Level: low   Subject: API and accounts
 - Group: TR
-- Text: The API and accounts shall offer the owner a route to trust a code step and to take trust back, and answer a request from another account with the refusal of the owner rule.
+- Text: The API and accounts shall offer the owner a route to trust a code step and to take trust back.
 - Rationale: D-723; IF-104 amended (A-260)
 - Parent: HR-001
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the owner's POST trusts the step; a second account gets the refusal; an Origin guard as for the other writes (exact)
+- Acceptance criterion: the owner's POST trusts the step and the owner's take-back route removes it; a second account gets the refusal of REQ-CODE-002; an Origin guard as for the other writes (exact)
 - Verified by: (test spec, step 3)
 - Status: Draft
 - History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new

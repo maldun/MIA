@@ -22,3 +22,8 @@
 | REQ-CODE-015 | requirement | a080d6172806 | maldun (owner) | 2026-12-29 | approved | group MK, item by item, 2026-12-29; 014 criterion extended before the verdict |
 | REQ-CODE-016 | requirement | 6c4ae40f57f5 | maldun (owner) | 2026-12-29 | approved | group MK, item by item, 2026-12-29; 014 criterion extended before the verdict |
 | group:MK | group | 5d57b37a98cb | maldun (owner) | 2026-12-29 | approved | all three members approved |
+| REQ-CODE-017 | requirement | 7d08dae12ccf | maldun (owner) | 2026-12-29 | approved | group TR, item by item, 2026-12-29; 017 refusal clause moved to REQ-CODE-002 before the verdict |
+| REQ-CODE-018 | requirement | 645cf5092690 | maldun (owner) | 2026-12-29 | approved | group TR, item by item, 2026-12-29; 017 refusal clause moved to REQ-CODE-002 before the verdict |
+| REQ-CODE-019 | requirement | d10e34c93039 | maldun (owner) | 2026-12-29 | approved | group TR, item by item, 2026-12-29; 017 refusal clause moved to REQ-CODE-002 before the verdict |
+| REQ-CODE-020 | requirement | 0e266053003c | maldun (owner) | 2026-12-29 | approved | group TR, item by item, 2026-12-29; 017 refusal clause moved to REQ-CODE-002 before the verdict |
+| group:TR | group | 46ec57e8c2d3 | maldun (owner) | 2026-12-29 | approved | all four members approved |
