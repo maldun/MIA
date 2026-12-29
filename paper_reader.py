@@ -15,8 +15,10 @@ import time
 
 try:
     from .pdf_text import pdf_to_text
+    from .review_constants import DOCLING_HEALTH_TIMEOUT, CHARS_PER_TOKEN, PART_SHARE_DIVISOR
 except ImportError:  # used as plain script / in tests
     from pdf_text import pdf_to_text
+    from review_constants import DOCLING_HEALTH_TIMEOUT, CHARS_PER_TOKEN, PART_SHARE_DIVISOR
 
 DOCLING_URL = "http://localhost:5001"
 SMALL_CAPS = re.compile(r"\b([A-Z]) ([A-Z]{2,})\b")          # pdftotext writes the small caps of IEEE headings as "C ONCLUSION"
@@ -108,12 +110,12 @@ def cut(text):
 def count_tokens(text):
     """an estimate, three characters per token: PDF text with numbers and symbols has fewer characters per token than prose, so this errs on the
     side of too many tokens and the parts stay inside the context"""
-    return math.ceil(len(text) / 3)
+    return math.ceil(len(text) / CHARS_PER_TOKEN)
 
 
 def split_parts(text, context_tokens):
     """parts of whole paragraphs with at most a quarter of the context in tokens; a paragraph over the limit is cut at words"""
-    limit = max(1, context_tokens // 4)
+    limit = max(1, context_tokens // PART_SHARE_DIVISOR)
     parts, current = [], []
     for paragraph in (p for p in re.split(r"\n\s*\n", text) if p.strip()):
         pieces = [paragraph]
@@ -140,7 +142,7 @@ def _url():
     return os.environ.get("MIA_DOCLING_URL", DOCLING_URL).rstrip("/")
 
 
-def docling_available(session=None, timeout=2):
+def docling_available(session=None, timeout=DOCLING_HEALTH_TIMEOUT):
     """True if the docling-serve instance answers its health endpoint; False when it is unreachable"""
     try:
         if session is None:
