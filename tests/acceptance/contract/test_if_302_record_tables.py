@@ -260,5 +260,36 @@ class RecordTablesContract(unittest.TestCase):
         self.assertEqual(answer, {"rule": "schema", "detail": "n"})
 
 
+    @mark.req("IF-302", "REQ-CODE-001", "REQ-CODE-019")
+    @each_provider(IF)
+    def test_step_trust_is_a_versioned_record_that_a_move_copies(self, tables):
+        """TC-IF-302-016 (v17, A-263) golden 7: `step_trust` is versioned and not deletable (so a whole-store move copies it and the earlier records stay); a record needs fingerprint, by and time.
+        Example: {"fingerprint": "9f2c", "by": "anna", "time": "2026-12-29T10:00:00"} -> None; without `by` -> {"rule": "schema", "detail": "by"}."""
+        # Given a valid step trust record
+        doc = {"fingerprint": "9f2c", "by": "anna", "time": "2026-12-29T10:00:00"}
+        # When the table is defined and the record validated, also with an extra field
+        # Then it is versioned, not deletable, and valid; the set of deletable tables has not changed
+        self.assertEqual(tables.definitions()["step_trust"], {"versioned": True, "deletable": False})
+        self.assertIsNone(tables.validate("step_trust", doc))
+        self.assertIsNone(tables.validate("step_trust", dict(doc, note="kept")))
+        self.assertEqual({t for t, d in tables.definitions().items() if d["deletable"]}, {"history", "memory", "tasks", "memos", "skill_runs"})
+        # And a missing field is rule schema naming it
+        for field in doc:
+            self.assertEqual(tables.validate("step_trust", {k: v for k, v in doc.items() if k != field}), {"rule": "schema", "detail": field}, field)
+
+    @mark.req("IF-302", "REQ-CODE-004")
+    @each_provider(IF)
+    def test_trust_taken_back_is_a_record_with_no_fingerprint(self, tables):
+        """TC-IF-302-017 (v17, A-263) golden 7: a record with fingerprint null (the owner took the trust back) is valid; an empty or non-text fingerprint, an empty `by` or `time` is rule schema naming the field.
+        Example: {"fingerprint": None, "by": "anna", "time": "2026-12-29T11:00:00"} -> None; {"fingerprint": "", ...} -> {"rule": "schema", "detail": "fingerprint"}."""
+        # Given a record that takes trust back
+        back = {"fingerprint": None, "by": "anna", "time": "2026-12-29T11:00:00"}
+        # When it is validated
+        # Then it is valid
+        self.assertIsNone(tables.validate("step_trust", back))
+        # And a bad fingerprint, by or time is rule schema naming that field
+        for field, bad in (("fingerprint", ""), ("fingerprint", 5), ("by", ""), ("by", None), ("time", ""), ("time", 12)):
+            self.assertEqual(tables.validate("step_trust", dict(back, **{field: bad})), {"rule": "schema", "detail": field}, (field, bad))
+
 if __name__ == "__main__":
     unittest.main()

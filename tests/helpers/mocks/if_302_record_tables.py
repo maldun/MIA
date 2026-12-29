@@ -1,4 +1,4 @@
-"""Mock of IF-302 v16, record table definitions and validation (protected; v16, A-241: `graph_changes` of kind `migrate`). Complexity 1: static definitions and a pure function.
+"""Mock of IF-302 v17, record table definitions and validation (protected; v16, A-241: `graph_changes` of kind `migrate`; v17, A-263: `step_trust`). Complexity 1: static definitions and a pure function.
 It stores nothing. The real schemas are written in N-3.3 and tested against the same suite."""
 
 DEFINITIONS = {
@@ -16,12 +16,14 @@ DEFINITIONS = {
     "snapshots": {"versioned": True, "deletable": False},      # v14 (amendment A-161): a named snapshot of the skill set, record id = its name
     "current_versions": {"versioned": True, "deletable": False},      # v13 (amendment A-121): the current-version pointer of an item, record id <kind>/<id>
     "arrangements": {"versioned": True, "deletable": False},      # v15 (amendment A-172): the saved arrangement of a graph, record id = the graph ID
+    "step_trust": {"versioned": True, "deletable": False},      # v17 (amendment A-263): the owner's trust in a code step, record id <graph ID>/<step ID>
     "graph_changes": {"versioned": True, "deletable": False},      # v15 (amendment A-172): the record of changes of a graph version, record id <graph ID>/<version>, written once
 }
 REQUIRED = {"skill_runs": ("run", "skill", "skill_version", "account", "started", "state"), "reports": ("task", "skill", "skill_version", "question", "account", "model_pin", "report"), "workflow_meta": ("status",), "cases": ("question", "answer", "status"), "behaviours": ("name", "net", "votes"),"memory": ("text", "source"), "votes": ("user", "subject", "category", "value"), "tasks": ("text",), "memos": ("text",),
             "runs": ("workflow", "workflow_version", "model_pin", "benchmark_version"),
             "transform_meta": ("trust", "lifecycle"), "transforms": ("id", "version"), "current_versions": ("version",), "snapshots": ("name", "time", "author", "items", "pins"),
-            "arrangements": ("graph", "positions"), "graph_changes": ("graph", "version", "from_version", "kind", "entries")}
+            "arrangements": ("graph", "positions"), "graph_changes": ("graph", "version", "from_version", "kind", "entries"),
+            "step_trust": ("fingerprint", "by", "time")}
 CATEGORIES = ("answer_quality", "reactions", "character_behaviour", "service")
 MEMORY_FIELDS = {"kind": ("fact", "preference", "commitment"), "status": ("active", "replaced")}      # v2 (amendment A-10): optional, checked when present
 TRANSFORM_META_FIELDS = {"trust": ("untrusted", "trusted"), "lifecycle": ("draft", "tested", "retired")}      # v10 (amendment A-110): exact values, the optional fields are free
@@ -77,6 +79,12 @@ class RecordTablesMock:
             places = doc["positions"]
             if not isinstance(places, dict) or not all(isinstance(xy, dict) and all(type(xy.get(k)) is int for k in ("x", "y")) for xy in places.values()):
                 return {"rule": "schema", "detail": "positions"}
+        if table == "step_trust":      # v17 (A-263): fingerprint a non-empty text or None (trust taken back), by and time non-empty texts; other fields are kept
+            if doc["fingerprint"] is not None and (not isinstance(doc["fingerprint"], str) or not doc["fingerprint"]):
+                return {"rule": "schema", "detail": "fingerprint"}
+            for field in ("by", "time"):
+                if not isinstance(doc[field], str) or not doc[field]:
+                    return {"rule": "schema", "detail": field}
         if table == "graph_changes":      # v15 (A-172): the record of a version; entries are kept as given (IF-104 v2 defines them)
             if not isinstance(doc["graph"], str) or not doc["graph"]:
                 return {"rule": "schema", "detail": "graph"}
