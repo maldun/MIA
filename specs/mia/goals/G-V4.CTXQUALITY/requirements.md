@@ -829,7 +829,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-API-107 – An ID or kind the store cannot keep is refused
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
 - Group: NG
-- Text: If the ID sent to the create route is empty, longer than 64 characters or holds a slash or "..", BackendGraphApi shall answer 422 invalid with detail id and change nothing.
+- Text: If the ID sent to the create route is empty, longer than 64 characters or holds a slash or "..", then BackendGraphApi shall answer 422 invalid with detail id and change nothing.
 - Rationale: FB-024, THR-011 spirit: the ID becomes a file name in the files store and a path in the routes; 64 characters is the proposal of this draft (the store's own limit is to be checked in the HLS)
 - Parent: FB-024
 - Priority: Should
@@ -855,7 +855,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-API-109 – The empty graph passes the rules of its kind
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
 - Group: NG
-- Text: If the kind sent to the create route is not editable, or its empty graph breaks a rule or the record check, BackendGraphApi shall answer as a save does and store nothing.
+- Text: If the kind sent to the create route is not editable, or its empty graph breaks a rule or the record check, then BackendGraphApi shall answer as a save does and store nothing.
 - Rationale: FB-024: one set of rules for every way a graph version comes in; whether an empty workflow graph passes is for the rules to say, not for this route (open point Q-1 of the plan notes)
 - Parent: FB-024
 - Priority: Should
@@ -920,7 +920,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-GA-223 – A refusal is said in the form
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: NG
-- Text: If the create route refuses, GraphApp shall say the reason in words in the new graph form and keep what the owner typed.
+- Text: If the create route refuses, then GraphApp shall say the reason in words in the new graph form and keep what the owner typed.
 - Rationale: FB-024: a refusal is not a silent no-op
 - Parent: FB-024
 - Priority: Should
