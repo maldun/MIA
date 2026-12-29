@@ -5,11 +5,13 @@ Extends `if_104_v3_graph_api.GraphApiV3Mock` with what v4 adds (`contracts/IF-10
   record check as a save does); the record of changes holds one `editor` item with no entries and `from_version` `null`;
 - the key `limits` of route 1 (`label_chars`, 50 unless a test sets `self.limits`), and the ID limit (64) as `self.limits["id_chars"]`.
 
-Fidelity (beyond the v3 mock's): the ID rule is the contract's four conditions (not a text, empty or longer than the limit, a slash, `.` or `..`);
+Fidelity (beyond the v3 mock's): the ID rule is the contract's (A-408): a text of 1 to the limit characters of `A-Z a-z 0-9 . - _ :`, not `.` or `..`;
 a test may add a kind to `self.registry` and `self.profiles` (as TC-API-073 does) to see the rules refusal; the real backend reads the two limits
 from its options, the mock from `self.limits` (the contract suite uses the defaults only; the options are checked by TC-API-105).
 Test setup (not routes): as v3.
 """
+import re
+
 try:
     from .errors import ApiError
     from .if_104_v3_graph_api import GraphApiV3Mock, _keepable
@@ -17,6 +19,8 @@ except ImportError:
     from errors import ApiError
     from if_104_v3_graph_api import GraphApiV3Mock, _keepable
 
+# A-408 (D-1084): the safe character set; fullmatch, as "$" would let a trailing newline through
+ID_PATTERN = re.compile(r"[A-Za-z0-9._:-]+")
 DEFAULT_LIMITS = {"label_chars": 50, "id_chars": 64}
 
 
@@ -32,8 +36,8 @@ class GraphApiV4Mock(GraphApiV3Mock):
         return out
 
     def _id_refused(self, graph_id):
-        return (not isinstance(graph_id, str) or not graph_id or len(graph_id) > self.limits["id_chars"]
-                or "/" in graph_id or graph_id in (".", ".."))
+        return (not isinstance(graph_id, str) or not ID_PATTERN.fullmatch(graph_id) or len(graph_id) > self.limits["id_chars"]
+                or graph_id in (".", ".."))
 
     def create(self, session, graph_id, kind, description=None):
         """POST /api/v2/graphs: the guards of a write route, then the ID, the kind, the ID in use, the rules and the record check"""

@@ -855,15 +855,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-API-107 – An ID or kind the store cannot keep is refused
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
 - Group: NG
-- Text: If the ID sent to the create route is not a text, empty, longer than the ID limit, or holds a slash, "." or "..", then BackendGraphApi shall answer 422 invalid and change nothing.
-- Rationale: FB-024, THR-011 spirit: the ID becomes a file name in the files store and a path in the routes; the limit is the setting graph_id_max_chars of REQ-API-111, default 64 (owner 2026-12-29: no hard limits in code)
+- Text: If the ID sent to the create route is not a text of 1 to the ID limit characters, each one of the ASCII letters, digits, dot, dash, underscore and colon, or is "." or "..", then BackendGraphApi shall answer 422 invalid and change nothing.
+- Rationale: FB-024, THR-011 spirit: the ID becomes a file name in the files store (quote(id, safe="") + ".json", at most 255 bytes) and a path in the routes; a safe character set leaves no gap in the stores: a non-ASCII ID can exceed the file-name limit (a 500 instead of a refusal), a NUL breaks PostgreSQL text and a lone surrogate breaks the encoder (D-1084); the limit is the setting graph_id_max_chars of REQ-API-111, default 64 (owner 2026-12-29: no hard limits in code)
 - Parent: FB-024
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: with the default limit of 64: IDs "", "a/b", ".", "..", "x/..", the number 123 and a 65-character ID each answer 422 invalid with detail id and write nothing, and a 64-character ID of letters, digits, dots and dashes and the ID "a..b" are accepted; with graph_id_max_chars set to 20 a 21-character ID is refused and a 20-character one accepted (exact)
+- Acceptance criterion: with the default limit of 64: IDs "", "a/b", ".", "..", "x/..", "a b", " ", "ä", an ID with a NUL, an ID that is the lone surrogate U+D800, the number 123 and a 65-character ID each answer 422 invalid with detail id and write nothing, and a 64-character ID of letters, digits, dots and dashes, "a..b", "a_b" and "a:b" are accepted; with graph_id_max_chars set to 20 a 21-character ID is refused and a 20-character one accepted (exact)
 - Verified by: TC-API-104
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; 2026-12-29 (A-400 draft): the single dot and a non-text ID added to the refused IDs, "a..b" named as accepted (a path part "." would be the folder itself); back to review; Approved in batch in Emacs on 2026-12-29
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; 2026-12-29 (A-400 draft): the single dot and a non-text ID added to the refused IDs, "a..b" named as accepted (a path part "." would be the folder itself); back to review; Approved in batch in Emacs on 2026-12-29; 2026-12-29 (A-408): the rule is a safe character set (D-1084), revised by A-408; Status for the owner to set
 
 ### REQ-API-108 – Create is an owner action
 - Level: low   Subject: BackendGraphApi   Node: N-2.1

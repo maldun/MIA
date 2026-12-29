@@ -129,13 +129,13 @@ class GraphApiV4Contract(unittest.TestCase):
     @each_store
     def test_create_refusals_write_nothing_and_come_in_the_contracts_order(self, api):
         """TC-IF-104-37 golden 19: a bad ID, an unknown kind, a guest and no session are refused, in the order of the contract, and write nothing.
-        Example: ".." is 422 invalid (id), also with the kind plan; "a..b" and 64 times a are created; ben gets 403 not_owner."""
+        Example: ".." is 422 invalid (id), also with the kind plan; "a b", "ä", a NUL and a lone surrogate are refused too; "a..b", "a_b", "a:b" and 64 times a are created; ben gets 403 not_owner."""
         # Given the golden store, anna the owner, ben the guest
         golden_store(api)
         anna, ben = api.login("anna", "pw-anna"), api.login("ben", "pw-ben")
         before = ids_of(api, anna)
-        # When anna posts each bad ID with the kind context
-        bad = ["", "a/b", ".", "..", "x/..", "a" * 65, 123]
+        # When anna posts each bad ID with the kind context (A-408: outside the safe character set too: a space, non-ASCII, a NUL, a lone surrogate)
+        bad = ["", "a/b", ".", "..", "x/..", "a b", " ", "\u00e4", "a\x00b", "\ud800", "a" * 65, 123]
         refused = [error_of(lambda g=g: api.create(anna, g, "context"), "ID %r" % (g,)) for g in bad]
         # Then each is 422 invalid with detail id
         for err, g in zip(refused, bad):
@@ -157,11 +157,12 @@ class GraphApiV4Contract(unittest.TestCase):
         self.assertEqual([guest.status, guest.code, nobody.status, nobody.code], [403, "not_owner", 401, "unauthenticated"])
         # And nothing was written: the list is as before
         self.assertEqual(ids_of(api, anna), before)
-        # When anna posts the IDs on the edge that are allowed: 64 times a, and a..b
-        edge = [answer_of(lambda g=g: api.create(anna, g, "context"), "ID %r" % g) for g in ("a" * 64, "a..b")]
-        # Then both are created as version 1 (64 characters is not longer than the limit 64; a..b holds no part ".." and no slash)
-        self.assertEqual([e["version"] for e in edge], [1, 1])
-        self.assertEqual(sorted(ids_of(api, anna)), sorted(before + ["a" * 64, "a..b"]))
+        # When anna posts the IDs on the edge that are allowed: 64 times a, a..b, a_b and a:b
+        allowed = ["a" * 64, "a..b", "a_b", "a:b"]
+        edge = [answer_of(lambda g=g: api.create(anna, g, "context"), "ID %r" % g) for g in allowed]
+        # Then all are created as version 1 (64 characters is not longer than the limit 64; each holds only letters, digits, dot, dash, underscore, colon)
+        self.assertEqual([e["version"] for e in edge], [1] * len(allowed))
+        self.assertEqual(sorted(ids_of(api, anna)), sorted(before + allowed))
 
     @mark.req("IF-104", "REQ-API-112")
     @each_store

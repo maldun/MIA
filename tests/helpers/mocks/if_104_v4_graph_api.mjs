@@ -1,7 +1,7 @@
 // Mock of IF-104 v4, create a graph and the limits for the page (protected, amendment A-400; the v3 mock stays unchanged beside it).
 // Twin of if_104_v4_graph_api.py: GraphApiV3Mock plus route 15 `create` (POST /api/v2/graphs: the guards of a write route, then the ID, the kind,
 // the ID in use, the rules and the record check, as the contract orders them) and the key `limits` of route 1 (`label_chars`, 50 unless a test sets
-// `limits`). The ID is refused when it is not a text, empty, longer than `limits.id_chars` (64), has a slash, or is `.` or `..`.
+// `limits`). The ID is refused when it is not a text, empty, longer than `limits.id_chars` (64), has a character outside `A-Z a-z 0-9 . - _ :` (A-408), or is `.` or `..`.
 // A test may add a kind to `registry` and `profiles` to see the rules refusal. The record of changes of the new graph holds one `editor` item with
 // no entries and `from_version` `null`.
 import { GraphApiV3Mock, recordRefusal, reportOf } from './if_104_v3_graph_api.mjs';
@@ -37,7 +37,7 @@ export class GraphApiV4Mock extends GraphApiV3Mock {
   }
 
   _idRefused(id) {
-    return typeof id !== 'string' || id === '' || id.length > this.limits.id_chars || id.includes('/') || id === '.' || id === '..';
+    return typeof id !== 'string' || id === '' || id.length > this.limits.id_chars || !/^[A-Za-z0-9._:-]+$/.test(id) || id === '.' || id === '..';
   }
 
   _create(user, body) {

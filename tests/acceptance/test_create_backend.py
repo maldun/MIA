@@ -123,18 +123,20 @@ class CreateGraph(unittest.TestCase):
         # Then it is 409 graph_exists and tester1 keeps version 1 and its content
         self.assertEqual(error_of(again)[:2], (409, "graph_exists"))
         self.assertEqual(call(owner, "GET", "/api/v2/graphs/tester1")[1], shown)
-        # When the owner posts the IDs that cannot be kept: empty, with a slash, "..", "x/.." and 65 characters
-        bad = ["", "a/b", "..", "x/..", "a" * 65]
+        # When the owner posts the IDs that cannot be kept: empty, with a slash, "..", "x/..", 65 characters, and (A-408, D-1084) outside the safe
+        # character set: a space, non-ASCII, a NUL and a lone surrogate (the test client sends it as the JSON escape)
+        bad = ["", "a/b", "..", "x/..", "a" * 65, "a b", "\u00e4", "a\x00b", "\ud800", "\u00e4" * 64]
         refused = [error_of(create(owner, g, "context")) for g in bad]
         # Then each is 422 invalid with detail id, and nothing was written
         self.assertEqual(refused, [(422, "invalid", "id")] * len(bad))
         self.assertEqual(stored_ids(owner), sorted(before + ["tester1"]))
-        # When the owner posts a 64-character ID of letters, digits, dots and dashes, and "a..b"
+        # When the owner posts a 64-character ID of letters, digits, dots and dashes, "a..b", "a_b" and "a:b"
         edge_id = ("ab1.-" * 13)[:64]
         self.assertEqual((len(edge_id), ".." in edge_id), (64, False))
-        edge = [create(owner, g, "context") for g in (edge_id, "a..b")]
-        # Then both are created as version 1 (64 characters is not longer than the limit 64; "a..b" holds no part "..")
-        self.assertEqual(edge, [(200, {"graph": edge_id, "kind": "context", "version": 1}), (200, {"graph": "a..b", "kind": "context", "version": 1})])
+        allowed = [edge_id, "a..b", "a_b", "a:b"]
+        edge = [create(owner, g, "context") for g in allowed]
+        # Then all are created as version 1 (64 characters is not longer than the limit 64; "a..b" holds no part "..")
+        self.assertEqual(edge, [(200, {"graph": g, "kind": "context", "version": 1}) for g in allowed])
         # When tester1 is saved with expected_version 1 and posted a third time
         body = {"description": "now with text", "nodes": [], "edges": []}
         status, saved = call(owner, "PUT", "/api/v2/graphs/tester1", {"graph": body, "expected_version": 1})

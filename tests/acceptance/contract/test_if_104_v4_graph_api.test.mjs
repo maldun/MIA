@@ -90,8 +90,8 @@ each('TC-IF-104-37 golden 19: a bad ID, an unknown kind, a guest and no session 
   goldenStore(api);
   await login(api, 'anna');
   const before = await ids(api);
-  // When anna posts each bad ID with the kind context
-  const bad = ['', 'a/b', '.', '..', 'x/..', 'a'.repeat(65), 123];
+  // When anna posts each bad ID with the kind context (A-408: outside the safe character set too: a space, non-ASCII, a NUL, a lone surrogate, which JSON carries as the escape "\ud800")
+  const bad = ['', 'a/b', '.', '..', 'x/..', 'a b', ' ', '\u00e4', 'a\u0000b', '\ud800', 'a'.repeat(65), 123];
   for (const id of bad) {
     const refused = await create(api, { id, kind: 'context' });
     // Then each is 422 invalid with detail id
@@ -119,11 +119,13 @@ each('TC-IF-104-37 golden 19: a bad ID, an unknown kind, a guest and no session 
   // And nothing was written: the list is as before
   await login(api, 'anna');
   assert.deepEqual(await ids(api), before);
-  // When anna posts the IDs on the edge that are allowed: 64 times a, and a..b
-  const edge = [await create(api, { id: 'a'.repeat(64), kind: 'context' }), await create(api, { id: 'a..b', kind: 'context' })];
-  // Then both are created as version 1
-  assert.deepEqual(edge.map((e) => [e.status, e.body.version]), [[200, 1], [200, 1]]);
-  assert.deepEqual((await ids(api)).sort(), [...before, 'a'.repeat(64), 'a..b'].sort());
+  // When anna posts the IDs on the edge that are allowed: 64 times a, a..b, a_b and a:b
+  const allowed = ['a'.repeat(64), 'a..b', 'a_b', 'a:b'];
+  const edge = [];
+  for (const id of allowed) edge.push(await create(api, { id, kind: 'context' }));
+  // Then all are created as version 1
+  assert.deepEqual(edge.map((e) => [e.status, e.body.version]), allowed.map(() => [200, 1]));
+  assert.deepEqual((await ids(api)).sort(), [...before, ...allowed].sort());
 });
 
 // mark.req("IF-104", "REQ-API-112")

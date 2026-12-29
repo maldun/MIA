@@ -66,7 +66,7 @@ Draft by the agent, 2026-12-20, from `requirements.md` (REQ-CTQ-001 to 033), `hi
 | Trust rule (REQ-CTQ-027) | 2 and 3 lenient of 20; unrated sample; a correction that moves a verdict from lenient to agreeing | TC-CTQ-013 |
 | Data markers (REQ-CTQ-016) | output without markers; with a closing marker; with both markers twice | TC-CTQ-010 |
 | Pair of rules on one datum | the quote check (012) turns a "covered" into "not covered", which changes the discordant count of the decision rule (019) | TC-CTQ-011, last row |
-| ID rule of the create route (REQ-API-107, 111) | "", 64 and 65 characters, "a/b", "..", "x/..", "a..b" (accepted: no part ".."), the limit set to 20 with 20 and 21 characters, the option at 9 (refused at start) and 10 | TC-API-104, TC-API-105 |
+| ID rule of the create route (REQ-API-107, 111) | "", 64 and 65 characters, "a/b", "..", "x/..", "a b", "ä", a NUL, a lone surrogate (all refused), "a..b", "a_b", "a:b" (accepted), the limit set to 20 with 20 and 21 characters, the option at 9 (refused at start) and 10 | TC-API-104, TC-API-105 |
 | Create and save on one graph (REQ-API-105, REQ-API-106) | create `tester1`, then a save with `expected_version` 1 gives version 2; a second create of `tester1` after that is still 409 and keeps version 2 | TC-API-104 |
 | Two creates of one ID at once (REQ-API-106) | parallel requests for `race1`: one 200, one 409, one version | TC-API-104 |
 | Label limit (REQ-GA-215, 217) | name of exactly the limit, limit + 1, empty, absent; limit 10 with an 11-character name; the same for a relation | TC-GA-214 |
@@ -348,9 +348,9 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the 
 ### TC-API-104 – Create a graph, refuse what must be refused, record it
 - Verifies: REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-110
 - Given: the real backend (IF-104 v4) on the fixture's store with default options; sessions `owner` and `guest`
-- When: `owner` posts `{"id": "tester1", "kind": "context"}` to `/api/v2/graphs`; posts it again; posts the IDs `""`, `"a/b"`, `".."`, `"x/.."`, a 65-character ID, then a 64-character ID of letters, digits, dots and dashes and `"a..b"`; saves `tester1` with `expected_version` 1; posts `race1` twice at once; then `guest` posts `{"id": "g1", "kind": "context"}`, a request without a session posts the same, and one with a foreign `Origin` posts it
+- When: `owner` posts `{"id": "tester1", "kind": "context"}` to `/api/v2/graphs`; posts it again; posts the IDs `""`, `"a/b"`, `".."`, `"x/.."`, `"a b"`, `"ä"`, one with a NUL, the lone surrogate U+D800 (sent as the JSON escape), a 64-times `ä` ID (longer than the files store's file-name limit once quoted) and a 65-character ID, then a 64-character ID of letters, digits, dots and dashes, `"a..b"`, `"a_b"` and `"a:b"`; saves `tester1` with `expected_version` 1; posts `race1` twice at once; then `guest` posts `{"id": "g1", "kind": "context"}`, a request without a session posts the same, and one with a foreign `Origin` posts it
 - Then: the first answer is 200 `{"graph": "tester1", "kind": "context", "version": 1}`; `GET /api/v2/graphs/tester1` returns no steps, no connections and the header `{"categories": [], "relations": []}`; the list names `tester1` with kind `context`, 0 steps and 0 connections; route 7 lists one item for version 1: kind `editor`, author `owner`, `entries: []`
-- And: the second post is 409 `graph_exists` and `tester1` keeps its version and content; the IDs `""`, `"a/b"`, `".."`, `"x/.."` and the 65-character one are each 422 `invalid` with `detail: "id"` and write nothing; the 64-character ID and `"a..b"` are 200 (hand count: 64 characters is not longer than the limit 64; `"a..b"` holds no part `..`)
+- And: the second post is 409 `graph_exists` and `tester1` keeps its version and content; the IDs `""`, `"a/b"`, `".."`, `"x/.."`, `"a b"`, `"ä"`, the NUL one, the lone surrogate, the `ä` one and the 65-character one are each 422 `invalid` with `detail: "id"` and write nothing (no 500); the 64-character ID, `"a..b"`, `"a_b"` and `"a:b"` are 200 (hand count: 64 characters is not longer than the limit 64; `"a..b"` holds no part `..`; each ID holds only letters, digits, dot, dash, underscore and colon)
 - And: after the save, `tester1` is version 2 and a third post of `tester1` is still 409 with version 2 kept; of the two posts for `race1` one is 200 and one is 409 and the graph has version 1
 - And: `guest` gets 403 `not_owner`, no session 401 `unauthenticated`, a foreign `Origin` 403 `bad_origin`; `g1` does not exist afterwards
 
@@ -405,9 +405,9 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the 
 ### TC-IF-104-37 – Contract: refusals and their order (golden 19)
 - Verifies: REQ-API-107, REQ-API-108
 - Given: as TC-IF-104-36, and `ben` the guest
-- When: `anna` posts the IDs "", "a/b", ".", "..", "x/..", 65 times `a` and 123, the kinds `plan`, `nonsense` and 7, the pairs ("..", `plan`) and (`cp2.multi`, `plan`), then the allowed IDs of 64 times `a` and "a..b"; `ben` and a request without a session post a good ID (the JavaScript suite adds a foreign `Origin`)
+- When: `anna` posts the IDs "", "a/b", ".", "..", "x/..", "a b", " ", "ä", one with a NUL, the lone surrogate U+D800 (the JavaScript suite sends it as the JSON escape), 65 times `a` and 123, the kinds `plan`, `nonsense` and 7, the pairs ("..", `plan`) and (`cp2.multi`, `plan`), then the allowed IDs of 64 times `a`, "a..b", "a_b" and "a:b"; `ben` and a request without a session post a good ID (the JavaScript suite adds a foreign `Origin`)
 - Then: the bad IDs are 422 `invalid` with `detail` id; `plan` and `nonsense` are 422 `unknown_kind`; 7 is 422 `invalid` with `detail` kind; the ID is refused before the kind, the kind before an ID in use; `ben` is 403 `not_owner`, no session 401
-- And: nothing is written by a refusal (the list is as before); the two allowed IDs are created as version 1
+- And: nothing is written by a refusal (the list is as before); the four allowed IDs are created as version 1
 
 ### TC-IF-104-38 – Contract: the label limit in route 1 (golden 20)
 - Verifies: REQ-API-112
