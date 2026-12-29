@@ -17,7 +17,7 @@ Written 2026-12-01 at the end of T-09. Slice 1 (after T-07) was not held; its qu
 
 Questions:
 - Q1 (VAL-014): did a document hit the limit of 300 proposals or 600 s? Was that too early, too late, about right?
-- Q2 (VAL-015): relations are kept only when both ends are in the passage or its neighbouring sentences. Did you miss relations you expected? Did any wrong one get through?
+- Q2 (VAL-015): relations are kept only when both ends are in the relation's own quote (REQ-CGB-017, the strict rule of D-872; the neighbouring sentences do not count); a refused one says `relation_ends_not_near_quote`. Did you miss relations you expected? Did any wrong one get through?
 - Q3: was the warning on instruction-like text (if any) right, too eager, missing?
 
 ## Slice 2: the editor and a skill (OC-2, OC-3)
