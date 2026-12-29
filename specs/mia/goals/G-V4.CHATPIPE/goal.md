@@ -29,13 +29,19 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 3. The personal knowledge graph stays out, a goal of its own later.
 4. **Decided 2026-12-29 (D-758):** the persona becomes a context graph with lookup in this goal (spike `goal/v4.ctxquality`, `specs/mia/goals/G-V4.CTXQUALITY/spikes/persona/`, results `result-same-model.md` and `result-payoff.md`), replacing `calibration.txt`. This changes decision 1 of 2026-12-05 (`Communicator` no longer keeps the persona text) and G-V4's "persona out" (FR-5 now partly in G-V4). Explore decides whether it goes into slice 1 or its own slice right after the router; the 31 spike cases are the start of a persona suite, labelled by the owner, holdout split before any prompt.
 
+## Owner's decisions of 2026-12-29 (D-760, D-761; second Explore)
+1. Cut in three parts, each a subgoal with its own record in Plan, after G-V4.GRAPHAPI.CODE: the chat graph (slice 1), the persona graph with live readings, the old runner removed (D-760 (1)).
+2. The chat is a graph stored on its own; its steps and functions are MIA's (IF-407); the core changes only to remove the old runner (D-760 (2)). The choice among kinds of answer: a MIA function and two-way branches (D-760 (3)). The sensor read permission is declared in MIA with a new trust boundary TB-machine (D-760 (4)).
+3. Persona after slice 1, as steps of the chat graph (D-761 (1)); spike cases to the dev split only, a fresh holdout by the owner (D-761 (2)); lookup with embeddings as in the spike (D-761 (3)); living prototype at level MVP, run 01 after the TLS is approved (D-761 (4)).
+4. Top-level spec of this goal: `top-level-spec.md` (FR-143 to FR-151, NFR-043 to NFR-047, STAB-011 to STAB-013); research: `research.md`, which corrects the code references of 2026-12-05 below (the runner and the context reader now live in the core, MIA-Kokoro).
+
 ## Outcome criteria (technology independent, to confirm in Plan)
 | ID | Expected outcome | Derived from |
 |---|---|---|
-| OC-1 | Given a chat message, when MIA answers, then the answer comes in the chat window as it is written, in her voice and with her reactions, and no status card shows for a normal chat turn | owner 2026-12-05 |
-| OC-2 | Given messages of the kinds the owner really sends (greeting, explanation, expression or voice request, question about a run, memory), when MIA answers, then the kind of answer fits the message, and an answer to a question she asked is never taken for a new topic | owner chat log, 62 plain messages |
-| OC-3 | Given a skill file of the chat, when the owner edits it, then the next answer follows the edit without a change of program code | owner 2026-12-05 |
-| OC-4 | Given the owner's confirmed context graph, when a chat answer needs it, then only confirmed items within a stated token share are given to the model, the history never pushes the answer out of the model's window, and the chat records which graph and version it read | FR-41 (via BUILDER), measured overflow risk |
+| OC-1 | Given a chat message, when MIA answers, then the answer comes in the chat window as it is written, in her voice and with her reactions, and no status card shows for a normal chat turn | FR-145 (owner 2026-12-05) |
+| OC-2 | Given messages of the kinds the owner really sends (greeting, explanation, expression or voice request, question about a run, memory), when MIA answers, then the kind of answer fits the message, and an answer to a question she asked is never taken for a new topic | FR-144 (owner chat log, 62 plain messages) |
+| OC-3 | Given a skill file of the chat, when the owner edits it, then the next answer follows the edit without a change of program code | FR-143 (owner 2026-12-05) |
+| OC-4 | Given the owner's confirmed context graph, when a chat answer needs it, then only confirmed items within a stated token share are given to the model, the history never pushes the answer out of the model's window, and the chat records which graph and version it read | FR-146, FR-147, FR-41 (via BUILDER), measured overflow risk |
 
 ## Scope
 | Item | In/Out | Reason |
@@ -87,7 +93,7 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 ## Phases
 | Phase | State | Record or reason |
 |---|---|---|
-| Explore | done (draft) | read-only look 2026-12-05, this record; the owner approves it as the Explore gate |
+| Explore | done (draft), in review | read-only look 2026-12-05; second Explore 2026-12-29 after D-757 and D-758: `questions.md`, `research.md`, `top-level-spec.md`, `architecture.sysml`, prototype run 01 prepared (D-760, D-761); the owner approves the TLS as the Explore gate |
 | Plan | open | after BUILDER merge: requirements, router eval suite, budget check, amendment decision |
 | Implement | open | – |
 | Verify | open | – |
