@@ -829,15 +829,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-API-107 – An ID or kind the store cannot keep is refused
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
 - Group: NG
-- Text: If the ID sent to the create route is empty, longer than the ID limit or holds a slash or "..", then BackendGraphApi shall answer 422 invalid with detail id and change nothing.
+- Text: If the ID sent to the create route is not a text, empty, longer than the ID limit, or holds a slash, "." or "..", then BackendGraphApi shall answer 422 invalid and change nothing.
 - Rationale: FB-024, THR-011 spirit: the ID becomes a file name in the files store and a path in the routes; the limit is the setting graph_id_max_chars of REQ-API-111, default 64 (owner 2026-12-29: no hard limits in code)
 - Parent: FB-024
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: with the default limit of 64: IDs "", "a/b", "..", "x/.." and a 65-character ID each answer 422 invalid with detail id and write nothing, and a 64-character ID of letters, digits, dots and dashes is accepted; with graph_id_max_chars set to 20 a 21-character ID is refused and a 20-character one accepted (exact)
+- Acceptance criterion: with the default limit of 64: IDs "", "a/b", ".", "..", "x/..", the number 123 and a 65-character ID each answer 422 invalid with detail id and write nothing, and a 64-character ID of letters, digits, dots and dashes and the ID "a..b" are accepted; with graph_id_max_chars set to 20 a 21-character ID is refused and a 20-character one accepted (exact)
 - Verified by: TC-API-104
 - Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; 2026-12-29 (A-400 draft): the single dot and a non-text ID added to the refused IDs, "a..b" named as accepted (a path part "." would be the folder itself); back to review
 
 ### REQ-API-108 – Create is an owner action
 - Level: low   Subject: BackendGraphApi   Node: N-2.1

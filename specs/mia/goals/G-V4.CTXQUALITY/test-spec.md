@@ -52,6 +52,9 @@ Draft by the agent, 2026-12-20, from `requirements.md` (REQ-CTQ-001 to 033), `hi
 | TC-GA-214 | REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 (S1b) | page | 1 | `node --test`, fake DOM, JS mock of IF-104 v4 |
 | TC-GA-215 | REQ-GA-219, REQ-GA-220, REQ-GA-221 (S1b) | end-to-end (browser) | 2 | Firefox, real page, real backend |
 | TC-GA-216 | REQ-GA-222 (S1b) | end-to-end (browser) | 2 | Firefox 1280 × 800, real page, real backend |
+| TC-IF-104-36 | REQ-API-105, REQ-API-106, REQ-API-110 (S1b) | contract (IF-104 v4) | 1 and 2 | test, v4 mock, real backend on files and PostgreSQL (amendment A-400) |
+| TC-IF-104-37 | REQ-API-107, REQ-API-108 (S1b) | contract (IF-104 v4) | 1 and 2 | as TC-IF-104-36 |
+| TC-IF-104-38 | REQ-API-112 (S1b) | contract (IF-104 v4) | 1 and 2 | as TC-IF-104-36 |
 
 ## Edge inputs (M39)
 | Rule | Edges checked | Check |
@@ -389,3 +392,23 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the 
 - Then: the actions row and the replay part hold no element `[data-later=EDIT]` or `[data-later=REPLAY]` and no text naming EDIT or REPLAY, and the editor and replay controls are there
 - And: the start-with-input part and the search band each hold exactly one line naming RUN and the later search, and no button, field or link
 - And: the graph list, search band, other things, left column, picture, actions row, history and replay row and status bar are each present and visible by their label, as TC-GA-033 asks
+
+### TC-IF-104-36 – Contract: create an empty graph (golden 18)
+- Verifies: REQ-API-105, REQ-API-106, REQ-API-110
+- Given: the golden store of IF-104 v3 on the v4 mock, and on the real backend over files and PostgreSQL; `anna` the owner
+- When: `anna` creates `tester1` (context) and `fresh.wf` (workflow, with a description), reads, lists and asks for the changes of `tester1`, posts `tester1` and `cp2.multi` again, saves `tester1` with a new description and posts it a third time
+- Then: version 1 each; `tester1` has no steps, no connections, `categories` and `relations` `[]`; the list shows kind `context` and zero counts; the record has one `editor` item with no entries and no `from_version`
+- And: both repeated posts are 409 `graph_exists` and keep their versions (`cp2.multi` 4, `tester1` 1, then 2 after the save)
+
+### TC-IF-104-37 – Contract: refusals and their order (golden 19)
+- Verifies: REQ-API-107, REQ-API-108
+- Given: as TC-IF-104-36, and `ben` the guest
+- When: `anna` posts the IDs "", "a/b", ".", "..", "x/..", 65 times `a` and 123, the kinds `plan`, `nonsense` and 7, the pairs ("..", `plan`) and (`cp2.multi`, `plan`), then the allowed IDs of 64 times `a` and "a..b"; `ben` and a request without a session post a good ID (the JavaScript suite adds a foreign `Origin`)
+- Then: the bad IDs are 422 `invalid` with `detail` id; `plan` and `nonsense` are 422 `unknown_kind`; 7 is 422 `invalid` with `detail` kind; the ID is refused before the kind, the kind before an ID in use; `ben` is 403 `not_owner`, no session 401
+- And: nothing is written by a refusal (the list is as before); the two allowed IDs are created as version 1
+
+### TC-IF-104-38 – Contract: the label limit in route 1 (golden 20)
+- Verifies: REQ-API-112
+- Given: as TC-IF-104-36 with the default options
+- When: `anna` and `ben` ask route 1
+- Then: each answer has exactly `user`, `owner` and `limits`, and `limits` is `{"label_chars": 50}`

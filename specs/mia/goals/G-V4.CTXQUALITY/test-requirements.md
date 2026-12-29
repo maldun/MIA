@@ -289,3 +289,15 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Verified by: the amendment record and the red-run list in Verify
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
+
+### TR-CTQ-026 – The IF-104 v4 contract suite on every side
+- Applies to: TC-IF-104-36, TC-IF-104-37, TC-IF-104-38
+- Requirement: REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-110, REQ-API-112
+- Group: setup
+- Kind: setup
+- Text: Each case shall run on the v4 mock, on the real provider over HTTP on the file store and on a throw-away PostgreSQL 16 database, as TR-EDIT-003 states for v3; the mock counts only while the real variants are green, and the real variants shall fail with the missing route (405) or the missing key before the backend is built.
+- Rationale: the mock is only as good as its contract suite (decomposition rule); the page checks of TR-CTQ-021 rest on it
+- Credibility aspect: stand-in fidelity
+- Verified by: the three variants of each case in the red run and in Verify
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (A-400); Draft for the owner's review
