@@ -21,6 +21,9 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 | 7 | SS | Shared search steps: keyword with the core concept, two OpenAlex searches, snowball, order, screening limit (HR-030, HR-031, D-1017; proposed with A-342) | REQ-CTQ-054, REQ-CTQ-034, REQ-CTQ-035, REQ-CTQ-036, REQ-CTQ-037, REQ-CTQ-038, REQ-CTQ-039, REQ-CTQ-040, REQ-CTQ-041, REQ-CTQ-042 | discuss – changes what every review finds |
 | 8 | RD | Shared reader: Docling, fallback, cutter rules, texts without headings (FR-128, D-1016; proposed with A-342) | REQ-CTQ-043, REQ-CTQ-044, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048, REQ-CTQ-049 | accept – checked on the owner-checked expected values of 20 papers |
 | 9 | OA | OpenAlex access with the owner's key and its budget (proposed with A-342) | REQ-CTQ-050, REQ-CTQ-051, REQ-CTQ-052, REQ-CTQ-053 | discuss – where a secret lives |
+| 10 | NG | S1b: create a graph: the route, its refusals, its record, the button and the form (FB-024) | REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-109, REQ-API-110, REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223 | discuss – a new route of IF-104 (amendment) and what the owner clicks |
+| 11 | LB | S1b: names, state and relations on the picture (FB-027) | REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 | discuss – what the owner sees (30 characters is a guess) |
+| 12 | ED | S1b: moving and connecting in edit mode, the later lines (FB-029, FB-031) | REQ-GA-219, REQ-GA-220, REQ-GA-221, REQ-GA-222 | discuss – changes a finished gesture and protected checks |
 
 ### REQ-CTQ-001 – Record a corpus once
 - Level: low   Subject: ReviewComparison
@@ -796,3 +799,237 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verified by: TC-CTQ-018
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-20, new; with A-342 (D-1017), installed 2026-12-20; open requirement (D-1018): improvements by change-log line; Approved confirmed in Emacs on 2026-12-20; 2026-12-29: moved from group SS to OA (SS had 11 items; owner's verdict choice, Plan review)
+
+### REQ-API-105 – Create an empty graph
+- Level: low   Subject: BackendGraphApi   Node: N-2.1
+- Group: NG
+- Text: When the owner sends a new graph's ID and kind, BackendGraphApi shall store an empty graph of that kind as version 1 and answer with its ID, kind and version.
+- Rationale: FB-024: the builder needs a context graph to build into, and only a script with store access could make one; the route is IF-104's new row 15
+- Parent: FB-024
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: POST /api/v2/graphs with {"id": "tester1", "kind": "context"} as owner answers 200 {"graph": "tester1", "kind": "context", "version": 1}; GET /api/v2/graphs/tester1 then returns no steps, no connections and the header {"categories": [], "relations": []}; the list (route 3) names it with kind context, 0 steps, 0 connections (exact)
+- Verified by: TC-API-104
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-API-106 – An ID in use is refused
+- Level: low   Subject: BackendGraphApi   Node: N-2.1
+- Group: NG
+- Text: If the ID sent to the create route is the ID of a stored graph, then the backend shall answer 409 graph_exists and change nothing.
+- Rationale: FB-024: creating must never overwrite or add a version to a graph that is there (a save does that)
+- Parent: FB-024
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: POST /api/v2/graphs {"id": "cp2.multi", "kind": "workflow"} answers 409 {"error": "graph_exists"}; cp2.multi keeps its version and content; two parallel creates of one new ID give one 200 and one 409 (exact)
+- Verified by: TC-API-104
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-API-107 – An ID or kind the store cannot keep is refused
+- Level: low   Subject: BackendGraphApi   Node: N-2.1
+- Group: NG
+- Text: If the ID sent to the create route is empty, longer than 64 characters or holds a slash or "..", BackendGraphApi shall answer 422 invalid with detail id and change nothing.
+- Rationale: FB-024, THR-011 spirit: the ID becomes a file name in the files store and a path in the routes; 64 characters is the proposal of this draft (the store's own limit is to be checked in the HLS)
+- Parent: FB-024
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: IDs "", "a/b", "..", "x/.." and a 65-character ID each answer 422 invalid with detail id and write nothing; a 64-character ID of letters, digits, dots and dashes is accepted (exact)
+- Verified by: TC-API-104
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-API-108 – Create is an owner action
+- Level: low   Subject: BackendGraphApi   Node: N-2.1
+- Group: NG
+- Text: BackendGraphApi shall require the owner's session and a page Origin for the create route, as for the other write routes of IF-104.
+- Rationale: IF-104 v2 rows: 401 unauthenticated, 403 not_owner, 403 bad_origin apply to every route that changes something
+- Parent: FB-024
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: without a session the route answers 401 unauthenticated, as a guest 403 not_owner, with a foreign Origin 403 bad_origin; no graph exists afterwards (exact)
+- Verified by: TC-API-104
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-API-109 – The empty graph passes the rules of its kind
+- Level: low   Subject: BackendGraphApi   Node: N-2.1
+- Group: NG
+- Text: If the kind sent to the create route is not editable, or its empty graph breaks a rule or the record check, BackendGraphApi shall answer as a save does and store nothing.
+- Rationale: FB-024: one set of rules for every way a graph version comes in; whether an empty workflow graph passes is for the rules to say, not for this route (open point Q-1 of the plan notes)
+- Parent: FB-024
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: kind "plan" (unknown) answers 422 unknown_kind and kind "nonsense" the same; for a kind whose empty graph breaks a rule the answer is route 8's rule report for the empty body with 422 rules_broken; creating a graph of kind context gives 200; none of the refused ones leaves a graph (exact, with the rules of the test store)
+- Verified by: TC-API-105
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-API-110 – Creation is in the record of changes
+- Level: low   Subject: BackendGraphApi   Node: N-2.1
+- Group: NG
+- Text: When the create route stores a graph, the backend shall list its version 1 in the record of changes as kind editor, authored by the account, with no entries.
+- Rationale: FB-024, D-435: a record is written for every new version; the history page must not show a hole
+- Parent: FB-024
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: after creating tester1 route 7 lists one item: version 1, kind editor, author the account, entries [] (exact)
+- Verified by: TC-API-104
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-212 – New graph button
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: NG
+- Text: While the owner is logged in and only then, GraphApp shall show a "New graph" button beside the graph list that opens a form.
+- Rationale: FB-024, the owner's request for a "create new graph" button; the actions row and the list are the owner's tools (REQ-GA-013 keeps no dead buttons: it does something)
+- Parent: FB-024
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: in Firefox the owner sees the button in the graph list area and a click opens the form; a guest sees no such button (exact)
+- Verified by: TC-GA-213
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-213 – New graph form
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: NG
+- Text: The new graph form of GraphApp shall ask for an ID, a kind of those route 12 names as editable, and an optional description.
+- Rationale: FB-024; the kinds come from the backend, the page keeps no list of its own (REQ-GA-052's page-side table is only for looks)
+- Parent: FB-024
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: the kind choice lists workflow and context after route 12's answer and no other; with an empty ID the form sends nothing and says that an ID is needed; with ID tester1 and kind context one request goes out (exact)
+- Verified by: TC-GA-213
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-214 – After creating: the graph is opened
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: NG
+- Text: When the create route answers 200, GraphApp shall refresh the graph list and open the new graph.
+- Rationale: FB-024: the owner can go straight to "Build from file" in the editor of the new graph (D-534 (4))
+- Parent: FB-024
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: creating tester1 lists it, selects it and draws the empty picture (exact)
+- Verified by: TC-GA-213
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-223 – A refusal is said in the form
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: NG
+- Text: If the create route refuses, GraphApp shall say the reason in words in the new graph form and keep what the owner typed.
+- Rationale: FB-024: a refusal is not a silent no-op
+- Parent: FB-024
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: creating cp2.multi again shows that a graph with this ID exists, in the form, with ID and kind still filled, and nothing is changed; a refusal of the rules shows the rule's text (exact)
+- Verified by: TC-GA-213
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024), split from REQ-GA-214; Draft for the owner's review
+
+### REQ-GA-215 – An item shows its name
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: LB
+- Text: GraphApp shall label each step of a context graph with its name, shortened after 30 characters with an ellipsis, above its category; a step without a name keeps its ID as the name.
+- Rationale: FB-027, confirmed by the owner in slice 2 (Q6): "one should see the name instead of the identifier"; 30 characters is a proposal that the owner's look settles; workflow graphs keep their labels; REQ-GA-029 holds for names (plain text)
+- Parent: FB-027
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: item tester1/…n6 with name "Jonathan Cefalu" is labelled "Jonathan Cefalu" over "Item"; a 40-character name shows its first 29 characters and an ellipsis; a step without name shows its ID; a step of a workflow graph is labelled as before; a name with markup stays plain text (exact)
+- Verified by: TC-GA-214
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-216 – State apart from category
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: LB
+- Text: GraphApp shall show the state of an item, proposed or confirmed, apart from its category: as its own line in the detail panel and never in the label.
+- Rationale: FB-027: "proposed is not a kind but a state"; the dashed outline of REQ-GA-200 stays
+- Parent: FB-027
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: a proposed item's label has no word proposed; its panel has "State: proposed" and a dashed outline; after confirming, "State: confirmed" and a solid outline (exact)
+- Verified by: TC-GA-214
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-217 – A connection shows its relation
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: LB
+- Text: GraphApp shall label each connection of a context graph with its relation, shortened after 30 characters with an ellipsis.
+- Rationale: FB-027: on the picture a line did not say what it meant; the compare view keeps its own labels for changed connections (REPLAY)
+- Parent: FB-027
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: a connection with relation "reported it to" carries that label; a 60-character relation shows 29 characters and an ellipsis on the line and all 60 in the detail panel; a connection without relation has no label; connections of workflow graphs and the compare view's labels are as before (exact)
+- Verified by: TC-GA-214
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-218 – The ID stays in the panel
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: LB
+- Text: The detail panel of GraphApp shall show the ID of a selected step as selectable text.
+- Rationale: FB-027: the ID leaves the picture but stays available to copy (a build record, the command, a bug report)
+- Parent: FB-027
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: selecting a step shows its ID in the panel; the text can be selected with the mouse and is not inside a button or a link (exact)
+- Verified by: TC-GA-214
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-219 – Plain drag moves in edit mode
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: While the owner edits a graph, the Graph app shall let a plain drag move a step or the view, as outside edit mode.
+- Rationale: FB-029: on a built graph of 221 items the owner had to leave edit mode to move or find anything
+- Parent: FB-029
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: in Firefox on a context graph in edit mode a drag on a step moves it by the drag distance (±2 px) and a drag on empty ground moves the view; no connection form opens (exact)
+- Verified by: TC-GA-215
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-029); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-220 – Shift-drag connects
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: While the owner edits a graph, when the owner drags from one step to another with the Shift key held, the Graph app shall open the connection form with both ends filled.
+- Rationale: FB-029; replaces the plain drag of REQ-GA-059 (D-617), which this amends; the form stays the way without a pointer (REQ-GA-060)
+- Parent: FB-029
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: as TC-GA-054 with Shift held: dragging from var.in to var.out opens the form with from var.in and to var.out; confirming adds one connection, cancelling adds nothing; the same drag without Shift opens no form (exact)
+- Verified by: TC-GA-215
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-029); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-221 – The way to connect is said
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: While the owner edits a graph, the editor panel of GraphApp shall show a hint that names the way to connect two steps.
+- Rationale: FB-029: a changed gesture the owner cannot find is the same problem again
+- Parent: FB-029
+- Priority: Should
+- Verification method: Test
+- Acceptance criterion: in edit mode the panel holds one hint line that contains "Shift" and "drag" and names the connection form; outside edit mode it is not shown (exact)
+- Verified by: TC-GA-215
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-029); Draft for the owner's review; open until the owner's group verdict
+
+### REQ-GA-222 – A later line only where an area is empty
+- Level: low   Subject: GraphApp   Node: N-5
+- Group: ED
+- Text: GraphApp shall show the line naming a later subgoal only in an area that no subgoal fills yet.
+- Rationale: FB-031: the line "comes with G-V4.EDIT" beside a working editor misleads; this replaces REQ-GA-013 (amendment of TC-GA-033), reverses D-677 and D-695 as D-703 foresaw; areas still empty are the start-with-input part (RUN) and the search band
+- Parent: FB-031
+- Priority: Could
+- Verification method: Test
+- Acceptance criterion: in Firefox the actions row and the replay part hold no line naming EDIT or REPLAY; the start-with-input part and the search band each still hold exactly one line naming their subgoal and no control (exact)
+- Verified by: TC-GA-216
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-031); Draft for the owner's review; open until the owner's group verdict
