@@ -9,7 +9,7 @@ Opened 2026-11-20 on the owner's request ("G-V4 starts a bigger rework"). Scope 
 - Supervision: supervised
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4
-- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own); G-V4.KOKORO (the core apart from the web interface, after all other subgoals except CHATPIPE and its children, D-756); G-V4.CHATPIPE (the chat answers through the pipeline runner and skill files, proposed 2026-12-05, after KOKORO's two stages; children EMOTION, RECORD, LEARN); G-V4.REVIEWCTX (the first context graphs for the review skills and research, data only, no program code, D-980; independent, after CONTEXT and BUILDER); G-V4.CTXQUALITY (better context graphs and the review comparison, takes over REVIEWCTX slice 1, D-1003; proposed 2026-12-19, after REVIEWCTX); G-V4.DEPS (the dependency goal, opened by the owner 2026-12-23)
+- Subgoals: G-V4.GRAPHSTORE, then G-V4.GRAPHAPI, then G-V4.VIEW, G-V4.EDIT (the editor core, D-608), G-V4.REPLAY, G-V4.CONTEXT (planned before EDIT, D-606), G-V4.EDITPLUS (after EDIT, D-608), G-V4.BUILDER (after CONTEXT); G-V4.TINY (`/tiny!`, FB-10, D-810, on its own); G-V4.KOKORO (the core apart from the web interface, after all other subgoals except CHATPIPE and its children, D-756); G-V4.CHATPIPE (the chat answers through the pipeline runner and skill files, proposed 2026-12-05, after KOKORO's two stages; children EMOTION, RECORD, LEARN; order from 2026-12-28, D-757: BUILDER closed, then GRAPHAPI.CODE, then GRAPHAPI.SWITCH without the chat, then CHATPIPE, which moves the chat and removes the old runner last); G-V4.REVIEWCTX (the first context graphs for the review skills and research, data only, no program code, D-980; independent, after CONTEXT and BUILDER); G-V4.CTXQUALITY (better context graphs and the review comparison, takes over REVIEWCTX slice 1, D-1003; proposed 2026-12-19, after REVIEWCTX); G-V4.DEPS (the dependency goal, opened by the owner 2026-12-23)
 - Status: Proposed
 
 ## Owner's scope of 2026-11-20 (D-360)
@@ -89,7 +89,8 @@ Marked in Explore by the owner's direction of 2026-11-20 (D-360 to D-362) for th
 | NFR-8 | in | files and database behave the same behind the storage interface (G-V4.GRAPHSTORE) |
 | NFR-9 | partly | the graph app runs as its own container (G-V4.VIEW); the other containers are unchanged |
 | FR-17 | out | the evaluation harness is used to decide OC-7 and OC-2, not changed |
-| FR-1, FR-2, FR-3, FR-4, FR-5, FR-23, FR-24, FR-25, FR-31, FR-32 | out | conversation, character, voice, transparency and persona are not touched by the graph rework |
+| FR-1, FR-5 | partly | the chat answers through a stored graph (G-V4.CHATPIPE, D-757) and the persona becomes a context graph with lookup and live sensor readings (D-758) |
+| FR-2, FR-3, FR-4, FR-23, FR-24, FR-25, FR-31, FR-32 | out | character, voice, transparency, mood and the rest are not touched by the graph rework |
 | FR-14, FR-15, FR-18, FR-19, FR-27, FR-28, FR-29, FR-33 | out | memory, rules, learning, operation, feedback, tasks and schedule are not touched |
 | FR-9, FR-10, FR-11, FR-12, FR-13 | out | the verification, lookup, literature, source and method skills only run on the new path; their behaviour is checked as equivalence under OC-7, not changed |
 | FR-20, FR-26 | out | the path to promotion and the specification and benchmark of a workflow stay as they are; improving graphs in the editor (OC-9) does not change them |

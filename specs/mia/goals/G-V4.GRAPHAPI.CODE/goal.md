@@ -10,6 +10,7 @@ Proposed 2026-11-20 by the owner (maldun), D-392: G-V4.GRAPHAPI is cut into thre
 - Accepted by: Stefan Reiterer (owner)
 - Line of work: goal/v4.graphapi.code
 - Subgoals: –
+- Order: after G-V4.BUILDER is closed, before G-V4.GRAPHAPI.SWITCH (owner 2026-12-28, D-757)
 - Depends on: G-V4.GRAPHAPI.RUN; the threat entry THR-013 is written in its plan
 - Status: Agreed
 

@@ -1,17 +1,26 @@
 """
-Smoke check SMOKE-BUILDER-001 of G-V4.BUILDER (HR-001, HR-010; TR-BUILDER-010): a build works on the target.
+Smoke check SMOKE-BUILDER-001 of G-V4.BUILDER (HR-001, HR-010): a build works on the target.
 
 On the deployed stack with MP-light, one short text is built into a throw-away context graph. It uses the shared Ollama server for one document:
 tell the running sessions first (CLAUDE.md), the check never starts a model run before its other conditions hold.
-  1. a throw-away context graph `smoke.builder-<random>` is made in the stack's store (the store is the database of MIA_SMOKE_DATABASE_URL or
-     MIA_DATABASE_URL, or `--files DIR`, as SMOKE-CONTEXT-001; the stack's store is not reachable from outside it, so the check runs inside the
-     stack: bash tools/smoke_in_stack.sh --image IMAGE tests/smoke/smoke_builder.py --url http://mia:8585 );
+  1. a throw-away context graph `smoke.builder-<random>` is made in the store of the running app (the database of MIA_SMOKE_DATABASE_URL or
+     MIA_DATABASE_URL, or `--files DIR`, as SMOKE-CONTEXT-001; the living MVP `mia-live` keeps a files store in its data volume);
   2. the command's code (tools/build_context.py, Session.build: login, post, wait for the run) builds one short text into it with MP-light;
   3. green: the run is `done`, the graph has a new version whose every step and connection carries `proposed` (at least one step), the record's
      `unmeasured` is EXPECTED_UNMEASURED, and the version of every other graph is what it was before;
   4. the throw-away graph stays: the store refuses to delete a graph (`immutable`), so the check prints its id for the owner and writes nothing else.
-The owner's login: MIA_USER and MIA_PASSWORD (never printed). Protected: change only through a plan amendment. Run:
-  python tests/smoke/smoke_builder.py [--url http://mia:8585] [--files DIR | --database URL]
+The owner's login: MIA_USER and MIA_PASSWORD, only through the environment (never printed, never in the arguments).
+
+On the living MVP the check goes to the https front, https://localhost:8687 (the default of `--url`, A-318). Other addresses do not work there:
+  - http://mia:8585 is refused with `bad_origin`: the command sends the URL's own origin, and the app allows no origin with the service name;
+  - http://127.0.0.1:8686 is refused at the login with `insecure_channel` (REQ-API-008): through the published port the request is not from this machine.
+The front's certificate comes from Caddy's local CA, so SSL_CERT_FILE names its root certificate:
+  podman exec mia-live_https_1 cat /data/caddy/pki/authorities/local/root.crt > CHECKOUT/caddy-root.crt
+CHECKOUT is an export of the commit (`git archive`, without any `.env`, readable for all: chmod a+rX), IMAGE the image of `mia-live_mia_1`, VOLUME the
+data volume of the living MVP. Protected: change only through a plan amendment. Run (one command; MIA_USER and MIA_PASSWORD exported before):
+  podman run --rm --init --user 1000:1000 --network host -v CHECKOUT:/work:ro,z -v VOLUME:/data -w /work
+    -e PYTHONDONTWRITEBYTECODE=1 -e SSL_CERT_FILE=/work/caddy-root.crt -e MIA_USER -e MIA_PASSWORD
+    --entrypoint python IMAGE tests/smoke/smoke_builder.py --files /data/db
   (exit 0 = green, 1 = red, 2 = cannot run)
 """
 import argparse
@@ -24,7 +33,7 @@ import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-for path in (REPO, os.path.join(REPO, "tools"), HERE):
+for path in (REPO, os.path.join(REPO, "tools"), os.path.join(REPO, "tests", "helpers"), HERE):
     sys.path.insert(0, path)
 
 # D-882 (eval-spec.md: sample A not reproduced) leaves definitions and facts unmeasured on MP-light; D-943 corrected the scenario, which said empty.
@@ -43,7 +52,7 @@ def versions(model, ids):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="SMOKE-BUILDER-001: one short text built on the deployed stack")
-    parser.add_argument("--url", default="http://mia:8585", help="the web app as the check reaches it (default: the service name inside the stack)")
+    parser.add_argument("--url", default="https://localhost:8687", help="the web app as the check reaches it (default: the https front of the living MVP; its local CA through SSL_CERT_FILE)")
     parser.add_argument("--files", help="a files store (directory)")
     parser.add_argument("--database", help="a PostgreSQL URL (default: MIA_SMOKE_DATABASE_URL or MIA_DATABASE_URL)")
     args = parser.parse_args(argv)

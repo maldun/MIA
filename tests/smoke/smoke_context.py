@@ -24,7 +24,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, REPO)
+for path in (REPO, os.path.join(REPO, "tests", "helpers")):
+    sys.path.insert(0, path)
 
 
 def open_store(args):
