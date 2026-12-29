@@ -32,7 +32,7 @@ Requirements REQ-API-105 to 112, REQ-GA-212 to 223, REQ-CTQ-055, 056 (reviewed, 
 
 | Task | What | Requirements | Green when | Files it may touch | Depends on |
 |---|---|---|---|---|---|
-| T-S1b-01 | Named constants of the search and reading steps in `review_constants.py` (structure only, own commit); no behaviour change | owner's rule of 2026-12-29 | the review's and reader's existing tests green, unchanged | `extensions/review/review_constants.py` (new), `review_steps_core.py`, `paper_reader.py` | – |
+| T-S1b-01 | Named constants of the search and reading steps in `review_constants.py` (structure only, own commit); no behaviour change | owner's rule of 2026-12-29 | the review's and reader's existing tests green, unchanged | `review_constants.py` (new, repo root), `review_steps_core.py`, `paper_reader.py` | – |
 | T-S1b-02 | Option `reader_docling_seconds` (default 120) read at start; a bad value stops the start | REQ-CTQ-055, 056 | TC-CTQ-026 (as changed by A-407) green | `paper_reader.py`, `setup_cfg.example.json`, `deploy/setup_cfg.compose.json` | T-S1b-01, A-407 |
 | T-S1b-03 | Create route: empty graph of an editable kind, refusals in order, record of changes, rules of the kind; options `graph_id_max_chars` (64) and `char_limit_ctx_name` (50), `limits.label_chars` in route 1; the core's ID rule checked in MIA-Kokoro first (stop and report if it differs) | REQ-API-105 to 112 | TC-API-104, 105 and TC-IF-104-36 to 38 green on the real store | `graph_api_v2.py`, `setup_cfg*.json` | A-400, A-406 |
 | T-S1b-04 | Page: New graph button and form, the new graph opens, a refusal is said in the form | REQ-GA-212, 213, 214, 223 | TC-GA-213 green on the v4 mock | `graph_app/app.js`, `api.js`, `list-filter.js`, `index.html`, `graph.css` | A-400, A-406 |
