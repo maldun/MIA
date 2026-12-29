@@ -40,3 +40,6 @@
 | TC-CODE-011 | check | e838711f109d | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
 | TC-CODE-012 | check | caf70f39aa54 | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
 | TC-CODE-013 | check | cf0a2a5ce410 | maldun (owner) | 2026-12-29 | approved | batch 2 (groups RF, CT), scenarios approved 2026-12-29 |
+| TC-CODE-014 | check | 0f76e47998f9 | maldun (owner) | 2026-12-29 | approved | batch 3 (group MK), scenarios approved 2026-12-29 |
+| TC-CODE-015 | check | bf77aad9dd9a | maldun (owner) | 2026-12-29 | approved | batch 3 (group MK), scenarios approved 2026-12-29 |
+| TC-CODE-016 | check | dd4da2719a37 | maldun (owner) | 2026-12-29 | approved | batch 3 (group MK), scenarios approved 2026-12-29 |
