@@ -485,7 +485,7 @@
 - Acceptance criterion: TC-GA-033 passes unchanged with REPLAY's controls in the page: exactly one visible `[data-later=REPLAY]`, one line naming REPLAY, no button, field or link inside it (exact)
 - Verified by: TC-GA-097, TC-GA-033 (protected, unchanged)
 - Status: Approved
-- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: D-695, D-677); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29)
+- History: G-V4.REPLAY Plan step 1b, 2026-11-29, new (basis: D-695, D-677); Approved in batch in Emacs on 2026-11-29; Verified by filled in step 3 (2026-11-29); superseded by REQ-GA-222 (G-V4.CTXQUALITY, FB-031; amendment A-402): the `[data-later=REPLAY]` line goes; Status for the owner to set
 
 ### REQ-GA-124 – Replay by keyboard
 - Level: low   Subject: GraphApp

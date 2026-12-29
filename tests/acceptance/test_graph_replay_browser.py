@@ -7,7 +7,7 @@ TR-VIEW-010 to 013 for places, requests, keys and colours and EDIT's headless Ta
 The sequences of TR-REPLAY-002 are kept through routes 9 and 10 (tests/helpers/replay_sequences.json). The checks read only the hooks of
 specs/mia/goals/G-V4.REPLAY/page-interface-note.md, VIEW's and EDIT's hooks, visible text and what the API answers; they wait on page state.
 A hook that is not there fails the check within HOOK ms with its name. Skipped with the reason where Playwright or its Firefox is missing,
-never passed. VIEW's TC-GA-033 runs unchanged in tests/acceptance/test_graph_view_browser.py (REQ-GA-123, D-695).
+never passed. VIEW's TC-GA-033 (changed by A-402: no EDIT or REPLAY line, REQ-GA-222) runs in tests/acceptance/test_graph_view_browser.py.
 Run with: /home/maldun/prog/Python/venvs/mia312/bin/python tests/acceptance/test_graph_replay_browser.py
 """
 import json
@@ -299,11 +299,11 @@ class ReplayBrowserCheck(unittest.TestCase):
             for word, colour in colours.items():
                 self.assertIn(colour, tokens, "%s: the colour of %s is no token value" % (scheme, word))
 
-    @mark.req("REQ-GA-118", "REQ-GA-123")
+    @mark.req("REQ-GA-118", "REQ-GA-222")
     def test_TC_GA_097_list_and_controls_in_the_replay_part(self):
-        """TC-GA-097: at 1280 x 800 with the history open, the list, Start, Back, Forward, End, Compare and the From and To choices lie inside
-        [data-area=history-row] and are visible; exactly one visible [data-later=REPLAY], one line, no button, field or link inside it.
-        Example: [data-area=history-row] [data-replay] #replay-start visible; [data-later=REPLAY] text one line, 0 controls."""
+        """TC-GA-097 (changed by A-402): at 1280 x 800 with the history open, the list, Start, Back, Forward, End, Compare and the From and To choices lie inside
+        [data-area=history-row] and are visible; no [data-later=REPLAY] line is in the page.
+        Example: [data-area=history-row] [data-replay] #replay-start visible; [data-later=REPLAY] count 0."""
         # Given Firefox at 1280 x 800, cp2.multi with sequence A, the history open
         page = self.page()
         self.keep(page, "A")
@@ -313,12 +313,8 @@ class ReplayBrowserCheck(unittest.TestCase):
         for selector in ["[data-replay-list]", *CONTROLS, "select[data-replay-from]", "select[data-replay-to]"]:
             el = self.need(page, "[data-area=history-row] [data-replay] " + selector, "visible")
             self.assertTrue(el.is_visible(), selector)
-        # And exactly one REPLAY line is visible, one line, with no control inside it
-        later = page.locator("[data-later=REPLAY]")
-        self.assertEqual(later.count(), 1)
-        self.assertTrue(later.is_visible())
-        self.assertEqual(len(later.inner_text().strip().splitlines()), 1)
-        self.assertEqual(later.locator("button, input, select, textarea, a").count(), 0)
+        # And no REPLAY line is in the page (REQ-GA-222)
+        self.assertEqual(page.locator("[data-later=REPLAY]").count(), 0)
 
     @mark.req("REQ-GA-119")
     def test_TC_GA_098_the_current_step_highlighted_and_in_view(self):

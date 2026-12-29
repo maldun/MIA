@@ -38,7 +38,7 @@ All checks are exact: every expected value is a status, a code, an ID, a count, 
 | TC-GA-030 | REQ-GA-038, REQ-GA-039, REQ-GA-040 | component (node) | 1 | cp2.multi (4 versions) opened, its history opened | 4, 3, 2, 1 with ben, anna, ben, anna, 4 marked current; choosing 2 draws t2 and names version 2 and its time; previous from 2 gives 1, next gives 3; at 1 no previous, at 4 no next | exact |
 | TC-GA-031 | REQ-GA-014 | inspection (file check) | 0 | `graph_app/tokens.css`, `templates/static/chat/tokens.css` | the same sha256; the page loads the copy | exact |
 | TC-GA-032 | REQ-GA-015 | inspection (file check) | 0 | the page's own style sheets (every `.css` of `graph_app/` except `tokens.css` and `vendor/`) | no colour literal, font name or pixel radius outside `var(--…)` uses | exact |
-| TC-GA-033 | REQ-GA-012, REQ-GA-013 | end-to-end (browser) | 2 | Firefox 1280 × 800, the owner logged in, cp2.multi opened | each of the areas is present and visible by its label; the areas of later subgoals each hold one line naming the subgoal and no button, field or link | exact |
+| TC-GA-033 (changed) | REQ-GA-012, REQ-GA-222 | end-to-end (browser) | 2 | Firefox 1280 × 800, the owner logged in, cp2.multi opened | each of the areas is present and visible by its label; the areas no subgoal fills yet (start-with-input, search band) each hold one line naming the subgoal and no button, field or link; the actions row and the replay part hold no line naming EDIT or REPLAY | exact |
 | TC-GA-034 | REQ-GA-016 | end-to-end (browser) | 2 | Firefox with the colour scheme light, then dark; sample.code opened | page background and step label colour equal the token values of that theme | exact |
 | TC-GA-035 | REQ-GA-029 | end-to-end (browser) | 2 | sample.code opened; the hostile step selected | the hostile name appears as text in the picture, the step list and the left column; no `img` element in the page; no dialog opened | exact |
 | TC-GA-036 | REQ-GA-031 | end-to-end (browser) | 2 | sample.code without arrangement opened, settled, page reloaded, opened again | every step at the same place both times | exact, whole pixels |
@@ -290,12 +290,12 @@ None: no hard bound (D-425 E-H). The opening time is a smoke number (SMOKE-VIEW-
 - Then: no colour literal (`#…`, `rgb(`, `hsl(`, a colour name) appears outside a `var(--…)` use, no font family is named, and no radius or shadow is given in pixels except inside `var(--…, …)` fallbacks
 - And: a style sheet with one planted `color: #fff` fails the scan (the check can fail)
 
-### TC-GA-033 – The whole frame, later areas empty
-- Verifies: REQ-GA-012, REQ-GA-013
+### TC-GA-033 (changed) – The whole frame, areas of later subgoals empty
+- Verifies: REQ-GA-012, REQ-GA-222 (replaces REQ-GA-013)
 - Given: Firefox at 1280 × 800; the page and the real provider over the seeded file store; the owner logged in; cp2.multi opened
 - When: the page is inspected
 - Then: graph list, search band, other things, left column, picture, actions row, history and replay row and status bar are each present and visible by their label
-- And: the actions row, the replay part, the start-with-input part and the search band each hold exactly one line naming its subgoal (EDIT, REPLAY, RUN, the later search) and no button, field or link
+- And: the start-with-input part and the search band each hold exactly one line naming its subgoal (RUN, the later search) and no button, field or link; the actions row and the replay part hold no line naming EDIT or REPLAY (changed by A-402; before, they held one each)
 
 ### TC-GA-034 – Light and dark follow the system
 - Verifies: REQ-GA-016

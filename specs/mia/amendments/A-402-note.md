@@ -1,6 +1,6 @@
 # A-402: a later line only where an area is empty (G-V4.CTXQUALITY, slice S1b, 2026-12-29)
 
-Status: proposed (the owner installs it; nothing is installed). Patch: `specs/mia/amendments/A-402.patch` (8 files); installer: `tools/apply_amendment_a402.sh`.
+Status: installed, approved by maldun. Patch: `specs/mia/amendments/A-402.patch` (8 files); installer: `tools/apply_amendment_a402.sh`.
 
 - From: FB-031 (the line "comes with G-V4.EDIT" beside a working editor misleads) and the owner's decision in the S1b group review of 2026-12-29: REQ-GA-222.
 - Changes finished and merged G-V4.VIEW, G-V4.EDIT and G-V4.REPLAY: REQ-GA-013 is superseded by REQ-GA-222 (as REQ-GA-123 of REPLAY); TC-GA-033 changes. It reverses D-677 and D-695, as D-703 foresaw.
