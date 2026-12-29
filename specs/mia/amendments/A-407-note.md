@@ -1,6 +1,6 @@
 # A-407: the Docling time limit is the option `reader_docling_seconds` (G-V4.CTXQUALITY, slice S1b, 2026-12-29)
 
-Status: proposed (the owner installs it; nothing is installed). Patch: `specs/mia/amendments/A-407.patch` (1 file); installer: `tools/apply_amendment_a407.sh`.
+Status: installed, approved by maldun. Patch: `specs/mia/amendments/A-407.patch` (1 file); installer: `tools/apply_amendment_a407.sh`.
 
 - From: the owner's answer of 2026-12-29 (the time limit is a setting with a default): REQ-CTQ-055 (the option, default 120) and REQ-CTQ-056 (a bad value stops the start); TR-CTQ-023 (options only through a `setup_cfg.json` file, never as an argument).
 - Changes the finished protected check TC-CTQ-026 of `tests/acceptance/test_read_step.py`: it passed `timeout=120` as an argument, which TR-CTQ-023 forbids, and it had no case for the option or a bad value.
