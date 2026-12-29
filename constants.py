@@ -51,6 +51,7 @@ RUNS_DIR_KEY = "runs_dir"                       # the log of the runs (data for 
 DEFAULT_RUNS_DIR = "data/runs"
 RESEARCH_PIPELINE_KEY = "research_pipeline"     # the pipeline of the library that /research runs (None: the one the skill `research` names)
 DEFAULT_RESEARCH_PIPELINE = None
+READER_DOCLING_SECONDS_KEY = "reader_docling_seconds"   # the time Docling may take per paper before the reader falls back (default and lowest value: review_constants.py)
 SEARCH_RESULTS_SHOWN_KEY = "search_results_shown"   # how many results /search shows
 DEFAULT_SEARCH_RESULTS_SHOWN = 5
 GESTURES_DIR_KEY = "gestures_dir"

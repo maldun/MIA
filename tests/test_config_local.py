@@ -14,6 +14,34 @@ sys.path.insert(0, REPO)
 import config  # noqa: E402
 
 
+class ReaderSeconds(unittest.TestCase):
+    """REQ-CTQ-056 beyond the acceptance case: absent is fine, a bool is not a number, the local file is checked too"""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.main = os.path.join(self.tmp.name, "setup_cfg.json")
+
+    def write(self, path, doc):
+        with open(path, "w", encoding="utf-8") as fp:
+            json.dump(doc, fp)
+
+    def test_an_absent_option_loads(self):
+        self.write(self.main, {"port": 1})
+        self.assertNotIn("reader_docling_seconds", config.load(self.main))
+
+    def test_a_bool_and_null_are_refused(self):
+        for bad in (True, False, None):
+            self.write(self.main, {"reader_docling_seconds": bad})
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                config.load(self.main)
+
+    def test_a_bad_value_in_the_local_file_stops_the_load(self):
+        self.write(self.main, {"reader_docling_seconds": 120})
+        self.write(os.path.join(self.tmp.name, "setup_cfg.local.json"), {"reader_docling_seconds": 3})
+        with self.assertRaises(ValueError):
+            config.load(self.main)
+
+
 class LocalOverlay(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

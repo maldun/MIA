@@ -117,7 +117,7 @@ class FullTextSource:
             path = os.path.join(folder, "paper.pdf")
             with open(path, "wb") as fp:
                 fp.write(body)
-            return _core("paper_reader").read_pdf(path)
+            return _core("paper_reader").read_paper(path)       # read_paper: the Docling limit is the option of the app's setup_cfg.json (REQ-CTQ-055)
 
     def __call__(self, work):
         url = work.get("oa_url")

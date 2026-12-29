@@ -16,6 +16,13 @@ import os
 import shutil
 import sys
 
+try:
+    from .constants import READER_DOCLING_SECONDS_KEY
+    from .review_constants import READER_DOCLING_SECONDS_MIN
+except ImportError:
+    from constants import READER_DOCLING_SECONDS_KEY
+    from review_constants import READER_DOCLING_SECONDS_MIN
+
 NAME = "setup_cfg.json"
 EXAMPLE = "setup_cfg.example.json"
 LOCAL = "setup_cfg.local.json"        # settings of ONE machine next to a tracked configuration (the compose stack); not in git; wins key by key
@@ -56,7 +63,17 @@ def load(path):
         if not isinstance(extra, dict):
             raise ValueError("%s must be a json object" % LOCAL)
         doc.update(extra)
+    _check_reader_seconds(doc)
     return doc
+
+
+def _check_reader_seconds(doc):
+    """REQ-CTQ-056: a bad Docling time limit stops the start, not a long paper later; an absent option is fine (the default applies)"""
+    if READER_DOCLING_SECONDS_KEY not in doc:
+        return
+    value = doc[READER_DOCLING_SECONDS_KEY]
+    if isinstance(value, bool) or not isinstance(value, int) or value < READER_DOCLING_SECONDS_MIN:
+        raise ValueError("%s must be a whole number of at least %d, not %r" % (READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN, value))
 
 
 def set_local(path, key, value):

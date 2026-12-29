@@ -47,6 +47,7 @@
   "searxng_url": null,
   "search_results": 8,
   "search_results_shown": 5,
+  "reader_docling_seconds": 120,
   "web_timeout": [5, 15],
   "web_max_bytes": 2000000,
   "web_max_chars": 30000,

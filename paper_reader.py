@@ -14,11 +14,15 @@ import re
 import time
 
 try:
+    from . import config as _config
+    from .constants import READER_DOCLING_SECONDS_KEY
     from .pdf_text import pdf_to_text
-    from .review_constants import DOCLING_HEALTH_TIMEOUT, CHARS_PER_TOKEN, PART_SHARE_DIVISOR
+    from .review_constants import DOCLING_HEALTH_TIMEOUT, CHARS_PER_TOKEN, PART_SHARE_DIVISOR, READER_DOCLING_SECONDS_DEFAULT
 except ImportError:  # used as plain script / in tests
+    import config as _config
+    from constants import READER_DOCLING_SECONDS_KEY
     from pdf_text import pdf_to_text
-    from review_constants import DOCLING_HEALTH_TIMEOUT, CHARS_PER_TOKEN, PART_SHARE_DIVISOR
+    from review_constants import DOCLING_HEALTH_TIMEOUT, CHARS_PER_TOKEN, PART_SHARE_DIVISOR, READER_DOCLING_SECONDS_DEFAULT
 
 DOCLING_URL = "http://localhost:5001"
 SMALL_CAPS = re.compile(r"\b([A-Z]) ([A-Z]{2,})\b")          # pdftotext writes the small caps of IEEE headings as "C ONCLUSION"
@@ -152,7 +156,7 @@ def docling_available(session=None, timeout=DOCLING_HEALTH_TIMEOUT):
         return False
 
 
-def docling_markdown(path, timeout=120, session=None):
+def docling_markdown(path, timeout=READER_DOCLING_SECONDS_DEFAULT, session=None):
     """Markdown of a PDF from docling-serve, OCR off; raises on any failure so that read_pdf can fall back"""
     if session is None:
         import requests as session
@@ -167,8 +171,11 @@ def _pdftotext(path):
     return pdf_to_text(path)["text"]
 
 
-def read_pdf(path, docling=None, pdftotext=None, timeout=120, clock=time.monotonic):
-    """cut(text) plus {"text", "fallback"}; fallback is None when Docling read the file, else the reason pdftotext was used"""
+def read_pdf(path, docling=None, pdftotext=None, timeout=None, clock=time.monotonic, config=None):
+    """cut(text) plus {"text", "fallback"}; fallback is None when Docling read the file, else the reason pdftotext was used.
+    The Docling limit is `timeout` if given, else the option reader_docling_seconds of the setup_cfg.json at `config` (a path), else the default (REQ-CTQ-055)"""
+    if timeout is None:
+        timeout = READER_DOCLING_SECONDS_DEFAULT if config is None else _config.load(config).get(READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_DEFAULT)
     docling = docling or (lambda p: docling_markdown(p, timeout=timeout))
     started, fallback, text = clock(), None, None
     try:
@@ -182,9 +189,9 @@ def read_pdf(path, docling=None, pdftotext=None, timeout=120, clock=time.monoton
     return dict(cut(text), text=text, fallback=fallback)
 
 
-def read_paper(path, timeout=120):
-    """the code node code.read_paper: read_pdf under a name the library knows"""
-    return read_pdf(path, timeout=timeout)
+def read_paper(path, timeout=None):
+    """the code node code.read_paper: read_pdf under a name the library knows; the limit comes from the same setup_cfg.json that the app started with"""
+    return read_pdf(path, timeout=timeout, config=_config.default_path(os.path.dirname(os.path.abspath(__file__))))
 
 
 FUNCTIONS = {"read_paper": read_paper}
