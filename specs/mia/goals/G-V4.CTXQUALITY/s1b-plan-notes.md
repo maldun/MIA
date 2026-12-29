@@ -14,17 +14,17 @@ Draft for the owner. S1b = FB-024, FB-027, FB-029, FB-031 (decided 2026-12-29, `
 | REQ-GA-013 superseded by REQ-GA-222; TC-GA-033 asks a line only in empty areas | `tests/acceptance/test_graph_view_browser.py` (LATER loop, lines 24, 119-128), `tests/js/graph-viewer-frame.test.mjs:35-42`, `tests/acceptance/test_graph_replay_browser.py:305-317`, `tests/js/graph-replay-list.test.mjs:51-59`; EDIT's TC-GA-039 | reverses D-677, D-695 (D-703 foresaw it) |
 | Labels: REQ-GA-052 (words per category) and REQ-GA-200 (state word) refined by REQ-GA-215/216 | `tests/js/graph-picture.test.mjs`, `graph-view.test.mjs`, `graph-theme.test.mjs`, G-V4.CONTEXT and BUILDER label checks (TC-GA-048, TC-GA-200) | no |
 | TLS of G-V4: an outcome for creating a graph (FR-22 / FR-41); new FR for FB-028 (next free FR-152) | `goals/G-V4/…`, `specs/mia` TLS | owner approves |
-Counts: IF-104, EDIT gesture, VIEW/REPLAY lines, labels = four amendments, plus two TLS ones. Block A-340 to A-349 has A-348 and A-349 left: **a new A block is needed**, and a new D block for the review log.
+Counts: four amendments (IF-104, EDIT gesture, VIEW/REPLAY lines, labels) plus two TLS ones. Amendment numbers: new block A-400 to A-409 (owner, 2026-12-29); the D block for the review log is still to come.
 
 ## Cross-goal check (lesson G-V4.EDITPLUS)
 Hits listed above come from searching the protected tests of VIEW, EDIT, REPLAY, EDITPLUS for `data-later`, `labelOf`, `dragNodes`, `setConnecting`. Still to do before the red run: search for assertions on edge labels in REPLAY's compare view (REQ-GA-217 keeps them), on the graph list's markup (REQ-GA-212), and run VIEW, EDIT, EDITPLUS, REPLAY, CONTEXT page suites as part of the red run.
 
 ## Open points for the owner
-- **Q-1** Which kinds can be created? Draft: any kind the editor may change; an empty workflow graph may break a rule and then is refused (REQ-API-109). Alternative: only `context`.
-- **Q-2** Label length 30 characters (REQ-GA-215, 217): a guess; settle by looking at `tester1`.
+- **Q-1** (answered 2026-12-29) any kind the editor may change can be created; an empty graph that breaks a rule of its kind is refused (REQ-API-109).
+- **Q-2** (answered) label length 50 characters.
 - **Q-3** ID limit 64 characters and no slash or `..` (REQ-API-107): proposal; the core's own limit is to be checked in the core repo (`MIA-Kokoro`, not in this worktree).
 - **Q-4** "Into a new context graph" option on the build form (FB-024 proposed change, Could): not drafted; ask if wanted.
-- **Q-5** Touch devices have no Shift: the connection form (REQ-GA-060) is the way there; acceptable?
+- **Q-5** (answered) controls of the editors for touch devices are out of scope for now.
 - **Q-6** FB-025 (limits), FB-026, FB-030 go into S2 as decided; FB-026 may be a hotfix earlier if the owner says so.
 
 ## Next

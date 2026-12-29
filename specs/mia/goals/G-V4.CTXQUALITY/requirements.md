@@ -22,7 +22,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 | 8 | RD | Shared reader: Docling, fallback, cutter rules, texts without headings (FR-128, D-1016; proposed with A-342) | REQ-CTQ-043, REQ-CTQ-044, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048, REQ-CTQ-049 | accept – checked on the owner-checked expected values of 20 papers |
 | 9 | OA | OpenAlex access with the owner's key and its budget (proposed with A-342) | REQ-CTQ-050, REQ-CTQ-051, REQ-CTQ-052, REQ-CTQ-053 | discuss – where a secret lives |
 | 10 | NG | S1b: create a graph: the route, its refusals, its record, the button and the form (FB-024) | REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-109, REQ-API-110, REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223 | discuss – a new route of IF-104 (amendment) and what the owner clicks |
-| 11 | LB | S1b: names, state and relations on the picture (FB-027) | REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 | discuss – what the owner sees (30 characters is a guess) |
+| 11 | LB | S1b: names, state and relations on the picture (FB-027) | REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 | discuss – what the owner sees |
 | 12 | ED | S1b: moving and connecting in edit mode, the later lines (FB-029, FB-031) | REQ-GA-219, REQ-GA-220, REQ-GA-221, REQ-GA-222 | discuss – changes a finished gesture and protected checks |
 
 ### REQ-CTQ-001 – Record a corpus once
@@ -933,12 +933,12 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-GA-215 – An item shows its name
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: LB
-- Text: GraphApp shall label each step of a context graph with its name, shortened after 30 characters with an ellipsis, above its category; a step without a name keeps its ID as the name.
-- Rationale: FB-027, confirmed by the owner in slice 2 (Q6): "one should see the name instead of the identifier"; 30 characters is a proposal that the owner's look settles; workflow graphs keep their labels; REQ-GA-029 holds for names (plain text)
+- Text: GraphApp shall label each step of a context graph with its name, shortened after 50 characters with an ellipsis, above its category; a step without a name keeps its ID as the name.
+- Rationale: FB-027, confirmed by the owner in slice 2 (Q6): "one should see the name instead of the identifier"; 50 characters (owner 2026-12-29); workflow graphs keep their labels; REQ-GA-029 holds for names (plain text)
 - Parent: FB-027
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: item tester1/…n6 with name "Jonathan Cefalu" is labelled "Jonathan Cefalu" over "Item"; a 40-character name shows its first 29 characters and an ellipsis; a step without name shows its ID; a step of a workflow graph is labelled as before; a name with markup stays plain text (exact)
+- Acceptance criterion: item tester1/…n6 with name "Jonathan Cefalu" is labelled "Jonathan Cefalu" over "Item"; a 60-character name shows its first 49 characters and an ellipsis, a 50-character name in full; a step without name shows its ID; a step of a workflow graph is labelled as before; a name with markup stays plain text (exact)
 - Verified by: TC-GA-214
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
@@ -959,12 +959,12 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-GA-217 – A connection shows its relation
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: LB
-- Text: GraphApp shall label each connection of a context graph with its relation, shortened after 30 characters with an ellipsis.
+- Text: GraphApp shall label each connection of a context graph with its relation, shortened after 50 characters with an ellipsis.
 - Rationale: FB-027: on the picture a line did not say what it meant; the compare view keeps its own labels for changed connections (REPLAY)
 - Parent: FB-027
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: a connection with relation "reported it to" carries that label; a 60-character relation shows 29 characters and an ellipsis on the line and all 60 in the detail panel; a connection without relation has no label; connections of workflow graphs and the compare view's labels are as before (exact)
+- Acceptance criterion: a connection with relation "reported it to" carries that label; a 60-character relation shows 49 characters and an ellipsis on the line and all 60 in the detail panel; a connection without relation has no label; connections of workflow graphs and the compare view's labels are as before (exact)
 - Verified by: TC-GA-214
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
@@ -999,7 +999,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: ED
 - Text: While the owner edits a graph, when the owner drags from one step to another with the Shift key held, the Graph app shall open the connection form with both ends filled.
-- Rationale: FB-029; replaces the plain drag of REQ-GA-059 (D-617), which this amends; the form stays the way without a pointer (REQ-GA-060)
+- Rationale: FB-029; replaces the plain drag of REQ-GA-059 (D-617), which this amends; the form stays the way without a pointer (REQ-GA-060); touch devices: the editor's controls are out of scope for now (owner 2026-12-29)
 - Parent: FB-029
 - Priority: Should
 - Verification method: Test
