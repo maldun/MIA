@@ -1,6 +1,6 @@
 # A-403: the label of a context step is its name (G-V4.CTXQUALITY, slice S1b, 2026-12-29)
 
-Status: proposed (the owner installs it; nothing is installed). Patch: `specs/mia/amendments/A-403.patch` (3 files); installer: `tools/apply_amendment_a403.sh`.
+Status: installed, approved by maldun. Patch: `specs/mia/amendments/A-403.patch` (3 files); installer: `tools/apply_amendment_a403.sh`.
 
 - From: FB-027 and the owner's decision in the S1b group review of 2026-12-29: REQ-GA-215 (name over category), REQ-GA-216 (state apart), REQ-GA-217 (relation on the connection), REQ-GA-218 (ID in the panel).
 - REQ-GA-052 (G-V4.CONTEXT) is refined, not replaced: shape and colour stay, the name replaces the ID in the label. REQ-GA-200 (G-V4.BUILDER) is not changed: it already puts the word proposed in the panel and keeps the dashed outline (REQ-GA-216 adds the "State" line there).
