@@ -36,6 +36,13 @@ Proposed 2026-12-05 by the owner (maldun) after a read-only Explore look by the 
 4. Order kept (owner 2026-12-29, after the CODE re-check showed the chat graph could run without CODE): the prototype run 01 waits until BUILDER, CODE and SWITCH are done, so the chat is built cleanly on the graph path once (BUILDER: context graphs and reader; CODE: real trust of steps instead of the seeded trust of every library node; SWITCH: `memory_write` and `check_speech`, which every chat turn uses, on the graph path). Confirms D-757; no new decision number.
 5. Top-level spec of this goal: `top-level-spec.md` (FR-143 to FR-151, NFR-043 to NFR-047, STAB-011 to STAB-013); research: `research.md`, which corrects the code references of 2026-12-05 below (the runner and the context reader now live in the core, MIA-Kokoro).
 
+## Planned slice: a second model backend (owner, chat 2026-12-29; not yet logged as D-numbers)
+The owner chose a seam with two backends (Ollama and llama.cpp) behind the model-server contract, mostly in MIA-Kokoro, and wants it here because better models can raise the chat's quality and the recorded chat is a place for comparisons and benchmarks. Explore note with the measurements, the options and the owner's answers: `model-server-seam/note.md` (scripts and log beside it).
+- **When:** it waits like the rest of this goal (BUILDER, CODE, SWITCH first, owner 2026-12-29). Only Explore may run earlier; no code, no image or contract change before the goal starts.
+- **Content:** IF-103 v1 and the core's model-access contract (IF-409) get a backend field and a backend-neutral presence check; pins get `backend` and `digest` (GGUF file hash for llama.cpp); MP-full on llama.cpp with the expert layers of the model kept on the CPU (`--n-cpu-moe`); first version without swap (one `llama-server` for MP-full, the other pins on Ollama).
+- **Benchmarks:** same chat turns on both backends and on MP-light as control, judged on the recorded sessions (RECORD) or a suite the owner labels; the speed table in the note says nothing about quality.
+- **Open:** IDs and blocks (none yet; the owner gives them when the goal starts), pin identity, fixed context per server, swap, and a possible split into a subgoal if another goal needs MP-full sooner (questions 2 to 4 of the note are proposals awaiting the owner).
+
 ## Outcome criteria (technology independent, to confirm in Plan)
 | ID | Expected outcome | Derived from |
 |---|---|---|
