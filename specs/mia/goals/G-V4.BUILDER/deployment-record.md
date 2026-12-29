@@ -41,9 +41,10 @@ Throw-away graphs left in the copy volume (the store refuses deletes): `smoke.bu
 ## Rollback
 Nothing of the owner's data was written; the copy volume is disposable. Previous state: `deploy/deploy-current.sh <earlier commit>`; stop: `podman-compose -p mia-live down`. Models: no pull, no remove.
 
-## Not done yet (Deploy stays in progress)
-- Feedback slices 1 and 2 with the owner (`specs/mia/deployment/feedback/builder-slices-protocol.md`).
-- TC-CGB-051 on the real stack (`MIA_BUILDER_NETCHECK=1`, needs a fresh image `localhost/mia:g-v4-builder` and the podman wrapper of D-944; about 20 minutes).
+## Feedback slices and TC-CGB-051 (2026-12-29)
+- Feedback slices 1 and 2 with the owner: `specs/mia/deployment/feedback/builder-slices-2026-12-29.md`; findings FB-024 to FB-031, all to G-V4.CTXQUALITY (owner).
+- Findings 1 to 3 above: amendment A-318, installed by the owner (`fb7faf14`).
+- TC-CGB-051 on the real stack: **green**, 2 tests in 18 s (13:55). Image `localhost/mia:dev-bd086898` (the deployed one, not a fresh `:g-v4-builder`: the checkout differs from bd086898 only in A-318's smoke files), network `mia-live_default`, `ollama` mapped to the host's Ollama with the D-944 wrapper (`PODMAN=`, `--add-host ollama:host-gateway`); loaded afterwards: `gemma4:12b-it-qat` sha256:38044be4f923 (MP-light pin), 7.97 GB in VRAM. Run: `MIA_BUILDER_NETCHECK=1 MIA_IMAGE=localhost/mia:dev-bd086898 MIA_PROJECT=mia-live PODMAN=<wrapper> <venv python> tests/acceptance/test_builder_host_only.py -v`. The other sessions were told before the run.
 
 ## Known issues
 The accepted deviations of `verification-report.md` (V-5, V-6, V-9, V-10, V-11, V-24, V-25, the skipped contract real sides); V-6 is settled on this target (see Preflight).
