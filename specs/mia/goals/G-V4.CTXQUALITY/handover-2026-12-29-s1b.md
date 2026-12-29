@@ -1,6 +1,6 @@
 # Handover G-V4.CTXQUALITY, 2026-12-29 (Plan: triage of FB-024 to FB-031, slice S1b)
 
-Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, branch `goal/v4.ctxquality`, last commit `eca1d9e7`; 37 commits ahead of `origin/goal/v4.ctxquality`, not pushed (only the owner pushes: `git -C /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality push -4`). 0 behind `goal/v4`. Working tree clean. Phase: Plan.
+Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, branch `goal/v4.ctxquality`, last commit `ad64d5af`; about 40 commits ahead of `origin/goal/v4.ctxquality`, not pushed (only the owner pushes: `git -C /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality push -4`). 0 behind `goal/v4`. Working tree clean. Phase: Plan.
 
 ## What happened
 1. **Triage** of FB-024 to FB-031 (all routed to CTXQUALITY by the owner): `triage-fb-024-031.md` (table, decisions, protected material per item).
@@ -17,24 +17,13 @@ Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, br
 
 IDs used: A-400 to A-409 (new block, A-400 used); REQ-API-105 to 112, REQ-GA-212 to 223, REQ-CTQ-055, 056, TC-API-104, 105, TC-GA-213 to 216, TC-IF-104-36 to 38, TR-CTQ-019 to 026 (registry). Next free FR: FR-152.
 
-## Waiting for the owner
-- **A D block** (CTXQUALITY's D-1000 to D-1019 is used up; `id_registry.py next D` refuses). Until it comes, the decisions above, the triage and the S1b verdicts are not logged in `specs/mia/review-log.md` (the review log of the goal has the verdict rows). Ask the owner for a block, register it (`id_registry.py block D <first> <last> --owner G-V4.CTXQUALITY --source "..."`), then log.
-- Review of the 9 pending checks and 8 test requirements (S1b scenarios; TC-IF-104-36 to 38; TR-CTQ-019 to 026), group by group.
-- Install of A-400: `bash tools/apply_amendment_a400.sh` (look), `--do --approved-by "<name>"` (install). IF-104 is frozen at G-V4 (D-368): it is a joint amendment, the owner ticks row A-400 in G-V4's Joint amendments table.
-- Open point in A-400: in the record of a created graph, `from_version` is absent (the draft) or `null`.
-- Status lines of the S1b requirements (Draft until the owner sets Approved).
-
-## Next steps (Plan, in this order)
-1. Review the S1b checks and test requirements (`req_review.py ... next`), fix what the owner finds.
-2. Draft the remaining amendments from A-401 (`amendments.py new`, as A-400 did; staged files in a scratch folder, because `tests/` is protected for the agent):
-   - **A-401** TC-CTQ-026 in `tests/acceptance/test_read_step.py` (the option `reader_docling_seconds`, REQ-CTQ-055, 056).
-   - **A-402** EDIT gesture: REQ-GA-059 superseded by REQ-GA-219 to 221; TC-GA-054 changed. Protected hits: `tests/js/graph-drawing-edit.test.mjs` (line 81), `tests/acceptance/graph_edit_page.test.mjs`, `context_edit_page.test.mjs`, `tests/js/graph-view.test.mjs:71`.
-   - **A-403** later lines: REQ-GA-013 superseded by REQ-GA-222; TC-GA-033 changed. Hits: `tests/acceptance/test_graph_view_browser.py` (LATER loop, lines 24, 119-128), `tests/js/graph-viewer-frame.test.mjs:35-42`, `tests/acceptance/test_graph_replay_browser.py:305-317`, `tests/js/graph-replay-list.test.mjs:51-59`, EDIT's TC-GA-039.
-   - **A-404** labels: REQ-GA-052 and REQ-GA-200 refined by REQ-GA-215 to 218; hits `tests/js/graph-picture.test.mjs`, `graph-view.test.mjs`, `graph-theme.test.mjs`, TC-GA-048, TC-GA-200.
-   - **TLS amendments** (owner approves): an outcome for creating a graph (G-V4, FR-22/FR-41), and the new FR-152 for FB-028 (source layer) with the note on the frozen read stage `code.read_context@1`.
-3. Cross-goal check before the red run: edge labels of REPLAY's compare view, the graph list markup, then run the page suites of VIEW, EDIT, EDITPLUS, REPLAY, CONTEXT, BUILDER (TR-CTQ-025).
-4. Red tests (TC-API-104, 105, TC-GA-213 to 216 in `tests/acceptance/`, via a plan amendment, written outside the implementing session), negative controls of TR-CTQ-024; then `plan.md` with an S1b section (deploy command, slices, tasks) and the first S1a follow-up task: **`review_constants.py`** (structure-only, own commit) before the option of REQ-CTQ-055.
-5. Not S1b, still in S2/S3: FB-025, 026, 030 (S2; FB-026 and FB-030 start as proposed eval cases in `eval-drafts/` that the owner labels, never set a truth label), FB-028 (S3).
+## Update of the same day (after the owner's answers; supersedes "Waiting for the owner" and step 1 below)
+- **Done:** D block **D-1080 to D-1099** registered for CTXQUALITY. Logged in `specs/mia/review-log.md`: D-1080 (triage decisions), D-1081 (S1a/S1b verdicts), D-1082 (A-400: `from_version` is **`null`**, key present), D-1083 (the label limit option is renamed **`char_limit_ctx_name`**, default 50, named constant plus option in `setup_cfg.json`; wire key `limits.label_chars` unchanged). **Next free D: D-1084.**
+- **Review finished:** all 143 items approved (76 requirements, 41 checks, 26 test requirements); verdicts recorded by the agent at the owner's request. After the rename, group LB, TC-API-105 and TC-GA-214 were approved again.
+- **A-400** patch, note and TC-IF-104-36 now say `from_version` null and use `char_limit_ctx_name`. Applies cleanly to a scratch copy; JavaScript mock cases pass. The Python contract suite could not run in the scratch copy (`tests/helpers/core_stores.py` loops searching the repo root), so the Python mock edit is checked by reading only; run it after install, in the real worktree. Still not installed.
+- **Owner's rule (limits):** limits like character counts are named constants and, where it makes sense, an option.
+- **Still waiting for the owner:** Status lines of the S1b requirements (Draft until Approved in Emacs); install of A-400 and the tick in G-V4's Joint amendments table; pushing (`git -C /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality push -4`).
+- **Next:** steps 2 to 5 below (A-401 to A-404, the two TLS amendments, cross-goal check, red tests, plan.md). Step 1 is done.
 
 ## Known facts and traps
 - FB-029 names REQ-GA-058; the connect-by-drag requirement is **REQ-GA-059** (TC-GA-054).
