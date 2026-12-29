@@ -115,7 +115,7 @@
 - Parent: HR-001
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: the refusal names the step ID and the run ends as refused (exact); a step given a code tool after its trust was recorded is refused
+- Acceptance criterion: the refusal names the step ID and the run ends as refused (exact); a step that was no code step and is given a code tool has no step trust and is refused; a trusted step whose code tool is swapped for an untrusted one is refused by the trust of that tool
 - Verified by: (test spec, step 3)
 - Status: Draft
 - History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new
@@ -123,7 +123,7 @@
 ### REQ-CODE-008 – A malformed code step is refused
 - Level: low   Subject: Pipeline runner
 - Group: RF
-- Text: If a code step lacks exactly one `code` connection from a data step, then the Pipeline runner shall refuse the run before any step and name the step.
+- Text: If a code step does not have exactly one `code` connection from a data step, then the Pipeline runner shall refuse the run before any step and name the step.
 - Rationale: D-727: no ninth graph rule
 - Parent: HR-001
 - Priority: Must

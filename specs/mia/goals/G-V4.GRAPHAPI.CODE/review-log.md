@@ -8,3 +8,8 @@
 | REQ-CODE-004 | requirement | 579c31432f23 | maldun (owner) | 2026-12-29 | approved | group ST, item by item, 2026-12-29 |
 | REQ-CODE-005 | requirement | f9ee6107f944 | maldun (owner) | 2026-12-29 | approved | group ST, item by item, 2026-12-29 |
 | group:ST | group | dd1893b6603e | maldun (owner) | 2026-12-29 | approved | all five members approved |
+| REQ-CODE-006 | requirement | a1f7543f5a94 | maldun (owner) | 2026-12-29 | approved | group RF, item by item, 2026-12-29; 007 criterion and 008 wording corrected before the verdict |
+| REQ-CODE-007 | requirement | 72eee5253519 | maldun (owner) | 2026-12-29 | approved | group RF, item by item, 2026-12-29; 007 criterion and 008 wording corrected before the verdict |
+| REQ-CODE-008 | requirement | 5a8a2342b84c | maldun (owner) | 2026-12-29 | approved | group RF, item by item, 2026-12-29; 007 criterion and 008 wording corrected before the verdict |
+| REQ-CODE-009 | requirement | ae31386e6d05 | maldun (owner) | 2026-12-29 | approved | group RF, item by item, 2026-12-29; 007 criterion and 008 wording corrected before the verdict |
+| group:RF | group | 91d041a56a56 | maldun (owner) | 2026-12-29 | approved | all four members approved |
