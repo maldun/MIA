@@ -684,8 +684,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: a Docling stand-in that needs 121 s on a fake clock falls back with no option; with a setup_cfg.json that sets the option to 30, one that needs 31 s falls back and one that needs 29 s does not; the option is given only through the file that the configuration loader reads, never as an argument (exact)
 - Verified by: TC-CTQ-026
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (owner's answer: make the Docling time limit an option, keep the OpenAlex result counts fixed); open requirement (D-1018); Draft for the owner's review
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (owner's answer: make the Docling time limit an option, keep the OpenAlex result counts fixed); open requirement (D-1018); Draft for the owner's review; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CTQ-056 – A bad reader time limit stops the start
 - Level: low   Subject: ReadStep   Node: N-2.3
@@ -697,8 +697,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: with the values 9, 0, -1, 2.5 and "long" the start is refused and the message names reader_docling_seconds; with 10 it starts (exact)
 - Verified by: TC-CTQ-026
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (owner's answer: make the Docling time limit an option, keep the OpenAlex result counts fixed); open requirement (D-1018); Draft for the owner's review
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (owner's answer: make the Docling time limit an option, keep the OpenAlex result counts fixed); open requirement (D-1018); Draft for the owner's review; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-CTQ-045 – Split small caps rejoined
 - Level: low   Subject: ReadStep
@@ -836,8 +836,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: POST /api/v2/graphs with {"id": "tester1", "kind": "context"} as owner answers 200 {"graph": "tester1", "kind": "context", "version": 1}; GET /api/v2/graphs/tester1 then returns no steps, no connections and the header {"categories": [], "relations": []}; the list (route 3) names it with kind context, 0 steps, 0 connections (exact)
 - Verified by: TC-API-104
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-API-106 – An ID in use is refused
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
@@ -849,8 +849,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: POST /api/v2/graphs {"id": "cp2.multi", "kind": "workflow"} answers 409 {"error": "graph_exists"}; cp2.multi keeps its version and content; two parallel creates of one new ID give one 200 and one 409 (exact)
 - Verified by: TC-API-104
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-API-107 – An ID or kind the store cannot keep is refused
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
@@ -862,8 +862,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: with the default limit of 64: IDs "", "a/b", ".", "..", "x/..", the number 123 and a 65-character ID each answer 422 invalid with detail id and write nothing, and a 64-character ID of letters, digits, dots and dashes and the ID "a..b" are accepted; with graph_id_max_chars set to 20 a 21-character ID is refused and a 20-character one accepted (exact)
 - Verified by: TC-API-104
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; 2026-12-29 (A-400 draft): the single dot and a non-text ID added to the refused IDs, "a..b" named as accepted (a path part "." would be the folder itself); back to review
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; 2026-12-29 (A-400 draft): the single dot and a non-text ID added to the refused IDs, "a..b" named as accepted (a path part "." would be the folder itself); back to review; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-API-108 – Create is an owner action
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
@@ -875,8 +875,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: without a session the route answers 401 unauthenticated, as a guest 403 not_owner, with a foreign Origin 403 bad_origin; no graph exists afterwards (exact)
 - Verified by: TC-API-104
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-API-109 – The empty graph passes the rules of its kind
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
@@ -888,8 +888,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: kind "plan" (unknown) answers 422 unknown_kind and kind "nonsense" the same; for a kind whose empty graph breaks a rule the answer is route 8's rule report for the empty body with 422 rules_broken; creating a graph of kind context gives 200; none of the refused ones leaves a graph (exact, with the rules of the test store)
 - Verified by: TC-API-105
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-API-110 – Creation is in the record of changes
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
@@ -901,8 +901,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: after creating tester1 route 7 lists one item: version 1, kind editor, author the account, entries [] (exact)
 - Verified by: TC-API-104
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-212 – New graph button
 - Level: low   Subject: GraphApp   Node: N-5
@@ -914,8 +914,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: in Firefox the owner sees the button in the graph list area and a click opens the form; a guest sees no such button (exact)
 - Verified by: TC-GA-213
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-213 – New graph form
 - Level: low   Subject: GraphApp   Node: N-5
@@ -927,8 +927,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: the kind choice lists workflow and context after route 12's answer and no other; with an empty ID the form sends nothing and says that an ID is needed; with ID tester1 and kind context one request goes out (exact)
 - Verified by: TC-GA-213
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-214 – After creating: the graph is opened
 - Level: low   Subject: GraphApp   Node: N-5
@@ -940,8 +940,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: creating tester1 lists it, selects it and draws the empty picture (exact)
 - Verified by: TC-GA-213
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-223 – A refusal is said in the form
 - Level: low   Subject: GraphApp   Node: N-5
@@ -953,8 +953,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: creating cp2.multi again shows that a graph with this ID exists, in the form, with ID and kind still filled, and nothing is changed; a refusal of the rules shows the rule's text (exact)
 - Verified by: TC-GA-213
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024), split from REQ-GA-214; Draft for the owner's review
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024), split from REQ-GA-214; Draft for the owner's review; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-API-111 – The graph limits are options
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
@@ -966,8 +966,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: without the options the limits are 50 and 64; with char_limit_ctx_name 20 route 1 answers 20; with the value 5, 0, -1 or "many" the backend does not start and the message names the option (exact)
 - Verified by: TC-API-105
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-API-112 – The label limit reaches the page
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
@@ -979,8 +979,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: GET /api/v2/me answers {"user": …, "owner": …, "limits": {"label_chars": 50}} with the default and 20 with char_limit_ctx_name 20; a guest gets the same key (exact)
 - Verified by: TC-API-105
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-215 – An item shows its name
 - Level: low   Subject: GraphApp   Node: N-5
@@ -992,8 +992,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: with the default limit of 50: item tester1/…n6 with name "Jonathan Cefalu" is labelled "Jonathan Cefalu" over "Item"; a 60-character name shows its first 49 characters and an ellipsis, a 50-character name in full; with the limit answered as 20 a 30-character name shows 19 characters and an ellipsis; a step without name shows its ID; a step of a workflow graph is labelled as before; a name with markup stays plain text (exact)
 - Verified by: TC-GA-214
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-216 – State apart from category
 - Level: low   Subject: GraphApp   Node: N-5
@@ -1005,8 +1005,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: a proposed item's label has no word proposed; its panel has "State: proposed" and a dashed outline; after confirming, "State: confirmed" and a solid outline (exact)
 - Verified by: TC-GA-214
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-217 – A connection shows its relation
 - Level: low   Subject: GraphApp   Node: N-5
@@ -1018,8 +1018,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: with the default limit of 50: a connection with relation "reported it to" carries that label; a 60-character relation shows 49 characters and an ellipsis on the line and all 60 in the detail panel; with the limit answered as 20 a 30-character relation shows 19 characters and an ellipsis; a connection without relation has no label; connections of workflow graphs and the compare view's labels are as before (exact)
 - Verified by: TC-GA-214
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-218 – The ID stays in the panel
 - Level: low   Subject: GraphApp   Node: N-5
@@ -1031,8 +1031,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: selecting a step shows its ID in the panel; the text can be selected with the mouse and is not inside a button or a link (exact)
 - Verified by: TC-GA-214
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-219 – Plain drag moves in edit mode
 - Level: low   Subject: GraphApp   Node: N-5
@@ -1044,8 +1044,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: in Firefox on a context graph in edit mode a drag on a step moves it by the drag distance (±2 px) and a drag on empty ground moves the view; no connection form opens (exact)
 - Verified by: TC-GA-215
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-029); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-029); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-220 – Shift-drag connects
 - Level: low   Subject: GraphApp   Node: N-5
@@ -1057,8 +1057,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: as TC-GA-054 with Shift held: dragging from var.in to var.out opens the form with from var.in and to var.out; confirming adds one connection, cancelling adds nothing; the same drag without Shift opens no form (exact)
 - Verified by: TC-GA-215
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-029); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-029); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-221 – The way to connect is said
 - Level: low   Subject: GraphApp   Node: N-5
@@ -1070,8 +1070,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: in edit mode the panel holds one hint line that contains "Shift" and "drag" and names the connection form; outside edit mode it is not shown (exact)
 - Verified by: TC-GA-215
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-029); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-029); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
 
 ### REQ-GA-222 – A later line only where an area is empty
 - Level: low   Subject: GraphApp   Node: N-5
@@ -1083,5 +1083,5 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: in Firefox the actions row and the replay part hold no line naming EDIT or REPLAY; the start-with-input part and the search band each still hold exactly one line naming their subgoal and no control (exact)
 - Verified by: TC-GA-216
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-031); Draft for the owner's review; open until the owner's group verdict
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-031); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29

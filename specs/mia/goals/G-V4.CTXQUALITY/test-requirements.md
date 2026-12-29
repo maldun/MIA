@@ -213,9 +213,9 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Kind: unit
 - Text: The checks shall compare counts, lengths, statuses and error codes exactly, and pixel moves within ±2 px; a shortened label has at most the limit's number of characters, the ellipsis (one character, "…") included, so a 60-character name at limit 50 is 49 characters and the ellipsis.
 - Rationale: the expected values are hand counts in the scenarios (49 + 1 = 50; 64 allowed and 65 refused), not read back from the product
-- Credibility aspect: reference accuracy
+- Credibility aspect: reference accuracyy
 - Verified by: review of the scenarios, and recomputing three values by hand in Verify
-- Status: Draft
+- Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
 
 ### TR-CTQ-020 – The real backend on a throw-away store
@@ -227,7 +227,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Rationale: a create that overwrites or races must show in a real store; the owner's `tester1` and the MVP volume stay as they are (the lesson of the smoke that wrote into the store directly)
 - Credibility aspect: measurement conditions
 - Verified by: inspection: the store path is a temporary folder; no check opens the MVP's state folder
-- Status: Draft
+- Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
 
 ### TR-CTQ-021 – The page on the IF-104 v4 mock
@@ -239,7 +239,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Rationale: the mock is only as good as its contract suite (decomposition rule); TR-EDIT-004 states it for v3
 - Credibility aspect: stand-in fidelity
 - Verified by: the IF-104 v4 contract suite on both sides
-- Status: Draft
+- Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
 
 ### TR-CTQ-022 – The real page in Firefox
@@ -251,7 +251,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Rationale: the same pages and sizes as the checks these replace (TC-GA-054 at 1500 px, TC-GA-033 at 1280 px), so a change of result comes from the change, not the setup
 - Credibility aspect: measurement conditions
 - Verified by: inspection: no `wait_for_timeout`; the viewport lines in the files
-- Status: Draft
+- Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
 
 ### TR-CTQ-023 – The options on the real path
@@ -263,7 +263,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Rationale: FB-025: REQ-CGB-022 held only through a settings dictionary that nothing in the running app fills; a check that sets the value the way the test seam does cannot find that
 - Credibility aspect: validity domain
 - Verified by: inspection: the test writes a file and starts the backend through its normal entry
-- Status: Draft
+- Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
 
 ### TR-CTQ-024 – Each check can fail
@@ -275,7 +275,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Rationale: a check that cannot fail proves nothing (M41); the five are the ways the feedback items went wrong
 - Credibility aspect: stand-in fidelity
 - Verified by: the negative controls are run once in the red run and listed in the red-test record
-- Status: Draft
+- Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
 
 ### TR-CTQ-025 – Protected material and the other goals' checks
@@ -287,7 +287,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Rationale: lesson G-V4.EDITPLUS (2026-12-11): a change in one goal broke another goal's protected check, found only at implementation; hits so far are in `s1b-plan-notes.md`
 - Credibility aspect: validity domain
 - Verified by: the amendment record and the red-run list in Verify
-- Status: Draft
+- Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
 
 ### TR-CTQ-026 – The IF-104 v4 contract suite on every side
@@ -299,5 +299,5 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Rationale: the mock is only as good as its contract suite (decomposition rule); the page checks of TR-CTQ-021 rest on it
 - Credibility aspect: stand-in fidelity
 - Verified by: the three variants of each case in the red run and in Verify
-- Status: Draft
+- Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (A-400); Draft for the owner's review
