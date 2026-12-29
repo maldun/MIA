@@ -35,7 +35,7 @@ Owner's rule: a number that depends on the machine or the owner's taste is an op
 
 | Number | Today | Decision |
 |---|---|---|
-| Docling time limit 120 s (REQ-CTQ-044) | the literal `120` as a default argument three times (`paper_reader.py` lines 153, 168, 183) | **option** `reader_docling_seconds`, default 120 (REQ-CTQ-055, 056); amendment A-401 for the protected `tests/acceptance/test_read_step.py` (TC-CTQ-026), to draft |
+| Docling time limit 120 s (REQ-CTQ-044) | the literal `120` as a default argument three times (`paper_reader.py` lines 153, 168, 183) | **option** `reader_docling_seconds`, default 120 (REQ-CTQ-055, 056); amendment A-407 (not A-401, taken by Shift-drag) for the protected `tests/acceptance/test_read_step.py` (TC-CTQ-026), to draft |
 | Docling health check 2 s | literal (`paper_reader.py:143`) | named constant |
 | chars per token 3, a quarter of the context (`paper_reader.py:111, 116`) | literals | named constants |
 | OpenAlex result counts 50 and 200 (REQ-CTQ-035) | `MODES` in `review_steps_core.py` (named) | **fixed** (owner 2026-12-29): the measure HR-030 is pinned to them |

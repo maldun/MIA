@@ -1,0 +1,195 @@
+diff --git a/specs/mia/goals/G-V4.EDIT/requirements.md b/specs/mia/goals/G-V4.EDIT/requirements.md
+index e34a9f8..80fdd29 100644
+--- a/specs/mia/goals/G-V4.EDIT/requirements.md
++++ b/specs/mia/goals/G-V4.EDIT/requirements.md
+@@ -246,7 +246,7 @@
+ - Acceptance criterion: in Firefox, dragging from `var.in` to `var.out` of `cp2.multi` in edit mode opens the connection form with from `var.in` and to `var.out`; confirming it adds one connection `var.in`→`var.out` to the working copy; cancelling adds nothing; outside edit mode the same drag moves the step and opens no form (exact)
+ - Verified by: TC-GA-054
+ - Status: Approved
+-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-617); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
++- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-617); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; superseded by REQ-GA-219 and REQ-GA-220 (G-V4.CTXQUALITY, FB-029; amendment A-401): a plain drag moves, a Shift-drag connects; Status for the owner to set
+ 
+ ### REQ-GA-060 – Connect through the form
+ - Level: low   Subject: GraphApp
+diff --git a/specs/mia/goals/G-V4.EDIT/test-spec.md b/specs/mia/goals/G-V4.EDIT/test-spec.md
+index c87ae25..121304b 100644
+--- a/specs/mia/goals/G-V4.EDIT/test-spec.md
++++ b/specs/mia/goals/G-V4.EDIT/test-spec.md
+@@ -37,7 +37,7 @@ Every check is exact: the expected value is a status and error code, a version n
+ | TC-WFM-192 | REQ-WFM-172 | component | 1 | `odd.plan` (kind `plan`, two versions) written into a files store and into a throw-away PostgreSQL 16 store as a newer program would (TR-EDIT-002) | `list_graphs` names it with kind `plan`; `read_graph` of version 1 and 2 gives its steps and connections and `kind: "plan"`; no exception | exact |
+ | TC-GA-052 | REQ-GA-056 | page | 1 | the page on the JS mock, `cp2.multi` version 4, the owner | Edit shows the side panel with an empty rule report and no changes; after typing a connection name, Discard, opening `sample.code` and Edit, every editing input is empty | exact |
+ | TC-GA-053 | REQ-GA-057, REQ-GA-058 | page | 1 | as TC-GA-052, in edit mode | two added `transform` steps: two new distinct IDs, start content of golden 9, both handed to the drawing; removing `step.write`: the working copy lacks it, `e1` and `e2`, three entries; on a fresh page removing `e2` keeps both its steps (D-671); no save request | exact |
+-| TC-GA-054 | REQ-GA-059, REQ-GA-060 | browser | 2 | the real page in Firefox, `cp2.multi`, the owner | edit mode: a drag from `var.in` to `var.out` opens the connection form with both ends; confirm adds `var.in`→`var.out`; cancel adds nothing; outside edit mode the drag moves the step and opens no form; the form way: from `var.in`, to `var.out`, role `order` adds that connection; the choices list exactly the working copy's step IDs | exact |
++| TC-GA-054 (changed) | REQ-GA-220, REQ-GA-060 | browser | 2 | the real page in Firefox, `cp2.multi`, the owner | edit mode: a Shift-drag from `var.in` to `var.out` opens the connection form with both ends; confirm adds `var.in`→`var.out`; cancel adds nothing; outside edit mode the drag moves the step and opens no form; the form way: from `var.in`, to `var.out`, role `order` adds that connection; the choices list exactly the working copy's step IDs | exact |
+ | TC-GA-055 | REQ-GA-061, REQ-GA-062 | page | 1 | as TC-GA-052, in edit mode, the mock's check answering the real rule set (TR-EDIT-004) | before a change Keep disabled; `var.out`→`step.write` sends one check, shows `cycle` with its text and parts, Keep disabled with "Fix the rules above to keep"; Undo sends one check, no rule, Keep enabled | exact |
+ | TC-GA-056 | REQ-GA-063, REQ-GA-081 | page | 1 | as TC-GA-052, in edit mode | after Edit Undo and Redo disabled; three changes, Undo twice, Redo once: working copy and drawing show changes 1 and 2, two entries, only check requests; after a fourth change Redo disabled | exact |
+ | TC-GA-057 | REQ-GA-065, REQ-GA-043 (changed) | page | 1 | as TC-GA-052; two changes, a reason typed for the second; then a restore of version 2 from the history | Keep: one `PUT` with `expected_version: 4`, two entries, the second with the reason; version 5 shown as current, edit mode left; Restore: one `POST` restore; over the whole check only GET, `check`, that `PUT` and that `POST` were sent | exact |
+@@ -206,11 +206,12 @@ SMOKE-EDIT-001 (above).
+ - Then: the two new steps have different new IDs and the start content of a processing step, and both are drawn
+ - And: removing `step.write` also removes its two connections (three entries); removing a connection keeps its steps; nothing is saved
+ 
+-### TC-GA-054 – Connect by dragging and by the form
+-- Verifies: REQ-GA-059, REQ-GA-060
++### TC-GA-054 (changed) – Connect by Shift-dragging and by the form
++- Verifies: REQ-GA-220 (replaces REQ-GA-059), REQ-GA-060
+ - Given: the real page in Firefox, `cp2.multi`, the owner
+-- When: in edit mode the owner drags from `var.in` to `var.out`, confirms; drags again and cancels; outside edit mode drags the same way; in edit mode uses the connection form with from `var.in`, to `var.out`, role "order"
+-- Then: the drag in edit mode opens the connection form with both ends filled, and the connection is added only on confirm
++- When: in edit mode the owner drags from `var.in` to `var.out` with Shift held, confirms; drags again with Shift held and cancels; outside edit mode drags the same way; in edit mode uses the connection form with from `var.in`, to `var.out`, role "order"
++- Then: the Shift-drag in edit mode opens the connection form with both ends filled, and the connection is added only on confirm
++- Changed by A-401 (G-V4.CTXQUALITY): the drag carried no Shift before; the plain drag is TC-GA-215's
+ - And: outside edit mode the drag only moves the step; the form adds the connection with the role, offering exactly the graph's steps as ends
+ 
+ ### TC-GA-055 – Broken rules are shown and block Keep
+diff --git a/tests/acceptance/test_graph_edit_browser.py b/tests/acceptance/test_graph_edit_browser.py
+index 0d0d971..6b06b3c 100644
+--- a/tests/acceptance/test_graph_edit_browser.py
++++ b/tests/acceptance/test_graph_edit_browser.py
+@@ -241,13 +241,17 @@ class EditBrowserCheck(unittest.TestCase):
+         self.gone(page, "dialog[data-confirm]")
+         return text
+ 
+-    def drag(self, page, start, end):
+-        """a mouse drag from page point `start` to `end` in small steps, as VIEW's TC-GA-037 drags"""
++    def drag(self, page, start, end, shift=False):
++        """a mouse drag from page point `start` to `end` in small steps, as VIEW's TC-GA-037 drags; `shift`: the Shift key held for the whole drag (REQ-GA-220)"""
++        if shift:
++            page.keyboard.down("Shift")
+         page.mouse.move(start["x"], start["y"])
+         page.mouse.down()
+         page.mouse.move((start["x"] + end["x"]) / 2, (start["y"] + end["y"]) / 2, steps=5)
+         page.mouse.move(end["x"], end["y"], steps=5)
+         page.mouse.up()
++        if shift:
++            page.keyboard.up("Shift")
+ 
+     def not_written(self, requests):
+         """the requests of `requests` that are neither a GET nor a check (REQ-GA-043 changed)"""
+@@ -255,18 +259,18 @@ class EditBrowserCheck(unittest.TestCase):
+ 
+     # ---- the checks
+ 
+-    @mark.req("REQ-GA-059", "REQ-GA-060")
++    @mark.req("REQ-GA-220", "REQ-GA-060")
+     def test_TC_GA_054_connect_by_dragging_and_by_the_form(self):
+-        """TC-GA-054: in edit mode a drag from var.in to var.out opens the connection form with both ends; confirm adds it, cancel adds nothing;
++        """TC-GA-054 (changed by A-401): in edit mode a Shift-drag from var.in to var.out opens the connection form with both ends; confirm adds it, cancel adds nothing;
+         outside edit mode the drag moves the step and opens no form; the form adds var.in -> var.out with role order and offers exactly the steps.
+-        Example: drag var.in onto var.out -> from = var.in, to = var.out; Add -> one more connection var.in -> var.out in the working copy."""
++        Example: Shift-drag var.in onto var.out -> from = var.in, to = var.out; Add -> one more connection var.in -> var.out in the working copy."""
+         # Given the owner, cp2.multi opened (version 4: var.in -> step.write -> var.out, e1, e2)
+         page = self.page()
+         self.open(page, "cp2.multi")
+         self.edit(page)
+         here, there = self.view(page, "domPosition('var.in')"), self.view(page, "domPosition('var.out')")
+-        # When in edit mode the owner drags from var.in to var.out
+-        self.drag(page, here, there)
++        # When in edit mode the owner drags from var.in to var.out with Shift held
++        self.drag(page, here, there, shift=True)
+         # Then the connection form has both ends filled
+         self.assertEqual(self.need(page, "select[data-connect=from]", "visible").input_value(), "var.in")
+         self.assertEqual(self.need(page, "select[data-connect=to]").input_value(), "var.out")
+@@ -276,14 +280,14 @@ class EditBrowserCheck(unittest.TestCase):
+         added = [(e["from"], e["to"]) for e in self.working(page)["edges"] if e["id"] not in ("e1", "e2")]
+         self.assertEqual(added, [("var.in", "var.out")])
+         # When the owner drags the same way again and cancels
+-        self.drag(page, here, there)
++        self.drag(page, here, there, shift=True)
+         self.assertEqual(self.need(page, "select[data-connect=to]").input_value(), "var.out")
+         self.need(page, "#connect-cancel").click()
+         # Then nothing is added
+         self.assertEqual(len(self.working(page)["edges"]), 3)
+         self.assertEqual(len(self.entries(page)), 1)
+         # And a drag from a step onto itself opens no form and adds nothing (edge input)
+-        self.drag(page, there, {"x": there["x"] + 3, "y": there["y"] + 3})
++        self.drag(page, there, {"x": there["x"] + 3, "y": there["y"] + 3}, shift=True)
+         ends = (page.locator("select[data-connect=from]").input_value(), page.locator("select[data-connect=to]").input_value())
+         self.assertNotEqual(ends, ("var.out", "var.out"))
+         self.assertEqual(len(self.working(page)["edges"]), 3)
+diff --git a/tests/helpers/graph_edit_page.mjs b/tests/helpers/graph_edit_page.mjs
+index 81608cb..2d6ffa4 100644
+--- a/tests/helpers/graph_edit_page.mjs
++++ b/tests/helpers/graph_edit_page.mjs
+@@ -54,7 +54,7 @@ export async function seededV3Mock(ids = null, { login = true } = {}) {
+   return mock;
+ }
+ 
+-/** VIEW's recording drawing plus setConnecting and onConnect (page-interface-note.md section 4) and `connect(from, to)`, the owner's drag between two steps */
++/** VIEW's recording drawing plus setConnecting and onConnect (page-interface-note.md section 4) and `connect(from, to, shiftKey)`, the owner's drag between two steps */
+ export function connectingDrawing() {
+   const rec = recordingDrawing();
+   const make = rec.make;
+@@ -65,8 +65,9 @@ export function connectingDrawing() {
+     setConnecting(on) { rec.connecting = Boolean(on); },
+     onConnect(fn) { rec.connectFn = fn; },
+   });
+-  // as the library: outside connecting mode the drag is a move, and a drag that ends on its own step calls nothing
+-  rec.connect = (from, to) => { if (rec.connecting && from !== to) rec.connectFn?.({ from, to }); };
++  // as the library: a drag is a move, unless connecting is on and Shift is held (REQ-GA-219, REQ-GA-220; `shiftKey` defaults to true so that a
++  // caller of the former one-argument form still connects); a drag that ends on its own step calls nothing
++  rec.connect = (from, to, shiftKey = true) => { if (rec.connecting && shiftKey && from !== to) rec.connectFn?.({ from, to }); };
+   return rec;
+ }
+ 
+diff --git a/tests/js/graph-drawing-edit.test.mjs b/tests/js/graph-drawing-edit.test.mjs
+index 5b58305..1011fa7 100644
+--- a/tests/js/graph-drawing-edit.test.mjs
++++ b/tests/js/graph-drawing-edit.test.mjs
+@@ -35,11 +35,12 @@ function drawn(nodes) {
+   drawing.show({ nodes: nodes.map((n) => ({ label: n.id, shape: 'box', marks: [], ...n })), edges: [] },
+     { physics: true, layout: 'free', solver: 'barnesHut', seed: 1, edges: 'rounded' });
+   const node = (id) => record.network.data.nodes.get(id);
+-  /** the library's drag of step `id` from DOM point `from` to `to` (getNodeAt answers `id` at `from`) */
+-  const drag = (id, from, to) => {
++  /** the library's drag of step `id` from DOM point `from` to `to` (getNodeAt answers `id` at `from`); `shiftKey`: the Shift key is held (REQ-GA-220) */
++  const drag = (id, from, to, shiftKey = false) => {
+     record.at[`${from.x},${from.y}`] = id;
+-    record.handlers.dragStart?.({ nodes: [id], pointer: { DOM: from } });
+-    record.handlers.dragEnd({ nodes: [id], pointer: { DOM: to } });
++    const event = { srcEvent: { shiftKey } };
++    record.handlers.dragStart?.({ nodes: [id], pointer: { DOM: from }, event });
++    record.handlers.dragEnd({ nodes: [id], pointer: { DOM: to }, event });
+   };
+   return { drawing, record, node, drag };
+ }
+@@ -78,8 +79,9 @@ test('REQ-GA-064, REQ-GA-032: a dropped step is not fixed, and is held again whi
+   assert.deepEqual([node('a').x, node('a').y], [500, 7]);
+ });
+ 
+-test('page-interface-note section 4: while connecting a drag from one step to another calls onConnect and moves nothing', () => {
+-  // Example: setConnecting(true); drag a (0, 0) onto b (90, 0) -> onConnect {from: a, to: b}; onto itself -> nothing; dragEnd not reported.
++test('page-interface-note section 4 (A-401): while connecting a Shift-drag from one step to another calls onConnect and moves nothing; a plain drag moves', () => {
++  // Example: setConnecting(true); Shift-drag a (0, 0) onto b (90, 0) -> onConnect {from: a, to: b}; onto itself -> nothing; dragEnd not reported;
++  // the same drag without Shift -> dragEnd for a, onConnect not called (REQ-GA-219, REQ-GA-220).
+   // Given a settled picture, connecting on, both callbacks recorded
+   const { drawing, record, drag } = drawn([{ id: 'a' }, { id: 'b' }]);
+   record.handlers.stabilizationIterationsDone();
+@@ -89,16 +91,21 @@ test('page-interface-note section 4: while connecting a drag from one step to an
+   drawing.onDragEnd((m) => moves.push(m.id));
+   record.at['90,0'] = 'b';
+   drawing.setConnecting(true);
+-  const noMove = record.options.at(-1).interaction;
+-  // When a is dragged onto b, then onto itself, then onto empty space
+-  drag('a', { x: 0, y: 0 }, { x: 90, y: 0 });
+-  drag('a', { x: 0, y: 0 }, { x: 3, y: 3 });
++  const options = record.options.at(-1).interaction;
++  // When a is Shift-dragged onto b, then onto itself, then onto empty space
++  drag('a', { x: 0, y: 0 }, { x: 90, y: 0 }, true);
++  drag('a', { x: 0, y: 0 }, { x: 3, y: 3 }, true);
+   record.at['3,3'] = 'a';
+-  drag('a', { x: 0, y: 0 }, { x: 3, y: 3 });
+-  // Then one connection a -> b was reported, no move, and the library neither drags steps nor the view
++  drag('a', { x: 0, y: 0 }, { x: 3, y: 3 }, true);
++  // Then one connection a -> b was reported and no move
+   assert.deepEqual(connects, [{ from: 'a', to: 'b' }]);
+   assert.deepEqual(moves, []);
+-  assert.deepEqual([noMove.dragNodes, noMove.dragView], [false, false]);
++  // When a is dragged onto b without Shift
++  drag('a', { x: 0, y: 0 }, { x: 90, y: 0 });
++  // Then it is a move and no connection, and the library drags steps and the view as outside edit mode
++  assert.deepEqual(connects, [{ from: 'a', to: 'b' }]);
++  assert.deepEqual(moves, ['a']);
++  assert.deepEqual([options.dragNodes, options.dragView], [true, true]);
+ });
+ 
+ test('page-interface-note section 4: with connecting off a drag between steps is a move and calls no onConnect', () => {
