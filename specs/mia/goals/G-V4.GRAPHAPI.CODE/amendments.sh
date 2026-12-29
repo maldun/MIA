@@ -13,12 +13,10 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 DIR=specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments
 LOG="$DIR/decisions.log"
-IDS=(A-260 A-262 A-263 A-264)
+IDS=(A-265 A-266)
 declare -A SUMMARY=(
-  [A-260]='IF-104 v4: trust route, step_trust, the real changed_since_trusted mark and the stored reason (joint amendment, G-V4.GRAPHAPI.CODE)'
-  [A-262]='IF-203 v6: step trust, the library operations put_step_trust and step_trust_history and the Toolbox methods trust_step, untrust_step, step_trust, changed_since_trusted, run_check; golden 18 and 19, TC-IF-203-023 and 024'
-  [A-263]='IF-302 v17: the record table step_trust (the owner'"'"'s trust in a code step), golden 7, TC-IF-302-016 and 017'
-  [A-264]='Red tests batch 1: the runner with code steps, TC-CODE-005 (runner side), 006 to 009, 013, 015, 016'
+  [A-265]='IF-203 v6 correction: the settings of a code step are the values of the data steps joined by a connection of role settings; description, reason text and place are not part of the fingerprint'
+  [A-266]='Red tests batch 2: step trust services and moves, TC-CODE-001 to 004, 010 (list part), 014, 019 (files and PostgreSQL)'
 )
 
 die() { echo "error: $*" >&2; exit 2; }

@@ -1,0 +1,42 @@
+# Amendment: A-265
+# Summary: IF-203 v6 correction: the settings of a code step are the values of the data steps joined by a connection of role settings; description, reason text and place are not part of the fingerprint
+# Change of the fixed set: none
+# Why: REQ-CODE-003 and 014: found by the new check TC-CODE-003 against the mock of A-262, which hashed every data key of the step; against the real graph model that makes a changed description change the fingerprint
+# Evidence: scratch run 2026-12-29: with the fix TC-CODE-003 and 014 pass on the mock, before it they failed on the 'description' variant; the IF-203 v6 suite still passes on the mock (2 cases)
+# Proposed by: Claude (agent), for maldun (owner)
+# Date: 2026-12-29
+# Files:
+#   M contracts/IF-203-workflow-library.md
+#   M tests/helpers/mocks/if_203_step_trust.py
+
+diff --git a/contracts/IF-203-workflow-library.md b/contracts/IF-203-workflow-library.md
+index 597e7422..de0bd9c8 100644
+--- a/contracts/IF-203-workflow-library.md
++++ b/contracts/IF-203-workflow-library.md
+@@ -47,7 +47,7 @@ The kinds of `list_ids`, `read`, `save`, `history`, `restore` and `set_current_v
+ Errors of these services are the refusals of IF-104 v3 (`Refused(status, code, …)`, `NotFound`), unchanged: `conflict` with `current`, `unknown_kind`, `not_editable` with the kind and its reason, `invalid`, `rules_broken`.
+ 
+ ## Step trust [v6]
+-**G-V4.GRAPHAPI.CODE, A-262, owner 2026-12-29 (D-720 to D-738; REQ-CODE-001 to 009, 014, 015).** The owner's trust in a code step is kept apart from the trust of its tool and apart from the graph: records of the table `step_trust` of IF-302 v17, record ID `<graph ID>/<step ID>`, every change a new version. The signatures of `Toolbox` and `WorkflowLibrary` do not change; both get new methods, and a graph is passed as a value (the caller reads the current version), so neither needs to read graphs. A **code step** is a step that has a connection of role `code` or names the shipped code tool `code.python` (D-426, D-729; the ID is to be confirmed in the Plan of the tool, REQ-CODE-010); it is **well formed** when it has exactly one connection of role `code`, coming from a data step that holds the code text (REQ-CODE-008). The **fingerprint** of a code step is the SHA-256 over its code text, its code tool ID, its settings, and the names of its inputs and outputs (REQ-CODE-003); place, description and reason text are not part of it.
++**G-V4.GRAPHAPI.CODE, A-262, owner 2026-12-29 (D-720 to D-738; REQ-CODE-001 to 009, 014, 015).** The owner's trust in a code step is kept apart from the trust of its tool and apart from the graph: records of the table `step_trust` of IF-302 v17, record ID `<graph ID>/<step ID>`, every change a new version. The signatures of `Toolbox` and `WorkflowLibrary` do not change; both get new methods, and a graph is passed as a value (the caller reads the current version), so neither needs to read graphs. A **code step** is a step that has a connection of role `code` or names the shipped code tool `code.python` (D-426, D-729; the ID is to be confirmed in the Plan of the tool, REQ-CODE-010); it is **well formed** when it has exactly one connection of role `code`, coming from a data step that holds the code text (REQ-CODE-008). The **fingerprint** of a code step is the SHA-256 over its code text, its code tool ID, its settings (the values of the data steps joined to it by a connection of role `settings`), and the names of its inputs and outputs, the connections of role `code` and `settings` not counted as inputs (REQ-CODE-003); place (kept apart from the graph), description and reason text are not part of it.
+ 
+ **Library** (the records; who may write them is the Toolbox's rule, as for `set_trust`):
+ | Name | Input | Output | Notes |
+diff --git a/tests/helpers/mocks/if_203_step_trust.py b/tests/helpers/mocks/if_203_step_trust.py
+index 75510c33..3d511d0a 100644
+--- a/tests/helpers/mocks/if_203_step_trust.py
++++ b/tests/helpers/mocks/if_203_step_trust.py
+@@ -43,9 +43,11 @@ def fingerprint(graph, step_id):
+     data = nodes[step_id].get("data") or {}
+     edges = code_edges(graph, step_id)
+     code_text = (nodes[edges[0]["from"]].get("data") or {}).get("value") if edges else None
+-    inputs = sorted((e.get("data") or {}).get("as", "") for e in graph["edges"] if e["to"] == step_id and (e.get("data") or {}).get("role") != "code")
++    inputs = sorted((e.get("data") or {}).get("as", "") for e in graph["edges"] if e["to"] == step_id and (e.get("data") or {}).get("role") not in ("code", "settings"))
+     outputs = sorted((e.get("data") or {}).get("as", "") for e in graph["edges"] if e["from"] == step_id)
+-    settings = {k: v for k, v in data.items() if k not in ("type", "toolbox_id")}
++    # the settings are the values of the data steps joined by a connection of role `settings`; description, reason text and place are not part of it
++    settings = sorted(json.dumps((nodes[e["from"]].get("data") or {}).get("value"), sort_keys=True) for e in graph["edges"]
++                      if e["to"] == step_id and (e.get("data") or {}).get("role") == "settings")
+     return hashlib.sha256(json.dumps([code_text, data.get("toolbox_id"), settings, inputs, outputs], sort_keys=True).encode("utf-8")).hexdigest()
+ 
+ 
