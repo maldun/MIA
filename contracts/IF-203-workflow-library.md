@@ -1,6 +1,6 @@
-# IF-203 â€“ Workflow library, v5
+# IF-203 â€“ Workflow library, v6
 
-Owner (provider): N-2.3 Workflow management (after G-V4.KOKORO: the core)   Consumers: N-2.1 API and accounts, N-2.2 Chat agent, N-2.4 Workflow execution, and every agent built on the core (v5)   Decided by: N-2   Mock complexity: 2 (in-memory library)   Suite: `tests/acceptance/contract/test_if_203_workflow_library.py`
+Owner (provider): N-2.3 Workflow management (after G-V4.KOKORO: the core)   Consumers: N-2.1 API and accounts, N-2.2 Chat agent, N-2.4 Workflow execution, and every agent built on the core (v5)   Decided by: N-2   Mock complexity: 2 (in-memory library)   Suite: `tests/acceptance/contract/test_if_203_workflow_library.py` (v6 step trust: `test_if_203_v6_step_trust.py`, mock `tests/helpers/mocks/if_203_step_trust.py`; the v1 to v5 suites stay as they are)
 
 The library of workflows (and context graphs) as versioned data, with lifecycle and estimate. N-2.1 uses it for IF-104, N-2.2 to select skills, N-2.4 to fetch the workflow it runs. Python calls; draft v0. The graph rules are those of IF-102. Snapshots (v2): a named, never changed record of the state of the skill set; the owner takes, lists and restores them. Stored graphs in snapshots (v4): a snapshot also names the newest version of every stored graph (CORE's stored form, IF-301), and a restore saves the named content as a new version.
 
@@ -46,6 +46,28 @@ The kinds of `list_ids`, `read`, `save`, `history`, `restore` and `set_current_v
 
 Errors of these services are the refusals of IF-104 v3 (`Refused(status, code, â€¦)`, `NotFound`), unchanged: `conflict` with `current`, `unknown_kind`, `not_editable` with the kind and its reason, `invalid`, `rules_broken`.
 
+## Step trust [v6]
+**G-V4.GRAPHAPI.CODE, A-262, owner 2026-12-29 (D-720 to D-738; REQ-CODE-001 to 009, 014, 015).** The owner's trust in a code step is kept apart from the trust of its tool and apart from the graph: records of the table `step_trust` of IF-302 v17, record ID `<graph ID>/<step ID>`, every change a new version. The signatures of `Toolbox` and `WorkflowLibrary` do not change; both get new methods, and a graph is passed as a value (the caller reads the current version), so neither needs to read graphs. A **code step** is a step that has a connection of role `code` or names the shipped code tool `code.python` (D-426, D-729; the ID is to be confirmed in the Plan of the tool, REQ-CODE-010); it is **well formed** when it has exactly one connection of role `code`, coming from a data step that holds the code text (REQ-CODE-008). The **fingerprint** of a code step is the SHA-256 over its code text, its code tool ID, its settings, and the names of its inputs and outputs (REQ-CODE-003); place, description and reason text are not part of it.
+
+**Library** (the records; who may write them is the Toolbox's rule, as for `set_trust`):
+| Name | Input | Output | Notes |
+|---|---|---|---|
+| `put_step_trust(graph_id, step_id, doc, author)` | `doc` = `{"fingerprint", "by", "time"}` as IF-302 v17 validates it | `{"version"}` | one new version of the record; a bad `doc` is `ServiceError("invalid", rule="schema", detail=<field>)` and nothing is written |
+| `step_trust_history(graph_id, step_id)` | | the documents oldest first (a take-back has `fingerprint` null); `[]` when none | |
+
+**Toolbox** (the rules; the toolbox gets its records from the library it was made with):
+| Name | Input | Output | Notes |
+|---|---|---|---|
+| `fingerprint(graph, step_id)` | a graph as the stored form gives it (with its `id`), a step ID | the fingerprint, 64 hex digits | pure, a static method |
+| `trust_step(graph, step_id, account)` | the current version of the graph, a step ID, the account | `{"graph", "step", "trusted": true, "fingerprint", "by", "time"}` | owner only; writes one record with the fingerprint of the step as `graph` has it; trusting again writes a new version |
+| `untrust_step(graph, step_id, account)` | as `trust_step` | `{"graph", "step", "trusted": false, "by", "time"}` | owner only; writes a record with `fingerprint` null; earlier records stay |
+| `step_trust(graph_id, step_id)` | | `{"fingerprint", "by", "time"}` or `None` | `None` when never trusted or taken back |
+| `step_trust_history(graph_id, step_id)` | | as the library's | |
+| `changed_since_trusted(graph, step_id)` | a graph and a step ID | `true` while the step has a current record and `fingerprint(graph, step_id)` differs from it, else `false` | `false` for a step that is not a well formed code step (D-720) |
+| `run_check(graph)` | a graph as the stored form gives it | the refusals in the graph's step order, one per refused code step: `{"step", "reason"}`, `reason` the first that holds of `malformed_code_step`, `tool_untrusted`, `step_untrusted`; `[]` when every code step may run | the check of REQ-CODE-006 to 008, asked once before any step; the trust of the tool is the toolbox's; a changed trusted step is not refused (REQ-CODE-015); a `trusted` written in the graph's data counts for nothing (REQ-CODE-005) |
+
+Errors (`ToolboxError` with `code`, as `set_trust` has; the test doubles raise `ServiceError` with the same code, `rule` and `detail`): the account is not the owner `owner_only` (nothing written); a step the graph does not have `unknown_step` with `detail` the step; a step that is not a well formed code step (`trust_step`) `invalid` with `rule` `not_code_step` and `detail` the step; `untrust_step` of a step without a current record `not_trusted` with `detail` the step. A refused call changes nothing.
+
 ## Errors
 | Condition | Signal | What the consumer may rely on afterwards |
 |---|---|---|
@@ -86,6 +108,8 @@ Errors of these services are the refusals of IF-104 v3 (`Refused(status, code, â
 15. **[v4]** Edge (old kind after the move): a snapshot with `{workflows, review, 1}` taken before the move; after the move and the removal of the old rows, `restore_snapshot` restores the stored version of `review` whose `migrate` entry names `workflows`, `review`, 1.
 16. **[v4]** Edge (context graph): a snapshot names version 1 of the context graph `ctx` with the categories `topic`, `claim` and the budget 800; `ctx` is saved with a third category and budget 1200 (version 2); `restore_snapshot` gives version 3 with exactly the categories, relations and budget of version 1. A context graph stored before IF-301 v6 (no categories, a step without a source note) breaks first the rule `category` (its step's type is no category of its header) and the restore is refused as in golden 14.
 17. **[v4, A-244]** Edge (old items the move did not keep): a snapshot names `{workflows, review, 2}`, whose content equals version 1, and `{workflows, verify_claim, 1}`, a derived document; after the move (only `review` version 1 has a `migrate` entry), the removal of both old records and an edit of `review`, `restore_snapshot` gives `review` version 3 with the content of version 1 and answers `{"kept_as": "before restore of s", "skipped": [{"kind": "workflows", "id": "verify_claim", "version": 1}]}`.
+18. **[v6]** Typical: the graph `g1` has the code step `c1` (a data step `code` holding `print(1)` joined to it by a connection of role `code`, the tool `code.python`); `trust_step(g1, "c1", "anna")` gives `trusted: true` with `fingerprint(g1, "c1")`, by `anna`; `step_trust("g1", "c1")` gives the same three values; `untrust_step` gives `trusted: false`, `step_trust` is `None` and `step_trust_history` has two documents, the second with `fingerprint` null; a second `untrust_step` is `not_trusted`; `trust_step` of the data step `code` is `invalid` with rule `not_code_step`, of a step the graph does not have `unknown_step`; `ben` trying `trust_step` or `untrust_step` is `owner_only` and the history is unchanged (TC-IF-203-023, 024).
+19. **[v6]** Edge (the check before a run): `run_check` of `g1` with the tool untrusted and the step trusted is `[{"step": "c1", "reason": "tool_untrusted"}]`; with the tool trusted and the step never trusted `step_untrusted`; with both trusted `[]`, also after the code text of `code` was changed (the step runs, `changed_since_trusted` is true); a graph whose step data says `"trusted": true` is `step_untrusted`; a step with two connections of role `code`, and a step that names `code.python` and has none, is `malformed_code_step`; steps that are not code steps are never listed (TC-IF-203-024).
 
 ## Version history
 | Version | Date | Change | Amendment |
@@ -96,3 +120,4 @@ Errors of these services are the refusals of IF-104 v3 (`Refused(status, code, â
 | v3 | 2026-11-18 | the place of the snapshot record is named: the table `snapshots` of IF-302 v14 (IF-102 v8); no change of any operation, error or example | A-161 |
 | v4 | (draft 2026-11-28) | graph items in snapshots and their restore as a new version; items of the old kinds restored through the `migrate` entry after the old records are removed; two error rows; golden examples 13 to 16 (16: a context graph's header restored whole; an old context graph refused by today's rules, noted by CONTEXT). v2 and v3 behaviour for the library kinds unchanged (joint amendment at G-V4, IF-203 is frozen; G-V4.GRAPHSTORE.MIGRATION, D-561 (1), (2)). A-244 (D-578, D-579, Verify finding V-6): an old item resolves through the greatest named version up to its own; an old item whose kind and id no `migrate` entry names is skipped and listed under `skipped` in the answer instead of `not_found`; golden example 17 | A-240, A-244 |
 | v5 | 2026-12-13 | the graph read and write services and the pure edit semantics are services of the core without HTTP; the IF-104 routes translate to them (FR-116); no change of any route, refusal or record, and no behaviour change; `restore_graph` no longer imports the web module (finding 2). The suites of IF-104 v3 and IF-203 are unchanged: they hold the results | A-321 |
+| v6 | 2026-12-29 | step trust: the library operations `put_step_trust`, `step_trust_history` and the Toolbox methods `fingerprint`, `trust_step`, `untrust_step`, `step_trust`, `step_trust_history`, `changed_since_trusted`, `run_check`, their errors; golden 18 and 19; no change of any signature, earlier operation, error or record (G-V4.GRAPHAPI.CODE, REQ-CODE-001 to 009, 014, 015) | A-262 |
