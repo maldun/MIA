@@ -105,8 +105,8 @@ Inside the scope of G-V4.GRAPHAPI (`../G-V4.GRAPHAPI/goal.md`); every row of the
 | Phase | State | Record or reason |
 |---|---|---|
 | Explore | done | the group's research, spikes and top-level spec (approved 2026-11-20, D-389, D-390) |
-| Plan | in progress | started 2026-11-29 on `goal/v4.graphapi.code` (from `goal/v4` at `d3d449bb`); step 0 drafted and answered (D-720 to D-732), step 1a (`high-level-spec.md`, THR-013 outline) drafted on those answers; branch brought up to date with `goal/v4` (KOKORO) 2026-12-29 and the records re-checked; first owner gate (goal and scope) passed 2026-12-29; step 1b: requirements drafted (REQ-CODE-001 to 020) |
-| Implement | open | |
+| Plan | done | gate ticked by the owner, tag `plan-baseline-code`; started 2026-11-29 on `goal/v4.graphapi.code` (from `goal/v4` at `d3d449bb`); step 0 drafted and answered (D-720 to D-732), step 1a (`high-level-spec.md`, THR-013 outline) drafted on those answers; branch brought up to date with `goal/v4` (KOKORO) 2026-12-29 and the records re-checked; first owner gate (goal and scope) passed 2026-12-29; step 1b: requirements drafted (REQ-CODE-001 to 020) |
+| Implement | in progress | started 2026-12-30, `implementation-log.md`; T-01 done, waits for the core pin |
 | Verify | open | |
 | Commit | open | |
 | Deploy | open | |
