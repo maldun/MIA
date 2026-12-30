@@ -59,6 +59,8 @@
 - **`test_delivery_on_stack.py`, 2026-12-30:** 6 of 6 OK (55 s) on commit `63883e8d`, after the owner had the dead containers started again. Run with the branch's test file plus the unload fix of master (`76a2ef78`), merged in a scratch copy. A run before it with master's file as it is had 1 of 6 red: that version does not know the service `docling` of this branch. **Merging master will conflict on that line:** keep `HOST_OLLAMA` of master and the `SERVICES` with `docling` of this branch.
 - **Cause of the dead containers (host, not S1b):** `podman-restart.service` fails at boot because the left-over test container `mia-test-db-1070544_db_1` mounts a deleted folder; systemd then kills containers it had started. Correction of the entry above: not a start timeout.
 
+- **Master merged (`50278285`, 2026-12-30, asked for by the owner):** 9 commits, one conflict, resolved as noted above. Quick config and deploy modules, 63 with a limit of 80 s each: 62 OK, `test_mock_server_isolation.py` cut off by the limit (again at 90 s, two of three tests done; then stopped at the owner's word), so **no result on the merge**; it was OK in the full run before the merge. Core version and model check OK. `test_deploy_current.py` and `test_delivery_on_stack.py` were not run on the merge; both were OK before it.
+
 ## Eval runs (dev, real model)
 
 | Date | Check | Versions | Pin | Result |
