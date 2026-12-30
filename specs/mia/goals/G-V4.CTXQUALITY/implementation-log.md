@@ -32,6 +32,12 @@
 - **Behaviour no requirement names (for Verify):** Escape closes the form; the button toggles it and typed text stays; the first editable kind is preselected; the buttons are disabled while the live store is away (REQ-GA-153's rule applied to creating); a list that cannot be read after a create is said in the band.
 - **Open:** a new graph can be below the visible part of the list (REQ-GA-214 asks no scrolling); after "stay" on unsaved changes the copy form does not offer the new graph until another graph is opened; `architecture.sysml` does not name the S1b page modules yet (with T-S1b-08).
 
+- **T-S1b-06 done, before T-S1b-05 (REQ-GA-219, 220, 221; D-1087):** `graph_app/drawing.js` (`watchGesture`: Shift at the start of a drag decides), the hint in `editor.js`. Green: the A-401 test, TC-GA-054, the four TC-GA-215; 9 unit tests in `tests/js/graph-drag-gesture.test.mjs`. Re-run by the main session: `tests/js` 426, 2 red (A-402); acceptance page tests 94, 2 red (TC-GA-048, 214); EDIT browser suite green; VIEW, REPLAY and CTXQUALITY red only in TC-GA-033, 097, 216 (T-S1b-07).
+- **Finding, covered by TC-GA-215 and the unit tests:** vis-network with `multiselect` keeps a Shift-drag for its selection box and sends no `dragStart`, so the assumption of the A-401 test (`event.srcEvent.shiftKey`) does not hold in the browser; the library is handed events without Shift when the drag begins on a step.
+- **Finding, covered by TC-GA-066:** the hint must fit one line at 1500 x 900 (about 16 px are left above the panel's footer).
+- **Finding, open (protected test):** TC-GA-163 (`test_editplus_browser.py`) failed twice in the implementer's early runs of this task (`border('var.gone')` null), then passed 11 of 11, and 12 of 12 in the main session's runs; 16 of 16 on HEAD before the task. Suspected, not proven: the test's `open()` waits for `settled`, which is still true from the graph before. If it fails again: an amendment of the helper.
+- **Behaviour no requirement names (for Verify):** a Shift-drag from empty ground still draws the library's selection box and marks steps in the picture without telling the panel (as before the task).
+
 ## Eval runs (dev, real model)
 
 | Date | Check | Versions | Pin | Result |
