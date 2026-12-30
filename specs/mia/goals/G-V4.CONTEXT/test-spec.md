@@ -272,7 +272,7 @@ None new. The goal's Validate is the first test run of G-V5 (parked, D-386); OC-
 - Verifies: REQ-GA-052
 - Given: a look table giving `topic` an ellipse in one colour and `claim` a box in another; `ctx.lookup` with an added step of category `person`, which the table does not list
 - When: the page draws the graph
-- Then: the topic steps are ellipses and the claim steps boxes in their colours, each labelled with its name (its ID where it has none) over its category's name (changed by A-403, REQ-GA-215)
+- Then: the topic steps are ellipses and the claim steps boxes in their colours, each labelled with its name (else its title, else its ID) over its category's name (changed by A-403 and A-348, REQ-GA-215)
 - And: the `person` step has the table's default look and the category line `person`
 
 ### TC-GA-049 – The legend of a context graph

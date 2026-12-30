@@ -69,7 +69,7 @@ Draft by the agent, 2026-12-20, from `requirements.md` (REQ-CTQ-001 to 033), `hi
 | ID rule of the create route (REQ-API-107, 111) | "", 64 and 65 characters, "a/b", "..", "x/..", "a b", "ä", a NUL, a lone surrogate (all refused), "a..b", "a_b", "a:b" (accepted), the limit set to 20 with 20 and 21 characters, the option at 9 (refused at start) and 10 | TC-API-104, TC-API-105 |
 | Create and save on one graph (REQ-API-105, REQ-API-106) | create `tester1`, then a save with `expected_version` 1 gives version 2; a second create of `tester1` after that is still 409 and keeps version 2 | TC-API-104 |
 | Two creates of one ID at once (REQ-API-106) | parallel requests for `race1`: one 200, one 409, one version | TC-API-104 |
-| Label limit (REQ-GA-215, 217) | name of exactly the limit, limit + 1, empty, absent; limit 10 with an 11-character name; the same for a relation | TC-GA-214 |
+| Label limit (REQ-GA-215, 217) | name of exactly the limit, limit + 1, empty, absent; name absent or empty with a title (the title), name and title (the name), both empty (the ID); limit 10 with an 11-character name; the same for a relation | TC-GA-214 |
 | One option, two readers (REQ-API-112, REQ-GA-215, 217) | the backend's limit 20 reaches both the step label and the connection label of one picture | TC-GA-214 |
 | Plain drag and Shift-drag on the same two steps (REQ-GA-219, 220) | plain drag var.in onto var.out moves var.in and opens no form; the same with Shift opens the form and does not move var.in | TC-GA-215 |
 | The later line and the other areas (REQ-GA-222, REQ-GA-012) | EDIT and REPLAY lines gone while the start-with-input part and the search band keep exactly one line | TC-GA-216 |

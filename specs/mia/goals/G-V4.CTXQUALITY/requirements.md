@@ -985,15 +985,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-GA-215 – An item shows its name
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: LB
-- Text: GraphApp shall label each step of a context graph with its name, shortened after the label limit with an ellipsis, above its category; a step without a name keeps its ID as the name.
+- Text: GraphApp shall label each step of a context graph with its name, shortened after the label limit with an ellipsis, above its category; a step without a name shows its title in the name's place, and a step with neither its ID.
 - Rationale: FB-027, confirmed by the owner in slice 2 (Q6): "one should see the name instead of the identifier"; the label limit comes from the backend (REQ-API-112, setting char_limit_ctx_name, default 50, owner 2026-12-29); workflow graphs keep their labels; REQ-GA-029 holds for names (plain text)
 - Parent: FB-027
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: with the default limit of 50: item tester1/…n6 with name "Jonathan Cefalu" is labelled "Jonathan Cefalu" over "Item"; a 60-character name shows its first 49 characters and an ellipsis, a 50-character name in full; with the limit answered as 20 a 30-character name shows 19 characters and an ellipsis; a step without name shows its ID; a step of a workflow graph is labelled as before; a name with markup stays plain text (exact)
-- Verified by: TC-GA-214
+- Acceptance criterion: with the default limit of 50: item tester1/…n6 with name "Jonathan Cefalu" is labelled "Jonathan Cefalu" over "Item"; a 60-character name shows its first 49 characters and an ellipsis, a 50-character name in full; with the limit answered as 20 a 30-character name shows 19 characters and an ellipsis; a topic with the title "water" and no name is labelled "water" over "topic"; a step with both shows its name; a step with neither name nor title (absent or empty) shows its ID; a title is shortened as a name is; a step of a workflow graph is labelled as before; a name with markup stays plain text (exact)
+- Verified by: TC-GA-214, TC-GA-048
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29; text revised by amendment A-348 (owner's request of 2026-12-30, D-1087): the title in place of a missing name
 
 ### REQ-GA-216 – State apart from category
 - Level: low   Subject: GraphApp   Node: N-5

@@ -238,8 +238,8 @@ test('TC-GA-047 REQ-GA-051: categories and relations are copied from another con
 });
 
 test('TC-GA-048 REQ-GA-052: each step of a context graph is drawn with its category\'s shape and colour from the page-side table and labelled with its name', async () => {
-  // Example (as changed by A-403, REQ-GA-215): table topic ellipse colour-a, claim box colour-b, default dot colour-z -> t.water ellipse colour-a
-  // "t.water\ntopic" (no name: its ID is the name), c.boil box colour-b "c.boil\nclaim", s.book dot colour-z "s.book\nsource", and the person step p.ada
+  // Example (as changed by A-403 and A-348, REQ-GA-215): table topic ellipse colour-a, claim box colour-b, default dot colour-z -> t.water ellipse colour-a
+  // "water\ntopic" (no name: its title), c.boil box colour-b "c.boil\nclaim" (neither name nor title: its ID), s.book dot colour-z "s.book\nsource", and the person step p.ada
   // (not in the table, name "Ada") dot colour-z, labelled "Ada\nperson".
   const { pictureOf } = await import('../../graph_app/adapter.js');
   const { LOOK } = await import('../../graph_app/context-look.js');
@@ -250,10 +250,10 @@ test('TC-GA-048 REQ-GA-052: each step of a context graph is drawn with its categ
   graph.nodes.push({ id: 'p.ada', data: { type: 'person', name: 'Ada', source: 'owner' } });
   // When the picture of the graph is made with that table
   const picture = pictureOf({ graph, look: table });
-  // Then each step has its category's shape and colour, its name (its ID where it has none) over the category's name; person and source get the table's default
+  // Then each step has its category's shape and colour, its name (else its title, else its ID) over the category's name; person and source get the table's default
   assert.deepEqual(Object.fromEntries(picture.nodes.map((n) => [n.id, [n.shape, n.color, n.label]])), {
     'c.boil': ['box', 'colour-b', 'c.boil\nclaim'], 'c.freeze': ['box', 'colour-b', 'c.freeze\nclaim'],
-    's.book': ['dot', 'colour-z', 's.book\nsource'], 't.water': ['ellipse', 'colour-a', 't.water\ntopic'],
+    's.book': ['dot', 'colour-z', 's.book\nsource'], 't.water': ['ellipse', 'colour-a', 'water\ntopic'],
     'p.ada': ['dot', 'colour-z', 'Ada\nperson'],
   });
   // And a workflow graph is drawn as before, whatever the table says (VIEW's shapes)

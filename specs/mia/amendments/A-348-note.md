@@ -1,6 +1,6 @@
 # A-348: a context step without a name is labelled with its title (G-V4.CTXQUALITY, slice S1b, 2026-12-30)
 
-Status: proposed (the owner installs it; nothing is installed).
+Status: installed, approved by maldun.
 Patch: `specs/mia/amendments/A-348.patch` (5 files); installer: `tools/apply_amendment_a348.sh`.
 
 - From: the owner's answer of 2026-12-30 (D-1087) to the point A-403 left open: topics keep their name in the field `title`, so they would show their ID.
