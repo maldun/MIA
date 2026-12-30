@@ -1,0 +1,91 @@
+diff --git a/specs/mia/goals/G-V4.CONTEXT/requirements.md b/specs/mia/goals/G-V4.CONTEXT/requirements.md
+index 898ab34e..37ada3be 100644
+--- a/specs/mia/goals/G-V4.CONTEXT/requirements.md
++++ b/specs/mia/goals/G-V4.CONTEXT/requirements.md
+@@ -387,7 +387,7 @@
+ - Acceptance criterion: with a table giving `topic` an ellipse and `claim` a box, the steps of `ctx.lookup` are drawn so; a step of the category `person`, not in the table, gets the default look and the label `person` (exact)
+ - Verified by: TC-GA-048
+ - Status: Approved
+-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28; refined by REQ-GA-215 and REQ-GA-216 (G-V4.CTXQUALITY, FB-027; amendment A-403): the label is the item's name over the category's name, the state is not in it
++- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28; refined by REQ-GA-215 and REQ-GA-216 (G-V4.CTXQUALITY, FB-027; amendment A-403): the label is the item's name over the category's name, the state is not in it; an item without a name shows its title (A-348)
+ 
+ ### REQ-GA-053 – The legend of a context graph
+ - Level: low   Subject: GraphApp
+diff --git a/specs/mia/goals/G-V4.CONTEXT/test-spec.md b/specs/mia/goals/G-V4.CONTEXT/test-spec.md
+index 768acca9..39adea54 100644
+--- a/specs/mia/goals/G-V4.CONTEXT/test-spec.md
++++ b/specs/mia/goals/G-V4.CONTEXT/test-spec.md
+@@ -272,7 +272,7 @@ None new. The goal's Validate is the first test run of G-V5 (parked, D-386); OC-
+ - Verifies: REQ-GA-052
+ - Given: a look table giving `topic` an ellipse in one colour and `claim` a box in another; `ctx.lookup` with an added step of category `person`, which the table does not list
+ - When: the page draws the graph
+-- Then: the topic steps are ellipses and the claim steps boxes in their colours, each labelled with its name (its ID where it has none) over its category's name (changed by A-403, REQ-GA-215)
++- Then: the topic steps are ellipses and the claim steps boxes in their colours, each labelled with its name (else its title, else its ID) over its category's name (changed by A-403 and A-348, REQ-GA-215)
+ - And: the `person` step has the table's default look and the category line `person`
+ 
+ ### TC-GA-049 – The legend of a context graph
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/requirements.md b/specs/mia/goals/G-V4.CTXQUALITY/requirements.md
+index ac9d08b8..da1127cc 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/requirements.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/requirements.md
+@@ -985,15 +985,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
+ ### REQ-GA-215 – An item shows its name
+ - Level: low   Subject: GraphApp   Node: N-5
+ - Group: LB
+-- Text: GraphApp shall label each step of a context graph with its name, shortened after the label limit with an ellipsis, above its category; a step without a name keeps its ID as the name.
++- Text: GraphApp shall label each step of a context graph with its name, shortened after the label limit with an ellipsis, above its category; a step without a name shows its title in the name's place, and a step with neither its ID.
+ - Rationale: FB-027, confirmed by the owner in slice 2 (Q6): "one should see the name instead of the identifier"; the label limit comes from the backend (REQ-API-112, setting char_limit_ctx_name, default 50, owner 2026-12-29); workflow graphs keep their labels; REQ-GA-029 holds for names (plain text)
+ - Parent: FB-027
+ - Priority: Should
+ - Verification method: Test
+-- Acceptance criterion: with the default limit of 50: item tester1/…n6 with name "Jonathan Cefalu" is labelled "Jonathan Cefalu" over "Item"; a 60-character name shows its first 49 characters and an ellipsis, a 50-character name in full; with the limit answered as 20 a 30-character name shows 19 characters and an ellipsis; a step without name shows its ID; a step of a workflow graph is labelled as before; a name with markup stays plain text (exact)
+-- Verified by: TC-GA-214
++- Acceptance criterion: with the default limit of 50: item tester1/…n6 with name "Jonathan Cefalu" is labelled "Jonathan Cefalu" over "Item"; a 60-character name shows its first 49 characters and an ellipsis, a 50-character name in full; with the limit answered as 20 a 30-character name shows 19 characters and an ellipsis; a topic with the title "water" and no name is labelled "water" over "topic"; a step with both shows its name; a step with neither name nor title (absent or empty) shows its ID; a title is shortened as a name is; a step of a workflow graph is labelled as before; a name with markup stays plain text (exact)
++- Verified by: TC-GA-214, TC-GA-048
+ - Status: Approved
+-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
++- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29; text revised by amendment A-348 (owner's request of 2026-12-30, D-1087): the title in place of a missing name
+ 
+ ### REQ-GA-216 – State apart from category
+ - Level: low   Subject: GraphApp   Node: N-5
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md b/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md
+index 060ce6ab..d59afa74 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md
+@@ -69,7 +69,7 @@ Draft by the agent, 2026-12-20, from `requirements.md` (REQ-CTQ-001 to 033), `hi
+ | ID rule of the create route (REQ-API-107, 111) | "", 64 and 65 characters, "a/b", "..", "x/..", "a b", "ä", a NUL, a lone surrogate (all refused), "a..b", "a_b", "a:b" (accepted), the limit set to 20 with 20 and 21 characters, the option at 9 (refused at start) and 10 | TC-API-104, TC-API-105 |
+ | Create and save on one graph (REQ-API-105, REQ-API-106) | create `tester1`, then a save with `expected_version` 1 gives version 2; a second create of `tester1` after that is still 409 and keeps version 2 | TC-API-104 |
+ | Two creates of one ID at once (REQ-API-106) | parallel requests for `race1`: one 200, one 409, one version | TC-API-104 |
+-| Label limit (REQ-GA-215, 217) | name of exactly the limit, limit + 1, empty, absent; limit 10 with an 11-character name; the same for a relation | TC-GA-214 |
++| Label limit (REQ-GA-215, 217) | name of exactly the limit, limit + 1, empty, absent; name absent or empty with a title (the title), name and title (the name), both empty (the ID); limit 10 with an 11-character name; the same for a relation | TC-GA-214 |
+ | One option, two readers (REQ-API-112, REQ-GA-215, 217) | the backend's limit 20 reaches both the step label and the connection label of one picture | TC-GA-214 |
+ | Plain drag and Shift-drag on the same two steps (REQ-GA-219, 220) | plain drag var.in onto var.out moves var.in and opens no form; the same with Shift opens the form and does not move var.in | TC-GA-215 |
+ | The later line and the other areas (REQ-GA-222, REQ-GA-012) | EDIT and REPLAY lines gone while the start-with-input part and the search band keep exactly one line | TC-GA-216 |
+diff --git a/tests/acceptance/context_edit_page.test.mjs b/tests/acceptance/context_edit_page.test.mjs
+index 5079c15e..a7376363 100644
+--- a/tests/acceptance/context_edit_page.test.mjs
++++ b/tests/acceptance/context_edit_page.test.mjs
+@@ -238,8 +238,8 @@ test('TC-GA-047 REQ-GA-051: categories and relations are copied from another con
+ });
+ 
+ test('TC-GA-048 REQ-GA-052: each step of a context graph is drawn with its category\'s shape and colour from the page-side table and labelled with its name', async () => {
+-  // Example (as changed by A-403, REQ-GA-215): table topic ellipse colour-a, claim box colour-b, default dot colour-z -> t.water ellipse colour-a
+-  // "t.water\ntopic" (no name: its ID is the name), c.boil box colour-b "c.boil\nclaim", s.book dot colour-z "s.book\nsource", and the person step p.ada
++  // Example (as changed by A-403 and A-348, REQ-GA-215): table topic ellipse colour-a, claim box colour-b, default dot colour-z -> t.water ellipse colour-a
++  // "water\ntopic" (no name: its title), c.boil box colour-b "c.boil\nclaim" (neither name nor title: its ID), s.book dot colour-z "s.book\nsource", and the person step p.ada
+   // (not in the table, name "Ada") dot colour-z, labelled "Ada\nperson".
+   const { pictureOf } = await import('../../graph_app/adapter.js');
+   const { LOOK } = await import('../../graph_app/context-look.js');
+@@ -250,10 +250,10 @@ test('TC-GA-048 REQ-GA-052: each step of a context graph is drawn with its categ
+   graph.nodes.push({ id: 'p.ada', data: { type: 'person', name: 'Ada', source: 'owner' } });
+   // When the picture of the graph is made with that table
+   const picture = pictureOf({ graph, look: table });
+-  // Then each step has its category's shape and colour, its name (its ID where it has none) over the category's name; person and source get the table's default
++  // Then each step has its category's shape and colour, its name (else its title, else its ID) over the category's name; person and source get the table's default
+   assert.deepEqual(Object.fromEntries(picture.nodes.map((n) => [n.id, [n.shape, n.color, n.label]])), {
+     'c.boil': ['box', 'colour-b', 'c.boil\nclaim'], 'c.freeze': ['box', 'colour-b', 'c.freeze\nclaim'],
+-    's.book': ['dot', 'colour-z', 's.book\nsource'], 't.water': ['ellipse', 'colour-a', 't.water\ntopic'],
++    's.book': ['dot', 'colour-z', 's.book\nsource'], 't.water': ['ellipse', 'colour-a', 'water\ntopic'],
+     'p.ada': ['dot', 'colour-z', 'Ada\nperson'],
+   });
+   // And a workflow graph is drawn as before, whatever the table says (VIEW's shapes)
