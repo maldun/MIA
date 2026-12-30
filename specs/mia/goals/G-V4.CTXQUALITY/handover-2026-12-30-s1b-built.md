@@ -8,7 +8,7 @@ Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, br
 - Numbers: block A-410 to A-419 given by the owner on 2026-12-30, A-411 next; D-1088 next.
 
 ## Before Verify
-1. **Core README** (owner): `bash /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality/tools/apply_core_readme_limits.sh` (look), `--do`, commit and push in the core. TC-KOK-013 is green only after a pin move of MIA; the CODE goal changes the core too (`2e2f5e3` on its core branch), so one pin move for both is worth considering.
+1. **Core README:** committed by the owner on the core's `main` as `b753f19`. Open: its push and the pin move of MIA; TC-KOK-013 is green only after that. The CODE goal changes the core too (`2e2f5e3` on its core branch), so one pin move for both is worth considering.
 2. **Image with the pinned core:** six container browser modules use `localhost/mia:latest` (older core).
 3. **Not run yet:** `test_delivery_on_stack.py` (loads a model: `ListAgents`, message to the sessions; the unload fix `76a2ef78` is only on master), `test_smoke_in_stack.py`, `test_deploy_current.py`, `tools/contract_postgres.sh`.
 4. Verify in a fresh session on Sonnet (`verify-phase`, `agent-app-verify`); no eval criterion belongs to S1b.
