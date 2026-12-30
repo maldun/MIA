@@ -79,6 +79,18 @@ class DeployTests(unittest.TestCase):
         self.assertNotIn("ollama:\n    ports", text)          # Ollama is not published
         self.assertIn("/dev/kfd", open(os.path.join(DEPLOY, "compose.rocm.yaml"), encoding="utf-8").read())
 
+    def test_rocm_sets_no_gfx_override_by_default(self):
+        """Finding 2026-12-12: the override 11.0.0 ran gfx1100 code on a gfx1101 card (RX 7800 XT) and two GPU hangs followed.
+        Ollama's ROCm image has native gfx1101 libraries, and an empty value makes Ollama fall back to the CPU,
+        so the variable is left out unless the owner sets it (then up.sh adds compose.rocm-gfx.yaml).
+        Example: deploy/up.sh rocm without HSA_OVERRIDE_GFX_VERSION -> the container gets no such variable."""
+        self.assertNotIn("HSA_OVERRIDE_GFX_VERSION", open(os.path.join(DEPLOY, "compose.rocm.yaml"), encoding="utf-8").read())
+        self.assertIn("HSA_OVERRIDE_GFX_VERSION: ${HSA_OVERRIDE_GFX_VERSION}",
+                      open(os.path.join(DEPLOY, "compose.rocm-gfx.yaml"), encoding="utf-8").read())
+        self.assertIn("compose.rocm-gfx.yaml", open(os.path.join(DEPLOY, "up.sh"), encoding="utf-8").read())
+        example = json.load(open(os.path.join(REPO, "setup_cfg.example.json"), encoding="utf-8"))
+        self.assertIsNone(example["gfx_version"])
+
     def test_caddy_proxies_to_mia(self):
         text = open(os.path.join(DEPLOY, "Caddyfile"), encoding="utf-8").read()
         self.assertIn("reverse_proxy mia:8585", text)

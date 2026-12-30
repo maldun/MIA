@@ -141,7 +141,7 @@ The preflight (`deploy/preflight.sh`, `deploy/preflight_agent.py --pins specs/mi
 
 ## Settings in `.env` (all optional)
 
-`OLLAMA_URL` (see above), `MIA_PORT` (8585), `MIA_HTTPS_PORT` (8586), `MIA_BIND` (127.0.0.1; `0.0.0.0` for other machines, then also set `public_hosts` in the config; it moves only the https port, http 8585 stays on loopback), `MIA_PROJECT` (mia; another name = a second stack next to the first, with its own containers and volumes), `MIA_IMAGE` (localhost/mia:latest; the tag the build makes and both mia and graph run), `MIA_CONFIG`, `MIA_KOKORO_DIR`, `MIA_CHARACTER_DIR`, `MIA_BACKGROUND_DIR`, `HSA_OVERRIDE_GFX_VERSION` (rocm, 11.0.0).
+`OLLAMA_URL` (see above), `MIA_PORT` (8585), `MIA_HTTPS_PORT` (8586), `MIA_BIND` (127.0.0.1; `0.0.0.0` for other machines, then also set `public_hosts` in the config; it moves only the https port, http 8585 stays on loopback), `MIA_PROJECT` (mia; another name = a second stack next to the first, with its own containers and volumes), `MIA_IMAGE` (localhost/mia:latest; the tag the build makes and both mia and graph run), `MIA_CONFIG`, `MIA_KOKORO_DIR`, `MIA_CHARACTER_DIR`, `MIA_BACKGROUND_DIR`, `HSA_OVERRIDE_GFX_VERSION` (rocm, unset; only for AMD cards ROCm does not know, then `compose.rocm-gfx.yaml` is added).
 
 ## Notes
 
