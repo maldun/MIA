@@ -7,6 +7,7 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 | Task | Status | Commit | Tests green (reported) | Notes |
 |---|---|---|---|---|
 | T-01 Step trust records and services | done, waits for the pin | core `2e2f5e3` (local); MIA: this commit | TC-CODE-001 to 004, 014, 019 (files and PostgreSQL); TC-IF-203-023, 024 and TC-IF-302-016, 017 (real side); core `tests/test_step_trust.py` (13) | F-1, F-2: A-269 |
+| T-02 The code tool in the sandbox | core done; two protected tests need an amendment (F-4) | core `b3b5e79` (local); MIA: this commit | on a copy with the drafted correction: TC-CODE-010 to 013; core `tests/test_code_tool.py` (11) | F-4 to F-7 |
 
 ## T-01: Step trust records and services (2026-12-30)
 
@@ -39,7 +40,48 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 - **F-2 (before T-03; closed by A-269, D-744):** the text of IF-203 v6 gives `run_check(graph)` and three reasons; `plan.md` and the protected tests also use `sandbox_available` and `no_sandbox`. The contract text needs both.
 - **F-3:** the shared venv has core `047b355`, this line pins `7cf20eb`. With the venv's core, suites of this line that compare the whole answer of route 1 are red (`limits`, A-409 is not on this line).
 
-**Open for Verify:** TC-CODE-010 (the list part, in `test_code_step_trust.py`) is red until T-02 adds `seed_code_tool`.
+**Open for Verify:** TC-CODE-010 (the list part, in `test_code_step_trust.py`) is red until T-02 adds `seed_code_tool` (then until F-4 is corrected).
+
+## T-02: The code tool in the sandbox (2026-12-30)
+
+**What was done (core)**
+- `toolbox.py`: option `sandbox`; `seed_code_tool` (entry `code.python`, shipped, untrusted, its own text only refuses); `run_code_step(graph, step_id, inputs)`: the refusals of `run_check` again, then the code text and the other inputs by name go to `sandbox.run` with its default limits; any status but `ok` raises, so the runner fails the step.
+- `converted_run.stages_from_toolbox`: a step of `code.python` gets that stage. `sandbox.py` and its policy are unchanged.
+- **Taken from T-03**, because the checks of T-02 call it (D-739, A-269): `GraphRunner(trust, code_check=None)` with its refusal, and `run_check(graph, sandbox_available=True)` with `no_sandbox`. It is asked before the trust of the nodes, so the reason is `tool_untrusted` and not only `untrusted`. Left for T-03: `RunResult.code_steps`, the run record, and handing `code_check` and the sandbox to `Core`. Nothing in the app calls `seed_code_tool` yet.
+
+**Decisions in the code, not in a requirement (for the owner)**
+- Only the code text stored in the graph runs. The fingerprint is of that text; the run's inputs or an earlier step could bring another one for the same data step. Then the step fails and the sandbox is not called.
+- The settings of a code step are in its fingerprint but do not reach the code: D-741 names only the code text and the other inputs.
+
+**Shown able to fail**
+| Defect or stand-in | Turned red |
+|---|---|
+| the stage doubles the input itself, no sandbox | TC-CODE-011 |
+| stand-in sandbox that answers `ok` for every case | TC-CODE-012, all five cases |
+| stand-in that leaves the marker file | TC-CODE-012 from the case `write` on |
+| stand-in that takes 16 s for the loop | TC-CODE-012, case `loop` |
+| stand-in that connects to the listening socket (drafted test) | TC-CODE-012, case `socket` |
+| entry seeded as trusted | TC-CODE-010 (both parts), unit test |
+| status of the sandbox ignored | TC-CODE-012, unit test |
+| code text among the data | TC-CODE-011, unit test |
+| `no_sandbox` left out | TC-CODE-009, unit test |
+| `code_check` not asked | TC-CODE-005 to 009, unit tests |
+| text of the run not compared with the stored one | unit tests only |
+
+**Not done:** TR-CODE-003 asks for each hostile case once with the sandbox replaced by a plain subprocess, and the plan for TC-CODE-012 with the code run in the MIA process. That runs the hostile code outside the sandbox and was not permitted in this session. The stand-ins above run no hostile code; they show that the checks notice a leak, not that the hostile code would leak without the wall.
+
+**Regression (my runs, feedback only):** core: all test files and the quality gate green. MIA: 270 unit files, 148 acceptance files and the JavaScript tests in a fresh clone, against an installed copy of the core with the drafted correction of F-4. Every red file was run again with the core of T-01: the same reds on both sides, except `test_code_step_run`, from 8 to 1 (TC-CODE-015/016, T-03).
+- Later tasks: IF-104 v5 real side (T-04), two JavaScript tests of TC-CODE-018 (T-05).
+- Core given by path: `test_deps_files`, `test_deps_flaw_check`, `test_kokoro_version`, `test_mia_kokoro_package`, `test_skill_path_doc`.
+- Server in a container did not answer, so these say nothing about T-02: `test_chat_views_browser`, `test_run_line_browser`, `test_speak_again_browser`, `test_task_files_browser`, `test_skill_run_view_browser`, `test_skill_run_view_restart`.
+- `test_rules_rule_set`: red only while the clone had no branch `goal/v4`; green with it.
+- `test_checkout_untouched`: red on both sides only for `ui/certs/mia.crt` and `mia.key`, as in T-01; in the parallel run it also saw `mia.log` of another test.
+
+**Findings**
+- **F-4 (open, needs an amendment):** two protected tests cannot pass as written. `test_code_tool.py` imports `converted_run`, which MIA has only as `mia_kokoro.converted_run`; `test_code_step_trust.py` calls `Toolbox.list_ids`, which no contract has (`offer()` gives the list). Correction drafted in `draft-t02-test-fixes.diff`; block A-260 to A-269 is used up, so it has no number yet.
+- **F-5 (same draft):** the case `socket` of TC-CODE-012 connects to a closed port and would fail without any sandbox. The draft opens a listening socket and looks for a connection, as the scenario says.
+- **F-6 (open, for Verify):** "no process left" of TC-CODE-012 is not checked by the test, and the five cases are subtests of one test, not tests of their own (TR-CODE-003).
+- **F-7 (for T-03):** the runner drops the text of an exception, so the owner sees that C1 failed but not why (timeout, rejected).
 
 ## Plan amendments
 | ID | Status | What |

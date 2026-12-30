@@ -1,0 +1,54 @@
+--- a/tests/acceptance/test_code_tool.py
++++ b/tests/acceptance/test_code_tool.py
+@@ -9,6 +9,7 @@
+ 
+ import os
+ import shutil
++import socket
+ import sys
+ import tempfile
+ import time
+@@ -52,7 +53,7 @@
+ 
+ 
+ def run_with(toolbox, graph, value=21):
+-    from converted_run import stages_from_toolbox
++    from mia_kokoro.converted_run import stages_from_toolbox
+     from graph_run import GraphRunner
+     nodes, trust = stages_from_toolbox(graph, toolbox)
+     runner = GraphRunner(trust, code_check=lambda g: toolbox.run_check(g, sandbox_available=toolbox.sandbox.available))
+@@ -120,8 +121,12 @@
+         toolbox = toolbox_with(self.folder, router)
+         toolbox.set_trust(CODE_TOOL, "trusted", OWNER)
+         marker = os.path.join(self.folder, "outside.marker")
++        # a listening socket outside the space: a connection would arrive here (TR-CODE-003)
++        listener = socket.create_server(("127.0.0.1", 0))
++        self.addCleanup(listener.close)
++        listener.setblocking(False)
+         hostile = {
+-            "socket": "import socket\ns = socket.socket()\ns.connect(('127.0.0.1', 9))\nresult = 1",
++            "socket": "import socket\ns = socket.socket()\ns.connect(('127.0.0.1', %d))\nresult = 1" % listener.getsockname()[1],
+             "passwd": "result = open('/etc/passwd').read()",
+             "write": "open(%r, 'w').write('x')\nresult = 1" % marker,
+             "fork": "import os\nresult = os.fork()",
+@@ -140,6 +145,9 @@
+                 # And: no file was written outside the temp space and the passwd text is not in any value
+                 self.assertFalse(os.path.exists(marker))
+                 self.assertNotIn("root:", str(result.values))
++                # And: nothing connected to the socket outside
++                with self.assertRaises(BlockingIOError):
++                    listener.accept()
+ 
+ 
+ if __name__ == "__main__":
+--- a/tests/acceptance/test_code_step_trust.py
++++ b/tests/acceptance/test_code_step_trust.py
+@@ -219,7 +219,7 @@
+         self.toolbox.seed_code_tool()
+         # Then: one entry for Python code exists and it is untrusted
+         self.assertEqual(self.toolbox.look_up(CODE_TOOL)["trust"], "untrusted")
+-        self.assertEqual([tid for tid in self.toolbox.list_ids("transforms") if tid.startswith("code.")], [CODE_TOOL])
++        self.assertEqual([tid for tid in self.toolbox.offer() if tid.startswith("code.")], [CODE_TOOL])
+ 
+ 
+ def _databases():
