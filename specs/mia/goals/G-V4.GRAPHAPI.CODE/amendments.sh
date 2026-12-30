@@ -13,9 +13,9 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 DIR=specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments
 LOG="$DIR/decisions.log"
-IDS=(A-420)
+IDS=(A-421)
 declare -A SUMMARY=(
-  [A-420]='two tests of T-02 corrected, the socket case of TC-CODE-012 can fail, settings of a code step reach its code (REQ-CODE-011)'
+  [A-421]='the run record names the code steps: record side of TC-CODE-016 through Core, run_check says what each code step runs with (IF-203 v6)'
 )
 
 die() { echo "error: $*" >&2; exit 2; }

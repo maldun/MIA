@@ -599,7 +599,7 @@ DIGESTS = {
     "setup_services": "5ad3c13581d9a1dc",
     "setup_build": "05a5e06f1aa759f0",
     "converted_runs": "9f420bbd329a4a32",
-    "converted_parts": "c4c4dfb7592ac2ff",
+    "converted_parts": "fb5b332317dd1d77",       # ConvertedRun has code_steps since G-V4.GRAPHAPI.CODE T-03; nothing else differs
     "converted_checks": "2e7fa2233c458c45",
     "registry_parts": "4515aba6e6791aeb",
 }

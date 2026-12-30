@@ -8,6 +8,7 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 |---|---|---|---|---|
 | T-01 Step trust records and services | done, waits for the pin | core `2e2f5e3` (local); MIA: this commit | TC-CODE-001 to 004, 014, 019 (files and PostgreSQL); TC-IF-203-023, 024 and TC-IF-302-016, 017 (real side); core `tests/test_step_trust.py` (13) | F-1, F-2: A-269 |
 | T-02 The code tool in the sandbox | core done, waits for the pin; A-420 installed, green with this core | core `b3b5e79`, `e5c8df7` (local) | on a copy with A-420: TC-CODE-010 to 013; core `tests/test_code_tool.py` (14) | F-4 to F-7 |
+| T-03 The check before the run and the run record | core done, waits for the pin; A-421 proposed | core `52ae1d5` (local) | TC-CODE-005 to 009, 013, 015, 016 (runner side); on a copy with A-421: TC-CODE-016 record side, TC-IF-203-024, 025 (real side); core `tests/test_code_step_record.py` (6), `tests/test_code_tool.py` (18) | F-7 closed, F-8, F-9 |
 
 ## T-01: Step trust records and services (2026-12-30)
 
@@ -82,12 +83,53 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 - **F-4 (closed by A-420):** two protected tests cannot pass as written. `test_code_tool.py` imports `converted_run`, which MIA has only as `mia_kokoro.converted_run`; `test_code_step_trust.py` calls `Toolbox.list_ids`, which no contract has (`offer()` gives the list).
 - **F-5 (closed by A-420):** the case `socket` of TC-CODE-012 connects to a closed port and would fail without any sandbox. A-420 opens a listening socket and looks for a connection, as the scenario says.
 - **F-6 (open, for Verify):** "no process left" of TC-CODE-012 is not checked by the test, and the five cases are subtests of one test, not tests of their own (TR-CODE-003).
-- **F-7 (for T-03):** the runner drops the text of an exception, so the owner sees that C1 failed but not why (timeout, rejected).
+- **F-7 (closed by T-03):** the runner drops the text of an exception, so the owner sees that C1 failed but not why (timeout, rejected).
 
 **Before the pin moves (after T-03, D-744):** the core's `main` is at `b753f19` (README only, against `047b355`; reported by the session of G-V4.CTXQUALITY). It has to be merged into the core branch `goal/v4.graphapi.code` first.
+
+## T-03: The check before the run and the run record (2026-12-30)
+
+**Spike, then the seam (D-743, D-746):** a skill's stored graph with a code step added is saved and reaches the runner through `Core`. With the core of T-02 it raised there, because the toolbox of a run is a throw-away one that knows nothing of the owner's trust.
+
+**What was done (core)**
+- `Toolbox.run_check` answers with the same list as before plus the attribute `ran`: per code step the fingerprint and the mark. The runner puts it into `RunResult.code_steps`; it is `None` for a refused run and for one without code steps.
+- `Core` checks the code steps of a stored graph against the owner's trust on the storage the graph is read from. No new option of `Core`. Without such a storage every code step is refused.
+- A refused stored graph ends as `refused` in the result and in the run record, with the step and the reason. The record of a run has `code_steps` beside `graph` and `graph_version`, also when the run failed.
+- F-7: `RunResult` has a second optional field, `why` (beyond D-739, which names one). For a code step it is added to the error of the run, cut to 500 characters, since the text can come from the code.
+- The sandbox is asked only for a graph with a code step: the first question starts a trial run in it.
+
+**Shown able to fail (each planted in a copy of the core; all ten turn `test_code_step_record.py` red)**
+| Defect | Also red in `test_code_step_run.py` |
+|---|---|
+| check after the first step | yes |
+| refusal without the step name | yes |
+| a `trusted` in the graph is believed | yes |
+| mark always false | yes |
+| fingerprint of what was trusted, not of what ran | yes |
+| record without `code_steps` | no |
+| a refusal reported as an error | no |
+| `code_steps` kept on a refused run | no |
+| `Core` hands the runner no `code_check` | no |
+| what the sandbox said is dropped | no |
+
+**What was done (MIA):** `tests/test_core_characterization.py`, digest `converted_parts`: it lists the attributes of `ConvertedRun`, and a comparison of the full output on both cores showed `code_steps` as the only difference. Red with the installed core until the pin moves, as `test_record_tables`.
+
+**Regression (my runs, feedback only):** core: 51 test files and the quality gate green on `52ae1d5`. MIA: all unit, acceptance and contract files (404) and the JavaScript tests in ten clones with A-421 applied, against an installed copy of the core. Every red file was run again alone, with the core of T-02 and with this one:
+- Red with this core only: `test_core_characterization` (the digest above, green after the change).
+- Later tasks: IF-104 v5 real side (T-04, 6), two JavaScript tests of TC-CODE-018 (T-05).
+- Red on both sides, as in T-02: `test_mia_kokoro_package`, `test_skill_path_doc` (core given by path); `test_chat_views_browser`, `test_run_line_browser`, `test_speak_again_browser`, `test_task_files_browser`, `test_skill_run_view_browser`, `test_skill_run_view_restart` (server in a container did not answer), so these say nothing about T-03.
+- `test_shutdown`, `test_shutdown_database`: red in the parallel run, green alone with both cores.
+- `test_checkout_untouched`: red in a fresh clone only for `ui/certs/mia.crt` and `mia.key`, as in T-01; green with both cores in a clone that has them.
+- A first regression run was stopped and thrown away: it had found that `graph_run.py` imported `code_steps` (TC-RUN-049, corrected), and the installed core was replaced while it ran.
+
+**Findings**
+- **F-8 (open, for T-04):** nothing in the app seeds `code.python` or lets the owner trust it, so every code step is refused as `tool_untrusted`. Both have to happen on the storage of the graphs. `services.toolbox` is not the place: it works on the store of the workflow library, which with `"store": "database"` is the files folder while the graphs are in the database (`web_app.py`, `make_services`).
+- **F-9 (open, not from CODE; the question is in `high-level-spec.md`):** a stored graph whose step names a tool the toolbox does not have is not caught by the run check of IF-301. The lookup raises out of `Core.run`, and the run record is not finished. Seen in the spike with `code.python`; a code step is refused before that now, any other step still raises.
+- The storage refuses a graph whose step has a field `trusted`, so such a claim cannot be saved. The test plants it as what the store reads.
 
 ## Plan amendments
 | ID | Status | What |
 |---|---|---|
 | A-269 | installed 2026-12-30, approved by maldun, commit `6d3b2c3e`; joint table ticked by the owner | IF-104 v5 for the trust routes (16, 17, golden 21 to 23); IF-203 `run_check` with `sandbox_available` and `no_sandbox`, TC-IF-203-025 (real side red until T-03) |
 | A-420 | installed 2026-12-30, approved by maldun, commit `67c9ff94` | tests of T-02 corrected (F-4), the socket case can fail (F-5), settings of a code step reach its code: REQ-CODE-011, TC-CODE-011 (D-745) |
+| A-421 | proposed 2026-12-30 | record side of TC-CODE-016 through `Core` (new `test_code_step_record.py`); IF-203 v6: the answer of `run_check` has `ran`, with mock and suite (D-746) |

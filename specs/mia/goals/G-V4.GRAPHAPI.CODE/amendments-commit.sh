@@ -20,6 +20,6 @@ commit_one() {
   run git commit -m "plan: amend $id, $summary" -m "Approved by: $who" -m "Patch: specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments/$id.patch"
 }
 
-commit_one A-420 'two tests of T-02 corrected, the socket case of TC-CODE-012 can fail, settings of a code step reach its code (REQ-CODE-011)' tests/acceptance/test_code_tool.py tests/acceptance/test_code_step_trust.py specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md specs/mia/architecture.sysml specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments/A-420.patch
+commit_one A-421 'the run record names the code steps: record side of TC-CODE-016 through Core, run_check says what each code step runs with (IF-203 v6)' tests/acceptance/test_code_step_record.py contracts/IF-203-workflow-library.md tests/helpers/mocks/if_203_step_trust.py tests/acceptance/contract/test_if_203_v6_step_trust.py specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments/A-421.patch
 echo
 echo "Next: log each amendment as A-nn in implementation-log.md (if the patch didn't), re-run trace_check.py and goal_check.py."
