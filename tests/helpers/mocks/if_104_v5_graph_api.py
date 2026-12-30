@@ -1,17 +1,17 @@
-"""Mock of IF-104 v4, trusted code steps of the graph API (protected, amendment A-260, G-V4.GRAPHAPI.CODE; the v3 and v2 mocks stay unchanged beside it).
+"""Mock of IF-104 v5, trusted code steps of the graph API (protected, amendments A-260, A-269, G-V4.GRAPHAPI.CODE; the v3 and v2 mocks stay unchanged beside it).
 
-Extends `if_104_v3_graph_api.GraphApiV3Mock` with what v4 adds (`contracts/IF-104-graph-api.md`, section "v4"):
-- route 15 `trust_step` and route 16 `untrust_step` (owner only): the step trust record of a code step (REQ-CODE-001, 002, 004);
+Extends `if_104_v3_graph_api.GraphApiV3Mock` with what v5 adds (`contracts/IF-104-graph-api.md`, section "v5"):
+- route 16 `trust_step` and route 17 `untrust_step` (owner only): the step trust record of a code step (REQ-CODE-001, 002, 004);
 - `steps` of route 4: `step_trust` for a code step (null or {fingerprint, by, time}), a real `changed_since_trusted` (REQ-CODE-014) and the
   reason of the toolbox entry as stored (REQ-CODE-020);
-- the refusals `not_code_step` (route 15) and `not_trusted` (route 16).
+- the refusals `not_code_step` (route 16) and `not_trusted` (route 17).
 
 Fidelity (beyond the v3 mock's):
 - the fingerprint is the mock's own SHA-256 over the five parts of REQ-CODE-003 (code text of the data step joined by the `code` connection,
   tool ID, the other keys of the step's data, the sorted names of its input and output connections); the real provider's formula is pinned by
   TC-CODE-003, so no contract case compares a fingerprint with a value, only with the answers of the routes (equal, different);
 - step trust lives in a dictionary of the mock; the real provider keeps it in IF-302 `step_trust`, apart from the graph (no graph version);
-- the toolbox is TOOLBOX_V4: the v3 entries plus `tool.imp` (untrusted, draft, reason "imported, not reviewed"); a trusted entry has an empty reason
+- the toolbox is TOOLBOX_V5: the v3 entries plus `tool.imp` (untrusted, draft, reason "imported, not reviewed"); a trusted entry has an empty reason
   as the real toolbox answers it (IF-203 `look_up`: the reason is kept only while the entry is untrusted);
 - time: the counter of the v2 mock.
 Test setup (not routes): as v3.
@@ -26,8 +26,8 @@ except ImportError:
     from errors import ApiError
     from if_104_v3_graph_api import GraphApiV3Mock, TOOLBOX_V3, _clone
 
-TOOLBOX_V4 = dict(TOOLBOX_V3, **{"tool.imp": ("untrusted", "draft")})
-REASONS_V4 = {"tool.imp": "imported, not reviewed"}
+TOOLBOX_V5 = dict(TOOLBOX_V3, **{"tool.imp": ("untrusted", "draft")})
+REASONS_V5 = {"tool.imp": "imported, not reviewed"}
 NOT_IN_TOOLBOX = "it is not in the toolbox"
 
 
@@ -52,14 +52,14 @@ def fingerprint(graph, step_id):
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-class GraphApiV4Mock(GraphApiV3Mock):
+class GraphApiV5Mock(GraphApiV3Mock):
     def __init__(self, accounts=None, store="files"):
         super().__init__(accounts, store)
-        self.toolbox_entries = dict(TOOLBOX_V4)
-        self.reasons = dict(REASONS_V4)
+        self.toolbox_entries = dict(TOOLBOX_V5)
+        self.reasons = dict(REASONS_V5)
         self._trust = {}                      # (graph ID, step ID) -> the records, oldest first: {fingerprint, by, time} or {taken_back, by, time}
 
-    # --- v4 helpers -------------------------------------------------------------------------------------------------------------
+    # --- v5 helpers -------------------------------------------------------------------------------------------------------------
     def _current_trust(self, graph_id, step_id):
         records = self._trust.get((graph_id, step_id), [])
         if records and "fingerprint" in records[-1]:
@@ -101,7 +101,7 @@ class GraphApiV4Mock(GraphApiV3Mock):
 
     # --- routes -----------------------------------------------------------------------------------------------------------------
     def read_graph(self, session, graph_id, version=None):
-        """route 4 with the v4 fields of `steps` (the marks come from the shown version of the graph)"""
+        """route 4 with the v5 fields of `steps` (the marks come from the shown version of the graph)"""
         shown = super().read_graph(session, graph_id, version)
         shown["steps"] = self._steps_of(graph_id, shown["graph"]) if shown["graph"].get("kind", "workflow") == "workflow" else shown["steps"]
         return shown

@@ -5,7 +5,7 @@
 Line of work `goal/v4.graphapi.code` (worktree `.claude/worktrees/goal-v4-code`), merges into `goal/v4`; supervised. Six tasks. No new dependency. After BUILDER, before SWITCH (CODE uses the run record's `graph` and `graph_version` of RUN).
 
 ## Deployment and feedback (M51)
-- Environment for the current-state deployment: none of its own. CODE adds one action to the graph page and routes of IF-104 v4; the page of the stack shows them after the usual refresh of the living MVP. The code tool needs bubblewrap on the owner's host (DEP-2); `sandbox.available` decides (OC-4).
+- Environment for the current-state deployment: none of its own. CODE adds one action to the graph page and routes of IF-104 v5; the page of the stack shows them after the usual refresh of the living MVP. The code tool needs bubblewrap on the owner's host (DEP-2); `sandbox.available` decides (OC-4).
 - Deploy command: the one of the stack (`deploy/`), unchanged; SMOKE-CODE-001 runs on the owner's host in Deploy (trust the code tool and a step "double the input", run, then a step that reads `/etc/passwd`).
 - Feedback slices: none; the owner tries the page action and a code step after T-05 on the living MVP; findings become tasks or amendments.
 - Living prototype (M46): none for CODE (`specs/mia/goals/G-V4/prototype/status.md` covers the graph page).
@@ -21,7 +21,7 @@ Line of work `goal/v4.graphapi.code` (worktree `.claude/worktrees/goal-v4-code`)
 - IF-302 v17 table `step_trust` (record `<graph>/<step>`, `{fingerprint | null, by, time}`, versioned, not deletable); IF-203 v6: library `put_step_trust`, `step_trust_history`; Toolbox `fingerprint`, `trust_step`, `untrust_step`, `step_trust`, `step_trust_history`, `changed_since_trusted`, `run_check(graph, sandbox_available=True)` with reasons `malformed_code_step`, `no_sandbox`, `tool_untrusted`, `step_untrusted`; errors `owner_only`, `unknown_step`, `invalid`/`not_code_step`, `not_trusted`. The signatures of `Toolbox` and `WorkflowLibrary` do not change (D-738).
 - `Toolbox.seed_code_tool()` puts the entry `code.python`, untrusted (D-740); `Toolbox(..., sandbox=<object with available and run(code, data)>)` (D-741); the stage gives the code text and the other inputs as data (`{"D1": 21}`), a result other than `ok` fails the step.
 - `GraphRunner(trust, code_check=None)`; `code_check(graph)` gives the refusals of `run_check`; refusal is `RunResult("refused", [steps in graph order], <reason of the first>, shown)`; `RunResult.code_steps` is `[{step, fingerprint, changed_since_trusted}]` or `None` (D-739).
-- IF-104 v4: routes 15 `POST /api/v2/graphs/<id>/trust-step` and 16 `.../untrust-step`, owner only, Origin guard; `steps[].step_trust` and the real `changed_since_trusted`; `reason` as stored (D-737, A-260).
+- IF-104 v5 (A-269, D-744; v4 is CTXQUALITY's create route): routes 16 `POST /api/v2/graphs/<id>/trust-step` and 17 `.../untrust-step`, owner only, Origin guard; `steps[].step_trust` and the real `changed_since_trusted`; `reason` as stored (D-737, A-260).
 - Page: `panel.stepActions(step, kind, info, me)` and `api.trustStep(graphId, step)` (D-742).
 
 ## State at the red commit
@@ -34,7 +34,7 @@ Regression set: after every task the unit suite (`discover -s tests`) and every 
 |---|---|---|---|
 | T-01 Step trust records and services | REQ-CODE-001 to 004, 014, 019 | TC-CODE-001 to 004, 014, 019; TC-IF-203-023, 024 (real); TC-IF-302-016, 017 (real) | red tests installed |
 | T-02 The code tool in the sandbox | REQ-CODE-010 to 013 | TC-CODE-010 to 013 | T-01 |
-| T-03 The check before the run and the run record | REQ-CODE-005 to 009, 015, 016 | TC-CODE-005 to 009, 015, 016 (runner and record side) | T-01, T-02 |
+| T-03 The check before the run and the run record | REQ-CODE-005 to 009, 015, 016 | TC-CODE-005 to 009, 015, 016 (runner and record side); TC-IF-203-025 (real) | T-01, T-02 |
 | T-04 The trust route, the mark and the stored reason | REQ-CODE-002 (route), 014, 017, 020 | TC-IF-104-039 to 041 (real), TC-CODE-017, 020 | T-01 |
 | T-05 The page action | REQ-CODE-018 | TC-CODE-018 | T-04 |
 | T-06 Red-team cases, smoke, closing the findings | THR-013 (RT-035 to 040), TD-95 | the map RT-035 to 040 to its checks all green; SMOKE-CODE-001 on the owner's host | T-03 to T-05 |
@@ -60,7 +60,7 @@ Regression set: after every task the unit suite (`discover -s tests`) and every 
 ### T-03: The check before the run and the run record
 - Implements: REQ-CODE-005 to 009, 015, 016
 - First (spike, then amendment, D-743): run a stored code graph through `Core` to fix the seam of the record (`code_steps` copied into the run record beside `graph` and `graph_version`, `core.py:517-519`); write the red check of TC-CODE-016 (record side) as an amendment with new numbers from the register before the code
-- Tests to turn green: `test_code_step_run.py` (TC-CODE-005 runner side, 006 to 009, 013, 015, 016); TC-CODE-016 record side (after the amendment)
+- Tests to turn green: the real side of TC-IF-203-025; `test_code_step_run.py` (TC-CODE-005 runner side, 006 to 009, 013, 015, 016); TC-CODE-016 record side (after the amendment)
 - Touches (MIA-Kokoro): `graph_run.py` (`code_check`, `RunResult.code_steps`, beside `:205-251`), `core.py` (record field, the `code_check` handed to the runner), `converted_run`
 - Must not touch: protected material; the answers of the run check of IF-301; `RunResult` unpacking in existing tests (the new field has a default)
 - Depends on: T-01, T-02
@@ -69,8 +69,8 @@ Regression set: after every task the unit suite (`discover -s tests`) and every 
 
 ### T-04: The trust route, the mark and the stored reason
 - Implements: REQ-CODE-002 (route), 014, 017, 020
-- Tests to turn green: the real side of TC-IF-104-039 to 041 (`contract/test_if_104_v4_graph_api.py` and `.test.mjs`), TC-CODE-017, 020; TC-IF-104-19 of v2 stays green on its own files
-- Touches (MIA-Kokoro): `web/graph_api_v2.py` (routes 15, 16, owner only, Origin guard), `graph_service.steps_of` (`:84-107`: `step_trust`, the real mark, `reason` as stored; the made-up text at `:76` goes: TD-95); MIA `graph_api_v2.py` is a shim
+- Tests to turn green: the real side of TC-IF-104-039 to 041 (`contract/test_if_104_v5_graph_api.py` and `.test.mjs`), TC-CODE-017, 020; TC-IF-104-19 of v2 stays green on its own files
+- Touches (MIA-Kokoro): `web/graph_api_v2.py` (routes 16, 17, owner only, Origin guard), `graph_service.steps_of` (`:84-107`: `step_trust`, the real mark, `reason` as stored; the made-up text at `:76` goes: TD-95); MIA `graph_api_v2.py` is a shim
 - Must not touch: protected material; routes 1 to 14 beyond the added fields; the v2 and v3 mocks
 - Depends on: T-01
 - Demonstrator after this task: `POST /api/v2/graphs/g1/trust-step {"step": "C1"}` as the owner gives 200 with the fingerprint; a second account gets `forbidden`
@@ -96,7 +96,7 @@ Regression set: after every task the unit suite (`discover -s tests`) and every 
 - TC-CODE-016 record side and SMOKE-CODE-001 are written inside T-03 and T-06 (D-743); say if the owner wants them in Plan first.
 - TC-CODE-012 mostly meets the AST policy (4 of 5 cases `rejected`); the wall itself is tested with the policy off in `tests/test_sandbox.py` (D-741).
 - Joint-amendment ticks of EDIT, REPLAY and CONTEXT (IF-104 v4, IF-203 v6) are the owner's.
-- ID blocks: D-720 to D-749 used to D-743, A-260 to A-269 used to A-268 (A-261 unused, D-738).
+- ID blocks: D-720 to D-749 used to D-743, A-260 to A-269 used to A-269 (A-261 unused, D-738); a new A block is needed for T-03 and T-06.
 
 ## At the merge (Commit phase, not a task)
 - Move REQ-CODE-001 to 020 into the node files (N-2.3 Workflow management, N-2.4.1 Pipeline runner, N-2.4.2 Tools and sandbox, N-3.1 API and accounts, N-3.2 Graph tables, the Graph app), with REQ-API-027 extended and REQ-API-028 superseded by REQ-CODE-014 (A-260 note); regenerate the model block; close TD-95; update `threat-model.md` status for THR-013.

@@ -1,4 +1,4 @@
-"""IF-203 v6, the step trust services (G-V4.GRAPHAPI.CODE, A-262): golden 18 and 19 (TC-IF-203-023, 024) against the mock (stage 1) and the real core
+"""IF-203 v6, the step trust services (G-V4.GRAPHAPI.CODE, A-262): golden 18 and 19 (TC-IF-203-023, 024, 025) against the mock (stage 1) and the real core
 (stage 2, red until CODE's trust task adds the methods to the core's `Toolbox` and `WorkflowLibrary`). Protected after the Plan gate. The v1 to v5 suites stay as they are: v6 adds,
 it changes no earlier operation.
 Each provider gives the operations of IF-203 v6 (`fingerprint`, `trust_step`, `untrust_step`, `step_trust`, `step_trust_history`, `changed_since_trusted`,
@@ -171,6 +171,29 @@ class StepTrustContract(unittest.TestCase):
         plain["id"] = "g5"
         plain["edges"] = [e for e in plain["edges"] if (e.get("data") or {}).get("role") != "code"]
         self.assertEqual(lib.run_check(plain), [])
+
+    @mark.req("IF-203", "REQ-CODE-009")
+    @each_provider(IF, make)
+    def test_without_a_sandbox_every_well_formed_code_step_is_refused(self, lib):
+        """TC-IF-203-025 (v6, A-269) golden 19: without a sandbox a well formed code step is `no_sandbox`, whatever its trust; a malformed one stays malformed; a graph without code steps is not refused.
+        Example: tool and step trusted, sandbox_available false -> [{"step": "c1", "reason": "no_sandbox"}]; with the sandbox -> []."""
+        # Given g1 with the code step c1, the tool and the step trusted
+        graph = code_graph()
+        lib.set_tool_trust("code.python", "trusted")
+        lib.trust_step(graph, "c1", OWNER)
+        # When the check runs without a sandbox
+        # Then c1 is refused for the missing sandbox, and with the sandbox it is not refused
+        self.assertEqual(lib.run_check(graph, sandbox_available=False), [{"step": "c1", "reason": "no_sandbox"}])
+        self.assertEqual(lib.run_check(graph, sandbox_available=True), [])
+        # And an untrusted tool does not change the reason: the sandbox is asked first
+        lib.set_tool_trust("code.python", "untrusted")
+        self.assertEqual(lib.run_check(graph, sandbox_available=False), [{"step": "c1", "reason": "no_sandbox"}])
+        # And a malformed code step stays malformed, and a graph without code steps is not refused
+        two = code_graph(extra_code_edges=1)
+        self.assertEqual(lib.run_check(two, sandbox_available=False), [{"step": "c1", "reason": "malformed_code_step"}])
+        plain = code_graph(tool="check.number")
+        plain["edges"] = [e for e in plain["edges"] if (e.get("data") or {}).get("role") != "code"]
+        self.assertEqual(lib.run_check(plain, sandbox_available=False), [])
 
 
 if __name__ == "__main__":

@@ -1,14 +1,14 @@
-"""IF-104 v4, trusted code steps of the graph API (amendment A-260, G-V4.GRAPHAPI.CODE): the contract suite (protected after the plan gate).
+"""IF-104 v5, trusted code steps of the graph API (amendments A-260, A-269, G-V4.GRAPHAPI.CODE): the contract suite (protected after the plan gate).
 
-Every case runs three times, as the v3 suite's: against the v4 mock (`tests/helpers/mocks/if_104_v4_graph_api.py`, stage 1), and against the real
+Every case runs three times, as the v3 suite's: against the v5 mock (`tests/helpers/mocks/if_104_v5_graph_api.py`, stage 1), and against the real
 provider over HTTP on the file store and on a throw-away PostgreSQL database (stage 2; the database variant skips with the reason where podman, the
-postgres:16 image or psycopg 3 is missing, TR-CODE-005). The real provider is VIEW's `graph_api_v2.create_app` with the v4 routes that CODE adds;
+postgres:16 image or psycopg 3 is missing, TR-CODE-005). The real provider is VIEW's `graph_api_v2.create_app` with the v5 routes that CODE adds;
 until they exist the real variants fail with the route that is missing (red).
-The cases are golden 18, 19 and 20 (TC-IF-104-039, 040, 041: the trust route, the mark, the reason as stored). The v2 and v3 suites stay as they are.
+The cases are golden 21, 22 and 23 (TC-IF-104-039, 040, 041: the trust route, the mark, the reason as stored). The v2 and v3 suites stay as they are.
 The golden store (TR-CODE-005): v3's `sample.code` (the hostile step, a code step; `step.check`, a transform that is not a code step; `var.in`, a data
 step) and `imp.one` (one transform whose tool `tool.imp` is untrusted with the reason "imported, not reviewed"). Accounts: `anna` is made first and is the
-owner, `ben` is a second account. The real side runs the product's toolbox with the entries of TOOLBOX_V4.
-Run with: python tests/acceptance/contract/test_if_104_v4_graph_api.py
+owner, `ben` is a second account. The real side runs the product's toolbox with the entries of TOOLBOX_V5.
+Run with: python tests/acceptance/contract/test_if_104_v5_graph_api.py
 """
 import copy
 import importlib.util
@@ -36,11 +36,11 @@ def _load(name, path):
     return module
 
 
-MOCK = _load("if_104_v4_graph_api", os.path.join(HELPERS, "mocks", "if_104_v4_graph_api.py"))
+MOCK = _load("if_104_v5_graph_api", os.path.join(HELPERS, "mocks", "if_104_v5_graph_api.py"))
 V3 = _load("test_if_104_v3_graph_api", os.path.join(HERE, "test_if_104_v3_graph_api.py"))
 HOSTILE, ORIGIN = V3.HOSTILE, V3.ORIGIN
 SAMPLE_CODE = V3.SAMPLE_CODE if hasattr(V3, "SAMPLE_CODE") else V3.V2.SAMPLE_CODE
-TOOLBOX = MOCK.TOOLBOX_V4
+TOOLBOX = MOCK.TOOLBOX_V5
 IMP_ONE = {"id": "imp.one", "context_graph_id": "ctx", "testbench_id": "tb", "description": "one step with an untrusted tool that has a reason",
            "nodes": [{"id": "var.in", "data": {"type": "data", "value": "x"}}, {"id": "step.imp", "data": {"type": "transform", "toolbox_id": "tool.imp"}}],
            "edges": [{"id": "e1", "from": "var.in", "to": "step.imp", "data": {}}]}
@@ -50,8 +50,8 @@ def error_of(call, what):
     return V3.error_of(call, what)
 
 
-class RealV4(V3.RealV3):
-    """RealV3 with the routes 15 and 16 and the toolbox of TOOLBOX_V4 (the untrusted entry `tool.imp` keeps its reason)"""
+class RealV5(V3.RealV3):
+    """RealV3 with the routes 16 and 17 and the toolbox of TOOLBOX_V5 (the untrusted entry `tool.imp` keeps its reason)"""
 
     def _seed_toolbox(self):
         from mia_agent import Storage
@@ -60,8 +60,8 @@ class RealV4(V3.RealV3):
         for tid, (trust, lifecycle) in TOOLBOX.items():
             library.save("transforms", tid, {"id": tid, "version": 1, "inputs": {}, "outputs": {}, "code": "def run(args):\n    return args\n"}, "contract")
             fields = {"trust": trust, "lifecycle": lifecycle}
-            if tid in MOCK.REASONS_V4:
-                fields["reason"] = MOCK.REASONS_V4[tid]
+            if tid in MOCK.REASONS_V5:
+                fields["reason"] = MOCK.REASONS_V5[tid]
             library.set_meta(tid, "contract", **fields)
 
     def trust_step(self, s, graph_id, step, origin=ORIGIN):
@@ -72,19 +72,19 @@ class RealV4(V3.RealV3):
 
 
 def each_store(test):
-    test.v4_case = True
+    test.v5_case = True
     return test
 
 
 def three_ways(cls):
-    """replaces every marked case by its three variants: the v4 mock, the real provider on files, the real provider on PostgreSQL"""
+    """replaces every marked case by its three variants: the v5 mock, the real provider on files, the real provider on PostgreSQL"""
     for name, test in list(vars(cls).items()):
-        if not getattr(test, "v4_case", False):
+        if not getattr(test, "v5_case", False):
             continue
         delattr(cls, name)
         for kind in ("mock", "files", "postgres"):
             def run(self, test=test, kind=kind):
-                api = MOCK.GraphApiV4Mock(store="files") if kind == "mock" else RealV4(self, kind)
+                api = MOCK.GraphApiV5Mock(store="files") if kind == "mock" else RealV5(self, kind)
                 test(self, api)
             run.__name__, run.__doc__ = "%s_%s" % (name, kind), test.__doc__
             run.req_ids = getattr(test, "req_ids", ())
@@ -106,11 +106,11 @@ def tearDownModule():
 
 
 @three_ways
-class GraphApiV4Contract(unittest.TestCase):
+class GraphApiV5Contract(unittest.TestCase):
     @mark.req("IF-104", "REQ-CODE-001", "REQ-CODE-002", "REQ-CODE-004", "REQ-CODE-017")
     @each_store
     def test_the_owner_trusts_and_takes_trust_back(self, api):
-        """TC-IF-104-039 golden 18: only the owner trusts a code step; the record shows in `steps`; trust can be taken back once; a plain step and an unknown step are refused.
+        """TC-IF-104-039 golden 21: only the owner trusts a code step; the record shows in `steps`; trust can be taken back once; a plain step and an unknown step are refused.
         Example: anna trusts the hostile step: trusted, fingerprint, by anna; ben is refused `not_owner`; taking back twice gives `not_trusted`."""
         # Given the golden store, anna (the owner) and ben (a second account)
         golden_store(api)
@@ -133,7 +133,7 @@ class GraphApiV4Contract(unittest.TestCase):
         self.assertFalse(shown["changed_since_trusted"])
         self.assertEqual(len(api.versions(anna, "sample.code")), versions_before)
         # And a request from a foreign Origin is refused and writes nothing (the real provider's guard; the mock has no Origin)
-        if isinstance(api, RealV4):
+        if isinstance(api, RealV5):
             guarded = error_of(lambda: api.trust_step(anna, "sample.code", "step.check", origin="http://evil.example"), "a foreign Origin")
             self.assertEqual((guarded.status, guarded.code), (403, "bad_origin"))
         # When anna takes the trust back
@@ -153,7 +153,7 @@ class GraphApiV4Contract(unittest.TestCase):
     @mark.req("IF-104", "REQ-CODE-003", "REQ-CODE-014")
     @each_store
     def test_the_mark_follows_the_content(self, api):
-        """TC-IF-104-040 golden 19: a trusted code step whose code text changed shows `changed_since_trusted`; a new place or description does not; trusting again clears it; a plain transform is never marked.
+        """TC-IF-104-040 golden 22: a trusted code step whose code text changed shows `changed_since_trusted`; a new place or description does not; trusting again clears it; a plain transform is never marked.
         Example: after anna trusted the hostile step, saving another code text gives true; moving the step gives false; trusting again gives false."""
         # Given the golden store and the hostile code step trusted by anna
         golden_store(api)
@@ -187,7 +187,7 @@ class GraphApiV4Contract(unittest.TestCase):
     @mark.req("IF-104", "REQ-CODE-020")
     @each_store
     def test_the_reason_is_the_one_stored(self, api):
-        """TC-IF-104-041 golden 20: a trusted entry is answered with its empty reason, an untrusted one with its stored reason, an unknown entry with "it is not in the toolbox"; the made-up text is never answered.
+        """TC-IF-104-041 golden 23: a trusted entry is answered with its empty reason, an untrusted one with its stored reason, an unknown entry with "it is not in the toolbox"; the made-up text is never answered.
         Example: step.check (trusted) gives "", step.imp (untrusted, reason "imported, not reviewed") gives that text, the hostile step gives "it is not in the toolbox"."""
         # Given the golden store and a second account
         golden_store(api)

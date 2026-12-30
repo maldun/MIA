@@ -1,4 +1,4 @@
-"""Mock of IF-203 v6, the step trust services (protected, amendment A-262, G-V4.GRAPHAPI.CODE; the mocks of v1 to v5 stay unchanged beside it).
+"""Mock of IF-203 v6, the step trust services (protected, amendments A-262, A-269, G-V4.GRAPHAPI.CODE; the mocks of v1 to v5 stay unchanged beside it).
 
 Complexity 2: an in-memory library and toolbox with the operations of `contracts/IF-203-workflow-library.md`, section "Step trust [v6]": the library's `put_step_trust`,
 `step_trust_history` and the toolbox's `fingerprint`, `trust_step`, `untrust_step`, `step_trust`, `step_trust_history`, `changed_since_trusted`, `run_check`. The owner is the account `anna`;
@@ -108,7 +108,7 @@ class StepTrustMock:
         record = self.step_trust(graph["id"], step_id)
         return bool(record is not None and is_code_step(graph, step_id) and fingerprint(graph, step_id) != record["fingerprint"])
 
-    def run_check(self, graph):
+    def run_check(self, graph, sandbox_available=True):
         refused = []
         for node in graph["nodes"]:
             step_id, data = node["id"], node.get("data") or {}
@@ -116,6 +116,8 @@ class StepTrustMock:
                 continue          # not a code step: no connection of role code and not the code tool
             if not is_code_step(graph, step_id):
                 refused.append({"step": step_id, "reason": "malformed_code_step"})
+            elif not sandbox_available:
+                refused.append({"step": step_id, "reason": "no_sandbox"})
             elif self._tools.get(data.get("toolbox_id"), "untrusted") != "trusted":
                 refused.append({"step": step_id, "reason": "tool_untrusted"})
             elif self.step_trust(graph["id"], step_id) is None:

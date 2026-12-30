@@ -1,5 +1,5 @@
 // The page's step trust action (G-V4.GRAPHAPI.CODE, TC-CODE-018, REQ-CODE-018): `stepActions` of graph_app/panel.js (pure) and the client call
-// `trustStep` of graph_app/api.js (route 15 of IF-104 v4, A-260). Red until the page has both (D-742).
+// `trustStep` of graph_app/api.js (route 16 of IF-104 v5, A-260, A-269). Red until the page has both (D-742).
 // Run: node --test tests/js/graph-step-trust-page.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,7 +40,7 @@ test('REQ-CODE-018: the action calls the trust route once, with the step in the 
   assert.equal(typeof api.trustStep, 'function', 'graph_app/api.js has no trustStep yet');
   // When the action's call is made
   const answer = await api.trustStep('a b', 'C1');
-  // Then one POST went to route 15 with the step and the session
+  // Then one POST went to route 16 with the step and the session
   assert.equal(answer.trusted, true);
   assert.equal(calls.length, 1);
   assert.deepEqual([calls[0].init.method, calls[0].url, JSON.parse(calls[0].init.body), calls[0].init.credentials],

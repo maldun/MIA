@@ -15,7 +15,7 @@ At the merge TR-CODE-001 to 006 go unchanged into the protected `specs/mia/test-
 | 4 | ST | Storage and the existing checks that must stay as they are | TR-CODE-005, TR-CODE-006 |
 
 ### TR-CODE-001 – Exact values
-- Applies to: TC-CODE-003, TC-CODE-004, TC-CODE-005, TC-CODE-006, TC-CODE-007, TC-CODE-008, TC-CODE-009, TC-CODE-014, TC-CODE-016, TC-CODE-020, TC-IF-104-040, TC-IF-104-041, TC-IF-203-023
+- Applies to: TC-CODE-003, TC-CODE-004, TC-CODE-005, TC-CODE-006, TC-CODE-007, TC-CODE-008, TC-CODE-009, TC-CODE-014, TC-CODE-016, TC-CODE-020, TC-IF-104-040, TC-IF-104-041, TC-IF-203-023, TC-IF-203-025
 - Requirement: REQ-CODE-003
 - Group: EX
 - Kind: unit

@@ -1,9 +1,9 @@
-// Mock of IF-104 v4, trusted code steps of the graph API (protected, amendment A-260, G-V4.GRAPHAPI.CODE; the v3 and v2 mocks stay unchanged beside it).
-// The JavaScript twin of if_104_v4_graph_api.py: GraphApiV3Mock plus route 15 `trust-step` and route 16 `untrust-step` (owner only, Origin guard),
+// Mock of IF-104 v5, trusted code steps of the graph API (protected, amendments A-260, A-269, G-V4.GRAPHAPI.CODE; the v3 and v2 mocks stay unchanged beside it).
+// The JavaScript twin of if_104_v5_graph_api.py: GraphApiV3Mock plus route 16 `trust-step` and route 17 `untrust-step` (owner only, Origin guard),
 // `step_trust` for a code step in `steps` of route 4, a real `changed_since_trusted` and the reason of the toolbox entry as stored.
 // Fidelity as the Python twin: the fingerprint is the mock's own SHA-256-like digest over the five parts of REQ-CODE-003 (a contract case compares
 // answers, never a value: TC-CODE-003 pins the real formula); step trust lives in a map of the mock, apart from the graph (no graph version); the
-// toolbox is TOOLBOX_V4 (the v3 entries plus `tool.imp`, untrusted with the reason "imported, not reviewed"; a trusted entry has an empty reason as
+// toolbox is TOOLBOX_V5 (the v3 entries plus `tool.imp`, untrusted with the reason "imported, not reviewed"; a trusted entry has an empty reason as
 // IF-203 `look_up` answers it); a counter for the time. Test setup (not routes): as v3.
 import { createHash } from 'node:crypto';
 import { GraphApiV3Mock, TOOLBOX_V3 } from './if_104_v3_graph_api.mjs';
@@ -12,8 +12,8 @@ class ApiError extends Error {
   constructor(status, code, fields = {}) { super(`${status} ${code}`); Object.assign(this, { status, code, fields }); }
 }
 
-export const TOOLBOX_V4 = { ...TOOLBOX_V3, 'tool.imp': ['untrusted', 'draft'] };
-export const REASONS_V4 = { 'tool.imp': 'imported, not reviewed' };
+export const TOOLBOX_V5 = { ...TOOLBOX_V3, 'tool.imp': ['untrusted', 'draft'] };
+export const REASONS_V5 = { 'tool.imp': 'imported, not reviewed' };
 const NOT_IN_TOOLBOX = 'it is not in the toolbox';
 
 const sortedKeys = (v) => (Array.isArray(v) ? v.map(sortedKeys)
@@ -39,11 +39,11 @@ export function fingerprint(graph, stepId) {
   return createHash('sha256').update(JSON.stringify(parts)).digest('hex');
 }
 
-export class GraphApiV4Mock extends GraphApiV3Mock {
+export class GraphApiV5Mock extends GraphApiV3Mock {
   constructor(options = {}) {
     super(options);
-    this.toolboxEntries = structuredClone(TOOLBOX_V4);
-    this.reasons = { ...REASONS_V4 };
+    this.toolboxEntries = structuredClone(TOOLBOX_V5);
+    this.reasons = { ...REASONS_V5 };
     this._trust = new Map();               // `${graph}\u0000${step}` -> records, oldest first: { fingerprint, by, time } or { taken_back: true, by, time }
   }
 

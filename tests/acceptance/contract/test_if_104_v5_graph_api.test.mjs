@@ -1,18 +1,18 @@
-// IF-104 v4, trusted code steps of the graph API, on their HTTP routes (amendment A-260, G-V4.GRAPHAPI.CODE): the cases of test_if_104_v4_graph_api.py
-// (golden 18, 19, 20; TC-IF-104-039, 040, 041), spoken over fetch as the page speaks, against the JavaScript mock of v4. The real provider is
+// IF-104 v5, trusted code steps of the graph API, on their HTTP routes (amendments A-260, A-269, G-V4.GRAPHAPI.CODE): the cases of test_if_104_v5_graph_api.py
+// (golden 21, 22, 23; TC-IF-104-039, 040, 041), spoken over fetch as the page speaks, against the JavaScript mock of v5. The real provider is
 // checked over HTTP by the Python suite on the file store and on PostgreSQL, so the [real] cases here skip with that reason. Protected after the plan gate.
 // Accounts: anna is the owner, ben a second account. The golden store: sample.code (the hostile step is a code step; step.check is a transform
 // that is not) and imp.one (one transform whose tool `tool.imp` is untrusted with the reason "imported, not reviewed").
-// Run with: node --test "tests/acceptance/contract/test_if_104_v4_graph_api.test.mjs"
+// Run with: node --test "tests/acceptance/contract/test_if_104_v5_graph_api.test.mjs"
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GraphApiV4Mock } from '../../helpers/mocks/if_104_v4_graph_api.mjs';
+import { GraphApiV5Mock } from '../../helpers/mocks/if_104_v5_graph_api.mjs';
 
-const REAL = 'real side: tests/acceptance/contract/test_if_104_v4_graph_api.py runs these cases over HTTP on the real provider (files and PostgreSQL)';
+const REAL = 'real side: tests/acceptance/contract/test_if_104_v5_graph_api.py runs these cases over HTTP on the real provider (files and PostgreSQL)';
 const HOSTILE = '<img src=x onerror=alert(1)> step "quoted" & more';
 
 function each(name, body) {
-  test(`${name} [mock]`, () => body(new GraphApiV4Mock()));
+  test(`${name} [mock]`, () => body(new GraphApiV5Mock()));
   test(`${name} [real]`, { skip: REAL }, () => {});
 }
 
@@ -63,7 +63,7 @@ function goldenStore(api) {
 }
 
 // mark.req("IF-104", "REQ-CODE-001", "REQ-CODE-002", "REQ-CODE-004", "REQ-CODE-017")
-each('TC-IF-104-039 golden 18: only the owner trusts a code step; the record shows in steps; trust is taken back once; a plain and an unknown step are refused', async (api) => {
+each('TC-IF-104-039 golden 21: only the owner trusts a code step; the record shows in steps; trust is taken back once; a plain and an unknown step are refused', async (api) => {
   // Given the golden store, ben (a second account) logged in
   goldenStore(api);
   await login(api, 'ben');
@@ -104,7 +104,7 @@ each('TC-IF-104-039 golden 18: only the owner trusts a code step; the record sho
 });
 
 // mark.req("IF-104", "REQ-CODE-003", "REQ-CODE-014")
-each('TC-IF-104-040 golden 19: the mark follows the content of a trusted code step; trusting again clears it; a plain transform is never marked', async (api) => {
+each('TC-IF-104-040 golden 22: the mark follows the content of a trusted code step; trusting again clears it; a plain transform is never marked', async (api) => {
   // Given the golden store and the hostile code step trusted by anna
   goldenStore(api);
   await login(api, 'anna');
@@ -136,7 +136,7 @@ each('TC-IF-104-040 golden 19: the mark follows the content of a trusted code st
 });
 
 // mark.req("IF-104", "REQ-CODE-020")
-each('TC-IF-104-041 golden 20: the reason is the one stored; the made-up text is never answered', async (api) => {
+each('TC-IF-104-041 golden 23: the reason is the one stored; the made-up text is never answered', async (api) => {
   // Given the golden store and ben, a second account
   goldenStore(api);
   await login(api, 'ben');

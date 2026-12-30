@@ -1,6 +1,6 @@
 # Test specification: G-V4.GRAPHAPI.CODE
 
-**Requirements:** `requirements.md` (REQ-CODE-001 to 020, all Approved 2026-12-29)   **High-level spec:** HR-001 to HR-006 (Approved; no hard bound)   **Contracts changed by amendment:** IF-104 (A-260), REQ-RUN-017 (A-261), IF-203 (A-262), IF-302 (A-263); each amendment brings its contract cases, mock and suite (rows TC-IF-104-039 to 041, TC-IF-203-023 and 024, TC-IF-302-016 and 017)   **Status:** Draft, 2026-12-29 (Plan step 3), scenarios for the owner's review in batches
+**Requirements:** `requirements.md` (REQ-CODE-001 to 020, all Approved 2026-12-29)   **High-level spec:** HR-001 to HR-006 (Approved; no hard bound)   **Contracts changed by amendment:** IF-104 (A-260, A-269), REQ-RUN-017 (A-261), IF-203 (A-262, A-269), IF-302 (A-263); each amendment brings its contract cases, mock and suite (rows TC-IF-104-039 to 041, TC-IF-203-023 to 025, TC-IF-302-016 and 017)   **Status:** Draft, 2026-12-29 (Plan step 3), scenarios for the owner's review in batches
 
 No model is needed for any check: every expected value is an ID, a count, a flag, a stored record or a value that the code of the step computes. The runner is driven by scripted stages (as in TC-RUN-017), the sandbox by a fake (stage 1) or by the host's bubblewrap (stage 2 and 3). One check per requirement keeps the number of the requirement: TC-CODE-0nn verifies REQ-CODE-0nn.
 
@@ -43,6 +43,7 @@ Red-team cases (THR-013) are deterministic checks, not suite cases: RT-035 = TC-
 | TC-IF-104-041 | REQ-CODE-020 | contract | 1 | `steps` with an entry of empty reason, both sides | the reason is empty (A-260); replaces the made-up text of TC-IF-104-19 | exact |
 | TC-IF-203-023 | REQ-CODE-001, REQ-CODE-004 | contract | 1 | the step trust operations of IF-203, real side and mock | as the golden (A-262) | exact |
 | TC-IF-203-024 | REQ-CODE-002, REQ-CODE-006 | contract | 1 | the owner rule and the check of both trusts, both sides | as the golden (A-262) | exact |
+| TC-IF-203-025 | REQ-CODE-009 | contract | 1 | the check before a run without a sandbox, both sides | as the golden (A-269) | exact |
 | TC-IF-302-016 | REQ-CODE-001, REQ-CODE-019 | contract | 1 | the definition of the table `step_trust` and a valid record, mock and real Record tables | versioned, not deletable (so a whole-store move copies it and earlier records stay); a record without `fingerprint`, `by` or `time` is rule `schema` naming the field (A-263) | exact |
 | TC-IF-302-017 | REQ-CODE-004 | contract | 1 | a record with `fingerprint` null (trust taken back) and records with a bad fingerprint, `by` or `time` | the take-back is valid; each bad value is rule `schema` naming its field (A-263) | exact |
 | SMOKE-CODE-001 | REQ-CODE-011, REQ-CODE-012 | smoke | 3 | the owner's host (bubblewrap), the stack's backend: trust the code tool and a step "double the input", run, then run a step that reads `/etc/passwd` | the first returns the doubled value; the second ends failed naming the step | exact; run in Deploy |
@@ -248,6 +249,13 @@ none beyond the exit criterion: the owner trusts a step, changes it and sees the
 - Given: the owner rule and the check of both trusts of IF-203, real side and mock side; the golden is written with A-262 before any code
 - When: the contract suite runs
 - Then: both sides refuse a second account and answer the check of both trusts as the golden says
+- And: both sides answer alike
+
+### TC-IF-203-025 – Contract golden (A-269)
+- Verifies: REQ-CODE-009
+- Given: the check before a run of IF-203, real side and mock side; a trusted code step with a trusted tool, then an untrusted tool, a malformed code step and a graph without code steps
+- When: the check is asked with no sandbox available
+- Then: each well formed code step is refused with `no_sandbox`, the malformed one with `malformed_code_step`, the graph without code steps is not refused; with a sandbox the trusted step is not refused
 - And: both sides answer alike
 
 ### TC-IF-302-016 – The table step_trust (A-263)
