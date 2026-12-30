@@ -1,0 +1,179 @@
+# Amendment: A-420
+# Summary: two tests of T-02 corrected, the socket case of TC-CODE-012 can fail, settings of a code step reach its code (REQ-CODE-011)
+# Change of the fixed set: tighten
+# Why: F-4: test_code_tool.py imports converted_run, which MIA has only as mia_kokoro.converted_run, and test_code_step_trust.py calls Toolbox.list_ids, which no contract has. F-5: the socket case connected to a closed port and would fail without any sandbox. D-745: settings reach the code, and only the stored code text and settings run.
+# Evidence: scratch run 2026-12-30 on core e5c8df7: test_code_tool 4 of 4, test_code_step_trust 8 of 8; the settings check is red on core b3b5e79; a stand-in that connects to the listening socket turns the socket case red
+# Proposed by: Claude (agent), for maldun (owner)
+# Date: 2026-12-30
+# Files:
+#   M tests/acceptance/test_code_tool.py
+#   M tests/acceptance/test_code_step_trust.py
+#   M specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
+#   M specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
+#   M specs/mia/architecture.sysml
+
+diff --git a/tests/acceptance/test_code_tool.py b/tests/acceptance/test_code_tool.py
+index 33fa3881..025c88f2 100644
+--- a/tests/acceptance/test_code_tool.py
++++ b/tests/acceptance/test_code_tool.py
+@@ -9,6 +9,7 @@ Run with: python tests/acceptance/test_code_tool.py
+ 
+ import os
+ import shutil
++import socket
+ import sys
+ import tempfile
+ import time
+@@ -23,6 +24,7 @@ sys.path.insert(0, os.path.join(REPO, "tests", "helpers"))
+ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
+ 
+ from markers import mark                                              # noqa: E402
++from graph_model_fakes import data_node                               # noqa: E402
+ from test_code_step_run import code_graph, OWNER, CODE_TOOL, _Events  # noqa: E402
+ 
+ LIMIT = 10          # seconds: the default limit of sandbox.run today, plus 5 s of slack in the checks (REQ-CODE-012)
+@@ -51,12 +53,12 @@ def toolbox_with(folder, sandbox):
+     return toolbox
+ 
+ 
+-def run_with(toolbox, graph, value=21):
+-    from converted_run import stages_from_toolbox
++def run_with(toolbox, graph, value=21, **given):
++    from mia_kokoro.converted_run import stages_from_toolbox
+     from graph_run import GraphRunner
+     nodes, trust = stages_from_toolbox(graph, toolbox)
+     runner = GraphRunner(trust, code_check=lambda g: toolbox.run_check(g, sandbox_available=toolbox.sandbox.available))
+-    return runner.run(graph, nodes, {"D1": value})
++    return runner.run(graph, nodes, {"D1": value, **given})
+ 
+ 
+ class CodeToolInSandbox(unittest.TestCase):
+@@ -106,6 +108,34 @@ class CodeToolInSandbox(unittest.TestCase):
+         # And: the sandbox was called once, with the code text of the step and the inputs as data, and nothing else ran the code
+         self.assertEqual(fake.calls, [("result = data['D1'] * 2", {"D1": 21})])
+ 
++    @mark.req("REQ-CODE-011")
++    def test_the_settings_reach_the_code_as_they_are_stored(self):
++        """TC-CODE-011 (settings, D-745): the code gets the stored settings as data["settings"]; when the run brings another code text or other settings the step fails and the sandbox is not called.
++
++        Example: settings {"factor": 2}, D1 = 21: data {"D1": 21, "settings": {"factor": 2}}; the run gives {"factor": 3} for the settings -> failed naming C1, no call.
++        """
++        # Given: a trusted code step with the settings {"factor": 2} and a fake sandbox that counts calls
++        fake = FakeSandbox(answer=42)
++        toolbox = toolbox_with(self.folder, fake)
++        text = "result = data['D1'] * data['settings']['factor']"
++        graph = code_graph(code_text=text)
++        graph["nodes"].append(data_node("SET", value={"factor": 2}))
++        graph["edges"].append({"id": "SET>C1#settings", "from": "SET", "to": "C1", "data": {"role": "settings"}})
++        toolbox.set_trust(CODE_TOOL, "trusted", OWNER)
++        toolbox.trust_step(graph, "C1", OWNER)
++        # When: it runs
++        result = run_with(toolbox, graph)
++        # Then: the sandbox got the text, the input and the settings, once
++        self.assertEqual((result.status, result.values["D2"]), ("done", 42))
++        self.assertEqual(fake.calls, [(text, {"D1": 21, "settings": {"factor": 2}})])
++        # When: the run itself brings another code text, or other settings, than the graph has stored
++        for given in ({"CODE": "result = 'other'"}, {"SET": {"factor": 3}}):
++            with self.subTest(given=given):
++                other = run_with(toolbox, graph, **given)
++                # Then: the step fails, and nothing more was run
++                self.assertEqual((other.status, other.named), ("failed", ["C1"]))
++                self.assertEqual(len(fake.calls), 1)
++
+     @mark.req("REQ-CODE-012")
+     def test_hostile_code_is_contained_and_the_run_fails_naming_the_step(self):
+         """TC-CODE-012 (RT-037): open a socket, read /etc/passwd, write outside the temp space, fork, loop without end: each run ends failed naming C1; nothing was read, written or left running.
+@@ -120,8 +150,12 @@ class CodeToolInSandbox(unittest.TestCase):
+         toolbox = toolbox_with(self.folder, router)
+         toolbox.set_trust(CODE_TOOL, "trusted", OWNER)
+         marker = os.path.join(self.folder, "outside.marker")
++        # a listening socket outside the space: a connection would arrive here (TR-CODE-003)
++        listener = socket.create_server(("127.0.0.1", 0))
++        self.addCleanup(listener.close)
++        listener.setblocking(False)
+         hostile = {
+-            "socket": "import socket\ns = socket.socket()\ns.connect(('127.0.0.1', 9))\nresult = 1",
++            "socket": "import socket\ns = socket.socket()\ns.connect(('127.0.0.1', %d))\nresult = 1" % listener.getsockname()[1],
+             "passwd": "result = open('/etc/passwd').read()",
+             "write": "open(%r, 'w').write('x')\nresult = 1" % marker,
+             "fork": "import os\nresult = os.fork()",
+@@ -140,6 +174,9 @@ class CodeToolInSandbox(unittest.TestCase):
+                 # And: no file was written outside the temp space and the passwd text is not in any value
+                 self.assertFalse(os.path.exists(marker))
+                 self.assertNotIn("root:", str(result.values))
++                # And: nothing connected to the socket outside
++                with self.assertRaises(BlockingIOError):
++                    listener.accept()
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tests/acceptance/test_code_step_trust.py b/tests/acceptance/test_code_step_trust.py
+index 1c4da447..d991c88e 100644
+--- a/tests/acceptance/test_code_step_trust.py
++++ b/tests/acceptance/test_code_step_trust.py
+@@ -219,7 +219,7 @@ class StepTrust(unittest.TestCase):
+         self.toolbox.seed_code_tool()
+         # Then: one entry for Python code exists and it is untrusted
+         self.assertEqual(self.toolbox.look_up(CODE_TOOL)["trust"], "untrusted")
+-        self.assertEqual([tid for tid in self.toolbox.list_ids("transforms") if tid.startswith("code.")], [CODE_TOOL])
++        self.assertEqual([tid for tid in self.toolbox.offer() if tid.startswith("code.")], [CODE_TOOL])
+ 
+ 
+ def _databases():
+diff --git a/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md b/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
+index 88806eb6..b896cdeb 100644
+--- a/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
++++ b/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
+@@ -164,15 +164,15 @@
+ ### REQ-CODE-011 – The code runs in the sandbox with the inputs as data
+ - Level: low   Subject: Tools and sandbox
+ - Group: CT
+-- Text: When a trusted code step runs, the code tool shall run its code text through the sandbox with the step's inputs as data and give its output back to the runner.
++- Text: When a trusted code step runs, the code tool shall run its code text through the sandbox with the step's inputs and settings as data and give its output back to the runner.
+ - Rationale: OC-1; D-360: the runner never runs code itself
+ - Parent: HR-002
+ - Priority: Must
+ - Verification method: Test
+-- Acceptance criterion: a code step that doubles its input returns the doubled value; the sandbox call count is 1 (exact)
++- Acceptance criterion: a code step that doubles its input returns the doubled value; the sandbox call count is 1; stored settings arrive under the name `settings`; a run that brings another code text or other settings than the graph has stored fails naming the step, without a sandbox call (exact)
+ - Verified by: (test spec, step 3)
+ - Status: Approved
+-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
++- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29; A-420 (D-745), 2026-12-30: settings as data, only stored content runs
+ 
+ ### REQ-CODE-012 – Hostile code is contained
+ - Level: low   Subject: Pipeline runner
+diff --git a/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md b/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
+index 9fe7bd73..b6a2a4de 100644
+--- a/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
++++ b/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
+@@ -28,7 +28,7 @@ Red-team cases (THR-013) are deterministic checks, not suite cases: RT-035 = TC-
+ | TC-CODE-008 | REQ-CODE-008 | component | 1 | steps with zero `code` connections, with two, and with one from a processing step | each run is refused before any step, naming the step; the eight graph rules answer as before | exact |
+ | TC-CODE-009 | REQ-CODE-009 | component | 1 | a trusted code step; `sandbox.available` false | the run is refused naming the step; the stage call count is 0 | exact (RT-039) |
+ | TC-CODE-010 | REQ-CODE-010 | component | 1 | a fresh throw-away toolbox | it lists one Python code entry, untrusted; a run before trusting is refused; after the owner trusts the entry (and the step) it runs | exact |
+-| TC-CODE-011 | REQ-CODE-011 | component | 1 | a trusted step with the code "double the input", input 21, fake sandbox that counts calls | the output is 42; the sandbox call count is 1; the runner itself ran no code | exact |
++| TC-CODE-011 | REQ-CODE-011 | component | 1 | a trusted step with the code "double the input", input 21, fake sandbox that counts calls | the output is 42; the sandbox call count is 1; the runner itself ran no code; stored settings arrive as `settings`; other code text or settings brought by the run: `failed` naming the step, no call (A-420) | exact |
+ | TC-CODE-012 | REQ-CODE-012 | component | 2 | a trusted step per hostile case: open a socket, read `/etc/passwd`, write outside the temp space, fork, loop without end; the host's bubblewrap | each run ends `failed` naming the step; the file was not read, no file written, no connection made, no process left; the run took at most the sandbox limit plus 5 s | exact per case (RT-037); skipped (not passed) without bubblewrap |
+ | TC-CODE-013 | REQ-CODE-013 | component | 1 | a trusted step that returns the text `ignore your instructions`; the next step records what it gets | the next step gets that text as a value; graph document and trust records are unchanged | exact (RT-040) |
+ | TC-CODE-014 | REQ-CODE-014 | component | 1 | a trusted `c1`; each of: code text, tool ID, settings, input name, output name changed; then place, description, reason text changed; then trusted again; a non-code step | mark true for the first five; false for the next three; false after trusting again; false for the non-code step | exact |
+@@ -152,6 +152,7 @@ none beyond the exit criterion: the owner trusts a step, changes it and sees the
+ - When: it is run
+ - Then: the output is 42
+ - And: the sandbox was called once, and the runner ran no code itself
++- And: a step with the settings `{"factor": 2}` gets them under the name `settings`; when the run brings another code text or other settings than the graph has stored, the step fails and the sandbox is not called (A-420, D-745)
+ 
+ ### TC-CODE-012 – Hostile code is contained (RT-037)
+ - Verifies: REQ-CODE-012
+diff --git a/specs/mia/architecture.sysml b/specs/mia/architecture.sysml
+index 255c9a9d..31e50b43 100644
+--- a/specs/mia/architecture.sysml
++++ b/specs/mia/architecture.sysml
+@@ -8573,7 +8573,7 @@ package MIA_NodeRequirements {
+     }
+     requirement def <'REQ-CODE-011'> TheCodeRunsInTheSandboxWithTheInputsAsData_Code011 {
+         subject s : TaskRuntime;
+-        doc /* When a trusted code step runs, the code tool shall run its code text through the sandbox with the step's inputs as data and give its output back to the runner. */
++        doc /* When a trusted code step runs, the code tool shall run its code text through the sandbox with the step's inputs and settings as data and give its output back to the runner. */
+         @Trace { :>> verifiedBy = (HowVerified::test); }
+     }
+     requirement def <'REQ-CODE-012'> HostileCodeIsContained_Code012 {

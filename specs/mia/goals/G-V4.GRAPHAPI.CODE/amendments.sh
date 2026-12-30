@@ -13,9 +13,9 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 DIR=specs/mia/goals/G-V4.GRAPHAPI.CODE/amendments
 LOG="$DIR/decisions.log"
-IDS=(A-269)
+IDS=(A-420)
 declare -A SUMMARY=(
-  [A-269]='CODE'"'"'s graph API becomes IF-104 v5 (routes 16 and 17, golden 21 to 23), and IF-203 run_check gets sandbox_available and no_sandbox'
+  [A-420]='two tests of T-02 corrected, the socket case of TC-CODE-012 can fail, settings of a code step reach its code (REQ-CODE-011)'
 )
 
 die() { echo "error: $*" >&2; exit 2; }

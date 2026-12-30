@@ -7,7 +7,7 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 | Task | Status | Commit | Tests green (reported) | Notes |
 |---|---|---|---|---|
 | T-01 Step trust records and services | done, waits for the pin | core `2e2f5e3` (local); MIA: this commit | TC-CODE-001 to 004, 014, 019 (files and PostgreSQL); TC-IF-203-023, 024 and TC-IF-302-016, 017 (real side); core `tests/test_step_trust.py` (13) | F-1, F-2: A-269 |
-| T-02 The code tool in the sandbox | core done; two protected tests need an amendment (F-4) | core `b3b5e79` (local); MIA: this commit | on a copy with the drafted correction: TC-CODE-010 to 013; core `tests/test_code_tool.py` (11) | F-4 to F-7 |
+| T-02 The code tool in the sandbox | core done; green after A-420 is installed and with this core | core `b3b5e79`, `e5c8df7` (local) | on a copy with A-420: TC-CODE-010 to 013; core `tests/test_code_tool.py` (14) | F-4 to F-7 |
 
 ## T-01: Step trust records and services (2026-12-30)
 
@@ -49,9 +49,10 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 - `converted_run.stages_from_toolbox`: a step of `code.python` gets that stage. `sandbox.py` and its policy are unchanged.
 - **Taken from T-03**, because the checks of T-02 call it (D-739, A-269): `GraphRunner(trust, code_check=None)` with its refusal, and `run_check(graph, sandbox_available=True)` with `no_sandbox`. It is asked before the trust of the nodes, so the reason is `tool_untrusted` and not only `untrusted`. Left for T-03: `RunResult.code_steps`, the run record, and handing `code_check` and the sandbox to `Core`. Nothing in the app calls `seed_code_tool` yet.
 
-**Decisions in the code, not in a requirement (for the owner)**
+**Decided by the owner after the first commit (D-745), core `e5c8df7`**
 - Only the code text stored in the graph runs. The fingerprint is of that text; the run's inputs or an earlier step could bring another one for the same data step. Then the step fails and the sandbox is not called.
-- The settings of a code step are in its fingerprint but do not reach the code: D-741 names only the code text and the other inputs.
+- The settings reach the code as `data["settings"]` when the step has a settings connection, under the same rule: the run may not bring others than the stored ones. An input named `settings` beside them fails the step.
+- After this change: core tests and quality gate green; of MIA the four CODE suites and 19 files around toolbox, runner and conversion again (not the whole regression below, which ran on `b3b5e79`).
 
 **Shown able to fail**
 | Defect or stand-in | Turned red |
@@ -78,8 +79,8 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 - `test_checkout_untouched`: red on both sides only for `ui/certs/mia.crt` and `mia.key`, as in T-01; in the parallel run it also saw `mia.log` of another test.
 
 **Findings**
-- **F-4 (open, needs an amendment):** two protected tests cannot pass as written. `test_code_tool.py` imports `converted_run`, which MIA has only as `mia_kokoro.converted_run`; `test_code_step_trust.py` calls `Toolbox.list_ids`, which no contract has (`offer()` gives the list). Correction drafted in `draft-t02-test-fixes.diff`; block A-260 to A-269 is used up, so it has no number yet.
-- **F-5 (same draft):** the case `socket` of TC-CODE-012 connects to a closed port and would fail without any sandbox. The draft opens a listening socket and looks for a connection, as the scenario says.
+- **F-4 (A-420, proposed):** two protected tests cannot pass as written. `test_code_tool.py` imports `converted_run`, which MIA has only as `mia_kokoro.converted_run`; `test_code_step_trust.py` calls `Toolbox.list_ids`, which no contract has (`offer()` gives the list).
+- **F-5 (A-420, proposed):** the case `socket` of TC-CODE-012 connects to a closed port and would fail without any sandbox. A-420 opens a listening socket and looks for a connection, as the scenario says.
 - **F-6 (open, for Verify):** "no process left" of TC-CODE-012 is not checked by the test, and the five cases are subtests of one test, not tests of their own (TR-CODE-003).
 - **F-7 (for T-03):** the runner drops the text of an exception, so the owner sees that C1 failed but not why (timeout, rejected).
 
@@ -87,3 +88,4 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 | ID | Status | What |
 |---|---|---|
 | A-269 | installed 2026-12-30, approved by maldun, commit `6d3b2c3e`; joint table ticked by the owner | IF-104 v5 for the trust routes (16, 17, golden 21 to 23); IF-203 `run_check` with `sandbox_available` and `no_sandbox`, TC-IF-203-025 (real side red until T-03) |
+| A-420 | proposed 2026-12-30, waits for the owner | tests of T-02 corrected (F-4), the socket case can fail (F-5), settings of a code step reach its code: REQ-CODE-011, TC-CODE-011 (D-745) |
