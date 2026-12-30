@@ -108,7 +108,6 @@ export function createEditor({ document, viewer, api }) {
     if (!me?.owner) return;
     owner = true;
     root.insertBefore(actionsRow, leftColumn);
-    // the [data-later=EDIT] line stays beside Edit: VIEW's protected TC-GA-033 asks for it (D-677)
     actionsRow.append(editButton, kindNote, undoButton, redoButton, restoreShown, saveArrangement, actionMessage, build.part);
     createNewGraph({ document, viewer, api, kinds: theKinds });      // REQ-GA-212
     confirm = confirmation();

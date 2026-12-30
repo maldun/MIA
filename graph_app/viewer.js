@@ -13,11 +13,9 @@ import { stepFields, identityFields, connectionFields, storedText } from './pane
 import { historyEntries, neighbour } from './history.js';
 import { sourceOf, confirmedIn } from './edit-model.js';
 
-/** the areas of a later subgoal: one line naming it, no control (REQ-GA-013) */
+/** the areas no subgoal fills yet: one line naming the subgoal, no control (REQ-GA-222) */
 const LATER = {
   SEARCH: 'Search and chat about the open graph come with a later search subgoal.',
-  EDIT: 'Adding and changing steps and connections comes with G-V4.EDIT.',
-  REPLAY: 'Playing back the record of changes comes with G-V4.REPLAY.',
   RUN: 'Starting with input and the replay test area come with G-V4.GRAPHAPI.RUN.',
 };
 
@@ -70,11 +68,11 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       el('section', { 'data-area': 'other-things', 'aria-label': 'Store', class: 'area other-things' }, store)),      // no visible heading (D-459)
     area('aside', 'left-column', 'Selection', problemList, selection, el('h3', {}, 'Steps'), stepList),
     area('main', 'picture', 'Picture', el('div', { class: 'picture-tools' }, settingsOpen, settingsPlace), canvas, legend),
-    area('section', 'actions-row', 'Actions', later('EDIT')),
+    area('section', 'actions-row', 'Actions'),
     band,
     area('section', 'history-row', 'History and replay',
       el('div', { class: 'history' }, el('div', { class: 'history-buttons' }, historyOpen, previousButton, nextButton), historyList),
-      el('div', { class: 'later-parts' }, later('REPLAY'), later('RUN'))),
+      el('div', { class: 'later-parts' }, later('RUN'))),
     area('footer', 'status-bar', 'Graph status', status));
   const statusBar = status.parentElement;
   const areaOf = (name) => root.querySelector(`[data-area=${name}]`);

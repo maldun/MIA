@@ -19,7 +19,7 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .search-band { flex: 1 1 auto; }
 .other-things { flex: 0 1 auto; }
 .band .search-band h2, .area.actions-row h2 { display: inline; margin: 0 var(--space-2) 0 0; }
-.search-band .later, .actions-row .later { display: inline; }
+.search-band .later { display: inline; }
 .area { background: var(--glass-solid); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3); min-width: 0; }
 .area h2 { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); }
 .graph-entries { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 0; overflow: auto; font-size: var(--text-sm); }

@@ -63,7 +63,7 @@ export function createReplay({ document, viewer, api }) {
     el('div', { class: 'replay-controls' }, el('label', {}, 'From ', fromChoice), el('label', {}, 'To ', toChoice), start, back, forward, end, compare),
     line, errorSlot, list);
   const { historyRow } = viewer.areas();
-  historyRow.insertBefore(part, historyRow.querySelector('[data-later=REPLAY]').parentElement);      // before the later lines, which stay (D-695)
+  historyRow.insertBefore(part, historyRow.querySelector('[data-later=RUN]').parentElement);      // before the line of the start-with-input part (REQ-GA-222)
 
   let records = [];        // route 7's items of the open graph
   let loaded = false;      // route 7 answered for the version shown
