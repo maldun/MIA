@@ -8,9 +8,9 @@ Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, br
 - Numbers: block A-410 to A-419 given by the owner on 2026-12-30, A-411 next; D-1089 next (check the register).
 
 ## Before Verify
-1. **Core pin:** MIA names `b753f19` (D-1088, README fix, pushed by the owner). The shared venv `mia312` still holds `047b355` until its pip install is run; TC-KOK-013 is green with the new core (checked in a scratch install). The core change of the CODE goal gets a move of its own.
-2. **Image with the pinned core:** six container browser modules use `localhost/mia:latest` (older core).
-3. **Not run yet:** `test_delivery_on_stack.py` (loads a model: `ListAgents`, message to the sessions; the unload fix `76a2ef78` is only on master), `test_smoke_in_stack.py`, `test_deploy_current.py`, `tools/contract_postgres.sh`.
+1. **Core pin:** done. MIA names `b753f19` (D-1088), the shared venv `mia312` holds it.
+2. **Image with the pinned core:** `localhost/mia:ctxq-e761dd82`. The six container browser modules name `localhost/mia:latest` (older core): run copies that name the new image, or let the owner retag. Start them one or two at a time.
+3. **Not run yet: `test_delivery_on_stack.py`**, skipped because the `ollama` container was not running (log). It loads a model: `ListAgents`, message to the sessions; use master's version of the file (`76a2ef78`), which unloads it.
 4. Verify in a fresh session on Sonnet (`verify-phase`, `agent-app-verify`); no eval criterion belongs to S1b.
 
 ## For the verifier

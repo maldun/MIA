@@ -53,6 +53,9 @@
 - **`test_checkout_untouched.py`:** red in the parallel run (`mia.log`, `data/library.sqlite`, not seen again when run alone). Alone in a fresh checkout it names `ui/certs/mia.crt` and `mia.key`, which `ui/tools/https_proxy.sh` (unchanged by S1b) makes on its first run. Repeated in the same copy with the certificates present: OK (1 test, 372 s). So the test is red on its first run in any fresh checkout; no defect of S1b, not fixed here. That `mia.log` and `data/library.sqlite` came from modules running beside it is likely, not proven.
 - **Model (`53216aed`):** part `newGraphForm`, labels and gesture; requirement block regenerated (1171, S1b's 22 were missing). The generator takes the subject `BackendGraphApi` of REQ-API-105 to 112 as `WebApplication`. Both SysML checks OK.
 
+- **T-S1b-08, rest of the checks, 2026-12-30 (feedback):** venv `mia312` moved to core `b753f19` (other packages unchanged; `test_kokoro_description.py` 3, `test_kokoro_version.py` 2, `test_core_package.py` 6 OK). Image `localhost/mia:ctxq-e761dd82` with that core (`latest` unchanged): the six container browser modules green on it, run from copies that name this image; `test_skill_run_view_restart` was red once with all six started together (backend not up in 30 s) and green three times alone (14 to 16 s). `test_deploy_current.py` 3 OK, `test_smoke_in_stack.py` 2 OK, `tools/contract_postgres.sh` 12 and 3 OK.
+- **Still not run: `test_delivery_on_stack.py`.** With master's version of the file (`76a2ef78`) its stack part was skipped, no model server answers: the `ollama` container is recorded as up by podman, but its process is gone since the start of the machine (`podman-restart.service`, 10:04 to 10:05). A skip is no pass.
+
 ## Eval runs (dev, real model)
 
 | Date | Check | Versions | Pin | Result |
