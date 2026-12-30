@@ -56,6 +56,9 @@
 - **T-S1b-08, rest of the checks, 2026-12-30 (feedback):** venv `mia312` moved to core `b753f19` (other packages unchanged; `test_kokoro_description.py` 3, `test_kokoro_version.py` 2, `test_core_package.py` 6 OK). Image `localhost/mia:ctxq-e761dd82` with that core (`latest` unchanged): the six container browser modules green on it, run from copies that name this image; `test_skill_run_view_restart` was red once with all six started together (backend not up in 30 s) and green three times alone (14 to 16 s). `test_deploy_current.py` 3 OK, `test_smoke_in_stack.py` 2 OK, `tools/contract_postgres.sh` 12 and 3 OK.
 - **Still not run: `test_delivery_on_stack.py`.** With master's version of the file (`76a2ef78`) its stack part was skipped, no model server answers: the `ollama` container is recorded as up by podman, but its process is gone since the start of the machine (`podman-restart.service`, 10:04 to 10:05). A skip is no pass.
 
+- **`test_delivery_on_stack.py`, 2026-12-30:** 6 of 6 OK (55 s) on commit `63883e8d`, after the owner had the dead containers started again. Run with the branch's test file plus the unload fix of master (`76a2ef78`), merged in a scratch copy. A run before it with master's file as it is had 1 of 6 red: that version does not know the service `docling` of this branch. **Merging master will conflict on that line:** keep `HOST_OLLAMA` of master and the `SERVICES` with `docling` of this branch.
+- **Cause of the dead containers (host, not S1b):** `podman-restart.service` fails at boot because the left-over test container `mia-test-db-1070544_db_1` mounts a deleted folder; systemd then kills containers it had started. Correction of the entry above: not a start timeout.
+
 ## Eval runs (dev, real model)
 
 | Date | Check | Versions | Pin | Result |

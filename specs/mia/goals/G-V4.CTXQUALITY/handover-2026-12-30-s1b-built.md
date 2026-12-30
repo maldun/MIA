@@ -10,7 +10,7 @@ Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, br
 ## Before Verify
 1. **Core pin:** done. MIA names `b753f19` (D-1088), the shared venv `mia312` holds it.
 2. **Image with the pinned core:** `localhost/mia:ctxq-e761dd82`. The six container browser modules name `localhost/mia:latest` (older core): run copies that name the new image, or let the owner retag. Start them one or two at a time.
-3. **Not run yet: `test_delivery_on_stack.py`**, skipped because the `ollama` container was not running (log). It loads a model: `ListAgents`, message to the sessions; use master's version of the file (`76a2ef78`), which unloads it.
+3. **`test_delivery_on_stack.py`:** done, 6 of 6 OK. It loads a model: `ListAgents`, message to the sessions. The unload fix (`76a2ef78`) is only on master and conflicts with the `SERVICES` line of this branch (log): merge master before Verify, or run it as logged.
 4. Verify in a fresh session on Sonnet (`verify-phase`, `agent-app-verify`); no eval criterion belongs to S1b.
 
 ## For the verifier
