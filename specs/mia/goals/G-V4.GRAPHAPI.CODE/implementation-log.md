@@ -35,8 +35,13 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 - `test_checkout_untouched`: red in a fresh checkout with and without T-01, both times only for `ui/certs/mia.crt` and `mia.key`, which a fresh checkout does not have yet.
 
 **Findings**
-- **F-1 (blocks T-04; decided D-744, A-269 proposed):** IF-104 v4 exists twice. Here (A-260) route 15 is `trust_step` and 16 `untrust_step`; on `goal/v4.ctxquality` (A-400) route 15 is `create`, already in the core's `main` (`047b355`). Golden numbers from 18 on clash too. One side needs a new version and new numbers, by a joint amendment.
-- **F-2 (before T-03; decided D-744, A-269 proposed):** the text of IF-203 v6 gives `run_check(graph)` and three reasons; `plan.md` and the protected tests also use `sandbox_available` and `no_sandbox`. The contract text needs both.
+- **F-1 (blocks T-04; closed by A-269, D-744):** IF-104 v4 exists twice. Here (A-260) route 15 is `trust_step` and 16 `untrust_step`; on `goal/v4.ctxquality` (A-400) route 15 is `create`, already in the core's `main` (`047b355`). Golden numbers from 18 on clash too. One side needs a new version and new numbers, by a joint amendment.
+- **F-2 (before T-03; closed by A-269, D-744):** the text of IF-203 v6 gives `run_check(graph)` and three reasons; `plan.md` and the protected tests also use `sandbox_available` and `no_sandbox`. The contract text needs both.
 - **F-3:** the shared venv has core `047b355`, this line pins `7cf20eb`. With the venv's core, suites of this line that compare the whole answer of route 1 are red (`limits`, A-409 is not on this line).
 
 **Open for Verify:** TC-CODE-010 (the list part, in `test_code_step_trust.py`) is red until T-02 adds `seed_code_tool`.
+
+## Plan amendments
+| ID | Status | What |
+|---|---|---|
+| A-269 | installed 2026-12-30, approved by maldun, commit `6d3b2c3e`; joint table ticked by the owner | IF-104 v5 for the trust routes (16, 17, golden 21 to 23); IF-203 `run_check` with `sandbox_available` and `no_sandbox`, TC-IF-203-025 (real side red until T-03) |
