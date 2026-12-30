@@ -97,6 +97,14 @@ class Loader(unittest.TestCase):
         self.write("setup_cfg.example.json", '{"a": 1, "b": 2}')
         self.assertEqual(C.missing(self.folder), {"a": 1, "b": 2})
 
+    def test_it_loads_without_the_core_package(self):
+        """found 2026-12-30: deploy/up.sh (`login`, `owner`) imports config.py with the Python of the host, which has no mia_kokoro; an import of
+        constants.py, which reads the core's keys, broke both commands. Example: mia_kokoro blocked -> `import config` still works."""
+        import subprocess
+        code = "import sys; sys.modules['mia_kokoro'] = None; sys.path.insert(0, sys.argv[1]); import config; print(config.NAME)"
+        done = subprocess.run([sys.executable, "-c", code, REPO], capture_output=True, text=True, timeout=30, cwd=self.folder)
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, "setup_cfg.json"), done.stderr[-300:])
+
     def test_the_command_line_report(self):
         import subprocess
         self.write("setup_cfg.example.json", '{"port": 1, "new_option": "x"}')

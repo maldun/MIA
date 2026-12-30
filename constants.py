@@ -1,5 +1,10 @@
 # the keys of the two models are the core's (mia_kokoro.constants): one definition, MIA reads them from there
 from mia_kokoro.constants import MODEL_KEY, MODEL_LIGHT_KEY       # noqa: F401
+# the options the loader checks are in a file without the core, because config.py also runs on a host without it
+try:
+    from .config_constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY       # noqa: F401
+except ImportError:
+    from config_constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY        # noqa: F401
 
 CFG_FILE = "setup_cfg.json"
 LOG_FNAME = "mia.log"
@@ -51,12 +56,8 @@ RUNS_DIR_KEY = "runs_dir"                       # the log of the runs (data for 
 DEFAULT_RUNS_DIR = "data/runs"
 RESEARCH_PIPELINE_KEY = "research_pipeline"     # the pipeline of the library that /research runs (None: the one the skill `research` names)
 DEFAULT_RESEARCH_PIPELINE = None
-READER_DOCLING_SECONDS_KEY = "reader_docling_seconds"   # the time Docling may take per paper before the reader falls back (default and lowest value: review_constants.py)
-CHAR_LIMIT_CTX_NAME_KEY = "char_limit_ctx_name"   # the characters after which the graph page shortens a label (IF-104 v4 route 1 `limits.label_chars`, REQ-API-111)
 DEFAULT_CHAR_LIMIT_CTX_NAME = 50
-GRAPH_ID_MAX_CHARS_KEY = "graph_id_max_chars"     # the most characters of the ID of a created graph (IF-104 v4 route 15, REQ-API-107, 111)
 DEFAULT_GRAPH_ID_MAX_CHARS = 64
-GRAPH_LIMIT_MIN = 10                              # lowest sane value of the two options above; the loader refuses less at start (REQ-API-111)
 SEARCH_RESULTS_SHOWN_KEY = "search_results_shown"   # how many results /search shows
 DEFAULT_SEARCH_RESULTS_SHOWN = 5
 GESTURES_DIR_KEY = "gestures_dir"

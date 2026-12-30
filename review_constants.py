@@ -16,7 +16,6 @@ LINK_WEIGHT = 1
 
 # reading
 READER_DOCLING_SECONDS_DEFAULT = 120   # seconds Docling may take per paper before pdftotext reads it; the option reader_docling_seconds of setup_cfg.json (REQ-CTQ-055)
-READER_DOCLING_SECONDS_MIN = 10        # lowest sane value; the loader refuses less at start (REQ-CTQ-056)
 DOCLING_HEALTH_TIMEOUT = 2   # seconds: a health check must not stall the step when docling-serve is down
 CHARS_PER_TOKEN = 3          # PDF text with numbers and symbols has fewer characters per token than prose; errs on too many tokens
 PART_SHARE_DIVISOR = 4       # a part holds at most a quarter of the context, the rest is left for prompt and answer

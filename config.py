@@ -16,12 +16,11 @@ import os
 import shutil
 import sys
 
+# only config_constants, never constants: this file must load without the core (deploy/up.sh runs it on the host)
 try:
-    from .constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY
-    from .review_constants import READER_DOCLING_SECONDS_MIN
+    from .config_constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN
 except ImportError:
-    from constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY
-    from review_constants import READER_DOCLING_SECONDS_MIN
+    from config_constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN
 
 NAME = "setup_cfg.json"
 EXAMPLE = "setup_cfg.example.json"

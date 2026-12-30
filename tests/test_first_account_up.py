@@ -49,6 +49,7 @@ class FirstAccountAtStart(unittest.TestCase):
         shutil.copy(os.path.join(REPO, "deploy", "up.sh"), os.path.join(root, "deploy"))
         shutil.copy(os.path.join(REPO, "deploy", "setup_cfg.compose.json"), os.path.join(root, "deploy"))
         shutil.copy(os.path.join(REPO, "config.py"), root)
+        shutil.copy(os.path.join(REPO, "config_constants.py"), root)
         self.env_file = os.path.join(root, "deploy", ".env")
         with open(self.env_file, "w") as fp:
             fp.write("SEARXNG_SECRET=test\n")

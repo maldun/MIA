@@ -104,6 +104,7 @@ class OwnerCommand(unittest.TestCase):
         for name in ("up.sh", "setup_cfg.compose.json"):
             shutil.copy(os.path.join(REPO, "deploy", name), self.deploy)
         shutil.copy(os.path.join(REPO, "config.py"), self.tmp.name)                    # up.sh owner writes the local file with it
+        shutil.copy(os.path.join(REPO, "config_constants.py"), self.tmp.name)
         with open(os.path.join(self.deploy, ".env"), "w") as fp:                     # exists, so the script does not make a secret
             fp.write("SEARXNG_SECRET=test\n")
         self.bin = os.path.join(self.tmp.name, "bin")
