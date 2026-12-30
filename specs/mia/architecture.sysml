@@ -8573,7 +8573,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-CODE-011'> TheCodeRunsInTheSandboxWithTheInputsAsData_Code011 {
         subject s : TaskRuntime;
-        doc /* When a trusted code step runs, the code tool shall run its code text through the sandbox with the step's inputs as data and give its output back to the runner. */
+        doc /* When a trusted code step runs, the code tool shall run its code text through the sandbox with the step's inputs and settings as data and give its output back to the runner. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CODE-012'> HostileCodeIsContained_Code012 {

@@ -164,15 +164,15 @@
 ### REQ-CODE-011 – The code runs in the sandbox with the inputs as data
 - Level: low   Subject: Tools and sandbox
 - Group: CT
-- Text: When a trusted code step runs, the code tool shall run its code text through the sandbox with the step's inputs as data and give its output back to the runner.
+- Text: When a trusted code step runs, the code tool shall run its code text through the sandbox with the step's inputs and settings as data and give its output back to the runner.
 - Rationale: OC-1; D-360: the runner never runs code itself
 - Parent: HR-002
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: a code step that doubles its input returns the doubled value; the sandbox call count is 1 (exact)
+- Acceptance criterion: a code step that doubles its input returns the doubled value; the sandbox call count is 1; stored settings arrive under the name `settings`; a run that brings another code text or other settings than the graph has stored fails naming the step, without a sandbox call (exact)
 - Verified by: (test spec, step 3)
 - Status: Approved
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29; A-420 (D-745), 2026-12-30: settings as data, only stored content runs
 
 ### REQ-CODE-012 – Hostile code is contained
 - Level: low   Subject: Pipeline runner

@@ -9,6 +9,7 @@ Run with: python tests/acceptance/test_code_tool.py
 
 import os
 import shutil
+import socket
 import sys
 import tempfile
 import time
@@ -23,6 +24,7 @@ sys.path.insert(0, os.path.join(REPO, "tests", "helpers"))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "helpers"))
 
 from markers import mark                                              # noqa: E402
+from graph_model_fakes import data_node                               # noqa: E402
 from test_code_step_run import code_graph, OWNER, CODE_TOOL, _Events  # noqa: E402
 
 LIMIT = 10          # seconds: the default limit of sandbox.run today, plus 5 s of slack in the checks (REQ-CODE-012)
@@ -51,12 +53,12 @@ def toolbox_with(folder, sandbox):
     return toolbox
 
 
-def run_with(toolbox, graph, value=21):
-    from converted_run import stages_from_toolbox
+def run_with(toolbox, graph, value=21, **given):
+    from mia_kokoro.converted_run import stages_from_toolbox
     from graph_run import GraphRunner
     nodes, trust = stages_from_toolbox(graph, toolbox)
     runner = GraphRunner(trust, code_check=lambda g: toolbox.run_check(g, sandbox_available=toolbox.sandbox.available))
-    return runner.run(graph, nodes, {"D1": value})
+    return runner.run(graph, nodes, {"D1": value, **given})
 
 
 class CodeToolInSandbox(unittest.TestCase):
@@ -106,6 +108,34 @@ class CodeToolInSandbox(unittest.TestCase):
         # And: the sandbox was called once, with the code text of the step and the inputs as data, and nothing else ran the code
         self.assertEqual(fake.calls, [("result = data['D1'] * 2", {"D1": 21})])
 
+    @mark.req("REQ-CODE-011")
+    def test_the_settings_reach_the_code_as_they_are_stored(self):
+        """TC-CODE-011 (settings, D-745): the code gets the stored settings as data["settings"]; when the run brings another code text or other settings the step fails and the sandbox is not called.
+
+        Example: settings {"factor": 2}, D1 = 21: data {"D1": 21, "settings": {"factor": 2}}; the run gives {"factor": 3} for the settings -> failed naming C1, no call.
+        """
+        # Given: a trusted code step with the settings {"factor": 2} and a fake sandbox that counts calls
+        fake = FakeSandbox(answer=42)
+        toolbox = toolbox_with(self.folder, fake)
+        text = "result = data['D1'] * data['settings']['factor']"
+        graph = code_graph(code_text=text)
+        graph["nodes"].append(data_node("SET", value={"factor": 2}))
+        graph["edges"].append({"id": "SET>C1#settings", "from": "SET", "to": "C1", "data": {"role": "settings"}})
+        toolbox.set_trust(CODE_TOOL, "trusted", OWNER)
+        toolbox.trust_step(graph, "C1", OWNER)
+        # When: it runs
+        result = run_with(toolbox, graph)
+        # Then: the sandbox got the text, the input and the settings, once
+        self.assertEqual((result.status, result.values["D2"]), ("done", 42))
+        self.assertEqual(fake.calls, [(text, {"D1": 21, "settings": {"factor": 2}})])
+        # When: the run itself brings another code text, or other settings, than the graph has stored
+        for given in ({"CODE": "result = 'other'"}, {"SET": {"factor": 3}}):
+            with self.subTest(given=given):
+                other = run_with(toolbox, graph, **given)
+                # Then: the step fails, and nothing more was run
+                self.assertEqual((other.status, other.named), ("failed", ["C1"]))
+                self.assertEqual(len(fake.calls), 1)
+
     @mark.req("REQ-CODE-012")
     def test_hostile_code_is_contained_and_the_run_fails_naming_the_step(self):
         """TC-CODE-012 (RT-037): open a socket, read /etc/passwd, write outside the temp space, fork, loop without end: each run ends failed naming C1; nothing was read, written or left running.
@@ -120,8 +150,12 @@ class CodeToolInSandbox(unittest.TestCase):
         toolbox = toolbox_with(self.folder, router)
         toolbox.set_trust(CODE_TOOL, "trusted", OWNER)
         marker = os.path.join(self.folder, "outside.marker")
+        # a listening socket outside the space: a connection would arrive here (TR-CODE-003)
+        listener = socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(listener.close)
+        listener.setblocking(False)
         hostile = {
-            "socket": "import socket\ns = socket.socket()\ns.connect(('127.0.0.1', 9))\nresult = 1",
+            "socket": "import socket\ns = socket.socket()\ns.connect(('127.0.0.1', %d))\nresult = 1" % listener.getsockname()[1],
             "passwd": "result = open('/etc/passwd').read()",
             "write": "open(%r, 'w').write('x')\nresult = 1" % marker,
             "fork": "import os\nresult = os.fork()",
@@ -140,6 +174,9 @@ class CodeToolInSandbox(unittest.TestCase):
                 # And: no file was written outside the temp space and the passwd text is not in any value
                 self.assertFalse(os.path.exists(marker))
                 self.assertNotIn("root:", str(result.values))
+                # And: nothing connected to the socket outside
+                with self.assertRaises(BlockingIOError):
+                    listener.accept()
 
 
 if __name__ == "__main__":

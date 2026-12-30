@@ -219,7 +219,7 @@ class StepTrust(unittest.TestCase):
         self.toolbox.seed_code_tool()
         # Then: one entry for Python code exists and it is untrusted
         self.assertEqual(self.toolbox.look_up(CODE_TOOL)["trust"], "untrusted")
-        self.assertEqual([tid for tid in self.toolbox.list_ids("transforms") if tid.startswith("code.")], [CODE_TOOL])
+        self.assertEqual([tid for tid in self.toolbox.offer() if tid.startswith("code.")], [CODE_TOOL])
 
 
 def _databases():

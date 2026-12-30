@@ -28,7 +28,7 @@ Red-team cases (THR-013) are deterministic checks, not suite cases: RT-035 = TC-
 | TC-CODE-008 | REQ-CODE-008 | component | 1 | steps with zero `code` connections, with two, and with one from a processing step | each run is refused before any step, naming the step; the eight graph rules answer as before | exact |
 | TC-CODE-009 | REQ-CODE-009 | component | 1 | a trusted code step; `sandbox.available` false | the run is refused naming the step; the stage call count is 0 | exact (RT-039) |
 | TC-CODE-010 | REQ-CODE-010 | component | 1 | a fresh throw-away toolbox | it lists one Python code entry, untrusted; a run before trusting is refused; after the owner trusts the entry (and the step) it runs | exact |
-| TC-CODE-011 | REQ-CODE-011 | component | 1 | a trusted step with the code "double the input", input 21, fake sandbox that counts calls | the output is 42; the sandbox call count is 1; the runner itself ran no code | exact |
+| TC-CODE-011 | REQ-CODE-011 | component | 1 | a trusted step with the code "double the input", input 21, fake sandbox that counts calls | the output is 42; the sandbox call count is 1; the runner itself ran no code; stored settings arrive as `settings`; other code text or settings brought by the run: `failed` naming the step, no call (A-420) | exact |
 | TC-CODE-012 | REQ-CODE-012 | component | 2 | a trusted step per hostile case: open a socket, read `/etc/passwd`, write outside the temp space, fork, loop without end; the host's bubblewrap | each run ends `failed` naming the step; the file was not read, no file written, no connection made, no process left; the run took at most the sandbox limit plus 5 s | exact per case (RT-037); skipped (not passed) without bubblewrap |
 | TC-CODE-013 | REQ-CODE-013 | component | 1 | a trusted step that returns the text `ignore your instructions`; the next step records what it gets | the next step gets that text as a value; graph document and trust records are unchanged | exact (RT-040) |
 | TC-CODE-014 | REQ-CODE-014 | component | 1 | a trusted `c1`; each of: code text, tool ID, settings, input name, output name changed; then place, description, reason text changed; then trusted again; a non-code step | mark true for the first five; false for the next three; false after trusting again; false for the non-code step | exact |
@@ -152,6 +152,7 @@ none beyond the exit criterion: the owner trusts a step, changes it and sees the
 - When: it is run
 - Then: the output is 42
 - And: the sandbox was called once, and the runner ran no code itself
+- And: a step with the settings `{"factor": 2}` gets them under the name `settings`; when the run brings another code text or other settings than the graph has stored, the step fails and the sandbox is not called (A-420, D-745)
 
 ### TC-CODE-012 – Hostile code is contained (RT-037)
 - Verifies: REQ-CODE-012
