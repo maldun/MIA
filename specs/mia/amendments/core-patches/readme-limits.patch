@@ -1,0 +1,13 @@
+diff --git a/README.md b/README.md
+index 28956d7b..1e6ba2b7 100644
+--- a/README.md
++++ b/README.md
+@@ -665,7 +665,7 @@ print(answer.status_code, answer.get_json()["error"])
+ 
+ ```output
+ 401
+-{'owner': False, 'user': 'bob'}
++{'limits': {'label_chars': 50}, 'owner': False, 'user': 'bob'}
+ 403 not_owner
+ ```
+ 
