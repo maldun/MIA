@@ -4,10 +4,12 @@
 // sends it with the opened version and the session's entries (REQ-GA-065), and a conflict or refusal loses nothing (REQ-GA-066, 067).
 // Discard and leaving ask first (REQ-GA-068, 069); the status bar says the edit state (REQ-GA-017 changed). Outside a session it offers
 // Restore in the history and for an older version shown (REQ-GA-070, 071); a kind it cannot change is named with its reason (REQ-GA-078).
+// For the owner it also puts the New graph button and form beside the graph list (new-graph.js, REQ-GA-212).
 // Forms come from the profile (edit-panel.js, HR-001). Every text from the store or the owner goes in as text, never as markup.
 import { profileOf, kindOf, workingCopy, addStep, removeStep, removeConnection, addConnection, changeData, profileFor, connectionFields,
   headerText, setHeader, copyDefinitions, proposedCount, confirmProposed } from './edit-model.js';
-import { fieldControl, itemForm, option, headerPart } from './edit-panel.js';
+import { fieldControl, itemForm, option, headerPart, ruleText } from './edit-panel.js';
+import { createNewGraph } from './new-graph.js';
 import { LIVE_AWAY_SENTENCE, keptLine } from './store-note.js';
 import { start, push, undo as undone, redo as redone, canUndo, canRedo } from './undo-stack.js';
 
@@ -18,7 +20,6 @@ const WORDS = { add_step: 'added step', remove_step: 'removed step', change_step
 const changes = (n) => `${n} change${n === 1 ? '' : 's'}`;
 /** a connection's ends in the changes, so its steps are named (REQ-GA-087: as text) */
 const ends = (e) => { const link = e.after ?? e.before; return link?.from !== undefined ? ` from ${link.from} to ${link.to}` : ''; };
-const ruleText = (r) => `${r.rule}: ${r.text} (${(r.parts ?? []).join(', ')})`;
 const NO_RELATION = 'No relation of this graph allows this connection.';
 const fromHeader = (profile) => profile?.types_from === 'header';
 const POLL_MS = 500;       // how often a running build is asked for (REQ-GA-202)
@@ -109,6 +110,7 @@ export function createEditor({ document, viewer, api }) {
     root.insertBefore(actionsRow, leftColumn);
     // the [data-later=EDIT] line stays beside Edit: VIEW's protected TC-GA-033 asks for it (D-677)
     actionsRow.append(editButton, kindNote, undoButton, redoButton, restoreShown, saveArrangement, actionMessage, build.part);
+    createNewGraph({ document, viewer, api, kinds: theKinds });      // REQ-GA-212
     confirm = confirmation();
     confirmAll = confirmation({ 'data-confirm-all': '' }, { 'data-answer': 'yes' }, { 'data-answer': 'no' });
     showOffers();

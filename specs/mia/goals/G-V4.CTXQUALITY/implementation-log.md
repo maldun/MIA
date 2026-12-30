@@ -25,6 +25,13 @@
 - **Image:** `localhost/mia:latest` holds an older core (KOKORO F-14), so the browser modules that start it fail. The six affected ones are green with `localhost/mia:dev` (core `7cf20eb`).
 - `test_skill_path_doc.py` needs the venv's `bin` first in `PATH` (its examples call plain `python`).
 
+## Slice S1b, page tasks (2026-12-30)
+
+- **T-S1b-04 done (REQ-GA-212, 213, 214, 223):** `graph_app/new-graph.js` (button, form, `createRefusal`), made by the editor for the owner only; `api.js` `createGraph`, `viewer.js` `reloadList` and `areas().graphList`; `ruleText` moved to `edit-panel.js` (no import cycle). TC-GA-213 green; 13 unit tests in `tests/js/graph-new-form.test.mjs` (red first only as a whole module, not one by one). Re-run by the main session: `tests/js` 417, 3 red (A-401, two of A-402); acceptance page tests 94, 2 red (TC-GA-048, TC-GA-214); `test_graph_view_browser.py` red only in TC-GA-033; `test_graph_ctxquality_browser.py` 5 red (TC-GA-215, 216). All of these reds belong to T-S1b-05 to 07. By the implementer: EDITPLUS and CONTEXT browser suites green, EDIT red only in TC-GA-054, REPLAY only in TC-GA-097 (the same on a clean HEAD).
+- **Finding, fixed:** Enter does nothing in Firefox in a form with two text fields and no submit button, so Create is a submit button whose click does not submit again (unit test "the Create button does not also submit the form").
+- **Behaviour no requirement names (for Verify):** Escape closes the form; the button toggles it and typed text stays; the first editable kind is preselected; the buttons are disabled while the live store is away (REQ-GA-153's rule applied to creating); a list that cannot be read after a create is said in the band.
+- **Open:** a new graph can be below the visible part of the list (REQ-GA-214 asks no scrolling); after "stay" on unsaved changes the copy form does not offer the new graph until another graph is opened; `architecture.sysml` does not name the S1b page modules yet (with T-S1b-08).
+
 ## Eval runs (dev, real model)
 
 | Date | Check | Versions | Pin | Result |

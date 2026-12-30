@@ -120,6 +120,12 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     for (const item of list.children) item.hidden = !kept.has(item.dataset.graphId);
   }
 
+  function showEntries() {
+    list.replaceChildren(...graphs.map(entry));
+    showList();
+    markOpen();
+  }
+
   function markOpen() {
     for (const item of list.children) {
       if (item.dataset.graphId === openId) item.setAttribute('aria-current', 'true');
@@ -392,9 +398,12 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
         return refused(err, 'The list of graphs could not be loaded');
       }
       answered();
-      list.replaceChildren(...graphs.map(entry));
-      showList();
-      markOpen();
+      showEntries();
+    },
+    /** the list read again and drawn, the typed filter and the open mark kept (a graph was created, REQ-GA-214); rejects as the route does */
+    async reloadList() {
+      graphs = await api.listGraphs();
+      showEntries();
     },
     /** whether the live store answered at the last asking (route 2); the editor offers changes only then (REQ-GA-153) */
     liveReachable() { return live; },
@@ -553,7 +562,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     say,
     fail(what, err) { say(`${what}: ${reasonOf(err)}.`); },
     /** the elements an editor or the replay part adds to */
-    areas() { return { actionsRow: areaOf('actions-row'), leftColumn: areaOf('left-column'), picture: areaOf('picture'), historyRow: areaOf('history-row') }; },
+    areas() { return { graphList: areaOf('graph-list'), actionsRow: areaOf('actions-row'), leftColumn: areaOf('left-column'), picture: areaOf('picture'), historyRow: areaOf('history-row') }; },
     /** fn(answer) each time the history list is drawn, with the read answer of the version shown, or null while no history is open (G-V4.REPLAY,
      *  the record follows the version shown, D-700) */
     onHistory(fn) { editor.history.push(fn); },
