@@ -5,10 +5,10 @@ Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, br
 ## Done
 - T-S1b-04 (`b4cf301a`) New graph form, T-S1b-06 (`cc7afe57`) Shift-drag, T-S1b-05 (`2cb603c9`) labels, T-S1b-07 (`f39c1cce`) later lines, T-S1b-08 regression; regression fix `e3cb751a`; model `53216aed`.
 - Amendments: A-348 (title in place of a missing name; installed and agreed by the owner), A-410 (fake DOM; approved by the owner, executed by the agent). Decision D-1087. Feedback FB-032 (label field per category, later).
-- Numbers: block A-410 to A-419 given by the owner on 2026-12-30, A-411 next; D-1088 next.
+- Numbers: block A-410 to A-419 given by the owner on 2026-12-30, A-411 next; D-1089 next (check the register).
 
 ## Before Verify
-1. **Core README:** committed by the owner on the core's `main` as `b753f19`. Open: its push and the pin move of MIA; TC-KOK-013 is green only after that. The CODE goal changes the core too (`2e2f5e3` on its core branch), so one pin move for both is worth considering.
+1. **Core pin:** MIA names `b753f19` (D-1088, README fix, pushed by the owner). The shared venv `mia312` still holds `047b355` until its pip install is run; TC-KOK-013 is green with the new core (checked in a scratch install). The core change of the CODE goal gets a move of its own.
 2. **Image with the pinned core:** six container browser modules use `localhost/mia:latest` (older core).
 3. **Not run yet:** `test_delivery_on_stack.py` (loads a model: `ListAgents`, message to the sessions; the unload fix `76a2ef78` is only on master), `test_smoke_in_stack.py`, `test_deploy_current.py`, `tools/contract_postgres.sh`.
 4. Verify in a fresh session on Sonnet (`verify-phase`, `agent-app-verify`); no eval criterion belongs to S1b.
