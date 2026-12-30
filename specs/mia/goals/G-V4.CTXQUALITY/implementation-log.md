@@ -38,6 +38,12 @@
 - **Finding, open (protected test):** TC-GA-163 (`test_editplus_browser.py`) failed twice in the implementer's early runs of this task (`border('var.gone')` null), then passed 11 of 11, and 12 of 12 in the main session's runs; 16 of 16 on HEAD before the task. Suspected, not proven: the test's `open()` waits for `settled`, which is still true from the graph before. If it fails again: an amendment of the helper.
 - **Behaviour no requirement names (for Verify):** a Shift-drag from empty ground still draws the library's selection box and marks steps in the picture without telling the panel (as before the task).
 
+- **T-S1b-05 built (REQ-GA-215 to 218, A-348); TC-GA-214 waits for an amendment:** labels in `adapter.js` (`shortened`, name before title before ID, relation on a connection), limit from route 1 in `viewer.js`, ID, State and relation lines from `panel.js`. TC-GA-048 green; 17 unit tests in `tests/js/graph-labels.test.mjs`. Main session's runs: `tests/js` 443, 2 red (A-402); acceptance page tests 94, 1 red (TC-GA-214); browser suites red only in TC-GA-033, 097, 216 (T-S1b-07).
+- **Finding, stop condition (instrument of protected checks):** TC-GA-214 fails only at `dialog[open]`: `tests/js/fake-dom.mjs` takes the property `open = false` of a closed dialog as an attribute "false"; a browser has no such attribute. With one line changed in a scratch copy TC-GA-214 passes and no other test of `tests/js` or `tests/acceptance/*.mjs` changes. The change is the owner's to approve.
+- **Findings fixed with a test:** white halo of connection labels in the dark scheme; a step under the pointer got the library's light fill, its text unreadable in the dark scheme (older than this task). Fixed after measuring in Firefox, no kept test: the selection box cut the State line at 1280 x 800 (needs 73 px, had 64; now 80, the step list gives way).
+- **Open (for the owner's look):** at 1280 x 800 a connection's relation line is below the visible part of the selection box; with the limit of 50, long names make the whole picture small.
+- **Behaviour no requirement names (for Verify):** workflow and missing steps show their ID in the panel too; a connection without a relation reads "relation: none"; a playback shows no relation labels, like the comparison; "Reset to layers" during a playback may show them (not tested).
+
 ## Eval runs (dev, real model)
 
 | Date | Check | Versions | Pin | Result |

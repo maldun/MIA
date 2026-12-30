@@ -83,7 +83,7 @@ function visNode(n, t) {
   const dashed = n.missing || n.change === 'removed';
   const proposed = n.shapeProperties?.borderDashes === true;      // an item still to confirm (REQ-GA-200): dashed, but in its category's colour, not the danger colour
   const node = { id: n.id, label: n.label, font: { color: n.missing ? t.muted : t.text, face: t.font, multi: false },
-    color: { background: t.fill, border: n.change ? t.marks[n.change] : untrusted ? t.danger : t.border, highlight: { background: t.fill, border: t.accent } },
+    color: { background: t.fill, border: n.change ? t.marks[n.change] : untrusted ? t.danger : t.border, highlight: { background: t.fill, border: t.accent }, hover: { background: t.fill, border: t.accent } },
     shapeProperties: { borderDashes: dashed || proposed ? [4, 3] : false }, borderWidth: n.change ? 3 : untrusted ? 2 : 1, borderWidthSelected: 3, margin: 10 };
   categoryColour(node, n, t);
   if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, { dashed, untrusted }, n.change) });
@@ -133,11 +133,12 @@ function startPlaces(nodes, edges) {
   });
 }
 
-/** a connection as vis-network takes it; one marked by the replay part is wide, in its mark's colour, and carries its word as label
- *  (G-V4.REPLAY section 2, REQ-GA-116) */
+/** a connection as vis-network takes it, with its label if it has one (REQ-GA-217); one marked by the replay part is wide, in its mark's
+ *  colour, and its label is the mark's word (G-V4.REPLAY section 2, REQ-GA-116) */
 function visEdge(e, t) {
   const edge = { id: e.id, from: e.from, to: e.to, dashes: Boolean(e.dashes) || e.change === 'removed', width: e.change ? 3 : 1 };
-  if (e.change) Object.assign(edge, { label: e.label, color: { color: t.marks[e.change], highlight: t.marks[e.change] } });
+  if (e.label) edge.label = e.label;
+  if (e.change) edge.color = { color: t.marks[e.change], highlight: t.marks[e.change] };
   return edge;
 }
 
@@ -147,7 +148,8 @@ function visOptions(o, t) {
     layout: { randomSeed: o.seed, improvedLayout: true, hierarchical: layered ? { enabled: true, direction: 'LR', sortMethod: 'directed', levelSeparation: 220 } : { enabled: false } },
     physics: { enabled: o.physics && !layered, solver: o.solver, stabilization: { enabled: true, iterations: 400, fit: true },
       barnesHut: { gravitationalConstant: -2500, springLength: 140, avoidOverlap: 0.6 } },
-    edges: { arrows: { to: { enabled: true } }, smooth: SMOOTH[o.edges] ?? SMOOTH.rounded, color: { color: t.muted, highlight: t.accent }, font: { color: t.muted, face: t.font } },
+    edges: { arrows: { to: { enabled: true } }, smooth: SMOOTH[o.edges] ?? SMOOTH.rounded, color: { color: t.muted, highlight: t.accent },
+      font: { color: t.muted, face: t.font, strokeColor: t.fill } },      // the halo in a token: the library's white one hides a label in the dark
     interaction: { hover: true, keyboard: false, selectConnectedEdges: false, multiselect: true },
   };
 }

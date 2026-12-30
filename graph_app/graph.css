@@ -55,7 +55,7 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .history-row button { font: inherit; font-size: var(--text-sm); color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); }
 .history-row button[disabled] { color: var(--text-muted); }
 .left-column { display: flex; flex-direction: column; overflow: hidden; }
-.selection { flex: 1 1 0; min-height: 4rem; overflow: auto; }
+.selection { flex: 1 1 0; min-height: 5rem; overflow: auto; }      /* room for the heading, ID and State at 1280 x 800 (REQ-GA-216, 218) */
 .left-column > h3 { flex: none; }
 .step-list { flex: 0 1 auto; min-height: 3rem; max-height: 10rem; overflow: auto; }
 

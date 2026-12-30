@@ -9,7 +9,7 @@ import { problemText } from './problems.js';
 import { placed, layered, freePlaces } from './arrangement.js';
 import { loadSettings, saveSettings, validSettings, drawingOptions } from './settings.js';
 import { kindOf, isWorkflow } from './step-marks.js';
-import { stepFields, connectionFields, storedText } from './panel.js';
+import { stepFields, identityFields, connectionFields, storedText } from './panel.js';
 import { historyEntries, neighbour } from './history.js';
 import { sourceOf, confirmedIn } from './edit-model.js';
 
@@ -91,6 +91,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   let live = true;         // route 2: the live store answers; false makes the page read-only (REQ-GA-153)
   let storeFailed = false; // a later route answered 503: the entry says so until a route answers again (V-10)
   let records = null;      // the record of changes of the open graph, read once for who confirmed an item (REQ-GA-206)
+  let labelLimit;          // the characters of a name or relation in the picture, as route 1 says (REQ-GA-215); undefined: not shortened
   let working = null;      // the editor's working copy, drawn in place of the shown version (G-V4.EDIT)
   let selected = {};       // {step} or {connection} the owner selected, or {} (kept through a playback, G-V4.REPLAY REQ-GA-120)
   let playPlaces = null;   // the places of the steps of a playback or comparison, null outside one (G-V4.REPLAY REQ-GA-121, 122, D-696)
@@ -100,6 +101,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   const editor = { opened: [], selection: [], connect: [], decorate: [], history: [], editState: [], played: [], live: [], guard: null };
   const tell = (listeners, ...args) => listeners.forEach((fn) => fn(...args));
   const graphShown = () => working ?? shown?.graph;
+  const contextShown = () => (graphShown()?.kind ?? shown?.graph.kind) === 'context';      // a working copy has no kind of its own
 
   /** a list entry: a tab stop of its own; Enter or a click opens it, the arrow keys move to the next or previous shown entry */
   function entry(g) {
@@ -208,7 +210,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     working = null;
     playPlaces = null;
     selected = {};
-    picture = pictureOf(shown);
+    picture = pictureOf({ ...shown, limit: labelLimit });
     showLegend(legend, legendOf(shown.graph));
     theDrawing().show({ nodes: placed(picture.nodes, saved, moved), edges: picture.edges }, drawingOptions(settings));
     drawing.setConnecting?.(false);
@@ -227,7 +229,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     const ids = new Set(graph.nodes.map((n) => n.id));
     const problems = graph.edges.flatMap((e) => ['from', 'to'].filter((end) => !ids.has(e[end]))
       .map((end) => ({ problem: 'missing_step', connection: e.id, step: e[end], end })));
-    picture = pictureOf({ graph: { ...shown.graph, ...graph }, steps: shown.steps, problems });
+    picture = pictureOf({ graph: { ...shown.graph, ...graph }, steps: shown.steps, problems, limit: labelLimit });
     showLegend(legend, legendOf({ ...shown.graph, ...graph }));
     const shownPlaces = theDrawing().positions();
     drawing.show({ nodes: placed(picture.nodes, { ...saved, ...shownPlaces }, moved), edges: picture.edges }, drawingOptions(settings));
@@ -242,9 +244,10 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
    *  got, and a step not placed yet starts in a free slot of its layer. Nothing is saved. */
   function drawPlayedGraph({ graph, marks, begin }) {
     working = graph;
-    picture = pictureOf({ graph: { ...shown.graph, ...graph }, steps: shown.steps, problems: [] });
+    picture = pictureOf({ graph: { ...shown.graph, ...graph }, steps: shown.steps, problems: [], limit: labelLimit });
     const nodes = picture.nodes.map((n) => (marks.nodes[n.id] ? { ...n, change: marks.nodes[n.id], label: `${n.label} · ${marks.nodes[n.id]}` } : n));
-    const edges = picture.edges.map((e) => (marks.edges[e.id] ? { ...e, change: marks.edges[e.id], label: marks.edges[e.id] } : e));
+    // a comparison's labels are its change words only: no relation on an unchanged connection (REQ-GA-217)
+    const edges = picture.edges.map(({ label, ...e }) => (marks.edges[e.id] ? { ...e, change: marks.edges[e.id], label: marks.edges[e.id] } : e));
     const first = begin || playPlaces === null;
     playPlaces = first ? {} : { ...playPlaces, ...theDrawing().positions() };
     const held = placed(nodes, { ...playPlaces, ...saved }, {});
@@ -260,7 +263,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     const several = (selected.steps ?? []).filter((id) => picture?.nodes.some((n) => n.id === id));
     if (selected.step && picture?.nodes.some((n) => n.id === selected.step)) { showStep(selected.step); addConfirmedLine(selected.step); }
     else if (several.length > 1) showSeveral(several);
-    else if (edge) { showSelection(`connection ${edge.id}`, connectionFields(edge), edge); showSourceParts(edge); }
+    else if (edge) { showSelection(`connection ${edge.id}`, connectionFields(edge, contextShown()), edge); showSourceParts(edge); }
     else selection.replaceChildren(hint);
   }
 
@@ -275,7 +278,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     const node = picture.nodes.find((n) => n.id === id);
     const workflow = isWorkflow(graphShown());
     const kind = step ? kindOf(step, workflow).kind : node.kind;
-    showSelection(`step ${id}`, stepFields(step ?? { id }, kind, workflow ? shown.steps?.[id] : null), step ?? { id, missing: true });
+    const fields = [...identityFields(id, step, contextShown()), ...stepFields(step ?? { id }, kind, workflow ? shown.steps?.[id] : null)];
+    showSelection(`step ${id}`, fields, step ?? { id, missing: true });
     showSourceParts(step);
   }
 
@@ -340,7 +344,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
    *  The line comes after the answer, so it is dropped when the left column shows something else by then */
   async function addConfirmedLine(id) {
     const step = graphShown()?.nodes.find((n) => n.id === id);
-    if (!step || step.data?.proposed || (graphShown()?.kind ?? shown?.graph.kind) !== 'context') return;
+    if (!step || step.data?.proposed || !contextShown()) return;
     const lines = await confirmedLine(id);
     // the column may have been redrawn for the same step meanwhile (a playback step): look the anchor up again, and add the line once
     if (selection.querySelector('h3')?.textContent !== `step ${id}` || selection.querySelector('[data-confirmed-by]')) return;
@@ -389,7 +393,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     /** who is logged in, which store is read, and the list (REQ-GA-018, 019, 022, 023) */
     async start() {
       try {
-        await api.me();
+        labelLimit = (await api.me())?.limits?.label_chars;
         storeAnswer = await api.store();
         noteStore(storeAnswer.reachable);
         setLive(liveReachable(storeAnswer));
@@ -455,7 +459,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     async selectConnection(id) {
       const edge = graphShown()?.edges.find((e) => e.id === id);
       if (!edge) return controller.selectNothing();
-      showSelection(`connection ${id}`, connectionFields(edge), edge);
+      showSelection(`connection ${id}`, connectionFields(edge, contextShown()), edge);
       showSourceParts(edge);
       selected = { connection: id };
       tell(editor.selection, { connection: id });
