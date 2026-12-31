@@ -8442,7 +8442,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-214'> AfterCreatingTheGraphIsOpened_Ga214 {
         subject s : GraphApp;
-        doc /* When the create route answers 200, GraphApp shall refresh the graph list and open the new graph. */
+        doc /* When the create route answers 200, GraphApp shall refresh the graph list, open the new graph and bring its entry into the visible part of the list. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-223'> ARefusalIsSaidInTheForm_Ga223 {
@@ -8452,7 +8452,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-API-111'> TheGraphLimitsAreOptions_Api111 {
         subject s : WebApplication;
-        doc /* BackendGraphApi shall read the options char_limit_ctx_name (default 50) and graph_id_max_chars (default 64) from setup_cfg.json at start and refuse a value that is not a whole number of at least 10. */
+        doc /* BackendGraphApi shall read the options char_limit_ctx_name (default 50) and graph_id_max_chars (default 64) from setup_cfg.json at start and refuse a value that is not a whole number of at least 10, and for graph_id_max_chars a value above 80. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-API-112'> TheLabelLimitReachesThePage_Api112 {
@@ -8472,7 +8472,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-217'> AConnectionShowsItsRelation_Ga217 {
         subject s : GraphApp;
-        doc /* GraphApp shall label each connection of a context graph with its relation, shortened after the label limit with an ellipsis. */
+        doc /* GraphApp shall label each connection of a context graph with its relation, shortened after the label limit with an ellipsis, also in a playback, where a changed connection has its change word after the relation; a comparison shows the change words only. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-218'> TheIDStaysInThePanel_Ga218 {
