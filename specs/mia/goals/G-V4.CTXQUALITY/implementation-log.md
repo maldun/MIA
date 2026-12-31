@@ -71,6 +71,12 @@
   - Open: the browser modules of VIEW, EDIT and CONTEXT open a graph with a wait of the same kind; no failure is known, not changed. After A-412 is installed the requirement block of the model has to be made again.
 - **Core pin moved to `10119aa`, 2026-12-31 (D-1091, feedback):** archive compared with the commit, no difference; only `mia-kokoro` changed in the venv `mia312`; `check_core_version.py` ok. 17 modules that depend on the core OK (Kokoro version, description and package, dependency files and flaw check, skill path document, storage, IF-102, IF-104 v1 to v4, create backend, rule set). `test_skill_path_doc.py` needs the venv's `python` first in `PATH`. `test_checkout_untouched.py` was cut off at 85 s: no result here.
 
+- **Findings of the re-verification of S1b, 2026-12-31 (`verification-report-s1b.md`, D-1092), each with a failing test first (feedback, not verification):**
+  - F-10, F-11, F-12, core commit `7203dba` (local, not pushed; MIA still names `10119aa`): the graph, its IDs and the record of changes with its reasons are checked before the first record is written; an ID too long for a file name (250 percent-encoded characters) is refused with 422 `refused`; reading an ID no record can have is `not_found`. `tests/test_graph_create.py` of the core: 11 failures before, 15 of 15 after. Core: 49 of 49 test files OK, quality gate clean after one type finding was fixed. 204 storage and graph modules of MIA with that core laid over the venv: 198 OK, 6 red because the core lay there as its whole repository with its tests or in a scratch folder; to be run again on the installed core.
+  - F-14: `new-graph.js` empties the filter before it reads the list. The test of REQ-GA-214 that asked for the kept filter was changed with the decision. F-13: a playback of a context graph through `replay.js`; red when `playback: true` is taken out. `tests/js` 448 of 448, acceptance `.test.mjs` 139 pass, 36 skipped.
+  - F-15, F-17 and the changed texts: A-413, proposed. In a scratch copy with the new core: TC-IF-102-014 OK on mock, files and PostgreSQL and red on the files store of `10119aa`; the Firefox module 6 of 6; two planted defects (filter kept, button for every account) are found.
+  - Open: F-16 is corrected in the table of `goals/G-V4/goal.md` (the agreement box is the owner's); F-18 stays. After A-413 is installed the requirement block of the model has to be made again.
+
 ## Eval runs (dev, real model)
 
 | Date | Check | Versions | Pin | Result |

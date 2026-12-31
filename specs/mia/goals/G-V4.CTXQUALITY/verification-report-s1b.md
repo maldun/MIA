@@ -171,3 +171,88 @@ Two unused anonymous volumes created during my regression (11:51:09) may also be
 - Whether names, relations and the Shift-drag are easy enough to use on the owner's large built graph is for the owner to judge.
 
 Logs and probe scripts: `/tmp/claude-1000/s/637550305213/scratchpad/` (`logs/`, `regression.txt`, `probe.py`, `mutate.py`, `ff.py`, `race.py`; a reboot removes them).
+
+## Re-verification after the fixes (2026-12-31)
+
+**Candidate:** `9fa91605`. **Base:** `df735cc3` (state of the first verification). **Core:** MIA-Kokoro `10119aa` (before `b753f19`).
+**Reviewer:** Claude Sonnet 5.6 (AI, independent verifier). Runs in a `git clone` in the scratch folder, venv `mia312`, `podman` and `docker` replaced by failing stubs on `PATH`, files store only.
+
+### Verdict proposal
+
+**Verified with accepted deviations.** No blocker, no major. The failures originally described in F-01 to F-05 no longer reproduce. F-07 is still open. New findings F-10 to F-18 are minor or notes. F-10 to F-12 show that the causes behind F-01 and F-02 are closed for the create route, not for every later write.
+
+Proposed by: Claude Sonnet 5.6, 2026-12-31.
+
+Accepted by: –
+
+### The findings of the first verification
+
+| Finding | State | Evidence |
+|---|---|---|
+| F-01 ID limit | Resolved for the graph and its record of changes; see F-12 | 81 is refused at start (`test_config_local.py`, TC-API-105). With 80 configured, IDs of 80 `:`, 80 letters and `a:` x 40 are created, both kinds; route 7 lists the record of version 1 and a save answers `logged: true`; 81 characters are 422 |
+| F-02 lone surrogate | Resolved for the create route; see F-10, F-11 | Create with `\ud800` in the description: 422 `refused`/`schema`, no file written. In ID: 422 `invalid`. In kind: 422 `unknown_kind`. Save with it in the description or a step field: 422, no 500. Core tests of the new cases fail on the `b753f19` storage and pass on `10119aa` |
+| F-03 playback labels | Resolved | Firefox, real page and backend, `ctx.one`: playback steps 0 and 1 and "Reset to layers" keep `supports`; the comparison and its reset show no label on the unchanged connection. Changed, added and reset cases in `graph-labels.test.mjs` |
+| F-04 Firefox case | Resolved | New case of TC-GA-213 passes; see F-17 |
+| F-05 TC-GA-163 wait | Resolved for EDITPLUS and the S1b module | With the read delayed by 800 ms the old wait errors (`border('var.gone')` is null), the new one passes; with no `aria-current` in the page the new one times out. Assertions unchanged. The waits of VIEW, EDIT and CONTEXT are unchanged (named in the log) |
+| F-06 test requirements | Accepted by the owner (D-1090) | D-1090 names the negative controls; the accounts and red-run parts are not named there |
+| F-07 Approved after text change | **Open** | No decision in D-1090. REQ-API-107, REQ-GA-215 and now REQ-API-111, REQ-GA-214, REQ-GA-217 read `Approved` |
+| F-08 threat entry | Resolved for the entry (THR-023, `Draft`); the second half is unchanged | REQ-API-105 to 112 still sit on `WebApplication`; no decision recorded |
+| F-09 view | Scroll resolved (see F-14); long names deferred (FB-033, D-1090); Steps list showing IDs: not addressed, no record | Firefox case fails without the scroll line; only the graph list scrolls |
+
+### Protected material, pin, consistency
+
+- Protected files changed only in `be4c2e97`. Applying `A-412.patch` to its parent gives the committed files; the one difference is the `Status` line of the note, set by the installer. `eval/`, `benchmarks/`, `tests/smoke`, `tests/integration`: unchanged.
+- Changed checks compared old and new: TC-API-105 has more cases, the two browser waits are stricter, one Firefox case and one contract suite are added, `contract_postgres.sh` runs one suite more, the IF-102 mock refuses more. None is weaker.
+- Pin: `requirements.txt`, `requirements.lock`, `core-version.md` (D-1091) and the venv's `direct_url.json` name `10119aa`. I downloaded the archive: sha256 `31a411e8…e539` as locked, its content equals the commit, the 177 installed files equal it. `check_core_version.py`: ok.
+- REQ-API-111, REQ-GA-214, REQ-GA-217: `requirements.md` and the model block have the same text; code matches, except F-14. THR-023 matches the code for the create route; "a NUL or a lone surrogate is refused, nothing is stored" is too wide (F-10, F-11).
+- Model check OK; `check_sysml.sh`: 5 files, 0 errors, 0 warnings. Trace check of `specs/mia`: 621 errors against 620 on `df735cc3` (F-15).
+
+### Checks run
+
+| Check | Run | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| Python test modules (42), of them 6 Firefox modules with 41 cases | 390 | 366 | 0 | 24 |
+| `node --test "tests/js/*.test.mjs"` | 446 | 446 | 0 | 0 |
+| `node --test` on all `tests/acceptance/**/*.test.mjs` | 175 | 139 | 0 | 36 |
+| Core `tests/test_graph_create.py` on `10119aa` | 9 | 9 | 0 | 0 |
+
+The skips are not passes; PostgreSQL sides are among them.
+
+### Planted defects (scratch copies)
+
+| Defect | Caught by |
+|---|---|
+| No upper limit; upper limit 83 | `test_config_local.py`, TC-API-105 |
+| Core storage without the surrogate check | TC-IF-102-013 (real), the pin check, the core's own tests. Not by TC-API-105/104 |
+| IF-102 mock without the surrogate check | TC-IF-102-013 (mock) |
+| Playback strips relations; comparison keeps them; reset draws `picture` | `graph-labels.test.mjs` |
+| **`replay.js` no longer passes `playback: true`** | **nothing** (F-13) |
+| No scroll into view | `graph-new-form.test.mjs`, Firefox case of TC-GA-213 |
+| New graph button for a guest | TC-GA-213, page and Firefox (3 of 3 runs; see F-17) |
+| Old wait in TC-GA-163 with a slow read | errors, the new wait passes |
+
+### New findings
+
+**Minor**
+
+- **F-10 A lone surrogate in an ID still gives a 500 on save and copy-step (files store).** Reproduce as owner on `ctx.one`: `PUT` with one more step whose `id` is `x\ud800y` answers 500; so does `copy-step` with `target` `x\ud800y`. `storage.py` checks writes only, so `get` and `history` raise `UnicodeEncodeError` (the IF-102 mock answers `not_found`). If the same save also changes an earlier step, that step's record gets a new version although the save failed; the graph reads unchanged. Present on `b753f19` too. Destination: core fix with a test.
+- **F-11 Refusals and reasons are not clean on other writes (files store).** (a) `POST …/restore` with `reason` `\ud800`, or a save whose `changes[].reason` holds it, answers 200, keeps the version and silently loses its record of changes (`logged: false` on save; route 7 says `before_the_record`). (b) A save that changes one step and has a surrogate or a NUL in a later one answers 422, but the earlier step's record already has a new version (not pinned by the header, so the graph reads unchanged). (b) is older behaviour of the pre-check for NUL. Destination: core fix (check the whole graph and the record first) or accept.
+- **F-12 A graph ID with many `:` still breaks later writes with a 500.** Member records are files named `quote("<graph>/<step>") + ".json"`. With limit 80, a context graph of 80 `:` is created, a step ID of 7 characters saves, one of 8 answers 500 (`File name too long`); with the default 64 the break is at 56. Ordinary letters are far from the limit. Workflow graphs not tried with valid steps. Destination: accept, or a core refusal.
+- **F-13 No check covers that a playback asks for the relations.** Removing `playback: true` in `graph_app/replay.js:176` passes all node tests and the replay and S1b Firefox modules. The playback part of REQ-GA-217 is checked only by calling `viewer.drawPlayed` directly (`tests/js`, unprotected); the TC-GA-214 scenario does not mention it. Destination: a test through `replay.js`.
+- **F-14 With a filter typed, the new graph's entry is not shown.** Reproduce in Firefox: type `cp2` into the filter, create `zz.new`: it is the open graph, its entry stays hidden. REQ-GA-214 (new text) asks for the entry in the visible part of the list. Destination: fix (clear the filter) or narrow the requirement.
+- **F-15 A-412 adds a trace error:** `TC-IF-102-013: no test requirement applies to this check (M41)`. Destination: add it to an `Applies to:` line.
+
+**Note**
+
+- **F-16** Records behind the state: row A-412 of the Joint amendments table in `goals/G-V4/goal.md` still reads "not installed" with an empty box, although the patch is installed; it changes IF-102 (frozen at N-0) and EDITPLUS's TC-GA-163, so the agreement is the owner's.
+- **F-17** The guest half of the Firefox case does not wait for `/api/v2/me`: with a button that appears 1.5 s late for the guest it still passes. The page test covers the rule.
+- **F-18** The range also holds `a29d1746` (`BIBLIOGRAPHY.md`, a README link), which belongs to no finding or requirement of S1b. Its content was not checked.
+
+### Not checked
+
+- Containers and stack tests (the main session runs them): no PostgreSQL side of any check, no `tools/contract_postgres.sh`, no container browser modules, no image with `10119aa`, no `test_deploy_current.py` / `test_delivery_on_stack.py`. F-10 to F-12 were not tried on PostgreSQL.
+- The full Python regression; the core's other test files; real models; `tests/smoke`; holdout suites; eval (no eval criterion or model step in this range).
+- Who ran the A-412 installer: the commit message and note say the owner approved; I cannot verify it from the repository.
+- Lint, types, SAST, secrets and dependency audit; `goal_check.py` and `agent_check.py`; the text of `contracts/IF-104-graph-api.md`.
+
+Probe scripts and logs: `/tmp/claude-1000/s/637550305213/scratchpad/reverify/` (`probes/`, `logs/`, `mutate.py`).

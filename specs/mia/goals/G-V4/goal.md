@@ -149,7 +149,8 @@ The new shared items are frozen when Plan step 1b writes them: IF-104 v2, the sc
 | A-408 | IF-104 v4, the ID rule of route 15 is a safe character set (`A-Z a-z 0-9 . - _ :`, golden 19, the v4 mocks and suites; REQ-API-107 revised) | G-V4.CTXQUALITY | [x] Mal'Dun Finsterschreck | installed 2026-12-29 on `goal/v4.ctxquality`; agreement of VIEW, EDIT, EDITPLUS, REPLAY and CONTEXT waits for the owner |
 | A-409 | Route 1 of IF-104 v4 answers with `limits`: the whole-body checks of route 1 on the real backend tolerate it (TC-IF-104-26, TC-IF-104-27, TC-API-020; the characterization digests) | G-V4.CTXQUALITY | [x] Mal'Dun Finsterschreck | installed 2026-12-30 on `goal/v4.ctxquality`; agreement of VIEW waits for the owner |
 | A-348 | CONTEXT's label check (TC-GA-048): a step without a name shows its title (REQ-GA-215 revised, D-1087) | G-V4.CTXQUALITY | [x] Mal'Dun Finsterschreck | installed 2026-12-30 on `goal/v4.ctxquality` (`88ef6f4c`); agreed by the owner 2026-12-30 |
-| A-412 | The findings of Verify S1b: IF-102 v11 refuses a lone surrogate (TC-IF-102-013, its mock), the wait of EDITPLUS's TC-GA-163, and S1b's own texts and checks (D-1090) | G-V4.CTXQUALITY | [ ] | proposed 2026-12-31 on `goal/v4.ctxquality`; not installed |
+| A-412 | The findings of Verify S1b: IF-102 v11 refuses a lone surrogate (TC-IF-102-013, its mock), the wait of EDITPLUS's TC-GA-163, and S1b's own texts and checks (D-1090) | G-V4.CTXQUALITY | [ ] | installed 2026-12-31 on `goal/v4.ctxquality` (`be4c2e97`, by the owner) |
+| A-413 | The findings of the re-verification of S1b: IF-102 v12 refuses an ID too long for a file name (TC-IF-102-014, its mock), and S1b's own texts and checks (D-1092) | G-V4.CTXQUALITY | [ ] | proposed 2026-12-31 on `goal/v4.ctxquality`; not installed |
 
 ## Agreement
 | Subgoal                                     | Agreed by                   |       Date |
