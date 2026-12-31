@@ -8,7 +8,7 @@ Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, br
 - Numbers: block A-410 to A-419 given by the owner on 2026-12-30, A-411 next; D-1089 next (check the register).
 
 ## Before Verify
-1. **Core pin:** done. MIA names `b753f19` (D-1088), the shared venv `mia312` holds it.
+1. **Core pin:** done. MIA names `10119aa` (D-1091, 2026-12-31; before it `b753f19`, D-1088), the shared venv `mia312` holds it. Next: the owner installs A-412 (`tools/apply_amendment_a412.sh`), then a short re-verification of S1b.
 2. **Image with the pinned core:** `localhost/mia:ctxq-e761dd82`. The six container browser modules name `localhost/mia:latest` (older core): run copies that name the new image, or let the owner retag. Start them one or two at a time.
 3. **Checks on the merge of master (`50278285`):** done on 2026-12-31, all OK, nothing skipped (log, section "Slice S1b, page tasks").
 4. Verify in a fresh session on Sonnet (`verify-phase`, `agent-app-verify`); no eval criterion belongs to S1b.

@@ -69,6 +69,7 @@
   - F-02, core: `storage.py` refuses a lone surrogate as it refuses a NUL, for every write; the create route answers 422 `refused`. `tests/test_graph_create.py` of the core. Core tests 49 of 49 files OK, quality gate clean.
   - F-04, F-05, F-08 and the texts of the changed requirements: A-412, proposed. Controls: the Firefox case fails without the scroll fix; TC-GA-163 with a read delayed by 800 ms fails with the old wait and passes with the new one.
   - Open: the browser modules of VIEW, EDIT and CONTEXT open a graph with a wait of the same kind; no failure is known, not changed. After A-412 is installed the requirement block of the model has to be made again.
+- **Core pin moved to `10119aa`, 2026-12-31 (D-1091, feedback):** archive compared with the commit, no difference; only `mia-kokoro` changed in the venv `mia312`; `check_core_version.py` ok. 17 modules that depend on the core OK (Kokoro version, description and package, dependency files and flaw check, skill path document, storage, IF-102, IF-104 v1 to v4, create backend, rule set). `test_skill_path_doc.py` needs the venv's `python` first in `PATH`. `test_checkout_untouched.py` was cut off at 85 s: no result here.
 
 ## Eval runs (dev, real model)
 

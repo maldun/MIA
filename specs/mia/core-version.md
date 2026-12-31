@@ -10,3 +10,4 @@ commit without such a row. Change `requirements.lock` (`deploy/RUNBOOK.md`, 'The
 | 7cf20eb60fd5ec8cb02b7af4237b2aab68525441 | D-1062 | 2026-12-26 |
 | 047b35586babfa85c59bc5cc476fb05256a17a07 | D-1085 | 2026-12-29 |
 | b753f199188d2686ad18c05118e1541fbadfb499 | D-1088 | 2026-12-30 |
+| 10119aaf23929a2aa1be5303d817746e90b24e5b | D-1091 | 2026-12-31 |
