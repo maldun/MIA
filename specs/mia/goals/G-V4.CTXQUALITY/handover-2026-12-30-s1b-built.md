@@ -10,11 +10,7 @@ Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, br
 ## Before Verify
 1. **Core pin:** done. MIA names `b753f19` (D-1088), the shared venv `mia312` holds it.
 2. **Image with the pinned core:** `localhost/mia:ctxq-e761dd82`. The six container browser modules name `localhost/mia:latest` (older core): run copies that name the new image, or let the owner retag. Start them one or two at a time.
-3. **Next step: finish the checks on the merge of master (`50278285`).** 62 of 63 quick modules are OK on it. Still to run, about 15 minutes at most, with `/home/maldun/prog/Python/venvs/mia312/bin/python` from this worktree:
-   - `tests/test_mock_server_isolation.py`: no result yet, it needs more than 90 s; give it no short limit (up to 4 minutes for each of two tests), run it in the background.
-   - `tests/test_deploy_current.py`: about 2 to 3 minutes, throw-away stack, no model.
-   - `tests/test_delivery_on_stack.py`: about 1 minute, loads a chat model for a short time: `ListAgents` and a message to the sessions first; a skip is no pass (then check that `ollama` answers on port 11434).
-   All three were OK before the merge (log).
+3. **Checks on the merge of master (`50278285`):** done on 2026-12-31, all OK, nothing skipped (log, section "Slice S1b, page tasks").
 4. Verify in a fresh session on Sonnet (`verify-phase`, `agent-app-verify`); no eval criterion belongs to S1b.
 
 ## For the verifier

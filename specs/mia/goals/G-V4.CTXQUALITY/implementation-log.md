@@ -60,6 +60,7 @@
 - **Cause of the dead containers (host, not S1b):** `podman-restart.service` fails at boot because the left-over test container `mia-test-db-1070544_db_1` mounts a deleted folder; systemd then kills containers it had started. Correction of the entry above: not a start timeout.
 
 - **Master merged (`50278285`, 2026-12-30, asked for by the owner):** 9 commits, one conflict, resolved as noted above. Quick config and deploy modules, 63 with a limit of 80 s each: 62 OK, `test_mock_server_isolation.py` cut off by the limit (again at 90 s, two of three tests done; then stopped at the owner's word), so **no result on the merge**; it was OK in the full run before the merge. Core version and model check OK. `test_deploy_current.py` and `test_delivery_on_stack.py` were not run on the merge; both were OK before it.
+- **The three open checks on the merge, 2026-12-31 (commit `9927890f`, venv `mia312` with core `b753f19`, feedback):** `test_mock_server_isolation.py` 3 of 3 OK (17 s), `test_deploy_current.py` 3 of 3 OK (170 s), `test_delivery_on_stack.py` 6 of 6 OK (56 s), nothing skipped; none of the runs left a container behind. All 63 quick modules and both stack tests are now OK on the merge.
 
 ## Eval runs (dev, real model)
 
