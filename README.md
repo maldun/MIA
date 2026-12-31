@@ -66,6 +66,9 @@ MIA with Ollama, SearXNG, the graph page, an HTTPS front and PostgreSQL as conta
 ### Scholarly sources (research, phase 1; no chat command yet)
 `python tools/scholar_check.py "your query" --until 1999-12-31 --retraction` searches OpenAlex, Crossref, PubMed and arXiv (Semantic Scholar only with `semantic_scholar_key`, its free pool is rate-limited), merges duplicates, applies the date cut-off strictly, looks up retraction notices at Crossref and shows the trust class of every work. Only the query leaves the machine (no e-mail address unless you set `scholar_email`, which gives you the faster "polite" pools of OpenAlex and Crossref). The trust numbers are in `library/source_trust.json`; your own changes go in `data/source_trust.json`. Design and status: `ui/REQUIREMENTS_RESEARCH.md`, sources: `ui/RESEARCH_FINDINGS.md`.
 
+### Bibliography
+The papers, data sets and tools behind MIA's benchmarks and concepts are listed in [BIBLIOGRAPHY.md](BIBLIOGRAPHY.md), with the design note that discusses each of them.
+
 ### Known flaws in what MIA delivers
 `python tools/flaw_check.py` asks the public service [OSV](https://osv.dev) about every delivered third-party part: the packages of `requirements.lock`, the pip of the image, the vendored web libraries and the libraries built into them. It sends only each part's name, version and ecosystem, runs only when you run it and needs nothing to install. It names each flaw with the version that removes it, and what it did not check (the parts inside vis-network, the Godot engine of the character page, the native libraries inside Python packages, the Python interpreter, the system packages of the images). Exit status: 1 a flaw was found, else 2 a part was not checked or a list cannot be read, else 0. `--json` prints the report as one object.
 
