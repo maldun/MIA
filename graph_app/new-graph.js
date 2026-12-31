@@ -105,6 +105,8 @@ export function createNewGraph({ document, viewer, api, kinds }) {
     // the list first, the open second: opening empties the band, so a failed reading is said after it
     const listFailed = await viewer.reloadList().then(() => null, (err) => err);
     await viewer.open(made.graph);       // asks before unkept changes are dropped (REQ-GA-069)
+    // the list is sorted and scrolls: the new entry can lie outside its visible part (its ID holds safe characters only, REQ-API-107)
+    viewer.areas().graphList.querySelector(`[data-graph-id="${made.graph}"]`)?.scrollIntoView?.({ block: 'nearest' });
     if (listFailed) viewer.fail(LIST_FAILED, listFailed);
   }
 

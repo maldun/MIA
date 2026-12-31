@@ -173,7 +173,7 @@ export function createReplay({ document, viewer, api }) {
       if (verb === 'remove') graph = playedGraph(step - 1);
     }
     shownMarks = { ...marks.nodes, ...marks.edges };
-    viewer.drawPlayed({ graph, marks, begin });
+    viewer.drawPlayed({ graph, marks, begin, playback: true });
   }
 
   /** back to the record of the version shown; its picture drawn again without a mark (REQ-GA-102) */

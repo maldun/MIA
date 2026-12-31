@@ -93,6 +93,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
   let working = null;      // the editor's working copy, drawn in place of the shown version (G-V4.EDIT)
   let selected = {};       // {step} or {connection} the owner selected, or {} (kept through a playback, G-V4.REPLAY REQ-GA-120)
   let playPlaces = null;   // the places of the steps of a playback or comparison, null outside one (G-V4.REPLAY REQ-GA-121, 122, D-696)
+  let playDrawn = null;    // the played picture with its marks and labels, before places: what "Reset to layers" lays out again
   let latestAsked = 0;         // the number of the last graph or version asked for: an answer for an earlier one is dropped (REQ-GA-021)
   let editState = null;    // the editor's last edit state word (REPLAY reads it, REQ-GA-127)
   // what an editor listens to or decides; with no editor nothing is called and the page stays VIEW's
@@ -240,12 +241,17 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
    *  (REQ-GA-120), nothing is connected. Places (REQ-GA-121, 122, D-696): the first picture (`begin`) is laid out afresh with only the saved
    *  arrangement held, so the steps stand where the start version's layout puts them; every later picture holds each step at the place it
    *  got, and a step not placed yet starts in a free slot of its layer. Nothing is saved. */
-  function drawPlayedGraph({ graph, marks, begin }) {
+  function drawPlayedGraph({ graph, marks, begin, playback = false }) {
     working = graph;
     picture = pictureOf({ graph: { ...shown.graph, ...graph }, steps: shown.steps, problems: [], limit: labelLimit });
     const nodes = picture.nodes.map((n) => (marks.nodes[n.id] ? { ...n, change: marks.nodes[n.id], label: `${n.label} · ${marks.nodes[n.id]}` } : n));
-    // a comparison's labels are its change words only: no relation on an unchanged connection (REQ-GA-217)
-    const edges = picture.edges.map(({ label, ...e }) => (marks.edges[e.id] ? { ...e, change: marks.edges[e.id], label: marks.edges[e.id] } : e));
+    // a playback keeps each relation, the change word behind it; a comparison's labels are its change words only (REQ-GA-217)
+    const edges = picture.edges.map(({ label, ...e }) => {
+      const change = marks.edges[e.id];
+      const text = [playback ? label : '', change].filter(Boolean).join(' · ');
+      return { ...e, ...(change && { change }), ...(text && { label: text }) };
+    });
+    playDrawn = { nodes, edges };
     const first = begin || playPlaces === null;
     playPlaces = first ? {} : { ...playPlaces, ...theDrawing().positions() };
     const held = placed(nodes, { ...playPlaces, ...saved }, {});
@@ -511,7 +517,8 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     async layered() {
       if (!picture) return;
       moved = {};
-      theDrawing().show({ nodes: layered(picture.nodes, picture.edges), edges: picture.edges }, drawingOptions(settings, 'layered'));
+      const { nodes, edges } = playPlaces === null ? picture : playDrawn;
+      theDrawing().show({ nodes: layered(nodes, edges), edges }, drawingOptions(settings, 'layered'));
     },
 
     // ---- the editor interface (G-V4.EDIT page-interface-note.md section 2)
@@ -529,7 +536,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     },
     /** a played graph in place of the shown version (G-V4.REPLAY): `marks` {nodes, edges} by ID give a step or connection its `change` word,
      *  also in its label (page-interface-note.md section 2); `begin` starts a playback or comparison: its places are laid out afresh and then
-     *  kept (REQ-GA-121, 122); null draws the shown version again */
+     *  kept (REQ-GA-121, 122); `playback` keeps the relations as labels, a comparison shows change words only (REQ-GA-217); null draws the shown version again */
     drawPlayed(played) {
       if (!shown) return;
       if (played) drawPlayedGraph(played);

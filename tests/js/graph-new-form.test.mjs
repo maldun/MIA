@@ -147,6 +147,20 @@ test('REQ-GA-214: after success the form is closed and empty, and the new graph 
   assert.ok(textOf(root, '[data-area=status-bar]').includes('x5'));
 });
 
+test('REQ-GA-214: the entry of the new graph is scrolled into the visible part of the list', async (t) => {
+  // Example: create x8 -> the last scroll asked for is the entry x8, to the nearest edge; opening cp2.multi by hand asks for none.
+  const { root, viewer } = await page();
+  const scrolled = [];
+  const element = Object.getPrototypeOf(q(root, '#new-graph'));
+  element.scrollIntoView = function (options) { scrolled.push([this.dataset.graphId, options.block]); };
+  t.after(() => { delete element.scrollIntoView; });
+  await viewer.open('cp2.multi');
+  assert.deepEqual(scrolled, []);
+  await fill(root, { id: 'x8' });
+  await create(root);
+  assert.deepEqual(scrolled, [['x8', 'nearest']]);
+});
+
 test('REQ-GA-214: a list that cannot be read after the create is said in the band, and the new graph is still opened', async () => {
   // Example: GET /api/v2/graphs answers 500 after the create -> band says "was created", x6 open, form closed.
   const { root, mock } = await page();

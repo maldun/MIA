@@ -173,6 +173,31 @@ test('REQ-GA-217: in a comparison a changed connection says its change word only
   assert.equal('label' in last().edges[1], false);
 });
 
+test('REQ-GA-217: in a playback every connection keeps its relation, a changed one with its change word', async () => {
+  // Example (limit 5): c1 changed, relation "reported" -> "repo… · changed"; c2 unchanged -> "b"; c3 added, without a relation -> "added".
+  const graph = context([item('n1'), item('n2')], [link('c1', 'n1', 'n2', { relation: 'reported' }), link('c2', 'n2', 'n1', { relation: 'b' }), link('c3', 'n1', 'n2')]);
+  const { viewer, last } = await page(graph);
+  // When a step of a playback is drawn
+  viewer.drawPlayed({ graph, marks: { nodes: {}, edges: { c1: 'changed', c3: 'added' } }, begin: true, playback: true });
+  // Then
+  assert.deepEqual(last().edges.map((e) => e.label), ['repo\u2026 · changed', 'b', 'added']);
+});
+
+test('REQ-GA-217, REQ-GA-033: "Reset to layers" keeps the labels and marks of a playback and of a comparison', async () => {
+  // Example: a comparison with n1 added and c1 changed, then the reset -> the same labels and change words as before it, c2 still without a label.
+  const graph = context([item('n1'), item('n2')], [link('c1', 'n1', 'n2', { relation: 'a' }), link('c2', 'n2', 'n1', { relation: 'b' })]);
+  const { viewer, last } = await page(graph);
+  const drawn = () => [...last().nodes, ...last().edges].map((x) => [x.id, x.label, x.change]);
+  for (const playback of [false, true]) {
+    viewer.drawPlayed({ graph, marks: { nodes: { n1: 'added' }, edges: { c1: 'changed' } }, begin: true, playback });
+    const before = drawn();
+    // When the places are reset
+    await viewer.layered();
+    // Then
+    assert.deepEqual(drawn(), before, playback ? 'playback' : 'comparison');
+  }
+});
+
 // ---- the drawing
 
 class DataSet {
