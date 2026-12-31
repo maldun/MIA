@@ -1,6 +1,6 @@
-# IF-102 – Storage interface, v11
+# IF-102 – Storage interface, v12
 
-Owner (provider): N-3 Database (after G-V4.KOKORO: the storage layer of the core)   Consumers: N-2 Backend, and every agent built on the core (v10)   Decided by: N-0   Mock complexity: 2 (in-memory fake)   Suite: `tests/acceptance/contract/test_if_102_storage.py`, v11 `tests/acceptance/contract/test_if_102_v11_storage.py`
+Owner (provider): N-3 Database (after G-V4.KOKORO: the storage layer of the core)   Consumers: N-2 Backend, and every agent built on the core (v10)   Decided by: N-0   Mock complexity: 2 (in-memory fake)   Suite: `tests/acceptance/contract/test_if_102_storage.py`, v11 and v12 `tests/acceptance/contract/test_if_102_v11_storage.py`
 
 The only door to the shared state. Python calls on a storage client (the real one is the Storage layer on files or on PostgreSQL).
 
@@ -29,11 +29,12 @@ Tables: the tables of IF-301 (`workflows`, `context_graphs`, **[v9]** and the re
 | Condition | Signal | What the consumer may rely on afterwards |
 |---|---|---|
 | unknown table | `StorageError("unknown_table")` | nothing changed |
-| unknown id or version | `not_found` | nothing changed |
+| unknown id or version; **[v12]** also an id no record can have (the two rows on `invalid`/`schema`), in `get`, `history` and `delete` | `not_found` | nothing changed |
 | `expected_version` differs from the current version | `conflict` with `detail.current` | nothing changed |
 | delete on a table that is not deletable | `immutable` | nothing changed |
 | a workflow breaks a graph rule | `invalid` with `rule` in `node_identity`, `adjacent_data_nodes`, `adjacent_process_nodes`, `session_stopping_criterion`, `cycle` (detail: the cycle as ids) | nothing stored, no version consumed |
 | a text with a NUL character or a lone surrogate (U+D800 to U+DFFF; in the document, its keys or the id), a number that is not finite (NaN, inf) or an id that is not text (A-65) | `invalid` with `rule` `schema` | nothing stored, no version consumed |
+| **[v12]** an id whose percent-encoded form (`urllib.parse.quote(id, safe="")`) is longer than 250 characters | `invalid` with `rule` `schema` | nothing stored, no version consumed; the same on every backend |
 
 ## Bounds
 | Quantity | Bound | Source |
@@ -63,3 +64,4 @@ Tables: the tables of IF-301 (`workflows`, `context_graphs`, **[v9]** and the re
 | v9 | 2026-11-22 | text only: the table list names the record tables of IF-301 (`graphs`, `graph_nodes`, `graph_edges`, `context_nodes`, `context_edges`, `skills`), which the storage layer has served since IF-301 v2 and v3 (`table_definitions()`); no new operation, no change of behaviour, the suite is unchanged (G-V4.GRAPHSTORE.TRANSFER survey; owner 2026-11-22, D-464) | A-186 |
 | v10 | 2026-12-13 | built with the agent's table sets, categories from the registered sets, name spaces per agent, own clock, no import of MIA; no new operation; the suite of IF-102 is unchanged, the new behaviour is checked by TC-IF-407-01 to 04 and TC-IF-411-03 (G-V4.KOKORO; owner 2026-12-13) | A-321 |
 | v11 | 2026-12-31 | a text with a lone surrogate is refused with `invalid`/`schema` like a NUL: no backend can write it, and the files store raised an encoding error (a 500 of the create route); no new operation; TC-IF-102-013 in `test_if_102_v11_storage.py`, the suite of the earlier versions is unchanged | A-412 |
+| v12 | 2026-12-31 | an id too long for the name of a file (255 bytes with `.json`) is refused with `invalid`/`schema` on every backend: the files store raised an operating system error (a 500 of the save route) after a part of the graph was written; reading an id no record can have is `not_found`, not an encoding error; no new operation; TC-IF-102-014 | A-413 |

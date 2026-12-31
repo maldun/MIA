@@ -1,4 +1,4 @@
-"""IF-102 v11 (A-412): what v11 adds to the storage interface, on the mock and on the real provider (files, PostgreSQL). The suite of the earlier
+"""IF-102 v11 (A-412) and v12 (A-413): what they add to the storage interface, on the mock and on the real provider (files, PostgreSQL). The suite of the earlier
 versions, test_if_102_storage.py, is unchanged and keeps passing (TC-GTB-045 compares it with goal/v4).
 Protected after the Plan gate. Run with: python tests/acceptance/contract/test_if_102_v11_storage.py"""
 import os
@@ -35,6 +35,31 @@ class StorageV11(unittest.TestCase):
         # And a whole character beyond U+FFFF is no lone surrogate
         self.assertEqual(store.put("memos", "m", {"text": "\U0001f600 \u00e4"}, "anna"), {"version": 1})
         self.assertEqual(store.get("memos", "m")["doc"], {"text": "\U0001f600 \u00e4"})
+
+    @mark.req("IF-102", "REQ-DB-004")
+    @each_provider(IF)
+    def test_an_id_too_long_for_a_file_name_is_refused_on_every_backend(self, store):
+        """TC-IF-102-014 (A-413): an id of 250 percent-encoded characters is kept, one more is refused with invalid/schema; reading an id no record can have is not_found.
+        Example: put("memos", "a" * 251, {"text": "a"}, "anna") -> StorageError("invalid", rule="schema"); get("memos", "\\ud800") -> StorageError("not_found")."""
+        # Given: ids of letters (one character each), of colons (three each) and of u umlauts (six each), at the limit and one longer
+        pairs = [("a" * 250, "a" * 251), (":" * 83, ":" * 84), ("\u00fc" * 41, "\u00fc" * 42)]
+        for kept, refused in pairs:
+            with self.subTest(kept=kept[:1]):
+                # When the longest id is written, then it is version 1 and reads back
+                self.assertEqual(store.put("memos", kept, {"text": "a"}, "anna"), {"version": 1})
+                self.assertEqual(store.get("memos", kept)["id"], kept)
+                # When one character more is written, then it is refused with the rule schema
+                with self.assertRaises(StorageError) as caught:
+                    store.put("memos", refused, {"text": "a"}, "anna")
+                self.assertEqual((caught.exception.code, caught.exception.rule), ("invalid", "schema"))
+        # And only the ids at the limit are stored
+        self.assertEqual(store.ids("memos"), sorted(kept for kept, _ in pairs))
+        # And no read and no delete of an id no record can have raises anything but not_found
+        for record_id in ("a" * 251, "\ud800"):
+            for call in (lambda: store.get("memos", record_id), lambda: store.history("memos", record_id), lambda: store.delete("memos", record_id, "anna")):
+                with self.assertRaises(StorageError) as caught:
+                    call()
+                self.assertEqual(caught.exception.code, "not_found")
 
 
 if __name__ == "__main__":

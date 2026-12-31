@@ -368,7 +368,7 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the 
 - When: the owner opens the graph list, clicks "New graph", submits the form with an empty ID, then with ID `tester1` and kind `context`, then again with `cp2.multi` and kind `workflow`, then with the kind `strict` forced into the request by the mock
 - Then: the button is beside the list; for the guest no such button exists; the kind choice lists exactly `workflow` and `context`; the empty ID sends no request and says that an ID is needed; the `tester1` request is one POST with body `{"id": "tester1", "kind": "context"}` (a description only when typed), after the 200 the list holds `tester1`, it is selected and the picture is empty
 - And: for `cp2.multi` the form says that a graph with this ID exists, ID and kind stay filled, and the store holds `cp2.multi` as before; for `strict` the form shows the rule's text and nothing is created
-- And (Firefox at 1280 x 800, the real backend, a list longer than its area; A-412): the owner makes `zz.new` of kind `context`; it is the open graph and its entry lies inside the visible part of the list; for the guest the button is not visible
+- And (Firefox at 1280 x 800, the real backend, a list longer than its area; A-412, A-413): the owner types the filter `cp2`, then makes `zz.new` of kind `context`; the filter is empty, it is the open graph and its entry lies inside the visible part of the list; for the guest the button is not visible after the page has the answers on who is logged in
 
 ### TC-GA-214 – Name, state, relation and ID on the picture
 - Verifies: REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218

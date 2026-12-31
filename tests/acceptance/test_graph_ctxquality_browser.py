@@ -1,5 +1,5 @@
 """
-Browser checks of G-V4.CTXQUALITY slice S1b (level browser, stage 2): TC-GA-215, TC-GA-216 and the browser part of TC-GA-213 (A-412) of specs/mia/goals/G-V4.CTXQUALITY/test-spec.md, under
+Browser checks of G-V4.CTXQUALITY slice S1b (level browser, stage 2): TC-GA-215, TC-GA-216 and the browser part of TC-GA-213 (A-412, A-413) of specs/mia/goals/G-V4.CTXQUALITY/test-spec.md, under
 TR-CTQ-019 (pixel moves within 2 px), TR-CTQ-020 (the real backend on a throw-away store), TR-CTQ-022 (Firefox of Playwright 1.64.1, headless, scale 1, en-US;
 TC-GA-215 at 1500 x 900 as EDIT's TC-GA-054, TC-GA-216 at 1280 x 800 as VIEW's TC-GA-033; every wait is on page state, no fixed sleep) and TR-CTQ-025.
 Written in the red-test step as amendment A-406. The page and the server are VIEW's helper unchanged (tests/helpers/graph_view_server.py: real provider and
@@ -320,12 +320,20 @@ class NewGraph(Page, unittest.TestCase):
     @mark.req("REQ-GA-212", "REQ-GA-213", "REQ-GA-214")
     def test_TC_GA_213_a_new_graph_is_made_opened_and_in_view_in_firefox(self):
         """TC-GA-213 (browser part): the owner's "New graph" makes a graph, opens it and brings its entry into the visible part of the list; ben has no button.
-        Example: ID zz.new, kind context, at 1280 x 800 with a list longer than its area -> 200, zz.new is the open graph, its entry inside the list's area."""
-        # Given a guest's page, then there is no usable button
-        self.assertFalse(self.page("ben").locator("#new-graph").is_visible(), "ben sees New graph")
+        Example: ID zz.new, kind context, at 1280 x 800 with a list longer than its area and the filter cp2 typed -> 200, filter empty, zz.new is the open graph, its entry inside the list's area."""
+        # Given a guest's page that has the answers on who is logged in (the viewer and the editor each ask; the editor makes the button after its answer)
+        guest = self.page("ben")
+        guest.wait_for_function("() => performance.getEntriesByType('resource').filter((e) => e.name.endsWith('/api/v2/me')).length >= 2", timeout=STEP)
+        guest.wait_for_selector("[data-graph-id]")
+        guest.evaluate("() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        # Then there is no usable button
+        self.assertFalse(guest.locator("#new-graph").is_visible(), "ben sees New graph")
         # Given the owner's page
         page = self.page()
         self.need(page, "#new-graph", "visible").click()
+        # And a filter that does not match the new graph
+        page.wait_for_selector("[data-graph-id]")
+        page.fill("#graph-filter", "cp2")
         # When the owner fills in the form and creates the graph
         self.need(page, "[data-new-field=id]", "visible").fill("zz.new")
         page.wait_for_selector("[data-new-field=kind] option[value=context]", state="attached")
@@ -336,6 +344,8 @@ class NewGraph(Page, unittest.TestCase):
         # Then it is the open graph and the form is closed
         page.wait_for_function("() => document.querySelector('[data-graph-id=\"zz.new\"]')?.getAttribute('aria-current') === 'true'", timeout=STEP)
         page.wait_for_selector("form[data-new-graph]", state="hidden")
+        # And the filter no longer hides it
+        self.assertEqual(page.locator("#graph-filter").input_value(), "")
         # And its entry is in the visible part of a list that has to scroll
         where = """() => { const e = document.querySelector('[data-graph-id="zz.new"]'); let s = e.parentElement;
             while (s && s.scrollHeight <= s.clientHeight + 1) s = s.parentElement;

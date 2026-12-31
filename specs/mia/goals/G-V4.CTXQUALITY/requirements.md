@@ -933,15 +933,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-GA-214 – After creating: the graph is opened
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: NG
-- Text: When the create route answers 200, GraphApp shall refresh the graph list, open the new graph and bring its entry into the visible part of the list.
+- Text: When the create route answers 200, GraphApp shall empty the filter of the graph list, refresh the list, open the new graph and bring its entry into the visible part of the list.
 - Rationale: FB-024: the owner can go straight to "Build from file" in the editor of the new graph (D-534 (4))
 - Parent: FB-024
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: creating tester1 lists it, selects it and draws the empty picture; in Firefox at 1280 x 800 with a list longer than its area the entry lies inside the area (exact)
+- Acceptance criterion: creating tester1 lists it, selects it and draws the empty picture; in Firefox at 1280 x 800 with a list longer than its area the entry lies inside the area, also when a filter that does not match tester1 was typed before (exact)
 - Verified by: TC-GA-213
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29; text changed by A-412 on 2026-12-31 (Verify S1b)
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29; text changed by A-412 on 2026-12-31 (Verify S1b); text changed by A-413 on 2026-12-31 (Verify S1b, F-14)
 
 ### REQ-GA-223 – A refusal is said in the form
 - Level: low   Subject: GraphApp   Node: N-5

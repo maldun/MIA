@@ -2,6 +2,7 @@
 Complexity 2: an in-memory fake. It does not model transactions across tables, concurrent writers, backup or restore, and it refuses delete for
 the graph tables only (the real layer follows the table definitions of IF-301 and IF-302). A delete is told to the subscribers with version None (A-59)."""
 import copy
+from urllib.parse import quote
 
 try:
     from .errors import StorageError
@@ -14,6 +15,9 @@ TABLES = ("workflows", "context_graphs", "history", "memory", "votes", "tasks", 
 IMMUTABLE = ("workflows", "context_graphs")      # versioned records are never deleted
 CATEGORIES = ("answer_quality", "reactions", "character_behaviour", "service")   # the vote categories of IF-302 (A-59, D-162)
 VALIDATED = ("workflows",)                       # graph rules are checked on write (TB-edit, second line of defence)
+
+
+MAX_QUOTED_ID = 250                               # IF-102 v12 (A-413): the percent-encoded id and ".json" are a file name of at most 255 bytes
 
 
 def _unstorable(record_id, doc):
@@ -34,6 +38,8 @@ def _unstorable(record_id, doc):
             stack.extend(value.values())
         elif isinstance(value, (list, tuple)):
             stack.extend(value)
+    if len(quote(record_id, safe="")) > MAX_QUOTED_ID:
+        return "an id too long"
     return None
 
 

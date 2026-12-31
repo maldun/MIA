@@ -1,6 +1,6 @@
 # A-413: the findings of the re-verification of S1b in contract, requirements, checks and threat model (G-V4.CTXQUALITY, slice S1b, 2026-12-31)
 
-Status: proposed (the owner installs it; nothing is installed).
+Status: installed, approved by maldun.
 Patch: `specs/mia/amendments/A-413.patch`; installer: `tools/apply_amendment_a413.sh`. Install it after MIA names the core commit with the fix for F-10 to F-12: TC-IF-102-014 is red on `10119aa`.
 
 - From: `verification-report-s1b.md`, re-verification, F-10 to F-12, F-14, F-15, F-17; the owner's answers of 2026-12-31 (D-1092) decide the fixes of F-10 to F-14. This text, and F-15 and F-17, are the agent's proposal. The product changes are not in the patch.
