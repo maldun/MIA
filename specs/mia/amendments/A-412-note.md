@@ -1,6 +1,6 @@
 # A-412: the findings of Verify S1b in contract, requirements, checks and threat model (G-V4.CTXQUALITY, slice S1b, 2026-12-31)
 
-Status: proposed (the owner installs it; nothing is installed).
+Status: installed, approved by maldun.
 Patch: `specs/mia/amendments/A-412.patch`; installer: `tools/apply_amendment_a412.sh`. Install it after MIA names the core commit with the surrogate check: TC-IF-102-013 is red on `b753f19`.
 
 - From: `verification-report-s1b.md`, F-01 to F-05, F-08, F-09; the owner's answers of 2026-12-31 (D-1090). The product changes are not in the patch.

@@ -17,7 +17,7 @@ VALIDATED = ("workflows",)                       # graph rules are checked on wr
 
 
 def _unstorable(record_id, doc):
-    """What IF-102 v3 refuses with invalid/schema (A-65): an id that is not text, a NUL character in a text, a number that is not finite."""
+    """What IF-102 v3 refuses with invalid/schema (A-65): an id that is not text, a NUL character or (v11, A-412) a lone surrogate in a text, a number that is not finite."""
     if not isinstance(record_id, str):
         return "an id that is not text"
     stack = [record_id, doc]
@@ -25,6 +25,8 @@ def _unstorable(record_id, doc):
         value = stack.pop()
         if isinstance(value, str) and "\x00" in value:
             return "a NUL character"
+        if isinstance(value, str) and any("\ud800" <= c <= "\udfff" for c in value):
+            return "a lone surrogate"
         if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
             return "a number that is not finite"
         if isinstance(value, dict):

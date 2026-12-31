@@ -1,5 +1,5 @@
 """
-Browser checks of G-V4.CTXQUALITY slice S1b (level browser, stage 2): TC-GA-215 and TC-GA-216 of specs/mia/goals/G-V4.CTXQUALITY/test-spec.md, under
+Browser checks of G-V4.CTXQUALITY slice S1b (level browser, stage 2): TC-GA-215, TC-GA-216 and the browser part of TC-GA-213 (A-412) of specs/mia/goals/G-V4.CTXQUALITY/test-spec.md, under
 TR-CTQ-019 (pixel moves within 2 px), TR-CTQ-020 (the real backend on a throw-away store), TR-CTQ-022 (Firefox of Playwright 1.64.1, headless, scale 1, en-US;
 TC-GA-215 at 1500 x 900 as EDIT's TC-GA-054, TC-GA-216 at 1280 x 800 as VIEW's TC-GA-033; every wait is on page state, no fixed sleep) and TR-CTQ-025.
 Written in the red-test step as amendment A-406. The page and the server are VIEW's helper unchanged (tests/helpers/graph_view_server.py: real provider and
@@ -116,7 +116,12 @@ class Page:
 
     def open(self, page, graph_id):
         page.click('[data-graph-id="%s"]' % graph_id)
-        page.wait_for_function("() => window.graphViewTest && window.graphViewTest.settled === true", timeout=STEP)
+        self.opened(page, graph_id)
+
+    def opened(self, page, graph_id):
+        """waits until `graph_id` is the open graph and its picture has settled: `settled` alone is still true from the graph before (A-412)"""
+        page.wait_for_function("""(id) => document.querySelector(`[data-graph-id="${id}"]`)?.getAttribute('aria-current') === 'true'
+            && window.graphViewTest?.settled === true""", arg=graph_id, timeout=STEP)
 
     def view(self, page, call):
         return page.evaluate("() => window.graphViewTest.%s" % call)
@@ -307,6 +312,42 @@ class LaterLines(Page, unittest.TestCase):
         for name, area in (("actions row", actions), ("replay part", replay)):
             text = area.first.text_content()
             self.assertIsNone(re.search(r"\b(EDIT|REPLAY)\b|G-V4\.(EDIT|REPLAY)|comes? with", text), "%s names a later subgoal: %r" % (name, text.strip()[:200]))
+
+
+class NewGraph(Page, unittest.TestCase):
+    viewport = VIEWPORT_FRAME
+
+    @mark.req("REQ-GA-212", "REQ-GA-213", "REQ-GA-214")
+    def test_TC_GA_213_a_new_graph_is_made_opened_and_in_view_in_firefox(self):
+        """TC-GA-213 (browser part): the owner's "New graph" makes a graph, opens it and brings its entry into the visible part of the list; ben has no button.
+        Example: ID zz.new, kind context, at 1280 x 800 with a list longer than its area -> 200, zz.new is the open graph, its entry inside the list's area."""
+        # Given a guest's page, then there is no usable button
+        self.assertFalse(self.page("ben").locator("#new-graph").is_visible(), "ben sees New graph")
+        # Given the owner's page
+        page = self.page()
+        self.need(page, "#new-graph", "visible").click()
+        # When the owner fills in the form and creates the graph
+        self.need(page, "[data-new-field=id]", "visible").fill("zz.new")
+        page.wait_for_selector("[data-new-field=kind] option[value=context]", state="attached")
+        page.locator("[data-new-field=kind]").select_option("context")
+        with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/api/v2/graphs")) as answer:
+            page.click("#new-graph-create")
+        self.assertEqual(answer.value.status, 200)
+        # Then it is the open graph and the form is closed
+        page.wait_for_function("() => document.querySelector('[data-graph-id=\"zz.new\"]')?.getAttribute('aria-current') === 'true'", timeout=STEP)
+        page.wait_for_selector("form[data-new-graph]", state="hidden")
+        # And its entry is in the visible part of a list that has to scroll
+        where = """() => { const e = document.querySelector('[data-graph-id="zz.new"]'); let s = e.parentElement;
+            while (s && s.scrollHeight <= s.clientHeight + 1) s = s.parentElement;
+            const a = e.getBoundingClientRect(), b = s?.getBoundingClientRect();
+            return { scrolls: Boolean(s?.closest('[data-area=graph-list]')), top: a.top - b?.top, bottom: b?.bottom - a.bottom }; }"""
+        try:
+            page.wait_for_function("() => { const p = (%s)(); return p.top >= -1 && p.bottom >= -1; }" % where, timeout=HOOK)
+        except _timeout:
+            pass                                     # the assertions that follow name the place
+        place = page.evaluate(where)
+        self.assertTrue(place["scrolls"], "the list does not scroll, the check says nothing: %s" % place)
+        self.assertGreaterEqual(min(place["top"], place["bottom"]), -1, "zz.new is outside the visible part of the list: %s" % place)
 
 
 if __name__ == "__main__":

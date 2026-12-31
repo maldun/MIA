@@ -1,6 +1,6 @@
-# IF-102 – Storage interface, v10
+# IF-102 – Storage interface, v11
 
-Owner (provider): N-3 Database (after G-V4.KOKORO: the storage layer of the core)   Consumers: N-2 Backend, and every agent built on the core (v10)   Decided by: N-0   Mock complexity: 2 (in-memory fake)   Suite: `tests/acceptance/contract/test_if_102_storage.py`
+Owner (provider): N-3 Database (after G-V4.KOKORO: the storage layer of the core)   Consumers: N-2 Backend, and every agent built on the core (v10)   Decided by: N-0   Mock complexity: 2 (in-memory fake)   Suite: `tests/acceptance/contract/test_if_102_storage.py`, v11 `tests/acceptance/contract/test_if_102_v11_storage.py`
 
 The only door to the shared state. Python calls on a storage client (the real one is the Storage layer on files or on PostgreSQL).
 
@@ -33,7 +33,7 @@ Tables: the tables of IF-301 (`workflows`, `context_graphs`, **[v9]** and the re
 | `expected_version` differs from the current version | `conflict` with `detail.current` | nothing changed |
 | delete on a table that is not deletable | `immutable` | nothing changed |
 | a workflow breaks a graph rule | `invalid` with `rule` in `node_identity`, `adjacent_data_nodes`, `adjacent_process_nodes`, `session_stopping_criterion`, `cycle` (detail: the cycle as ids) | nothing stored, no version consumed |
-| a text with a NUL character (in the document, its keys or the id), a number that is not finite (NaN, inf) or an id that is not text (A-65) | `invalid` with `rule` `schema` | nothing stored, no version consumed |
+| a text with a NUL character or a lone surrogate (U+D800 to U+DFFF; in the document, its keys or the id), a number that is not finite (NaN, inf) or an id that is not text (A-65) | `invalid` with `rule` `schema` | nothing stored, no version consumed |
 
 ## Bounds
 | Quantity | Bound | Source |
@@ -62,3 +62,4 @@ Tables: the tables of IF-301 (`workflows`, `context_graphs`, **[v9]** and the re
 | v8 | 2026-11-18 | the table list names `snapshots` (IF-302 v14); no new operation; the PostgreSQL schema gets one more table of the generic versioned record shape | A-161 |
 | v9 | 2026-11-22 | text only: the table list names the record tables of IF-301 (`graphs`, `graph_nodes`, `graph_edges`, `context_nodes`, `context_edges`, `skills`), which the storage layer has served since IF-301 v2 and v3 (`table_definitions()`); no new operation, no change of behaviour, the suite is unchanged (G-V4.GRAPHSTORE.TRANSFER survey; owner 2026-11-22, D-464) | A-186 |
 | v10 | 2026-12-13 | built with the agent's table sets, categories from the registered sets, name spaces per agent, own clock, no import of MIA; no new operation; the suite of IF-102 is unchanged, the new behaviour is checked by TC-IF-407-01 to 04 and TC-IF-411-03 (G-V4.KOKORO; owner 2026-12-13) | A-321 |
+| v11 | 2026-12-31 | a text with a lone surrogate is refused with `invalid`/`schema` like a NUL: no backend can write it, and the files store raised an encoding error (a 500 of the create route); no new operation; TC-IF-102-013 in `test_if_102_v11_storage.py`, the suite of the earlier versions is unchanged | A-412 |

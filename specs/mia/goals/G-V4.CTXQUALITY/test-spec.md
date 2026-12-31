@@ -48,7 +48,7 @@ Draft by the agent, 2026-12-20, from `requirements.md` (REQ-CTQ-001 to 033), `hi
 | SMOKE-CTXQUALITY-001 | REQ-CTQ-007, REQ-CTQ-009, REQ-CTQ-028 | smoke | 3 | Deploy, owner's host, real Ollama |
 | TC-API-104 | REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-110 (S1b) | contract (IF-104 v4, backend) | 1 | test, real backend on a throw-away files store |
 | TC-API-105 | REQ-API-109, REQ-API-111, REQ-API-112 (S1b) | contract (IF-104 v4, backend) | 1 | test, options read from a real `setup_cfg.json` in a temporary folder |
-| TC-GA-213 | REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223 (S1b) | page | 1 | `node --test`, fake DOM, JS mock of IF-104 v4 |
+| TC-GA-213 | REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223 (S1b) | page, browser | 1, 2 | `node --test`, fake DOM, JS mock of IF-104 v4; one case in Firefox on the real backend (A-412) |
 | TC-GA-214 | REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 (S1b) | page | 1 | `node --test`, fake DOM, JS mock of IF-104 v4 |
 | TC-GA-215 | REQ-GA-219, REQ-GA-220, REQ-GA-221 (S1b) | end-to-end (browser) | 2 | Firefox, real page, real backend |
 | TC-GA-216 | REQ-GA-222 (S1b) | end-to-end (browser) | 2 | Firefox 1280 × 800, real page, real backend |
@@ -357,10 +357,10 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the 
 ### TC-API-105 – Kinds, rules and the two options
 - Verifies: REQ-API-109, REQ-API-111, REQ-API-112
 - Given: the real backend on the fixture's store; the options given only through a `setup_cfg.json` file in a temporary folder that the backend's configuration loader reads (never through a settings argument); `owner` and `guest` sessions
-- When: `owner` creates a graph of kind `plan` (unknown), of kind `nonsense`, of kind `strict`, of kind `workflow` and of kind `context`; route 1 is read as `owner` and as `guest` with no options, then with `char_limit_ctx_name` 20 and `graph_id_max_chars` 20; the backend is started with `char_limit_ctx_name` 5, 9, 0, -1, `"many"` and 10, and with `graph_id_max_chars` 9
+- When: `owner` creates a graph of kind `plan` (unknown), of kind `nonsense`, of kind `strict`, of kind `workflow` and of kind `context`; route 1 is read as `owner` and as `guest` with no options, then with `char_limit_ctx_name` 20 and `graph_id_max_chars` 20; the backend is started with `char_limit_ctx_name` 5, 9, 0, -1, `"many"` and 10, and with `graph_id_max_chars` 9, 80 and 81
 - Then: `plan` and `nonsense` are 422 `unknown_kind` with the kind; `strict` is 422 `rules_broken` with the rule `needs_a_step` and the graph does not exist; `workflow` is 200 (the three rules `step_identity`, `connection_endpoints` and `cycle` hold on no steps) and `context` is 200
 - And: route 1 answers `limits.label_chars` 50 with no options and 20 with the option at 20, for `owner` and for `guest`; with the ID limit at 20 a 20-character ID is created and a 21-character one is 422 `invalid`
-- And: the backend does not start with the values 5, 9, 0, -1 and `"many"` for the label limit nor with 9 for the ID limit, each message names its option; it starts with 10
+- And: the backend does not start with the values 5, 9, 0, -1 and `"many"` for the label limit nor with 9 or 81 for the ID limit, each message names its option; it starts with 10, and with 80 for the ID limit
 
 ### TC-GA-213 – New graph button and form
 - Verifies: REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223
@@ -368,6 +368,7 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the 
 - When: the owner opens the graph list, clicks "New graph", submits the form with an empty ID, then with ID `tester1` and kind `context`, then again with `cp2.multi` and kind `workflow`, then with the kind `strict` forced into the request by the mock
 - Then: the button is beside the list; for the guest no such button exists; the kind choice lists exactly `workflow` and `context`; the empty ID sends no request and says that an ID is needed; the `tester1` request is one POST with body `{"id": "tester1", "kind": "context"}` (a description only when typed), after the 200 the list holds `tester1`, it is selected and the picture is empty
 - And: for `cp2.multi` the form says that a graph with this ID exists, ID and kind stay filled, and the store holds `cp2.multi` as before; for `strict` the form shows the rule's text and nothing is created
+- And (Firefox at 1280 x 800, the real backend, a list longer than its area; A-412): the owner makes `zz.new` of kind `context`; it is the open graph and its entry lies inside the visible part of the list; for the guest the button is not visible
 
 ### TC-GA-214 – Name, state, relation and ID on the picture
 - Verifies: REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218

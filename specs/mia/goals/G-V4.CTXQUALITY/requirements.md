@@ -933,15 +933,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-GA-214 – After creating: the graph is opened
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: NG
-- Text: When the create route answers 200, GraphApp shall refresh the graph list and open the new graph.
+- Text: When the create route answers 200, GraphApp shall refresh the graph list, open the new graph and bring its entry into the visible part of the list.
 - Rationale: FB-024: the owner can go straight to "Build from file" in the editor of the new graph (D-534 (4))
 - Parent: FB-024
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: creating tester1 lists it, selects it and draws the empty picture (exact)
+- Acceptance criterion: creating tester1 lists it, selects it and draws the empty picture; in Firefox at 1280 x 800 with a list longer than its area the entry lies inside the area (exact)
 - Verified by: TC-GA-213
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29; text changed by A-412 on 2026-12-31 (Verify S1b)
 
 ### REQ-GA-223 – A refusal is said in the form
 - Level: low   Subject: GraphApp   Node: N-5
@@ -959,15 +959,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-API-111 – The graph limits are options
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
 - Group: LB
-- Text: BackendGraphApi shall read the options char_limit_ctx_name (default 50) and graph_id_max_chars (default 64) from setup_cfg.json at start and refuse a value that is not a whole number of at least 10.
-- Rationale: owner 2026-12-29: "instead of hard limits … a setting file with those suggestions as default"; the same place as the builder's limits of FB-025; 10 is the proposal for the lowest sane value
+- Text: BackendGraphApi shall read the options char_limit_ctx_name (default 50) and graph_id_max_chars (default 64) from setup_cfg.json at start and refuse a value that is not a whole number of at least 10, and for graph_id_max_chars a value above 80.
+- Rationale: owner 2026-12-29: "instead of hard limits … a setting file with those suggestions as default"; the same place as the builder's limits of FB-025; 10 is the proposal for the lowest sane value; 80 because the files store names the record of changes quote("<ID>/<version>") + ".json" with at most 255 bytes, 3 of them for a ":" (Verify S1b F-01, A-412)
 - Parent: FB-027
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: without the options the limits are 50 and 64; with char_limit_ctx_name 20 route 1 answers 20; with the value 5, 0, -1 or "many" the backend does not start and the message names the option (exact)
+- Acceptance criterion: without the options the limits are 50 and 64; with char_limit_ctx_name 20 route 1 answers 20; with the value 5, 0, -1 or "many" the backend does not start and the message names the option; graph_id_max_chars 80 starts and 81 does not (exact)
 - Verified by: TC-API-105
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review; Approved in batch in Emacs on 2026-12-29
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review; Approved in batch in Emacs on 2026-12-29; text changed by A-412 on 2026-12-31 (Verify S1b)
 
 ### REQ-API-112 – The label limit reaches the page
 - Level: low   Subject: BackendGraphApi   Node: N-2.1
@@ -1011,15 +1011,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 ### REQ-GA-217 – A connection shows its relation
 - Level: low   Subject: GraphApp   Node: N-5
 - Group: LB
-- Text: GraphApp shall label each connection of a context graph with its relation, shortened after the label limit with an ellipsis.
+- Text: GraphApp shall label each connection of a context graph with its relation, shortened after the label limit with an ellipsis, also in a playback, where a changed connection has its change word after the relation; a comparison shows the change words only.
 - Rationale: FB-027: on the picture a line did not say what it meant; the compare view keeps its own labels for changed connections (REPLAY)
 - Parent: FB-027
 - Priority: Should
 - Verification method: Test
-- Acceptance criterion: with the default limit of 50: a connection with relation "reported it to" carries that label; a 60-character relation shows 49 characters and an ellipsis on the line and all 60 in the detail panel; with the limit answered as 20 a 30-character relation shows 19 characters and an ellipsis; a connection without relation has no label; connections of workflow graphs and the compare view's labels are as before (exact)
+- Acceptance criterion: with the default limit of 50: a connection with relation "reported it to" carries that label; a 60-character relation shows 49 characters and an ellipsis on the line and all 60 in the detail panel; with the limit answered as 20 a 30-character relation shows 19 characters and an ellipsis; a connection without relation has no label; connections of workflow graphs and the compare view's labels are as before; in a playback an unchanged connection keeps its relation and a changed one reads "reported it to · changed" (exact)
 - Verified by: TC-GA-214
 - Status: Approved
-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
+- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29; text changed by A-412 on 2026-12-31 (Verify S1b)
 
 ### REQ-GA-218 – The ID stays in the panel
 - Level: low   Subject: GraphApp   Node: N-5

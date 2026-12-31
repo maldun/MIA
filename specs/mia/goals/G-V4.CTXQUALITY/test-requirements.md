@@ -243,11 +243,11 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
 
 ### TR-CTQ-022 – The real page in Firefox
-- Applies to: TC-GA-215, TC-GA-216
-- Requirement: REQ-GA-219, REQ-GA-220, REQ-GA-221, REQ-GA-222
+- Applies to: TC-GA-213 (its Firefox case, A-412), TC-GA-215, TC-GA-216
+- Requirement: REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-219, REQ-GA-220, REQ-GA-221, REQ-GA-222
 - Group: setup
 - Kind: setup
-- Text: These checks shall run the product's page in headless Firefox through Playwright 1.64.1 with device scale 1 and locale en-US, TC-GA-215 at 1500 × 900 px as TR-EDIT-005 and TC-GA-216 at 1280 × 800 px as TC-GA-033; the Shift key is held with the keyboard's down and up around the mouse drag, and every wait is on page state, never on a fixed sleep.
+- Text: These checks shall run the product's page in headless Firefox through Playwright 1.64.1 with device scale 1 and locale en-US, TC-GA-215 at 1500 × 900 px as TR-EDIT-005 and TC-GA-213 and TC-GA-216 at 1280 × 800 px as TC-GA-033; the Shift key is held with the keyboard's down and up around the mouse drag, and every wait is on page state, never on a fixed sleep.
 - Rationale: the same pages and sizes as the checks these replace (TC-GA-054 at 1500 px, TC-GA-033 at 1280 px), so a change of result comes from the change, not the setup
 - Credibility aspect: measurement conditions
 - Verified by: inspection: no `wait_for_timeout`; the viewport lines in the files

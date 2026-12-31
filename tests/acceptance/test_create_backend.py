@@ -272,9 +272,9 @@ class KindsRulesAndOptions(unittest.TestCase):
 
     @mark.req("REQ-API-111")
     def test_TC_API_105_a_wrong_option_stops_the_start_and_names_the_option(self):
-        """TC-API-105 (start): a label limit of 5, 9, 0, -1 or "many" and an ID limit of 9 stop the start, the message names the option; 10 starts.
+        """TC-API-105 (start): a label limit of 5, 9, 0, -1 or "many" and an ID limit of 9 or 81 stop the start, the message names the option; 10 starts, and 80 for the ID limit.
         Example: char_limit_ctx_name 9 -> the start fails with a message naming char_limit_ctx_name; 10 -> started."""
-        refused = [(LABEL_OPTION, v) for v in (5, 9, 0, -1, "many")] + [(ID_OPTION, 9)]
+        refused = [(LABEL_OPTION, v) for v in (5, 9, 0, -1, "many")] + [(ID_OPTION, v) for v in (9, 81)]
         for option, value in refused:
             with self.subTest(option=option, value=value):
                 # Given a setup_cfg.json with the wrong value, when the web application is started (imported)
@@ -282,10 +282,10 @@ class KindsRulesAndOptions(unittest.TestCase):
                 # Then the start is refused and the message names the option
                 self.assertNotEqual(done.returncode, 0, "the start was not refused for %s=%r" % (option, value))
                 self.assertIn(option, done.stderr)
-        for option in (LABEL_OPTION, ID_OPTION):
-            with self.subTest(option=option, value=10):
-                # And the smallest allowed value, 10, starts
-                done = probe.WebAppProbe.run(checkout(**{option: 10}), "print('started')")
+        for option, value in ((LABEL_OPTION, 10), (ID_OPTION, 10), (ID_OPTION, 80)):
+            with self.subTest(option=option, value=value):
+                # And the smallest allowed value, 10, starts, as does the largest ID limit, 80
+                done = probe.WebAppProbe.run(checkout(**{option: value}), "print('started')")
                 self.assertEqual(done.returncode, 0, done.stderr[-1500:])
 
 

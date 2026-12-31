@@ -27,5 +27,5 @@ run_suite() {
     if printf '%s\n' "$OUT" | grep -q "skipped"; then echo "a test was skipped: the suite did not run on PostgreSQL"; exit 1; fi
 }
 
-run_suite -m unittest discover -s tests/acceptance/contract -p "test_if_102_storage.py" -k _real
+run_suite -m unittest discover -s tests/acceptance/contract -p "test_if_102*_storage.py" -k _real
 run_suite tests/acceptance/contract/test_if_411_database_server.py
