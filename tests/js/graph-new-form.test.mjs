@@ -134,15 +134,18 @@ test('REQ-GA-213: two clicks on Create while the first is unanswered send one re
   assert.equal(posts(mock).length, 1);
 });
 
-test('REQ-GA-214: after success the form is closed and empty, and the new graph is listed although the filter hides it', async () => {
-  // Example: filter "cp2", create x5 -> filter still "cp2", x5 in the list but hidden, open in the status bar.
+test('REQ-GA-214: after success the form is closed and empty, and a typed filter is emptied so that the new graph is listed', async () => {
+  // Example: filter "cp2" typed, create x5 -> the filter box is empty, every graph is listed with x5, x5 open in the status bar (Verify S1b F-14).
   const { root, viewer } = await page();
-  viewer.filter('cp2');
+  const all = listed(root);
+  await setField(root, '#graph-filter', 'cp2');
+  assert.deepEqual(listed(root), ['cp2.multi']);
   await fill(root, { id: 'x5', description: 'd' });
   await create(root);
   assert.equal(q(root, 'form[data-new-graph]').hidden, true);
   assert.deepEqual([q(root, '[data-new-field=id]').value, q(root, '[data-new-field=description]').value, message(root)], ['', '', '']);
-  assert.deepEqual(listed(root), ['cp2.multi']);
+  assert.equal(q(root, '#graph-filter').value, '');
+  assert.deepEqual([...listed(root)].sort(), [...all, 'x5'].sort());
   assert.equal(q(root, '[data-graph-id="x5"]').getAttribute('aria-current'), 'true');
   assert.ok(textOf(root, '[data-area=status-bar]').includes('x5'));
 });
@@ -159,6 +162,16 @@ test('REQ-GA-214: the entry of the new graph is scrolled into the visible part o
   await fill(root, { id: 'x8' });
   await create(root);
   assert.deepEqual(scrolled, [['x8', 'nearest']]);
+});
+
+test('REQ-GA-214: a refused create leaves the typed filter', async () => {
+  // Example: filter "cp2" typed, create with the ID in use -> refusal in the form, filter still "cp2".
+  const { root } = await page();
+  await setField(root, '#graph-filter', 'cp2');
+  await fill(root, { id: 'cp2.multi' });
+  await create(root);
+  assert.notEqual(message(root), '');
+  assert.deepEqual([q(root, '#graph-filter').value, listed(root)], ['cp2', ['cp2.multi']]);
 });
 
 test('REQ-GA-214: a list that cannot be read after the create is said in the band, and the new graph is still opened', async () => {

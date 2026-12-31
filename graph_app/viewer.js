@@ -431,9 +431,10 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
       noteStore(answer.reachable);
       setLive(liveReachable(answer), new Date());
     },
-    /** only the graphs whose ID or description holds every typed word (REQ-GA-020) */
+    /** only the graphs whose ID or description holds every typed word (REQ-GA-020); the filter box says so too when code sets it */
     filter(text) {
       typed = text;
+      if (filterBox.value !== text) filterBox.value = text;
       showList();
     },
     /** the current version of a graph with its saved arrangement, drawn; the status bar names it (REQ-GA-017, 021, 030) */

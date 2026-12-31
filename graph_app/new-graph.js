@@ -102,6 +102,7 @@ export function createNewGraph({ document, viewer, api, kinds }) {
     show(false);
     id.value = '';
     description.value = '';
+    viewer.filter('');                   // a typed filter could hide the new graph's entry (REQ-GA-214)
     // the list first, the open second: opening empties the band, so a failed reading is said after it
     const listFailed = await viewer.reloadList().then(() => null, (err) => err);
     await viewer.open(made.graph);       // asks before unkept changes are dropped (REQ-GA-069)
