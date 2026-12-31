@@ -18,9 +18,9 @@ import sys
 
 # only config_constants, never constants: this file must load without the core (deploy/up.sh runs it on the host)
 try:
-    from .config_constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN
+    from .config_constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_LIMIT_MAX, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN
 except ImportError:
-    from config_constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN
+    from config_constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_LIMIT_MAX, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN
 
 NAME = "setup_cfg.json"
 EXAMPLE = "setup_cfg.example.json"
@@ -84,6 +84,8 @@ def _check_graph_limits(doc):
         value = doc[key]
         if isinstance(value, bool) or not isinstance(value, int) or value < GRAPH_LIMIT_MIN:
             raise ValueError("%s must be a whole number of at least %d, not %r" % (key, GRAPH_LIMIT_MIN, value))
+        if key == GRAPH_ID_MAX_CHARS_KEY and value > GRAPH_ID_LIMIT_MAX:
+            raise ValueError("%s must be a whole number from %d to %d, not %r" % (key, GRAPH_LIMIT_MIN, GRAPH_ID_LIMIT_MAX, value))
 
 
 def set_local(path, key, value):
