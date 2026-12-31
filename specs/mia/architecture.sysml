@@ -8442,7 +8442,7 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-GA-214'> AfterCreatingTheGraphIsOpened_Ga214 {
         subject s : GraphApp;
-        doc /* When the create route answers 200, GraphApp shall refresh the graph list, open the new graph and bring its entry into the visible part of the list. */
+        doc /* When the create route answers 200, GraphApp shall empty the filter of the graph list, refresh the list, open the new graph and bring its entry into the visible part of the list. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-223'> ARefusalIsSaidInTheForm_Ga223 {
