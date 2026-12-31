@@ -1,6 +1,6 @@
 # Handover G-V4.CTXQUALITY, 2026-12-30 (Implement: slice S1b built, Verify of S1b next)
 
-Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, branch `goal/v4.ctxquality`. Local commits are pushed by the owner (`push -4`). Supersedes `handover-2026-12-30-s1b-backend.md`; its "Facts and traps" still hold. Details of every task: `implementation-log.md`, section "Slice S1b, page tasks".
+Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-ctxquality`, branch `goal/v4.ctxquality`. Local commits are pushed by the owner (`push -4`). Supersedes `handover-2026-12-30-s1b-backend.md`; its "Facts and traps" still hold. Details of every task: `implementation-log.md`, section "Slice S1b, page tasks". **Superseded by `handover-2026-12-31-s1b-reverify.md`.**
 
 ## Done
 - T-S1b-04 (`b4cf301a`) New graph form, T-S1b-06 (`cc7afe57`) Shift-drag, T-S1b-05 (`2cb603c9`) labels, T-S1b-07 (`f39c1cce`) later lines, T-S1b-08 regression; regression fix `e3cb751a`; model `53216aed`.
