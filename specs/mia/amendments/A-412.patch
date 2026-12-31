@@ -1,0 +1,379 @@
+diff --git a/contracts/IF-102-storage-interface.md b/contracts/IF-102-storage-interface.md
+index 8c8681d..5fb99b5 100644
+--- a/contracts/IF-102-storage-interface.md
++++ b/contracts/IF-102-storage-interface.md
+@@ -1,6 +1,6 @@
+-# IF-102 – Storage interface, v10
++# IF-102 – Storage interface, v11
+ 
+-Owner (provider): N-3 Database (after G-V4.KOKORO: the storage layer of the core)   Consumers: N-2 Backend, and every agent built on the core (v10)   Decided by: N-0   Mock complexity: 2 (in-memory fake)   Suite: `tests/acceptance/contract/test_if_102_storage.py`
++Owner (provider): N-3 Database (after G-V4.KOKORO: the storage layer of the core)   Consumers: N-2 Backend, and every agent built on the core (v10)   Decided by: N-0   Mock complexity: 2 (in-memory fake)   Suite: `tests/acceptance/contract/test_if_102_storage.py`, v11 `tests/acceptance/contract/test_if_102_v11_storage.py`
+ 
+ The only door to the shared state. Python calls on a storage client (the real one is the Storage layer on files or on PostgreSQL).
+ 
+@@ -33,7 +33,7 @@ Tables: the tables of IF-301 (`workflows`, `context_graphs`, **[v9]** and the re
+ | `expected_version` differs from the current version | `conflict` with `detail.current` | nothing changed |
+ | delete on a table that is not deletable | `immutable` | nothing changed |
+ | a workflow breaks a graph rule | `invalid` with `rule` in `node_identity`, `adjacent_data_nodes`, `adjacent_process_nodes`, `session_stopping_criterion`, `cycle` (detail: the cycle as ids) | nothing stored, no version consumed |
+-| a text with a NUL character (in the document, its keys or the id), a number that is not finite (NaN, inf) or an id that is not text (A-65) | `invalid` with `rule` `schema` | nothing stored, no version consumed |
++| a text with a NUL character or a lone surrogate (U+D800 to U+DFFF; in the document, its keys or the id), a number that is not finite (NaN, inf) or an id that is not text (A-65) | `invalid` with `rule` `schema` | nothing stored, no version consumed |
+ 
+ ## Bounds
+ | Quantity | Bound | Source |
+@@ -62,3 +62,4 @@ Tables: the tables of IF-301 (`workflows`, `context_graphs`, **[v9]** and the re
+ | v8 | 2026-11-18 | the table list names `snapshots` (IF-302 v14); no new operation; the PostgreSQL schema gets one more table of the generic versioned record shape | A-161 |
+ | v9 | 2026-11-22 | text only: the table list names the record tables of IF-301 (`graphs`, `graph_nodes`, `graph_edges`, `context_nodes`, `context_edges`, `skills`), which the storage layer has served since IF-301 v2 and v3 (`table_definitions()`); no new operation, no change of behaviour, the suite is unchanged (G-V4.GRAPHSTORE.TRANSFER survey; owner 2026-11-22, D-464) | A-186 |
+ | v10 | 2026-12-13 | built with the agent's table sets, categories from the registered sets, name spaces per agent, own clock, no import of MIA; no new operation; the suite of IF-102 is unchanged, the new behaviour is checked by TC-IF-407-01 to 04 and TC-IF-411-03 (G-V4.KOKORO; owner 2026-12-13) | A-321 |
++| v11 | 2026-12-31 | a text with a lone surrogate is refused with `invalid`/`schema` like a NUL: no backend can write it, and the files store raised an encoding error (a 500 of the create route); no new operation; TC-IF-102-013 in `test_if_102_v11_storage.py`, the suite of the earlier versions is unchanged | A-412 |
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/requirements.md b/specs/mia/goals/G-V4.CTXQUALITY/requirements.md
+index da1127c..39d5522 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/requirements.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/requirements.md
+@@ -933,15 +933,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
+ ### REQ-GA-214 – After creating: the graph is opened
+ - Level: low   Subject: GraphApp   Node: N-5
+ - Group: NG
+-- Text: When the create route answers 200, GraphApp shall refresh the graph list and open the new graph.
++- Text: When the create route answers 200, GraphApp shall refresh the graph list, open the new graph and bring its entry into the visible part of the list.
+ - Rationale: FB-024: the owner can go straight to "Build from file" in the editor of the new graph (D-534 (4))
+ - Parent: FB-024
+ - Priority: Should
+ - Verification method: Test
+-- Acceptance criterion: creating tester1 lists it, selects it and draws the empty picture (exact)
++- Acceptance criterion: creating tester1 lists it, selects it and draws the empty picture; in Firefox at 1280 x 800 with a list longer than its area the entry lies inside the area (exact)
+ - Verified by: TC-GA-213
+ - Status: Approved
+-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
++- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29; text changed by A-412 on 2026-12-31 (Verify S1b)
+ 
+ ### REQ-GA-223 – A refusal is said in the form
+ - Level: low   Subject: GraphApp   Node: N-5
+@@ -959,15 +959,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
+ ### REQ-API-111 – The graph limits are options
+ - Level: low   Subject: BackendGraphApi   Node: N-2.1
+ - Group: LB
+-- Text: BackendGraphApi shall read the options char_limit_ctx_name (default 50) and graph_id_max_chars (default 64) from setup_cfg.json at start and refuse a value that is not a whole number of at least 10.
+-- Rationale: owner 2026-12-29: "instead of hard limits … a setting file with those suggestions as default"; the same place as the builder's limits of FB-025; 10 is the proposal for the lowest sane value
++- Text: BackendGraphApi shall read the options char_limit_ctx_name (default 50) and graph_id_max_chars (default 64) from setup_cfg.json at start and refuse a value that is not a whole number of at least 10, and for graph_id_max_chars a value above 80.
++- Rationale: owner 2026-12-29: "instead of hard limits … a setting file with those suggestions as default"; the same place as the builder's limits of FB-025; 10 is the proposal for the lowest sane value; 80 because the files store names the record of changes quote("<ID>/<version>") + ".json" with at most 255 bytes, 3 of them for a ":" (Verify S1b F-01, A-412)
+ - Parent: FB-027
+ - Priority: Should
+ - Verification method: Test
+-- Acceptance criterion: without the options the limits are 50 and 64; with char_limit_ctx_name 20 route 1 answers 20; with the value 5, 0, -1 or "many" the backend does not start and the message names the option (exact)
++- Acceptance criterion: without the options the limits are 50 and 64; with char_limit_ctx_name 20 route 1 answers 20; with the value 5, 0, -1 or "many" the backend does not start and the message names the option; graph_id_max_chars 80 starts and 81 does not (exact)
+ - Verified by: TC-API-105
+ - Status: Approved
+-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review; Approved in batch in Emacs on 2026-12-29
++- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, owner's answer in the group review: limits as settings with defaults); Draft for the owner's review; Approved in batch in Emacs on 2026-12-29; text changed by A-412 on 2026-12-31 (Verify S1b)
+ 
+ ### REQ-API-112 – The label limit reaches the page
+ - Level: low   Subject: BackendGraphApi   Node: N-2.1
+@@ -1011,15 +1011,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
+ ### REQ-GA-217 – A connection shows its relation
+ - Level: low   Subject: GraphApp   Node: N-5
+ - Group: LB
+-- Text: GraphApp shall label each connection of a context graph with its relation, shortened after the label limit with an ellipsis.
++- Text: GraphApp shall label each connection of a context graph with its relation, shortened after the label limit with an ellipsis, also in a playback, where a changed connection has its change word after the relation; a comparison shows the change words only.
+ - Rationale: FB-027: on the picture a line did not say what it meant; the compare view keeps its own labels for changed connections (REPLAY)
+ - Parent: FB-027
+ - Priority: Should
+ - Verification method: Test
+-- Acceptance criterion: with the default limit of 50: a connection with relation "reported it to" carries that label; a 60-character relation shows 49 characters and an ellipsis on the line and all 60 in the detail panel; with the limit answered as 20 a 30-character relation shows 19 characters and an ellipsis; a connection without relation has no label; connections of workflow graphs and the compare view's labels are as before (exact)
++- Acceptance criterion: with the default limit of 50: a connection with relation "reported it to" carries that label; a 60-character relation shows 49 characters and an ellipsis on the line and all 60 in the detail panel; with the limit answered as 20 a 30-character relation shows 19 characters and an ellipsis; a connection without relation has no label; connections of workflow graphs and the compare view's labels are as before; in a playback an unchanged connection keeps its relation and a changed one reads "reported it to · changed" (exact)
+ - Verified by: TC-GA-214
+ - Status: Approved
+-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
++- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-027); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29; text changed by A-412 on 2026-12-31 (Verify S1b)
+ 
+ ### REQ-GA-218 – The ID stays in the panel
+ - Level: low   Subject: GraphApp   Node: N-5
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md b/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md
+index 4c32fbd..1e3471d 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md
+@@ -243,11 +243,11 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
+ - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
+ 
+ ### TR-CTQ-022 – The real page in Firefox
+-- Applies to: TC-GA-215, TC-GA-216
+-- Requirement: REQ-GA-219, REQ-GA-220, REQ-GA-221, REQ-GA-222
++- Applies to: TC-GA-213 (its Firefox case, A-412), TC-GA-215, TC-GA-216
++- Requirement: REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-219, REQ-GA-220, REQ-GA-221, REQ-GA-222
+ - Group: setup
+ - Kind: setup
+-- Text: These checks shall run the product's page in headless Firefox through Playwright 1.64.1 with device scale 1 and locale en-US, TC-GA-215 at 1500 × 900 px as TR-EDIT-005 and TC-GA-216 at 1280 × 800 px as TC-GA-033; the Shift key is held with the keyboard's down and up around the mouse drag, and every wait is on page state, never on a fixed sleep.
++- Text: These checks shall run the product's page in headless Firefox through Playwright 1.64.1 with device scale 1 and locale en-US, TC-GA-215 at 1500 × 900 px as TR-EDIT-005 and TC-GA-213 and TC-GA-216 at 1280 × 800 px as TC-GA-033; the Shift key is held with the keyboard's down and up around the mouse drag, and every wait is on page state, never on a fixed sleep.
+ - Rationale: the same pages and sizes as the checks these replace (TC-GA-054 at 1500 px, TC-GA-033 at 1280 px), so a change of result comes from the change, not the setup
+ - Credibility aspect: measurement conditions
+ - Verified by: inspection: no `wait_for_timeout`; the viewport lines in the files
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md b/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md
+index d59afa7..ec19d70 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md
+@@ -48,7 +48,7 @@ Draft by the agent, 2026-12-20, from `requirements.md` (REQ-CTQ-001 to 033), `hi
+ | SMOKE-CTXQUALITY-001 | REQ-CTQ-007, REQ-CTQ-009, REQ-CTQ-028 | smoke | 3 | Deploy, owner's host, real Ollama |
+ | TC-API-104 | REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-110 (S1b) | contract (IF-104 v4, backend) | 1 | test, real backend on a throw-away files store |
+ | TC-API-105 | REQ-API-109, REQ-API-111, REQ-API-112 (S1b) | contract (IF-104 v4, backend) | 1 | test, options read from a real `setup_cfg.json` in a temporary folder |
+-| TC-GA-213 | REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223 (S1b) | page | 1 | `node --test`, fake DOM, JS mock of IF-104 v4 |
++| TC-GA-213 | REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223 (S1b) | page, browser | 1, 2 | `node --test`, fake DOM, JS mock of IF-104 v4; one case in Firefox on the real backend (A-412) |
+ | TC-GA-214 | REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 (S1b) | page | 1 | `node --test`, fake DOM, JS mock of IF-104 v4 |
+ | TC-GA-215 | REQ-GA-219, REQ-GA-220, REQ-GA-221 (S1b) | end-to-end (browser) | 2 | Firefox, real page, real backend |
+ | TC-GA-216 | REQ-GA-222 (S1b) | end-to-end (browser) | 2 | Firefox 1280 × 800, real page, real backend |
+@@ -357,10 +357,10 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the
+ ### TC-API-105 – Kinds, rules and the two options
+ - Verifies: REQ-API-109, REQ-API-111, REQ-API-112
+ - Given: the real backend on the fixture's store; the options given only through a `setup_cfg.json` file in a temporary folder that the backend's configuration loader reads (never through a settings argument); `owner` and `guest` sessions
+-- When: `owner` creates a graph of kind `plan` (unknown), of kind `nonsense`, of kind `strict`, of kind `workflow` and of kind `context`; route 1 is read as `owner` and as `guest` with no options, then with `char_limit_ctx_name` 20 and `graph_id_max_chars` 20; the backend is started with `char_limit_ctx_name` 5, 9, 0, -1, `"many"` and 10, and with `graph_id_max_chars` 9
++- When: `owner` creates a graph of kind `plan` (unknown), of kind `nonsense`, of kind `strict`, of kind `workflow` and of kind `context`; route 1 is read as `owner` and as `guest` with no options, then with `char_limit_ctx_name` 20 and `graph_id_max_chars` 20; the backend is started with `char_limit_ctx_name` 5, 9, 0, -1, `"many"` and 10, and with `graph_id_max_chars` 9, 80 and 81
+ - Then: `plan` and `nonsense` are 422 `unknown_kind` with the kind; `strict` is 422 `rules_broken` with the rule `needs_a_step` and the graph does not exist; `workflow` is 200 (the three rules `step_identity`, `connection_endpoints` and `cycle` hold on no steps) and `context` is 200
+ - And: route 1 answers `limits.label_chars` 50 with no options and 20 with the option at 20, for `owner` and for `guest`; with the ID limit at 20 a 20-character ID is created and a 21-character one is 422 `invalid`
+-- And: the backend does not start with the values 5, 9, 0, -1 and `"many"` for the label limit nor with 9 for the ID limit, each message names its option; it starts with 10
++- And: the backend does not start with the values 5, 9, 0, -1 and `"many"` for the label limit nor with 9 or 81 for the ID limit, each message names its option; it starts with 10, and with 80 for the ID limit
+ 
+ ### TC-GA-213 – New graph button and form
+ - Verifies: REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223
+@@ -368,6 +368,7 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the
+ - When: the owner opens the graph list, clicks "New graph", submits the form with an empty ID, then with ID `tester1` and kind `context`, then again with `cp2.multi` and kind `workflow`, then with the kind `strict` forced into the request by the mock
+ - Then: the button is beside the list; for the guest no such button exists; the kind choice lists exactly `workflow` and `context`; the empty ID sends no request and says that an ID is needed; the `tester1` request is one POST with body `{"id": "tester1", "kind": "context"}` (a description only when typed), after the 200 the list holds `tester1`, it is selected and the picture is empty
+ - And: for `cp2.multi` the form says that a graph with this ID exists, ID and kind stay filled, and the store holds `cp2.multi` as before; for `strict` the form shows the rule's text and nothing is created
++- And (Firefox at 1280 x 800, the real backend, a list longer than its area; A-412): the owner makes `zz.new` of kind `context`; it is the open graph and its entry lies inside the visible part of the list; for the guest the button is not visible
+ 
+ ### TC-GA-214 – Name, state, relation and ID on the picture
+ - Verifies: REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/threat-model.md b/specs/mia/goals/G-V4.CTXQUALITY/threat-model.md
+index f5ec7c7..980dc0d 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/threat-model.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/threat-model.md
+@@ -6,7 +6,7 @@ Sign with: M-x requirement-sign
+ 
+ **Status:** Approved
+ 
+-Slice S1 adds one trust boundary: review outputs read by the judge. Slice S1a adds one: PDFs read by Docling (TB-reader, THR-022, A-347). The boundaries of S2 (TB-source: documents read by the new reader, the proposal passes and the scoring) are added with S2's requirements; THR-014 to 016 of G-V4.BUILDER already cover today's builder. These entries move into `specs/mia/threat-model.md` at the merge, as BUILDER's did.
++Slice S1 adds one trust boundary: review outputs read by the judge. Slice S1a adds one: PDFs read by Docling (TB-reader, THR-022, A-347). Slice S1b adds a write route to TB-edit (THR-023, A-412). The boundaries of S2 (TB-source: documents read by the new reader, the proposal passes and the scoring) are added with S2's requirements; THR-014 to 016 of G-V4.BUILDER already cover today's builder. These entries move into `specs/mia/threat-model.md` at the merge, as BUILDER's did.
+ 
+ How to read it: the judge steps have no tools and write nothing; code writes the report (REQ-CTQ-015). The damage of an attack is therefore a wrong outcome: a "better" that keeps a worse builder (TLS: cost "high"), or a "worse" that drops a better one. The owner's sample of 20 verdicts per comparison is the last check (REQ-CTQ-024 to 027).
+ 
+@@ -65,6 +65,15 @@ How to read it: the judge steps have no tools and write nothing; code writes the
+ - Residual risk: the container is weaker than the sandbox of pdftotext (shared kernel; one long-running service, so a compromised reader sees later documents). The internal network works both ways: a compromised reader can call mia on port 8585, which has no login in the default configuration (accounts_enabled false) and itself reaches the internet. A Docling started by hand (MIA_DOCLING_URL, default localhost:5001) has none of these limits
+ - Status: Draft
+ 
++### THR-023 – The create route is misused to fill or break the store (slice S1b)
++- Boundary: TB-edit
++- Category: broken access control; LLM10 Unbounded consumption (no model is involved)
++- Impact: another account or a foreign page makes graphs in the owner's name, an ID becomes a path outside the store's folder or a file name that cannot be written, or a text the store cannot write ends in a server error
++- Mitigation: REQ-API-108 (login, owner and Origin are checked before the body), REQ-API-107 (a safe character set and a length limit; "." and ".." refused), REQ-API-111 (the limit is at most 80, so the names of the graph and of its record of changes fit), IF-102 v11 (a NUL or a lone surrogate is refused, nothing is stored), REQ-API-106 (an ID in use is refused, also for two requests at once), REQ-GA-223 and REQ-GA-029 (names and refusals are shown as text)
++- Red-team cases: none with a model; checked by TC-API-104, TC-API-105, TC-IF-104-36 to 38 and TC-IF-102-013
++- Residual risk: the owner's own session can make any number of graphs (no rate limit; the owner is trusted, CON-6), and the store refuses deletes; two server processes on one files store can still both create one ID
++- Status: Draft
++
+ ## Out of scope
+ - Copyright of the recorded corpus: the texts never enter the repository (REQ-CTQ-002, DEP-6); sharing is owner only (TLS 3.6). Privacy-only risks are ranked low for personal use (owner, earlier decision).
+ - A dishonest owner rating: the owner is trusted (CON-6); corrections are kept with their date (REQ-CTQ-026).
+diff --git a/specs/mia/test-spec.md b/specs/mia/test-spec.md
+index fa98687..c706c2d 100644
+--- a/specs/mia/test-spec.md
++++ b/specs/mia/test-spec.md
+@@ -112,6 +112,7 @@ Setup and expected result are in the docstring of each test (the golden examples
+ | TC-IF-102-09 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | golden 4 (A-59): a delete is told to the subscribers with version None; a refused delete tells nothing. | exact |
+ | TC-IF-102-10 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | golden 5 (A-59, D-162): categories() gives the four vote categories in their order; a vote of each is stored. | exact |
+ | TC-IF-102-11 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | A-65 (D-168): a NUL character, a number that is not finite and an id that is not text are refused with invalid/schema; nothing is stored. | exact |
++| TC-IF-102-013 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | v11 (A-412): a lone surrogate in a text, a key or the id is refused with invalid/schema and nothing is stored; a whole character beyond U+FFFF is kept. | exact |
+ | TC-IF-103-01 | IF-103 | Contract | 1 (mock) and 2 (real) | golden 1: message, model and token counts. | exact |
+ | TC-IF-103-02 | IF-103 | Contract | 1 (mock) and 2 (real) | a JSON text or a dict that has the required keys is returned as a dict. | exact |
+ | TC-IF-103-03 | IF-103 | Contract | 1 (mock) and 2 (real) | golden 2: text that is not JSON and JSON that lacks a required key are bad_output with the raw reply in detail. | exact |
+diff --git a/tests/acceptance/contract/test_if_102_v11_storage.py b/tests/acceptance/contract/test_if_102_v11_storage.py
+new file mode 100644
+index 0000000..f1e906d
+--- /dev/null
++++ b/tests/acceptance/contract/test_if_102_v11_storage.py
+@@ -0,0 +1,41 @@
++"""IF-102 v11 (A-412): what v11 adds to the storage interface, on the mock and on the real provider (files, PostgreSQL). The suite of the earlier
++versions, test_if_102_storage.py, is unchanged and keeps passing (TC-GTB-045 compares it with goal/v4).
++Protected after the Plan gate. Run with: python tests/acceptance/contract/test_if_102_v11_storage.py"""
++import os
++import sys
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++HELPERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "helpers")
++sys.path.insert(0, HELPERS)
++
++from contract import contract, each_provider  # noqa: E402
++from markers import mark                      # noqa: E402
++from errors import StorageError               # noqa: E402
++
++IF = "IF-102"
++
++
++@contract
++class StorageV11(unittest.TestCase):
++    @mark.req("IF-102", "REQ-DB-004")
++    @each_provider(IF)
++    def test_a_lone_surrogate_is_refused_and_a_whole_character_kept(self, store):
++        """TC-IF-102-013 (A-412): half a surrogate pair in a text, a key or the id is refused with invalid/schema; a whole character beyond U+FFFF is kept.
++        Example: put("memos", "m", {"text": "a\\ud800b"}, "anna") -> StorageError("invalid", rule="schema"), ids("memos") stays []; {"text": "\\U0001f600"} -> version 1."""
++        # Given: a lone surrogate in a text, deep in the document, in a key and in the id
++        calls = [lambda: store.put("memos", "m", {"text": "a\ud800b"}, "anna"), lambda: store.put("memos", "m", {"text": "a", "n": [{"x": "\udfff"}]}, "anna"),
++                 lambda: store.put("memos", "m", {"text": "a", "\udc00": 1}, "anna"), lambda: store.put("memos", "\ud800", {"text": "a"}, "anna")]
++        # When / Then: each is refused with the rule schema, and nothing is stored
++        for call in calls:
++            with self.assertRaises(StorageError) as caught:
++                call()
++            self.assertEqual((caught.exception.code, caught.exception.rule), ("invalid", "schema"))
++        self.assertEqual(store.ids("memos"), [])
++        # And a whole character beyond U+FFFF is no lone surrogate
++        self.assertEqual(store.put("memos", "m", {"text": "\U0001f600 \u00e4"}, "anna"), {"version": 1})
++        self.assertEqual(store.get("memos", "m")["doc"], {"text": "\U0001f600 \u00e4"})
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/acceptance/test_create_backend.py b/tests/acceptance/test_create_backend.py
+index c3c74f8..54c50a1 100644
+--- a/tests/acceptance/test_create_backend.py
++++ b/tests/acceptance/test_create_backend.py
+@@ -272,9 +272,9 @@ class KindsRulesAndOptions(unittest.TestCase):
+ 
+     @mark.req("REQ-API-111")
+     def test_TC_API_105_a_wrong_option_stops_the_start_and_names_the_option(self):
+-        """TC-API-105 (start): a label limit of 5, 9, 0, -1 or "many" and an ID limit of 9 stop the start, the message names the option; 10 starts.
++        """TC-API-105 (start): a label limit of 5, 9, 0, -1 or "many" and an ID limit of 9 or 81 stop the start, the message names the option; 10 starts, and 80 for the ID limit.
+         Example: char_limit_ctx_name 9 -> the start fails with a message naming char_limit_ctx_name; 10 -> started."""
+-        refused = [(LABEL_OPTION, v) for v in (5, 9, 0, -1, "many")] + [(ID_OPTION, 9)]
++        refused = [(LABEL_OPTION, v) for v in (5, 9, 0, -1, "many")] + [(ID_OPTION, v) for v in (9, 81)]
+         for option, value in refused:
+             with self.subTest(option=option, value=value):
+                 # Given a setup_cfg.json with the wrong value, when the web application is started (imported)
+@@ -282,10 +282,10 @@ class KindsRulesAndOptions(unittest.TestCase):
+                 # Then the start is refused and the message names the option
+                 self.assertNotEqual(done.returncode, 0, "the start was not refused for %s=%r" % (option, value))
+                 self.assertIn(option, done.stderr)
+-        for option in (LABEL_OPTION, ID_OPTION):
+-            with self.subTest(option=option, value=10):
+-                # And the smallest allowed value, 10, starts
+-                done = probe.WebAppProbe.run(checkout(**{option: 10}), "print('started')")
++        for option, value in ((LABEL_OPTION, 10), (ID_OPTION, 10), (ID_OPTION, 80)):
++            with self.subTest(option=option, value=value):
++                # And the smallest allowed value, 10, starts, as does the largest ID limit, 80
++                done = probe.WebAppProbe.run(checkout(**{option: value}), "print('started')")
+                 self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+ 
+ 
+diff --git a/tests/acceptance/test_editplus_browser.py b/tests/acceptance/test_editplus_browser.py
+index 82b305d..d12cccf 100644
+--- a/tests/acceptance/test_editplus_browser.py
++++ b/tests/acceptance/test_editplus_browser.py
+@@ -112,7 +112,12 @@ class EditPlusBrowserCheck(unittest.TestCase):
+ 
+     def open(self, page, graph_id):
+         page.click('[data-graph-id="%s"]' % graph_id)
+-        page.wait_for_function("() => window.graphViewTest && window.graphViewTest.settled === true", timeout=STEP)
++        self.opened(page, graph_id)
++
++    def opened(self, page, graph_id):
++        """waits until `graph_id` is the open graph and its picture has settled: `settled` alone is still true from the graph before (A-412)"""
++        page.wait_for_function("""(id) => document.querySelector(`[data-graph-id="${id}"]`)?.getAttribute('aria-current') === 'true'
++            && window.graphViewTest?.settled === true""", arg=graph_id, timeout=STEP)
+ 
+     def hook(self, page, call):
+         return page.evaluate("() => window.graphViewTest.%s" % call)
+diff --git a/tests/acceptance/test_graph_ctxquality_browser.py b/tests/acceptance/test_graph_ctxquality_browser.py
+index 4c6afbb..5e3f39f 100644
+--- a/tests/acceptance/test_graph_ctxquality_browser.py
++++ b/tests/acceptance/test_graph_ctxquality_browser.py
+@@ -1,5 +1,5 @@
+ """
+-Browser checks of G-V4.CTXQUALITY slice S1b (level browser, stage 2): TC-GA-215 and TC-GA-216 of specs/mia/goals/G-V4.CTXQUALITY/test-spec.md, under
++Browser checks of G-V4.CTXQUALITY slice S1b (level browser, stage 2): TC-GA-215, TC-GA-216 and the browser part of TC-GA-213 (A-412) of specs/mia/goals/G-V4.CTXQUALITY/test-spec.md, under
+ TR-CTQ-019 (pixel moves within 2 px), TR-CTQ-020 (the real backend on a throw-away store), TR-CTQ-022 (Firefox of Playwright 1.64.1, headless, scale 1, en-US;
+ TC-GA-215 at 1500 x 900 as EDIT's TC-GA-054, TC-GA-216 at 1280 x 800 as VIEW's TC-GA-033; every wait is on page state, no fixed sleep) and TR-CTQ-025.
+ Written in the red-test step as amendment A-406. The page and the server are VIEW's helper unchanged (tests/helpers/graph_view_server.py: real provider and
+@@ -116,7 +116,12 @@ class Page:
+ 
+     def open(self, page, graph_id):
+         page.click('[data-graph-id="%s"]' % graph_id)
+-        page.wait_for_function("() => window.graphViewTest && window.graphViewTest.settled === true", timeout=STEP)
++        self.opened(page, graph_id)
++
++    def opened(self, page, graph_id):
++        """waits until `graph_id` is the open graph and its picture has settled: `settled` alone is still true from the graph before (A-412)"""
++        page.wait_for_function("""(id) => document.querySelector(`[data-graph-id="${id}"]`)?.getAttribute('aria-current') === 'true'
++            && window.graphViewTest?.settled === true""", arg=graph_id, timeout=STEP)
+ 
+     def view(self, page, call):
+         return page.evaluate("() => window.graphViewTest.%s" % call)
+@@ -309,5 +314,41 @@ class LaterLines(Page, unittest.TestCase):
+             self.assertIsNone(re.search(r"\b(EDIT|REPLAY)\b|G-V4\.(EDIT|REPLAY)|comes? with", text), "%s names a later subgoal: %r" % (name, text.strip()[:200]))
+ 
+ 
++class NewGraph(Page, unittest.TestCase):
++    viewport = VIEWPORT_FRAME
++
++    @mark.req("REQ-GA-212", "REQ-GA-213", "REQ-GA-214")
++    def test_TC_GA_213_a_new_graph_is_made_opened_and_in_view_in_firefox(self):
++        """TC-GA-213 (browser part): the owner's "New graph" makes a graph, opens it and brings its entry into the visible part of the list; ben has no button.
++        Example: ID zz.new, kind context, at 1280 x 800 with a list longer than its area -> 200, zz.new is the open graph, its entry inside the list's area."""
++        # Given a guest's page, then there is no usable button
++        self.assertFalse(self.page("ben").locator("#new-graph").is_visible(), "ben sees New graph")
++        # Given the owner's page
++        page = self.page()
++        self.need(page, "#new-graph", "visible").click()
++        # When the owner fills in the form and creates the graph
++        self.need(page, "[data-new-field=id]", "visible").fill("zz.new")
++        page.wait_for_selector("[data-new-field=kind] option[value=context]", state="attached")
++        page.locator("[data-new-field=kind]").select_option("context")
++        with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/api/v2/graphs")) as answer:
++            page.click("#new-graph-create")
++        self.assertEqual(answer.value.status, 200)
++        # Then it is the open graph and the form is closed
++        page.wait_for_function("() => document.querySelector('[data-graph-id=\"zz.new\"]')?.getAttribute('aria-current') === 'true'", timeout=STEP)
++        page.wait_for_selector("form[data-new-graph]", state="hidden")
++        # And its entry is in the visible part of a list that has to scroll
++        where = """() => { const e = document.querySelector('[data-graph-id="zz.new"]'); let s = e.parentElement;
++            while (s && s.scrollHeight <= s.clientHeight + 1) s = s.parentElement;
++            const a = e.getBoundingClientRect(), b = s?.getBoundingClientRect();
++            return { scrolls: Boolean(s?.closest('[data-area=graph-list]')), top: a.top - b?.top, bottom: b?.bottom - a.bottom }; }"""
++        try:
++            page.wait_for_function("() => { const p = (%s)(); return p.top >= -1 && p.bottom >= -1; }" % where, timeout=HOOK)
++        except _timeout:
++            pass                                     # the assertions that follow name the place
++        place = page.evaluate(where)
++        self.assertTrue(place["scrolls"], "the list does not scroll, the check says nothing: %s" % place)
++        self.assertGreaterEqual(min(place["top"], place["bottom"]), -1, "zz.new is outside the visible part of the list: %s" % place)
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/helpers/mocks/if_102_storage.py b/tests/helpers/mocks/if_102_storage.py
+index 1f199cb..8615bb7 100644
+--- a/tests/helpers/mocks/if_102_storage.py
++++ b/tests/helpers/mocks/if_102_storage.py
+@@ -17,7 +17,7 @@ VALIDATED = ("workflows",)                       # graph rules are checked on wr
+ 
+ 
+ def _unstorable(record_id, doc):
+-    """What IF-102 v3 refuses with invalid/schema (A-65): an id that is not text, a NUL character in a text, a number that is not finite."""
++    """What IF-102 v3 refuses with invalid/schema (A-65): an id that is not text, a NUL character or (v11, A-412) a lone surrogate in a text, a number that is not finite."""
+     if not isinstance(record_id, str):
+         return "an id that is not text"
+     stack = [record_id, doc]
+@@ -25,6 +25,8 @@ def _unstorable(record_id, doc):
+         value = stack.pop()
+         if isinstance(value, str) and "\x00" in value:
+             return "a NUL character"
++        if isinstance(value, str) and any("\ud800" <= c <= "\udfff" for c in value):
++            return "a lone surrogate"
+         if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
+             return "a number that is not finite"
+         if isinstance(value, dict):
+diff --git a/tools/contract_postgres.sh b/tools/contract_postgres.sh
+index 32e91ce..dfd2925 100755
+--- a/tools/contract_postgres.sh
++++ b/tools/contract_postgres.sh
+@@ -27,5 +27,5 @@ run_suite() {
+     if printf '%s\n' "$OUT" | grep -q "skipped"; then echo "a test was skipped: the suite did not run on PostgreSQL"; exit 1; fi
+ }
+ 
+-run_suite -m unittest discover -s tests/acceptance/contract -p "test_if_102_storage.py" -k _real
++run_suite -m unittest discover -s tests/acceptance/contract -p "test_if_102*_storage.py" -k _real
+ run_suite tests/acceptance/contract/test_if_411_database_server.py

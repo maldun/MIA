@@ -62,6 +62,14 @@
 - **Master merged (`50278285`, 2026-12-30, asked for by the owner):** 9 commits, one conflict, resolved as noted above. Quick config and deploy modules, 63 with a limit of 80 s each: 62 OK, `test_mock_server_isolation.py` cut off by the limit (again at 90 s, two of three tests done; then stopped at the owner's word), so **no result on the merge**; it was OK in the full run before the merge. Core version and model check OK. `test_deploy_current.py` and `test_delivery_on_stack.py` were not run on the merge; both were OK before it.
 - **The three open checks on the merge, 2026-12-31 (commit `9927890f`, venv `mia312` with core `b753f19`, feedback):** `test_mock_server_isolation.py` 3 of 3 OK (17 s), `test_deploy_current.py` 3 of 3 OK (170 s), `test_delivery_on_stack.py` 6 of 6 OK (56 s), nothing skipped; none of the runs left a container behind. All 63 quick modules and both stack tests are now OK on the merge.
 
+- **Findings of Verify S1b, 2026-12-31 (`verification-report-s1b.md`, D-1090), each with a failing test first:**
+  - F-03: `viewer.js` draws a playback with the relation labels, a changed connection as "relation · changed" (`drawPlayed` has `playback`); a comparison is as before. Same cause, also fixed: "Reset to layers" during either drew the picture without marks. `graph-labels.test.mjs`.
+  - F-09: `new-graph.js` scrolls the entry of the new graph into the list's visible part. `graph-new-form.test.mjs`; in Firefox with A-412.
+  - F-01: `config.py` refuses `graph_id_max_chars` above 80. Measured on the files store: at 83 the graph is stored and its record of changes is lost without an error, at 84 the graph itself fails. `test_config_local.py`.
+  - F-02, core: `storage.py` refuses a lone surrogate as it refuses a NUL, for every write; the create route answers 422 `refused`. `tests/test_graph_create.py` of the core. Core tests 49 of 49 files OK, quality gate clean.
+  - F-04, F-05, F-08 and the texts of the changed requirements: A-412, proposed. Controls: the Firefox case fails without the scroll fix; TC-GA-163 with a read delayed by 800 ms fails with the old wait and passes with the new one.
+  - Open: the browser modules of VIEW, EDIT and CONTEXT open a graph with a wait of the same kind; no failure is known, not changed. After A-412 is installed the requirement block of the model has to be made again.
+
 ## Eval runs (dev, real model)
 
 | Date | Check | Versions | Pin | Result |
