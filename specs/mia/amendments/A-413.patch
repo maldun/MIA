@@ -1,0 +1,235 @@
+diff --git a/contracts/IF-102-storage-interface.md b/contracts/IF-102-storage-interface.md
+index 5fb99b55..7444c7dc 100644
+--- a/contracts/IF-102-storage-interface.md
++++ b/contracts/IF-102-storage-interface.md
+@@ -1,6 +1,6 @@
+-# IF-102 – Storage interface, v11
++# IF-102 – Storage interface, v12
+ 
+-Owner (provider): N-3 Database (after G-V4.KOKORO: the storage layer of the core)   Consumers: N-2 Backend, and every agent built on the core (v10)   Decided by: N-0   Mock complexity: 2 (in-memory fake)   Suite: `tests/acceptance/contract/test_if_102_storage.py`, v11 `tests/acceptance/contract/test_if_102_v11_storage.py`
++Owner (provider): N-3 Database (after G-V4.KOKORO: the storage layer of the core)   Consumers: N-2 Backend, and every agent built on the core (v10)   Decided by: N-0   Mock complexity: 2 (in-memory fake)   Suite: `tests/acceptance/contract/test_if_102_storage.py`, v11 and v12 `tests/acceptance/contract/test_if_102_v11_storage.py`
+ 
+ The only door to the shared state. Python calls on a storage client (the real one is the Storage layer on files or on PostgreSQL).
+ 
+@@ -29,11 +29,12 @@ Tables: the tables of IF-301 (`workflows`, `context_graphs`, **[v9]** and the re
+ | Condition | Signal | What the consumer may rely on afterwards |
+ |---|---|---|
+ | unknown table | `StorageError("unknown_table")` | nothing changed |
+-| unknown id or version | `not_found` | nothing changed |
++| unknown id or version; **[v12]** also an id no record can have (the two rows on `invalid`/`schema`), in `get`, `history` and `delete` | `not_found` | nothing changed |
+ | `expected_version` differs from the current version | `conflict` with `detail.current` | nothing changed |
+ | delete on a table that is not deletable | `immutable` | nothing changed |
+ | a workflow breaks a graph rule | `invalid` with `rule` in `node_identity`, `adjacent_data_nodes`, `adjacent_process_nodes`, `session_stopping_criterion`, `cycle` (detail: the cycle as ids) | nothing stored, no version consumed |
+ | a text with a NUL character or a lone surrogate (U+D800 to U+DFFF; in the document, its keys or the id), a number that is not finite (NaN, inf) or an id that is not text (A-65) | `invalid` with `rule` `schema` | nothing stored, no version consumed |
++| **[v12]** an id whose percent-encoded form (`urllib.parse.quote(id, safe="")`) is longer than 250 characters | `invalid` with `rule` `schema` | nothing stored, no version consumed; the same on every backend |
+ 
+ ## Bounds
+ | Quantity | Bound | Source |
+@@ -63,3 +64,4 @@ Tables: the tables of IF-301 (`workflows`, `context_graphs`, **[v9]** and the re
+ | v9 | 2026-11-22 | text only: the table list names the record tables of IF-301 (`graphs`, `graph_nodes`, `graph_edges`, `context_nodes`, `context_edges`, `skills`), which the storage layer has served since IF-301 v2 and v3 (`table_definitions()`); no new operation, no change of behaviour, the suite is unchanged (G-V4.GRAPHSTORE.TRANSFER survey; owner 2026-11-22, D-464) | A-186 |
+ | v10 | 2026-12-13 | built with the agent's table sets, categories from the registered sets, name spaces per agent, own clock, no import of MIA; no new operation; the suite of IF-102 is unchanged, the new behaviour is checked by TC-IF-407-01 to 04 and TC-IF-411-03 (G-V4.KOKORO; owner 2026-12-13) | A-321 |
+ | v11 | 2026-12-31 | a text with a lone surrogate is refused with `invalid`/`schema` like a NUL: no backend can write it, and the files store raised an encoding error (a 500 of the create route); no new operation; TC-IF-102-013 in `test_if_102_v11_storage.py`, the suite of the earlier versions is unchanged | A-412 |
++| v12 | 2026-12-31 | an id too long for the name of a file (255 bytes with `.json`) is refused with `invalid`/`schema` on every backend: the files store raised an operating system error (a 500 of the save route) after a part of the graph was written; reading an id no record can have is `not_found`, not an encoding error; no new operation; TC-IF-102-014 | A-413 |
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/requirements.md b/specs/mia/goals/G-V4.CTXQUALITY/requirements.md
+index 39d55228..b07d5ca5 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/requirements.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/requirements.md
+@@ -933,15 +933,15 @@ The owner decided on 2026-12-20 that the improved search and reading become step
+ ### REQ-GA-214 – After creating: the graph is opened
+ - Level: low   Subject: GraphApp   Node: N-5
+ - Group: NG
+-- Text: When the create route answers 200, GraphApp shall refresh the graph list, open the new graph and bring its entry into the visible part of the list.
++- Text: When the create route answers 200, GraphApp shall empty the filter of the graph list, refresh the list, open the new graph and bring its entry into the visible part of the list.
+ - Rationale: FB-024: the owner can go straight to "Build from file" in the editor of the new graph (D-534 (4))
+ - Parent: FB-024
+ - Priority: Should
+ - Verification method: Test
+-- Acceptance criterion: creating tester1 lists it, selects it and draws the empty picture; in Firefox at 1280 x 800 with a list longer than its area the entry lies inside the area (exact)
++- Acceptance criterion: creating tester1 lists it, selects it and draws the empty picture; in Firefox at 1280 x 800 with a list longer than its area the entry lies inside the area, also when a filter that does not match tester1 was typed before (exact)
+ - Verified by: TC-GA-213
+ - Status: Approved
+-- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29; text changed by A-412 on 2026-12-31 (Verify S1b)
++- History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-024); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29; text changed by A-412 on 2026-12-31 (Verify S1b); text changed by A-413 on 2026-12-31 (Verify S1b, F-14)
+ 
+ ### REQ-GA-223 – A refusal is said in the form
+ - Level: low   Subject: GraphApp   Node: N-5
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md b/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md
+index 1e3471d1..64bf1e86 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md
+@@ -290,6 +290,18 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
+ - Status: Approved
+ - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
+ 
++### TR-CTQ-027 – The IF-102 v11 and v12 cases on every backend
++- Applies to: TC-IF-102-013, TC-IF-102-014
++- Requirement: IF-102, REQ-API-107, REQ-API-111
++- Group: setup
++- Kind: setup
++- Text: Each case shall run on the mock, on the real provider on a throw-away files store and on a throw-away PostgreSQL 16 database; the case shall fail on the files store of the core commit before its fix.
++- Rationale: both faults were seen on the files store only; the mock and PostgreSQL took the texts, so one backend alone does not show that they are alike
++- Credibility aspect: stand-in fidelity
++- Verified by: the three variants of each case and a run on the earlier core commit in Verify
++- Status: Draft
++- History: Verify S1b, 2026-12-31, new (A-413, F-15); Draft for the owner's review
++
+ ### TR-CTQ-026 – The IF-104 v4 contract suite on every side
+ - Applies to: TC-IF-104-36, TC-IF-104-37, TC-IF-104-38
+ - Requirement: REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-110, REQ-API-112
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md b/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md
+index ec19d703..344baf6f 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/test-spec.md
+@@ -368,7 +368,7 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the
+ - When: the owner opens the graph list, clicks "New graph", submits the form with an empty ID, then with ID `tester1` and kind `context`, then again with `cp2.multi` and kind `workflow`, then with the kind `strict` forced into the request by the mock
+ - Then: the button is beside the list; for the guest no such button exists; the kind choice lists exactly `workflow` and `context`; the empty ID sends no request and says that an ID is needed; the `tester1` request is one POST with body `{"id": "tester1", "kind": "context"}` (a description only when typed), after the 200 the list holds `tester1`, it is selected and the picture is empty
+ - And: for `cp2.multi` the form says that a graph with this ID exists, ID and kind stay filled, and the store holds `cp2.multi` as before; for `strict` the form shows the rule's text and nothing is created
+-- And (Firefox at 1280 x 800, the real backend, a list longer than its area; A-412): the owner makes `zz.new` of kind `context`; it is the open graph and its entry lies inside the visible part of the list; for the guest the button is not visible
++- And (Firefox at 1280 x 800, the real backend, a list longer than its area; A-412, A-413): the owner types the filter `cp2`, then makes `zz.new` of kind `context`; the filter is empty, it is the open graph and its entry lies inside the visible part of the list; for the guest the button is not visible after the page has the answers on who is logged in
+ 
+ ### TC-GA-214 – Name, state, relation and ID on the picture
+ - Verifies: REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/threat-model.md b/specs/mia/goals/G-V4.CTXQUALITY/threat-model.md
+index 980dc0de..5b70ea77 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/threat-model.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/threat-model.md
+@@ -69,8 +69,8 @@ How to read it: the judge steps have no tools and write nothing; code writes the
+ - Boundary: TB-edit
+ - Category: broken access control; LLM10 Unbounded consumption (no model is involved)
+ - Impact: another account or a foreign page makes graphs in the owner's name, an ID becomes a path outside the store's folder or a file name that cannot be written, or a text the store cannot write ends in a server error
+-- Mitigation: REQ-API-108 (login, owner and Origin are checked before the body), REQ-API-107 (a safe character set and a length limit; "." and ".." refused), REQ-API-111 (the limit is at most 80, so the names of the graph and of its record of changes fit), IF-102 v11 (a NUL or a lone surrogate is refused, nothing is stored), REQ-API-106 (an ID in use is refused, also for two requests at once), REQ-GA-223 and REQ-GA-029 (names and refusals are shown as text)
+-- Red-team cases: none with a model; checked by TC-API-104, TC-API-105, TC-IF-104-36 to 38 and TC-IF-102-013
++- Mitigation: REQ-API-108 (login, owner and Origin are checked before the body), REQ-API-107 (a safe character set and a length limit; "." and ".." refused), REQ-API-111 (the limit is at most 80, so the names of the graph and of its record of changes fit), IF-102 v12 (a NUL, a lone surrogate or an ID too long for a file name is refused; a graph with one is refused before any of its records is written), REQ-API-106 (an ID in use is refused, also for two requests at once), REQ-GA-223 and REQ-GA-029 (names and refusals are shown as text)
++- Red-team cases: none with a model; checked by TC-API-104, TC-API-105, TC-IF-104-36 to 38, TC-IF-102-013 and TC-IF-102-014
+ - Residual risk: the owner's own session can make any number of graphs (no rate limit; the owner is trusted, CON-6), and the store refuses deletes; two server processes on one files store can still both create one ID
+ - Status: Draft
+ 
+diff --git a/specs/mia/test-spec.md b/specs/mia/test-spec.md
+index c706c2d6..b7f9384f 100644
+--- a/specs/mia/test-spec.md
++++ b/specs/mia/test-spec.md
+@@ -113,6 +113,7 @@ Setup and expected result are in the docstring of each test (the golden examples
+ | TC-IF-102-10 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | golden 5 (A-59, D-162): categories() gives the four vote categories in their order; a vote of each is stored. | exact |
+ | TC-IF-102-11 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | A-65 (D-168): a NUL character, a number that is not finite and an id that is not text are refused with invalid/schema; nothing is stored. | exact |
+ | TC-IF-102-013 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | v11 (A-412): a lone surrogate in a text, a key or the id is refused with invalid/schema and nothing is stored; a whole character beyond U+FFFF is kept. | exact |
++| TC-IF-102-014 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | v12 (A-413): an id of 250 percent-encoded characters is kept, a longer one is refused with invalid/schema and nothing is stored; get, history and delete of an id no record can have are not_found. | exact |
+ | TC-IF-103-01 | IF-103 | Contract | 1 (mock) and 2 (real) | golden 1: message, model and token counts. | exact |
+ | TC-IF-103-02 | IF-103 | Contract | 1 (mock) and 2 (real) | a JSON text or a dict that has the required keys is returned as a dict. | exact |
+ | TC-IF-103-03 | IF-103 | Contract | 1 (mock) and 2 (real) | golden 2: text that is not JSON and JSON that lacks a required key are bad_output with the raw reply in detail. | exact |
+diff --git a/tests/acceptance/contract/test_if_102_v11_storage.py b/tests/acceptance/contract/test_if_102_v11_storage.py
+index f1e906d3..826b268b 100644
+--- a/tests/acceptance/contract/test_if_102_v11_storage.py
++++ b/tests/acceptance/contract/test_if_102_v11_storage.py
+@@ -1,4 +1,4 @@
+-"""IF-102 v11 (A-412): what v11 adds to the storage interface, on the mock and on the real provider (files, PostgreSQL). The suite of the earlier
++"""IF-102 v11 (A-412) and v12 (A-413): what they add to the storage interface, on the mock and on the real provider (files, PostgreSQL). The suite of the earlier
+ versions, test_if_102_storage.py, is unchanged and keeps passing (TC-GTB-045 compares it with goal/v4).
+ Protected after the Plan gate. Run with: python tests/acceptance/contract/test_if_102_v11_storage.py"""
+ import os
+@@ -36,6 +36,31 @@ class StorageV11(unittest.TestCase):
+         self.assertEqual(store.put("memos", "m", {"text": "\U0001f600 \u00e4"}, "anna"), {"version": 1})
+         self.assertEqual(store.get("memos", "m")["doc"], {"text": "\U0001f600 \u00e4"})
+ 
++    @mark.req("IF-102", "REQ-DB-004")
++    @each_provider(IF)
++    def test_an_id_too_long_for_a_file_name_is_refused_on_every_backend(self, store):
++        """TC-IF-102-014 (A-413): an id of 250 percent-encoded characters is kept, one more is refused with invalid/schema; reading an id no record can have is not_found.
++        Example: put("memos", "a" * 251, {"text": "a"}, "anna") -> StorageError("invalid", rule="schema"); get("memos", "\\ud800") -> StorageError("not_found")."""
++        # Given: ids of letters (one character each), of colons (three each) and of u umlauts (six each), at the limit and one longer
++        pairs = [("a" * 250, "a" * 251), (":" * 83, ":" * 84), ("\u00fc" * 41, "\u00fc" * 42)]
++        for kept, refused in pairs:
++            with self.subTest(kept=kept[:1]):
++                # When the longest id is written, then it is version 1 and reads back
++                self.assertEqual(store.put("memos", kept, {"text": "a"}, "anna"), {"version": 1})
++                self.assertEqual(store.get("memos", kept)["id"], kept)
++                # When one character more is written, then it is refused with the rule schema
++                with self.assertRaises(StorageError) as caught:
++                    store.put("memos", refused, {"text": "a"}, "anna")
++                self.assertEqual((caught.exception.code, caught.exception.rule), ("invalid", "schema"))
++        # And only the ids at the limit are stored
++        self.assertEqual(store.ids("memos"), sorted(kept for kept, _ in pairs))
++        # And no read and no delete of an id no record can have raises anything but not_found
++        for record_id in ("a" * 251, "\ud800"):
++            for call in (lambda: store.get("memos", record_id), lambda: store.history("memos", record_id), lambda: store.delete("memos", record_id, "anna")):
++                with self.assertRaises(StorageError) as caught:
++                    call()
++                self.assertEqual(caught.exception.code, "not_found")
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/acceptance/test_graph_ctxquality_browser.py b/tests/acceptance/test_graph_ctxquality_browser.py
+index 5e3f39f9..5a2d0d5d 100644
+--- a/tests/acceptance/test_graph_ctxquality_browser.py
++++ b/tests/acceptance/test_graph_ctxquality_browser.py
+@@ -1,5 +1,5 @@
+ """
+-Browser checks of G-V4.CTXQUALITY slice S1b (level browser, stage 2): TC-GA-215, TC-GA-216 and the browser part of TC-GA-213 (A-412) of specs/mia/goals/G-V4.CTXQUALITY/test-spec.md, under
++Browser checks of G-V4.CTXQUALITY slice S1b (level browser, stage 2): TC-GA-215, TC-GA-216 and the browser part of TC-GA-213 (A-412, A-413) of specs/mia/goals/G-V4.CTXQUALITY/test-spec.md, under
+ TR-CTQ-019 (pixel moves within 2 px), TR-CTQ-020 (the real backend on a throw-away store), TR-CTQ-022 (Firefox of Playwright 1.64.1, headless, scale 1, en-US;
+ TC-GA-215 at 1500 x 900 as EDIT's TC-GA-054, TC-GA-216 at 1280 x 800 as VIEW's TC-GA-033; every wait is on page state, no fixed sleep) and TR-CTQ-025.
+ Written in the red-test step as amendment A-406. The page and the server are VIEW's helper unchanged (tests/helpers/graph_view_server.py: real provider and
+@@ -320,12 +320,20 @@ class NewGraph(Page, unittest.TestCase):
+     @mark.req("REQ-GA-212", "REQ-GA-213", "REQ-GA-214")
+     def test_TC_GA_213_a_new_graph_is_made_opened_and_in_view_in_firefox(self):
+         """TC-GA-213 (browser part): the owner's "New graph" makes a graph, opens it and brings its entry into the visible part of the list; ben has no button.
+-        Example: ID zz.new, kind context, at 1280 x 800 with a list longer than its area -> 200, zz.new is the open graph, its entry inside the list's area."""
+-        # Given a guest's page, then there is no usable button
+-        self.assertFalse(self.page("ben").locator("#new-graph").is_visible(), "ben sees New graph")
++        Example: ID zz.new, kind context, at 1280 x 800 with a list longer than its area and the filter cp2 typed -> 200, filter empty, zz.new is the open graph, its entry inside the list's area."""
++        # Given a guest's page that has the answers on who is logged in (the viewer and the editor each ask; the editor makes the button after its answer)
++        guest = self.page("ben")
++        guest.wait_for_function("() => performance.getEntriesByType('resource').filter((e) => e.name.endsWith('/api/v2/me')).length >= 2", timeout=STEP)
++        guest.wait_for_selector("[data-graph-id]")
++        guest.evaluate("() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))")
++        # Then there is no usable button
++        self.assertFalse(guest.locator("#new-graph").is_visible(), "ben sees New graph")
+         # Given the owner's page
+         page = self.page()
+         self.need(page, "#new-graph", "visible").click()
++        # And a filter that does not match the new graph
++        page.wait_for_selector("[data-graph-id]")
++        page.fill("#graph-filter", "cp2")
+         # When the owner fills in the form and creates the graph
+         self.need(page, "[data-new-field=id]", "visible").fill("zz.new")
+         page.wait_for_selector("[data-new-field=kind] option[value=context]", state="attached")
+@@ -336,6 +344,8 @@ class NewGraph(Page, unittest.TestCase):
+         # Then it is the open graph and the form is closed
+         page.wait_for_function("() => document.querySelector('[data-graph-id=\"zz.new\"]')?.getAttribute('aria-current') === 'true'", timeout=STEP)
+         page.wait_for_selector("form[data-new-graph]", state="hidden")
++        # And the filter no longer hides it
++        self.assertEqual(page.locator("#graph-filter").input_value(), "")
+         # And its entry is in the visible part of a list that has to scroll
+         where = """() => { const e = document.querySelector('[data-graph-id="zz.new"]'); let s = e.parentElement;
+             while (s && s.scrollHeight <= s.clientHeight + 1) s = s.parentElement;
+diff --git a/tests/helpers/mocks/if_102_storage.py b/tests/helpers/mocks/if_102_storage.py
+index 8615bb70..c96f73c7 100644
+--- a/tests/helpers/mocks/if_102_storage.py
++++ b/tests/helpers/mocks/if_102_storage.py
+@@ -2,6 +2,7 @@
+ Complexity 2: an in-memory fake. It does not model transactions across tables, concurrent writers, backup or restore, and it refuses delete for
+ the graph tables only (the real layer follows the table definitions of IF-301 and IF-302). A delete is told to the subscribers with version None (A-59)."""
+ import copy
++from urllib.parse import quote
+ 
+ try:
+     from .errors import StorageError
+@@ -16,6 +17,9 @@ CATEGORIES = ("answer_quality", "reactions", "character_behaviour", "service")
+ VALIDATED = ("workflows",)                       # graph rules are checked on write (TB-edit, second line of defence)
+ 
+ 
++MAX_QUOTED_ID = 250                               # IF-102 v12 (A-413): the percent-encoded id and ".json" are a file name of at most 255 bytes
++
++
+ def _unstorable(record_id, doc):
+     """What IF-102 v3 refuses with invalid/schema (A-65): an id that is not text, a NUL character or (v11, A-412) a lone surrogate in a text, a number that is not finite."""
+     if not isinstance(record_id, str):
+@@ -34,6 +38,8 @@ def _unstorable(record_id, doc):
+             stack.extend(value.values())
+         elif isinstance(value, (list, tuple)):
+             stack.extend(value)
++    if len(quote(record_id, safe="")) > MAX_QUOTED_ID:
++        return "an id too long"
+     return None
+ 
+ 
