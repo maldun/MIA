@@ -268,7 +268,7 @@ Probe scripts and logs: `/tmp/claude-1000/s/637550305213/scratchpad/reverify/` (
 
 Proposed by: Claude Sonnet, 2027-01-01.
 
-Accepted by: –
+Accepted by: Mal'Dun Finsterschreck, 2027-01-01
 
 ### The findings of the re-verification
 
