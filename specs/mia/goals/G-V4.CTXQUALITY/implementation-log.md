@@ -85,7 +85,7 @@
   - 378 Python modules without browser or container OK (3441 tests, 41 skipped); `tests/js` 448 of 448; acceptance `.test.mjs` 139 pass, 36 skipped; `contract_postgres.sh` 14 and 3 OK.
   - 62 browser, container, stack and PostgreSQL modules with the image `localhost/mia:ctxq-b34b3126` (`latest` unchanged): all OK in the end. `test_build_script.py` was red only where the scratch clone had the image name replaced, OK with the original file. `test_page_requests.py`, `test_character_requests.py`, `test_frontend_delivery.py` first skipped: the stage script `tools/testing_stages.d/_common.sh` names `latest` too (its `MIA_IMAGE` or the name has to be set); OK after that.
   - `test_checkout_untouched.py`: red on its first run in a fresh clone (the two certificates, known), OK on the second.
-  - Skipped: TC-CGB-051 (real model run). **Not run: `test_delivery_on_stack.py`** (loads a model): since the start of the machine the Ollama server found no graphics card in time and computes on the CPU.
+  - Skipped: TC-CGB-051 (real model run). `test_delivery_on_stack.py` 6 of 6 OK (43 s), run after the owner had Ollama restarted: since the start of the machine it had found no graphics card in time and computed on the CPU; the model was unloaded after the run.
 
 ## Eval runs (dev, real model)
 
