@@ -46,3 +46,26 @@ Order: 01 → 02; 03; then 04, 05, 06, 07 (they share `drawing.js` and `app.js`:
 **Demonstrator after S1b:** in the page the owner makes a new graph of a chosen kind, sees names, states and relations on the picture, connects with Shift-drag, and no longer sees the "later" lines of EDIT and REPLAY.
 
 **Needs from the owner:** install A-400 to A-406 (A-407 after it is drafted) and tick G-V4's Joint amendments table; Status lines in Emacs; approval of this task cut; the answers to the open questions in `s1b-plan-notes.md`.
+
+## Slice S1: review comparison (N-4.3; draft by the agent, 2027-01-01)
+
+Requirements REQ-CTQ-001 to 033 (approved), measure HR-019 to HR-022, eval-spec `eval-spec.md`. Red tests staged in `red-tests/` (17 checks in `acceptance/test_review_comparison_runs.py`, `_judges.py`, `_decide.py`, helper `helpers/comparison_fixture.py`; the owner installs them with `red-tests/install-s1.sh`). They were checked against a throwaway reference implementation (all 17 pass; it is not in the repo), so they are satisfiable. Each task is test first by `mia-implementer` with a full brief, reviewed and committed by the main session. Real model runs only by the main session after `ListAgents`.
+
+Modules fixed by the red tests: `review_judges.py` (the judge steps; no file written, no network client, HR-011) and `review_comparison.py` (corpus, gold, runs, decision, sample, agreement, job), both at the repo root. Interfaces are in the docstrings of the test files.
+
+| Task | What | Requirements | Green when | Files it may touch | Depends on |
+|---|---|---|---|---|---|
+| T-S1-01 | Corpus and gold: `record_corpus`, `load_corpus`, `read_gold`, `Refused`, refusal of a graph or corpus holding the gold review | REQ-CTQ-001 to 006 | TC-CTQ-001 to 003 (`test_review_comparison_runs.py`, classes Corpus) | `review_comparison.py` | – |
+| T-S1-02 | Review runs: `Comparison` up to the review runs: one run per question and condition, the without condition, all runs before the first judge call, budget end | REQ-CTQ-007 to 010 | TC-CTQ-004 to 006 | `review_comparison.py` | T-S1-01, T-S1-03 (judge calls) |
+| T-S1-03 | Judge steps: schemas `coverage_verdict`, `pair_verdict` (library files), pin and options, quote check, data markers, no access | REQ-CTQ-011 to 016, 018 | TC-CTQ-007 to 010 (`test_review_comparison_judges.py`) | `review_judges.py`, schema files and skills of the two steps (version 1), `library/` entries | – |
+| T-S1-04 | Decision rule: `sign_test_p`, `decide`, the outcome per question in the record | REQ-CTQ-019 to 022 | TC-CTQ-011 | `review_comparison.py` | T-S1-02, 03 |
+| T-S1-05 | Owner's sample and agreement: `draw_sample`, `Agreement` (ratings, corrections with date, trust) | REQ-CTQ-024 to 027 | TC-CTQ-012, 013 | `review_comparison.py` | T-S1-04 |
+| T-S1-06 | Report and record of inputs, background job with progress, stop and one notice; the route or command that starts it (decided in the brief after a search of `tools/eval.py` and the job code) | REQ-CTQ-028 to 032 | TC-CTQ-014, 015; TC-CTQ-016 is a real run (T-S1-08) | `review_comparison.py`, the start entry | T-S1-05 |
+| T-S1-07 | Eval suites EV-ctx_coverage, EV-rt_judge, EV-ctx_control: the harness target for the judge steps; cases drafted from the first comparison's outputs, **labelled by the owner**; baselines placed by the owner | REQ-CTQ-017, 018, 023, 033 | dev runs of the suites with MP-judge; thresholds of `eval-spec.md` | `tools/eval.py` target, `eval/` (protected: the owner places suites and baselines) | T-S1-03; labels |
+| T-S1-08 | Real runs: re-record the corpus with the S1a steps (DEP-6, digest), first comparison (about 7 h per D-1015), TC-CTQ-016, the judge's agreement on the owner's sample, VAL-020 | HR-019, REQ-CTQ-030 | the owner's rating of the sample; both runs give the same outcomes | none (runs only) | T-S1-06, 07 |
+
+Order: 01 and 03 in parallel; 02 after both; 04 → 05 → 06; 07 after 03, in parallel with 04 to 06; 08 last.
+
+**Demonstrator after S1:** for one DevOps question the owner starts a comparison, gets a report with an outcome and a quote per gold finding, and rates a sample of 20 verdicts.
+
+**Needs from the owner:** run `M-x requirement-approve-drafts` on `threat-model.md` (THR-018 to 023); install the red tests with `red-tests/install-s1.sh` and commit; label the suite cases (later, for T-S1-07); approve this task cut.
