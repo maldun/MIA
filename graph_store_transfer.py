@@ -12,6 +12,8 @@ FileBackend, its root holds the aside folder, the lock and the format marker.
   detail={"graphs": {graph ID: [{"rule", "detail"}, ...]}}) with `unknown_member`, `unknown_endpoint` or `unknown_kind` items; nothing written.
 - move_graph(source, target, graph_id) -> {"graphs": 1, "records": n}: the versions the target lacks, header last (REQ-SLY-031). A target whose
   history of the graph differs: StorageError("conflict", detail={"graph": graph_id}).
+- move_records(source, target, records) -> {"records": n}: the versions of these (table, record ID) the target lacks, for a change of trust
+  (REQ-CODE-024). A target with another history of one of them: StorageError("conflict", detail={"record": "<table>|<record ID>"}).
 - lag(live, copy) -> {graph ID: {"live": n, "copy": m, "state": "behind" | "differs" | "copy_only" | "refused", "reason": text or None}}, only
   graphs that are not current (REQ-SLY-024); a record no graph names is a row of its own under "<table>|<record ID>", its versions counted
   (A-196).
@@ -46,6 +48,9 @@ ASIDE = "aside"                 # the aside folder in the root of a copy (REQ-SL
 CONVERSION_STEP = "the conversion of G-V4.GRAPHSTORE.MIGRATION"   # named by the refusal of an older set (REQ-SLY-034)
 HEADERS = "graphs"
 MEMBER_TABLES = ("graph_nodes", "graph_edges", "context_nodes", "context_edges")
+# what a sync keeps equal: the graph group and the owner's trust in code steps (REQ-CODE-019). Not part of GRAPH_GROUP: an export of the library
+# takes that group along and goes to others, who must not get this trust
+SYNCED = ("step_trust",) + GRAPH_GROUP
 
 
 def _members(kind):
@@ -174,16 +179,30 @@ def move_graph(source, target, graph_id):
     with _lock_of(target):
         check_formats(source, target)
         check_graphs(source, [graph_id])
-        plan = []
-        for table, record_id in _graph_records(source, target, graph_id):
-            have, wanted = target.versions(table, record_id), source.versions(table, record_id)
-            if len(have) > _shared(have, wanted):
-                raise StorageError("conflict", detail={"graph": graph_id})
-            _check_entries(table, record_id, wanted)
-            plan += [(table, record_id, entry) for entry in wanted[len(have):]]
-        for table, record_id, entry in plan:
-            target.append(table, record_id, entry)
-        return {"graphs": 1, "records": len(plan)}
+        return {"graphs": 1, "records": _append_missing(source, target, _graph_records(source, target, graph_id), lambda key: {"graph": graph_id})}
+
+
+def move_records(source, target, records):
+    """The versions of these records that the target lacks, every other record untouched: how a change of trust reaches the copy
+    (REQ-CODE-024). A target holding versions of its own of one of them is StorageError("conflict"), before any write."""
+    with _lock_of(target):
+        check_formats(source, target)
+        return {"records": _append_missing(source, target, records, lambda key: {"record": "%s|%s" % key})}
+
+
+def _append_missing(source, target, records, conflict):
+    """appends the versions of the records the target lacks, in the order given, and returns how many; all are checked before the first
+    write, and `conflict(key)` is the detail of the refusal of a record with another history"""
+    plan = []
+    for table, record_id in records:
+        have, wanted = target.versions(table, record_id), source.versions(table, record_id)
+        if len(have) > _shared(have, wanted):
+            raise StorageError("conflict", detail=conflict((table, record_id)))
+        _check_entries(table, record_id, wanted)
+        plan += [(table, record_id, entry) for entry in wanted[len(have):]]
+    for table, record_id, entry in plan:
+        target.append(table, record_id, entry)
+    return len(plan)
 
 
 def _shared(have, wanted):
@@ -262,11 +281,11 @@ def lag(live, copy):
 
 
 def _unnamed_records(live, copy):
-    """{"<table>|<record ID>": (state, (copy entries, live entries, shared count))} of every record of the graph group that no graph names (no
+    """{"<table>|<record ID>": (state, (copy entries, live entries, shared count))} of every synced record that no graph names (no
     header version in either store names it, no side record of a graph) and that is not current: synced like a graph (A-196)"""
     named = {key for graph_id in _graphs(live, copy) for key in _graph_records(live, copy, graph_id)}
     out = {}
-    for table in [t for t in GRAPH_GROUP if t in table_definitions() and t != HEADERS]:
+    for table in [t for t in SYNCED if t in table_definitions() and t != HEADERS]:
         for record_id in sorted(set(live.ids(table)) | set(copy.ids(table))):
             if (table, record_id) in named:
                 continue
@@ -321,7 +340,7 @@ def _cut_back(copy, records):
 
 
 def sync_store(live, copy):
-    """Makes the copy's graph group equal the live store's (REQ-SLY-025); the live store wins. Under the copy's lock (REQ-SLY-028), after every
+    """Makes the copy's graph group and step trust equal the live store's (REQ-SLY-025, REQ-CODE-019); the live store wins. Under the copy's lock (REQ-SLY-028), after every
     graph of the live store is checked (REQ-SLY-021): each graph that differs or exists only on the copy is written to an aside file first
     (REQ-SLY-026, 027), then cut back (REQ-SLY-038); then the live versions the copy lacks follow, members before headers (REQ-SLY-019).
     A record no graph names is set aside and cut back alike, removed when only on the copy (A-196). "graphs" counts the rows of the lag
@@ -341,7 +360,7 @@ def sync_store(live, copy):
             if state in ("differs", "copy_only"):
                 answer["set_aside"][key] = _set_aside_record(copy, key, record, state)
                 copy.cut(*key.split("|", 1), record[2])
-        tables = [t for t in GRAPH_GROUP if t in table_definitions()]
+        tables = [t for t in SYNCED if t in table_definitions()]
         answer["records"] = sum(len(live.versions(t, i)) - len(copy.versions(t, i)) for t in tables for i in live.ids(t))
         copy_records(live, copy, tables)
         return answer

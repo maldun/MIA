@@ -27,7 +27,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--version"]:
     from .version import label
     print(label())
     sys.exit(0)
-from .web_app import socketio, app, comm, WEB_PORT, scheduler, time_update_trigger, _votes_store, sync_copy
+from .web_app import socketio, app, comm, WEB_PORT, scheduler, time_update_trigger, _votes_store, sync_copy, ship_code_tool
 from .utils import get_own_ip
 from .tls_proxy import start_https_proxy
 from . import tailscale_serve
@@ -57,8 +57,9 @@ with open(cfg_file,'r') as jp:
 
 
 def start_backend():
-    """the backend's start steps before the first answer: AutoSync of the copy while it is on (REQ-API-062); the checks call it too (TR-TRANSFER-009)"""
+    """the backend's start steps before the first answer: AutoSync of the copy while it is on (REQ-API-062), then the code tool's entry (REQ-CODE-022); the checks call it too (TR-TRANSFER-009)"""
     sync_copy("start")
+    ship_code_tool()
 
 
 def stop_list(https_proc=None, speak_proc=None, tailscale_started=False):

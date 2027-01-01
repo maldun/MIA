@@ -53,7 +53,7 @@ from . import accounts, accounts_api, mia_registrations
 from .chat_ops_api import create_chat_ops_blueprint
 from .items_api import create_items_blueprint
 from .graph_api import create_graph_blueprint
-from . import graph_api_v2, graph_model, graph_store_transfer, mia_graph_web
+from . import graph_api_v2, graph_model, graph_service, graph_store_transfer, mia_graph_web
 from . import context_builder
 from .trust_persona_api import create_trust_persona_blueprint
 from .persona import read_persona
@@ -751,6 +751,14 @@ def sync_copy(when):
     """AutoSync at the start and at an orderly stop, only while `autosync` is on (REQ-API-061, 062); __main__ calls it"""
     if _autosync is not None:
         _autosync.run(when)
+
+
+def ship_code_tool():
+    """the code tool's entry, untrusted, in the store of the graphs, where the runner reads its trust (REQ-CODE-022, D-746, D-747); __main__ calls it"""
+    try:
+        graph_service.seed_code_tool(_live_store)
+    except Exception as err:          # any failure to open or read the store: MIA starts without it (REQ-API-063), and trusting the tool makes the entry too
+        logger.warning("The code tool was not put into the live store: %s: %s" % (type(err).__name__, err))
 
 _workflow_library = _set_up.workflows
 

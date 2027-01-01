@@ -334,6 +334,58 @@ class OneGraph(unittest.TestCase):
         self.assertEqual(records, without[:-1] + side + [("graphs", ts.MULTI)])
 
 
+class Trust(unittest.TestCase):
+    """the owner's trust in code steps beside a copy (G-V4.GRAPHAPI.CODE, A-423)"""
+
+    def setUp(self):
+        base = tempfile.mkdtemp(prefix="transfer-trust-")
+        self.addCleanup(shutil.rmtree, base, True)
+        self.live, self.copy = (ts.small_store(FileBackend(os.path.join(base, name))) for name in ("live", "copy"))
+        transfer.sync_store(self.live, self.copy)
+
+    def trust(self, store, account="anna", step="g1/C"):
+        Storage(store).put("step_trust", step, {"fingerprint": "f" * 64, "by": account, "time": "2027-01-01T00:00:00Z"}, account)
+
+    @mark.req("REQ-CODE-024")
+    def test_only_the_named_records_are_moved(self):
+        """Example: two steps trusted on the live store; move_records of one: 1 record, the other stays away; a second call: 0."""
+        # Given: two records the copy lacks
+        self.trust(self.live)
+        self.trust(self.live, step="g1/D")
+        # When: one is moved, twice
+        counts = [transfer.move_records(self.live, self.copy, [("step_trust", "g1/C")]) for _ in range(2)]
+        # Then: it alone arrived, once
+        self.assertEqual(counts, [{"records": 1}, {"records": 0}])
+        self.assertEqual(self.copy.versions("step_trust", "g1/C"), self.live.versions("step_trust", "g1/C"))
+        self.assertEqual(self.copy.versions("step_trust", "g1/D"), [])
+
+    @mark.req("REQ-CODE-024")
+    def test_another_history_is_a_conflict_before_any_write(self):
+        """Example: the copy trusts g1/C by ben: conflict step_trust|g1/C, and g1/D, asked for before it, is not written either."""
+        # Given: a copy with a trust record of its own
+        self.trust(self.live)
+        self.trust(self.live, step="g1/D")
+        self.trust(self.copy, "ben")
+        before = ts.entries(self.copy)
+        # When / Then: refused naming the record, nothing written
+        with self.assertRaises(StorageError) as refused:
+            transfer.move_records(self.live, self.copy, [("step_trust", "g1/D"), ("step_trust", "g1/C")])
+        self.assertEqual((refused.exception.code, refused.exception.detail), ("conflict", {"record": "step_trust|g1/C"}))
+        self.assertEqual(ts.entries(self.copy), before)
+
+    @mark.req("REQ-CODE-019")
+    def test_a_trust_only_on_the_copy_is_set_aside_by_a_sync(self):
+        """Example: the copy alone trusts g1/C; sync_store: the record is set aside and gone from the copy, so the copy never shows more trust than the live store."""
+        # Given: trust that the live store does not have
+        self.trust(self.copy)
+        self.assertEqual(transfer.lag(self.live, self.copy)["step_trust|g1/C"]["state"], "copy_only")
+        # When: the copy is synced
+        report = transfer.sync_store(self.live, self.copy)
+        # Then: it is gone, kept in an aside file
+        self.assertIn("step_trust|g1/C", report["set_aside"])
+        self.assertEqual(self.copy.versions("step_trust", "g1/C"), [])
+
+
 class OlderSets(unittest.TestCase):
     def setUp(self):
         self.base = tempfile.mkdtemp(prefix="transfer-unit-")
