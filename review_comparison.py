@@ -8,6 +8,7 @@ import json
 import math
 import os
 import random
+import threading
 
 try:
     import review_judges as rj
@@ -108,6 +109,7 @@ class Comparison:
         self.graphs, self.review_run, self.server = graphs, review_run, server
         self.with_graph, self.seed = with_graph, seed
         self.stopped = False
+        self.runs = []      # kept so that a failed or stopped job still has the finished runs
 
     def _refuse_gold(self):
         gold_doi, gold_sha = _doi(self.gold.get("doi")), self.gold.get("sha256")
@@ -125,6 +127,7 @@ class Comparison:
         self._refuse_gold()
         self.stopped = False
         runs, total = [], 2 * len(self.questions)
+        self.runs = runs
         for qid, text in self.questions.items():
             for condition, graph in (("with", self.with_graph), ("without", None)):
                 if should_stop and should_stop():
@@ -227,3 +230,131 @@ class Agreement:
         else:
             return dict(outcomes)
         return {q: text for q in outcomes}
+
+
+def coverage_id(question, index, condition):
+    return "%s|cov|%d|%s" % (question, index, condition)
+
+
+def pair_id(question, order):
+    return "%s|pair|%s" % (question, order)
+
+
+def sample_rows(record):
+    """every verdict of the record as a row of the owner's sample: {"id", "kind", "judge"}"""
+    rows = []
+    for qid, q in record.get("questions", {}).items():
+        for index, cells in enumerate(q.get("coverage", {}).values()):
+            rows += [{"id": coverage_id(qid, index, c), "kind": "coverage", "judge": cells[c]["verdict"]} for c in ("with", "without")]
+        rows += [{"id": pair_id(qid, p["order"]), "kind": "pair", "judge": p["verdict"]} for p in q.get("pairs", [])]
+    return rows
+
+
+def agreement_for(record, sample, ratings):
+    """Agreement over the sampled rows with the stored ratings [{"id", "owner", "date"}] applied in order"""
+    wanted = set(sample["ids"])
+    agreement = Agreement([r for r in sample_rows(record) if r["id"] in wanted])
+    for r in ratings:
+        agreement.rate(r["id"], r["owner"], r["date"])
+    return agreement
+
+
+def _line(text):
+    return " ".join(str(text).split())
+
+
+def render_report(record, agreement=None, sample=None, note=None):
+    questions, inputs = record.get("questions", {}), record.get("inputs", {})
+    rules = {q: v["outcome"] for q, v in questions.items()}
+    shown = agreement.shown(rules) if agreement else {q: "waiting for the owner's sample" for q in rules}
+    out = ["# Review comparison", ""]
+    if note:
+        out += [note, ""]
+    out += ["## Outcomes", ""]
+    if not questions:
+        out += ["No question was judged (%d review runs finished)." % len(record.get("runs", [])), ""]
+    for qid, q in questions.items():
+        out += ["### %s" % qid, "", "- outcome shown: %s" % shown[qid], "- outcome by the rule: %s" % q["outcome"], "- reason: %s" % (_line(q.get("reason")) or "-")]
+        out += ["- pair verdict (%s): %s: %s" % (p["order"], p["verdict"], _line(p["reason"])) for p in q.get("pairs", [])]
+        for finding, cells in q.get("coverage", {}).items():
+            out.append("- finding: %s" % _line(finding))
+            out += ["  - %s: %s, quote: \"%s\"" % (c, cells[c]["verdict"], _line(cells[c].get("quote", ""))) for c in ("with", "without")]
+        out.append("")
+    out += ["## Inputs", ""]
+    for key, value in inputs.items():
+        out.append("- %s: %s" % (key, json.dumps(value, sort_keys=True, ensure_ascii=False)))
+    out += ["", "## Owner's sample", ""]
+    if sample:
+        out += ["- seed: %s" % sample["seed"], "- ids: %s" % ", ".join(sample["ids"])]
+    else:
+        out.append("No sample drawn yet.")
+    out += ["", "## Agreement", ""]
+    if agreement and agreement.owner:
+        rep = agreement.report()
+        out += ["- rated: %d" % len(agreement.owner), "- judge stricter than the owner: %d" % rep["stricter"],
+                "- judge more lenient than the owner: %d" % rep["lenient"], "- judge trusted: %s" % ("yes" if rep["trusted"] else "no")]
+        out += ["- disagreement %s: judge %s, owner %s" % (d["id"], d["judge"], d["owner"]) for d in rep["disagreements"]]
+        out += ["- correction %s: %s -> %s on %s" % (c["id"], c["old"], c["new"], c["date"]) for c in rep["corrections"]]
+    else:
+        out.append("waiting for the owner's sample")
+    return "\n".join(out) + "\n"
+
+
+def write_report(record, folder, name, agreement=None, sample=None, note=None, state_root=None):
+    """write `<name>.json` and `<name>.md` below the state folder; returns the path of the .md (reports hold copyrighted quotes)"""
+    root = os.path.expanduser(state_root or DEFAULT_STATE_ROOT)
+    if not _inside(folder, root):
+        raise Refused("a report is stored only below the state folder %s, not at %s" % (os.path.realpath(root), folder))
+    folder = os.path.realpath(folder)
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, name + ".json"), "w", encoding="utf-8") as fh:
+        json.dump(record, fh, ensure_ascii=False, indent=1, sort_keys=True)
+    path = os.path.join(folder, name + ".md")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(render_report(record, agreement, sample, note))
+    return path
+
+
+class Job:
+    """a comparison in a daemon thread; `notify(kind, name, link)` is called once, whatever the ending"""
+
+    def __init__(self, comparison, notify, progress, folder, state_root):
+        self.comparison, self.notify, self.progress = comparison, notify, progress
+        self.folder, self.state_root = folder, state_root
+        self.state, self.record, self.error = "running", {"runs": [], "questions": {}, "inputs": {}}, ""
+        self.report_link = "no report folder given" if folder is None else os.path.join(os.path.realpath(os.path.expanduser(folder)), comparison.name + ".md")
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._work, daemon=True)
+
+    def stop(self):
+        self._stop.set()
+
+    def join(self, timeout=None):
+        self._thread.join(timeout)
+
+    def _work(self):
+        final = "ended"
+        try:
+            self.record = self.comparison.run(progress=self.progress, should_stop=self._stop.is_set)
+            if self.comparison.stopped:
+                final = "stopped"
+        except Exception as err:          # any ending must still notify the owner
+            final, self.error = "failed", "%s: %s" % (type(err).__name__, err)
+            try:
+                self.record = self.comparison._record(self.comparison.runs, {})
+            except Exception:
+                self.record = {"runs": list(self.comparison.runs), "questions": {}, "inputs": {}}
+        if self.folder is not None:
+            try:
+                note = "Ended as: %s." % final + (" Error: %s" % self.error if self.error else "")
+                self.report_link = write_report(self.record, self.folder, self.comparison.name, note=note, state_root=self.state_root)
+            except Exception as err:
+                self.error = (self.error + "; " if self.error else "") + "report not written: %s" % err
+        self.state = final
+        self.notify(final, self.comparison.name, self.report_link)
+
+
+def start_job(comparison, notify, progress=None, folder=None, state_root=None):
+    job = Job(comparison, notify, progress, folder, state_root)
+    job._thread.start()
+    return job
