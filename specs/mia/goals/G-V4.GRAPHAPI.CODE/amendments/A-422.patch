@@ -1,0 +1,461 @@
+# Amendment: A-422
+# Summary: the owner trusts the code tool: routes 18 and 19 of IF-104 v5, the entry at MIA's start, the page action
+# Change of the fixed set: tighten
+# Why: F-8, D-747: D-729 wants the owner to trust the code tool once, but nothing in the app made its entry or let the owner trust it, so every code step was refused. The routes take the code tool only, no other toolbox entry.
+# Evidence: scratch clones 2027-01-01: without the code the real side of TC-IF-104-042 (files and PostgreSQL), TC-CODE-022 and TC-CODE-023 are red; with a trial implementation all are green; a route that takes any tool and a start that resets the trust each turn them red
+# Proposed by: Claude (agent), for maldun (owner)
+# Date: 2027-01-01
+# Files:
+#   M contracts/IF-104-graph-api.md
+#   M specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
+#   M specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
+#   M tests/acceptance/contract/test_if_104_v5_graph_api.py
+#   M tests/acceptance/contract/test_if_104_v5_graph_api.test.mjs
+#   A tests/acceptance/test_code_tool_start.py
+#   M tests/helpers/mocks/if_104_v5_graph_api.mjs
+#   M tests/helpers/mocks/if_104_v5_graph_api.py
+#   A tests/js/graph-tool-trust-page.test.mjs
+
+diff --git a/contracts/IF-104-graph-api.md b/contracts/IF-104-graph-api.md
+index 5fcedd82..b7b45dc7 100644
+--- a/contracts/IF-104-graph-api.md
++++ b/contracts/IF-104-graph-api.md
+@@ -13,6 +13,8 @@ Joint amendments A-260 and A-269 (M35): IF-104 is shared; EDIT, REPLAY and CONTE
+ |---|---|---|---|---|---|
+ | 16 | `trust_step` | `POST /api/v2/graphs/<id>/trust-step` | owner | `{"step"}` | `{"graph", "step", "trusted": true, "fingerprint", "by", "time"}`: the step trust record of IF-203 for this graph and step is written with the fingerprint of the step as the current version of the graph has it, the account and the time (REQ-CODE-001); trusting a step again gives a new record version and the same answer shape. The graph itself gets no new version |
+ | 17 | `untrust_step` | `POST /api/v2/graphs/<id>/untrust-step` | owner | `{"step"}` | `{"graph", "step", "trusted": false, "by", "time"}`: the trust is taken back; the earlier records stay readable (REQ-CODE-004) |
++| 18 | `trust_tool` | `POST /api/v2/toolbox/<id>/trust` | owner | `{}` | `{"id", "trust": "trusted", "by"}`: the toolbox entry of the code tool (`code.python`, the only ID this route takes) is trusted by the account (REQ-CODE-021, D-747); an entry the store does not have yet is made first. Trusting it again gives the same answer. No step gets step trust from it (D-729) |
++| 19 | `untrust_tool` | `POST /api/v2/toolbox/<id>/untrust` | owner | `{}` | `{"id", "trust": "untrusted", "by"}`: the trust in the code tool is taken back; the step trust records stay as they are |
+ 
+ A step is trusted for its **fingerprint** (REQ-CODE-003): the SHA-256 over its code text, its code tool ID, its settings, and the names of its inputs and outputs. Where the account is not the owner nothing is written (REQ-CODE-002). A graph that carries `trusted` in its data gets no trust from it (REQ-CODE-005).
+ 
+@@ -32,6 +34,9 @@ A step is trusted for its **fingerprint** (REQ-CODE-003): the SHA-256 over its c
+ | the step is not a code step (no connection of role `code` into it, or not exactly one from a data step, REQ-CODE-008) | 422 `not_code_step` with `step` | 16 |
+ | the step has no step trust to take back | 409 `not_trusted` with `step` | 17 |
+ | the store cannot be reached | 503 `store_unreachable` | 16, 17 |
++| routes 18 and 19: the account is not the owner; a foreign `Origin`; the store cannot be reached | as for 16 and 17 | 18, 19 |
++| the ID is not the code tool's | 422 `not_code_tool` with `id` (this route trusts no other entry) | 18, 19 |
++| the code tool is not trusted (or has no entry) | 409 `not_trusted` with `id` | 19 |
+ 
+ A refused request changes nothing. Routes 16 and 17 do not need the sandbox: whether code can run is decided when a graph is run (REQ-CODE-009), not when the owner trusts it.
+ 
+@@ -40,9 +45,10 @@ On the store of v3's examples; `sample.code`'s hostile step (toolbox ID `import.
+ 21. Trust route: `ben` trusting `hostile` gets 403 `not_owner` and the step still has `step_trust: null`; `anna` trusting it gets `trusted: true` with the fingerprint, `by: "anna"` and a time, and route 4 then shows `step_trust` with the same three values and `changed_since_trusted: false`; the graph has no new version; a foreign `Origin` gets 403 `bad_origin` and writes nothing; `anna` taking trust back gets `trusted: false`, `step_trust` is `null` again, and taking it back a second time gives 409 `not_trusted`; trusting `var.in` (a data step) gives 422 `not_code_step`; an unknown step gives 404 `not_found` with `detail: "step"`.
+ 22. The mark: after `anna` trusted `hostile`, saving the graph with another code text in its data step changes the fingerprint: route 4 shows `changed_since_trusted: true` and `step_trust` still holds the old fingerprint; saving only a new place or description for the step leaves it `false`; trusting again makes it `false` and `step_trust` shows the new fingerprint; `step.check` (a transform that is not a code step) shows `false` and no `step_trust` key.
+ 23. The reason as stored: a trusted toolbox entry has no reason and is answered with `reason: ""` (the entry's own reason is empty while it is trusted, IF-203 `look_up`); an untrusted entry that has a reason (`tool.imp`, untrusted, reason "imported, not reviewed") is answered with that text; the hostile step (not in the toolbox) with "it is not in the toolbox"; the text "it is in the toolbox" is not answered for any step.
++24. The code tool: `code.one` has the code step `step.code` with the tool `code.python`, which has no entry yet. `ben` trusting the tool gets 403 `not_owner`; `anna` trusting `tool.imp` gets 422 `not_code_tool` and `tool.imp` stays untrusted; `anna` trusting `code.python` gets `{"id": "code.python", "trust": "trusted", "by": "anna"}`, route 4 shows `step.code` with `trust: "trusted"` and still `step_trust: null`, route 13 lists the entry as trusted; taking it back gives `trust: "untrusted"`, a second time 409 `not_trusted`.
+ 
+ ## Not in v5
+-The run of a graph with code steps (IF-203, REQ-CODE-006 to 016), what the sandbox allows (N-2.4.2), a list of all trusted steps of the store, trust for the code tool itself (the toolbox entry; the owner trusts it as any entry, D-729).
++The run of a graph with code steps (IF-203, REQ-CODE-006 to 016), what the sandbox allows (N-2.4.2), a list of all trusted steps of the store, trust for any other toolbox entry than the code tool (D-747).
+ 
+ 
+ # v3 (editor routes, header of a context graph; changes against v2)
+diff --git a/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md b/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
+index b896cdeb..e9a5f034 100644
+--- a/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
++++ b/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
+@@ -294,3 +294,42 @@
+ - Verified by: (test spec, step 3)
+ - Status: Approved
+ - History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
++
++### REQ-CODE-021 – The route for the code tool
++- Level: low   Subject: API and accounts
++- Group: TR
++- Text: The API and accounts shall offer the owner a route to trust the code tool and to take that trust back, for no other toolbox entry.
++- Rationale: D-747 (F-8): D-729 wants the owner to trust the tool once, and nothing in the app allowed it; limited to the code tool so that no imported tool is trusted by this route
++- Parent: HR-001
++- Priority: Must
++- Verification method: Test
++- Acceptance criterion: the owner trusts `code.python` and takes it back; a second account, a foreign Origin and any other toolbox ID are refused and change nothing; no step gets step trust from it (exact)
++- Verified by: TC-IF-104-042 (TC-CODE-021)
++- Status: Draft (date 2027-01-01, A-422)
++- History: A-422, 2027-01-01, new
++
++### REQ-CODE-022 – The code tool is there after the start
++- Level: low   Subject: API and accounts
++- Group: CT
++- Text: When MIA starts, the API and accounts shall put the code tool's entry, untrusted, into the store of the graphs if it is missing.
++- Rationale: D-747 (F-8); REQ-CODE-010
++- Parent: HR-002
++- Priority: Must
++- Verification method: Test
++- Acceptance criterion: after the first start the toolbox lists the code tool once, untrusted; a later start keeps the trust the owner gave (exact); a store that does not answer does not stop the start (TC-API-063)
++- Verified by: TC-CODE-022
++- Status: Draft (date 2027-01-01, A-422)
++- History: A-422, 2027-01-01, new
++
++### REQ-CODE-023 – The page action for the code tool
++- Level: low   Subject: Graph app
++- Group: TR
++- Text: Where the account is the owner and the code tool of the selected code step is untrusted, the Graph app shall offer an action to trust the code tool.
++- Rationale: D-747; apart from the action of REQ-CODE-018, because the two trusts are two decisions (D-729)
++- Parent: HR-001
++- Priority: Must
++- Verification method: Test
++- Acceptance criterion: the owner sees the action only while the code tool is untrusted; no other account and no step of another tool has it; the action calls the route once (exact)
++- Verified by: TC-CODE-023
++- Status: Draft (date 2027-01-01, A-422)
++- History: A-422, 2027-01-01, new
+diff --git a/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md b/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
+index 159a206b..c8a3f35c 100644
+--- a/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
++++ b/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
+@@ -46,6 +46,10 @@ Red-team cases (THR-013) are deterministic checks, not suite cases: RT-035 = TC-
+ | TC-IF-203-025 | REQ-CODE-009 | contract | 1 | the check before a run without a sandbox, both sides | as the golden (A-269) | exact |
+ | TC-IF-302-016 | REQ-CODE-001, REQ-CODE-019 | contract | 1 | the definition of the table `step_trust` and a valid record, mock and real Record tables | versioned, not deletable (so a whole-store move copies it and earlier records stay); a record without `fingerprint`, `by` or `time` is rule `schema` naming the field (A-263) | exact |
+ | TC-IF-302-017 | REQ-CODE-004 | contract | 1 | a record with `fingerprint` null (trust taken back) and records with a bad fingerprint, `by` or `time` | the take-back is valid; each bad value is rule `schema` naming its field (A-263) | exact |
++| TC-CODE-021 | REQ-CODE-021 | contract | 1 | the routes of the code tool, both sides | the golden is TC-IF-104-042 | exact |
++| TC-CODE-022 | REQ-CODE-022 | component | 2 | MIA's web_app started twice on one fresh data folder; between the starts the owner trusts the code tool | first start: one entry, untrusted; second start: still trusted | exact |
++| TC-CODE-023 | REQ-CODE-023 | page | 1 | a code step of the code tool (untrusted, trusted), of another tool, a plain and a data step; the owner, a second account | one action for the owner while the code tool is untrusted, none otherwise; the action calls route 18 once | exact |
++| TC-IF-104-042 | REQ-CODE-021 | contract | 1 | the code tool trusted and taken back by the owner; a second account, a foreign Origin, another toolbox ID | as golden 24 (A-422) | exact |
+ | SMOKE-CODE-001 | REQ-CODE-011, REQ-CODE-012 | smoke | 3 | the owner's host (bubblewrap), the stack's backend: trust the code tool and a step "double the input", run, then run a step that reads `/etc/passwd` | the first returns the doubled value; the second ends failed naming the step | exact; run in Deploy |
+ 
+ Regression: TC-RUN-016 to 019 and 030 to 039, TC-KOK-012 and the IF-104 v2 suite (except the changed golden TC-IF-104-19) stay green; their files are unchanged against `goal/v4` (TR-CODE-006).
+@@ -279,3 +283,24 @@ none beyond the exit criterion: the owner trusts a step, changes it and sees the
+ - When: the owner trusts the code tool and a step "double the input" and runs it; then runs a step that reads `/etc/passwd`
+ - Then: the first gives the doubled value
+ - And: the second ends failed naming the step
++
++### TC-CODE-021 and TC-IF-104-042 – The owner trusts the code tool (A-422)
++- Verifies: REQ-CODE-021
++- Given: a graph whose code step names the code tool, which has no entry yet; the owner and a second account
++- When: the second account trusts the tool, the owner trusts another entry, then the owner trusts the code tool and takes it back twice
++- Then: the first two are refused and nothing is trusted; the code tool is trusted, then untrusted, and the second take-back is refused
++- And: the step itself has no step trust at any time
++
++### TC-CODE-022 – The code tool after a start (A-422)
++- Verifies: REQ-CODE-022
++- Given: MIA with an empty data folder
++- When: it starts, the owner trusts the code tool, and it starts again
++- Then: the entry is there untrusted after the first start
++- And: it is still trusted after the second
++
++### TC-CODE-023 – The page action for the code tool (A-422)
++- Verifies: REQ-CODE-023
++- Given: the graph page; the owner, then a second account; a selected code step whose code tool is untrusted, then trusted
++- When: the page asks for the actions of the tool
++- Then: only the owner gets one action, and only while the code tool is untrusted
++- And: the action calls the route once
+diff --git a/tests/acceptance/contract/test_if_104_v5_graph_api.py b/tests/acceptance/contract/test_if_104_v5_graph_api.py
+index fa2e8c33..84f09036 100644
+--- a/tests/acceptance/contract/test_if_104_v5_graph_api.py
++++ b/tests/acceptance/contract/test_if_104_v5_graph_api.py
+@@ -45,6 +45,11 @@ IMP_ONE = {"id": "imp.one", "context_graph_id": "ctx", "testbench_id": "tb", "de
+            "nodes": [{"id": "var.in", "data": {"type": "data", "value": "x"}}, {"id": "step.imp", "data": {"type": "transform", "toolbox_id": "tool.imp"}}],
+            "edges": [{"id": "e1", "from": "var.in", "to": "step.imp", "data": {}}]}
+ 
++# a code step that names the code tool, which the golden store's toolbox does not hold (golden 24, A-422)
++CODE_ONE = {"id": "code.one", "context_graph_id": "ctx", "testbench_id": "tb", "description": "one code step of the code tool",
++            "nodes": [{"id": "var.code", "data": {"type": "data", "value": "result = 1"}}, {"id": "step.code", "data": {"type": "transform", "toolbox_id": "code.python"}}],
++            "edges": [{"id": "e1", "from": "var.code", "to": "step.code", "data": {"role": "code"}}]}
++
+ 
+ def error_of(call, what):
+     return V3.error_of(call, what)
+@@ -70,6 +75,12 @@ class RealV5(V3.RealV3):
+     def untrust_step(self, s, graph_id, step):
+         return self._call(s, "POST", "/api/v2/graphs/%s/untrust-step" % graph_id, {"step": step})
+ 
++    def trust_tool(self, s, tool, origin=ORIGIN):
++        return self._call(s, "POST", "/api/v2/toolbox/%s/trust" % tool, {}, origin=origin)
++
++    def untrust_tool(self, s, tool, origin=ORIGIN):
++        return self._call(s, "POST", "/api/v2/toolbox/%s/untrust" % tool, {}, origin=origin)
++
+ 
+ def each_store(test):
+     test.v5_case = True
+@@ -204,6 +215,47 @@ class GraphApiV5Contract(unittest.TestCase):
+             for info in steps.values():
+                 self.assertNotEqual(info.get("reason"), "it is in the toolbox")
+ 
++    @mark.req("IF-104", "REQ-CODE-021")
++    @each_store
++    def test_the_owner_trusts_the_code_tool_and_no_other(self, api):
++        """TC-IF-104-042 golden 24 (A-422): only the owner trusts the code tool, and the route takes no other entry; a step gets no step trust from it; the trust is taken back once.
++        Example: anna trusts code.python: step.code shows trust "trusted" and step_trust None; anna trusting tool.imp is refused `not_code_tool`; ben is refused `not_owner`."""
++        # Given the golden store and a graph whose code step names the code tool
++        golden_store(api)
++        api.seed(CODE_ONE, "anna")
++        anna, ben = api.login("anna", "pw-anna"), api.login("ben", "pw-ben")
++
++        def shown():
++            return api.read_graph(anna, "code.one")["steps"]["step.code"]
++
++        def listed(tool):
++            return [entry["trust"] for entry in api.toolbox(anna) if entry["id"] == tool]
++        # When ben tries to trust the code tool, and anna another entry
++        refused = error_of(lambda: api.trust_tool(ben, "code.python"), "ben trusts the code tool")
++        other = error_of(lambda: api.trust_tool(anna, "tool.imp"), "trusting another entry")
++        # Then both are refused and nothing is trusted
++        self.assertEqual((refused.status, refused.code), (403, "not_owner"))
++        self.assertEqual((other.status, other.code), (422, "not_code_tool"))
++        self.assertEqual((shown()["trust"], listed("tool.imp")), ("untrusted", ["untrusted"]))
++        # And a foreign Origin is refused (the real provider's guard; the mock has no Origin)
++        if isinstance(api, RealV5):
++            guarded = error_of(lambda: api.trust_tool(anna, "code.python", origin="http://evil.example"), "a foreign Origin")
++            self.assertEqual((guarded.status, guarded.code), (403, "bad_origin"))
++            self.assertEqual(shown()["trust"], "untrusted")
++        # When anna trusts the code tool, twice
++        for _ in range(2):
++            self.assertEqual(api.trust_tool(anna, "code.python"), {"id": "code.python", "trust": "trusted", "by": "anna"})
++        # Then the step's tool and the toolbox say trusted, and the step itself is still not trusted
++        self.assertEqual((shown()["trust"], shown()["step_trust"], listed("code.python")), ("trusted", None, ["trusted"]))
++        # When ben, then anna take the trust back
++        kept = error_of(lambda: api.untrust_tool(ben, "code.python"), "ben takes the trust back")
++        self.assertEqual((kept.status, kept.code, shown()["trust"]), (403, "not_owner", "trusted"))
++        self.assertEqual(api.untrust_tool(anna, "code.python"), {"id": "code.python", "trust": "untrusted", "by": "anna"})
++        # Then it is untrusted, and a second take-back is refused
++        self.assertEqual((shown()["trust"], listed("code.python")), ("untrusted", ["untrusted"]))
++        again = error_of(lambda: api.untrust_tool(anna, "code.python"), "taking trust back twice")
++        self.assertEqual((again.status, again.code), (409, "not_trusted"))
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/acceptance/contract/test_if_104_v5_graph_api.test.mjs b/tests/acceptance/contract/test_if_104_v5_graph_api.test.mjs
+index 53e961a0..6874c5fd 100644
+--- a/tests/acceptance/contract/test_if_104_v5_graph_api.test.mjs
++++ b/tests/acceptance/contract/test_if_104_v5_graph_api.test.mjs
+@@ -150,3 +150,33 @@ each('TC-IF-104-041 golden 23: the reason is the one stored; the made-up text is
+   // And the text "it is in the toolbox" is answered for no step
+   for (const all of [code, imp]) for (const info of Object.values(all)) assert.notEqual(info.reason, 'it is in the toolbox');
+ });
++
++// mark.req("IF-104", "REQ-CODE-021")
++each('TC-IF-104-042 golden 24: only the owner trusts the code tool, no other entry; a step gets no step trust from it; the trust is taken back once', async (api) => {
++  // Given the golden store and a graph whose code step names the code tool
++  goldenStore(api);
++  api.seed({ id: 'code.one', context_graph_id: 'ctx', testbench_id: 'tb', description: 'one code step of the code tool',
++    nodes: [{ id: 'var.code', data: { type: 'data', value: 'result = 1' } }, { id: 'step.code', data: { type: 'transform', toolbox_id: 'code.python' } }],
++    edges: [{ id: 'e1', from: 'var.code', to: 'step.code', data: { role: 'code' } }] }, 'anna');
++  const tool = (id, what, extra) => call(api, 'POST', `/api/v2/toolbox/${enc(id)}/${what}`, {}, extra);
++  const shown = async () => (await steps(api, 'code.one'))['step.code'];
++  // When ben tries, then anna with another entry and from a foreign Origin
++  await login(api, 'ben');
++  const refused = await tool('code.python', 'trust');
++  await login(api, 'anna');
++  const other = await tool('tool.imp', 'trust');
++  const foreign = await tool('code.python', 'trust', { headers: { Origin: 'http://evil.example' } });
++  // Then each is refused and nothing is trusted
++  assert.deepEqual([refused.status, refused.body.error], [403, 'not_owner']);
++  assert.deepEqual([other.status, other.body.error], [422, 'not_code_tool']);
++  assert.deepEqual([foreign.status, foreign.body.error], [403, 'bad_origin']);
++  assert.equal((await shown()).trust, 'untrusted');
++  // When anna trusts the code tool, then it is trusted and the step is not
++  assert.deepEqual((await tool('code.python', 'trust')).body, { id: 'code.python', trust: 'trusted', by: 'anna' });
++  assert.deepEqual([(await shown()).trust, (await shown()).step_trust], ['trusted', null]);
++  // When she takes it back, then it is untrusted, and a second time is refused
++  assert.deepEqual((await tool('code.python', 'untrust')).body, { id: 'code.python', trust: 'untrusted', by: 'anna' });
++  assert.equal((await shown()).trust, 'untrusted');
++  const again = await tool('code.python', 'untrust');
++  assert.deepEqual([again.status, again.body.error], [409, 'not_trusted']);
++});
+diff --git a/tests/acceptance/test_code_tool_start.py b/tests/acceptance/test_code_tool_start.py
+new file mode 100644
+index 00000000..059b46a9
+--- /dev/null
++++ b/tests/acceptance/test_code_tool_start.py
+@@ -0,0 +1,65 @@
++"""
++Acceptance test of the code tool's entry at MIA's start (G-V4.GRAPHAPI.CODE, TC-CODE-022, REQ-CODE-022, D-747, A-422). MIA's real web_app runs from a copy of
++the checkout in a separate process, started through `start_backend()` of `__main__` and asked through Flask's test client (the helper of TR-TRANSFER-009).
++No model and no sandbox is used. That MIA starts while the live store does not answer is TC-API-063.
++Run with: python tests/acceptance/test_code_tool_start.py
++"""
++import os
++import sys
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++REPO = HERE
++while not os.path.exists(os.path.join(REPO, "storage.py")):
++    REPO = os.path.dirname(REPO)
++sys.path[:0] = [REPO, os.path.join(REPO, "tests", "helpers")]
++
++from markers import mark                                       # noqa: E402
++from web_app_probe import checkout_with, last_json, run_main   # noqa: E402
++
++START = """
++first = %r
++if first:
++    accounts.create(wa._account_store, "anna", "pw-anna-1", "code-tests")
++main.start_backend()
++web = wa.app.test_client()
++out = {"login": web.post("/api/login", json={"user": "anna", "password": "pw-anna-1"}).status_code}
++def listed():
++    return [[e["id"], e["trust"]] for e in web.get("/api/v2/toolbox").get_json() if e["id"] == "code.python"]
++out["at_start"] = listed()
++if first:
++    origin = {"Origin": sorted(wa.allowed_origins)[0]}
++    out["trusted"] = web.post("/api/v2/toolbox/code.python/trust", json={}, headers=origin).status_code
++out["at_end"] = listed()
++print(json.dumps(out))
++"""
++
++
++class CodeToolAtStart(unittest.TestCase):
++    def start(self, folder, first):
++        done = run_main(folder, START % first)
++        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
++        out = last_json(done)
++        self.assertEqual(out["login"], 200, out)
++        return out
++
++    @mark.req("REQ-CODE-022")
++    def test_the_entry_is_there_untrusted_and_a_later_start_keeps_the_trust(self):
++        """TC-CODE-022: after the first start the toolbox has the code tool, untrusted; after the owner trusted it, the next start leaves it trusted.
++
++        Example: start -> code.python untrusted; anna trusts it; start again -> code.python trusted.
++        """
++        # Given: MIA with an empty data folder
++        folder = checkout_with({"accounts_enabled": True, "store": "files"}, drop=("store", "copy", "autosync"))
++        # When: it starts for the first time
++        first = self.start(folder, True)
++        # Then: the entry exists once and is untrusted
++        self.assertEqual(first["at_start"], [["code.python", "untrusted"]])
++        # When: the owner trusts it and MIA starts again
++        self.assertEqual((first["trusted"], first["at_end"]), (200, [["code.python", "trusted"]]))
++        # Then: it is still trusted
++        self.assertEqual(self.start(folder, False)["at_start"], [["code.python", "trusted"]])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/helpers/mocks/if_104_v5_graph_api.mjs b/tests/helpers/mocks/if_104_v5_graph_api.mjs
+index 3a2dd4f6..45c35f90 100644
+--- a/tests/helpers/mocks/if_104_v5_graph_api.mjs
++++ b/tests/helpers/mocks/if_104_v5_graph_api.mjs
+@@ -1,6 +1,7 @@
+ // Mock of IF-104 v5, trusted code steps of the graph API (protected, amendments A-260, A-269, G-V4.GRAPHAPI.CODE; the v3 and v2 mocks stay unchanged beside it).
+ // The JavaScript twin of if_104_v5_graph_api.py: GraphApiV3Mock plus route 16 `trust-step` and route 17 `untrust-step` (owner only, Origin guard),
+ // `step_trust` for a code step in `steps` of route 4, a real `changed_since_trusted` and the reason of the toolbox entry as stored.
++// A-422: route 18 `trust` and route 19 `untrust` of the code tool's entry (owner only, `not_code_tool` for another ID, a missing entry is made).
+ // Fidelity as the Python twin: the fingerprint is the mock's own SHA-256-like digest over the five parts of REQ-CODE-003 (a contract case compares
+ // answers, never a value: TC-CODE-003 pins the real formula); step trust lives in a map of the mock, apart from the graph (no graph version); the
+ // toolbox is TOOLBOX_V5 (the v3 entries plus `tool.imp`, untrusted with the reason "imported, not reviewed"; a trusted entry has an empty reason as
+@@ -111,6 +112,20 @@ export class GraphApiV5Mock extends GraphApiV3Mock {
+       this._trust.get(key).push(record);
+       return { graph: graphId, step: body.step, trusted: false, by: user, time: record.time };
+     }
++    if (parts[0] === 'api' && parts[1] === 'v2' && parts[2] === 'toolbox' && parts.length === 5 && ['trust', 'untrust'].includes(parts[4])) {
++      if (method !== 'POST') throw new ApiError(404, 'not_found');
++      if (!this._sessions.has(session)) throw new ApiError(401, 'unauthenticated');
++      if (origin && origin !== this.origin) throw new ApiError(403, 'bad_origin');
++      const user = this._sessions.get(session);
++      if (user !== this.owner) throw new ApiError(403, 'not_owner');
++      if (this.unreachable) throw new ApiError(503, 'store_unreachable');
++      const id = parts[3];
++      if (id !== 'code.python') throw new ApiError(422, 'not_code_tool', { id });
++      if (parts[4] === 'untrust' && this.toolboxEntries[id]?.[0] !== 'trusted') throw new ApiError(409, 'not_trusted', { id });
++      const trust = parts[4] === 'trust' ? 'trusted' : 'untrusted';
++      this.toolboxEntries[id] = [trust, 'tested'];
++      return { id, trust, by: user };
++    }
+     return super._route(method, url, body, session, origin);
+   }
+ }
+diff --git a/tests/helpers/mocks/if_104_v5_graph_api.py b/tests/helpers/mocks/if_104_v5_graph_api.py
+index 8ae40c4a..e1037210 100644
+--- a/tests/helpers/mocks/if_104_v5_graph_api.py
++++ b/tests/helpers/mocks/if_104_v5_graph_api.py
+@@ -4,7 +4,8 @@ Extends `if_104_v3_graph_api.GraphApiV3Mock` with what v5 adds (`contracts/IF-10
+ - route 16 `trust_step` and route 17 `untrust_step` (owner only): the step trust record of a code step (REQ-CODE-001, 002, 004);
+ - `steps` of route 4: `step_trust` for a code step (null or {fingerprint, by, time}), a real `changed_since_trusted` (REQ-CODE-014) and the
+   reason of the toolbox entry as stored (REQ-CODE-020);
+-- the refusals `not_code_step` (route 16) and `not_trusted` (route 17).
++- the refusals `not_code_step` (route 16) and `not_trusted` (route 17);
++- route 18 `trust_tool` and route 19 `untrust_tool` (A-422, REQ-CODE-021; owner only): the trust of the code tool's entry, `not_code_tool` for another ID.
+ 
+ Fidelity (beyond the v3 mock's):
+ - the fingerprint is the mock's own SHA-256 over the five parts of REQ-CODE-003 (code text of the data step joined by the `code` connection,
+@@ -52,6 +53,9 @@ def fingerprint(graph, step_id):
+     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode("utf-8")).hexdigest()
+ 
+ 
++CODE_TOOL = "code.python"                 # not in TOOLBOX_V5: route 18 makes the entry where it is missing (A-422)
++
++
+ class GraphApiV5Mock(GraphApiV3Mock):
+     def __init__(self, accounts=None, store="files"):
+         super().__init__(accounts, store)
+@@ -126,3 +130,23 @@ class GraphApiV5Mock(GraphApiV3Mock):
+         record = {"taken_back": True, "by": user, "time": self._now()}
+         self._trust[(graph_id, step)].append(record)
+         return {"graph": graph_id, "step": step, "trusted": False, "by": user, "time": record["time"]}
++
++    def _code_tool(self, tool):
++        """the ID of the code tool, else 422 `not_code_tool`"""
++        if tool != CODE_TOOL:
++            raise ApiError(422, "not_code_tool", detail={"id": tool})
++        return tool
++
++    def trust_tool(self, session, tool):
++        """POST /api/v2/toolbox/<id>/trust: owner only; only the code tool; a missing entry is made"""
++        user = self._user(session, owner=True)
++        self.toolbox_entries[self._code_tool(tool)] = ("trusted", "tested")
++        return {"id": tool, "trust": "trusted", "by": user}
++
++    def untrust_tool(self, session, tool):
++        """POST /api/v2/toolbox/<id>/untrust: owner only; 409 while it is not trusted"""
++        user = self._user(session, owner=True)
++        if self.toolbox_entries.get(self._code_tool(tool), ("untrusted", None))[0] != "trusted":
++            raise ApiError(409, "not_trusted", detail={"id": tool})
++        self.toolbox_entries[tool] = ("untrusted", "tested")
++        return {"id": tool, "trust": "untrusted", "by": user}
+diff --git a/tests/js/graph-tool-trust-page.test.mjs b/tests/js/graph-tool-trust-page.test.mjs
+new file mode 100644
+index 00000000..f7f0fca0
+--- /dev/null
++++ b/tests/js/graph-tool-trust-page.test.mjs
+@@ -0,0 +1,48 @@
++// The page's action that trusts the code tool (G-V4.GRAPHAPI.CODE, TC-CODE-023, REQ-CODE-023, D-747, A-422): `toolActions` of graph_app/panel.js
++// (pure, beside `stepActions`, whose one action stays as TC-CODE-018 has it) and the client call `trustTool` of graph_app/api.js (route 18 of IF-104 v5).
++// Run: node --test tests/js/graph-tool-trust-page.test.mjs
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { httpApi } from '../../graph_app/api.js';
++import * as panel from '../../graph_app/panel.js';
++
++const OWNER = { user: 'anna', owner: true };
++const SECOND = { user: 'ben', owner: false };
++const info = (trust, code = true) => ({ trust, lifecycle: 'tested', reason: '', changed_since_trusted: false, code, step_trust: null });
++const step = { id: 'C1', data: { type: 'transform', toolbox_id: 'code.python' } };
++const other = { id: 'C2', data: { type: 'transform', toolbox_id: 'import.demo' } };
++
++test('REQ-CODE-023: the owner sees the tool action on a code step while the code tool is untrusted, nobody else and on no other tool', () => {
++  // Example: toolActions(C1, "processing", untrusted, owner) -> [["trust_tool", text]]; tool trusted -> []; ben -> []; the tool import.demo -> [].
++  // Given the panel's pure function
++  assert.equal(typeof panel.toolActions, 'function', 'graph_app/panel.js has no toolActions yet');
++  // When the owner selects a code step whose code tool is untrusted
++  const shown = panel.toolActions(step, 'processing', info('untrusted'), OWNER);
++  // Then there is exactly one action, named trust_tool, with a text
++  assert.equal(shown.length, 1);
++  assert.equal(shown[0][0], 'trust_tool');
++  assert.ok(typeof shown[0][1] === 'string' && shown[0][1].length > 0);
++  // And none for a trusted tool, a second account, another tool, a plain step, a data step and a missing account
++  assert.deepEqual(panel.toolActions(step, 'processing', info('trusted'), OWNER), []);
++  assert.deepEqual(panel.toolActions(step, 'processing', info('untrusted'), SECOND), []);
++  assert.deepEqual(panel.toolActions(other, 'processing', info('untrusted'), OWNER), []);
++  assert.deepEqual(panel.toolActions(step, 'processing', info('untrusted', false), OWNER), []);
++  assert.deepEqual(panel.toolActions({ id: 'D1', data: { type: 'data' } }, 'data', undefined, OWNER), []);
++  assert.deepEqual(panel.toolActions(step, 'processing', info('untrusted'), undefined), []);
++});
++
++test('REQ-CODE-023: the action calls the route of the code tool once, with the session', async () => {
++  // Example: trustTool("code.python") -> POST /api/v2/toolbox/code.python/trust {}, credentials same-origin.
++  // Given the client over a recording fetch
++  const calls = [];
++  const fetchFn = async (url, init) => { calls.push({ url, init }); return new Response(JSON.stringify({ id: 'code.python', trust: 'trusted', by: 'anna' }), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
++  const api = httpApi(fetchFn);
++  assert.equal(typeof api.trustTool, 'function', 'graph_app/api.js has no trustTool yet');
++  // When the action's call is made
++  const answer = await api.trustTool('code.python');
++  // Then one POST went to route 18 with the session
++  assert.equal(answer.trust, 'trusted');
++  assert.equal(calls.length, 1);
++  assert.deepEqual([calls[0].init.method, calls[0].url, JSON.parse(calls[0].init.body), calls[0].init.credentials],
++    ['POST', '/api/v2/toolbox/code.python/trust', {}, 'same-origin']);
++});

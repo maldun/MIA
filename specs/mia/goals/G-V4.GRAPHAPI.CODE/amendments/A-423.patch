@@ -1,0 +1,227 @@
+# Amendment: A-423
+# Summary: step trust with a read copy: the sync carries it, the trust routes bring it into the copy, a library export does not
+# Change of the fixed set: tighten
+# Why: F-10, D-748: with a read copy the page never showed the trust; sync_store left the step trust out although REQ-CODE-019 and D-725 say that a sync keeps it, and TC-CODE-019 checked move_store only.
+# Evidence: scratch clones 2027-01-01: without the code the new case of TC-CODE-019 and both cases of TC-CODE-024 are red; with a trial implementation they are green and the suites of TRANSFER, EDITPLUS and IF-104 v3 stay green; step trust in the library export turns TC-CODE-019 red
+# Proposed by: Claude (agent), for maldun (owner)
+# Date: 2027-01-01
+# Files:
+#   M contracts/IF-104-graph-api.md
+#   M specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
+#   M specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
+#   A tests/acceptance/test_code_step_copy.py
+#   M tests/acceptance/test_code_step_trust.py
+
+diff --git a/contracts/IF-104-graph-api.md b/contracts/IF-104-graph-api.md
+index 5fcedd82..32d2306e 100644
+--- a/contracts/IF-104-graph-api.md
++++ b/contracts/IF-104-graph-api.md
+@@ -20,6 +20,7 @@ A step is trusted for its **fingerprint** (REQ-CODE-003): the SHA-256 over its c
+ - **`steps`**, for a step of kind `transform` or `master`: `changed_since_trusted` is `true` while the step has step trust and its current fingerprint differs from the trusted one, else `false` (a step without step trust and a step that is not a code step are `false`; D-720). It replaces v2's "always `false`".
+ - **`steps`**, for a code step (`code` true) one more key, `step_trust`: `null` while the step has no step trust, else `{"fingerprint", "by", "time"}` of the newest record. A step that is not a code step has no `step_trust` key.
+ - **`reason`** is the reason of the toolbox entry as IF-203 `look_up` gives it, as stored: empty when the entry has none (a trusted entry), else its text; an empty reason is answered empty (TD-95, REQ-CODE-020), not "it is in the toolbox". A step whose entry does not exist keeps the reason "it is not in the toolbox".
++- **Every route that changes trust** (the step's and, where it exists, the code tool's) answers one more key `copy` while the routes read a copy, as the writes of v3 do: `"moved"` once the changed trust is in the copy, else `"behind"`; route 4 then shows it from the copy. Without a copy the key is absent (A-423, REQ-CODE-024).
+ 
+ ## v5 Errors (added rows)
+ | Condition | Signal | Routes |
+diff --git a/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md b/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
+index b896cdeb..67d08d09 100644
+--- a/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
++++ b/specs/mia/goals/G-V4.GRAPHAPI.CODE/requirements.md
+@@ -277,10 +277,23 @@
+ - Parent: HR-003
+ - Priority: Must
+ - Verification method: Test
+-- Acceptance criterion: after `move_store` the step is trusted in the copy; after `move_graph` of one graph it is untrusted (exact)
+-- Verified by: (test spec, step 3)
++- Acceptance criterion: after `move_store` and after `sync_store` the step is trusted in the copy, and a take-back reaches it with the next sync; after `move_graph` of one graph and after an export of the library it is untrusted (exact)
++- Verified by: TC-CODE-019
+ - Status: Approved
+-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
++- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29; A-423 (F-10, D-748), 2027-01-01: the criterion names the sync, as the text does, and the library export
++
++### REQ-CODE-024 – Trust shows with a read copy
++- Level: low   Subject: API and accounts
++- Group: TR
++- Text: While the graphs are read from a copy, when the owner changes the trust of a code step or of the code tool, the API and accounts shall bring that change into the copy before the answer and say whether it arrived.
++- Rationale: F-10: the trust went to the live store only, so the page did not show it; the pattern of REQ-API-102 and 103
++- Parent: HR-003
++- Priority: Must
++- Verification method: Test
++- Acceptance criterion: after the owner trusts a step, route 4 on the copy shows it and the answer says `copy: "moved"`; the same for the take-back; while the copy is locked the trust is kept in the live store, the answer says `"behind"` and the next sync carries it (exact)
++- Verified by: TC-CODE-024
++- Status: Draft (date 2027-01-01, A-423)
++- History: A-423, 2027-01-01, new
+ 
+ ### REQ-CODE-020 – The reason text of a step as stored
+ - Level: low   Subject: API and accounts
+diff --git a/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md b/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
+index 159a206b..7429b5f1 100644
+--- a/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
++++ b/specs/mia/goals/G-V4.GRAPHAPI.CODE/test-spec.md
+@@ -36,7 +36,8 @@ Red-team cases (THR-013) are deterministic checks, not suite cases: RT-035 = TC-
+ | TC-CODE-016 | REQ-CODE-016 | component | 1 | the run of TC-CODE-015; a run of an unchanged trusted step; a run without code step | the record has for `c1` the current fingerprint and the mark true; for the unchanged step the mark false; the run without code step has no such field; `graph` and `graph_version` as before. Runner side: `test_code_step_run.py`; record side through `Core` with a stored skill graph: `test_code_step_record.py` (A-421), which also shows there that a refused run is `refused` with the step and the reason, and a stopped one an error with both | exact (RT-036) |
+ | TC-CODE-017 | REQ-CODE-017 | contract | 1 | IF-104 next version, real side and mock: the owner trusts, takes back; a second account tries; a foreign Origin | owner's POST trusts and DELETE (or the take-back route) removes it; the second account gets the refusal of TC-CODE-002; the foreign Origin is refused, nothing written | exact (RT-038); the golden is TC-IF-104-039 |
+ | TC-CODE-018 | REQ-CODE-018 | page | 1 | the graph page on the mock of IF-104; the owner and a second account; a selected code step and a selected plain step | the owner sees one action on the code step; the second account sees none; the plain step has none; clicking calls the trust route once | exact |
+-| TC-CODE-019 | REQ-CODE-019 | component | 2 | a store with a trusted step; `move_store` to a throw-away copy; `move_graph` of the same graph into an empty store | trusted in the copy after `move_store`; untrusted after `move_graph` | exact; fake storage and PostgreSQL |
++| TC-CODE-019 | REQ-CODE-019 | component | 2 | a store with a trusted step; `move_store` to a throw-away copy; `move_graph` of the same graph into an empty store; `sync_store` into a files copy, also after a take-back; `export_library` (A-423) | trusted in the copy after `move_store` and `sync_store`, untrusted there after the take-back is synced; untrusted after `move_graph` and the export | exact; fake storage and PostgreSQL |
++| TC-CODE-024 | REQ-CODE-024 | component | 1 | the graph API reading a copy beside a live store; the owner trusts a step and takes it back; then trusts while the copy's lock is held | route 4 shows each change at once, the answer says `moved`; with the lock held `behind`, the live store has it, and after a sync route 4 shows it (A-423) | exact |
+ | TC-CODE-020 | REQ-CODE-020 | contract | 1 | a toolbox entry with an empty reason; one with a reason; an unknown entry | the empty reason is reported empty; the stored reason as it is; the unknown entry keeps "it is not in the toolbox"; the text "it is in the toolbox" appears nowhere | exact; the golden is TC-IF-104-041 |
+ | TC-IF-104-039 | REQ-CODE-017 | contract | 1 | the trust route, both sides | as the golden (A-260) | exact |
+ | TC-IF-104-040 | REQ-CODE-014 | contract | 1 | `steps` of a graph with a trusted, a changed and a non-code step, both sides | `changed_since_trusted` false, true, false (A-260) | exact |
+@@ -209,6 +210,14 @@ none beyond the exit criterion: the owner trusts a step, changes it and sees the
+ - When: `move_store` to the copy; `move_graph` of `g1` into the second store; a version of `g1` from before the step existed is restored
+ - Then: the step is trusted in the copy and untrusted in the second store
+ - And: the restored version has no trusted step it did not have
++- And: a sync into a files copy carries the trust and a later take-back; an export of the library carries none (A-423)
++
++### TC-CODE-024 – Trust shows with a read copy (A-423)
++- Verifies: REQ-CODE-024
++- Given: the graph API reading a copy, with a live store beside it that holds the same graph
++- When: the owner trusts the code step and takes it back; then trusts it while the copy is locked
++- Then: the page's read shows each change at once, and the answer says that it arrived
++- And: with the lock held the answer says `behind`, the live store has the trust, and the next sync brings it to the copy
+ 
+ ### TC-CODE-020 – The reason as stored
+ - Verifies: REQ-CODE-020
+diff --git a/tests/acceptance/test_code_step_copy.py b/tests/acceptance/test_code_step_copy.py
+new file mode 100644
+index 00000000..9bfdc946
+--- /dev/null
++++ b/tests/acceptance/test_code_step_copy.py
+@@ -0,0 +1,96 @@
++"""
++Acceptance tests of step trust while the graphs are read from a copy (G-V4.GRAPHAPI.CODE, TC-CODE-024, REQ-CODE-024, F-10, A-423). The real graph API
++(`graph_api_v2.create_app` with `live`) on two file stores, asked over HTTP as the page asks; anna is the owner. No model, no sandbox.
++Run with: python tests/acceptance/test_code_step_copy.py
++"""
++import os
++import shutil
++import sys
++import tempfile
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++REPO = HERE
++while not os.path.exists(os.path.join(REPO, "storage.py")):
++    REPO = os.path.dirname(REPO)
++sys.path[:0] = [REPO, os.path.join(REPO, "tests", "helpers")]
++
++from markers import mark                       # noqa: E402
++import accounts                                # noqa: E402
++import graph_api_v2                            # noqa: E402
++import graph_store_transfer as transfer        # noqa: E402
++from graph_model import GraphModel             # noqa: E402
++from mia_agent import Storage                  # noqa: E402
++from storage_files import FileBackend          # noqa: E402
++
++ORIGIN = "http://localhost"
++GRAPH = {"id": "g1", "context_graph_id": "ctx", "testbench_id": "tb", "description": "one code step",
++         "nodes": [{"id": "CODE", "data": {"type": "data", "value": "result = 1"}}, {"id": "C1", "data": {"type": "transform", "toolbox_id": "code.python"}}],
++         "edges": [{"id": "e1", "from": "CODE", "to": "C1", "data": {"role": "code"}}]}
++
++
++class TrustWithACopy(unittest.TestCase):
++    def setUp(self):
++        self.live, self.copy, people = (FileBackend(self.folder()) for _ in range(3))
++        saved = GraphModel(Storage(self.live), author="anna").save_graph(GRAPH)
++        self.assertTrue(saved.saved, saved)
++        transfer.sync_store(self.live, self.copy)
++        accounts.create(Storage(people), "anna", "pw-anna", "code-tests")
++        app = graph_api_v2.create_app(self.copy, Storage(people), "files", (ORIGIN,), live=lambda: self.live, log=lambda line: None)
++        self.web = app.test_client()
++        self.assertEqual(self.web.post("/api/login", json={"user": "anna", "password": "pw-anna"}, headers={"Origin": ORIGIN}).status_code, 200)
++
++    def folder(self):
++        folder = tempfile.mkdtemp(prefix="code-copy-")
++        self.addCleanup(shutil.rmtree, folder, True)
++        return folder
++
++    def ask(self, route):
++        answer = self.web.post("/api/v2/graphs/g1/" + route, json={"step": "C1"}, headers={"Origin": ORIGIN})
++        self.assertEqual(answer.status_code, 200, answer.get_json())
++        return answer.get_json()
++
++    def shown(self):
++        return self.web.get("/api/v2/graphs/g1").get_json()["steps"]["C1"]["step_trust"]
++
++    @mark.req("REQ-CODE-024")
++    def test_the_page_shows_a_change_of_trust_at_once(self):
++        """TC-CODE-024: with a copy set, trusting a step and taking it back each show in the next read, and the answer says `moved`.
++
++        Example: trust-step -> copy "moved", the read shows the fingerprint by anna; untrust-step -> copy "moved", the read shows null.
++        """
++        # Given: the graph in both stores, the step not trusted
++        self.assertIsNone(self.shown())
++        # When: the owner trusts the step
++        trusted = self.ask("trust-step")
++        # Then: the answer says that the copy has it, and the read from the copy shows it
++        self.assertEqual(trusted.get("copy"), "moved")
++        self.assertEqual(self.shown(), {key: trusted[key] for key in ("fingerprint", "by", "time")})
++        # When: the owner takes it back
++        back = self.ask("untrust-step")
++        # Then: the read shows no trust, and nothing is left for a sync
++        self.assertEqual(back.get("copy"), "moved")
++        self.assertIsNone(self.shown())
++        self.assertEqual(transfer.lag(self.live, self.copy), {})
++
++    @mark.req("REQ-CODE-024")
++    def test_a_locked_copy_is_behind_until_the_next_sync(self):
++        """TC-CODE-024: while the copy is locked the trust is kept in the live store and the answer says `behind`; the next sync carries it.
++
++        Example: the lock held -> copy "behind", the read shows null; after sync_store the read shows the fingerprint.
++        """
++        # Given: a sync that holds the copy's lock
++        with transfer.copy_lock(self.copy.root):
++            # When: the owner trusts the step
++            trusted = self.ask("trust-step")
++        # Then: the trust is written, the copy does not have it yet
++        self.assertEqual(trusted.get("copy"), "behind")
++        self.assertIsNone(self.shown())
++        # When: the next sync runs
++        transfer.sync_store(self.live, self.copy)
++        # Then: the read shows it
++        self.assertEqual((self.shown() or {}).get("fingerprint"), trusted["fingerprint"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/acceptance/test_code_step_trust.py b/tests/acceptance/test_code_step_trust.py
+index d991c88e..edcbe6f8 100644
+--- a/tests/acceptance/test_code_step_trust.py
++++ b/tests/acceptance/test_code_step_trust.py
+@@ -288,6 +288,34 @@ class MovesOfStepTrust(unittest.TestCase):
+         """TC-CODE-019 (PostgreSQL): the same on a throw-away postgres:16; skipped visibly where podman or the image is missing (TR-CODE-005)."""
+         self.check("postgres")
+ 
++    @mark.req("REQ-CODE-019")
++    def test_the_sync_carries_step_trust_and_the_library_export_does_not(self):
++        """TC-CODE-019 (A-423, F-10): sync_store brings the owner's trust and a later take-back to the copy; an export of the library, which goes to others, has none.
++
++        Example: trusted C1 -> sync -> trusted in the copy, nothing left to sync; taken back -> sync -> not trusted there; export_library -> not trusted.
++        """
++        import graph_store_transfer as transfer
++        import storage_copy
++        from mia_agent import Storage
++        if _databases()[0] is None:
++            self.skipTest("the store helpers are not available")
++        # Given: a live store with a trusted step, an empty copy and a folder for the export
++        source, toolbox, graph, fresh_backend = self.prepare("files")
++        copy, exported = fresh_backend("files", self), fresh_backend("files", self)
++        # When: the live store is synced and its library exported
++        transfer.sync_store(source, copy)
++        storage_copy.export_library(Storage(source), exported.root)
++        # Then: the copy has the trust and is current; the export has the graph without the trust
++        self.assertEqual((self.trust_in(copy, graph) or {}).get("fingerprint"), toolbox.fingerprint(graph, "C1"))
++        self.assertEqual(transfer.lag(source, copy), {})
++        self.assertEqual(list(exported.ids("graphs")), ["g1"])
++        self.assertIsNone(self.trust_in(exported, graph))
++        # When: the owner takes the trust back and the store is synced again
++        toolbox.untrust_step(graph, "C1", OWNER)
++        transfer.sync_store(source, copy)
++        # Then: the step is not trusted in the copy either
++        self.assertIsNone(self.trust_in(copy, graph))
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
