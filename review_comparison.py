@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 import os
+import random
 
 try:
     import review_judges as rj
@@ -165,3 +166,64 @@ class Comparison:
                   "models": {"light": MP_LIGHT["digest"], "judge": rj.MP_JUDGE["digest"]},
                   "seeds": {"comparison": self.seed, "judge": rj.JUDGE_OPTIONS["seed"]}}
         return {"runs": runs, "questions": questions, "inputs": inputs}
+
+
+def draw_sample(verdicts, seed, size=20):
+    """The owner's sample: all verdicts if few, else coverage and pair in proportion (largest remainder, total exactly size)."""
+    if len(verdicts) <= size:
+        return {"seed": seed, "ids": [v["id"] for v in verdicts]}
+    groups = {}
+    for v in verdicts:
+        groups.setdefault(v["kind"], []).append(v["id"])
+    kinds = sorted(groups)
+    shares = {k: size * len(groups[k]) / len(verdicts) for k in kinds}
+    take = {k: int(shares[k]) for k in kinds}
+    # hand the remaining places to the biggest fractions; ties go to the bigger group, then the name
+    for k in sorted(kinds, key=lambda k: (shares[k] - take[k], len(groups[k]), k), reverse=True)[:size - sum(take.values())]:
+        take[k] += 1
+    rng = random.Random(seed)       # never the global state: the same seed must draw the same sample
+    ids = []
+    for k in kinds:
+        ids += rng.sample(groups[k], take[k])
+    return {"seed": seed, "ids": ids}
+
+
+class Agreement:
+    """The owner's ratings of the sample against the judge (REQ-CTQ-025 to 027)."""
+    MAX_LENIENT = 2
+
+    def __init__(self, rows):
+        self.rows = {r["id"]: r for r in rows}
+        self.owner = {}
+        self.corrections = []
+
+    def rate(self, id, owner, date):
+        if id not in self.rows:
+            raise KeyError(id)
+        if id in self.owner and self.owner[id] != owner:
+            self.corrections.append({"id": id, "old": self.owner[id], "new": owner, "date": date})
+        self.owner[id] = owner
+
+    def report(self):
+        # Gap: pair rows are kept as opaque strings; how the owner rates a pair verdict is decided later.
+        # A pair disagreement is therefore neither stricter nor lenient.
+        stricter = lenient = 0
+        disagreements = []
+        for id, owner in self.owner.items():
+            judge = self.rows[id]["judge"]
+            if judge == owner:
+                continue
+            disagreements.append({"id": id, "judge": judge, "owner": owner})
+            stricter += judge == "not covered" and owner == "covered"
+            lenient += judge == "covered" and owner == "not covered"
+        return {"stricter": stricter, "lenient": lenient, "disagreements": disagreements,
+                "corrections": list(self.corrections), "trusted": lenient <= self.MAX_LENIENT}
+
+    def shown(self, outcomes):
+        if not self.owner:
+            text = "waiting for the owner's sample"
+        elif not self.report()["trusted"]:
+            text = "judge not trusted"
+        else:
+            return dict(outcomes)
+        return {q: text for q in outcomes}
