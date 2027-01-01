@@ -34,7 +34,7 @@ Pick rows, for example "all Wikipedia, fandom and Python docs rows; skip forum, 
 
 ## Recorded (owner's pick "default", 2027-01-03)
 Script: `specs/mia/goals/G-V4.CTXQUALITY/spikes/persona/record_sources.py` (stdlib only, one request per page, generic client name). Output, read only, below `~/.local/state/mia-live/ctxquality/persona-sources/`: HTML, plain text and a record per page (URL, date, SHA-256, licence line).
-- 14 pages recorded: 11 Wikipedia (Kagerou Project, Three Laws, Culture series, Mind (The Culture), WALL-E and its character page, Cyberpunk, Statistics, Motherboard, BIOS, Computer cooling, Dynamic frequency scaling: that is 12 with both WALL-E pages) and 2 Python tutorial pages. Licence lines are in the records; check them before the graph is built.
+- 14 pages recorded: 12 Wikipedia (Kagerou Project, Three Laws, Culture series, Mind (The Culture), WALL-E and its character page, Cyberpunk, Statistics, Motherboard, BIOS, Computer cooling, Dynamic frequency scaling) and 2 Python tutorial pages. Licence lines are in the records; check them before the graph is built.
 - **Fandom refused automated clients (HTTP 403)**: Ene, Mekakucity Actors and Butlerian Jihad pages are not recorded. I did not work around the refusal.
 - **PDF copies (3):** Wikipedia "Kagerou Project", Wikipedia "Motherboard", Python tutorial introduction. LibreOffice failed on "Three Laws of Robotics" (unspecified application error), so that page has no PDF.
 - **Notes instead of the skipped material** (Sarna, Paradox posts, vendor pages, and the three fandom pages): `persona-sources/notes/notes.md`, in the agent's words, facts only, unchecked by the owner. They rank below recorded sources.
