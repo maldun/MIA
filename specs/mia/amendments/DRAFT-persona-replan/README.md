@@ -13,7 +13,7 @@ The DevOps review comparison measures a graph whose gain nobody could show. The 
 5. A long real run must be stoppable and resumable (owner, same day).
 6. Sources may come from the web (owner, 2027-01-03). Web text is untrusted data: recorded once by a script below `~/.local/state/mia-live/`, each with URL, date and SHA-256, never in the repo; the licence of each source is noted in its record.
 7. The judged comparison stays on top of the blind reading.
-8. OC-6 to OC-14 (builder S2/S3) stay in the goal for reference, not planned now.
+8. OC-6 to OC-14 (builder S2/S3) stay in the goal and are planned after the persona slices (owner, 2027-01-03, after the Chatpie session's note that G-V4 finishes with all its goals).
 9. `DRAFT-two-graph-comparison` is superseded by this draft.
 
 ## Effect on what is built
@@ -51,7 +51,7 @@ CHATPIPE builds its prototype before CTXQUALITY. One persona graph then serves b
 - **CHATPIPE owns** the runtime: lookup, live readings, sensor permission, the chat graph.
 - **CTXQUALITY owns** the content and its measure: the recorded source documents (`persona-sources/`), building the graph from them, the judged comparison of "graph lookup" against "whole sheet" (the S1 harness), the eval cases and the owner's agreement sample.
 - To settle with the CHATPIPE session: who builds the graph from the sources (the spike sheet `mia.md` was written by the agent; the new one should come from the recorded documents and the owner's 11 points), and which file format the lookup reads. The CHATPIPE goal text (D-761 (2)) says spike cases go to the dev split only and the owner picks a fresh holdout; the same cases serve this comparison.
-- Conflict to resolve: the memory/plan note says CHATPIPE waits for BUILDER, GRAPHAPI.CODE and GRAPHAPI.SWITCH (D-757). Whether the persona part of its prototype is exempt is the owner's call.
+- Settled by the owner 2027-01-03: D-757 stands, the persona part is not exempt; overlap is done in whichever goal is ready first. The earlier note says CHATPIPE waits for BUILDER, GRAPHAPI.CODE and GRAPHAPI.SWITCH (D-757). Whether the persona part of its prototype is exempt is the owner's call.
 
 ## Reply of the Chatpie session (2027-01-03; its own view, not confirmed by the owner there)
 - Split fits its plan. D-757 stands; its prototype run 01 is authorized but waits for CODE (at its merge with goal/v4) and SWITCH (not planned yet). So the measure on the real lookup is some way off; sources and cases do not have to wait.
