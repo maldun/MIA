@@ -256,3 +256,88 @@ The skips are not passes; PostgreSQL sides are among them.
 - Lint, types, SAST, secrets and dependency audit; `goal_check.py` and `agent_check.py`; the text of `contracts/IF-104-graph-api.md`.
 
 Probe scripts and logs: `/tmp/claude-1000/s/637550305213/scratchpad/reverify/` (`probes/`, `logs/`, `mutate.py`).
+
+## Second re-verification (2027-01-01)
+
+**Candidate:** `b0fc48b8`. **Base:** `9fa91605`. **Core:** MIA-Kokoro `7203dba` (before `10119aa`).
+**Reviewer:** Claude Sonnet (AI, independent verifier). Runs in `git clone`s in the scratch folder, venv `mia312`; `podman` and `docker` were failing stubs on `PATH` for the test modules; containers only for the two PostgreSQL steps named below.
+
+### Verdict proposal
+
+**Verified with accepted deviations.** No blocker, no major. The reproductions of F-10, F-11, F-12 and F-14 no longer reproduce, and F-13 and F-17 are caught now. **F-15 is not resolved** (the trace check has one error more, not one less). F-07 is open for the text A-413 gave REQ-GA-214. New findings F-19 to F-21 are notes.
+
+Proposed by: Claude Sonnet, 2027-01-01.
+
+Accepted by: –
+
+### The findings of the re-verification
+
+Probes: real routes as the owner through the Flask test client, files store, installed core.
+
+| Finding | State | Evidence |
+|---|---|---|
+| F-10 surrogate in an ID | Resolved | Save with step ID `x\ud800y`: 422 `refused`/`schema`, no file changed. Copy-step with such a target: 404; with such a step name (context and workflow): 422. Reading such a graph: 404. Kept: core `test_graph_create.py` (`LaterWrites`, `StoreIds`), TC-IF-102-014 for reads and delete |
+| F-11 refused writes | Resolved for NUL and surrogate | Restore (with differing content) and save with such a `reason`: 422, no file changed. Changed first step with a bad later step: 422, no file changed. A restore that changes nothing still answers 200 and writes nothing. Kept: core tests only (F-20). See F-19 |
+| F-12 ID too long | Resolved | Graphs of 80 `:` (context) and `w` + 79 `:` (workflow), limit 80: a step ID at the limit saves with its record, one character more is 422, no file changed; route 8 names it; restore and arrangement work. Too long a graph ID on any route: 404. All seeded graphs that pass their rules read and re-save unchanged (`sample.broken` is refused by its rules, as meant). Kept: TC-IF-102-014, core tests. See F-21 |
+| F-13 playback relations | Resolved | `playback: true` removed: 1 test of `graph-replay-play.test.mjs` fails (an unprotected `tests/js` case; no acceptance or Firefox check fails) |
+| F-14 filter | Resolved | Filter emptying removed: `graph-new-form.test.mjs` and the Firefox case of TC-GA-213 fail |
+| F-15 trace error | **Open** | `trace_check.py --spec-dir specs/mia`: 621 errors on `9fa91605`, 622 on the candidate. TC-IF-102-013 still has "no test requirement applies", TC-IF-102-014 now too. TR-CTQ-027 is in the goal's `test-requirements.md`, the two checks are in `specs/mia/test-spec.md`; a run on the goal folder says TR-CTQ-027 applies to checks in no table. Proposed destination: amendment that names both checks in an `Applies to:` line of `specs/mia/test-requirements.md` |
+| F-16 state of A-412, A-413 | Resolved | Both rows read "installed" with the commit; the agreement boxes are empty (the owner's) |
+| F-17 guest wait | Resolved for a late answer | Answer to `/api/v2/me` delayed 1.5 s and a button for the guest: the Firefox case fails. A button made by a 1.5 s timer after the answer still passes (no requirement or code does that) |
+| F-07 (first verification) | Decided for A-348, A-408, A-412 (D-1092) | A-413 changed REQ-GA-214 again; its Status reads `Approved`, the A-413 note says it is the owner's to confirm |
+| F-18 `a29d1746` | Not decided here | Only `BIBLIOGRAPHY.md` (new) and three README lines; no code, test or spec. I found no e-mail address, home path or secret by pattern search. Harmless for S1b |
+
+### Protected material, pin, consistency
+
+- Protected files changed in the range only in `176d6848` (A-413). Applying `A-413.patch` to its parent gives the committed files; the one difference is the `Status` line of the note. `eval/`, `benchmarks/`, `tests/smoke`, `tests/integration`, `stages.yaml`, `deferred.md`, `decomposition.yaml`: unchanged. `tests/js` (not protected) changed in `0559123d`: the kept-filter case was turned round with D-1092.
+- Changed checks compared old and new: TC-IF-102-014 is new; TC-GA-213 types a filter and asserts it empty, and its guest half waits longer; the mock refuses more. None is weaker.
+- Pin: `requirements.txt`, `requirements.lock`, `core-version.md` (D-1093) and the venv's `direct_url.json` name `7203dba`. The downloaded archive has the locked sha256 `3bd38a0f…c322`. Of the 177 installed files 176 equal the core commit; `commit_constants.py` differs only because the archive writes the commit hash there. `check_core_version.py`: ok.
+- REQ-GA-214: `requirements.md`, the model block and the code agree. THR-023 and IF-102 v12 match the code. I saw no new behaviour that no requirement or contract states.
+- TR-CTQ-027 (`Draft`): TC-IF-102-014 fails on the files store with the core of `10119aa` (4 errors). TC-IF-102-013 on the earlier core was shown in the previous section and not rerun.
+- Model check (`check_sysml_model.py`): OK. `check_sysml.sh`: run by the main session.
+
+### Checks run
+
+| Check | Run | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| Python test modules without a browser (133: storage, graph, create, replay, config, review and neighbours, IF contracts), 4 at a time | 1220 | 1160 | 1 | 59 |
+| `test_checkout_untouched.py` alone, rerun of that failure (first run: certificates and `mia.log` of a fresh clone) | 1 | 1 | 0 | 0 |
+| Firefox and chat view modules (7), 2 at a time; S1b module 6 of 6 | 44 | 43 | 0 | 1 |
+| `node --test "tests/js/*.test.mjs"` | 448 | 448 | 0 | 0 |
+| `node --test` on all `tests/acceptance/**/*.test.mjs` | 175 | 139 | 0 | 36 |
+| Core storage and graph test files at `7203dba` (20; `test_graph_create.py` 15 of 15) | 155 | 154 | 1 | 0 |
+| `tools/contract_postgres.sh` (IF-102 real sides, IF-411) on a throwaway postgres:16 | 17 | 17 | 0 | 0 |
+
+The skips are not passes. The one core failure is `test_storage_characterization.py` (`SCHEMA_DIR`, an absolute path): it fails the same way with `10119aa` in the same clone.
+
+### Planted defects (scratch copies)
+
+| Defect | Caught by |
+|---|---|
+| Pre-check of the graph's records before the first write removed | core `test_graph_create.py` only |
+| Pre-check of the reasons before the version removed | core `test_graph_create.py` only |
+| Length refusal removed | TC-IF-102-014, core tests |
+| Surrogate check on reading an ID removed | TC-IF-102-014, core tests |
+| `playback: true` removed | `tests/js` (1 case) |
+| Emptying of the filter removed | `tests/js`, TC-GA-213 in Firefox |
+| New graph button for a guest | TC-GA-213, page and Firefox |
+| The same, made by a timer 1.5 s after the login answer | nothing in the Firefox case (see F-17) |
+
+MIA modules tried against the core defects: the two IF-102 suites, `test_storage.py`, `test_graph_api_v2.py`, `test_graph_model_save.py`, `test_graph_record_checks.py`, TC-API create, edit, editplus and the IF-104 v4 suite.
+
+### New findings
+
+**Note**
+
+- **F-19 A change that is too deep or too large for its record is kept without the record.** Reproduce as owner on a context graph: save a step with a field of 60 000 list items, or nested 196 levels deep. Answer 200, `logged: false`, no file in `graph_changes`. The new pre-check leaves depth and size out. REQ-API-040 allows a version without its record and the answer says so; only an extreme request by the owner gets there. Destination: accept, or a core check.
+- **F-20 MIA has no check of its own for F-11.** With either pre-check removed from the core, the MIA modules listed above pass; only the core's tests fail. A later core move is therefore guarded for F-11 only if the core's tests run. Destination: accept, or a MIA case by amendment.
+- **F-21 A record with a longer ID already in PostgreSQL can no longer be read.** Reproduce on a throwaway postgres:16: append an `arrangements` record with an ID of 300 letters through the backend: `ids` lists it, `get` and `history` say `not_found`. Before, it was readable. The files store never held such IDs, and A-413 decides the refusal; no check of existing data is recorded. Destination: accept, or look once in any database store that is in use.
+
+### Not checked
+
+- `check_sysml.sh` (the main session runs it); container and stack tests, no image with `7203dba`, no `test_deploy_current.py` or `test_delivery_on_stack.py`; PostgreSQL beyond the two steps above (the route probes ran on files only).
+- The full Python regression; the core's other 29 test files; real models; `tests/smoke`; holdout suites; eval (no eval criterion or model step in this range).
+- Who ran the A-413 installer and pushed the core: the commit messages and D-1093 name the owner; the repository cannot show it.
+- Lint, types, SAST, secrets and dependency audit; `goal_check.py`, `agent_check.py`.
+
+Probe scripts and logs: `/tmp/claude-1000/s/768984454790/scratchpad/reverify2/` (`probes/`, `logs/`, `plant.py`, `coreplant.sh`).

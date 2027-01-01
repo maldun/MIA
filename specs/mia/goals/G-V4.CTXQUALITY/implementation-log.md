@@ -77,6 +77,10 @@
   - F-15, F-17 and the changed texts: A-413, proposed. In a scratch copy with the new core: TC-IF-102-014 OK on mock, files and PostgreSQL and red on the files store of `10119aa`; the Firefox module 6 of 6; two planted defects (filter kept, button for every account) are found.
   - Open: F-16 is corrected in the table of `goals/G-V4/goal.md` (the agreement box is the owner's); F-18 stays. After A-413 is installed the requirement block of the model has to be made again.
 - **Core pin moved to `7203dba`, 2026-12-31 (D-1093, commit `1b66cf0d`, feedback):** archive compared with the commit, no difference; only `mia-kokoro` changed in the venv `mia312`; `check_core_version.py` ok. 217 storage, graph and core modules OK on the installed core, among them the six that were red with the core laid over the venv (`test_rules_rule_set.py` after the clone got the branch `goal/v4`). 53 browser, container and stack modules OK with the image `localhost/mia:ctxq-1b66cf0d` (`latest` unchanged; eight test files named it in a scratch clone); `test_checkout_untouched.py` red on its first run in the fresh clone because of the certificates (known), OK on the second. Skipped in these 53: one test of `test_builder_host_only.py` (TC-CGB-051, needs a real model run). All before A-413 is installed.
+- **After the second re-verification of S1b, 2027-01-01 (`verification-report-s1b.md`, D-1094; feedback, not verification):**
+  - F-19, core commit `ef8d8a7` (local, not pushed; MIA still names `7203dba`): `graph_edit.py` logs a warning with graph, version and error when a version is kept without its record of changes (REQ-API-040); the answer is as before. `tests/test_graph_create.py`: red without the warning, 16 of 16 after. Core: 49 of 49 test files OK, quality gate clean. MIA's `mia_logger.py` writes only its own logger to `mia.log`; the core's warnings go to the server's error output (the container's log).
+  - F-15: A-414, proposed. In a scratch copy the trace check of `specs/mia` goes from 622 to 620 errors.
+  - `tools/check_sysml.sh` on `b0fc48b8`: 5 files, 0 errors, 0 warnings.
 
 ## Eval runs (dev, real model)
 
