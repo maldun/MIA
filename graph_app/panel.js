@@ -17,6 +17,23 @@ export function stepFields(step, kind, info) {
   return rows.map(([name, label, value]) => [name, label, word(value)]);
 }
 
+const CODE_TOOL = 'code.python';
+const ownersCode = (info, me) => me?.owner === true && info?.code === true;
+
+/** [name, text] of the owner's action on a selected code step: to trust its code as it is stored now (REQ-CODE-018); the text says whether the
+ *  code is new, changed since it was trusted, or trusted already */
+export function stepActions(step, kind, info, me) {
+  if (!ownersCode(info, me)) return [];
+  const text = !info.step_trust ? 'Trust this code' : info.changed_since_trusted ? 'Trust this changed code' : 'Trust this code again';
+  return [['trust_step', text]];
+}
+
+/** [name, text] of the owner's action on a code step while its code tool is untrusted (REQ-CODE-023); apart from stepActions, because the two
+ *  trusts are two decisions (D-729), and for no other tool (D-747) */
+export function toolActions(step, kind, info, me) {
+  return ownersCode(info, me) && step.data?.toolbox_id === CODE_TOOL && info.trust !== 'trusted' ? [['trust_tool', 'Trust the code tool']] : [];
+}
+
 /** the known values of a connection: its ends and its role */
 export function connectionFields(edge) {
   return [['from', 'from', edge.from], ['to', 'to', edge.to], ['role', 'role', edge.data?.role]].map(([name, label, value]) => [name, label, word(value)]);

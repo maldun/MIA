@@ -34,6 +34,9 @@ export function httpApi(fetchFn, base = '/api/v2') {
     /** a step copied into another graph (route 14, REQ-GA-149): one request, the version shown */
     copyStep: (id, { step, target, name, version }) => send('POST', `${graph(id)}/copy-step`, { step, target, name, version }),
     restore: (id, version, reason) => send('POST', `${graph(id)}/restore`, { version, reason }),
+    /** the owner's trust in a code step and in the code tool (IF-104 v5 routes 16 and 18, REQ-CODE-018, 023) */
+    trustStep: (id, step) => send('POST', `${graph(id)}/trust-step`, { step }),
+    trustTool: (tool) => send('POST', `/toolbox/${encodeURIComponent(tool)}/trust`, {}),
     /** the record of changes of a graph, oldest first (who confirmed an item, REQ-GA-206) */
     changes: (id) => get(`${graph(id)}/changes`),
     /** the build route IF-106 (G-V4.BUILDER REQ-GA-202): the browser sets the multipart header; the run answers `{run}` */

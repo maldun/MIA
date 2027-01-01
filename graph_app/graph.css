@@ -34,7 +34,7 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .problems { margin: 0 0 var(--space-2); padding-left: var(--space-4); font-size: var(--text-sm); color: var(--danger); }
 .problems:empty { display: none; }
-.picture-tools button, .settings select, #graph-filter { font: inherit; font-size: var(--text-sm); color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); }
+.picture-tools button, .settings select, #graph-filter, .trust-actions button { font: inherit; font-size: var(--text-sm); color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); }
 #graph-filter { box-sizing: border-box; width: 100%; margin-bottom: var(--space-2); }
 .picture { position: relative; }
 .picture-tools { position: absolute; top: var(--space-2); right: var(--space-3); }
@@ -43,6 +43,7 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .settings[hidden] { display: none; }
 .setting { display: flex; justify-content: space-between; gap: var(--space-2); align-items: center; font-size: var(--text-sm); }
 .left-column h3, .selection h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); }
+.trust-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .field { margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
 .stored-text { margin: var(--space-2) 0 0; padding: var(--space-2); max-height: 14rem; overflow: auto; font-family: var(--font-mono); font-size: var(--text-sm); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--field); border-radius: var(--radius-sm); }
 .step-list, .history-list { list-style: none; margin: 0; padding: 0; font-size: var(--text-sm); }

@@ -9,7 +9,7 @@ import { problemText } from './problems.js';
 import { placed, layered, freePlaces } from './arrangement.js';
 import { loadSettings, saveSettings, validSettings, drawingOptions } from './settings.js';
 import { kindOf, isWorkflow } from './step-marks.js';
-import { stepFields, connectionFields, storedText } from './panel.js';
+import { stepFields, stepActions, toolActions, connectionFields, storedText } from './panel.js';
 import { historyEntries, neighbour } from './history.js';
 import { sourceOf, confirmedIn } from './edit-model.js';
 
@@ -78,6 +78,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     area('footer', 'status-bar', 'Graph status', status));
   const statusBar = status.parentElement;
   const areaOf = (name) => root.querySelector(`[data-area=${name}]`);
+  let account = null;      // route 1: who is logged in, and whether as the owner (REQ-CODE-018)
   let graphs = [];
   let typed = '';
   let drawing = null;
@@ -269,8 +270,57 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     const node = picture.nodes.find((n) => n.id === id);
     const workflow = isWorkflow(graphShown());
     const kind = step ? kindOf(step, workflow).kind : node.kind;
-    showSelection(`step ${id}`, stepFields(step ?? { id }, kind, workflow ? shown.steps?.[id] : null), step ?? { id, missing: true });
+    const info = workflow ? shown.steps?.[id] : null;
+    showSelection(`step ${id}`, stepFields(step ?? { id }, kind, info), step ?? { id, missing: true });
     showSourceParts(step);
+    if (step && asStored()) showTrustActions(step, [...stepActions(step, kind, info, account), ...toolActions(step, kind, info, account)]);
+  }
+
+  /** whether the page shows the current version as it is stored. The trust routes trust that version, so nothing else may offer them: no older
+   *  version, no working copy and no playback, whose code is another one (REQ-CODE-018) */
+  const asStored = () => live && working === null && shown !== null && shown.version === shown.current;
+
+  /** the owner's trust buttons of a code step, above its stored text (REQ-CODE-018, 023) */
+  function showTrustActions(step, actions) {
+    if (!actions.length) return;
+    const buttons = actions.map(([name, text]) => el('button', { 'data-trust-action': name, type: 'button' }, text));
+    buttons.forEach((button, i) => button.addEventListener('click', async () => {
+      if (button.disabled) return;
+      for (const b of buttons) b.disabled = true;      // one click, one call
+      await trust(actions[i][0], step);
+      for (const b of buttons) b.disabled = false;
+    }));
+    selection.insertBefore(el('div', { class: 'trust-actions' }, ...buttons), selection.querySelector('[data-stored-text]'));
+  }
+
+  /** one change of trust, then the graph read again with the step still selected. The route takes no version, so the graph is read first: one
+   *  that changed since it was opened is shown instead, and its code is not trusted unseen */
+  async function trust(name, step) {
+    const { id } = shown.graph;
+    const { version } = shown;
+    const still = () => openId === id && asStored() && shown.version === version;
+    const showAgain = async () => {
+      await controller.reopen();
+      if (openId === id) await controller.selectStep(step.id);
+    };
+    let answer;
+    try {
+      if (name === 'trust_step') {
+        const { version: stored } = await api.readGraph(id);
+        if (!still()) return;
+        if (stored !== version) {
+          await showAgain();
+          return say(`Nothing was trusted: the graph ${id} has changed since you opened it. This is version ${stored}; look at the code again.`);
+        }
+        answer = await api.trustStep(id, step.id);
+      } else answer = await api.trustTool(step.data.toolbox_id);
+    } catch (err) {
+      if (err?.status === 503) return setLive(false);
+      return refused(err, 'The trust was not stored');
+    }
+    if (still()) await showAgain();
+    const what = name === 'trust_step' ? `The code of step ${step.id}` : 'The code tool';
+    say(`${what} is trusted.${answer.copy === 'behind' ? " MIA's copy does not show it yet." : ''}`);
   }
 
   /** the source passage of a step or connection, above its stored text in the left column (A-314, A-315; kept through a playback) */
@@ -383,7 +433,7 @@ export function createViewer({ document, root, api, storage, makeDrawing }) {
     /** who is logged in, which store is read, and the list (REQ-GA-018, 019, 022, 023) */
     async start() {
       try {
-        await api.me();
+        account = await api.me();
         storeAnswer = await api.store();
         noteStore(storeAnswer.reachable);
         setLive(liveReachable(storeAnswer));

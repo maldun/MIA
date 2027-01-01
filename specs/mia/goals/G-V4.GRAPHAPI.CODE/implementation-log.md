@@ -9,7 +9,8 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 | T-01 Step trust records and services | done, waits for the pin | core `2e2f5e3` (local); MIA: this commit | TC-CODE-001 to 004, 014, 019 (files and PostgreSQL); TC-IF-203-023, 024 and TC-IF-302-016, 017 (real side); core `tests/test_step_trust.py` (13) | F-1, F-2: A-269 |
 | T-02 The code tool in the sandbox | core done, waits for the pin; A-420 installed, green with this core | core `b3b5e79`, `e5c8df7` (local) | on a copy with A-420: TC-CODE-010 to 013; core `tests/test_code_tool.py` (14) | F-4 to F-7 |
 | T-03 The check before the run and the run record | core done, waits for the pin; A-421 installed | core `52ae1d5` (local) | TC-CODE-005 to 009, 013, 015, 016 (runner side); on a copy with A-421: TC-CODE-016 record side, TC-IF-203-024, 025 (real side); core `tests/test_code_step_record.py` (6), `tests/test_code_tool.py` (18) | F-7 closed, F-8, F-9 |
-| T-04 The trust route, the mark and the stored reason | done, waits for the pin | core `0337ce2`, `279ce50` (local); MIA: this commit | TC-IF-104-039 to 042 (real side, files and PostgreSQL), TC-CODE-017, 019 to 022, 024; core `tests/test_step_trust_routes.py` (14), MIA `tests/test_graph_store_transfer.py` (class `Trust`, 3) | F-8 and F-10 closed but for the page part (T-05), F-11 to F-13 |
+| T-04 The trust route, the mark and the stored reason | done, waits for the pin | core `0337ce2`, `279ce50` (local); MIA `f0808e42` | TC-IF-104-039 to 042 (real side, files and PostgreSQL), TC-CODE-017, 019 to 022, 024; core `tests/test_step_trust_routes.py` (14), MIA `tests/test_graph_store_transfer.py` (class `Trust`, 3) | F-8 and F-10 closed, F-11 to F-13 |
+| T-05 The page action | done, waits for the pin | MIA: this commit | TC-CODE-018, 023; own `tests/js/graph-viewer-trust.test.mjs` (7) | F-14 |
 
 ## T-01: Step trust records and services (2026-12-30)
 
@@ -124,7 +125,7 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 - A first regression run was stopped and thrown away: it had found that `graph_run.py` imported `code_steps` (TC-RUN-049, corrected), and the installed core was replaced while it ran.
 
 **Findings**
-- **F-8 (decided 2027-01-01, D-747: a button on the graph page, A-422; built in T-04, the button follows in T-05):** nothing in the app seeds `code.python` or lets the owner trust it, so every code step is refused as `tool_untrusted`. Both have to happen on the storage of the graphs. `services.toolbox` is not the place: it works on the store of the workflow library, which with `"store": "database"` is the files folder while the graphs are in the database (`web_app.py`, `make_services`).
+- **F-8 (decided 2027-01-01, D-747: a button on the graph page, A-422; built in T-04 and T-05):** nothing in the app seeds `code.python` or lets the owner trust it, so every code step is refused as `tool_untrusted`. Both have to happen on the storage of the graphs. `services.toolbox` is not the place: it works on the store of the workflow library, which with `"store": "database"` is the files folder while the graphs are in the database (`web_app.py`, `make_services`).
 - **F-9 (open, not from CODE; the question is in `high-level-spec.md`):** a stored graph whose step names a tool the toolbox does not have is not caught by the run check of IF-301. The lookup raises out of `Core.run`, and the run record is not finished. Seen in the spike with `code.python`; a code step is refused before that now, any other step still raises.
 - The storage refuses a graph whose step has a field `trusted`, so such a claim cannot be saved. The test plants it as what the store reads.
 
@@ -151,6 +152,18 @@ Built by the agent `mia-implementer` on the core branch after the merge of the c
 - MIA: `graph_store_transfer.move_records`; the sync and the lag cover `step_trust` (`SYNCED`), the library export does not; `web_app.ship_code_tool` at the start, a store that does not answer is logged and MIA starts.
 - Core: 53 test files and the quality gate green. MIA against an installed copy of `279ce50`: 445 files, 428 green. The 17 red ones were run again, also on `57d4de34` with core `0337ce2`: 16 fail on both sides (six browser and restart files whose container does not answer; `limits` of IF-104 v4; files that name the pin or the venv's core; `test_skill_path_doc`), `test_checkout_untouched` is green when it runs alone (`mia.log` of a parallel test).
 - Commit `0aafa354` is titled A-422 but holds the contract and spec part of A-423; nothing is missing.
+
+## T-05: The page action (2027-01-01)
+**Done:** `panel.js` `stepActions`, `toolActions`; `api.js` `trustStep`, `trustTool`; the buttons in the left column above the stored text and their handler in `viewer.js`; one style rule.
+
+**Decided within the task:**
+- The route trusts the current stored version, so the buttons are there only while exactly that version is shown: not on an older version, a working copy or a playback, and not while the live store is away.
+- Before `trust-step` the page reads the graph once more. A graph that changed since it was opened is shown anew and nothing is trusted.
+- The button's text says whether the code is new, changed or trusted already. Taking trust back has a route but no button: REQ-CODE-018 and 023 ask for none.
+
+**Checks (feedback only):** 415 JavaScript tests green. Planted defects caught: no second read, the buttons on an older version, two calls for two clicks. The 12 Python files that read the page: 11 green, `test_deps_flaw_check` red as before. Both buttons pressed against the real server with core `279ce50` on a scratch store (the page on the fake DOM): `ben` has none, `anna` trusts tool and step. **Not run:** the look in a real browser; the owner tries it on the living MVP after the pin.
+
+- **F-14 (small, open, for Verify):** route 16 takes no version or fingerprint, so a change stored between the page's second read and the call is trusted unseen; with a read copy that is behind, the page cannot notice the change at all. Only the owner can change a graph. A closed solution needs `expected_version` in IF-104 (an amendment).
 
 ## Plan amendments
 | ID | Status | What |
