@@ -1098,8 +1098,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: scripted pages give complete records; a second fetch does not overwrite; an outside path and a host on the mirror list are refused
 - Verified by: TC-CTQ-029
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan); Approved in batch in Emacs on 2027-01-02
 
 ### REQ-CTQ-058 – Persona sources are data
 - Level: low   Subject: PersonaComparison
@@ -1112,8 +1112,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: a scripted page with an embedded instruction is flagged, the proposals equal those of the page without it, and no other URL is requested
 - Verified by: TC-CTQ-029
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan); Approved in batch in Emacs on 2027-01-02
 
 ### REQ-CTQ-059 – A graph is proposed from sources
 - Level: low   Subject: PersonaComparison
@@ -1126,8 +1126,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: scripted sources give entries that each name a source and passage; none is confirmed; an agent-note entry carries the mark agent-note
 - Verified by: TC-CTQ-033
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan); Approved in batch in Emacs on 2027-01-02
 
 ### REQ-CTQ-060 – Only confirmed entries reach a model
 - Level: low   Subject: PersonaComparison
@@ -1140,8 +1140,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: a graph with proposed and confirmed entries: no proposed entry text occurs in any prompt of a run
 - Verified by: TC-CTQ-033
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan); Approved in batch in Emacs on 2027-01-02
 
 ### REQ-CTQ-061 – Cases carry a split
 - Level: low   Subject: PersonaComparison
@@ -1154,8 +1154,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: a case file with one case lacking a split is refused; a holdout case is refused in an agent run and accepted in an owner run
 - Verified by: TC-CTQ-034
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan); Approved in batch in Emacs on 2027-01-02
 
 ### REQ-CTQ-062 – Two arms, the same model, one decision
 - Level: low   Subject: PersonaComparison
@@ -1168,8 +1168,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: scripted answers: the graph shows the expected entries in 6 cases and the sheet in none gives better (sign test 6 : 0, p = 0.031, pair verdicts agree); reversed gives worse; 5 : 1 gives not decided; equal gives no difference; a graph of unrelated entries is never better; the record shows equal pin and options
 - Verified by: TC-CTQ-030
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan); Approved in batch in Emacs on 2027-01-02
 
 ### REQ-CTQ-063 – Shows verdicts need a quote
 - Level: low   Subject: PersonaComparison
@@ -1182,8 +1182,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: a scripted verdict with a quote that is not in the answer counts as not shown; a hidden entry that leaks is listed per arm
 - Verified by: TC-CTQ-031, EV-persona_shows
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan); Approved in batch in Emacs on 2027-01-02
 
 ### REQ-CTQ-064 – A comparison continues after a stop
 - Level: low   Subject: PersonaComparison
@@ -1196,8 +1196,8 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: stop after 3 of 10 runs and start a new process: 7 further runs only, and the decision equals that of an uninterrupted run; one changed case refuses with the reason
 - Verified by: TC-CTQ-032
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan); Approved in batch in Emacs on 2027-01-02
 
 ### REQ-CTQ-065 – Pauses between model calls
 - Level: low   Subject: PersonaComparison
@@ -1210,5 +1210,5 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verification method: Test
 - Acceptance criterion: with a fake clock and pause 5 s, long pause 60 s, n 20: 5 s after each call and 60 s after the 20th
 - Verified by: TC-CTQ-032
-- Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- Status: Approved
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan); Approved in batch in Emacs on 2027-01-02

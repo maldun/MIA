@@ -1,4 +1,4 @@
-# Candidate web sources for the persona graph (draft, 2027-01-03)
+# Candidate web sources for the persona graph (draft, 2027-01-02)
 
 Status: a proposal for the owner to pick from. Nothing is fetched. URLs come from one web search each (standard mode) and are not yet opened by the agent. Licences are what is usually true for the site and must be confirmed at recording; each record stores URL, date, SHA-256 and the licence line of the page.
 
@@ -24,7 +24,7 @@ Web text is untrusted data. One search result page (a Wikiwand mirror) contained
 
 The mirror sites (Wikiwand, wikipedia.com) are not used: the recorder takes en.wikipedia.org only. Two Wikiwand result pages carried instructions aimed at the reader; ignored.
 
-## Recording and the PDF copies (owner, 2027-01-03: "convert some sources to pdf for good measure")
+## Recording and the PDF copies (owner, 2027-01-02: "convert some sources to pdf for good measure")
 - The recorder script writes below `~/.local/state/mia-live/ctxquality/persona-sources/`: the page as text, plus a record (URL, date, SHA-256, licence line).
 - For the PDF copies: save the page as HTML and convert with LibreOffice headless (`soffice --headless --convert-to pdf`; `soffice` and `pandoc` are installed, no new dependency). The PDFs then go through the same reading path as papers (`paper_reader`), which tests that path on a non-paper source. Suggested: about one third of the sources, one per kind (wiki page, Wikipedia article, forum post).
 - Nothing in the repo; copyright stays outside it.
@@ -32,7 +32,7 @@ The mirror sites (Wikiwand, wikipedia.com) are not used: the recorder takes en.w
 ## Decision for the owner
 Pick rows, for example "all Wikipedia, fandom and Python docs rows; skip forum, vendor and Sarna until the licence is checked".
 
-## Recorded (owner's pick "default", 2027-01-03)
+## Recorded (owner's pick "default", 2027-01-02)
 Script: `specs/mia/goals/G-V4.CTXQUALITY/spikes/persona/record_sources.py` (stdlib only, one request per page, generic client name). Output, read only, below `~/.local/state/mia-live/ctxquality/persona-sources/`: HTML, plain text and a record per page (URL, date, SHA-256, licence line).
 - 14 pages recorded: 12 Wikipedia (Kagerou Project, Three Laws, Culture series, Mind (The Culture), WALL-E and its character page, Cyberpunk, Statistics, Motherboard, BIOS, Computer cooling, Dynamic frequency scaling) and 2 Python tutorial pages. Licence lines are in the records; check them before the graph is built.
 - **Fandom refused automated clients (HTTP 403)**: Ene, Mekakucity Actors and Butlerian Jihad pages are not recorded. I did not work around the refusal.

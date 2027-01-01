@@ -79,7 +79,7 @@ T-S1-01 to T-S1-06 are built and committed on `goal/v4.ctxquality` (4b48d0e1, 80
 - **Pair verdicts in the sample:** the owner rates first, second or tie; a difference is listed with both views and counts as neither stricter nor lenient (REQ-CTQ-025, 027 stay coverage only).
 - **For T-S1-08:** the module `review_comparison_live` provides `build_comparison(name, corpus, gold, questions, graph)` returning a `Comparison`; `gold` from the CLI holds findings only, so the live module must add the gold review's DOI and SHA-256 (from DEP-7's copy), otherwise REQ-CTQ-004 and 005 would check nothing.
 
-## Persona comparison (A-415, D-1096; draft by the agent, 2027-01-03)
+## Persona comparison (A-415, D-1096; draft by the agent, 2027-01-02)
 Slices P-S1 (sources, graph proposal) and P-S2 (cases, shows judge, resume, pauses) do not wait for CHATPIPE; P-S3 (the real run) does. Requirement group PE (REQ-CTQ-057 to 065) is Draft until the owner signs it. Red tests staged in `red-tests/` (`acceptance/test_persona_sources.py`, `_comparison.py`, `_resume.py`, `helpers/persona_fixture.py`, `install-persona.sh`); interfaces are in their docstrings, validated against a throw-away reference (24 of 24 green, five planted defects caught).
 
 | Task | Module | Tests | Requirements |

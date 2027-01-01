@@ -11,9 +11,9 @@ The DevOps review comparison measures a graph whose gain nobody could show. The 
 3. The persona graph and its lookup are slices of this goal (no own goal).
 4. Nothing in the goal text or requirements changes until the owner approves this draft.
 5. A long real run must be stoppable and resumable (owner, same day).
-6. Sources may come from the web (owner, 2027-01-03). Web text is untrusted data: recorded once by a script below `~/.local/state/mia-live/`, each with URL, date and SHA-256, never in the repo; the licence of each source is noted in its record.
+6. Sources may come from the web (owner, 2027-01-02). Web text is untrusted data: recorded once by a script below `~/.local/state/mia-live/`, each with URL, date and SHA-256, never in the repo; the licence of each source is noted in its record.
 7. The judged comparison stays on top of the blind reading.
-8. OC-6 to OC-14 (builder S2/S3) stay in the goal and are planned after the persona slices (owner, 2027-01-03, after the Chatpie session's note that G-V4 finishes with all its goals).
+8. OC-6 to OC-14 (builder S2/S3) stay in the goal and are planned after the persona slices (owner, 2027-01-02, after the Chatpie session's note that G-V4 finishes with all its goals).
 9. `DRAFT-two-graph-comparison` is superseded by this draft.
 
 ## Effect on what is built
@@ -46,14 +46,14 @@ Open for the owner: whether the judged comparison is needed at all, or the blind
 | P-6 | Eval suites, labelled by the owner |
 | P-7 | Real runs: C against B, judge agreement on the owner's sample, in blocks with pauses (GPU hang note, `ListAgents` first) |
 
-## Order with G-V4.CHATPIPE (owner, 2027-01-03)
+## Order with G-V4.CHATPIPE (owner, 2027-01-02)
 CHATPIPE builds its prototype before CTXQUALITY. One persona graph then serves both goals:
 - **CHATPIPE owns** the runtime: lookup, live readings, sensor permission, the chat graph.
 - **CTXQUALITY owns** the content and its measure: the recorded source documents (`persona-sources/`), building the graph from them, the judged comparison of "graph lookup" against "whole sheet" (the S1 harness), the eval cases and the owner's agreement sample.
 - To settle with the CHATPIPE session: who builds the graph from the sources (the spike sheet `mia.md` was written by the agent; the new one should come from the recorded documents and the owner's 11 points), and which file format the lookup reads. The CHATPIPE goal text (D-761 (2)) says spike cases go to the dev split only and the owner picks a fresh holdout; the same cases serve this comparison.
-- Settled by the owner 2027-01-03: D-757 stands, the persona part is not exempt; overlap is done in whichever goal is ready first. The earlier note says CHATPIPE waits for BUILDER, GRAPHAPI.CODE and GRAPHAPI.SWITCH (D-757). Whether the persona part of its prototype is exempt is the owner's call.
+- Settled by the owner 2027-01-02: D-757 stands, the persona part is not exempt; overlap is done in whichever goal is ready first. The earlier note says CHATPIPE waits for BUILDER, GRAPHAPI.CODE and GRAPHAPI.SWITCH (D-757). Whether the persona part of its prototype is exempt is the owner's call.
 
-## Reply of the Chatpie session (2027-01-03; its own view, not confirmed by the owner there)
+## Reply of the Chatpie session (2027-01-02; its own view, not confirmed by the owner there)
 - Split fits its plan. D-757 stands; its prototype run 01 is authorized but waits for CODE (at its merge with goal/v4) and SWITCH (not planned yet). So the measure on the real lookup is some way off; sources and cases do not have to wait.
 - **Format:** the target is a stored context graph in MIA's graph store (the form of CONTEXT and BUILDER: header with categories and relations, steps, connections, proposed/confirmed state), not the `mia.md` style. Not fixed: how the spike's extras are stored (topic words per entry, kind shown/motive/fact/policy/law, the `[always]` mark, the "why" of a link). Until then keep them as named fields per entry and do not freeze a header. `mia.md` and its 31 cases may serve its prototype run 01 as a start.
 - **Built/decided:** nothing of the product lookup exists, only the spike. Decided there: D-761 (3) topic words, nearest entries by embedding, one link step; D-760 (4) a trusted MIA function node reads fixed sensor files (TB-machine); D-761 (1) persona comes after slice 1. Open: token budget of the notes, embedding model on the shared server. CTXQUALITY must not build lookup, readings or sensor permission.
@@ -62,7 +62,7 @@ CHATPIPE builds its prototype before CTXQUALITY. One persona graph then serves b
 ## Still open
 - **Which web pages.** The agent proposes a candidate list per point of the sheet (Ene / Mekakucity Actors, BattleTech and mechs, fan, cooling and motherboard facts, Python, math), each with URL and licence; the owner picks. Nothing is fetched before that.
 
-## Installed (2027-01-03, after the owner's "approved")
+## Installed (2027-01-02, after the owner's "approved")
 IDs from the register: A-415, D-1096, HR-032 to HR-034, REQ-CTQ-057 to REQ-CTQ-065 (group PE), TC-CTQ-029 to TC-CTQ-034, TR-CTQ-028 to TR-CTQ-033, OC-16 (register: OC-016), EV-persona_shows (no register kind).
 Changed files in `specs/mia/goals/G-V4.CTXQUALITY/`: `high-level-spec.md`, `requirements.md`, `test-spec.md`, `test-requirements.md`, `goal.md`. All new items are `Status: Draft`; the owner signs them in groups (PE group). Not changed: `architecture.sysml` (the older CTQ requirements are not in it either; a PersonaComparison part is a follow-up), `eval-spec.md` and `eval/` (owner's), `tests/` (red tests come next), `deferred.md`, `decomposition.yaml`, `stages.yaml`.
 The document keeps its name DRAFT-... until the owner renames or removes it; the plan-draft.md Status line is the owner's.

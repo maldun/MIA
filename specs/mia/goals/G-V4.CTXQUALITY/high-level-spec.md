@@ -441,7 +441,7 @@ No new subgoal (D-1005): the three slices stay inside this subgoal, each checked
 - Reference: scripted, no model.
 - Detail in: REQ-CTQ-057 to REQ-CTQ-060, TC-CTQ-029, TC-CTQ-033.
 - Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan)
 
 ### HR-033 – Measure: persona comparison (FR-149, FR-135)
 - Kind: measure
@@ -453,7 +453,7 @@ No new subgoal (D-1005): the three slices stay inside this subgoal, each checked
 - Reference: MP-light, MP-judge, temperature 0.
 - Detail in: REQ-CTQ-061 to REQ-CTQ-063, TC-CTQ-030, TC-CTQ-031, TC-CTQ-034, EV-persona_shows.
 - Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan)
 
 ### HR-034 – Measure: a long run can stop and continue (FR-135)
 - Kind: measure
@@ -465,4 +465,4 @@ No new subgoal (D-1005): the three slices stay inside this subgoal, each checked
 - Reference: scripted, no model.
 - Detail in: REQ-CTQ-064, REQ-CTQ-065, TC-CTQ-032.
 - Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent, from the owner-approved draft DRAFT-persona-replan)

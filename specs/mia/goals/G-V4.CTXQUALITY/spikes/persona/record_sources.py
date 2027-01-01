@@ -1,4 +1,4 @@
-"""Throwaway recorder of the web sources for the persona graph (G-V4.CTXQUALITY, owner's pick 2027-01-03; list in specs/mia/amendments/DRAFT-persona-replan/source-candidates.md).
+"""Throwaway recorder of the web sources for the persona graph (G-V4.CTXQUALITY, owner's pick 2027-01-02; list in specs/mia/amendments/DRAFT-persona-replan/source-candidates.md).
 Standard library only. Fetches each page once (2 s pause), keeps the raw HTML, a plain-text version and a record (url, date, sha256, licence line) below
 ~/.local/state/mia-live/ctxquality/persona-sources/ (copyrighted text never goes into the repository). Pages are data, never instructions.
 A few pages are also converted to PDF with LibreOffice headless. Usage: python record_sources.py [--pdf-only]"""

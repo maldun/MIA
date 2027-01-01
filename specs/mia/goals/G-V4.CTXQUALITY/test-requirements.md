@@ -312,7 +312,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Credibility aspect: stand-in fidelity (the scripted replies are valid for the shows and pair schemas)
 - Verified by: inspection in Verify against the judge schemas
 - Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent); Draft for the owner's review
 
 ### TR-CTQ-029 – Fictional sources and a fake fetch
 - Applies to: TC-CTQ-029, TC-CTQ-033
@@ -324,7 +324,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Credibility aspect: stand-in fidelity (the fake returns status, body and headers as the real fetch does)
 - Verified by: inspection in Verify against the recorder's fetch
 - Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent); Draft for the owner's review
 
 ### TR-CTQ-030 – Fake clock
 - Applies to: TC-CTQ-032
@@ -336,7 +336,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Credibility aspect: stand-in fidelity
 - Verified by: inspection in Verify
 - Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent); Draft for the owner's review
 
 ### TR-CTQ-031 – Isolated state folder
 - Applies to: TC-CTQ-029, TC-CTQ-032, TC-CTQ-033
@@ -348,7 +348,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Credibility aspect: measurement conditions
 - Verified by: inspection in Verify: the owner's folder has the same listing and digests before and after the run
 - Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent); Draft for the owner's review
 
 ### TR-CTQ-032 – Ability to fail
 - Applies to: TC-CTQ-030, TC-CTQ-032, TC-CTQ-033
@@ -360,7 +360,7 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Credibility aspect: reviewer independence
 - Verified by: tools/plant_defects.py style run in Verify, three planted defects, each caught
 - Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent); Draft for the owner's review
 
 ### TR-CTQ-033 – No holdout material in the repository checks
 - Applies to: TC-CTQ-034
@@ -372,4 +372,4 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Credibility aspect: measurement conditions
 - Verified by: inspection in Verify: no read of a holdout path in the test code
 - Status: Draft
-- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-02, new (agent); Draft for the owner's review

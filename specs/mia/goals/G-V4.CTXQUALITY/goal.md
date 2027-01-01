@@ -52,7 +52,7 @@ The owner's five-stage idea of 2026-12-19 and the findings of REVIEWCTX slice 1 
 | VRAM | 16 GB shared with the living MVP and other sessions | host |
 | Hard bounds | none new beyond the above; the safety limits per build and the comparison's repeats are set in the HLS before any data | TLS 3.6, budgets |
 
-Note (A-415, 2027-01-03): OC-1 to OC-5 and OC-15 describe the DevOps review comparison, built as S1 (T-S1-01 to 06) and parked; OC-16 is the persona comparison that now comes first. OC-6 to OC-14 stay and are planned after the persona slices. The persona lookup, readings and sensor permission belong to G-V4.CHATPIPE (D-757, D-760, D-761).
+Note (A-415, 2027-01-02): OC-1 to OC-5 and OC-15 describe the DevOps review comparison, built as S1 (T-S1-01 to 06) and parked; OC-16 is the persona comparison that now comes first. OC-6 to OC-14 stay and are planned after the persona slices. The persona lookup, readings and sensor permission belong to G-V4.CHATPIPE (D-757, D-760, D-761).
 
 ## Split check
 | Signal | Finding | Decision | Date |
