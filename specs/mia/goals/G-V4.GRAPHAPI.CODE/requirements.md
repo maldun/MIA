@@ -292,8 +292,8 @@
 - Verification method: Test
 - Acceptance criterion: after the owner trusts a step, route 4 on the copy shows it and the answer says `copy: "moved"`; the same for the take-back; while the copy is locked the trust is kept in the live store, the answer says `"behind"` and the next sync carries it (exact)
 - Verified by: TC-CODE-024
-- Status: Draft (date 2027-01-01, A-423)
-- History: A-423, 2027-01-01, new
+- Status: Approved
+- History: A-423, 2027-01-01, new; Approved in batch in Emacs on 2027-01-01
 
 ### REQ-CODE-020 – The reason text of a step as stored
 - Level: low   Subject: API and accounts
@@ -318,8 +318,8 @@
 - Verification method: Test
 - Acceptance criterion: the owner trusts `code.python` and takes it back; a second account, a foreign Origin and any other toolbox ID are refused and change nothing; no step gets step trust from it (exact)
 - Verified by: TC-IF-104-042 (TC-CODE-021)
-- Status: Draft (date 2027-01-01, A-422)
-- History: A-422, 2027-01-01, new
+- Status: Approved
+- History: A-422, 2027-01-01, new; Approved confirmed in Emacs on 2027-01-01
 
 ### REQ-CODE-022 – The code tool is there after the start
 - Level: low   Subject: API and accounts
@@ -331,8 +331,8 @@
 - Verification method: Test
 - Acceptance criterion: after the first start the toolbox lists the code tool once, untrusted; a later start keeps the trust the owner gave (exact); a store that does not answer does not stop the start (TC-API-063)
 - Verified by: TC-CODE-022
-- Status: Draft (date 2027-01-01, A-422)
-- History: A-422, 2027-01-01, new
+- Status: Approved
+- History: A-422, 2027-01-01, new; Approved in batch in Emacs on 2027-01-01
 
 ### REQ-CODE-023 – The page action for the code tool
 - Level: low   Subject: Graph app
@@ -344,5 +344,5 @@
 - Verification method: Test
 - Acceptance criterion: the owner sees the action only while the code tool is untrusted; no other account and no step of another tool has it; the action calls the route once (exact)
 - Verified by: TC-CODE-023
-- Status: Draft (date 2027-01-01, A-422)
-- History: A-422, 2027-01-01, new
+- Status: Approved
+- History: A-422, 2027-01-01, new; Approved in batch in Emacs on 2027-01-01
