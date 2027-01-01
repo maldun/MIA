@@ -3,7 +3,7 @@ The review comparison on the command line (G-V4.CTXQUALITY S1, REQ-CTQ-028 to 03
 
   python tools/review_comparison.py run --corpus C.json --gold gold.txt --questions q.json --graph ctx.devops --out DIR    start a comparison (needs the live adapters, T-S1-08)
   python tools/review_comparison.py sample --record DIR/cmp.json --seed 5                  draw the owner's 20 verdicts, stored next to the record
-  python tools/review_comparison.py rate --record DIR/cmp.json --id ID --owner covered     store a rating (a second rating of an id is a correction)
+  python tools/review_comparison.py rate --record DIR/cmp.json --id ID --owner covered|not covered|first|second|tie     store a rating (a second rating of an id is a correction)
   python tools/review_comparison.py report --record DIR/cmp.json                           write the report again from record, sample and ratings
 
 DIR lies below ~/.local/state/mia-live/ (the reports hold copyrighted quotes). The questions file is JSON {id: text}; the gold file has one finding per line.
@@ -82,6 +82,11 @@ def cmd_rate(args):
     if args.id not in _load(sample_path)["ids"]:
         print("%s is not in the owner's sample" % args.id)
         return 1
+    # a coverage verdict is rated covered / not covered, a pair verdict first / second / tie (owner, 2027-01-01)
+    allowed = ("first", "second", "tie") if "|pair|" in args.id else ("covered", "not covered")
+    if args.owner not in allowed:
+        print("%s takes one of: %s" % (args.id, ", ".join(allowed)))
+        return 1
     ratings = _load(ratings_path) if os.path.exists(ratings_path) else []
     ratings.append({"id": args.id, "owner": args.owner, "date": args.date or datetime.date.today().isoformat()})
     _save(ratings_path, ratings)
@@ -113,7 +118,7 @@ def main(argv=None):
     p = sub.add_parser("rate")
     p.add_argument("--record", required=True)
     p.add_argument("--id", required=True)
-    p.add_argument("--owner", required=True, choices=["covered", "not covered"])
+    p.add_argument("--owner", required=True, choices=["covered", "not covered", "first", "second", "tie"])
     p.add_argument("--date")
     p.set_defaults(func=cmd_rate)
     p = sub.add_parser("report")

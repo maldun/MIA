@@ -65,6 +65,25 @@ class Cli(unittest.TestCase):
             self.assertIn("correction %s: covered -> not covered on 2027-01-03" % cov, text)
             self.assertEqual(call(root, "rate", "--record", rec, "--id", "nope", "--owner", "covered")[0], 1)
 
+    @mark.req("REQ-CTQ-024", "REQ-CTQ-025")
+    def test_a_pair_verdict_is_rated_first_second_or_tie(self):
+        """owner decision 2027-01-01: a pair rating is listed when it differs but counts as neither stricter nor lenient"""
+        with fx.Temp() as root:
+            rec = stored_record(root)
+            call(root, "sample", "--record", rec, "--seed", "5")
+            sample = json.loads(read(os.path.join(root, "o", "cmp.sample.json")))
+            pair = next(i for i in sample["ids"] if "|pair|" in i)
+            cov = next(i for i in sample["ids"] if "|cov|" in i)
+            self.assertEqual(call(root, "rate", "--record", rec, "--id", pair, "--owner", "tie", "--date", "2027-01-02")[0], 0)
+            self.assertEqual(call(root, "rate", "--record", rec, "--id", pair, "--owner", "covered")[0], 1)     # wrong kind of value
+            self.assertEqual(call(root, "rate", "--record", rec, "--id", cov, "--owner", "tie")[0], 1)
+            code, out = call(root, "report", "--record", rec)
+            text = read(out.strip())
+            self.assertEqual(code, 0)
+            self.assertIn(pair, text)
+            self.assertIn("judge more lenient than the owner: 0", text)
+            self.assertIn("disagreement %s: judge first, owner tie" % pair, text)
+
     @mark.req("REQ-CTQ-028")
     def test_report_outside_the_state_folder_is_refused(self):
         with fx.Temp() as root, fx.Temp() as elsewhere:
