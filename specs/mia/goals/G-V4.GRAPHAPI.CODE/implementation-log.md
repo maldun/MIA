@@ -123,7 +123,7 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 - A first regression run was stopped and thrown away: it had found that `graph_run.py` imported `code_steps` (TC-RUN-049, corrected), and the installed core was replaced while it ran.
 
 **Findings**
-- **F-8 (open, for T-04):** nothing in the app seeds `code.python` or lets the owner trust it, so every code step is refused as `tool_untrusted`. Both have to happen on the storage of the graphs. `services.toolbox` is not the place: it works on the store of the workflow library, which with `"store": "database"` is the files folder while the graphs are in the database (`web_app.py`, `make_services`).
+- **F-8 (decided 2027-01-01, D-747: a button on the graph page, amendment A-422 to be drafted; open until built):** nothing in the app seeds `code.python` or lets the owner trust it, so every code step is refused as `tool_untrusted`. Both have to happen on the storage of the graphs. `services.toolbox` is not the place: it works on the store of the workflow library, which with `"store": "database"` is the files folder while the graphs are in the database (`web_app.py`, `make_services`).
 - **F-9 (open, not from CODE; the question is in `high-level-spec.md`):** a stored graph whose step names a tool the toolbox does not have is not caught by the run check of IF-301. The lookup raises out of `Core.run`, and the run record is not finished. Seen in the spike with `code.python`; a code step is refused before that now, any other step still raises.
 - The storage refuses a graph whose step has a field `trusted`, so such a claim cannot be saved. The test plants it as what the store reads.
 
