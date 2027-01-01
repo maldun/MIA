@@ -1,0 +1,49 @@
+# DRAFT: replan of G-V4.CTXQUALITY around the persona graph (A-TBD)
+
+Status: draft, not installed. Nothing in `goal.md`, `requirements.md` or the tests has changed. No IDs reserved; real ones come on approval. Drafted by the agent, 2027-01-02, from the owner's answers of that day.
+
+## Why
+The DevOps review comparison measures a graph whose gain nobody could show. The persona spikes did show one: version C (graph lookup) against version B (whole sheet in the prompt), same 12B model, 20 / 3 / 8 over 31 cases, 90 %, p = 0.0005 (`spikes/persona/result-same-model.md`). The owner therefore wants the persona graph as the goal's subject.
+
+## Decided (owner, 2027-01-02)
+1. N-4.3 re-uses the comparison of the persona spike (C against B, cases from `spikes/persona/dialogues.md`, blind reading). The owner thinks it is enough; a new judge harness is not the first need.
+2. What is needed now are the documents the persona graph is drawn from.
+3. The persona graph and its lookup are slices of this goal (no own goal).
+4. Nothing in the goal text or requirements changes until the owner approves this draft.
+5. A long real run must be stoppable and resumable (owner, same day).
+
+## Effect on what is built
+| Built (S1, T-S1-01 to 06, 17 acceptance checks green) | Persona |
+|---|---|
+| `Comparison` (runs first, judge after; sign test; pair verdicts in both orders), `PairJudge`, sample, agreement, report, CLI | generic; can compare "B against C" per dialogue case. Kept, used only if the owner wants the judged form on top of the spike's blind reading |
+| `CoverageJudge`, gold review rules (HR-008), corpus recorder, amaro-2025 gold list | DevOps only. Parked, not deleted |
+
+Open for the owner: whether the judged comparison is needed at all, or the blind reading (spike) is the N-4.3 measure and S1's harness stays unused. The agent recommends keeping it: it is built, tested, and gives a repeatable, resumable run.
+
+## Proposed changes (placeholders)
+- `goal.md`: OC-1 to OC-5 and OC-15 re-worded from "review with and without graph" to "persona answer with graph lookup against whole sheet"; OC-6 to OC-14 (builder S2/S3 for field papers) stay only if still wanted, else move to a later goal.
+- New requirement groups (low level, EARS, one criterion each), all TBD:
+  - PersonaSource: the graph is built from named source documents, each with its origin and the owner's confirmation; the agent never writes a sheet as the only source.
+  - PersonaLookup: topic words over the user turns, one link step, policies that match or are marked always; embedding search by meaning; live sensor readings read by code.
+  - Sensor permission: the step may read a fixed list of hwmon values and nothing else (new trust-boundary item and THR entry, owner decides).
+  - Comparison of persona cases: C against B, both orders, repeats, sign test (carries over from REQ-CTQ-021 to 033).
+  - Resume: a checkpoint per finished answer below `~/.local/state/mia-live/`, a stopped run continues in a new process and gives the same result as an uninterrupted one.
+- Tests: new red acceptance tests for the above, written in Plan, installed by the owner. The DevOps `test_review_comparison_*` stay as they are.
+- Eval suites: persona cases labelled by the owner (TR-CTQ-007 style); holdout chosen by the owner; `eval/` is the owner's to place.
+
+## Task split (proposal)
+| Task | Content |
+|---|---|
+| P-1 | Owner names the source documents for the persona (see below) |
+| P-2 | Plan: requirements, threat-model entry for sensor reads, test scenarios, red tests (owner installs) |
+| P-3 | Resume/checkpoint in `Comparison` (generic) |
+| P-4 | Persona lookup as a product part (from the spike's `run2.py`) |
+| P-5 | Persona comparison adapter and CLI `run` for dialogue cases |
+| P-6 | Eval suites, labelled by the owner |
+| P-7 | Real runs: C against B, judge agreement on the owner's sample, in blocks with pauses (GPU hang note, `ListAgents` first) |
+
+## Open questions for the owner
+1. **Source documents.** Which documents should the persona graph draw from? Candidates from the spike sheet: your notes for the 11 points, Mekakucity Actors / Ene material, BattleTech material, your own text about MIA. Copyrighted texts stay below `~/.local/state/mia-live/` and never go into the repo; a short list with paths is enough.
+2. Is the judged comparison on top of the blind reading wanted (see above)?
+3. Do OC-6 to OC-14 (builder S2/S3 for field papers) stay in this goal or move out?
+4. The existing draft `DRAFT-two-graph-comparison` (inclusive and strict DevOps graphs) is superseded by this one unless you say otherwise.
