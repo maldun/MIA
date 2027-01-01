@@ -81,6 +81,11 @@
   - F-19, core commit `ef8d8a7` (local, not pushed; MIA still names `7203dba`): `graph_edit.py` logs a warning with graph, version and error when a version is kept without its record of changes (REQ-API-040); the answer is as before. `tests/test_graph_create.py`: red without the warning, 16 of 16 after. Core: 49 of 49 test files OK, quality gate clean. MIA's `mia_logger.py` writes only its own logger to `mia.log`; the core's warnings go to the server's error output (the container's log).
   - F-15: A-414, proposed. In a scratch copy the trace check of `specs/mia` goes from 622 to 620 errors.
   - `tools/check_sysml.sh` on `b0fc48b8`: 5 files, 0 errors, 0 warnings.
+- **A-414 installed (`47eaa8f9`) and core pin moved to `ef8d8a7`, 2027-01-01 (D-1095, commit `b34b3126`, feedback):** archive compared with the commit, no difference; only `mia-kokoro` changed in the venv `mia312`; `check_core_version.py` ok; trace check of `specs/mia` 620 errors. On the installed core, model server not reachable for the tests:
+  - 378 Python modules without browser or container OK (3441 tests, 41 skipped); `tests/js` 448 of 448; acceptance `.test.mjs` 139 pass, 36 skipped; `contract_postgres.sh` 14 and 3 OK.
+  - 62 browser, container, stack and PostgreSQL modules with the image `localhost/mia:ctxq-b34b3126` (`latest` unchanged): all OK in the end. `test_build_script.py` was red only where the scratch clone had the image name replaced, OK with the original file. `test_page_requests.py`, `test_character_requests.py`, `test_frontend_delivery.py` first skipped: the stage script `tools/testing_stages.d/_common.sh` names `latest` too (its `MIA_IMAGE` or the name has to be set); OK after that.
+  - `test_checkout_untouched.py`: red on its first run in a fresh clone (the two certificates, known), OK on the second.
+  - Skipped: TC-CGB-051 (real model run). **Not run: `test_delivery_on_stack.py`** (loads a model): since the start of the machine the Ollama server found no graphics card in time and computes on the CPU.
 
 ## Eval runs (dev, real model)
 
