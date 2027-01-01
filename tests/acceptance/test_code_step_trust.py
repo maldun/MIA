@@ -288,6 +288,34 @@ class MovesOfStepTrust(unittest.TestCase):
         """TC-CODE-019 (PostgreSQL): the same on a throw-away postgres:16; skipped visibly where podman or the image is missing (TR-CODE-005)."""
         self.check("postgres")
 
+    @mark.req("REQ-CODE-019")
+    def test_the_sync_carries_step_trust_and_the_library_export_does_not(self):
+        """TC-CODE-019 (A-423, F-10): sync_store brings the owner's trust and a later take-back to the copy; an export of the library, which goes to others, has none.
+
+        Example: trusted C1 -> sync -> trusted in the copy, nothing left to sync; taken back -> sync -> not trusted there; export_library -> not trusted.
+        """
+        import graph_store_transfer as transfer
+        import storage_copy
+        from mia_agent import Storage
+        if _databases()[0] is None:
+            self.skipTest("the store helpers are not available")
+        # Given: a live store with a trusted step, an empty copy and a folder for the export
+        source, toolbox, graph, fresh_backend = self.prepare("files")
+        copy, exported = fresh_backend("files", self), fresh_backend("files", self)
+        # When: the live store is synced and its library exported
+        transfer.sync_store(source, copy)
+        storage_copy.export_library(Storage(source), exported.root)
+        # Then: the copy has the trust and is current; the export has the graph without the trust
+        self.assertEqual((self.trust_in(copy, graph) or {}).get("fingerprint"), toolbox.fingerprint(graph, "C1"))
+        self.assertEqual(transfer.lag(source, copy), {})
+        self.assertEqual(list(exported.ids("graphs")), ["g1"])
+        self.assertIsNone(self.trust_in(exported, graph))
+        # When: the owner takes the trust back and the store is synced again
+        toolbox.untrust_step(graph, "C1", OWNER)
+        transfer.sync_store(source, copy)
+        # Then: the step is not trusted in the copy either
+        self.assertIsNone(self.trust_in(copy, graph))
+
 
 if __name__ == "__main__":
     unittest.main()
