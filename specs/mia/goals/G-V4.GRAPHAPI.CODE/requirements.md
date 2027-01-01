@@ -277,10 +277,23 @@
 - Parent: HR-003
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: after `move_store` the step is trusted in the copy; after `move_graph` of one graph it is untrusted (exact)
-- Verified by: (test spec, step 3)
+- Acceptance criterion: after `move_store` and after `sync_store` the step is trusted in the copy, and a take-back reaches it with the next sync; after `move_graph` of one graph and after an export of the library it is untrusted (exact)
+- Verified by: TC-CODE-019
 - Status: Approved
-- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
+- History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29; A-423 (F-10, D-748), 2027-01-01: the criterion names the sync, as the text does, and the library export
+
+### REQ-CODE-024 – Trust shows with a read copy
+- Level: low   Subject: API and accounts
+- Group: TR
+- Text: While the graphs are read from a copy, when the owner changes the trust of a code step or of the code tool, the API and accounts shall bring that change into the copy before the answer and say whether it arrived.
+- Rationale: F-10: the trust went to the live store only, so the page did not show it; the pattern of REQ-API-102 and 103
+- Parent: HR-003
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after the owner trusts a step, route 4 on the copy shows it and the answer says `copy: "moved"`; the same for the take-back; while the copy is locked the trust is kept in the live store, the answer says `"behind"` and the next sync carries it (exact)
+- Verified by: TC-CODE-024
+- Status: Draft (date 2027-01-01, A-423)
+- History: A-423, 2027-01-01, new
 
 ### REQ-CODE-020 – The reason text of a step as stored
 - Level: low   Subject: API and accounts

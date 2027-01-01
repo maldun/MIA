@@ -22,6 +22,7 @@ A step is trusted for its **fingerprint** (REQ-CODE-003): the SHA-256 over its c
 - **`steps`**, for a step of kind `transform` or `master`: `changed_since_trusted` is `true` while the step has step trust and its current fingerprint differs from the trusted one, else `false` (a step without step trust and a step that is not a code step are `false`; D-720). It replaces v2's "always `false`".
 - **`steps`**, for a code step (`code` true) one more key, `step_trust`: `null` while the step has no step trust, else `{"fingerprint", "by", "time"}` of the newest record. A step that is not a code step has no `step_trust` key.
 - **`reason`** is the reason of the toolbox entry as IF-203 `look_up` gives it, as stored: empty when the entry has none (a trusted entry), else its text; an empty reason is answered empty (TD-95, REQ-CODE-020), not "it is in the toolbox". A step whose entry does not exist keeps the reason "it is not in the toolbox".
+- **Every route that changes trust** (the step's and, where it exists, the code tool's) answers one more key `copy` while the routes read a copy, as the writes of v3 do: `"moved"` once the changed trust is in the copy, else `"behind"`; route 4 then shows it from the copy. Without a copy the key is absent (A-423, REQ-CODE-024).
 
 ## v5 Errors (added rows)
 | Condition | Signal | Routes |

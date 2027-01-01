@@ -36,7 +36,8 @@ Red-team cases (THR-013) are deterministic checks, not suite cases: RT-035 = TC-
 | TC-CODE-016 | REQ-CODE-016 | component | 1 | the run of TC-CODE-015; a run of an unchanged trusted step; a run without code step | the record has for `c1` the current fingerprint and the mark true; for the unchanged step the mark false; the run without code step has no such field; `graph` and `graph_version` as before. Runner side: `test_code_step_run.py`; record side through `Core` with a stored skill graph: `test_code_step_record.py` (A-421), which also shows there that a refused run is `refused` with the step and the reason, and a stopped one an error with both | exact (RT-036) |
 | TC-CODE-017 | REQ-CODE-017 | contract | 1 | IF-104 next version, real side and mock: the owner trusts, takes back; a second account tries; a foreign Origin | owner's POST trusts and DELETE (or the take-back route) removes it; the second account gets the refusal of TC-CODE-002; the foreign Origin is refused, nothing written | exact (RT-038); the golden is TC-IF-104-039 |
 | TC-CODE-018 | REQ-CODE-018 | page | 1 | the graph page on the mock of IF-104; the owner and a second account; a selected code step and a selected plain step | the owner sees one action on the code step; the second account sees none; the plain step has none; clicking calls the trust route once | exact |
-| TC-CODE-019 | REQ-CODE-019 | component | 2 | a store with a trusted step; `move_store` to a throw-away copy; `move_graph` of the same graph into an empty store | trusted in the copy after `move_store`; untrusted after `move_graph` | exact; fake storage and PostgreSQL |
+| TC-CODE-019 | REQ-CODE-019 | component | 2 | a store with a trusted step; `move_store` to a throw-away copy; `move_graph` of the same graph into an empty store; `sync_store` into a files copy, also after a take-back; `export_library` (A-423) | trusted in the copy after `move_store` and `sync_store`, untrusted there after the take-back is synced; untrusted after `move_graph` and the export | exact; fake storage and PostgreSQL |
+| TC-CODE-024 | REQ-CODE-024 | component | 1 | the graph API reading a copy beside a live store; the owner trusts a step and takes it back; then trusts while the copy's lock is held | route 4 shows each change at once, the answer says `moved`; with the lock held `behind`, the live store has it, and after a sync route 4 shows it (A-423) | exact |
 | TC-CODE-020 | REQ-CODE-020 | contract | 1 | a toolbox entry with an empty reason; one with a reason; an unknown entry | the empty reason is reported empty; the stored reason as it is; the unknown entry keeps "it is not in the toolbox"; the text "it is in the toolbox" appears nowhere | exact; the golden is TC-IF-104-041 |
 | TC-IF-104-039 | REQ-CODE-017 | contract | 1 | the trust route, both sides | as the golden (A-260) | exact |
 | TC-IF-104-040 | REQ-CODE-014 | contract | 1 | `steps` of a graph with a trusted, a changed and a non-code step, both sides | `changed_since_trusted` false, true, false (A-260) | exact |
@@ -213,6 +214,14 @@ none beyond the exit criterion: the owner trusts a step, changes it and sees the
 - When: `move_store` to the copy; `move_graph` of `g1` into the second store; a version of `g1` from before the step existed is restored
 - Then: the step is trusted in the copy and untrusted in the second store
 - And: the restored version has no trusted step it did not have
+- And: a sync into a files copy carries the trust and a later take-back; an export of the library carries none (A-423)
+
+### TC-CODE-024 – Trust shows with a read copy (A-423)
+- Verifies: REQ-CODE-024
+- Given: the graph API reading a copy, with a live store beside it that holds the same graph
+- When: the owner trusts the code step and takes it back; then trusts it while the copy is locked
+- Then: the page's read shows each change at once, and the answer says that it arrived
+- And: with the lock held the answer says `behind`, the live store has the trust, and the next sync brings it to the copy
 
 ### TC-CODE-020 – The reason as stored
 - Verifies: REQ-CODE-020
