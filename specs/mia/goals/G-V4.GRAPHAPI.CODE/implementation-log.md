@@ -2,15 +2,15 @@
 
 Goal: G-V4.GRAPHAPI.CODE   Line of work: goal/v4.graphapi.code   Supervision: supervised
 
-Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-worktrees/code-step-trust`, branch `goal/v4.graphapi.code` of MIA-Kokoro, on this line's pin `7cf20eb` (D-733). The pin of MIA is not moved: with the installed core the CODE checks of a finished task stay red until the owner moves it.
+Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-worktrees/code-step-trust`, branch `goal/v4.graphapi.code` of MIA-Kokoro, on this line's pin `7cf20eb` (D-733). Since 2027-01-02 MIA pins the core at `279ce50` (D-749, approved 2027-01-01); the shared venv keeps its older core until the owner moves it, and with it the CODE checks stay red.
 
 | Task | Status | Commit | Tests green (reported) | Notes |
 |---|---|---|---|---|
-| T-01 Step trust records and services | done, waits for the pin | core `2e2f5e3` (local); MIA: this commit | TC-CODE-001 to 004, 014, 019 (files and PostgreSQL); TC-IF-203-023, 024 and TC-IF-302-016, 017 (real side); core `tests/test_step_trust.py` (13) | F-1, F-2: A-269 |
-| T-02 The code tool in the sandbox | core done, waits for the pin; A-420 installed, green with this core | core `b3b5e79`, `e5c8df7` (local) | on a copy with A-420: TC-CODE-010 to 013; core `tests/test_code_tool.py` (14) | F-4 to F-7 |
-| T-03 The check before the run and the run record | core done, waits for the pin; A-421 installed | core `52ae1d5` (local) | TC-CODE-005 to 009, 013, 015, 016 (runner side); on a copy with A-421: TC-CODE-016 record side, TC-IF-203-024, 025 (real side); core `tests/test_code_step_record.py` (6), `tests/test_code_tool.py` (18) | F-7 closed, F-8, F-9 |
-| T-04 The trust route, the mark and the stored reason | done, waits for the pin | core `0337ce2`, `279ce50` (local); MIA `f0808e42` | TC-IF-104-039 to 042 (real side, files and PostgreSQL), TC-CODE-017, 019 to 022, 024; core `tests/test_step_trust_routes.py` (14), MIA `tests/test_graph_store_transfer.py` (class `Trust`, 3) | F-8 and F-10 closed, F-11 to F-13 |
-| T-05 The page action | done, waits for the pin | MIA: this commit | TC-CODE-018, 023; own `tests/js/graph-viewer-trust.test.mjs` (7) | F-14 |
+| T-01 Step trust records and services | done | core `2e2f5e3` (local); MIA: this commit | TC-CODE-001 to 004, 014, 019 (files and PostgreSQL); TC-IF-203-023, 024 and TC-IF-302-016, 017 (real side); core `tests/test_step_trust.py` (13) | F-1, F-2: A-269 |
+| T-02 The code tool in the sandbox | core done; A-420 installed, green with this core | core `b3b5e79`, `e5c8df7` (local) | on a copy with A-420: TC-CODE-010 to 013; core `tests/test_code_tool.py` (14) | F-4 to F-7 |
+| T-03 The check before the run and the run record | core done; A-421 installed | core `52ae1d5` (local) | TC-CODE-005 to 009, 013, 015, 016 (runner side); on a copy with A-421: TC-CODE-016 record side, TC-IF-203-024, 025 (real side); core `tests/test_code_step_record.py` (6), `tests/test_code_tool.py` (18) | F-7 closed, F-8, F-9 |
+| T-04 The trust route, the mark and the stored reason | done | core `0337ce2`, `279ce50` (local); MIA `f0808e42` | TC-IF-104-039 to 042 (real side, files and PostgreSQL), TC-CODE-017, 019 to 022, 024; core `tests/test_step_trust_routes.py` (14), MIA `tests/test_graph_store_transfer.py` (class `Trust`, 3) | F-8 and F-10 closed, F-11 to F-13 |
+| T-05 The page action | done | MIA: this commit | TC-CODE-018, 023; own `tests/js/graph-viewer-trust.test.mjs` (7) | F-14 |
 
 ## T-01: Step trust records and services (2026-12-30)
 
@@ -173,3 +173,13 @@ Built by the agent `mia-implementer` on the core branch after the merge of the c
 | A-421 | installed 2027-01-01, approved by maldun, commit `a39a5ee4` | record side of TC-CODE-016 through `Core` (new `test_code_step_record.py`); IF-203 v6: the answer of `run_check` has `ran`, with mock and suite (D-746) |
 | A-422 | installed 2027-01-01, approved by maldun, commit `ca5bc1f9`; joint table ticked by the owner | F-8 (D-747): routes 18 and 19 of IF-104 v5 with golden 24 (TC-IF-104-042), the code tool's entry at MIA's start (TC-CODE-022), the page action (TC-CODE-023); REQ-CODE-021 to 023 |
 | A-423 | installed 2027-01-01, approved by maldun, commits `0aafa354`, `beea6837`; joint table ticked by the owner | F-10 (D-748): TC-CODE-019 also checks the sync and the library export, trust shows with a read copy (TC-CODE-024); REQ-CODE-019 (criterion), REQ-CODE-024 |
+
+## The core pin (2027-01-02, D-749)
+
+- `requirements.txt` and `requirements.lock` name core `279ce50`; only the core's entry of the lock changed. Dependencies and `deploy/db/` are unchanged. `tools/check_core_version.py`: ok.
+- The whole lock installs with hashes in a fresh venv; `pip check` finds nothing.
+- Whole regression with that venv, T-05 included: 445 Python files, 432 green; 415 JavaScript tests green. Of the 13 red files, 12 were red before the pin moved too:
+  - `limits` of IF-104 v4, red until `goal/v4` is merged into this line: `test_if_104_v2_graph_api`, `test_view_backend`, `test_graph_api_v2`; `test_graph_web_characterization` (digest `everyone_reads`; the same cause is likely, not looked into).
+  - Server in the container does not answer: five browser files and `test_skill_run_view_restart`. `test_skill_path_doc`: its shell block finds no `mia_kokoro`.
+  - `test_checkout_untouched`: `mia.log` of a parallel test; green when run alone.
+  - New: `test_delivery_on_stack` builds the image without network, and the layer of the new lock is not in the cache (`deploy/RUNBOOK.md`, 'The lock': one build with network).

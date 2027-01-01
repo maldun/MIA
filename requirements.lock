@@ -705,8 +705,8 @@ markupsafe==3.0.4 \
     #   flask
     #   jinja2
     #   werkzeug
-mia-kokoro @ https://github.com/maldun/MIA-Kokoro/archive/7cf20eb60fd5ec8cb02b7af4237b2aab68525441.tar.gz \
-    --hash=sha256:fbed6e07070bf5db5bcf1ae98af5b9ee82e9f74e901e70a846ab8bbb9513f601
+mia-kokoro @ https://github.com/maldun/MIA-Kokoro/archive/279ce500907106c48cc9a75df0eb7d2c3c4e61d6.tar.gz \
+    --hash=sha256:80ef7c34adf29efac0e8d7f33de7efeb682e2e695b2c89cc227ee66b6c95cf8b
     # via -r requirements.txt
 networkx==3.7 \
     --hash=sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0 \
