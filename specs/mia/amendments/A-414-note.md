@@ -1,6 +1,6 @@
 # A-414: the test requirement TR-CTQ-027 moves to the file where its checks are (G-V4.CTXQUALITY, slice S1b, 2027-01-01)
 
-Status: proposed (the owner installs it; nothing is installed).
+Status: installed, approved by maldun.
 Patch: `specs/mia/amendments/A-414.patch`; installer: `tools/apply_amendment_a414.sh`.
 
 - From: `verification-report-s1b.md`, second re-verification, F-15; the owner chose a small amendment on 2027-01-01 (D-1094).

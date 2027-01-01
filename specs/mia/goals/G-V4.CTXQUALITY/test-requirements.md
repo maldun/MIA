@@ -290,18 +290,6 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
 
-### TR-CTQ-027 – The IF-102 v11 and v12 cases on every backend
-- Applies to: TC-IF-102-013, TC-IF-102-014
-- Requirement: IF-102, REQ-API-107, REQ-API-111
-- Group: setup
-- Kind: setup
-- Text: Each case shall run on the mock, on the real provider on a throw-away files store and on a throw-away PostgreSQL 16 database; the case shall fail on the files store of the core commit before its fix.
-- Rationale: both faults were seen on the files store only; the mock and PostgreSQL took the texts, so one backend alone does not show that they are alike
-- Credibility aspect: stand-in fidelity
-- Verified by: the three variants of each case and a run on the earlier core commit in Verify
-- Status: Draft
-- History: Verify S1b, 2026-12-31, new (A-413, F-15); Draft for the owner's review
-
 ### TR-CTQ-026 – The IF-104 v4 contract suite on every side
 - Applies to: TC-IF-104-36, TC-IF-104-37, TC-IF-104-38
 - Requirement: REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-110, REQ-API-112
