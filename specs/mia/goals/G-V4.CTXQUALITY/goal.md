@@ -116,6 +116,6 @@ None new. The read stage `code.read_context@1` and the descriptor `descriptor.co
 | Plan | open | 2026-12-19: step 0 (this record) agreed by the owner. 2026-12-20: spikes done (`spikes.md`, ASM-CTQ-001 to 004, D-1007 to 1009); HLS (`high-level-spec.md`, HR-001 to 029, D-1010 to 1013) approved by the owner 2026-12-20. S1 drafts: `requirements.md` (REQ-CTQ-001 to 033), `eval-spec.md`, `threat-model.md` (THR-018 to 021, RT-030 to 034), `test-spec.md` (TC-CTQ-001 to 016), `test-requirements.md` (TR-CTQ-001 to 012), agent view of N-4.3 in `specs/mia/architecture.sysml`; waiting for the owner's group review |
 | Implement | open | |
 | Verify | open | |
-| Commit | open | 2026-12-28: slice S1a merged into goal/v4 by the owner (`bd086898`, `merge-request.md`); transcript review waived; living MVP at dev+bd086898. The row stays open until the later slices are merged |
+| Commit | open | 2026-12-28: slice S1a merged into goal/v4 by the owner (`bd086898`, `merge-request.md`); transcript review waived; living MVP at dev+bd086898. 2027-01-01: slice S1b merged into goal/v4 by the owner (`45f5a284`, `merge-request-s1b.md`); living MVP at dev+45f5a284. The row stays open until the later slices are merged |
 | Deploy | open | |
 | Validate | open | |
