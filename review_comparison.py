@@ -5,9 +5,18 @@ The gold review is left out of it: comparing a review with its own source would 
 """
 import hashlib
 import json
+import math
 import os
 
+try:
+    import review_judges as rj
+except ImportError:      # imported as part of the package
+    from . import review_judges as rj
+
 DEFAULT_STATE_ROOT = "~/.local/state/mia-live"
+# MP-light (eval-spec.md): the model of every review run
+MP_LIGHT = {"model": "gemma4:12b-it-qat", "digest": "sha256:38044be4f923e5a55264ed7df4eaac2676651a905f735197c504045140c02bd3"}
+ALPHA = 0.05
 
 
 class Refused(ValueError):
@@ -58,3 +67,101 @@ def read_gold(path):
     if not findings:
         raise Refused("the gold findings list %s is empty" % path)
     return findings
+
+
+def sign_test_p(with_only, without_only):
+    """exact two-sided binomial p at 0.5 over the discordant findings"""
+    n = with_only + without_only
+    if n == 0:
+        return 1.0
+    tail = sum(math.comb(n, k) for k in range(min(with_only, without_only) + 1))
+    return min(1.0, 2 * tail / 2 ** n)
+
+
+def decide(with_only, without_only, pair_a, pair_b):
+    """pair_a: verdict with the with output first; pair_b: verdict with the without output first"""
+    p = sign_test_p(with_only, without_only)
+    prefers_with = (pair_a == "first") + (pair_b == "second")
+    prefers_without = (pair_a == "second") + (pair_b == "first")
+    if with_only == without_only == 0:
+        if prefers_with == 2 or prefers_without == 2:
+            return {"outcome": "not decided", "p": p,
+                    "reason": "no discordant coverage finding, but both pair verdicts prefer the %s output" % ("with" if prefers_with else "without")}
+        return {"outcome": "no difference", "p": p, "reason": "no discordant finding and the pair verdicts do not agree on one output"}
+    if p >= ALPHA:
+        return {"outcome": "not decided", "p": p, "reason": "p = %.4f is not below %s (%d with only, %d without only)" % (p, ALPHA, with_only, without_only)}
+    favoured, against = ("with", prefers_without) if with_only > without_only else ("without", prefers_with)
+    if against:
+        return {"outcome": "not decided", "p": p,
+                "reason": "p = %.4f, but a pair verdict prefers the %s output" % (p, "without" if favoured == "with" else "with")}
+    return {"outcome": "better" if favoured == "with" else "worse", "p": p, "reason": ""}
+
+
+def _digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+class Comparison:
+    def __init__(self, name, questions, corpus, gold, graphs, review_run, server, with_graph="ctx.devops", seed=7):
+        self.name, self.questions, self.corpus, self.gold = name, questions, corpus, gold
+        self.graphs, self.review_run, self.server = graphs, review_run, server
+        self.with_graph, self.seed = with_graph, seed
+        self.stopped = False
+
+    def _refuse_gold(self):
+        gold_doi, gold_sha = _doi(self.gold.get("doi")), self.gold.get("sha256")
+
+        def is_gold(item):
+            return bool(gold_doi and _doi(item.get("doi")) == gold_doi) or bool(gold_sha and item.get("sha256") == gold_sha)
+        graph = self.graphs[self.with_graph]
+        if any(is_gold(s) for s in graph.get("sources", [])):
+            raise Refused("the gold review is a source of graph %s v%s" % (self.with_graph, graph["version"]))
+        for work in self.corpus["works"]:
+            if is_gold(work):
+                raise Refused("the gold review is a work of the corpus: %s" % work["name"])
+
+    def run(self, progress=None, should_stop=None):
+        self._refuse_gold()
+        self.stopped = False
+        runs, total = [], 2 * len(self.questions)
+        for qid, text in self.questions.items():
+            for condition, graph in (("with", self.with_graph), ("without", None)):
+                if should_stop and should_stop():
+                    self.stopped = True
+                    return self._record(runs, {})
+                result = self.review_run(text, graph, self.corpus)
+                runs.append({"question": qid, "condition": condition, **result})
+                if progress:
+                    progress(len(runs), total)
+        return self._record(runs, {qid: self._judge(qid, runs) for qid in self.questions})
+
+    def _judge(self, qid, runs):
+        by = {r["condition"]: r for r in runs if r["question"] == qid}
+        for condition in ("with", "without"):
+            if by[condition]["ended_by"] != "complete":
+                return {"outcome": "not decided", "pairs": [], "coverage": {},
+                        "reason": "review run ended at its budget: %s" % by[condition]["ended_by"]
+                        if str(by[condition]["ended_by"]).startswith("budget") else
+                        "%s review run did not complete: %s" % (condition, by[condition]["ended_by"])}
+        out_with, out_without = by["with"]["output"], by["without"]["output"]
+        coverage = {f: {"with": rj.coverage_verdict(self.server, f, out_with), "without": rj.coverage_verdict(self.server, f, out_without)}
+                    for f in self.gold["findings"]}
+        with_only = sum(c["with"]["verdict"] == "covered" and c["without"]["verdict"] != "covered" for c in coverage.values())
+        without_only = sum(c["without"]["verdict"] == "covered" and c["with"]["verdict"] != "covered" for c in coverage.values())
+        try:
+            first = rj.pair_verdict(self.server, out_with, out_without)
+            second = rj.pair_verdict(self.server, out_without, out_with)
+        except ValueError as err:
+            return {"outcome": "not decided", "pairs": [], "coverage": coverage, "reason": "invalid pair reply: %s" % err}
+        decision = decide(with_only, without_only, first["verdict"], second["verdict"])
+        return {"outcome": decision["outcome"], "reason": decision["reason"], "p": decision["p"], "with_only": with_only, "without_only": without_only,
+                "pairs": [{"order": "with_first", **first}, {"order": "without_first", **second}], "coverage": coverage}
+
+    def _record(self, runs, questions):
+        versions = runs[0]["versions"] if runs else {}
+        inputs = {"corpus_digest": self.corpus["digest"], "gold_digest": _digest("\n".join(self.gold["findings"])),
+                  "graphs": {self.with_graph: self.graphs[self.with_graph]["version"]},
+                  "pipeline": versions.get("pipeline", ""), "skills": versions.get("skills", {}),
+                  "models": {"light": MP_LIGHT["digest"], "judge": rj.MP_JUDGE["digest"]},
+                  "seeds": {"comparison": self.seed, "judge": rj.JUDGE_OPTIONS["seed"]}}
+        return {"runs": runs, "questions": questions, "inputs": inputs}
