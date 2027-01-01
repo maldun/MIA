@@ -8616,9 +8616,29 @@ package MIA_NodeRequirements {
         doc /* When the owner's store is moved or synced to its copy, the Graph tables shall keep step trust. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
+    requirement def <'REQ-CODE-024'> TrustShowsWithAReadCopy_Code024 {
+        subject s : WebApplication;
+        doc /* While the graphs are read from a copy, when the owner changes the trust of a code step or of the code tool, the API and accounts shall bring that change into the copy before the answer and say whether it arrived. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
     requirement def <'REQ-CODE-020'> TheReasonTextOfAStepAsStored_Code020 {
         subject s : WebApplication;
         doc /* When a step's toolbox reason is empty, the API and accounts shall report the stored reason as it is. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-021'> TheRouteForTheCodeTool_Code021 {
+        subject s : WebApplication;
+        doc /* The API and accounts shall offer the owner a route to trust the code tool and to take that trust back, for no other toolbox entry. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-022'> TheCodeToolIsThereAfterTheStart_Code022 {
+        subject s : WebApplication;
+        doc /* When MIA starts, the API and accounts shall put the code tool's entry, untrusted, into the store of the graphs if it is missing. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CODE-023'> ThePageActionForTheCodeTool_Code023 {
+        subject s : GraphApp;
+        doc /* Where the account is the owner and the code tool of the selected code step is untrusted, the Graph app shall offer an action to trust the code tool. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-091'> TheEntriesOfTheShownVersion_Ga091 {
@@ -10103,7 +10123,11 @@ package MIA_NodeRequirements {
     requirement r_req_code_017 : TheTrustRoute_Code017;
     requirement r_req_code_018 : ThePageAction_Code018;
     requirement r_req_code_019 : StepTrustAndMovesOfGraphs_Code019;
+    requirement r_req_code_024 : TrustShowsWithAReadCopy_Code024;
     requirement r_req_code_020 : TheReasonTextOfAStepAsStored_Code020;
+    requirement r_req_code_021 : TheRouteForTheCodeTool_Code021;
+    requirement r_req_code_022 : TheCodeToolIsThereAfterTheStart_Code022;
+    requirement r_req_code_023 : ThePageActionForTheCodeTool_Code023;
     requirement r_req_ga_091 : TheEntriesOfTheShownVersion_Ga091;
     requirement r_req_ga_092 : WhoWhenAndFromWhichVersion_Ga092;
     requirement r_req_ga_093 : WhatAnEntryDid_Ga093;
@@ -11274,7 +11298,11 @@ package MIA_NodeRequirements {
     satisfy r_req_code_017 by mia.webApp;
     satisfy r_req_code_018 by mia.graphApp;
     satisfy r_req_code_019 by mia.persistence;
+    satisfy r_req_code_024 by mia.webApp;
     satisfy r_req_code_020 by mia.webApp;
+    satisfy r_req_code_021 by mia.webApp;
+    satisfy r_req_code_022 by mia.webApp;
+    satisfy r_req_code_023 by mia.graphApp;
     satisfy r_req_ga_091 by mia.graphApp;
     satisfy r_req_ga_092 by mia.graphApp;
     satisfy r_req_ga_093 by mia.graphApp;
@@ -12422,7 +12450,11 @@ package MIA_NodeRequirements {
     allocate r_req_code_017 to mia.webApp;
     allocate r_req_code_018 to mia.graphApp;
     allocate r_req_code_019 to mia.persistence;
+    allocate r_req_code_024 to mia.webApp;
     allocate r_req_code_020 to mia.webApp;
+    allocate r_req_code_021 to mia.webApp;
+    allocate r_req_code_022 to mia.webApp;
+    allocate r_req_code_023 to mia.graphApp;
     allocate r_req_ga_091 to mia.graphApp;
     allocate r_req_ga_092 to mia.graphApp;
     allocate r_req_ga_093 to mia.graphApp;
