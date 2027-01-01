@@ -301,3 +301,75 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
 - Verified by: the three variants of each case in the red run and in Verify
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (A-400); Draft for the owner's review
+
+### TR-CTQ-028 – Fake persona model server
+- Applies to: TC-CTQ-030, TC-CTQ-031, TC-CTQ-032, EV-persona_shows
+- Requirement: REQ-CTQ-062, REQ-CTQ-063, REQ-CTQ-064
+- Group: setup
+- Kind: setup
+- Text: The checks shall use the fake model server of TR-CTQ-001 extended with scripted persona answers per case and arm, and scripted shows and pair verdicts; no check shall reach Ollama.
+- Rationale: the decision, the resume and the quote rule are observable on scripted answers; a real model would make them slow and noisy
+- Credibility aspect: stand-in fidelity (the scripted replies are valid for the shows and pair schemas)
+- Verified by: inspection in Verify against the judge schemas
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+
+### TR-CTQ-029 – Fictional sources and a fake fetch
+- Applies to: TC-CTQ-029, TC-CTQ-033
+- Requirement: REQ-CTQ-057, REQ-CTQ-058, REQ-CTQ-059
+- Group: setup
+- Kind: setup
+- Text: The checks shall use fictional pages, one with an instruction inside, and a fake fetch function that records every requested address; no check shall reach the web, and no copyrighted text shall be in the repository.
+- Rationale: REQ-CTQ-002 and REQ-CTQ-057: the checks decide what the recorder does with a page, not what a site serves
+- Credibility aspect: stand-in fidelity (the fake returns status, body and headers as the real fetch does)
+- Verified by: inspection in Verify against the recorder's fetch
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+
+### TR-CTQ-030 – Fake clock
+- Applies to: TC-CTQ-032
+- Requirement: REQ-CTQ-065
+- Group: setup
+- Kind: setup
+- Text: The pause check shall use a fake clock that counts the requested sleeps and waits for none of them.
+- Rationale: a real 60 s pause would make the check slow and timing dependent
+- Credibility aspect: stand-in fidelity
+- Verified by: inspection in Verify
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+
+### TR-CTQ-031 – Isolated state folder
+- Applies to: TC-CTQ-029, TC-CTQ-032, TC-CTQ-033
+- Requirement: REQ-CTQ-057, REQ-CTQ-064
+- Group: setup
+- Kind: setup
+- Text: Every check shall use a throw-away state folder and shall leave the owner's `~/.local/state/mia-live/` untouched.
+- Rationale: the recorder and the checkpoint write files; the owner's recorded sources must not be overwritten (TR-CTQ-003 for S1)
+- Credibility aspect: measurement conditions
+- Verified by: inspection in Verify: the owner's folder has the same listing and digests before and after the run
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+
+### TR-CTQ-032 – Ability to fail
+- Applies to: TC-CTQ-030, TC-CTQ-032, TC-CTQ-033
+- Requirement: REQ-CTQ-060, REQ-CTQ-062, REQ-CTQ-064
+- Group: setup
+- Kind: setup
+- Text: Each check shall be shown able to fail with planted defects: an unrelated graph counted as better; a resume that repeats a finished run or ignores a changed case; a proposed entry in a prompt.
+- Rationale: a check that cannot fail proves nothing
+- Credibility aspect: reviewer independence
+- Verified by: tools/plant_defects.py style run in Verify, three planted defects, each caught
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review
+
+### TR-CTQ-033 – No holdout material in the repository checks
+- Applies to: TC-CTQ-034
+- Requirement: REQ-CTQ-061
+- Group: setup
+- Kind: setup
+- Text: The case checks shall use fictional cases only and shall not read any folder of `eval/suites/` ending in `.holdout`.
+- Rationale: the holdout is the owner's and stays unseen by the agent
+- Credibility aspect: measurement conditions
+- Verified by: inspection in Verify: no read of a holdout path in the test code
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent); Draft for the owner's review

@@ -430,3 +430,39 @@ No new subgoal (D-1005): the three slices stay inside this subgoal, each checked
 
 ## Approval
 - [x] HLS approved by the owner. Date: (Mal'Dun Finsterschreck, 2026-12-20)
+
+### HR-032 – Measure: persona sources and graph (FR-149)
+- Kind: measure
+- Parent: FR-149
+- Text: The persona graph shall be proposed from recorded source documents and the owner's text, each entry naming its source, and only entries the owner confirmed shall reach a model.
+- Rationale: A-415: the spike's sheet was the agent's text; the owner wants sources from the web, PDF copies of some, and groups reviewed by the owner.
+- Method: scripted pages (one with an instruction inside) recorded and turned into proposals; a graph with proposed and confirmed entries read by a comparison run.
+- Metric: every proposal names a source and a passage; an instruction in a page is flagged in 1 of 1 cases and changes no proposal; 0 proposed entries in any prompt.
+- Reference: scripted, no model.
+- Detail in: REQ-CTQ-057 to REQ-CTQ-060, TC-CTQ-029, TC-CTQ-033.
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+
+### HR-033 – Measure: persona comparison (FR-149, FR-135)
+- Kind: measure
+- Parent: FR-149, FR-135
+- Text: A comparison shall run the whole persona text in the prompt ("sheet") and the looked-up entries ("graph") on the same pinned model over the same cases, and report per comparison "better", "worse", "no difference" or "not decided" by HR-010 over the cases where exactly one arm shows an expected entry, with the pair verdicts in both orders.
+- Rationale: A-415, the persona spike (20 to 3, 8 ties on 31 cases, owner's blind reading); the owner wants the same comparison, judged and repeatable.
+- Method: the dev cases of the persona suite, MP-light for the answers, MP-judge for the shows and pair verdicts, the decision rule of HR-010, the owner's sample of verdicts.
+- Metric: the decision rule of HR-010; a holdout case is refused for the agent in 1 of 1 attempt; agreement of the shows judge with the owner at least 0.80 with Wilson lower bound at least 0.65 (as HR for coverage).
+- Reference: MP-light, MP-judge, temperature 0.
+- Detail in: REQ-CTQ-061 to REQ-CTQ-063, TC-CTQ-030, TC-CTQ-031, TC-CTQ-034, EV-persona_shows.
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+
+### HR-034 – Measure: a long run can stop and continue (FR-135)
+- Kind: measure
+- Parent: FR-135
+- Text: A comparison shall write its finished runs to a checkpoint, continue after a stop or a crash without repeating them, give the result of an uninterrupted run, and pause between model calls on request.
+- Rationale: A-415, owner 2027-01-02: a 7-hour run is less critical if it can stop; GPU hang note (pauses).
+- Method: a scripted server, the job stopped after k runs and continued in a new process; a fake clock for the pauses.
+- Metric: 0 repeated runs after resume; the decision equals the uninterrupted one in 3 of 3 scripted cases; a changed input refuses to resume in 1 of 1.
+- Reference: scripted, no model.
+- Detail in: REQ-CTQ-064, REQ-CTQ-065, TC-CTQ-032.
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)

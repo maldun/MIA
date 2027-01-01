@@ -61,3 +61,8 @@ CHATPIPE builds its prototype before CTXQUALITY. One persona graph then serves b
 
 ## Still open
 - **Which web pages.** The agent proposes a candidate list per point of the sheet (Ene / Mekakucity Actors, BattleTech and mechs, fan, cooling and motherboard facts, Python, math), each with URL and licence; the owner picks. Nothing is fetched before that.
+
+## Installed (2027-01-03, after the owner's "approved")
+IDs from the register: A-415, D-1096, HR-032 to HR-034, REQ-CTQ-057 to REQ-CTQ-065 (group PE), TC-CTQ-029 to TC-CTQ-034, TR-CTQ-028 to TR-CTQ-033, OC-16 (register: OC-016), EV-persona_shows (no register kind).
+Changed files in `specs/mia/goals/G-V4.CTXQUALITY/`: `high-level-spec.md`, `requirements.md`, `test-spec.md`, `test-requirements.md`, `goal.md`. All new items are `Status: Draft`; the owner signs them in groups (PE group). Not changed: `architecture.sysml` (the older CTQ requirements are not in it either; a PersonaComparison part is a follow-up), `eval-spec.md` and `eval/` (owner's), `tests/` (red tests come next), `deferred.md`, `decomposition.yaml`, `stages.yaml`.
+The document keeps its name DRAFT-... until the owner renames or removes it; the plan-draft.md Status line is the owner's.

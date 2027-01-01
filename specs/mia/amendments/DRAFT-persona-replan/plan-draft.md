@@ -1,6 +1,6 @@
 # Plan draft: persona comparison, sources and cases (G-V4.CTXQUALITY, A-TBD)
 
-Status: draft for the owner, not installed. Agent, 2027-01-03. Placeholder IDs only (REQ-CTQ-P1 ...; real ones from the register on approval). Nothing here builds the lookup, readings or sensor permission: those are G-V4.CHATPIPE's (D-760, D-761).
+Status: Approved for the owner, not installed. Agent, 2027-01-03. Placeholder IDs only (REQ-CTQ-P1 ...; real ones from the register on approval). Nothing here builds the lookup, readings or sensor permission: those are G-V4.CHATPIPE's (D-760, D-761).
 
 ## Terms
 - **Arm:** `sheet` = the whole persona text in the system prompt (spike version B); `graph` = voice in the prompt plus looked-up entries per turn (spike version C). Replaces "without graph / with graph" of the review comparison.

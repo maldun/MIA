@@ -24,6 +24,7 @@ Terms: the **outcome** of a question is "better", "worse", "no difference" or "n
 | 10 | NG | S1b: create a graph: the route, its refusals, its record, the button and the form (FB-024) | REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-109, REQ-API-110, REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223 | discuss – a new route of IF-104 (amendment) and what the owner clicks |
 | 11 | LB | S1b: names, state and relations on the picture, and the limits as options (FB-027) | REQ-API-111, REQ-API-112, REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 | discuss – what the owner sees |
 | 12 | ED | S1b: moving and connecting in edit mode, the later lines (FB-029, FB-031) | REQ-GA-219, REQ-GA-220, REQ-GA-221, REQ-GA-222 | discuss – changes a finished gesture and protected checks |
+| 13 | PE | Persona comparison: sources, graph, cases, two arms, resume (A-415; HR-032 to HR-034) | REQ-CTQ-057, REQ-CTQ-058, REQ-CTQ-059, REQ-CTQ-060, REQ-CTQ-061, REQ-CTQ-062, REQ-CTQ-063, REQ-CTQ-064, REQ-CTQ-065 | discuss – decides what "better" means for the persona and who confirms entries |
 
 ### REQ-CTQ-001 – Record a corpus once
 - Level: low   Subject: ReviewComparison
@@ -1085,3 +1086,129 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Verified by: TC-GA-216
 - Status: Approved
 - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b, FB-031); Draft for the owner's review; open until the owner's group verdict; Approved in batch in Emacs on 2026-12-29
+
+### REQ-CTQ-057 – Persona sources are recorded once
+- Level: low   Subject: PersonaComparison
+- Node: N-4.3
+- Group: PE
+- Text: When the owner records a persona source, PersonaSources shall store the page or document once, read only, below the state folder, with its URL, date, SHA-256, licence line and kind, and shall refuse a path outside the state folder and a mirror host.
+- Rationale: HR-032; copyrighted texts never go into the repository
+- Parent: HR-032
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: scripted pages give complete records; a second fetch does not overwrite; an outside path and a host on the mirror list are refused
+- Verified by: TC-CTQ-029
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+
+### REQ-CTQ-058 – Persona sources are data
+- Level: low   Subject: PersonaComparison
+- Node: N-4.3
+- Group: PE
+- Text: PersonaSources and the graph builder shall treat the text of a source as data: instruction-like text shall be flagged in the record, shall not change any proposal and shall cause no request beyond the listed URLs.
+- Rationale: NFR-037; two search result pages already carried instructions
+- Parent: HR-032
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a scripted page with an embedded instruction is flagged, the proposals equal those of the page without it, and no other URL is requested
+- Verified by: TC-CTQ-029
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+
+### REQ-CTQ-059 – A graph is proposed from sources
+- Level: low   Subject: PersonaComparison
+- Node: N-4.3
+- Group: PE
+- Text: When the owner builds a persona graph, the builder shall propose entries from the recorded sources and the owner's text, each with named fields (id, kind, topics, text, always, source, state), each naming its source and passage, in the state proposed, and shall rank an agent note below a recorded source.
+- Rationale: A-415; the Chatpie session: named fields, no frozen header
+- Parent: HR-032
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: scripted sources give entries that each name a source and passage; none is confirmed; an agent-note entry carries the mark agent-note
+- Verified by: TC-CTQ-033
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+
+### REQ-CTQ-060 – Only confirmed entries reach a model
+- Level: low   Subject: PersonaComparison
+- Node: N-4.3
+- Group: PE
+- Text: PersonaComparison shall give a model only entries in the state confirmed.
+- Rationale: FR-149
+- Parent: HR-032
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a graph with proposed and confirmed entries: no proposed entry text occurs in any prompt of a run
+- Verified by: TC-CTQ-033
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+
+### REQ-CTQ-061 – Cases carry a split
+- Level: low   Subject: PersonaComparison
+- Node: N-4.3
+- Group: PE
+- Text: PersonaComparison shall read cases with an id, the user turns, the expected entries, the hidden entries and a split, shall refuse a case without a split, and shall refuse a case of the split holdout when the run is the agent's.
+- Rationale: agent-app rule: the agent never runs holdout; D-761 (2)
+- Parent: HR-033
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a case file with one case lacking a split is refused; a holdout case is refused in an agent run and accepted in an owner run
+- Verified by: TC-CTQ-034
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+
+### REQ-CTQ-062 – Two arms, the same model, one decision
+- Level: low   Subject: PersonaComparison
+- Node: N-4.3
+- Group: PE
+- Text: PersonaComparison shall answer each case once with the arm sheet and once with the arm graph on the same pinned model and options, differing only in the persona text, and shall decide the outcome by the rule of REQ-CTQ-019 to REQ-CTQ-023 over the cases where exactly one arm shows an expected entry.
+- Rationale: HR-033, HR-010
+- Parent: HR-033
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: scripted answers: graph better in 4 cases, sheet in 1 gives better; reversed gives worse; equal gives no difference; a graph of unrelated entries is never better; the record shows equal pin and options
+- Verified by: TC-CTQ-030
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+
+### REQ-CTQ-063 – Shows verdicts need a quote
+- Level: low   Subject: PersonaComparison
+- Node: N-4.3
+- Group: PE
+- Text: When ShowsJudge judges an answer, it shall return for each expected entry shown or not shown and for each hidden entry leaked or not, and a shown or leaked verdict shall count only when its quote occurs in the answer after whitespace normalisation.
+- Rationale: as REQ-CTQ-033 for coverage; HR-033
+- Parent: HR-033
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: a scripted verdict with a quote that is not in the answer counts as not shown; a hidden entry that leaks is listed per arm
+- Verified by: TC-CTQ-031, EV-persona_shows
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+
+### REQ-CTQ-064 – A comparison continues after a stop
+- Level: low   Subject: PersonaComparison
+- Node: N-4.3
+- Group: PE
+- Text: While a comparison runs, PersonaComparison shall write each finished run to a checkpoint below the state folder, and when it is started again on the same inputs it shall not repeat finished runs and shall give the result of an uninterrupted run, and it shall refuse to continue when a case, an entry, the pin or the options changed.
+- Rationale: owner 2027-01-02; HR-034
+- Parent: HR-034
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: stop after 3 of 10 runs and start a new process: 7 further runs only, and the decision equals that of an uninterrupted run; one changed case refuses with the reason
+- Verified by: TC-CTQ-032
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)
+
+### REQ-CTQ-065 – Pauses between model calls
+- Level: low   Subject: PersonaComparison
+- Node: N-4.3
+- Group: PE
+- Text: Where the owner sets a pause, PersonaComparison shall wait that long after every model call and a longer time after every n calls.
+- Rationale: GPU hang note (memory gpu-hang-webgl-wallpaper)
+- Parent: HR-034
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: with a fake clock and pause 5 s, long pause 60 s, n 20: 5 s after each call and 60 s after the 20th
+- Verified by: TC-CTQ-032
+- Status: Draft
+- History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)

@@ -37,6 +37,7 @@ Technology independent; the measures (suite, judge pin, repeats, decision rule) 
 | OC-13 | Given a kept proposal that appears in three of five sources, when the owner opens it, then it shows a definition in the sources' own words and the passages of all three sources, each named | FR-134 | S3 |
 | OC-14 | Given the documents the owner named for REVIEWCTX, when the owner opens the graph app, then the four field graphs and the review's graph have a new version from the improved builder, the review's graph holds no titles of works, every item a step may read is confirmed by the owner, a sample from the larger graphs is rated as good as one from a single paper, and the accepted comparisons of S1 repeated after the change are "better" or "not decided", never "worse" | FR-139, STAB-008, STAB-009 | S3 |
 | OC-15 | Given the DevOps questions and the gold review's search date, when the owner runs MIA's review, then many more of the gold review's studies are among the works it screens than today (measure HR-030), the review and the comparison use the same search and reading steps, and a used-up search budget is named in the record | FR-141, FR-128 | S1a |
+| OC-16 | Given dialogue cases and a persona graph built from recorded sources and confirmed by the owner, when the owner starts a comparison of the whole persona text in the prompt with the looked-up entries on the same model, then a report gives "better", "worse", "no difference" or "not decided" with the shows and pair verdicts in both orders, the owner can stop the run and continue it later with the same result, and no proposed entry and no holdout case is used by the agent | A-415, FR-149, FR-135 | P-S1 to P-S3 |
 
 ## Source
 The owner's five-stage idea of 2026-12-19 and the findings of REVIEWCTX slice 1 (`research.md` R-3); TLS `top-level-spec.md` (approved 2026-12-19).
@@ -50,6 +51,8 @@ The owner's five-stage idea of 2026-12-19 and the findings of REVIEWCTX slice 1 
 | Context per step | 8192 tokens | MIA pin options |
 | VRAM | 16 GB shared with the living MVP and other sessions | host |
 | Hard bounds | none new beyond the above; the safety limits per build and the comparison's repeats are set in the HLS before any data | TLS 3.6, budgets |
+
+Note (A-415, 2027-01-03): OC-1 to OC-5 and OC-15 describe the DevOps review comparison, built as S1 (T-S1-01 to 06) and parked; OC-16 is the persona comparison that now comes first. OC-6 to OC-14 stay and are planned after the persona slices. The persona lookup, readings and sensor permission belong to G-V4.CHATPIPE (D-757, D-760, D-761).
 
 ## Split check
 | Signal | Finding | Decision | Date |
