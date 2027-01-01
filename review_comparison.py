@@ -63,9 +63,9 @@ def load_corpus(path):
 
 
 def read_gold(path):
-    """one finding per non-empty line; the owner writes the list, a model never does"""
+    """one finding per line; blank lines and lines starting with # (comments, question headings) are skipped; the owner writes the list, a model never does"""
     with open(path, encoding="utf-8") as fh:
-        findings = [line.strip() for line in fh if line.strip()]
+        findings = [s for s in (line.strip() for line in fh) if s and not s.startswith("#")]
     if not findings:
         raise Refused("the gold findings list %s is empty" % path)
     return findings

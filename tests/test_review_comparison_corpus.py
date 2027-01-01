@@ -25,5 +25,21 @@ class Escape(unittest.TestCase):
             self.assertEqual(os.listdir(outside), [])
 
 
+
+
+class GoldFile(unittest.TestCase):
+    @mark.req("REQ-CTQ-002")
+    def test_comments_and_question_headings_are_not_findings(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "gold.txt")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("# comment\n\n## Q1 - a question\nFirst finding.\n  \nSecond finding.\n## Q2 - b\nThird.\n")
+            self.assertEqual(rc.read_gold(path), ["First finding.", "Second finding.", "Third."])
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("# only comments\n## Q1\n")
+            with self.assertRaises(rc.Refused):
+                rc.read_gold(path)
+
+
 if __name__ == "__main__":
     unittest.main()
