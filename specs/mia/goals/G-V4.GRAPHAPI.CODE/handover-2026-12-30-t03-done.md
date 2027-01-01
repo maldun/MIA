@@ -10,6 +10,8 @@ The full record is in `implementation-log.md` (section T-03, findings, amendment
 MIA still pins the core at `7cf20eb`. The tests of T-01 to T-03 are therefore red with the shared venv until the pin moves; see "Running the tests".
 
 ## Waiting for the owner
+**Update 2027-01-01:** points 1 and 2 are done. A-421 is installed (`a39a5ee4`). The core's `main` (`7203dba`) is merged into the core branch as `6a5d4df` (local; approved by the owner), core tests and quality gate green. Point 3 stays open.
+
 1. **A-421** is proposed, not installed (record side of TC-CODE-016 through `Core`; the answer of `run_check` in IF-203 v6). In the owner's own terminal:
    ```
    cd /home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-code
@@ -56,4 +58,4 @@ From the task of T-03; ask if the next task does not repeat them:
 New IDs come from `python3 -I /home/maldun/prog/Python/MIA/id_registry.py`; the agent picks free numbers itself (D-745). Used last: D-746, A-421.
 
 ## Start prompt
-> Continue G-V4.GRAPHAPI.CODE in Implement, task T-04. Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-code`, branch `goal/v4.graphapi.code`. Load dev-workflow, implement-phase, agent-app, agent-app-implement. Read `handover-2026-12-30-t03-done.md`, `plan.md` and `implementation-log.md` (T-03, F-8) in `specs/mia/goals/G-V4.GRAPHAPI.CODE/`, then `contracts/IF-104` (v5) and the red tests of T-04. First merge the core's `main` into the core branch `goal/v4.graphapi.code` in `/home/maldun/prog/Python/MIA-Kokoro-worktrees/code-step-trust` (local) and run the core tests and the quality gate. Then T-04, core changes there, test first. For the MIA tests, install a copy of that worktree into a scratch folder and put it on PYTHONPATH; do not change the shared venv. Check ListAgents and tell the running sessions before real sandbox runs. Do not change sandbox.py or its policy. No pin move, no push, no protected edits.
+> Continue G-V4.GRAPHAPI.CODE in Implement, task T-04. Worktree `/home/maldun/prog/Python/MIA/.claude/worktrees/goal-v4-code`, branch `goal/v4.graphapi.code`. Load dev-workflow, implement-phase, agent-app, agent-app-implement. Read `handover-2026-12-30-t03-done.md`, `plan.md` and `implementation-log.md` (T-03, F-8) in `specs/mia/goals/G-V4.GRAPHAPI.CODE/`, then `contracts/IF-104` (v5) and the red tests of T-04. The core's `main` is already merged into the core branch `goal/v4.graphapi.code` in `/home/maldun/prog/Python/MIA-Kokoro-worktrees/code-step-trust` (`6a5d4df`). Do T-04, core changes there, test first. For the MIA tests, install a copy of that worktree into a scratch folder and put it on PYTHONPATH; do not change the shared venv. Check ListAgents and tell the running sessions before real sandbox runs. Do not change sandbox.py or its policy. No pin move, no push, no protected edits.

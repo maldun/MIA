@@ -8,7 +8,7 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 |---|---|---|---|---|
 | T-01 Step trust records and services | done, waits for the pin | core `2e2f5e3` (local); MIA: this commit | TC-CODE-001 to 004, 014, 019 (files and PostgreSQL); TC-IF-203-023, 024 and TC-IF-302-016, 017 (real side); core `tests/test_step_trust.py` (13) | F-1, F-2: A-269 |
 | T-02 The code tool in the sandbox | core done, waits for the pin; A-420 installed, green with this core | core `b3b5e79`, `e5c8df7` (local) | on a copy with A-420: TC-CODE-010 to 013; core `tests/test_code_tool.py` (14) | F-4 to F-7 |
-| T-03 The check before the run and the run record | core done, waits for the pin; A-421 proposed | core `52ae1d5` (local) | TC-CODE-005 to 009, 013, 015, 016 (runner side); on a copy with A-421: TC-CODE-016 record side, TC-IF-203-024, 025 (real side); core `tests/test_code_step_record.py` (6), `tests/test_code_tool.py` (18) | F-7 closed, F-8, F-9 |
+| T-03 The check before the run and the run record | core done, waits for the pin; A-421 installed | core `52ae1d5` (local) | TC-CODE-005 to 009, 013, 015, 016 (runner side); on a copy with A-421: TC-CODE-016 record side, TC-IF-203-024, 025 (real side); core `tests/test_code_step_record.py` (6), `tests/test_code_tool.py` (18) | F-7 closed, F-8, F-9 |
 
 ## T-01: Step trust records and services (2026-12-30)
 
@@ -132,4 +132,4 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 |---|---|---|
 | A-269 | installed 2026-12-30, approved by maldun, commit `6d3b2c3e`; joint table ticked by the owner | IF-104 v5 for the trust routes (16, 17, golden 21 to 23); IF-203 `run_check` with `sandbox_available` and `no_sandbox`, TC-IF-203-025 (real side red until T-03) |
 | A-420 | installed 2026-12-30, approved by maldun, commit `67c9ff94` | tests of T-02 corrected (F-4), the socket case can fail (F-5), settings of a code step reach its code: REQ-CODE-011, TC-CODE-011 (D-745) |
-| A-421 | proposed 2026-12-30 | record side of TC-CODE-016 through `Core` (new `test_code_step_record.py`); IF-203 v6: the answer of `run_check` has `ran`, with mock and suite (D-746) |
+| A-421 | installed 2027-01-01, approved by maldun, commit `a39a5ee4` | record side of TC-CODE-016 through `Core` (new `test_code_step_record.py`); IF-203 v6: the answer of `run_check` has `ran`, with mock and suite (D-746) |
