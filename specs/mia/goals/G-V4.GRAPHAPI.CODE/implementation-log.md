@@ -9,6 +9,7 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 | T-01 Step trust records and services | done, waits for the pin | core `2e2f5e3` (local); MIA: this commit | TC-CODE-001 to 004, 014, 019 (files and PostgreSQL); TC-IF-203-023, 024 and TC-IF-302-016, 017 (real side); core `tests/test_step_trust.py` (13) | F-1, F-2: A-269 |
 | T-02 The code tool in the sandbox | core done, waits for the pin; A-420 installed, green with this core | core `b3b5e79`, `e5c8df7` (local) | on a copy with A-420: TC-CODE-010 to 013; core `tests/test_code_tool.py` (14) | F-4 to F-7 |
 | T-03 The check before the run and the run record | core done, waits for the pin; A-421 installed | core `52ae1d5` (local) | TC-CODE-005 to 009, 013, 015, 016 (runner side); on a copy with A-421: TC-CODE-016 record side, TC-IF-203-024, 025 (real side); core `tests/test_code_step_record.py` (6), `tests/test_code_tool.py` (18) | F-7 closed, F-8, F-9 |
+| T-04 The trust route, the mark and the stored reason | planned part done in the core, waits for the pin; open: F-8 (D-747, A-422 to be drafted) and the whole regression | core `0337ce2` (local) | TC-IF-104-039 to 041 (real side, files and PostgreSQL), with them TC-CODE-017, 020; core `tests/test_step_trust_routes.py` (9) | F-10 to F-12 |
 
 ## T-01: Step trust records and services (2026-12-30)
 
@@ -126,6 +127,23 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 - **F-8 (decided 2027-01-01, D-747: a button on the graph page, amendment A-422 to be drafted; open until built):** nothing in the app seeds `code.python` or lets the owner trust it, so every code step is refused as `tool_untrusted`. Both have to happen on the storage of the graphs. `services.toolbox` is not the place: it works on the store of the workflow library, which with `"store": "database"` is the files folder while the graphs are in the database (`web_app.py`, `make_services`).
 - **F-9 (open, not from CODE; the question is in `high-level-spec.md`):** a stored graph whose step names a tool the toolbox does not have is not caught by the run check of IF-301. The lookup raises out of `Core.run`, and the run record is not finished. Seen in the spike with `code.python`; a code step is refused before that now, any other step still raises.
 - The storage refuses a graph whose step has a field `trusted`, so such a claim cannot be saved. The test plants it as what the store reads.
+
+## T-04: The trust route, the mark and the stored reason (2027-01-01)
+
+Built by the agent `mia-implementer` on the core branch after the merge of the core's `main` (`6a5d4df`); diff read and checks run again by the main session. No change in MIA.
+
+**What was done (core `0337ce2`)**
+- `graph_service.py`: `GraphWriter.trust_step`, `untrust_step` with the errors of IF-104 v5; `steps_of` gives `step_trust` and the real mark; the reason as stored (TD-95). `web/graph_api_v2.py`: routes 16 and 17.
+- `tests/test_common_operations_characterization.py`: two digests changed (`surface`, `steps_and_places`), for the two new methods, `reason: ""` and `step_trust: null`.
+
+**Shown able to fail (Origin guard):** the plan expects TC-CODE-017 to fail without the guard of the route. It does not: MIA's app-wide guard stands in front, and each guard suffices alone. With both bypassed the v5 suite is red. The core's guard alone is covered by `tests/test_step_trust_routes.py` (red with the guard bypassed).
+
+**Checks (feedback only):** core: all test files and the quality gate green. MIA against an installed copy: 37 related files, 31 green; the 6 red ones fail alike with `6a5d4df`, so not from T-04: `test_if_104_v2_graph_api`, `test_view_backend`, `test_graph_api_v2` (`limits` of IF-104 v4, which this line gets with the merge of `goal/v4`), `test_graph_web_characterization`, `test_kokoro_own_tests`, `test_mia_kokoro_package`. **Not run:** the whole regression; it follows once the part of F-8 is built.
+
+**Findings**
+- **F-10 (open, for the owner):** with a read copy (`copy` in the setup), route 4 reads the copy and never shows the trust that was written to the live store, also after `sync_store`, which does not carry `step_trust` (reported by the agent from a run: live 1 record, copy 0). REQ-CODE-019 and D-725 say that a sync keeps step trust; its test checks `move_store` only. The fix lies outside the bounds of T-04. The living MVP has `copy` empty, so it is not affected.
+- **F-11 (open, for Verify):** a trusted step that becomes malformed (a second connection of role `code`) still shows `step_trust` and the mark false (D-720); the check before the run refuses it. No test covers the display.
+- **F-12 (edge, open):** `code_steps.fingerprint` raises `KeyError` on a settings connection from a step that does not exist. The storage refuses such a graph, so only a damaged store could bring it.
 
 ## Plan amendments
 | ID | Status | What |
