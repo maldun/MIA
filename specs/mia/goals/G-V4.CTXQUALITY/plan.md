@@ -69,3 +69,12 @@ Order: 01 and 03 in parallel; 02 after both; 04 → 05 → 06; 07 after 03, in p
 **Demonstrator after S1:** for one DevOps question the owner starts a comparison, gets a report with an outcome and a quote per gold finding, and rates a sample of 20 verdicts.
 
 **Needs from the owner:** run `M-x requirement-approve-drafts` on `threat-model.md` (THR-018 to 023); install the red tests with `red-tests/install-s1.sh` and commit; label the suite cases (later, for T-S1-07); approve this task cut.
+
+### S1 progress and decisions (2027-01-01)
+T-S1-01 to T-S1-06 are built and committed on `goal/v4.ctxquality` (4b48d0e1, 809b36d9, 5406f761, e231d4a9, e335a48e, 05e38f88); all 17 red tests are green. Decisions of the owner the same day:
+- **Invalid pair reply:** the question is "not decided", with the reason naming the invalid reply.
+- **Library entries of the judges:** wait (T-S1-07).
+- **Entry point:** CLI `tools/review_comparison.py` (`run`, `sample`, `rate`, `report`), no route and no chat command in S1.
+- **Partly rated sample:** trust is judged on the ratings so far.
+- **Pair verdicts in the sample:** the owner rates first, second or tie; a difference is listed with both views and counts as neither stricter nor lenient (REQ-CTQ-025, 027 stay coverage only).
+- **For T-S1-08:** the module `review_comparison_live` provides `build_comparison(name, corpus, gold, questions, graph)` returning a `Comparison`; `gold` from the CLI holds findings only, so the live module must add the gold review's DOI and SHA-256 (from DEP-7's copy), otherwise REQ-CTQ-004 and 005 would check nothing.
