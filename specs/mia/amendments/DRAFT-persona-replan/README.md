@@ -11,6 +11,10 @@ The DevOps review comparison measures a graph whose gain nobody could show. The 
 3. The persona graph and its lookup are slices of this goal (no own goal).
 4. Nothing in the goal text or requirements changes until the owner approves this draft.
 5. A long real run must be stoppable and resumable (owner, same day).
+6. Sources may come from the web (owner, 2027-01-03). Web text is untrusted data: recorded once by a script below `~/.local/state/mia-live/`, each with URL, date and SHA-256, never in the repo; the licence of each source is noted in its record.
+7. The judged comparison stays on top of the blind reading.
+8. OC-6 to OC-14 (builder S2/S3) stay in the goal for reference, not planned now.
+9. `DRAFT-two-graph-comparison` is superseded by this draft.
 
 ## Effect on what is built
 | Built (S1, T-S1-01 to 06, 17 acceptance checks green) | Persona |
@@ -42,8 +46,5 @@ Open for the owner: whether the judged comparison is needed at all, or the blind
 | P-6 | Eval suites, labelled by the owner |
 | P-7 | Real runs: C against B, judge agreement on the owner's sample, in blocks with pauses (GPU hang note, `ListAgents` first) |
 
-## Open questions for the owner
-1. **Source documents.** Which documents should the persona graph draw from? Candidates from the spike sheet: your notes for the 11 points, Mekakucity Actors / Ene material, BattleTech material, your own text about MIA. Copyrighted texts stay below `~/.local/state/mia-live/` and never go into the repo; a short list with paths is enough.
-2. Is the judged comparison on top of the blind reading wanted (see above)?
-3. Do OC-6 to OC-14 (builder S2/S3 for field papers) stay in this goal or move out?
-4. The existing draft `DRAFT-two-graph-comparison` (inclusive and strict DevOps graphs) is superseded by this one unless you say otherwise.
+## Still open
+- **Which web pages.** The agent proposes a candidate list per point of the sheet (Ene / Mekakucity Actors, BattleTech and mechs, fan, cooling and motherboard facts, Python, math), each with URL and licence; the owner picks. Nothing is fetched before that.
