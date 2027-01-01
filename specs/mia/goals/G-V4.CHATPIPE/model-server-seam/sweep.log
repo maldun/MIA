@@ -1,0 +1,35 @@
+base vram 4833 MiB
+n_layer=30 experts 128, 8 used per token
+--- n-cpu-moe=30 vram_after_load=4833 MiB
+run0 gen 14.9 tok/s (200 tok)  prompt 1.9 tok/s (56 tok)  wall 43.5s
+run1 gen 18.3 tok/s (200 tok)  prompt 83.8 tok/s (56 tok)  wall 11.6s
+run2 gen 18.7 tok/s (200 tok)  prompt 84.9 tok/s (56 tok)  wall 11.3s
+vram_after_run=4970 MiB
+--- n-cpu-moe=26 vram_after_load=6729 MiB
+run0 gen 20.3 tok/s (200 tok)  prompt 32.2 tok/s (56 tok)  wall 11.6s
+run1 gen 20.3 tok/s (200 tok)  prompt 91.7 tok/s (56 tok)  wall 10.4s
+run2 gen 18.7 tok/s (200 tok)  prompt 96.1 tok/s (56 tok)  wall 11.2s
+vram_after_run=6850 MiB
+--- n-cpu-moe=22 vram_after_load=8545 MiB
+run0 gen 23.2 tok/s (200 tok)  prompt 38.2 tok/s (56 tok)  wall 10.0s
+run1 gen 23.5 tok/s (200 tok)  prompt 108.0 tok/s (56 tok)  wall 9.0s
+run2 gen 23.3 tok/s (200 tok)  prompt 115.2 tok/s (56 tok)  wall 9.0s
+vram_after_run=8663 MiB
+--- n-cpu-moe=18 vram_after_load=10359 MiB
+run0 gen 25.1 tok/s (200 tok)  prompt 42.7 tok/s (56 tok)  wall 9.2s
+run1 gen 25.6 tok/s (200 tok)  prompt 122.2 tok/s (56 tok)  wall 8.3s
+run2 gen 25.5 tok/s (200 tok)  prompt 129.3 tok/s (56 tok)  wall 8.3s
+vram_after_run=10446 MiB
+--- n-cpu-moe=14 vram_after_load=12198 MiB
+run0 gen 28.6 tok/s (200 tok)  prompt 53.4 tok/s (56 tok)  wall 8.0s
+run1 gen 30.5 tok/s (200 tok)  prompt 144.5 tok/s (56 tok)  wall 6.9s
+run2 gen 30.0 tok/s (200 tok)  prompt 157.9 tok/s (56 tok)  wall 7.0s
+vram_after_run=12332 MiB
+--- n-cpu-moe=10 vram_after_load=14022 MiB
+run0 gen 36.0 tok/s (200 tok)  prompt 65.9 tok/s (56 tok)  wall 6.4s
+run1 gen 36.0 tok/s (200 tok)  prompt 172.6 tok/s (56 tok)  wall 5.9s
+run2 gen 36.3 tok/s (200 tok)  prompt 187.5 tok/s (56 tok)  wall 5.8s
+vram_after_run=14138 MiB
+--- n-cpu-moe=6 vram_after_load=15834 MiB
+over the cap 14800, stop
+done, vram 795 MiB
