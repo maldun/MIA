@@ -28,8 +28,8 @@ Open for the owner: whether the judged comparison is needed at all, or the blind
 - `goal.md`: OC-1 to OC-5 and OC-15 re-worded from "review with and without graph" to "persona answer with graph lookup against whole sheet"; OC-6 to OC-14 (builder S2/S3 for field papers) stay only if still wanted, else move to a later goal.
 - New requirement groups (low level, EARS, one criterion each), all TBD:
   - PersonaSource: the graph is built from named source documents, each with its origin and the owner's confirmation; the agent never writes a sheet as the only source.
-  - PersonaLookup: topic words over the user turns, one link step, policies that match or are marked always; embedding search by meaning; live sensor readings read by code.
-  - Sensor permission: the step may read a fixed list of hwmon values and nothing else (new trust-boundary item and THR entry, owner decides).
+  - PersonaLookup: owned by G-V4.CHATPIPE (FR-148, FR-149). CTXQUALITY gets it as the "with graph" arm.
+  - Sensor permission: owned by G-V4.CHATPIPE (hwmon read only, prototype run 01); CTXQUALITY only reads its result.
   - Comparison of persona cases: C against B, both orders, repeats, sign test (carries over from REQ-CTQ-021 to 033).
   - Resume: a checkpoint per finished answer below `~/.local/state/mia-live/`, a stopped run continues in a new process and gives the same result as an uninterrupted one.
 - Tests: new red acceptance tests for the above, written in Plan, installed by the owner. The DevOps `test_review_comparison_*` stay as they are.
@@ -41,10 +41,17 @@ Open for the owner: whether the judged comparison is needed at all, or the blind
 | P-1 | Owner names the source documents for the persona (see below) |
 | P-2 | Plan: requirements, threat-model entry for sensor reads, test scenarios, red tests (owner installs) |
 | P-3 | Resume/checkpoint in `Comparison` (generic) |
-| P-4 | Persona lookup as a product part (from the spike's `run2.py`) |
+| P-4 | ~~Persona lookup as a product part~~ moved to G-V4.CHATPIPE (D-758, D-761, prototype run 01); CTXQUALITY measures it |
 | P-5 | Persona comparison adapter and CLI `run` for dialogue cases |
 | P-6 | Eval suites, labelled by the owner |
 | P-7 | Real runs: C against B, judge agreement on the owner's sample, in blocks with pauses (GPU hang note, `ListAgents` first) |
+
+## Order with G-V4.CHATPIPE (owner, 2027-01-03)
+CHATPIPE builds its prototype before CTXQUALITY. One persona graph then serves both goals:
+- **CHATPIPE owns** the runtime: lookup, live readings, sensor permission, the chat graph.
+- **CTXQUALITY owns** the content and its measure: the recorded source documents (`persona-sources/`), building the graph from them, the judged comparison of "graph lookup" against "whole sheet" (the S1 harness), the eval cases and the owner's agreement sample.
+- To settle with the CHATPIPE session: who builds the graph from the sources (the spike sheet `mia.md` was written by the agent; the new one should come from the recorded documents and the owner's 11 points), and which file format the lookup reads. The CHATPIPE goal text (D-761 (2)) says spike cases go to the dev split only and the owner picks a fresh holdout; the same cases serve this comparison.
+- Conflict to resolve: the memory/plan note says CHATPIPE waits for BUILDER, GRAPHAPI.CODE and GRAPHAPI.SWITCH (D-757). Whether the persona part of its prototype is exempt is the owner's call.
 
 ## Still open
 - **Which web pages.** The agent proposes a candidate list per point of the sheet (Ene / Mekakucity Actors, BattleTech and mechs, fan, cooling and motherboard facts, Python, math), each with URL and licence; the owner picks. Nothing is fetched before that.
