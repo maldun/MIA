@@ -15,9 +15,14 @@ Web text is untrusted data. One search result page (a Wikiwand mirror) contained
 | 4 | Dune, Butlerian Jihad | https://dune.fandom.com/wiki/The_Butlerian_Jihad | CC BY-SA (fandom) | use the wiki text, not the novel PDFs found on archive.org (copyright) |
 | 5 | The Culture, Minds | https://www.wikipedia.org/wiki/Culture_series | CC BY-SA 4.0 | the Minds article itself was only found as mirrors; the recorder looks for en.wikipedia.org "The Culture" / "Mind (The Culture)" |
 | 6 | Rogue servitor (Stellaris) | Paradox developer diaries 80 and 81 on forum.paradoxplaza.com | forum text, all rights reserved | no official wiki page was found; fan wiki to be searched once more, or skip (sheet only needs the idea) |
-| 7 | Wall-E, Cyberpunk | not searched yet | | add if wanted |
-| 8 | Python, math | not searched yet | | Python docs (PSF licence) and a Wikipedia math article are obvious choices |
-| 9 | Motherboard, cooling fan, CPU heat | not searched yet | | Wikipedia (CC BY-SA) articles: Motherboard, BIOS beep codes, Computer fan, Thermal throttling |
+| 7 | Wall-E | https://en.wikipedia.org/wiki/WALL-E_(character) and https://en.wikipedia.org/wiki/WALL-E | CC BY-SA 4.0 | character and film articles |
+| 7 | Cyberpunk | https://en.wikipedia.org/wiki/Cyberpunk | CC BY-SA 4.0 | genre article; "List of cyberpunk works" is a list, skip |
+| 8 | Python | https://docs.python.org/3/tutorial/ | PSF licence (docs) | the tutorial index; pick one or two chapters, not the whole tree |
+| 8 | math | https://en.wikipedia.org/wiki/Statistics | CC BY-SA 4.0 | the search found only mirrors; the recorder must use en.wikipedia.org directly |
+| 9 | Motherboard, BIOS, chipset, slots | https://en.wikipedia.org/wiki/Motherboard | CC BY-SA 4.0 | the search found only a mirror ("Mainboard"); use en.wikipedia.org. No Wikipedia article on beep codes was found; the BIOS article may cover them |
+| 9 | Fan, heat, throttling | no Wikipedia hit; vendor and review pages only (TechSpot thermal throttling explainer, ASUS cooling FAQ) | all rights reserved | better: Wikipedia "Computer cooling" and "Dynamic frequency scaling" (not yet opened) |
+
+The mirror sites (Wikiwand, wikipedia.com) are not used: the recorder takes en.wikipedia.org only. Two Wikiwand result pages carried instructions aimed at the reader; ignored.
 
 ## Recording and the PDF copies (owner, 2027-01-03: "convert some sources to pdf for good measure")
 - The recorder script writes below `~/.local/state/mia-live/ctxquality/persona-sources/`: the page as text, plus a record (URL, date, SHA-256, licence line).
@@ -25,4 +30,4 @@ Web text is untrusted data. One search result page (a Wikiwand mirror) contained
 - Nothing in the repo; copyright stays outside it.
 
 ## Decision for the owner
-Pick rows (or say "all Wikipedia and fandom rows, skip the rest"), and say whether I should search rows 7 to 9 now.
+Pick rows, for example "all Wikipedia, fandom and Python docs rows; skip forum, vendor and Sarna until the licence is checked".
