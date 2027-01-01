@@ -150,3 +150,33 @@ each('TC-IF-104-041 golden 23: the reason is the one stored; the made-up text is
   // And the text "it is in the toolbox" is answered for no step
   for (const all of [code, imp]) for (const info of Object.values(all)) assert.notEqual(info.reason, 'it is in the toolbox');
 });
+
+// mark.req("IF-104", "REQ-CODE-021")
+each('TC-IF-104-042 golden 24: only the owner trusts the code tool, no other entry; a step gets no step trust from it; the trust is taken back once', async (api) => {
+  // Given the golden store and a graph whose code step names the code tool
+  goldenStore(api);
+  api.seed({ id: 'code.one', context_graph_id: 'ctx', testbench_id: 'tb', description: 'one code step of the code tool',
+    nodes: [{ id: 'var.code', data: { type: 'data', value: 'result = 1' } }, { id: 'step.code', data: { type: 'transform', toolbox_id: 'code.python' } }],
+    edges: [{ id: 'e1', from: 'var.code', to: 'step.code', data: { role: 'code' } }] }, 'anna');
+  const tool = (id, what, extra) => call(api, 'POST', `/api/v2/toolbox/${enc(id)}/${what}`, {}, extra);
+  const shown = async () => (await steps(api, 'code.one'))['step.code'];
+  // When ben tries, then anna with another entry and from a foreign Origin
+  await login(api, 'ben');
+  const refused = await tool('code.python', 'trust');
+  await login(api, 'anna');
+  const other = await tool('tool.imp', 'trust');
+  const foreign = await tool('code.python', 'trust', { headers: { Origin: 'http://evil.example' } });
+  // Then each is refused and nothing is trusted
+  assert.deepEqual([refused.status, refused.body.error], [403, 'not_owner']);
+  assert.deepEqual([other.status, other.body.error], [422, 'not_code_tool']);
+  assert.deepEqual([foreign.status, foreign.body.error], [403, 'bad_origin']);
+  assert.equal((await shown()).trust, 'untrusted');
+  // When anna trusts the code tool, then it is trusted and the step is not
+  assert.deepEqual((await tool('code.python', 'trust')).body, { id: 'code.python', trust: 'trusted', by: 'anna' });
+  assert.deepEqual([(await shown()).trust, (await shown()).step_trust], ['trusted', null]);
+  // When she takes it back, then it is untrusted, and a second time is refused
+  assert.deepEqual((await tool('code.python', 'untrust')).body, { id: 'code.python', trust: 'untrusted', by: 'anna' });
+  assert.equal((await shown()).trust, 'untrusted');
+  const again = await tool('code.python', 'untrust');
+  assert.deepEqual([again.status, again.body.error], [409, 'not_trusted']);
+});

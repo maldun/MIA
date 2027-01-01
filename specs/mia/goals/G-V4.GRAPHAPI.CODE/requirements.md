@@ -294,3 +294,42 @@
 - Verified by: (test spec, step 3)
 - Status: Approved
 - History: G-V4.GRAPHAPI.CODE Plan step 1b, 2026-12-29, new; Approved in batch in Emacs on 2026-12-29
+
+### REQ-CODE-021 – The route for the code tool
+- Level: low   Subject: API and accounts
+- Group: TR
+- Text: The API and accounts shall offer the owner a route to trust the code tool and to take that trust back, for no other toolbox entry.
+- Rationale: D-747 (F-8): D-729 wants the owner to trust the tool once, and nothing in the app allowed it; limited to the code tool so that no imported tool is trusted by this route
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the owner trusts `code.python` and takes it back; a second account, a foreign Origin and any other toolbox ID are refused and change nothing; no step gets step trust from it (exact)
+- Verified by: TC-IF-104-042 (TC-CODE-021)
+- Status: Draft (date 2027-01-01, A-422)
+- History: A-422, 2027-01-01, new
+
+### REQ-CODE-022 – The code tool is there after the start
+- Level: low   Subject: API and accounts
+- Group: CT
+- Text: When MIA starts, the API and accounts shall put the code tool's entry, untrusted, into the store of the graphs if it is missing.
+- Rationale: D-747 (F-8); REQ-CODE-010
+- Parent: HR-002
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: after the first start the toolbox lists the code tool once, untrusted; a later start keeps the trust the owner gave (exact); a store that does not answer does not stop the start (TC-API-063)
+- Verified by: TC-CODE-022
+- Status: Draft (date 2027-01-01, A-422)
+- History: A-422, 2027-01-01, new
+
+### REQ-CODE-023 – The page action for the code tool
+- Level: low   Subject: Graph app
+- Group: TR
+- Text: Where the account is the owner and the code tool of the selected code step is untrusted, the Graph app shall offer an action to trust the code tool.
+- Rationale: D-747; apart from the action of REQ-CODE-018, because the two trusts are two decisions (D-729)
+- Parent: HR-001
+- Priority: Must
+- Verification method: Test
+- Acceptance criterion: the owner sees the action only while the code tool is untrusted; no other account and no step of another tool has it; the action calls the route once (exact)
+- Verified by: TC-CODE-023
+- Status: Draft (date 2027-01-01, A-422)
+- History: A-422, 2027-01-01, new

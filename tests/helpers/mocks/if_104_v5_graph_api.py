@@ -4,7 +4,8 @@ Extends `if_104_v3_graph_api.GraphApiV3Mock` with what v5 adds (`contracts/IF-10
 - route 16 `trust_step` and route 17 `untrust_step` (owner only): the step trust record of a code step (REQ-CODE-001, 002, 004);
 - `steps` of route 4: `step_trust` for a code step (null or {fingerprint, by, time}), a real `changed_since_trusted` (REQ-CODE-014) and the
   reason of the toolbox entry as stored (REQ-CODE-020);
-- the refusals `not_code_step` (route 16) and `not_trusted` (route 17).
+- the refusals `not_code_step` (route 16) and `not_trusted` (route 17);
+- route 18 `trust_tool` and route 19 `untrust_tool` (A-422, REQ-CODE-021; owner only): the trust of the code tool's entry, `not_code_tool` for another ID.
 
 Fidelity (beyond the v3 mock's):
 - the fingerprint is the mock's own SHA-256 over the five parts of REQ-CODE-003 (code text of the data step joined by the `code` connection,
@@ -50,6 +51,9 @@ def fingerprint(graph, step_id):
     settings = {k: v for k, v in data.items() if k not in ("type", "toolbox_id")}
     parts = [code_text, data.get("toolbox_id"), settings, sorted(inputs), sorted(outputs)]
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+CODE_TOOL = "code.python"                 # not in TOOLBOX_V5: route 18 makes the entry where it is missing (A-422)
 
 
 class GraphApiV5Mock(GraphApiV3Mock):
@@ -126,3 +130,23 @@ class GraphApiV5Mock(GraphApiV3Mock):
         record = {"taken_back": True, "by": user, "time": self._now()}
         self._trust[(graph_id, step)].append(record)
         return {"graph": graph_id, "step": step, "trusted": False, "by": user, "time": record["time"]}
+
+    def _code_tool(self, tool):
+        """the ID of the code tool, else 422 `not_code_tool`"""
+        if tool != CODE_TOOL:
+            raise ApiError(422, "not_code_tool", detail={"id": tool})
+        return tool
+
+    def trust_tool(self, session, tool):
+        """POST /api/v2/toolbox/<id>/trust: owner only; only the code tool; a missing entry is made"""
+        user = self._user(session, owner=True)
+        self.toolbox_entries[self._code_tool(tool)] = ("trusted", "tested")
+        return {"id": tool, "trust": "trusted", "by": user}
+
+    def untrust_tool(self, session, tool):
+        """POST /api/v2/toolbox/<id>/untrust: owner only; 409 while it is not trusted"""
+        user = self._user(session, owner=True)
+        if self.toolbox_entries.get(self._code_tool(tool), ("untrusted", None))[0] != "trusted":
+            raise ApiError(409, "not_trusted", detail={"id": tool})
+        self.toolbox_entries[tool] = ("untrusted", "tested")
+        return {"id": tool, "trust": "untrusted", "by": user}

@@ -45,6 +45,11 @@ IMP_ONE = {"id": "imp.one", "context_graph_id": "ctx", "testbench_id": "tb", "de
            "nodes": [{"id": "var.in", "data": {"type": "data", "value": "x"}}, {"id": "step.imp", "data": {"type": "transform", "toolbox_id": "tool.imp"}}],
            "edges": [{"id": "e1", "from": "var.in", "to": "step.imp", "data": {}}]}
 
+# a code step that names the code tool, which the golden store's toolbox does not hold (golden 24, A-422)
+CODE_ONE = {"id": "code.one", "context_graph_id": "ctx", "testbench_id": "tb", "description": "one code step of the code tool",
+            "nodes": [{"id": "var.code", "data": {"type": "data", "value": "result = 1"}}, {"id": "step.code", "data": {"type": "transform", "toolbox_id": "code.python"}}],
+            "edges": [{"id": "e1", "from": "var.code", "to": "step.code", "data": {"role": "code"}}]}
+
 
 def error_of(call, what):
     return V3.error_of(call, what)
@@ -69,6 +74,12 @@ class RealV5(V3.RealV3):
 
     def untrust_step(self, s, graph_id, step):
         return self._call(s, "POST", "/api/v2/graphs/%s/untrust-step" % graph_id, {"step": step})
+
+    def trust_tool(self, s, tool, origin=ORIGIN):
+        return self._call(s, "POST", "/api/v2/toolbox/%s/trust" % tool, {}, origin=origin)
+
+    def untrust_tool(self, s, tool, origin=ORIGIN):
+        return self._call(s, "POST", "/api/v2/toolbox/%s/untrust" % tool, {}, origin=origin)
 
 
 def each_store(test):
@@ -203,6 +214,47 @@ class GraphApiV5Contract(unittest.TestCase):
         for steps in (code_steps, imp_steps):
             for info in steps.values():
                 self.assertNotEqual(info.get("reason"), "it is in the toolbox")
+
+    @mark.req("IF-104", "REQ-CODE-021")
+    @each_store
+    def test_the_owner_trusts_the_code_tool_and_no_other(self, api):
+        """TC-IF-104-042 golden 24 (A-422): only the owner trusts the code tool, and the route takes no other entry; a step gets no step trust from it; the trust is taken back once.
+        Example: anna trusts code.python: step.code shows trust "trusted" and step_trust None; anna trusting tool.imp is refused `not_code_tool`; ben is refused `not_owner`."""
+        # Given the golden store and a graph whose code step names the code tool
+        golden_store(api)
+        api.seed(CODE_ONE, "anna")
+        anna, ben = api.login("anna", "pw-anna"), api.login("ben", "pw-ben")
+
+        def shown():
+            return api.read_graph(anna, "code.one")["steps"]["step.code"]
+
+        def listed(tool):
+            return [entry["trust"] for entry in api.toolbox(anna) if entry["id"] == tool]
+        # When ben tries to trust the code tool, and anna another entry
+        refused = error_of(lambda: api.trust_tool(ben, "code.python"), "ben trusts the code tool")
+        other = error_of(lambda: api.trust_tool(anna, "tool.imp"), "trusting another entry")
+        # Then both are refused and nothing is trusted
+        self.assertEqual((refused.status, refused.code), (403, "not_owner"))
+        self.assertEqual((other.status, other.code), (422, "not_code_tool"))
+        self.assertEqual((shown()["trust"], listed("tool.imp")), ("untrusted", ["untrusted"]))
+        # And a foreign Origin is refused (the real provider's guard; the mock has no Origin)
+        if isinstance(api, RealV5):
+            guarded = error_of(lambda: api.trust_tool(anna, "code.python", origin="http://evil.example"), "a foreign Origin")
+            self.assertEqual((guarded.status, guarded.code), (403, "bad_origin"))
+            self.assertEqual(shown()["trust"], "untrusted")
+        # When anna trusts the code tool, twice
+        for _ in range(2):
+            self.assertEqual(api.trust_tool(anna, "code.python"), {"id": "code.python", "trust": "trusted", "by": "anna"})
+        # Then the step's tool and the toolbox say trusted, and the step itself is still not trusted
+        self.assertEqual((shown()["trust"], shown()["step_trust"], listed("code.python")), ("trusted", None, ["trusted"]))
+        # When ben, then anna take the trust back
+        kept = error_of(lambda: api.untrust_tool(ben, "code.python"), "ben takes the trust back")
+        self.assertEqual((kept.status, kept.code, shown()["trust"]), (403, "not_owner", "trusted"))
+        self.assertEqual(api.untrust_tool(anna, "code.python"), {"id": "code.python", "trust": "untrusted", "by": "anna"})
+        # Then it is untrusted, and a second take-back is refused
+        self.assertEqual((shown()["trust"], listed("code.python")), ("untrusted", ["untrusted"]))
+        again = error_of(lambda: api.untrust_tool(anna, "code.python"), "taking trust back twice")
+        self.assertEqual((again.status, again.code), (409, "not_trusted"))
 
 
 if __name__ == "__main__":

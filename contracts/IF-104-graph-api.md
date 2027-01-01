@@ -13,6 +13,8 @@ Joint amendments A-260 and A-269 (M35): IF-104 is shared; EDIT, REPLAY and CONTE
 |---|---|---|---|---|---|
 | 16 | `trust_step` | `POST /api/v2/graphs/<id>/trust-step` | owner | `{"step"}` | `{"graph", "step", "trusted": true, "fingerprint", "by", "time"}`: the step trust record of IF-203 for this graph and step is written with the fingerprint of the step as the current version of the graph has it, the account and the time (REQ-CODE-001); trusting a step again gives a new record version and the same answer shape. The graph itself gets no new version |
 | 17 | `untrust_step` | `POST /api/v2/graphs/<id>/untrust-step` | owner | `{"step"}` | `{"graph", "step", "trusted": false, "by", "time"}`: the trust is taken back; the earlier records stay readable (REQ-CODE-004) |
+| 18 | `trust_tool` | `POST /api/v2/toolbox/<id>/trust` | owner | `{}` | `{"id", "trust": "trusted", "by"}`: the toolbox entry of the code tool (`code.python`, the only ID this route takes) is trusted by the account (REQ-CODE-021, D-747); an entry the store does not have yet is made first. Trusting it again gives the same answer. No step gets step trust from it (D-729) |
+| 19 | `untrust_tool` | `POST /api/v2/toolbox/<id>/untrust` | owner | `{}` | `{"id", "trust": "untrusted", "by"}`: the trust in the code tool is taken back; the step trust records stay as they are |
 
 A step is trusted for its **fingerprint** (REQ-CODE-003): the SHA-256 over its code text, its code tool ID, its settings, and the names of its inputs and outputs. Where the account is not the owner nothing is written (REQ-CODE-002). A graph that carries `trusted` in its data gets no trust from it (REQ-CODE-005).
 
@@ -32,6 +34,9 @@ A step is trusted for its **fingerprint** (REQ-CODE-003): the SHA-256 over its c
 | the step is not a code step (no connection of role `code` into it, or not exactly one from a data step, REQ-CODE-008) | 422 `not_code_step` with `step` | 16 |
 | the step has no step trust to take back | 409 `not_trusted` with `step` | 17 |
 | the store cannot be reached | 503 `store_unreachable` | 16, 17 |
+| routes 18 and 19: the account is not the owner; a foreign `Origin`; the store cannot be reached | as for 16 and 17 | 18, 19 |
+| the ID is not the code tool's | 422 `not_code_tool` with `id` (this route trusts no other entry) | 18, 19 |
+| the code tool is not trusted (or has no entry) | 409 `not_trusted` with `id` | 19 |
 
 A refused request changes nothing. Routes 16 and 17 do not need the sandbox: whether code can run is decided when a graph is run (REQ-CODE-009), not when the owner trusts it.
 
@@ -40,9 +45,10 @@ On the store of v3's examples; `sample.code`'s hostile step (toolbox ID `import.
 21. Trust route: `ben` trusting `hostile` gets 403 `not_owner` and the step still has `step_trust: null`; `anna` trusting it gets `trusted: true` with the fingerprint, `by: "anna"` and a time, and route 4 then shows `step_trust` with the same three values and `changed_since_trusted: false`; the graph has no new version; a foreign `Origin` gets 403 `bad_origin` and writes nothing; `anna` taking trust back gets `trusted: false`, `step_trust` is `null` again, and taking it back a second time gives 409 `not_trusted`; trusting `var.in` (a data step) gives 422 `not_code_step`; an unknown step gives 404 `not_found` with `detail: "step"`.
 22. The mark: after `anna` trusted `hostile`, saving the graph with another code text in its data step changes the fingerprint: route 4 shows `changed_since_trusted: true` and `step_trust` still holds the old fingerprint; saving only a new place or description for the step leaves it `false`; trusting again makes it `false` and `step_trust` shows the new fingerprint; `step.check` (a transform that is not a code step) shows `false` and no `step_trust` key.
 23. The reason as stored: a trusted toolbox entry has no reason and is answered with `reason: ""` (the entry's own reason is empty while it is trusted, IF-203 `look_up`); an untrusted entry that has a reason (`tool.imp`, untrusted, reason "imported, not reviewed") is answered with that text; the hostile step (not in the toolbox) with "it is not in the toolbox"; the text "it is in the toolbox" is not answered for any step.
+24. The code tool: `code.one` has the code step `step.code` with the tool `code.python`, which has no entry yet. `ben` trusting the tool gets 403 `not_owner`; `anna` trusting `tool.imp` gets 422 `not_code_tool` and `tool.imp` stays untrusted; `anna` trusting `code.python` gets `{"id": "code.python", "trust": "trusted", "by": "anna"}`, route 4 shows `step.code` with `trust: "trusted"` and still `step_trust: null`, route 13 lists the entry as trusted; taking it back gives `trust: "untrusted"`, a second time 409 `not_trusted`.
 
 ## Not in v5
-The run of a graph with code steps (IF-203, REQ-CODE-006 to 016), what the sandbox allows (N-2.4.2), a list of all trusted steps of the store, trust for the code tool itself (the toolbox entry; the owner trusts it as any entry, D-729).
+The run of a graph with code steps (IF-203, REQ-CODE-006 to 016), what the sandbox allows (N-2.4.2), a list of all trusted steps of the store, trust for any other toolbox entry than the code tool (D-747).
 
 
 # v3 (editor routes, header of a context graph; changes against v2)

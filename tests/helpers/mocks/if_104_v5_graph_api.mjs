@@ -1,6 +1,7 @@
 // Mock of IF-104 v5, trusted code steps of the graph API (protected, amendments A-260, A-269, G-V4.GRAPHAPI.CODE; the v3 and v2 mocks stay unchanged beside it).
 // The JavaScript twin of if_104_v5_graph_api.py: GraphApiV3Mock plus route 16 `trust-step` and route 17 `untrust-step` (owner only, Origin guard),
 // `step_trust` for a code step in `steps` of route 4, a real `changed_since_trusted` and the reason of the toolbox entry as stored.
+// A-422: route 18 `trust` and route 19 `untrust` of the code tool's entry (owner only, `not_code_tool` for another ID, a missing entry is made).
 // Fidelity as the Python twin: the fingerprint is the mock's own SHA-256-like digest over the five parts of REQ-CODE-003 (a contract case compares
 // answers, never a value: TC-CODE-003 pins the real formula); step trust lives in a map of the mock, apart from the graph (no graph version); the
 // toolbox is TOOLBOX_V5 (the v3 entries plus `tool.imp`, untrusted with the reason "imported, not reviewed"; a trusted entry has an empty reason as
@@ -110,6 +111,20 @@ export class GraphApiV5Mock extends GraphApiV3Mock {
       const record = { taken_back: true, by: user, time: this._now() };
       this._trust.get(key).push(record);
       return { graph: graphId, step: body.step, trusted: false, by: user, time: record.time };
+    }
+    if (parts[0] === 'api' && parts[1] === 'v2' && parts[2] === 'toolbox' && parts.length === 5 && ['trust', 'untrust'].includes(parts[4])) {
+      if (method !== 'POST') throw new ApiError(404, 'not_found');
+      if (!this._sessions.has(session)) throw new ApiError(401, 'unauthenticated');
+      if (origin && origin !== this.origin) throw new ApiError(403, 'bad_origin');
+      const user = this._sessions.get(session);
+      if (user !== this.owner) throw new ApiError(403, 'not_owner');
+      if (this.unreachable) throw new ApiError(503, 'store_unreachable');
+      const id = parts[3];
+      if (id !== 'code.python') throw new ApiError(422, 'not_code_tool', { id });
+      if (parts[4] === 'untrust' && this.toolboxEntries[id]?.[0] !== 'trusted') throw new ApiError(409, 'not_trusted', { id });
+      const trust = parts[4] === 'trust' ? 'trusted' : 'untrusted';
+      this.toolboxEntries[id] = [trust, 'tested'];
+      return { id, trust, by: user };
     }
     return super._route(method, url, body, session, origin);
   }

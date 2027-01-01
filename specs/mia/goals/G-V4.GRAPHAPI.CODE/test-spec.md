@@ -46,6 +46,10 @@ Red-team cases (THR-013) are deterministic checks, not suite cases: RT-035 = TC-
 | TC-IF-203-025 | REQ-CODE-009 | contract | 1 | the check before a run without a sandbox, both sides | as the golden (A-269) | exact |
 | TC-IF-302-016 | REQ-CODE-001, REQ-CODE-019 | contract | 1 | the definition of the table `step_trust` and a valid record, mock and real Record tables | versioned, not deletable (so a whole-store move copies it and earlier records stay); a record without `fingerprint`, `by` or `time` is rule `schema` naming the field (A-263) | exact |
 | TC-IF-302-017 | REQ-CODE-004 | contract | 1 | a record with `fingerprint` null (trust taken back) and records with a bad fingerprint, `by` or `time` | the take-back is valid; each bad value is rule `schema` naming its field (A-263) | exact |
+| TC-CODE-021 | REQ-CODE-021 | contract | 1 | the routes of the code tool, both sides | the golden is TC-IF-104-042 | exact |
+| TC-CODE-022 | REQ-CODE-022 | component | 2 | MIA's web_app started twice on one fresh data folder; between the starts the owner trusts the code tool | first start: one entry, untrusted; second start: still trusted | exact |
+| TC-CODE-023 | REQ-CODE-023 | page | 1 | a code step of the code tool (untrusted, trusted), of another tool, a plain and a data step; the owner, a second account | one action for the owner while the code tool is untrusted, none otherwise; the action calls route 18 once | exact |
+| TC-IF-104-042 | REQ-CODE-021 | contract | 1 | the code tool trusted and taken back by the owner; a second account, a foreign Origin, another toolbox ID | as golden 24 (A-422) | exact |
 | SMOKE-CODE-001 | REQ-CODE-011, REQ-CODE-012 | smoke | 3 | the owner's host (bubblewrap), the stack's backend: trust the code tool and a step "double the input", run, then run a step that reads `/etc/passwd` | the first returns the doubled value; the second ends failed naming the step | exact; run in Deploy |
 
 Regression: TC-RUN-016 to 019 and 030 to 039, TC-KOK-012 and the IF-104 v2 suite (except the changed golden TC-IF-104-19) stay green; their files are unchanged against `goal/v4` (TR-CODE-006).
@@ -279,3 +283,24 @@ none beyond the exit criterion: the owner trusts a step, changes it and sees the
 - When: the owner trusts the code tool and a step "double the input" and runs it; then runs a step that reads `/etc/passwd`
 - Then: the first gives the doubled value
 - And: the second ends failed naming the step
+
+### TC-CODE-021 and TC-IF-104-042 – The owner trusts the code tool (A-422)
+- Verifies: REQ-CODE-021
+- Given: a graph whose code step names the code tool, which has no entry yet; the owner and a second account
+- When: the second account trusts the tool, the owner trusts another entry, then the owner trusts the code tool and takes it back twice
+- Then: the first two are refused and nothing is trusted; the code tool is trusted, then untrusted, and the second take-back is refused
+- And: the step itself has no step trust at any time
+
+### TC-CODE-022 – The code tool after a start (A-422)
+- Verifies: REQ-CODE-022
+- Given: MIA with an empty data folder
+- When: it starts, the owner trusts the code tool, and it starts again
+- Then: the entry is there untrusted after the first start
+- And: it is still trusted after the second
+
+### TC-CODE-023 – The page action for the code tool (A-422)
+- Verifies: REQ-CODE-023
+- Given: the graph page; the owner, then a second account; a selected code step whose code tool is untrusted, then trusted
+- When: the page asks for the actions of the tool
+- Then: only the owner gets one action, and only while the code tool is untrusted
+- And: the action calls the route once
