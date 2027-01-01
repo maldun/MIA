@@ -1166,7 +1166,7 @@ The owner decided on 2026-12-20 that the improved search and reading become step
 - Parent: HR-033
 - Priority: Must
 - Verification method: Test
-- Acceptance criterion: scripted answers: graph better in 4 cases, sheet in 1 gives better; reversed gives worse; equal gives no difference; a graph of unrelated entries is never better; the record shows equal pin and options
+- Acceptance criterion: scripted answers: the graph shows the expected entries in 6 cases and the sheet in none gives better (sign test 6 : 0, p = 0.031, pair verdicts agree); reversed gives worse; 5 : 1 gives not decided; equal gives no difference; a graph of unrelated entries is never better; the record shows equal pin and options
 - Verified by: TC-CTQ-030
 - Status: Draft
 - History: G-V4.CTXQUALITY Plan, A-415 / D-1096, 2027-01-03, new (agent, from the owner-approved draft DRAFT-persona-replan)

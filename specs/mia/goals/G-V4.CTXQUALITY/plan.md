@@ -78,3 +78,19 @@ T-S1-01 to T-S1-06 are built and committed on `goal/v4.ctxquality` (4b48d0e1, 80
 - **Partly rated sample:** trust is judged on the ratings so far.
 - **Pair verdicts in the sample:** the owner rates first, second or tie; a difference is listed with both views and counts as neither stricter nor lenient (REQ-CTQ-025, 027 stay coverage only).
 - **For T-S1-08:** the module `review_comparison_live` provides `build_comparison(name, corpus, gold, questions, graph)` returning a `Comparison`; `gold` from the CLI holds findings only, so the live module must add the gold review's DOI and SHA-256 (from DEP-7's copy), otherwise REQ-CTQ-004 and 005 would check nothing.
+
+## Persona comparison (A-415, D-1096; draft by the agent, 2027-01-03)
+Slices P-S1 (sources, graph proposal) and P-S2 (cases, shows judge, resume, pauses) do not wait for CHATPIPE; P-S3 (the real run) does. Requirement group PE (REQ-CTQ-057 to 065) is Draft until the owner signs it. Red tests staged in `red-tests/` (`acceptance/test_persona_sources.py`, `_comparison.py`, `_resume.py`, `helpers/persona_fixture.py`, `install-persona.sh`); interfaces are in their docstrings, validated against a throw-away reference (24 of 24 green, five planted defects caught).
+
+| Task | Module | Tests | Requirements |
+|---|---|---|---|
+| T-P-01 | `persona_sources.py`: `record_sources`, `flag_instructions`, `MIRROR_HOSTS` | `test_persona_sources.py` (Recorder) | REQ-CTQ-057, 058 |
+| T-P-02 | `persona_graph.py`: `propose`, `confirmed_only` | `test_persona_sources.py` (Graph) | REQ-CTQ-058, 059 |
+| T-P-03 | `persona_judges.py`: `shows_verdict`, `pair_verdict` (persona wording) | `test_persona_comparison.py` (Shows) | REQ-CTQ-063 |
+| T-P-04 | `persona_comparison.py`: `load_cases`, `PersonaComparison` (arms, decision, leaks) | `test_persona_comparison.py` | REQ-CTQ-060, 061, 062, 063 |
+| T-P-05 | checkpoint, resume, pauses in `PersonaComparison` | `test_persona_resume.py` | REQ-CTQ-064, 065 |
+| T-P-06 | CLI `tools/persona_comparison.py` (run, stop, resume; reads confirmed entries and cases) | own unit tests | REQ-CTQ-062, 064 |
+| T-P-07 | graph proposal from the recorded sources and the owner's 11 points; owner confirms by group | owner | REQ-CTQ-059 |
+| T-P-08 | EV-persona_shows suite; the owner labels; harness target | owner | REQ-CTQ-063 |
+| T-P-09 | real run after CHATPIPE's prototype: graph lookup against whole sheet; judge agreement sample | owner | OC-16 |
+

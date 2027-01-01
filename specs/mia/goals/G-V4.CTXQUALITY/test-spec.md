@@ -432,8 +432,8 @@ Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the 
 ### TC-CTQ-030 – Decide sheet against graph
 - Verifies: REQ-CTQ-062
 - Given: a scripted persona server and a case file of five cases, expected entries named
-- When: the comparison runs with answers where graph shows the entry in 4 cases and sheet in 1; then reversed; then equal; then a graph of unrelated entries
-- Then: outcomes better, worse, no difference, and never better for the unrelated graph; the record names equal pin and options
+- When: the comparison runs on 6 cases with answers where the graph shows the expected entries in all 6 and the sheet in none; then reversed; then 5 : 1; then equal; then a graph of unrelated entries
+- Then: outcomes better, worse, not decided (5 : 1), no difference, and never better for the unrelated graph; the record names equal pin and options
 
 ### TC-CTQ-031 – Shows verdicts
 - Verifies: REQ-CTQ-063
