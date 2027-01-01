@@ -150,15 +150,19 @@ class StepTrustContract(unittest.TestCase):
         # Then nothing is refused
         self.assertEqual(lib.run_check(graph), [])
         self.assertFalse(lib.changed_since_trusted(graph, "c1"))
+        # And the answer says for the run record what c1 runs with (A-421)
+        self.assertEqual(lib.run_check(graph).ran, [{"step": "c1", "fingerprint": lib.fingerprint(graph, "c1"), "changed_since_trusted": False}])
         # And after the code text was changed the step is still not refused, and it is marked as changed since trusted
         changed = code_graph(code_text="print(2)")
         self.assertEqual(lib.run_check(changed), [])
         self.assertTrue(lib.changed_since_trusted(changed, "c1"))
+        self.assertEqual(lib.run_check(changed).ran, [{"step": "c1", "fingerprint": lib.fingerprint(changed, "c1"), "changed_since_trusted": True}])
         # And a code step that was never trusted is refused for its own trust, whatever its data says of itself
         claim = code_graph()
         claim["id"] = "g2"
         claim["nodes"][2]["data"]["trusted"] = True
         self.assertEqual(lib.run_check(claim), [{"step": "c1", "reason": "step_untrusted"}])
+        self.assertIsNone(lib.run_check(claim).ran)
         # And a step with two connections of role code, and a step that names the code tool and has none, are malformed; a plain step is never listed
         two = code_graph(extra_code_edges=1)
         two["id"] = "g3"
@@ -171,6 +175,7 @@ class StepTrustContract(unittest.TestCase):
         plain["id"] = "g5"
         plain["edges"] = [e for e in plain["edges"] if (e.get("data") or {}).get("role") != "code"]
         self.assertEqual(lib.run_check(plain), [])
+        self.assertIsNone(lib.run_check(plain).ran)
 
     @mark.req("IF-203", "REQ-CODE-009")
     @each_provider(IF, make)

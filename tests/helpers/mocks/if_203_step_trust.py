@@ -51,6 +51,11 @@ def fingerprint(graph, step_id):
     return hashlib.sha256(json.dumps([code_text, data.get("toolbox_id"), settings, inputs, outputs], sort_keys=True).encode("utf-8")).hexdigest()
 
 
+class Check(list):
+    """the refusals of run_check, a plain list; `ran`: what each code step runs with when none is refused (A-421)"""
+    ran = None
+
+
 class StepTrustMock:
     def __init__(self):
         self._tools, self._records, self._tick = {}, {}, 0
@@ -109,11 +114,12 @@ class StepTrustMock:
         return bool(record is not None and is_code_step(graph, step_id) and fingerprint(graph, step_id) != record["fingerprint"])
 
     def run_check(self, graph, sandbox_available=True):
-        refused = []
+        refused, coded = Check(), []
         for node in graph["nodes"]:
             step_id, data = node["id"], node.get("data") or {}
             if not code_edges(graph, step_id) and data.get("toolbox_id") != CODE_TOOL:
                 continue          # not a code step: no connection of role code and not the code tool
+            coded.append(step_id)
             if not is_code_step(graph, step_id):
                 refused.append({"step": step_id, "reason": "malformed_code_step"})
             elif not sandbox_available:
@@ -122,4 +128,6 @@ class StepTrustMock:
                 refused.append({"step": step_id, "reason": "tool_untrusted"})
             elif self.step_trust(graph["id"], step_id) is None:
                 refused.append({"step": step_id, "reason": "step_untrusted"})
+        if coded and not refused:
+            refused.ran = [{"step": s, "fingerprint": fingerprint(graph, s), "changed_since_trusted": self.changed_since_trusted(graph, s)} for s in coded]
         return refused
