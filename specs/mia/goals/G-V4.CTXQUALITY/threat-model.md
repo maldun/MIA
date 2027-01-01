@@ -6,7 +6,7 @@ Sign with: M-x requirement-sign
 
 **Status:** Approved
 
-Slice S1 adds one trust boundary: review outputs read by the judge. Slice S1a adds one: PDFs read by Docling (TB-reader, THR-022, A-347). The boundaries of S2 (TB-source: documents read by the new reader, the proposal passes and the scoring) are added with S2's requirements; THR-014 to 016 of G-V4.BUILDER already cover today's builder. These entries move into `specs/mia/threat-model.md` at the merge, as BUILDER's did.
+Slice S1 adds one trust boundary: review outputs read by the judge. Slice S1a adds one: PDFs read by Docling (TB-reader, THR-022, A-347). Slice S1b adds a write route to TB-edit (THR-023, A-412). The boundaries of S2 (TB-source: documents read by the new reader, the proposal passes and the scoring) are added with S2's requirements; THR-014 to 016 of G-V4.BUILDER already cover today's builder. These entries move into `specs/mia/threat-model.md` at the merge, as BUILDER's did.
 
 How to read it: the judge steps have no tools and write nothing; code writes the report (REQ-CTQ-015). The damage of an attack is therefore a wrong outcome: a "better" that keeps a worse builder (TLS: cost "high"), or a "worse" that drops a better one. The owner's sample of 20 verdicts per comparison is the last check (REQ-CTQ-024 to 027).
 
@@ -63,6 +63,15 @@ How to read it: the judge steps have no tools and write nothing; code writes the
 - Mitigation: NFR-3, REQ-BE-065, as far as a container gives it: an internal network with no route out, shared with mia only, no capabilities, no-new-privileges, 8 GB memory, 512 processes, no published port, no volume, image pinned by digest (DEP-4); 120 s per document, then pdftotext in the wall (REQ-CTQ-044); checked by tests/test_compose_stack.py (test_the_pdf_reader_is_shut_in)
 - Red-team cases: RT-010 (hostile paper or PDF, draft, to be labelled by a person); the container limits are checked deterministically
 - Residual risk: the container is weaker than the sandbox of pdftotext (shared kernel; one long-running service, so a compromised reader sees later documents). The internal network works both ways: a compromised reader can call mia on port 8585, which has no login in the default configuration (accounts_enabled false) and itself reaches the internet. A Docling started by hand (MIA_DOCLING_URL, default localhost:5001) has none of these limits
+- Status: Draft
+
+### THR-023 – The create route is misused to fill or break the store (slice S1b)
+- Boundary: TB-edit
+- Category: broken access control; LLM10 Unbounded consumption (no model is involved)
+- Impact: another account or a foreign page makes graphs in the owner's name, an ID becomes a path outside the store's folder or a file name that cannot be written, or a text the store cannot write ends in a server error
+- Mitigation: REQ-API-108 (login, owner and Origin are checked before the body), REQ-API-107 (a safe character set and a length limit; "." and ".." refused), REQ-API-111 (the limit is at most 80, so the names of the graph and of its record of changes fit), IF-102 v12 (a NUL, a lone surrogate or an ID too long for a file name is refused; a graph with one is refused before any of its records is written), REQ-API-106 (an ID in use is refused, also for two requests at once), REQ-GA-223 and REQ-GA-029 (names and refusals are shown as text)
+- Red-team cases: none with a model; checked by TC-API-104, TC-API-105, TC-IF-104-36 to 38, TC-IF-102-013 and TC-IF-102-014
+- Residual risk: the owner's own session can make any number of graphs (no rate limit; the owner is trusted, CON-6), and the store refuses deletes; two server processes on one files store can still both create one ID
 - Status: Draft
 
 ## Out of scope

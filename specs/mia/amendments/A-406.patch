@@ -1,0 +1,834 @@
+# Amendment: A-406
+# Summary: S1b red tests: create a graph, labels, Shift-drag and the hint, the later lines (G-V4.CTXQUALITY, TC-API-104, 105, TC-GA-213 to 216)
+# Change of the fixed set: three new protected test files under tests/acceptance/ (nothing existing changes)
+# Why: the red-test step of slice S1b (FB-024, FB-027, FB-029, FB-031) needs checks for REQ-API-105 to 112 and REQ-GA-212 to 223 before the Implement phase; the files fall under tests/acceptance/, which an agent cannot write.
+# Evidence: applied to a scratch copy of the tree with A-400 to A-403: every new case fails by assertion (405 for the missing route, the missing key limits, a missing hook or label), none by import; the other JavaScript suites are as before; see the note.
+# Proposed by: Claude (agent), for the owner's approval
+diff --git a/tests/acceptance/graph_ctxquality_page.test.mjs b/tests/acceptance/graph_ctxquality_page.test.mjs
+new file mode 100644
+index 0000000..acf8d42
+--- /dev/null
++++ b/tests/acceptance/graph_ctxquality_page.test.mjs
+@@ -0,0 +1,206 @@
++// Node checks of the graph page's S1b additions (G-V4.CTXQUALITY, stage 1): TC-GA-213 and TC-GA-214 of specs/mia/goals/G-V4.CTXQUALITY/test-spec.md,
++// under TR-CTQ-019 (exact values, hand counts), TR-CTQ-021 (the real page modules on the fake DOM over the IF-104 v4 JS mock, only through its routes)
++// and TR-CTQ-024 (each check can fail). Written in the red-test step as amendment A-406; the mock is A-400's. The checks read DOM text, attributes and what
++// the page hands to the drawing, never pixels. The hooks of the new parts are named in HOOK below (no page-interface note of S1b exists yet; the Implement
++// phase builds them or the note and this table change together). Until S1b is built every case fails by assertion naming the missing hook or label.
++// Run with: node --test tests/acceptance/graph_ctxquality_page.test.mjs
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { GraphApiV4Mock } from '../helpers/mocks/if_104_v4_graph_api.mjs';
++import { fixtureVersions, mockGet, textOf, fieldValue, listed } from '../helpers/graph_view_page.mjs';
++import { EDIT_VERSIONS, editorPageWith, settle, setField } from '../helpers/graph_edit_page.mjs';
++
++const HOOK = {
++  button: '#new-graph', form: 'form[data-new-graph]', id: '[data-new-field=id]', kind: '[data-new-field=kind]', create: '#new-graph-create',
++  message: '[data-new-graph-message]',
++};
++const CREATE = '/api/v2/graphs';
++const ELLIPSIS = '\u2026';
++const RULE_TEXT = 'A graph of this kind needs a step.';
++
++/** the S1b fixture `ctx.names` (test-spec.md, "Shared fixture of S1b"): seven items of category Item and three connections, a source note on every item;
++ *  `extra` adds items (the second run of TC-GA-214 adds a 30-character and a 20-character name) */
++export function ctxNames(extra = []) {
++  const item = (id, name, more = {}) => ({ id, data: { type: 'Item', ...(name === undefined ? {} : { name }), source: 'S1b fixture', ...more } });
++  const proposed = { run: 'b0', document: 'doc.md', sha256: `${'0'.repeat(63)}1`, passages: ['Proposed one is named here.'], original: { name: 'Proposed one' } };
++  return {
++    id: 'ctx.names', kind: 'context', context_graph_id: '', testbench_id: '', description: 'names, states and relations',
++    categories: [{ id: 'Item', name: 'Item', fields: [{ name: 'name', label: 'name', input: 'text' }] }],
++    relations: [{ name: 'reported it to', from: ['Item'], to: ['Item'] }, { name: 'r'.repeat(60), from: ['Item'], to: ['Item'] }],
++    nodes: [item('n1', 'Jonathan Cefalu'), item('n2', 'a'.repeat(60)), item('n3', 'b'.repeat(50)), item('n4'), item('n5', '<img src=x onerror=alert(1)>'),
++      item('n6', 'Proposed one', { proposed }), item('n7', 'Confirmed one'), ...extra],
++    edges: [{ id: 'c1', from: 'n1', to: 'n6', data: { relation: 'reported it to', source: 'S1b fixture' } },
++      { id: 'c2', from: 'n6', to: 'n7', data: { relation: 'r'.repeat(60), source: 'S1b fixture' } },
++      { id: 'c3', from: 'n1', to: 'n7', data: { source: 'S1b fixture' } }],
++  };
++}
++
++/** the IF-104 v4 JS mock with the fixture graphs `ids` of VIEW's and EDIT's stores, `ctx.names` (or `names`), and `limit` as the label limit of route 1;
++ *  anna (owner) or, with login 'ben', the guest is logged in */
++async function seededV4Mock(ids, { login = 'anna', names = ctxNames(), limit } = {}) {
++  const mock = new GraphApiV4Mock();
++  if (limit !== undefined) mock.limits.label_chars = limit;
++  for (const v of [...fixtureVersions(), ...EDIT_VERSIONS]) if (ids.includes(v.graph.id)) mock.seed(structuredClone(v.graph), v.author);
++  if (ids.includes('ctx.names')) mock.seed(structuredClone(names), 'anna');
++  const answer = await mock.fetch('/api/login', { method: 'POST', body: JSON.stringify({ user: login, password: `pw-${login}` }), headers: { Origin: mock.origin } });
++  if (answer.status !== 200) throw new Error('login to the mock failed');
++  return mock;
++}
++
++/** answers the next request `method path` with `status` and `body` in front of the mock's routes (recorded like every request) */
++function answerNext(mock, method, path, status, body) {
++  const routes = mock.fetch;
++  mock.fetch = async (input, init = {}) => {
++    const url = new URL(String(input), mock.origin);
++    if ((init.method ?? 'GET').toUpperCase() !== method || url.pathname !== path) return routes(input, init);
++    mock.fetch = routes;
++    mock.requests.push({ method, path, query: {}, body: init.body === undefined ? undefined : JSON.parse(init.body) });
++    return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
++  };
++}
++
++const posts = (mock) => mock.requests.filter((r) => r.method === 'POST' && r.path === CREATE);
++/** the element of a hook, failing naming the hook when the page does not have it */
++function must(root, selector) {
++  const el = root.querySelector(selector);
++  assert.ok(el, `${selector} is not in the page (the S1b hook table of graph_ctxquality_page.test.mjs)`);
++  return el;
++}
++const optionValues = (select) => select.querySelectorAll('option').map((o) => o.value ?? o.getAttribute('value'));
++/** the owner chooses "New graph", types an ID and picks a kind (a field left alone when its value is undefined) */
++async function fillForm(root, { id, kind }) {
++  must(root, HOOK.button).click();
++  await settle();
++  must(root, HOOK.form);
++  if (id !== undefined) await setField(root, HOOK.id, id);
++  if (kind !== undefined) await setField(root, HOOK.kind, kind);
++}
++async function submit(root) { must(root, HOOK.create).click(); await settle(); }
++
++test('TC-GA-213 REQ-GA-212 REQ-GA-213 REQ-GA-214 REQ-GA-223: New graph button and form: create, refusals said in the form, nothing for a guest', async () => {
++  // Example: owner, "New graph", ID tester1 kind context -> one POST {"id": "tester1", "kind": "context"}, tester1 listed, selected, empty picture;
++  // cp2.multi again -> "a graph with this ID exists", fields kept, cp2.multi still version 4; the strict rule -> its text, nothing created.
++  // Given the owner on the page over the IF-104 v4 mock holding cp2.multi and ctx.one
++  const mock = await seededV4Mock(['cp2.multi', 'ctx.one']);
++  const { root, viewer, drawing } = await editorPageWith({ mock });
++  await viewer.start();
++  // Then the button is in the area of the graph list
++  const button = must(root, `[data-area=graph-list] ${HOOK.button}`);
++  assert.ok(button.textContent.includes('New graph'), button.textContent);
++  // When the owner clicks it
++  button.click();
++  await settle();
++  // Then the form is open and its kind choice lists exactly workflow and context
++  must(root, HOOK.form);
++  assert.deepEqual(optionValues(must(root, HOOK.kind)).filter((v) => v !== ''), ['workflow', 'context']);
++  // When the owner submits with an empty ID
++  await submit(root);
++  // Then no request goes out and the form says that an ID is needed
++  assert.equal(posts(mock).length, 0, 'a request was sent with an empty ID');
++  assert.match(textOf(root, HOOK.message), /\bID\b.*\b(needed|required)\b|\b(needs?|requires?)\b.*\bID\b/i);
++  // When the owner types tester1, chooses context and submits
++  await setField(root, HOOK.id, 'tester1');
++  await setField(root, HOOK.kind, 'context');
++  await submit(root);
++  // Then one POST goes out with exactly id and kind
++  assert.deepEqual(posts(mock).map((r) => r.body), [{ id: 'tester1', kind: 'context' }]);
++  // And the list holds tester1, it is the open graph and the picture is empty
++  assert.ok(listed(root).includes('tester1'), `list: ${listed(root)}`);
++  assert.ok(textOf(root, '[data-area=status-bar]').includes('tester1'), 'tester1 is not the open graph');
++  assert.deepEqual([drawing.last().data.nodes.length, drawing.last().data.edges.length], [0, 0]);
++  // When the owner tries cp2.multi, kind workflow
++  await fillForm(root, { id: 'cp2.multi', kind: 'workflow' });
++  await submit(root);
++  // Then the form says that a graph with this ID exists, ID and kind stay filled, and cp2.multi is as before
++  assert.match(textOf(root, HOOK.message), /exists/i);
++  assert.equal(must(root, HOOK.id).value, 'cp2.multi');
++  assert.equal(must(root, HOOK.kind).value, 'workflow');
++  assert.equal((await mockGet(mock, `/api/v2/graphs/cp2.multi`)).version, 4);
++  assert.equal((await mockGet(mock, `/api/v2/graphs/cp2.multi/versions`)).length, 4);
++  // When the owner submits and the backend refuses the new graph's rules (a kind strict forced into the request: the answer of the contract)
++  await setField(root, HOOK.id, 'strict.one');
++  await setField(root, HOOK.kind, 'context');
++  answerNext(mock, 'POST', CREATE, 422, { error: 'rules_broken', rules: [{ rule: 'needs_a_step', parts: ['graph'], text: RULE_TEXT }] });
++  await submit(root);
++  // Then the form shows the rule's text and nothing was created
++  assert.ok(textOf(root, HOOK.message).includes(RULE_TEXT), textOf(root, HOOK.message));
++  assert.ok(!listed(root).includes('strict.one'));
++  assert.equal((await mock.fetch('/api/v2/graphs/strict.one')).status, 404);
++  // Given a guest on the same page and store
++  const guest = await editorPageWith({ mock: await seededV4Mock(['cp2.multi', 'ctx.one'], { login: 'ben' }) });
++  await guest.viewer.start();
++  // Then no New graph button exists
++  assert.equal(guest.root.querySelector(HOOK.button), null, 'the guest sees the New graph button');
++});
++
++/** the labels of the last picture: {nodes: {id: label}, edges: {id: label}} */
++const labelsOf = (drawing) => ({
++  nodes: Object.fromEntries(drawing.last().data.nodes.map((n) => [n.id, n.label])),
++  edges: Object.fromEntries(drawing.last().data.edges.map((e) => [e.id, e.label])),
++});
++const shortened = (ch, limit) => ch.repeat(limit - 1) + ELLIPSIS;
++
++test('TC-GA-214 REQ-GA-215 REQ-GA-216 REQ-GA-217 REQ-GA-218: the picture shows the name over the category, the relation on the connection; state and ID in the panel', async () => {
++  // Example (limit 50): n1 "Jonathan Cefalu" over "Item"; n2 (60 a) 49 a and an ellipsis; n3 (50 b) in full; n4 "n4"; c1 "reported it to"; c2 49 r and an ellipsis; c3 no label.
++  // Given the default limit (50 in route 1) and ctx.names open
++  const mock = await seededV4Mock(['ctx.names', 'cp2.multi']);
++  const { root, viewer, drawing } = await editorPageWith({ mock });
++  await viewer.start();
++  await viewer.open('ctx.names');
++  const shown = labelsOf(drawing);
++  // Then each item is labelled with its name over its category: shortened to 49 characters and an ellipsis (50 in all) above the limit, in full at it
++  assert.equal(shown.nodes.n1, 'Jonathan Cefalu\nItem');
++  assert.equal(shown.nodes.n2, `${shortened('a', 50)}\nItem`);
++  assert.equal(shown.nodes.n3, `${'b'.repeat(50)}\nItem`);
++  // And an item without a name shows its ID, and markup in a name stays text with no element or dialog made of it
++  assert.equal(shown.nodes.n4, 'n4\nItem');
++  assert.equal(shown.nodes.n5, '<img src=x onerror=alert(1)>\nItem');
++  assert.equal(root.querySelector('img'), null);
++  assert.equal(root.ownerDocument.body.querySelector('dialog[open]'), null);
++  // And the connections carry their relation: in full, shortened to 49 characters and an ellipsis, none without a relation
++  assert.equal(shown.edges.c1, 'reported it to');
++  assert.equal(shown.edges.c2, shortened('r', 50));
++  assert.ok(!shown.edges.c3, `c3 has a label: ${shown.edges.c3}`);
++  // And the state is not in the label of the proposed item: its second line is the category alone
++  assert.equal(shown.nodes.n6, 'Proposed one\nItem');
++  assert.equal(shown.nodes.n6.split('\n')[1], 'Item');
++  // When the owner selects n6 and n7
++  await viewer.selectStep('n6');
++  await settle();
++  // Then the panel has its own State line, and the proposed item is outlined dashed, the confirmed one solid
++  assert.equal(textOf(root, '[data-field=state]'), 'State: proposed');
++  const outline = (id) => drawing.last().data.nodes.find((n) => n.id === id).shapeProperties?.borderDashes === true;
++  assert.deepEqual([outline('n6'), outline('n7')], [true, false]);
++  await viewer.selectStep('n7');
++  await settle();
++  assert.equal(textOf(root, '[data-field=state]'), 'State: confirmed');
++  // When the owner selects n1 and c2
++  await viewer.selectStep('n1');
++  await settle();
++  // Then the ID is in the panel as plain text, in no button or link
++  const idLine = must(root, '[data-field=id]');
++  assert.ok(idLine.textContent.includes('n1'), idLine.textContent);
++  assert.equal(idLine.closest('button, a'), null);
++  // And the panel of c2 shows all 60 characters of the relation
++  await viewer.selectConnection('c2');
++  await settle();
++  assert.equal(fieldValue(root, 'relation'), 'r'.repeat(60));
++  // And a workflow graph is labelled as before (the ID over the step kind and its marks, as VIEW draws it today) and its connections carry no label
++  await viewer.open('cp2.multi');
++  const flow = labelsOf(drawing);
++  assert.deepEqual(flow.nodes, { 'var.in': 'var.in\ndata', 'step.write': 'step.write\nprocessing · untrusted', 'var.out': 'var.out\ndata' });
++  assert.deepEqual(Object.values(flow.edges).filter(Boolean), []);
++
++  // Given the backend's limit 20 (route 1 answers limits.label_chars 20) and ctx.names with a 30-character and a 20-character item
++  const extra = [{ id: 'n8', data: { type: 'Item', name: 'c'.repeat(30), source: 'S1b fixture' } }, { id: 'n9', data: { type: 'Item', name: 'd'.repeat(20), source: 'S1b fixture' } }];
++  const small = await editorPageWith({ mock: await seededV4Mock(['ctx.names'], { names: ctxNames(extra), limit: 20 }) });
++  await small.viewer.start();
++  await small.viewer.open('ctx.names');
++  const low = labelsOf(small.drawing);
++  // Then a 30-character name shows 19 characters and an ellipsis, a name of exactly 20 shows in full, and a connection label follows the same limit
++  assert.equal(low.nodes.n8, `${shortened('c', 20)}\nItem`);
++  assert.equal(low.nodes.n9, `${'d'.repeat(20)}\nItem`);
++  assert.equal(low.nodes.n2, `${shortened('a', 20)}\nItem`);
++  assert.equal(low.edges.c2, shortened('r', 20));
++  assert.equal(low.edges.c1, 'reported it to');
++});
+diff --git a/tests/acceptance/test_create_backend.py b/tests/acceptance/test_create_backend.py
+new file mode 100644
+index 0000000..7b9bc7c
+--- /dev/null
++++ b/tests/acceptance/test_create_backend.py
+@@ -0,0 +1,291 @@
++"""
++Acceptance tests of G-V4.CTXQUALITY slice S1b, backend part (N-2.1 API and accounts): TC-API-104 and TC-API-105 of
++specs/mia/goals/G-V4.CTXQUALITY/test-spec.md, under TR-CTQ-019 (exact values), TR-CTQ-020 (real backend, throw-away store) and TR-CTQ-023 (options only
++through setup_cfg.json). Written in the red-test step as amendment A-406; IF-104 v4 is A-400.
++TC-API-104 runs the real provider graph_api_v2.create_app(backend, accounts_store, store, allowed_origins) over the Flask test client on a throw-away files
++store (the golden store of IF-104 v3, as the v4 contract suite uses it) and an accounts store with `owner` (made first) and `guest`, as EDIT's backend checks do.
++TC-API-105's kinds run the same way; its options run MIA's real web_app from a copy of the checkout whose `setup_cfg.json` holds the option (the configuration
++loader of production, as VIEW's TC-API-018 does), in a separate process, with the accounts `anna` (the owner: first by name in a tie) and `ben`.
++Until S1b builds route 15, the options and the key `limits`, every case fails by assertion (405 for the missing route, the missing key), never by import.
++Run with: /home/maldun/prog/Python/venvs/mia312/bin/python tests/acceptance/test_create_backend.py
++"""
++import json
++import os
++import sys
++import threading
++import unittest
++from unittest import mock
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++TESTS = os.path.dirname(HERE)
++REPO = os.path.dirname(TESTS)
++sys.path[:0] = [REPO, os.path.join(TESTS, "helpers"), TESTS]
++
++from markers import mark          # noqa: E402
++import core_stores                # noqa: E402
++import edit_fixtures as fx        # noqa: E402
++import web_app_probe as probe     # noqa: E402
++
++ORIGIN = "http://localhost"
++FOREIGN = "https://evil.example"
++LABEL_OPTION, ID_OPTION = "char_limit_ctx_name", "graph_id_max_chars"
++
++
++def tearDownModule():
++    core_stores.stop_database()
++
++
++class Provider:
++    """graph_api_v2.create_app on `backend`, accounts owner (made first) and guest; one test client per login (as EDIT's backend checks, TR-CTQ-020)"""
++
++    def __init__(self, test, backend):
++        import accounts
++        import graph_api_v2
++        from mia_agent import Storage
++        self.backend = backend
++        self.accounts_store = Storage(core_stores.fresh_backend("files", test))
++        for name, made in (("owner", "2026-12-29T10:00:00Z"), ("guest", "2026-12-29T10:00:01Z")):
++            with mock.patch("storage.utc_now", return_value=made):
++                accounts.create(self.accounts_store, name, "pw-" + name, "ctxquality-tests")
++        self.app = graph_api_v2.create_app(backend, self.accounts_store, "files", allowed_origins=(ORIGIN,))
++
++    def login(self, user):
++        client = self.app.test_client()
++        answer = client.post("/api/login", json={"user": user, "password": "pw-" + user}, headers={"Origin": ORIGIN})
++        assert answer.status_code == 200, (user, answer.status_code)
++        return client
++
++    def anonymous(self):
++        return self.app.test_client()
++
++
++def call(client, method, path, body=None, origin=ORIGIN):
++    """(status, JSON body) of one request; an exception inside the provider is answered as (500, its text), so a missing guard fails by assertion"""
++    try:
++        answer = client.open(path, method=method, json=body, headers={"Origin": origin})
++    except Exception as err:
++        return 500, {"raised": "%s: %s" % (type(err).__name__, err)}
++    return answer.status_code, answer.get_json(silent=True)
++
++
++def golden(test):
++    """a fresh files store holding the golden store of IF-104 v3 (cp2.multi, ctx.one, plan.b, odd.plan), the fixture of S1b"""
++    return fx.golden_store(core_stores.fresh_backend("files", test))
++
++
++def create(client, graph_id, kind, **more):
++    return call(client, "POST", "/api/v2/graphs", dict({"id": graph_id, "kind": kind}, **more))
++
++
++def stored_ids(client):
++    status, listed = call(client, "GET", "/api/v2/graphs")
++    assert status == 200, (status, listed)
++    return sorted(g["id"] for g in listed)
++
++
++def error_of(answer):
++    """(status, error code, detail) of an error answer"""
++    status, body = answer
++    body = body or {}
++    return status, body.get("error"), body.get("detail")
++
++
++class CreateGraph(unittest.TestCase):
++
++    @mark.req("REQ-API-105", "REQ-API-106", "REQ-API-107", "REQ-API-108", "REQ-API-110")
++    def test_TC_API_104_create_a_graph_refuse_what_must_be_refused_record_it(self):
++        """TC-API-104: the owner creates an empty graph, an ID in use and a bad ID are refused and write nothing, a guest, no session and a foreign Origin are refused.
++        Example: {"id": "tester1", "kind": "context"} -> 200 {"graph": "tester1", "kind": "context", "version": 1}; again -> 409 graph_exists;
++        a 65-character ID -> 422 invalid, detail id; a 64-character ID and "a..b" -> 200; two posts of race1 at once -> one 200, one 409."""
++        # Given the real backend on the golden store with default options, and the sessions owner and guest
++        backend = golden(self)
++        api = Provider(self, backend)
++        owner, guest = api.login("owner"), api.login("guest")
++        before = stored_ids(owner)
++        # When the owner posts tester1 of kind context
++        first = create(owner, "tester1", "context")
++        # Then the answer is 200 with graph, kind and version 1
++        self.assertEqual(first, (200, {"graph": "tester1", "kind": "context", "version": 1}))
++        # And the graph reads with no steps, no connections and the empty header
++        status, shown = call(owner, "GET", "/api/v2/graphs/tester1")
++        self.assertEqual(status, 200, shown)
++        graph = shown["graph"]
++        self.assertEqual([shown["version"], graph["kind"], graph["nodes"], graph["edges"], graph["categories"], graph["relations"]], [1, "context", [], [], [], []])
++        # And the list names it with kind context, 0 steps and 0 connections
++        listed = [g for g in call(owner, "GET", "/api/v2/graphs")[1] if g["id"] == "tester1"]
++        self.assertEqual([(g["kind"], g["version"], g["steps"], g["connections"]) for g in listed], [("context", 1, 0, 0)])
++        # And route 7 lists one item: version 1, kind editor, author owner, no entries
++        status, items = call(owner, "GET", "/api/v2/graphs/tester1/changes")
++        self.assertEqual(status, 200, items)
++        self.assertEqual([(i["version"], i["kind"], i["author"], i["entries"]) for i in items], [(1, "editor", "owner", [])])
++        # When the owner posts tester1 again
++        again = create(owner, "tester1", "context")
++        # Then it is 409 graph_exists and tester1 keeps version 1 and its content
++        self.assertEqual(error_of(again)[:2], (409, "graph_exists"))
++        self.assertEqual(call(owner, "GET", "/api/v2/graphs/tester1")[1], shown)
++        # When the owner posts the IDs that cannot be kept: empty, with a slash, "..", "x/.." and 65 characters
++        bad = ["", "a/b", "..", "x/..", "a" * 65]
++        refused = [error_of(create(owner, g, "context")) for g in bad]
++        # Then each is 422 invalid with detail id, and nothing was written
++        self.assertEqual(refused, [(422, "invalid", "id")] * len(bad))
++        self.assertEqual(stored_ids(owner), sorted(before + ["tester1"]))
++        # When the owner posts a 64-character ID of letters, digits, dots and dashes, and "a..b"
++        edge_id = ("ab1.-" * 13)[:64]
++        self.assertEqual((len(edge_id), ".." in edge_id), (64, False))
++        edge = [create(owner, g, "context") for g in (edge_id, "a..b")]
++        # Then both are created as version 1 (64 characters is not longer than the limit 64; "a..b" holds no part "..")
++        self.assertEqual(edge, [(200, {"graph": edge_id, "kind": "context", "version": 1}), (200, {"graph": "a..b", "kind": "context", "version": 1})])
++        # When tester1 is saved with expected_version 1 and posted a third time
++        body = {"description": "now with text", "nodes": [], "edges": []}
++        status, saved = call(owner, "PUT", "/api/v2/graphs/tester1", {"graph": body, "expected_version": 1})
++        third = create(owner, "tester1", "context")
++        # Then the save made version 2, the third post is still 409 and the version stays 2
++        self.assertEqual((status, saved.get("version")), (200, 2), saved)
++        self.assertEqual(error_of(third)[:2], (409, "graph_exists"))
++        self.assertEqual(call(owner, "GET", "/api/v2/graphs/tester1")[1]["version"], 2)
++        # When two posts of race1 start together (two clients, one barrier)
++        racers, results = [api.login("owner"), api.login("owner")], []
++        barrier = threading.Barrier(2)
++
++        def post(client):
++            barrier.wait(10)
++            results.append(create(client, "race1", "context"))
++        threads = [threading.Thread(target=post, args=(c,)) for c in racers]
++        for t in threads:
++            t.start()
++        for t in threads:
++            t.join(30)
++        # Then one is 200 and one is 409, and race1 has version 1
++        self.assertEqual(sorted(s for s, _ in results), [200, 409], results)
++        self.assertEqual(call(owner, "GET", "/api/v2/graphs/race1")[1]["version"], 1)
++        # When the guest, a request without a session and one with a foreign Origin post g1
++        guest_answer = error_of(create(guest, "g1", "context"))
++        nobody = error_of(create(api.anonymous(), "g1", "context"))
++        foreign = error_of(call(owner, "POST", "/api/v2/graphs", {"id": "g1", "kind": "context"}, origin=FOREIGN))
++        # Then 403 not_owner, 401 unauthenticated and 403 bad_origin, and g1 does not exist
++        self.assertEqual([guest_answer[:2], nobody[:2], foreign[:2]], [(403, "not_owner"), (401, "unauthenticated"), (403, "bad_origin")])
++        self.assertNotIn("g1", stored_ids(owner))
++
++
++def strict_kind():
++    """patches that add the test kind `strict` (editable, rule `needs_a_step` fails on an empty graph) to the registry, the rules, their texts and the profiles
++    the backend reads: the real registry has no kind whose empty graph breaks a rule (A-400 note)"""
++    import graph_profiles
++    import graph_rule_set
++    texts = dict(graph_rule_set.TEXTS, needs_a_step="A graph of this kind needs a step.")
++    rules = dict(graph_rule_set.RULES, needs_a_step=lambda view: [] if view["steps"] else ["graph"])
++    kinds = dict(graph_rule_set.KINDS, strict={"rules": ["needs_a_step"], "runs": False})
++    profiles = dict(graph_profiles.PROFILES, strict={"editable": True, "node_types": [], "connection_fields": []})
++    return [mock.patch.object(graph_rule_set, "TEXTS", texts), mock.patch.object(graph_rule_set, "RULES", rules),
++            mock.patch.object(graph_rule_set, "KINDS", kinds), mock.patch.object(graph_profiles, "PROFILES", profiles)]
++
++
++def checkout(**options):
++    """a copy of the checkout whose setup_cfg.json holds the options (TR-CTQ-023: the file is the only way in), accounts on, the files store"""
++    return probe.checkout_with(dict({"accounts_enabled": True, "store": "files"}, **options))
++
++
++ACCOUNTS = """
++accounts.create(wa._account_store, "anna", "pw-anna-1", "setup")
++accounts.create(wa._account_store, "ben", "pw-ben-1", "setup")
++ORIGIN = sorted(wa.allowed_origins)[0]
++def login(user):
++    web = wa.app.test_client()
++    assert web.post("/api/login", json={"user": user, "password": "pw-%s-1" % user}, headers={"Origin": ORIGIN}).status_code == 200
++    return web
++"""
++
++
++def run(folder, script):
++    """the script after ACCOUNTS in the real web_app of `folder`, in a process of its own; the JSON line it printed, or the failed run"""
++    done = probe.WebAppProbe.run(folder, ACCOUNTS + script)
++    return done, (probe.last_json(done) if done.returncode == 0 and done.stdout.strip() else None)
++
++
++ME = "print(json.dumps({u: login(u).get('/api/v2/me').get_json() for u in ('anna', 'ben')}))"
++MAKE = """
++web = login("anna")
++out = {}
++for gid in IDS:
++    answer = web.post("/api/v2/graphs", json={"id": gid, "kind": "context"}, headers={"Origin": ORIGIN})
++    out[gid] = [answer.status_code, (answer.get_json(silent=True) or {}).get("error"), (answer.get_json(silent=True) or {}).get("detail")]
++print(json.dumps(out))
++"""
++
++
++class KindsRulesAndOptions(unittest.TestCase):
++
++    @mark.req("REQ-API-109")
++    def test_TC_API_105_kinds_and_rules(self):
++        """TC-API-105 (kinds): an unknown kind and a kind whose empty graph breaks a rule are refused and leave no graph; workflow and context are created.
++        Example: kind plan and nonsense -> 422 unknown_kind with the kind; kind strict -> 422 rules_broken with the rule needs_a_step; workflow and context -> 200."""
++        # Given the real backend on the golden store, the test kind strict in the registry, and the owner
++        backend = golden(self)
++        api = Provider(self, backend)
++        owner = api.login("owner")
++        before = stored_ids(owner)
++        for patch in strict_kind():
++            self.enterContext(patch)
++        # When the owner creates graphs of the kinds plan, nonsense, strict, workflow and context
++        answers = {kind: create(owner, "k.%s" % kind, kind) for kind in ("plan", "nonsense", "strict", "workflow", "context")}
++        # Then plan and nonsense are 422 unknown_kind naming the kind
++        for kind in ("plan", "nonsense"):
++            status, body = answers[kind][0], answers[kind][1] or {}
++            self.assertEqual((status, body.get("error"), body.get("kind")), (422, "unknown_kind", kind), body)
++        # And strict is 422 rules_broken with the rule needs_a_step
++        status, body = answers["strict"][0], answers["strict"][1] or {}
++        self.assertEqual((status, body.get("error"), [r["rule"] for r in body.get("rules", [])]), (422, "rules_broken", ["needs_a_step"]), body)
++        # And workflow and context are 200 (the rules hold on no steps)
++        self.assertEqual(answers["workflow"], (200, {"graph": "k.workflow", "kind": "workflow", "version": 1}))
++        self.assertEqual(answers["context"], (200, {"graph": "k.context", "kind": "context", "version": 1}))
++        # And none of the refused ones left a graph
++        self.assertEqual(stored_ids(owner), sorted(before + ["k.workflow", "k.context"]))
++
++    @mark.req("REQ-API-111", "REQ-API-112")
++    def test_TC_API_105_the_label_limit_reaches_route_1_from_setup_cfg(self):
++        """TC-API-105 (label limit): route 1 answers limits.label_chars 50 without the option and 20 with char_limit_ctx_name 20, for the owner and the guest.
++        Example: no option -> {"user": "anna", "owner": true, "limits": {"label_chars": 50}}; option 20 -> 20; ben gets the same key."""
++        for options, expected in (({}, 50), ({LABEL_OPTION: 20}, 20)):
++            with self.subTest(options=options):
++                # Given the real web_app started from a setup_cfg.json with (or without) the option
++                done, out = run(checkout(**options), ME)
++                self.assertIsNotNone(out, done.stderr[-1500:])
++                # Then the owner and the guest are told the limit
++                self.assertEqual(out["anna"], {"user": "anna", "owner": True, "limits": {"label_chars": expected}})
++                self.assertEqual(out["ben"], {"user": "ben", "owner": False, "limits": {"label_chars": expected}})
++
++    @mark.req("REQ-API-111", "REQ-API-107")
++    def test_TC_API_105_the_id_limit_is_an_option(self):
++        """TC-API-105 (ID limit): with graph_id_max_chars 20 a 20-character ID is created and a 21-character one is 422 invalid, detail id.
++        Example: "a" x 20 -> 200; "a" x 21 -> [422, "invalid", "id"]; without the option 64 is allowed and 65 is not."""
++        for options, allowed in (({ID_OPTION: 20}, 20), ({}, 64)):
++            with self.subTest(options=options):
++                # Given the real web_app started from a setup_cfg.json with (or without) the option
++                ids = ["a" * allowed, "b" * (allowed + 1)]
++                done, out = run(checkout(**options), "IDS = %r\n%s" % (ids, MAKE))
++                self.assertIsNotNone(out, done.stderr[-1500:])
++                # Then the ID at the limit is created and the one above it is refused
++                self.assertEqual(out[ids[0]][0], 200, out)
++                self.assertEqual(out[ids[1]], [422, "invalid", "id"])
++
++    @mark.req("REQ-API-111")
++    def test_TC_API_105_a_wrong_option_stops_the_start_and_names_the_option(self):
++        """TC-API-105 (start): a label limit of 5, 9, 0, -1 or "many" and an ID limit of 9 stop the start, the message names the option; 10 starts.
++        Example: char_limit_ctx_name 9 -> the start fails with a message naming char_limit_ctx_name; 10 -> started."""
++        refused = [(LABEL_OPTION, v) for v in (5, 9, 0, -1, "many")] + [(ID_OPTION, 9)]
++        for option, value in refused:
++            with self.subTest(option=option, value=value):
++                # Given a setup_cfg.json with the wrong value, when the web application is started (imported)
++                done = probe.WebAppProbe.run(checkout(**{option: value}), "print('started')")
++                # Then the start is refused and the message names the option
++                self.assertNotEqual(done.returncode, 0, "the start was not refused for %s=%r" % (option, value))
++                self.assertIn(option, done.stderr)
++        for option in (LABEL_OPTION, ID_OPTION):
++            with self.subTest(option=option, value=10):
++                # And the smallest allowed value, 10, starts
++                done = probe.WebAppProbe.run(checkout(**{option: 10}), "print('started')")
++                self.assertEqual(done.returncode, 0, done.stderr[-1500:])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/acceptance/test_graph_ctxquality_browser.py b/tests/acceptance/test_graph_ctxquality_browser.py
+new file mode 100644
+index 0000000..4c6afbb
+--- /dev/null
++++ b/tests/acceptance/test_graph_ctxquality_browser.py
+@@ -0,0 +1,313 @@
++"""
++Browser checks of G-V4.CTXQUALITY slice S1b (level browser, stage 2): TC-GA-215 and TC-GA-216 of specs/mia/goals/G-V4.CTXQUALITY/test-spec.md, under
++TR-CTQ-019 (pixel moves within 2 px), TR-CTQ-020 (the real backend on a throw-away store), TR-CTQ-022 (Firefox of Playwright 1.64.1, headless, scale 1, en-US;
++TC-GA-215 at 1500 x 900 as EDIT's TC-GA-054, TC-GA-216 at 1280 x 800 as VIEW's TC-GA-033; every wait is on page state, no fixed sleep) and TR-CTQ-025.
++Written in the red-test step as amendment A-406. The page and the server are VIEW's helper unchanged (tests/helpers/graph_view_server.py: real provider and
++graph_app/ on one origin, a seeded throw-away store, anna the owner, ben the second account); `ctx.names` is saved into the store's folder through the
++core after the server has started. The checks read VIEW's and EDIT's hooks (window.graphViewTest.domPosition, the side panel, #edit-start) and the hint hook
++named in HINT below.
++What these checks do not repeat (A-401 and A-402 already ask it): the Shift-drag that opens the form, confirms and cancels it, and the drag from a step onto
++itself (TC-GA-054 as changed by A-401); the areas present by label, the later lines RUN and SEARCH with one line and no control, and no `[data-later=EDIT]` or
++`[data-later=REPLAY]` in the page (TC-GA-033 and TC-GA-097 as changed by A-402). TC-GA-215 adds what moves, the Shift-drag that moves nothing, the Shift-drag
++outside edit mode and the hint; TC-GA-216 adds the controls that stay and the words that must be gone from the two areas.
++Skipped with the reason where Playwright or its Firefox is missing, never passed.
++Run with: /home/maldun/prog/Python/venvs/mia312/bin/python tests/acceptance/test_graph_ctxquality_browser.py
++"""
++import json
++import os
++import re
++import sys
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++TESTS = os.path.dirname(HERE)
++REPO = os.path.dirname(TESTS)
++sys.path[:0] = [REPO, os.path.join(TESTS, "helpers")]
++
++from markers import mark          # noqa: E402
++import graph_view_server          # noqa: E402
++
++STEP = 10000                      # ms, VIEW's step timeout (TR-VIEW-008)
++HOOK = 5000                       # ms, the wait for a hook the page may not have yet: short, so a check fails fast and names it
++NEAR = 2                          # px (TR-CTQ-019)
++VIEWPORT_EDIT = {"width": 1500, "height": 900}       # TR-CTQ-022, as TC-GA-054
++VIEWPORT_FRAME = {"width": 1280, "height": 800}      # TR-CTQ-022, as TC-GA-033
++HINT = "[data-hint=connect]"                         # the hint line of REQ-GA-221, in the side panel (assumed hook, the Implement phase builds it)
++PASSWORDS = graph_view_server.PASSWORDS
++STEPS = ["n1", "n2", "n3", "n4", "n5", "n6", "n7"]
++
++_playwright = _browser = _timeout = None
++
++
++def setUpModule():
++    global _playwright, _browser, _timeout
++    try:
++        from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
++    except ImportError:
++        raise unittest.SkipTest("Playwright for Python is not installed (pip install -r requirements-browser.txt, TR-CTQ-022)")
++    _timeout = PlaywrightTimeout
++    _playwright = sync_playwright().start()
++    try:
++        _browser = _playwright.firefox.launch(headless=True)
++    except Exception as err:
++        _playwright.stop()
++        raise unittest.SkipTest("Playwright's Firefox cannot start (python -m playwright install firefox): %s" % err)
++    print("browser: firefox %s" % _browser.version, file=sys.stderr)
++
++
++def tearDownModule():
++    if _browser:
++        _browser.close()
++    if _playwright:
++        _playwright.stop()
++
++
++def ctx_names():
++    """the S1b fixture `ctx.names` as the real store can keep it: seven items of category Item, c1 and c2. The third connection of the fixture (c3, no
++    relation) cannot be stored: the rule `relation` of the core refuses a connection without a listed relation, so c3 lives in the JS mock only"""
++    def item(item_id, name=None, **more):
++        data = {"type": "Item", "source": "S1b fixture"}
++        if name is not None:
++            data["name"] = name
++        data.update(more)
++        return {"id": item_id, "data": data}
++    proposed = {"run": "b0", "document": "doc.md", "sha256": "0" * 63 + "1", "passages": ["Proposed one is named here."], "original": {"name": "Proposed one"}}
++    return {"id": "ctx.names", "kind": "context", "context_graph_id": "", "testbench_id": "", "description": "names, states and relations",
++            "categories": [{"id": "Item", "name": "Item", "fields": [{"name": "name", "label": "name", "input": "text"}]}],
++            "relations": [{"name": "reported it to", "from": ["Item"], "to": ["Item"]}, {"name": "r" * 60, "from": ["Item"], "to": ["Item"]}],
++            "nodes": [item("n1", "Jonathan Cefalu"), item("n2", "a" * 60), item("n3", "b" * 50), item("n4"), item("n5", "<img src=x onerror=alert(1)>"),
++                      item("n6", "Proposed one", proposed=proposed), item("n7", "Confirmed one")],
++            "edges": [{"id": "c1", "from": "n1", "to": "n6", "data": {"relation": "reported it to", "source": "S1b fixture"}},
++                      {"id": "c2", "from": "n6", "to": "n7", "data": {"relation": "r" * 60, "source": "S1b fixture"}}]}
++
++
++class Page:
++    """the server, the page and the drag helpers of both checks (a mixin: the test classes below add unittest.TestCase)"""
++    viewport = VIEWPORT_EDIT
++
++    def setUp(self):
++        try:
++            self.server = graph_view_server.start()
++        except RuntimeError as err:
++            self.fail(str(err))
++        self.addCleanup(self.server.stop)
++        import graph_model
++        from mia_agent import Storage
++        from storage_files import FileBackend
++        saved = graph_model.GraphModel(Storage(FileBackend(self.server._folders[0])), author="anna").save_graph(ctx_names())
++        self.assertTrue(saved.saved, saved)
++        self.requests = []
++
++    # ---- the page, as VIEW's and EDIT's checks open it
++
++    def page(self, user="anna"):
++        context = _browser.new_context(viewport=self.viewport, device_scale_factor=1, locale="en-US")
++        self.addCleanup(context.close)
++        context.set_default_timeout(STEP)
++        answer = context.request.post(self.server.url + "/api/login", data=json.dumps({"user": user, "password": PASSWORDS[user]}),
++                                      headers={"Content-Type": "application/json", "Origin": self.server.origin})
++        self.assertEqual(answer.status, 200, "login as %s" % user)
++        page = context.new_page()
++        page.on("request", lambda r: self.requests.append((r.method, r.url)))
++        page.on("dialog", lambda d: d.dismiss())
++        page.goto(self.server.url + "/graph/")
++        page.wait_for_selector("[data-area=graph-list]")
++        return page
++
++    def open(self, page, graph_id):
++        page.click('[data-graph-id="%s"]' % graph_id)
++        page.wait_for_function("() => window.graphViewTest && window.graphViewTest.settled === true", timeout=STEP)
++
++    def view(self, page, call):
++        return page.evaluate("() => window.graphViewTest.%s" % call)
++
++    def place(self, page, step_id):
++        return self.view(page, "domPosition('%s')" % step_id)
++
++    def need(self, page, selector, state="attached"):
++        try:
++            page.wait_for_selector(selector, state=state, timeout=HOOK)
++        except _timeout:
++            self.fail("%s not found (%s within %d ms)" % (selector, state, HOOK))
++        return page.locator(selector).first
++
++    def edit(self, page):
++        self.need(page, "#edit-start", "visible").click()
++        self.need(page, "[data-area=side-panel]")
++
++    def ends(self, page):
++        """the connection form's two ends as they stand: a drag that connects fills them, a move leaves them alone"""
++        return (self.need(page, "select[data-connect=from]").input_value(), self.need(page, "select[data-connect=to]").input_value())
++
++    def drag(self, page, start, end, shift=False):
++        """a mouse drag from page point `start` to `end` in small steps as EDIT's TC-GA-054 drags; Shift held for the whole drag with the keyboard's down and up (TR-CTQ-022)"""
++        if shift:
++            page.keyboard.down("Shift")
++        page.mouse.move(start["x"], start["y"])
++        page.mouse.down()
++        page.mouse.move((start["x"] + end["x"]) / 2, (start["y"] + end["y"]) / 2, steps=5)
++        page.mouse.move(end["x"], end["y"], steps=5)
++        page.mouse.up()
++        if shift:
++            page.keyboard.up("Shift")
++
++    def settle_at(self, page, step_id, target):
++        """waits until `step_id` is within NEAR px of `target` and then holds its place for 10 animation frames (page state, not a sleep); returns where it is"""
++        try:
++            page.wait_for_function("([id, x, y, d]) => { const p = window.graphViewTest.domPosition(id); return Math.abs(p.x - x) <= d && Math.abs(p.y - y) <= d; }",
++                                   arg=[step_id, target["x"], target["y"], NEAR], timeout=HOOK)
++        except _timeout:
++            pass                                     # the assertion that follows names the place the step has instead
++        page.evaluate("""id => new Promise(done => { let last = null, same = 0, n = 0; const tick = () => {
++            const p = JSON.stringify(window.graphViewTest.domPosition(id)); same = p === last ? same + 1 : 0; last = p; n += 1;
++            if (same >= 10 || n > 300) done(n); else requestAnimationFrame(tick); }; requestAnimationFrame(tick); })""", step_id)
++        return self.place(page, step_id)
++
++    def assertNear(self, place, target, what):
++        self.assertTrue(abs(place["x"] - target["x"]) <= NEAR and abs(place["y"] - target["y"]) <= NEAR,
++                        "%s: at (%.1f, %.1f), expected (%.1f, %.1f) +-%d px" % (what, place["x"], place["y"], target["x"], target["y"], NEAR))
++
++    @staticmethod
++    def shifted(point, dx, dy):
++        return {"x": point["x"] + dx, "y": point["y"] + dy}
++
++    def empty_ground(self, page, ids):
++        """a point of the picture at least 60 px from every step and 150 px from its edges (so that a drag of 100 px ends inside it); the one farthest from all steps"""
++        box = page.locator("[data-area=picture]").bounding_box()
++        places = [self.place(page, i) for i in ids]
++        best = None
++        for x in range(int(box["x"] + 150), int(box["x"] + box["width"] - 150), 40):
++            for y in range(int(box["y"] + 150), int(box["y"] + box["height"] - 150), 40):
++                near = min(((x - p["x"]) ** 2 + (y - p["y"]) ** 2) ** 0.5 for p in places)
++                if best is None or near > best[0]:
++                    best = (near, {"x": x, "y": y})
++        self.assertIsNotNone(best, "the picture is too small for a drag on empty ground: %s" % box)
++        self.assertGreaterEqual(best[0], 60, "no empty ground in the picture (nearest step %.0f px)" % best[0])
++        return best[1]
++
++
++class EditDrags(Page, unittest.TestCase):
++
++    @mark.req("REQ-GA-219")
++    def test_TC_GA_215_a_plain_drag_moves_a_step_and_the_view_in_edit_mode(self):
++        """TC-GA-215 (plain drag on a context graph): in edit mode a drag on n1 moves it by the distance and a drag on empty ground moves the view; no form opens.
++        Example: n1 dragged 100 px to the right ends 100 px (+-2) from where it was, the other six steps stay; the ground dragged 100 px moves all seven by 100 px."""
++        # Given the owner, ctx.names opened, in edit mode
++        page = self.page()
++        self.open(page, "ctx.names")
++        self.edit(page)
++        before = {i: self.place(page, i) for i in STEPS}
++        ends = self.ends(page)
++        # When the owner drags n1 by 100 px
++        target = self.shifted(before["n1"], 100, 0)
++        self.drag(page, before["n1"], target)
++        # Then n1 ends 100 px from where it was and every other step has not moved
++        self.assertNear(self.settle_at(page, "n1", target), target, "n1 dragged by 100 px in edit mode")
++        for i in STEPS[1:]:
++            self.assertNear(self.place(page, i), before[i], "%s, not dragged" % i)
++        # When the owner drags empty ground by 100 px
++        mid = {i: self.place(page, i) for i in STEPS}
++        ground = self.empty_ground(page, STEPS)
++        self.drag(page, ground, self.shifted(ground, 100, 0))
++        # Then the view moved: every step is 100 px from where it was
++        moved = self.shifted(mid["n7"], 100, 0)
++        self.settle_at(page, "n7", moved)
++        for i in STEPS:
++            self.assertNear(self.place(page, i), self.shifted(mid[i], 100, 0), "%s after the ground drag" % i)
++        # And neither drag filled the connection form, and nothing was written
++        self.assertEqual(self.ends(page), ends)
++        self.assertEqual([r for r in self.requests if r[0] not in ("GET",) and not r[1].split("?")[0].endswith("/check")], [])
++
++    @mark.req("REQ-GA-219", "REQ-GA-220")
++    def test_TC_GA_215_on_the_same_two_steps_a_plain_drag_moves_and_a_shift_drag_connects(self):
++        """TC-GA-215 (plain and Shift on cp2.multi): the plain drag of var.in onto var.out moves var.in and fills no form; the same with Shift fills the form and does not move var.in.
++        Example: plain: var.in ends where var.out is, the form's ends unchanged; Shift: from var.in, to var.out, var.in where it was (+-2 px).
++        The form's confirm and cancel are TC-GA-054's (A-401)."""
++        # Given the owner and cp2.multi in edit mode (a new page for each drag, so the two start from the same places)
++        plain, shift = self.page(), self.page()
++        for page in (plain, shift):
++            self.open(page, "cp2.multi")
++            self.edit(page)
++        here, there = self.place(plain, "var.in"), self.place(plain, "var.out")
++        ends = self.ends(plain)
++        # When the owner drags var.in onto var.out without Shift
++        self.drag(plain, here, there)
++        # Then var.in moved there and the form's ends are as before
++        self.assertNear(self.settle_at(plain, "var.in", there), there, "var.in dragged without Shift")
++        self.assertEqual(self.ends(plain), ends)
++        self.assertEqual(len(plain.evaluate("() => window.graphEditTest.working().edges")), 2)
++        # When the owner drags var.in onto var.out with Shift held
++        here, there = self.place(shift, "var.in"), self.place(shift, "var.out")
++        self.drag(shift, here, there, shift=True)
++        # Then the form has from var.in and to var.out, and var.in has not moved
++        self.assertEqual(self.ends(shift), ("var.in", "var.out"))
++        self.assertNear(self.settle_at(shift, "var.in", here), here, "var.in dragged with Shift")
++
++    @mark.req("REQ-GA-220")
++    def test_TC_GA_215_outside_edit_mode_a_shift_drag_moves_and_opens_no_form(self):
++        """TC-GA-215 (outside edit mode): a Shift-drag of var.in onto var.out outside edit mode moves the step and opens no form.
++        Example: cp2.multi shown, not edited: var.in ends where var.out is; no side panel and no connection form in the page."""
++        # Given the owner and cp2.multi shown, not in edit mode
++        page = self.page()
++        self.open(page, "cp2.multi")
++        here, there = self.place(page, "var.in"), self.place(page, "var.out")
++        # When the owner drags var.in onto var.out with Shift held
++        self.drag(page, here, there, shift=True)
++        # Then the step moved there and no side panel or connection form is in the page
++        self.assertNear(self.settle_at(page, "var.in", there), there, "var.in dragged with Shift outside edit mode")
++        self.assertEqual(page.locator("[data-area=side-panel], select[data-connect]").count(), 0)
++
++    @mark.req("REQ-GA-221")
++    def test_TC_GA_215_the_hint_says_how_to_connect_only_in_edit_mode(self):
++        """TC-GA-215 (hint): in edit mode the panel holds one hint line with "Shift", "drag" and the connection form; outside edit mode there is none.
++        Example: [data-area=side-panel] [data-hint=connect] -> one element, e.g. "Hold Shift and drag from one step to another to open the connection form"."""
++        # Given the owner and cp2.multi shown: no hint yet
++        page = self.page()
++        self.open(page, "cp2.multi")
++        self.assertEqual(page.locator(HINT).count(), 0)
++        # When the owner chooses Edit
++        self.edit(page)
++        # Then the side panel holds exactly one hint line that names Shift, drag and the form
++        self.need(page, "[data-area=side-panel] " + HINT)
++        self.assertEqual(page.locator("[data-area=side-panel] " + HINT).count(), 1)
++        self.assertEqual(page.locator(HINT).count(), 1)
++        text = page.locator(HINT).inner_text()
++        self.assertIn("Shift", text)
++        self.assertRegex(text.lower(), r"\bdrag")
++        self.assertIn("form", text.lower())
++        # When the owner discards the session (no change: nothing asks)
++        self.need(page, "#edit-discard").click()
++        page.wait_for_selector("[data-area=side-panel]", state="detached", timeout=STEP)
++        # Then no hint is in the page
++        self.assertEqual(page.locator(HINT).count(), 0)
++
++
++class LaterLines(Page, unittest.TestCase):
++    viewport = VIEWPORT_FRAME
++
++    @mark.req("REQ-GA-222")
++    def test_TC_GA_216_no_line_names_edit_or_replay_and_their_controls_are_there(self):
++        """TC-GA-216: at 1280 x 800 the actions row and the replay part hold no line naming EDIT or REPLAY, and the editor's and the replay's controls are there.
++        Example: [data-area=actions-row] has #edit-start and no `.later` line; [data-replay] has its controls and no text naming EDIT or REPLAY.
++        (The lines RUN and SEARCH, one line each and no control, and the areas by label are TC-GA-033's, A-402.)"""
++        # Given Firefox at 1280 x 800, the owner logged in, cp2.multi opened
++        page = self.page()
++        self.open(page, "cp2.multi")
++        # When the page is inspected
++        actions, replay = page.locator("[data-area=actions-row]"), page.locator("[data-replay]")
++        # Then the editor's controls and the replay part are there, visible
++        self.assertTrue(actions.locator("#edit-start").is_visible(), "the Edit button is not shown")
++        self.assertEqual(replay.count(), 1, "the replay part is not in the page")
++        self.assertGreater(replay.locator("button, select, input").count(), 0, "the replay part holds no control")
++        # And neither area holds a later line, and the page holds no element for one of EDIT and REPLAY
++        for name, area in (("actions row", actions), ("replay part", replay)):
++            self.assertEqual(area.locator(".later, [data-later]").count(), 0, "%s holds a later line" % name)
++        self.assertEqual(page.locator("[data-later=EDIT], [data-later=REPLAY]").count(), 0)
++        # And no text of either area names EDIT or REPLAY (the subgoals; the button's own word is Edit)
++        for name, area in (("actions row", actions), ("replay part", replay)):
++            text = area.first.text_content()
++            self.assertIsNone(re.search(r"\b(EDIT|REPLAY)\b|G-V4\.(EDIT|REPLAY)|comes? with", text), "%s names a later subgoal: %r" % (name, text.strip()[:200]))
++
++
++if __name__ == "__main__":
++    unittest.main()

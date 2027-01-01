@@ -192,12 +192,12 @@ def v1_routes(world):
 
 SCENARIOS = {f.__name__: f for f in (everyone_reads, refused_writes, owner_edits, store_down, with_a_copy, builder, v1_routes)}
 
-# taken from the code of commit 3610444c, before the move
+# taken from the code of commit 3610444c, before the move; route 1 gained the key `limits` (A-409), which changes the three digests that read it
 EXPECTED = {
-    "everyone_reads": "35623ec7a1cbdab7",
+    "everyone_reads": "2936325865a53bde",
     "refused_writes": "f30b2cfb20d1a968",
-    "owner_edits": "475e922e267dda2f",
-    "store_down": "c26f975f16a46095",
+    "owner_edits": "75fbc84689d14ffb",
+    "store_down": "cd646514e6ecca12",
     "with_a_copy": "43c0034c333b2ad5",
     "builder": "7bc8bbc8203d9139",
     "v1_routes": "048bdb7e80503e46",

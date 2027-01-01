@@ -9,13 +9,14 @@ use the same versions (REQ-CTQ-042). Nothing here reaches the network at import;
 try:
     from . import scholar
     from . import openalex_access
+    from .review_constants import MODES, BATCH, CITING_PAGE, VENUE_CAP, QUERY_WEIGHT, TITLE_WEIGHT, LINK_WEIGHT
 except ImportError:  # used as plain script / in tests
     import scholar
     import openalex_access
+    from review_constants import MODES, BATCH, CITING_PAGE, VENUE_CAP, QUERY_WEIGHT, TITLE_WEIGHT, LINK_WEIGHT
 
 # the fields the screening of the review needs too (abstract, link to the full text, type): a work found here needs no second request
 SELECT = scholar.OpenAlexClient.SELECT + ",referenced_works"
-MODES = (("default", 50), ("title_and_abstract", 200))
 
 
 def search_queries(plan):
@@ -96,8 +97,6 @@ class SearchStep:
         return {"works": works, "query_hits": hits, "found_by": found_by, "record": {"queries": queries, "openalex_budget": budget, "errors": errors}}
 
 
-BATCH = 100             # OpenAlex allows up to 100 values in one openalex_id filter
-CITING_PAGE = 200       # one page of citing works per seed; the largest page OpenAlex gives
 
 
 class SnowballStep:
@@ -204,14 +203,13 @@ class VenueStep:
         return {"citedness": citedness, "budget": self.budget, "errors": self.errors}
 
 
-VENUE_CAP = 10          # a venue's 2-year mean citedness counts up to this value
 
 
 def _score(candidate, core_term):
     named = bool(core_term) and core_term.lower() in (candidate.get("title") or "").lower()
     # the venue adds less than one point (never enough to pass a whole link, query or title point): it only separates equal scores (spikes/search_experiment6.py, D-1018)
     venue = min(candidate.get("venue_citedness") or 0, VENUE_CAP) / (VENUE_CAP + 1)
-    return candidate.get("links", 0) + 2 * candidate.get("queries", 0) + (5 if named else 0) + venue
+    return candidate.get("links", 0) * LINK_WEIGHT + QUERY_WEIGHT * candidate.get("queries", 0) + (TITLE_WEIGHT if named else 0) + venue
 
 
 def order(candidates, core_term, limit):

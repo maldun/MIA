@@ -225,7 +225,9 @@ class StoreSetting(unittest.TestCase):
         out = json.loads(done.stdout.strip().splitlines()[-1])
         # Then me answers anna as owner and the list holds cp2.multi
         self.assertEqual(out["login"], 200)
-        self.assertEqual(out["/api/v2/me"], [200, {"user": "anna", "owner": True}])
+        # the key `limits` came with IF-104 v4 (A-409); the v4 checks name it
+        status, me = out["/api/v2/me"]
+        self.assertEqual([status, {k: v for k, v in me.items() if k != "limits"}], [200, {"user": "anna", "owner": True}])
         self.assertEqual(out["/api/v2/graphs"][0], 200, out["/api/v2/graphs"])
         self.assertIn("cp2.multi", [g["id"] for g in out["/api/v2/graphs"][1]])
         # And the v1 route answers as before

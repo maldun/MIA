@@ -37,7 +37,7 @@ Every check is exact: the expected value is a status and error code, a version n
 | TC-WFM-192 | REQ-WFM-172 | component | 1 | `odd.plan` (kind `plan`, two versions) written into a files store and into a throw-away PostgreSQL 16 store as a newer program would (TR-EDIT-002) | `list_graphs` names it with kind `plan`; `read_graph` of version 1 and 2 gives its steps and connections and `kind: "plan"`; no exception | exact |
 | TC-GA-052 | REQ-GA-056 | page | 1 | the page on the JS mock, `cp2.multi` version 4, the owner | Edit shows the side panel with an empty rule report and no changes; after typing a connection name, Discard, opening `sample.code` and Edit, every editing input is empty | exact |
 | TC-GA-053 | REQ-GA-057, REQ-GA-058 | page | 1 | as TC-GA-052, in edit mode | two added `transform` steps: two new distinct IDs, start content of golden 9, both handed to the drawing; removing `step.write`: the working copy lacks it, `e1` and `e2`, three entries; on a fresh page removing `e2` keeps both its steps (D-671); no save request | exact |
-| TC-GA-054 | REQ-GA-059, REQ-GA-060 | browser | 2 | the real page in Firefox, `cp2.multi`, the owner | edit mode: a drag from `var.in` to `var.out` opens the connection form with both ends; confirm adds `var.in`→`var.out`; cancel adds nothing; outside edit mode the drag moves the step and opens no form; the form way: from `var.in`, to `var.out`, role `order` adds that connection; the choices list exactly the working copy's step IDs | exact |
+| TC-GA-054 (changed) | REQ-GA-220, REQ-GA-060 | browser | 2 | the real page in Firefox, `cp2.multi`, the owner | edit mode: a Shift-drag from `var.in` to `var.out` opens the connection form with both ends; confirm adds `var.in`→`var.out`; cancel adds nothing; outside edit mode the drag moves the step and opens no form; the form way: from `var.in`, to `var.out`, role `order` adds that connection; the choices list exactly the working copy's step IDs | exact |
 | TC-GA-055 | REQ-GA-061, REQ-GA-062 | page | 1 | as TC-GA-052, in edit mode, the mock's check answering the real rule set (TR-EDIT-004) | before a change Keep disabled; `var.out`→`step.write` sends one check, shows `cycle` with its text and parts, Keep disabled with "Fix the rules above to keep"; Undo sends one check, no rule, Keep enabled | exact |
 | TC-GA-056 | REQ-GA-063, REQ-GA-081 | page | 1 | as TC-GA-052, in edit mode | after Edit Undo and Redo disabled; three changes, Undo twice, Redo once: working copy and drawing show changes 1 and 2, two entries, only check requests; after a fourth change Redo disabled | exact |
 | TC-GA-057 | REQ-GA-065, REQ-GA-043 (changed) | page | 1 | as TC-GA-052; two changes, a reason typed for the second; then a restore of version 2 from the history | Keep: one `PUT` with `expected_version: 4`, two entries, the second with the reason; version 5 shown as current, edit mode left; Restore: one `POST` restore; over the whole check only GET, `check`, that `PUT` and that `POST` were sent | exact |
@@ -206,11 +206,12 @@ SMOKE-EDIT-001 (above).
 - Then: the two new steps have different new IDs and the start content of a processing step, and both are drawn
 - And: removing `step.write` also removes its two connections (three entries); removing a connection keeps its steps; nothing is saved
 
-### TC-GA-054 – Connect by dragging and by the form
-- Verifies: REQ-GA-059, REQ-GA-060
+### TC-GA-054 (changed) – Connect by Shift-dragging and by the form
+- Verifies: REQ-GA-220 (replaces REQ-GA-059), REQ-GA-060
 - Given: the real page in Firefox, `cp2.multi`, the owner
-- When: in edit mode the owner drags from `var.in` to `var.out`, confirms; drags again and cancels; outside edit mode drags the same way; in edit mode uses the connection form with from `var.in`, to `var.out`, role "order"
-- Then: the drag in edit mode opens the connection form with both ends filled, and the connection is added only on confirm
+- When: in edit mode the owner drags from `var.in` to `var.out` with Shift held, confirms; drags again with Shift held and cancels; outside edit mode drags the same way; in edit mode uses the connection form with from `var.in`, to `var.out`, role "order"
+- Then: the Shift-drag in edit mode opens the connection form with both ends filled, and the connection is added only on confirm
+- Changed by A-401 (G-V4.CTXQUALITY): the drag carried no Shift before; the plain drag is TC-GA-215's
 - And: outside edit mode the drag only moves the step; the form adds the connection with the role, offering exactly the graph's steps as ends
 
 ### TC-GA-055 – Broken rules are shown and block Keep

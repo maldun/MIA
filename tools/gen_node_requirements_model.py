@@ -20,6 +20,8 @@ PART = {"MiaSystem": "mia", "WebFrontEnd": "mia.frontEnd", "WebApplication": "mi
         "ReviewKeywordStep": "mia.taskRuntime.keywordStep", "SearchStep": "mia.taskRuntime.searchStep", "SnowballStep": "mia.taskRuntime.snowballStep",
         "OrderStep": "mia.taskRuntime.orderStep", "ReadStep": "mia.taskRuntime.readStep", "OpenAlexAccess": "mia.taskRuntime.openAlexAccess",
         "KokoroCore": "mia.kokoro", "KokoroGraphWebPart": "mia.kokoro.graphWeb"}
+# a subject that names a role of a part by another word: the graph routes are the web application's, as in REQ-API-020 to 104 (S1b of G-V4.CTXQUALITY)
+SAME = {"BackendGraphApi": "WebApplication"}
 HOW = {"test": "test", "measurement": "measurement", "inspection": "inspection", "demonstration": "demonstration"}
 
 
@@ -75,7 +77,7 @@ def read(root):
                 hr = high_level_parents(goal_dir)
                 parents = list(dict.fromkeys(q for p in parents for q in hr.get(p, [p])))
             out.append(dict(id=head[4:].split(" ")[0], title=head.split(" – ", 1)[1], text=field("Text"), parent=parents,
-                            methods=methods, subject=subject.group(1) if subject else "MiaSystem"))
+                            methods=methods, subject=SAME.get(subject.group(1), subject.group(1)) if subject else "MiaSystem"))
     return out
 
 

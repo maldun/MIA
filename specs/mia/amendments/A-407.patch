@@ -1,0 +1,107 @@
+diff --git a/tests/acceptance/test_read_step.py b/tests/acceptance/test_read_step.py
+index ea20c5cb..ee5abc2e 100644
+--- a/tests/acceptance/test_read_step.py
++++ b/tests/acceptance/test_read_step.py
+@@ -8,8 +8,11 @@ paper_reader.py is built.
+ 
+ Interface fixed by these tests (the implementer may add, not change):
+   paper_reader.cut(text) -> {"sections": [(heading, text)], "introduction": heading or None, "conclusion": heading or None, "body_end": heading or None}
+-  paper_reader.read_pdf(path, docling=None, pdftotext=None, timeout=120, clock=time.monotonic) -> cut(...) plus {"text", "fallback": None or reason}
++  paper_reader.read_pdf(path, docling=None, pdftotext=None, clock=time.monotonic, config=None) -> cut(...) plus {"text", "fallback": None or reason}
+       docling and pdftotext: callables path -> text; None means the real ones
++      config: the path of a setup_cfg.json (None: no file, the default); the Docling time limit is its option `reader_docling_seconds`,
++      120 s when the option is not set (REQ-CTQ-055); there is no timeout argument (TR-CTQ-023, A-407)
++  config.load(path) -> dict; raises ValueError naming `reader_docling_seconds` when it is not a whole number of at least 10 (REQ-CTQ-056)
+   paper_reader.docling_available() -> bool
+   paper_reader.split_parts(text, context_tokens) -> [part]      paper_reader.count_tokens(text) -> int
+ 
+@@ -31,6 +34,7 @@ sys.path.insert(0, REPO)
+ sys.path.insert(0, os.path.join(REPO, "tests", "helpers"))
+ 
+ from markers import mark                                       # noqa: E402
++import config                                                  # noqa: E402
+ import paper_reader                                            # noqa: E402
+ 
+ SAMPLE = os.path.expanduser("~/.local/state/mia-live/ctxquality/reader")
+@@ -133,9 +137,9 @@ class RulesOnFictionalText(unittest.TestCase):
+ 
+ 
+ class ReaderFallback(unittest.TestCase):
+-    @mark.req("REQ-CTQ-044")
++    @mark.req("REQ-CTQ-044", "REQ-CTQ-055")
+     def test_pdftotext_when_docling_is_missing_or_slow(self):
+-        """TC-CTQ-026: when Docling is not available or takes longer than 120 s, the reader uses pdftotext and the record names why.
++        """TC-CTQ-026: when Docling is not available or takes longer than the time limit (120 s unless the option says otherwise), the reader uses pdftotext and the record names why.
+ 
+         Example: Docling missing -> fallback "not available"; Docling 121 s -> fallback "120 s"; Docling 5 s -> no fallback.
+         """
+@@ -163,20 +167,65 @@ class ReaderFallback(unittest.TestCase):
+                 return "## I. INTRODUCTION\nDocling text."
+ 
+             # Given / When: (a) Docling missing
+-            a = paper_reader.read_pdf(pdf, docling=missing, pdftotext=pdftotext, timeout=120, clock=clock)
++            a = paper_reader.read_pdf(pdf, docling=missing, pdftotext=pdftotext, clock=clock)
+             # Then: pdftotext's text, and the record names the fallback and why
+             self.assertIn("Fallback text", a["text"])
+             self.assertIn("not available", a["fallback"])
+-            # (b) Docling slower than 120 s
+-            b = paper_reader.read_pdf(pdf, docling=slow, pdftotext=pdftotext, timeout=120, clock=clock)
++            # (b) Docling slower than 120 s, the default: no option, no timeout argument
++            b = paper_reader.read_pdf(pdf, docling=slow, pdftotext=pdftotext, clock=clock)
+             self.assertIn("Fallback text", b["text"])
+             self.assertIn("120", b["fallback"])
+             # And: (c) Docling in 5 s: its text, no fallback
+-            c = paper_reader.read_pdf(pdf, docling=quick, pdftotext=pdftotext, timeout=120, clock=clock)
++            c = paper_reader.read_pdf(pdf, docling=quick, pdftotext=pdftotext, clock=clock)
+             self.assertIn("Docling text", c["text"])
+             self.assertIsNone(c["fallback"])
+             self.assertEqual(used, ["pdftotext", "pdftotext"])
+ 
++    @mark.req("REQ-CTQ-055")
++    def test_the_time_limit_is_the_option_of_the_file(self):
++        """TC-CTQ-026 (d): with reader_docling_seconds 30 in setup_cfg.json a 31 s Docling falls back and a 29 s one does not.
++
++        Example: option 30, Docling 31 s -> fallback "30 s"; Docling 29 s -> no fallback. The option is given only through the file (TR-CTQ-023)."""
++        with tempfile.TemporaryDirectory() as folder:
++            pdf = os.path.join(folder, "two-pages.pdf")
++            with open(pdf, "wb") as fp:
++                fp.write(b"%PDF-1.4 fictional two pages")
++            cfg = os.path.join(folder, "setup_cfg.json")
++            with open(cfg, "w", encoding="utf-8") as fp:
++                json.dump({"reader_docling_seconds": 30}, fp)
++            now = [0.0]
++
++            def takes(seconds):
++                def docling(path):
++                    now[0] += seconds
++                    return "## I. INTRODUCTION\nDocling text."
++                return docling
++
++            pdftotext = lambda path: "Fallback text\n\nI. INTRODUCTION\nText."              # noqa: E731
++            slow = paper_reader.read_pdf(pdf, docling=takes(31), pdftotext=pdftotext, clock=lambda: now[0], config=cfg)
++            self.assertIn("Fallback text", slow["text"])
++            self.assertIn("30", slow["fallback"])
++            quick = paper_reader.read_pdf(pdf, docling=takes(29), pdftotext=pdftotext, clock=lambda: now[0], config=cfg)
++            self.assertIn("Docling text", quick["text"])
++            self.assertIsNone(quick["fallback"])
++
++    @mark.req("REQ-CTQ-056")
++    def test_a_bad_time_limit_stops_the_start(self):
++        """TC-CTQ-026 (e): the loader refuses 9, 0, -1, 2.5 and "long" and names reader_docling_seconds; it starts with 10.
++
++        Example: {"reader_docling_seconds": 0} -> ValueError whose message holds "reader_docling_seconds"."""
++        with tempfile.TemporaryDirectory() as folder:
++            cfg = os.path.join(folder, "setup_cfg.json")
++            for bad in (9, 0, -1, 2.5, "long"):
++                with open(cfg, "w", encoding="utf-8") as fp:
++                    json.dump({"reader_docling_seconds": bad}, fp)
++                with self.assertRaises(ValueError, msg=repr(bad)) as caught:
++                    config.load(cfg)
++                self.assertIn("reader_docling_seconds", str(caught.exception))
++            with open(cfg, "w", encoding="utf-8") as fp:
++                json.dump({"reader_docling_seconds": 10}, fp)
++            self.assertEqual(config.load(cfg)["reader_docling_seconds"], 10)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

@@ -106,7 +106,8 @@ export class FakeElement {
 function attribute(node, name) {
   if (name.startsWith('data-')) return node.dataset[camel(name.slice(5))];
   if (name === 'id') return node.id || undefined;
-  return node.attributes[name] ?? (node[name] === undefined || node[name] === '' ? undefined : String(node[name]));
+  // a property that is false is no attribute, as in a browser: a closed dialog does not match `dialog[open]` (A-410)
+  return node.attributes[name] ?? (node[name] === undefined || node[name] === '' || node[name] === false ? undefined : String(node[name]));
 }
 
 function compound(node, part) {

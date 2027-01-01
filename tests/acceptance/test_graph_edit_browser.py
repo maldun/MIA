@@ -241,13 +241,17 @@ class EditBrowserCheck(unittest.TestCase):
         self.gone(page, "dialog[data-confirm]")
         return text
 
-    def drag(self, page, start, end):
-        """a mouse drag from page point `start` to `end` in small steps, as VIEW's TC-GA-037 drags"""
+    def drag(self, page, start, end, shift=False):
+        """a mouse drag from page point `start` to `end` in small steps, as VIEW's TC-GA-037 drags; `shift`: the Shift key held for the whole drag (REQ-GA-220)"""
+        if shift:
+            page.keyboard.down("Shift")
         page.mouse.move(start["x"], start["y"])
         page.mouse.down()
         page.mouse.move((start["x"] + end["x"]) / 2, (start["y"] + end["y"]) / 2, steps=5)
         page.mouse.move(end["x"], end["y"], steps=5)
         page.mouse.up()
+        if shift:
+            page.keyboard.up("Shift")
 
     def not_written(self, requests):
         """the requests of `requests` that are neither a GET nor a check (REQ-GA-043 changed)"""
@@ -255,18 +259,18 @@ class EditBrowserCheck(unittest.TestCase):
 
     # ---- the checks
 
-    @mark.req("REQ-GA-059", "REQ-GA-060")
+    @mark.req("REQ-GA-220", "REQ-GA-060")
     def test_TC_GA_054_connect_by_dragging_and_by_the_form(self):
-        """TC-GA-054: in edit mode a drag from var.in to var.out opens the connection form with both ends; confirm adds it, cancel adds nothing;
+        """TC-GA-054 (changed by A-401): in edit mode a Shift-drag from var.in to var.out opens the connection form with both ends; confirm adds it, cancel adds nothing;
         outside edit mode the drag moves the step and opens no form; the form adds var.in -> var.out with role order and offers exactly the steps.
-        Example: drag var.in onto var.out -> from = var.in, to = var.out; Add -> one more connection var.in -> var.out in the working copy."""
+        Example: Shift-drag var.in onto var.out -> from = var.in, to = var.out; Add -> one more connection var.in -> var.out in the working copy."""
         # Given the owner, cp2.multi opened (version 4: var.in -> step.write -> var.out, e1, e2)
         page = self.page()
         self.open(page, "cp2.multi")
         self.edit(page)
         here, there = self.view(page, "domPosition('var.in')"), self.view(page, "domPosition('var.out')")
-        # When in edit mode the owner drags from var.in to var.out
-        self.drag(page, here, there)
+        # When in edit mode the owner drags from var.in to var.out with Shift held
+        self.drag(page, here, there, shift=True)
         # Then the connection form has both ends filled
         self.assertEqual(self.need(page, "select[data-connect=from]", "visible").input_value(), "var.in")
         self.assertEqual(self.need(page, "select[data-connect=to]").input_value(), "var.out")
@@ -276,14 +280,14 @@ class EditBrowserCheck(unittest.TestCase):
         added = [(e["from"], e["to"]) for e in self.working(page)["edges"] if e["id"] not in ("e1", "e2")]
         self.assertEqual(added, [("var.in", "var.out")])
         # When the owner drags the same way again and cancels
-        self.drag(page, here, there)
+        self.drag(page, here, there, shift=True)
         self.assertEqual(self.need(page, "select[data-connect=to]").input_value(), "var.out")
         self.need(page, "#connect-cancel").click()
         # Then nothing is added
         self.assertEqual(len(self.working(page)["edges"]), 3)
         self.assertEqual(len(self.entries(page)), 1)
         # And a drag from a step onto itself opens no form and adds nothing (edge input)
-        self.drag(page, there, {"x": there["x"] + 3, "y": there["y"] + 3})
+        self.drag(page, there, {"x": there["x"] + 3, "y": there["y"] + 3}, shift=True)
         ends = (page.locator("select[data-connect=from]").input_value(), page.locator("select[data-connect=to]").input_value())
         self.assertNotEqual(ends, ("var.out", "var.out"))
         self.assertEqual(len(self.working(page)["edges"]), 3)

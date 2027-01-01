@@ -63,7 +63,7 @@ export function createReplay({ document, viewer, api }) {
     el('div', { class: 'replay-controls' }, el('label', {}, 'From ', fromChoice), el('label', {}, 'To ', toChoice), start, back, forward, end, compare),
     line, errorSlot, list);
   const { historyRow } = viewer.areas();
-  historyRow.insertBefore(part, historyRow.querySelector('[data-later=REPLAY]').parentElement);      // before the later lines, which stay (D-695)
+  historyRow.insertBefore(part, historyRow.querySelector('[data-later=RUN]').parentElement);      // before the line of the start-with-input part (REQ-GA-222)
 
   let records = [];        // route 7's items of the open graph
   let loaded = false;      // route 7 answered for the version shown
@@ -173,7 +173,7 @@ export function createReplay({ document, viewer, api }) {
       if (verb === 'remove') graph = playedGraph(step - 1);
     }
     shownMarks = { ...marks.nodes, ...marks.edges };
-    viewer.drawPlayed({ graph, marks, begin });
+    viewer.drawPlayed({ graph, marks, begin, playback: true });
   }
 
   /** back to the record of the version shown; its picture drawn again without a mark (REQ-GA-102) */

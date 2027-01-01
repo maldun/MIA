@@ -1,4 +1,4 @@
-// The frame of the graph viewer (graph_app/viewer.js, REQ-GA-012, REQ-GA-013) on the fake DOM; the browser checks (TC-GA-033) see it in Firefox.
+// The frame of the graph viewer (graph_app/viewer.js, REQ-GA-012, REQ-GA-222) on the fake DOM; the browser checks (TC-GA-033) see it in Firefox.
 // Run: node --test tests/js/graph-viewer-frame.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,12 +31,13 @@ test('REQ-GA-012: every area of the owner\'s layout is there once, with a label 
   }
 });
 
-test('REQ-GA-013: the areas of later subgoals hold one line naming the subgoal and no control', () => {
-  // Example: [data-later=EDIT] inside the actions row names G-V4.EDIT; [data-later=SEARCH] inside the search band names the search.
+test('REQ-GA-222 (A-402): the areas no subgoal fills yet hold one line naming the subgoal and no control; EDIT and REPLAY have no line', () => {
+  // Example: [data-later=RUN] inside the history row names G-V4.GRAPHAPI.RUN; [data-later=SEARCH] inside the search band names the search;
+  // [data-later=EDIT] and [data-later=REPLAY] are not in the page.
   // Given a new viewer
   const { root } = page();
   // When the later areas are read
-  const where = { SEARCH: 'search-band', EDIT: 'actions-row', REPLAY: 'history-row', RUN: 'history-row' };
+  const where = { SEARCH: 'search-band', RUN: 'history-row' };
   // Then each sits in its area, is one line naming the subgoal, and holds no control
   for (const [name, inside] of Object.entries(where)) {
     const el = root.querySelector(`[data-area=${inside}] [data-later=${name}]`);
@@ -45,6 +46,8 @@ test('REQ-GA-013: the areas of later subgoals hold one line naming the subgoal a
     assert.ok(el.textContent.toLowerCase().includes(name.toLowerCase()), el.textContent);
     assert.equal(el.querySelectorAll(CONTROLS).length, 0);
   }
+  // And no line names EDIT or REPLAY
+  for (const name of ['EDIT', 'REPLAY']) assert.equal(root.querySelector(`[data-later=${name}]`), null, name);
 });
 
 test('REQ-GA-018: start fills the store entry from the store route', async () => {

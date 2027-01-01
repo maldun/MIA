@@ -112,6 +112,8 @@ Setup and expected result are in the docstring of each test (the golden examples
 | TC-IF-102-09 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | golden 4 (A-59): a delete is told to the subscribers with version None; a refused delete tells nothing. | exact |
 | TC-IF-102-10 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | golden 5 (A-59, D-162): categories() gives the four vote categories in their order; a vote of each is stored. | exact |
 | TC-IF-102-11 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | A-65 (D-168): a NUL character, a number that is not finite and an id that is not text are refused with invalid/schema; nothing is stored. | exact |
+| TC-IF-102-013 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | v11 (A-412): a lone surrogate in a text, a key or the id is refused with invalid/schema and nothing is stored; a whole character beyond U+FFFF is kept. | exact |
+| TC-IF-102-014 | IF-102 | Contract | 1 (mock), 2 (real, files) and 3 (real, PostgreSQL) | v12 (A-413): an id of 250 percent-encoded characters is kept, a longer one is refused with invalid/schema and nothing is stored; get, history and delete of an id no record can have are not_found. | exact |
 | TC-IF-103-01 | IF-103 | Contract | 1 (mock) and 2 (real) | golden 1: message, model and token counts. | exact |
 | TC-IF-103-02 | IF-103 | Contract | 1 (mock) and 2 (real) | a JSON text or a dict that has the required keys is returned as a dict. | exact |
 | TC-IF-103-03 | IF-103 | Contract | 1 (mock) and 2 (real) | golden 2: text that is not JSON and JSON that lacks a required key are bad_output with the raw reply in detail. | exact |

@@ -237,6 +237,28 @@ class Fallback(unittest.TestCase):
         self.assertEqual(b["fallback"], "Docling took longer than 60 s")
         self.assertEqual((a["text"], b["text"]), ("plain", "plain"))
 
+    @mark.req("REQ-CTQ-055")
+    def test_the_limit_without_option_is_120_and_an_explicit_timeout_wins_over_the_file(self):
+        now = [0.0]
+
+        def takes(seconds):
+            def docling(path):
+                now[0] += seconds
+                return "## I. INTRODUCTION\nDocling."
+            return docling
+        with tempfile.TemporaryDirectory() as folder:
+            cfg = os.path.join(folder, "setup_cfg.json")
+            with open(cfg, "w", encoding="utf-8") as fp:
+                fp.write("{}")
+            # Given a file without the option: 119 s passes, 121 s falls back
+            ok = R.read_pdf(self.pdf, docling=takes(119), pdftotext=lambda p: "plain", clock=lambda: now[0], config=cfg)
+            late = R.read_pdf(self.pdf, docling=takes(121), pdftotext=lambda p: "plain", clock=lambda: now[0], config=cfg)
+            self.assertEqual((ok["fallback"], late["fallback"]), (None, "Docling took longer than 120 s"))
+            with open(cfg, "w", encoding="utf-8") as fp:
+                fp.write('{"reader_docling_seconds": 30}')
+            both = R.read_pdf(self.pdf, docling=takes(50), pdftotext=lambda p: "plain", timeout=60, clock=lambda: now[0], config=cfg)
+            self.assertIsNone(both["fallback"])
+
     @mark.req("REQ-CTQ-043")
     def test_docling_text_is_cut(self):
         """TC-CTQ-026: Docling's text is cut with the same rules and no fallback is recorded.

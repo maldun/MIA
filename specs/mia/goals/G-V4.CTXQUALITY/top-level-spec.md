@@ -3,7 +3,7 @@
 Status: Approved
 Sign with: the owner ticks the approval box at the end of this file (template of `G-V4.REVIEWCTX/top-level-spec.md`; no sign-off script names this file)
 **Owner:** Stefan Reiterer   **Date:** 2026-12-19
-**Project / deliverable:** MIA, subgoal CTXQUALITY of G-V4 (working name). IDs from the shared register: FR-128 to FR-141 (FR-141 by A-342), NFR-036 to NFR-040, STAB-008, STAB-009. Explore decisions D-1000 (number blocks D-1000..1019, A-340..349, TD-180..189), D-1001 to D-1003 (questionnaires of 2026-12-19, section 9). Research: `research.md`.
+**Project / deliverable:** MIA, subgoal CTXQUALITY of G-V4 (working name). IDs from the shared register: FR-128 to FR-141 (FR-141 by A-342, FR-153 by A-405), NFR-036 to NFR-040, STAB-008, STAB-009. Explore decisions D-1000 (number blocks D-1000..1019, A-340..349, TD-180..189), D-1001 to D-1003 (questionnaires of 2026-12-19, section 9). Research: `research.md`.
 
 ## 1. Context and goal
 Slice 1 of G-V4.REVIEWCTX built the first real context graphs and showed that the builder's proposals are often not worth the owner's time: from the devops-2 review, which is about 98 % a literature log, it proposed titles of works, works the review had excluded, vague general nouns and relations named by half sentences (`research.md` R-3). It reads each document only from the start until its time is up, so most papers are read only in part (R-1, R-4). And nothing tells whether a graph makes the review better at all (R-2).
@@ -35,7 +35,7 @@ Measure first (D-1002 (4)). Three slices inside this subgoal, each checked on th
 |---|---|---|---|
 | S1: measure and baseline | for a review question with a held-out gold review: the review with no graph, with today's graph, judged pairwise and against the gold review; owner samples and the judge's agreement | FR-135, FR-136, FR-137, FR-138, NFR-039 | every later change is judged on it; also tells early whether a graph helps at all (RK-2) |
 | S2: text, proposals, criteria | stages 1 to 3: source fit, clean text, claim-only reading of literature logs, whole documents, kinds source / finding / concept, closed relation types, scores, near-duplicates, hidden list | FR-128 to FR-133, FR-140, NFR-036, NFR-037, NFR-040 | biggest change of the owner's effort; judged by the owner's proposal ratings and by S1's measure |
-| S3: second pass and the five graphs | stage 4 and the REVIEWCTX graphs rebuilt and confirmed | FR-134, FR-139, STAB-008 | depends on S2; delivers REVIEWCTX slice 1 |
+| S3: second pass and the five graphs | stage 4 and the REVIEWCTX graphs rebuilt and confirmed | FR-134, FR-139, FR-153, STAB-008 | depends on S2; delivers REVIEWCTX slice 1 |
 Split check: 13 FR, 5 NFR, 2 STAB in one subgoal is above the "about 8" signal. Decided by the owner (D-1005): the three slices above, inside this one subgoal (the alternative, S1 as its own subgoal, was not chosen).
 
 ## 3. Top-level requirements
@@ -68,6 +68,8 @@ Split check: 13 FR, 5 NFR, 2 STAB in one subgoal is above the "about 8" signal. 
   - Outcome: Given two builds of the same sources with different builder versions, when the owner compares them, then the report shows both versions' proposals, hidden proposals, owner ratings and review comparison side by side.
 - FR-139: The owner's four field graphs (optimisation, signals, numerical analysis, algebra) and the review's own graph, as REVIEWCTX FR-122 asks for them, shall be built with the improved builder as new versions beside the current ones and confirmed by the owner.
   - Outcome: Given the documents the owner named for REVIEWCTX, when the owner opens the graph app, then the five graphs have a new version built with the improved builder, the review's graph contains no titles of works, and every item a step may read is confirmed by the owner.
+- FR-153: The system shall show, apart from the connections the sources state, a derived source layer for a context graph: a step for each source document, and a connection from every item to the document it was read from, made from the stored origin of the item and never proposed by a model nor taken for a fact.
+  - Outcome: Given a context graph built from four documents, when the owner turns the source layer on, then each document appears as a step, every item built from a document is joined to it by a connection marked as "from source" and visibly different from the graph's own relations, and the owner can walk from a document to everything read from it and from an item to the documents it came from; when the owner turns the layer off, then the picture shows exactly the stored items and relations; with the layer on or off, the stored graph, its versions and its relations are the same, and an item or relation whose origin is not stored is shown without a source connection.
 ### 3.2 Non-functional requirements
 - NFR-036 (Owner effort): The owner shall spend clearly less time per useful item than with today's builder.
   - Outcome: Given the same documents built with today's builder and with the improved one, when the owner confirms both, then the share of proposals the owner discards is clearly lower with the improved builder, and the confirmed items are not fewer.

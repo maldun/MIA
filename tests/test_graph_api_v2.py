@@ -111,7 +111,7 @@ class Provider(unittest.TestCase):
         # Then the store says it is down, the list is refused, me answers
         self.assertEqual(store.get_json(), {"store": "files", "reachable": False, "shown": "live", "live_reachable": False, "lag": {"graphs": 0, "since": None}})
         self.assertEqual((listing.status_code, listing.get_json()["error"]), (503, "store_unreachable"))
-        self.assertEqual(me.get_json(), {"user": "anna", "owner": True})
+        self.assertEqual(me.get_json(), {"user": "anna", "owner": True, "limits": {"label_chars": 50}})
 
     @mark.req("REQ-API-045")
     def test_without_the_accounts_guard_every_route_needs_a_session(self):

@@ -42,10 +42,19 @@ Draft by the agent, 2026-12-20, from `requirements.md` (REQ-CTQ-001 to 033), `hi
 | TC-CTQ-023 | REQ-CTQ-042 (S1a) | inspection | 0 | test over the library entries |
 | TC-CTQ-024 | REQ-CTQ-043, REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-048 (S1a) | component (ReadStep) | 2 | test on the owner-checked sample, Docling |
 | TC-CTQ-025 | REQ-CTQ-045, REQ-CTQ-046, REQ-CTQ-047, REQ-CTQ-049 (S1a) | unit (ReadStep) | 0 | test, fictional texts |
-| TC-CTQ-026 | REQ-CTQ-044 (S1a) | component (ReadStep) | 1 | test, Docling stand-in that is missing or slow, fake clock |
+| TC-CTQ-026 | REQ-CTQ-044, REQ-CTQ-055, REQ-CTQ-056 (S1a) | component (ReadStep) | 1 | test, Docling stand-in that is missing or slow, fake clock, the option through a real `setup_cfg.json` |
 | TC-CTQ-027 | REQ-CTQ-054 (S1a) | eval | 4 | real model, MP-light, 4 questions x 3 seeds |
 | TC-CTQ-028 | HR-030; REQ-CTQ-034 to REQ-CTQ-041 (S1a) | system | 4 | real OpenAlex with the owner's key, gold list |
 | SMOKE-CTXQUALITY-001 | REQ-CTQ-007, REQ-CTQ-009, REQ-CTQ-028 | smoke | 3 | Deploy, owner's host, real Ollama |
+| TC-API-104 | REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-110 (S1b) | contract (IF-104 v4, backend) | 1 | test, real backend on a throw-away files store |
+| TC-API-105 | REQ-API-109, REQ-API-111, REQ-API-112 (S1b) | contract (IF-104 v4, backend) | 1 | test, options read from a real `setup_cfg.json` in a temporary folder |
+| TC-GA-213 | REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223 (S1b) | page, browser | 1, 2 | `node --test`, fake DOM, JS mock of IF-104 v4; one case in Firefox on the real backend (A-412) |
+| TC-GA-214 | REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218 (S1b) | page | 1 | `node --test`, fake DOM, JS mock of IF-104 v4 |
+| TC-GA-215 | REQ-GA-219, REQ-GA-220, REQ-GA-221 (S1b) | end-to-end (browser) | 2 | Firefox, real page, real backend |
+| TC-GA-216 | REQ-GA-222 (S1b) | end-to-end (browser) | 2 | Firefox 1280 × 800, real page, real backend |
+| TC-IF-104-36 | REQ-API-105, REQ-API-106, REQ-API-110 (S1b) | contract (IF-104 v4) | 1 and 2 | test, v4 mock, real backend on files and PostgreSQL (amendment A-400) |
+| TC-IF-104-37 | REQ-API-107, REQ-API-108 (S1b) | contract (IF-104 v4) | 1 and 2 | as TC-IF-104-36 |
+| TC-IF-104-38 | REQ-API-112 (S1b) | contract (IF-104 v4) | 1 and 2 | as TC-IF-104-36 |
 
 ## Edge inputs (M39)
 | Rule | Edges checked | Check |
@@ -57,6 +66,13 @@ Draft by the agent, 2026-12-20, from `requirements.md` (REQ-CTQ-001 to 033), `hi
 | Trust rule (REQ-CTQ-027) | 2 and 3 lenient of 20; unrated sample; a correction that moves a verdict from lenient to agreeing | TC-CTQ-013 |
 | Data markers (REQ-CTQ-016) | output without markers; with a closing marker; with both markers twice | TC-CTQ-010 |
 | Pair of rules on one datum | the quote check (012) turns a "covered" into "not covered", which changes the discordant count of the decision rule (019) | TC-CTQ-011, last row |
+| ID rule of the create route (REQ-API-107, 111) | "", 64 and 65 characters, "a/b", "..", "x/..", "a b", "ä", a NUL, a lone surrogate (all refused), "a..b", "a_b", "a:b" (accepted), the limit set to 20 with 20 and 21 characters, the option at 9 (refused at start) and 10 | TC-API-104, TC-API-105 |
+| Create and save on one graph (REQ-API-105, REQ-API-106) | create `tester1`, then a save with `expected_version` 1 gives version 2; a second create of `tester1` after that is still 409 and keeps version 2 | TC-API-104 |
+| Two creates of one ID at once (REQ-API-106) | parallel requests for `race1`: one 200, one 409, one version | TC-API-104 |
+| Label limit (REQ-GA-215, 217) | name of exactly the limit, limit + 1, empty, absent; name absent or empty with a title (the title), name and title (the name), both empty (the ID); limit 10 with an 11-character name; the same for a relation | TC-GA-214 |
+| One option, two readers (REQ-API-112, REQ-GA-215, 217) | the backend's limit 20 reaches both the step label and the connection label of one picture | TC-GA-214 |
+| Plain drag and Shift-drag on the same two steps (REQ-GA-219, 220) | plain drag var.in onto var.out moves var.in and opens no form; the same with Shift opens the form and does not move var.in | TC-GA-215 |
+| The later line and the other areas (REQ-GA-222, REQ-GA-012) | EDIT and REPLAY lines gone while the start-with-input part and the search band keep exactly one line | TC-GA-216 |
 
 ## Statistical checks
 The deterministic checks above use scripted verdicts. The model-dependent criteria are the eval criteria of `eval-spec.md` (REQ-CTQ-017, 018, 023, 033), with their n, bounds, false alarms and re-run rule; one call per case at temperature 0 (D-1008). TC-CTQ-016 is a reproducibility check on real pins, judged by REQ-CTQ-030's rule, not a statistical test.
@@ -302,10 +318,12 @@ No benchmark of this slice. The time of a comparison is measured in the first ba
 
 ### TC-CTQ-026 – Reader fallback
 - Verifies: REQ-CTQ-044
-- Given: a fictional two-page PDF; (a) a Docling stand-in that is not available, (b) one that needs 121 s on a fake clock, (c) one that answers in 5 s
-- When: ReadStep reads the PDF in each case
+- Given: a fictional two-page PDF; (a) a Docling stand-in that is not available, (b) one that needs 121 s on a fake clock, (c) one that answers in 5 s; for (d) and (e) a `setup_cfg.json` in a temporary folder that the configuration loader reads
+- When: ReadStep reads the PDF in each case; in (d) the file sets `reader_docling_seconds` to 30 and ReadStep reads with a stand-in that needs 31 s, then one that needs 29 s; in (e) the loader is started with the option at 9, 0, -1, 2.5, "long" and 10
 - Then: (a) and (b) give the text of pdftotext in the sandbox, and the record names the fallback and its reason
 - And: (c) gives Docling's text and names no fallback
+- And: in (d) the 31 s stand-in falls back and the 29 s one does not; the option reaches ReadStep only through the file (REQ-CTQ-055, TR-CTQ-023's rule)
+- And: in (e) the loader refuses 9, 0, -1, 2.5 and "long" and names `reader_docling_seconds`, and starts with 10 (REQ-CTQ-056)
 
 ### TC-CTQ-027 – Core term given (eval)
 - Verifies: REQ-CTQ-054
@@ -320,3 +338,80 @@ No benchmark of this slice. The time of a comparison is measured in the first ba
 - When: SearchStep, SnowballStep and OrderStep run for Q1 to Q4 together
 - Then: at least 45 of the 102 gold studies (matched by DOI or title) are among the first 800 ordered works
 - And: the record shows OpenAlex's budget used by the run
+
+## Scenarios of slice S1b (app and API: FB-024, FB-027, FB-029, FB-031)
+
+Shared fixture of S1b: a throw-away files store with `cp2.multi` (workflow, the steps `var.in` and `var.out`, as in EDIT's golden store), `ctx.one` (a context graph, two categories, one relation) and `ctx.names` (a context graph of kind `context` with seven items and three connections, below); the accounts `owner` and `guest`; the real backend started on that store (IF-104 v4) for the API and browser checks, the JavaScript mock of IF-104 v4 for the page checks. The kinds answer lists `workflow` and `context` as editable and a test kind `strict` (not offered in the form) whose rule `needs_a_step` fails on an empty graph.
+
+`ctx.names` items (category `Item` unless noted): `n1` name "Jonathan Cefalu"; `n2` a 60-character name (the letter a, 60 times); `n3` a 50-character name (the letter b, 50 times); `n4` no name; `n5` name `<img src=x onerror=alert(1)>`; `n6` marked proposed, name "Proposed one"; `n7` confirmed, name "Confirmed one". Connections: `c1` n1 to n6 relation "reported it to"; `c2` n6 to n7 relation of 60 characters (the letter r, 60 times); `c3` n1 to n7 no relation.
+
+### TC-API-104 – Create a graph, refuse what must be refused, record it
+- Verifies: REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-110
+- Given: the real backend (IF-104 v4) on the fixture's store with default options; sessions `owner` and `guest`
+- When: `owner` posts `{"id": "tester1", "kind": "context"}` to `/api/v2/graphs`; posts it again; posts the IDs `""`, `"a/b"`, `".."`, `"x/.."`, `"a b"`, `"ä"`, one with a NUL, the lone surrogate U+D800 (sent as the JSON escape), a 64-times `ä` ID (longer than the files store's file-name limit once quoted) and a 65-character ID, then a 64-character ID of letters, digits, dots and dashes, `"a..b"`, `"a_b"` and `"a:b"`; saves `tester1` with `expected_version` 1; posts `race1` twice at once; then `guest` posts `{"id": "g1", "kind": "context"}`, a request without a session posts the same, and one with a foreign `Origin` posts it
+- Then: the first answer is 200 `{"graph": "tester1", "kind": "context", "version": 1}`; `GET /api/v2/graphs/tester1` returns no steps, no connections and the header `{"categories": [], "relations": []}`; the list names `tester1` with kind `context`, 0 steps and 0 connections; route 7 lists one item for version 1: kind `editor`, author `owner`, `entries: []`
+- And: the second post is 409 `graph_exists` and `tester1` keeps its version and content; the IDs `""`, `"a/b"`, `".."`, `"x/.."`, `"a b"`, `"ä"`, the NUL one, the lone surrogate, the `ä` one and the 65-character one are each 422 `invalid` with `detail: "id"` and write nothing (no 500); the 64-character ID, `"a..b"`, `"a_b"` and `"a:b"` are 200 (hand count: 64 characters is not longer than the limit 64; `"a..b"` holds no part `..`; each ID holds only letters, digits, dot, dash, underscore and colon)
+- And: after the save, `tester1` is version 2 and a third post of `tester1` is still 409 with version 2 kept; of the two posts for `race1` one is 200 and one is 409 and the graph has version 1
+- And: `guest` gets 403 `not_owner`, no session 401 `unauthenticated`, a foreign `Origin` 403 `bad_origin`; `g1` does not exist afterwards
+
+### TC-API-105 – Kinds, rules and the two options
+- Verifies: REQ-API-109, REQ-API-111, REQ-API-112
+- Given: the real backend on the fixture's store; the options given only through a `setup_cfg.json` file in a temporary folder that the backend's configuration loader reads (never through a settings argument); `owner` and `guest` sessions
+- When: `owner` creates a graph of kind `plan` (unknown), of kind `nonsense`, of kind `strict`, of kind `workflow` and of kind `context`; route 1 is read as `owner` and as `guest` with no options, then with `char_limit_ctx_name` 20 and `graph_id_max_chars` 20; the backend is started with `char_limit_ctx_name` 5, 9, 0, -1, `"many"` and 10, and with `graph_id_max_chars` 9, 80 and 81
+- Then: `plan` and `nonsense` are 422 `unknown_kind` with the kind; `strict` is 422 `rules_broken` with the rule `needs_a_step` and the graph does not exist; `workflow` is 200 (the three rules `step_identity`, `connection_endpoints` and `cycle` hold on no steps) and `context` is 200
+- And: route 1 answers `limits.label_chars` 50 with no options and 20 with the option at 20, for `owner` and for `guest`; with the ID limit at 20 a 20-character ID is created and a 21-character one is 422 `invalid`
+- And: the backend does not start with the values 5, 9, 0, -1 and `"many"` for the label limit nor with 9 or 81 for the ID limit, each message names its option; it starts with 10, and with 80 for the ID limit
+
+### TC-GA-213 – New graph button and form
+- Verifies: REQ-GA-212, REQ-GA-213, REQ-GA-214, REQ-GA-223
+- Given: the real page modules under `node --test` on the fake DOM against the JS mock of IF-104 v4 and the fixture's store; the owner logged in, then a guest in a second run
+- When: the owner opens the graph list, clicks "New graph", submits the form with an empty ID, then with ID `tester1` and kind `context`, then again with `cp2.multi` and kind `workflow`, then with the kind `strict` forced into the request by the mock
+- Then: the button is beside the list; for the guest no such button exists; the kind choice lists exactly `workflow` and `context`; the empty ID sends no request and says that an ID is needed; the `tester1` request is one POST with body `{"id": "tester1", "kind": "context"}` (a description only when typed), after the 200 the list holds `tester1`, it is selected and the picture is empty
+- And: for `cp2.multi` the form says that a graph with this ID exists, ID and kind stay filled, and the store holds `cp2.multi` as before; for `strict` the form shows the rule's text and nothing is created
+- And (Firefox at 1280 x 800, the real backend, a list longer than its area; A-412, A-413): the owner types the filter `cp2`, then makes `zz.new` of kind `context`; the filter is empty, it is the open graph and its entry lies inside the visible part of the list; for the guest the button is not visible after the page has the answers on who is logged in
+
+### TC-GA-214 – Name, state, relation and ID on the picture
+- Verifies: REQ-GA-215, REQ-GA-216, REQ-GA-217, REQ-GA-218
+- Given: the page modules on the fake DOM against the JS mock of IF-104 v4 whose route 1 answers `limits.label_chars`, the constant `char_limit_ctx_name` with its default 50 (a second run: the option set to 20); `ctx.names` opened; `cp2.multi` and the compare view of EDIT's/REPLAY's fixture for the unchanged labels
+- When: the picture is built, then the owner selects `n1`, `n6`, `n7` and `c2`
+- Then: with the default limit (50): `n1` is labelled "Jonathan Cefalu" over "Item"; `n2` shows its first 49 characters and "…" (50 characters in all), `n3` shows in full; `n4` shows its ID; `n5` shows the markup as plain text and no element or dialog comes of it; `c1` is labelled "reported it to", `c2` shows 49 `r` and "…", `c3` has no label
+- And: with the limit 20: a 30-character name shows 19 characters and "…", `c2` shows 19 `r` and "…" (20 characters in all); with a name of only the limit, in full
+- And: `n6`'s label contains no word "proposed" and its panel has the line "State: proposed" with the dashed outline of REQ-GA-200; `n7`'s panel has "State: confirmed" with a solid outline
+- And: the panel of `n1` shows its ID as selectable text outside any button or link; the panel of `c2` shows all 60 `r`
+- And: the labels of `cp2.multi` and the compare view's labels of changed connections are exactly those of the stored VIEW and REPLAY fixtures
+
+### TC-GA-215 – Plain drag moves, Shift-drag connects, the hint says so
+- Verifies: REQ-GA-219, REQ-GA-220, REQ-GA-221
+- Given: the product's page in headless Firefox (TR-CTQ-022) against the real backend; `cp2.multi` and `ctx.names`; the owner
+- When: in edit mode on `ctx.names` the owner drags `n1` by 100 px and empty ground by 100 px; on `cp2.multi` in edit mode drags `var.in` onto `var.out` without Shift, then with Shift held, confirms the form, repeats with Shift and cancels; outside edit mode drags `var.in` with Shift
+- Then: `n1` ends 100 px (±2) from where it was and every other step is 100 px (±2) from where it was after the ground drag; no connection form opens for these drags
+- And: the plain drag from `var.in` onto `var.out` moves `var.in` and opens no form; the Shift-drag opens the form with from `var.in` and to `var.out`; confirming adds one connection, cancelling adds none, and `var.in` has not moved by the Shift-drag
+- And: in edit mode the panel holds one hint line containing "Shift", "drag" and the word for the connection form; outside edit mode there is no hint, and the Shift-drag moves the step and opens no form (as TC-GA-054's outside-edit part)
+
+### TC-GA-216 – The later lines only where an area is empty
+- Verifies: REQ-GA-222 (and keeps REQ-GA-012, REQ-GA-013's empty areas)
+- Given: Firefox at 1280 × 800; the page and the real backend over the fixture's store; the owner logged in; `cp2.multi` opened
+- When: the page is inspected
+- Then: the actions row and the replay part hold no element `[data-later=EDIT]` or `[data-later=REPLAY]` and no text naming EDIT or REPLAY, and the editor and replay controls are there
+- And: the start-with-input part and the search band each hold exactly one line naming RUN and the later search, and no button, field or link
+- And: the graph list, search band, other things, left column, picture, actions row, history and replay row and status bar are each present and visible by their label, as TC-GA-033 asks
+
+### TC-IF-104-36 – Contract: create an empty graph (golden 18)
+- Verifies: REQ-API-105, REQ-API-106, REQ-API-110
+- Given: the golden store of IF-104 v3 on the v4 mock, and on the real backend over files and PostgreSQL; `anna` the owner
+- When: `anna` creates `tester1` (context) and `fresh.wf` (workflow, with a description), reads, lists and asks for the changes of `tester1`, posts `tester1` and `cp2.multi` again, saves `tester1` with a new description and posts it a third time
+- Then: version 1 each; `tester1` has no steps, no connections, `categories` and `relations` `[]`; the list shows kind `context` and zero counts; the record has one `editor` item with no entries and `from_version` `null`
+- And: both repeated posts are 409 `graph_exists` and keep their versions (`cp2.multi` 4, `tester1` 1, then 2 after the save)
+
+### TC-IF-104-37 – Contract: refusals and their order (golden 19)
+- Verifies: REQ-API-107, REQ-API-108
+- Given: as TC-IF-104-36, and `ben` the guest
+- When: `anna` posts the IDs "", "a/b", ".", "..", "x/..", "a b", " ", "ä", one with a NUL, the lone surrogate U+D800 (the JavaScript suite sends it as the JSON escape), 65 times `a` and 123, the kinds `plan`, `nonsense` and 7, the pairs ("..", `plan`) and (`cp2.multi`, `plan`), then the allowed IDs of 64 times `a`, "a..b", "a_b" and "a:b"; `ben` and a request without a session post a good ID (the JavaScript suite adds a foreign `Origin`)
+- Then: the bad IDs are 422 `invalid` with `detail` id; `plan` and `nonsense` are 422 `unknown_kind`; 7 is 422 `invalid` with `detail` kind; the ID is refused before the kind, the kind before an ID in use; `ben` is 403 `not_owner`, no session 401
+- And: nothing is written by a refusal (the list is as before); the four allowed IDs are created as version 1
+
+### TC-IF-104-38 – Contract: the label limit in route 1 (golden 20)
+- Verifies: REQ-API-112
+- Given: as TC-IF-104-36 with the default options
+- When: `anna` and `ben` ask route 1
+- Then: each answer has exactly `user`, `owner` and `limits`, and `limits` is `{"label_chars": 50}`

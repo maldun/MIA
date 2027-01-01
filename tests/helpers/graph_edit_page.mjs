@@ -54,7 +54,7 @@ export async function seededV3Mock(ids = null, { login = true } = {}) {
   return mock;
 }
 
-/** VIEW's recording drawing plus setConnecting and onConnect (page-interface-note.md section 4) and `connect(from, to)`, the owner's drag between two steps */
+/** VIEW's recording drawing plus setConnecting and onConnect (page-interface-note.md section 4) and `connect(from, to, shiftKey)`, the owner's drag between two steps */
 export function connectingDrawing() {
   const rec = recordingDrawing();
   const make = rec.make;
@@ -65,8 +65,9 @@ export function connectingDrawing() {
     setConnecting(on) { rec.connecting = Boolean(on); },
     onConnect(fn) { rec.connectFn = fn; },
   });
-  // as the library: outside connecting mode the drag is a move, and a drag that ends on its own step calls nothing
-  rec.connect = (from, to) => { if (rec.connecting && from !== to) rec.connectFn?.({ from, to }); };
+  // as the library: a drag is a move, unless connecting is on and Shift is held (REQ-GA-219, REQ-GA-220; `shiftKey` defaults to true so that a
+  // caller of the former one-argument form still connects); a drag that ends on its own step calls nothing
+  rec.connect = (from, to, shiftKey = true) => { if (rec.connecting && shiftKey && from !== to) rec.connectFn?.({ from, to }); };
   return rec;
 }
 

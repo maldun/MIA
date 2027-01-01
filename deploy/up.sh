@@ -244,7 +244,12 @@ else
   FILES+=(--profile ollama)
 fi
 case "${1:-}" in
-  rocm|nvidia) FILES+=(-f "compose.$1.yaml"); shift ;;
+  rocm|nvidia)
+    FILES+=(-f "compose.$1.yaml")
+    # HSA_OVERRIDE_GFX_VERSION (environment or .env) only for AMD cards ROCm does not know; unset by default (an empty value means CPU)
+    GFX="$(envval HSA_OVERRIDE_GFX_VERSION "")"
+    if [ "$1" = rocm ] && [ -n "$GFX" ]; then export HSA_OVERRIDE_GFX_VERSION="$GFX"; FILES+=(-f compose.rocm-gfx.yaml); fi
+    shift ;;
 esac
 # the owner's OpenAlex key for the review, only when the podman secret exists (compose.openalex.yaml says how to make it)
 if command -v podman >/dev/null 2>&1 && podman secret exists openalex_key 2>/dev/null; then FILES+=(-f compose.openalex.yaml); fi

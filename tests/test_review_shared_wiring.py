@@ -131,7 +131,10 @@ class FullTextReadsPdfsWithTheSharedReader(unittest.TestCase):
         read = {"sections": [("Introduction", "Why."), ("Conclusion", "Done well.")], "conclusion": "Conclusion", "text": "Introduction\nWhy.\nConclusion\nDone well.", "fallback": "Docling not available: x"}
         seen = []
 
-        def reader(path):
+        configs = []
+
+        def reader(path, timeout=None, config=None):
+            configs.append(config)
             with open(path, "rb") as fp:
                 seen.append(fp.read())
             return read
@@ -142,6 +145,8 @@ class FullTextReadsPdfsWithTheSharedReader(unittest.TestCase):
             out = source({"doi": "10.1/a", "title": "A", "oa_url": "https://oa.example/p.pdf"})
         # Then
         self.assertEqual(seen, [b"%PDF-1.4 x"])
+        # REQ-CTQ-055: the review's own path reads through the app's setup_cfg.json, so the option reaches it
+        self.assertEqual([os.path.basename(c) for c in configs], ["setup_cfg.json"] if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(paper_reader.__file__)), "setup_cfg.json")) else ["setup_cfg.example.json"])
         self.assertEqual([s["name"] for s in out["sections"]], ["Introduction", "Conclusion"])
         self.assertEqual(out["conclusion"], "Done well.")
         self.assertEqual(out["fallback"], "Docling not available: x")

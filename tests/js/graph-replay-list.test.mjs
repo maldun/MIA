@@ -47,16 +47,16 @@ test('api.changes(id) reads route 7 of the graph', async () => {
   assert.deepEqual(urls, [['/api/v2/graphs/a%20b/changes', 'GET']]);
 });
 
-test('the replay part sits in the history row before the lines of later subgoals, which stay as they were', async () => {
-  // Example: [data-area=history-row] > [data-replay], then .later-parts with [data-later=REPLAY] and [data-later=RUN]
+test('the replay part sits in the history row before the line of the start-with-input part, and no REPLAY line is there (A-402)', async () => {
+  // Example: [data-area=history-row] > [data-replay], then .later-parts with [data-later=RUN] only
   // Given the page; When it is built; Then
   const { root } = page();
   const row = root.querySelector('[data-area=history-row]');
   const children = row.childNodes.filter((n) => n.nodeType !== 3);
   const at = (sel) => { const target = row.querySelector(sel); return children.findIndex((c) => c === target || c.contains(target)); };
   assert.ok(row.querySelector('[data-replay]'), 'no [data-replay] in the history row');
-  assert.ok(at('[data-replay]') < at('[data-later=REPLAY]'));
-  assert.equal(row.querySelector('[data-later=REPLAY]').textContent, 'Playing back the record of changes comes with G-V4.REPLAY.');
+  assert.ok(at('[data-replay]') < at('[data-later=RUN]'));
+  assert.equal(root.querySelector('[data-later=REPLAY]'), null);
 });
 
 test('the list follows the version shown while the history is open, and is empty before it opens', async () => {

@@ -1,0 +1,59 @@
+diff --git a/tests/acceptance/contract/test_if_104_v2_graph_api.py b/tests/acceptance/contract/test_if_104_v2_graph_api.py
+index b389d4aa..58cf86a2 100644
+--- a/tests/acceptance/contract/test_if_104_v2_graph_api.py
++++ b/tests/acceptance/contract/test_if_104_v2_graph_api.py
+@@ -475,7 +475,8 @@ class GraphApiV2Contract(unittest.TestCase):
+         self.assertEqual((down["reachable"], down["live_reachable"]), (False, False))
+         # And the graph routes answer 503 store_unreachable
+         self.assertEqual([(e.status, e.code) for e in (listing, reading)], [(503, "store_unreachable")] * 2)
+-        self.assertEqual(api.me(s), {"user": "ben", "owner": False})
++        # me names the account; the key `limits` came with IF-104 v4 (A-409) and is checked by TC-IF-104-38
++        self.assertEqual({k: v for k, v in api.me(s).items() if k != "limits"}, {"user": "ben", "owner": False})
+ 
+     @mark.req("IF-104", "REQ-GA-007")
+     @each_store
+@@ -495,7 +496,7 @@ class GraphApiV2Contract(unittest.TestCase):
+         # And nothing changed; a real login works and names the owner
+         anna = api.login("anna", "pw-anna")
+         self.assertEqual(len(api.versions(anna, "cp2.multi")), 4)
+-        self.assertEqual(api.me(anna), {"user": "anna", "owner": True})
++        self.assertEqual({k: v for k, v in api.me(anna).items() if k != "limits"}, {"user": "anna", "owner": True})
+         self.assertEqual(error_of(lambda: api.login("anna", "wrong")).status, 401)
+ 
+ 
+diff --git a/tests/acceptance/test_view_backend.py b/tests/acceptance/test_view_backend.py
+index 6c67b504..2d1d7bda 100644
+--- a/tests/acceptance/test_view_backend.py
++++ b/tests/acceptance/test_view_backend.py
+@@ -225,7 +225,9 @@ class StoreSetting(unittest.TestCase):
+         out = json.loads(done.stdout.strip().splitlines()[-1])
+         # Then me answers anna as owner and the list holds cp2.multi
+         self.assertEqual(out["login"], 200)
+-        self.assertEqual(out["/api/v2/me"], [200, {"user": "anna", "owner": True}])
++        # the key `limits` came with IF-104 v4 (A-409); the v4 checks name it
++        status, me = out["/api/v2/me"]
++        self.assertEqual([status, {k: v for k, v in me.items() if k != "limits"}], [200, {"user": "anna", "owner": True}])
+         self.assertEqual(out["/api/v2/graphs"][0], 200, out["/api/v2/graphs"])
+         self.assertIn("cp2.multi", [g["id"] for g in out["/api/v2/graphs"][1]])
+         # And the v1 route answers as before
+diff --git a/tests/test_graph_web_characterization.py b/tests/test_graph_web_characterization.py
+index 259b7664..194cc18d 100644
+--- a/tests/test_graph_web_characterization.py
++++ b/tests/test_graph_web_characterization.py
+@@ -192,12 +192,12 @@ def v1_routes(world):
+ 
+ SCENARIOS = {f.__name__: f for f in (everyone_reads, refused_writes, owner_edits, store_down, with_a_copy, builder, v1_routes)}
+ 
+-# taken from the code of commit 3610444c, before the move
++# taken from the code of commit 3610444c, before the move; route 1 gained the key `limits` (A-409), which changes the three digests that read it
+ EXPECTED = {
+-    "everyone_reads": "35623ec7a1cbdab7",
++    "everyone_reads": "2936325865a53bde",
+     "refused_writes": "f30b2cfb20d1a968",
+-    "owner_edits": "475e922e267dda2f",
+-    "store_down": "c26f975f16a46095",
++    "owner_edits": "75fbc84689d14ffb",
++    "store_down": "cd646514e6ecca12",
+     "with_a_copy": "43c0034c333b2ad5",
+     "builder": "7bc8bbc8203d9139",
+     "v1_routes": "048bdb7e80503e46",

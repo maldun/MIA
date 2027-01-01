@@ -21,5 +21,5 @@ networkx==3.7
 pypdf==7.2.0                # PDF text for the context-graph builder (G-V4.BUILDER, D-525 (8))
 # the core (D-1032, D-1037): the source archive of one commit of https://github.com/maldun/MIA-Kokoro; a move to another commit is recorded in
 # specs/mia/core-version.md (tools/check_core_version.py)
-mia-kokoro @ https://github.com/maldun/MIA-Kokoro/archive/7cf20eb60fd5ec8cb02b7af4237b2aab68525441.tar.gz
+mia-kokoro @ https://github.com/maldun/MIA-Kokoro/archive/ef8d8a7ae82d8e8296318c75d43f41cd1be60c04.tar.gz
 setuptools==84.2.1          # build backend of the core's archive (D-1036); in the lock so the image builds it with a hashed version

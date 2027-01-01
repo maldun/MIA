@@ -1,0 +1,6 @@
+# Only for AMD cards that ROCm does not know: deploy/up.sh rocm adds this file when HSA_OVERRIDE_GFX_VERSION is set (environment or .env).
+# Left out by default: Ollama's ROCm image has native libraries for the RX 7000 cards, and an empty value makes Ollama fall back to the CPU.
+services:
+  ollama:
+    environment:
+      HSA_OVERRIDE_GFX_VERSION: ${HSA_OVERRIDE_GFX_VERSION}

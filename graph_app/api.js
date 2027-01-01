@@ -33,6 +33,8 @@ export function httpApi(fetchFn, base = '/api/v2') {
     saveArrangement: (id, positions) => send('PUT', `${graph(id)}/arrangement`, { positions }),
     /** a step copied into another graph (route 14, REQ-GA-149): one request, the version shown */
     copyStep: (id, { step, target, name, version }) => send('POST', `${graph(id)}/copy-step`, { step, target, name, version }),
+    /** a new, empty graph (route 15, REQ-GA-213); a description only when one was typed */
+    createGraph: ({ id, kind, description }) => send('POST', '/graphs', description ? { id, kind, description } : { id, kind }),
     restore: (id, version, reason) => send('POST', `${graph(id)}/restore`, { version, reason }),
     /** the record of changes of a graph, oldest first (who confirmed an item, REQ-GA-206) */
     changes: (id) => get(`${graph(id)}/changes`),
