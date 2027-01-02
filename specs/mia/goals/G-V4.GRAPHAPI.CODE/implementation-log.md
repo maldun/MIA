@@ -165,6 +165,12 @@ Built by the agent `mia-implementer` on the core branch after the merge of the c
 
 - **F-14 (small, open, for Verify):** route 16 takes no version or fingerprint, so a change stored between the page's second read and the call is trusted unseen; with a read copy that is behind, the page cannot notice the change at all. Only the owner can change a graph. A closed solution needs `expected_version` in IF-104 (an amendment).
 
+## T-06: Red-team cases, smoke (2027-01-02, open until the owner's smoke run)
+- The checks behind RT-035 to RT-040 (TC-CODE-005, 015+016, 012, 002+017, 009, 013) are green with core `90858f7`.
+- SMOKE-CODE-001 is drafted as A-424. Green on this host from the patch; red with the trust check switched off and with a sandbox that runs the code unprotected; exit 2 without a sandbox.
+- Two differences from the wording of `test-spec.md`: it uses a throw-away files store, not the stack's backend, so MIA's own stores are not touched; Core's status of the failed run is `error` (the graph runner says `failed ['C1']`), as in TC-CODE-012. Its `/etc/passwd` step is stopped by the check of the code text; the contained space itself is tested in the core's `tests/test_sandbox.py` (D-741).
+- Open: install A-424, the owner's run, the status lines of `threat-model.md` (people). TD-95 closes at the merge.
+
 ## Plan amendments
 | ID | Status | What |
 |---|---|---|
@@ -173,6 +179,7 @@ Built by the agent `mia-implementer` on the core branch after the merge of the c
 | A-421 | installed 2027-01-01, approved by maldun, commit `a39a5ee4` | record side of TC-CODE-016 through `Core` (new `test_code_step_record.py`); IF-203 v6: the answer of `run_check` has `ran`, with mock and suite (D-746) |
 | A-422 | installed 2027-01-01, approved by maldun, commit `ca5bc1f9`; joint table ticked by the owner | F-8 (D-747): routes 18 and 19 of IF-104 v5 with golden 24 (TC-IF-104-042), the code tool's entry at MIA's start (TC-CODE-022), the page action (TC-CODE-023); REQ-CODE-021 to 023 |
 | A-423 | installed 2027-01-01, approved by maldun, commits `0aafa354`, `beea6837`; joint table ticked by the owner | F-10 (D-748): TC-CODE-019 also checks the sync and the library export, trust shows with a read copy (TC-CODE-024); REQ-CODE-019 (criterion), REQ-CODE-024 |
+| A-424 | proposed 2027-01-02 | SMOKE-CODE-001: new `tests/smoke/smoke_code.py` (T-06) |
 
 ## The core pin (2027-01-02, D-749)
 
