@@ -11,6 +11,7 @@ Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-workt
 | T-03 The check before the run and the run record | core done; A-421 installed | core `52ae1d5` (local) | TC-CODE-005 to 009, 013, 015, 016 (runner side); on a copy with A-421: TC-CODE-016 record side, TC-IF-203-024, 025 (real side); core `tests/test_code_step_record.py` (6), `tests/test_code_tool.py` (18) | F-7 closed, F-8, F-9 |
 | T-04 The trust route, the mark and the stored reason | done | core `0337ce2`, `279ce50` (local); MIA `f0808e42` | TC-IF-104-039 to 042 (real side, files and PostgreSQL), TC-CODE-017, 019 to 022, 024; core `tests/test_step_trust_routes.py` (14), MIA `tests/test_graph_store_transfer.py` (class `Trust`, 3) | F-8 and F-10 closed, F-11 to F-13 |
 | T-05 The page action | done | MIA: this commit | TC-CODE-018, 023; own `tests/js/graph-viewer-trust.test.mjs` (7) | F-14 |
+| T-06 Red-team cases, smoke | done; status lines of `threat-model.md` are people's | `f40f5405` (A-424) | RT-035 to 040 by TC-CODE-005, 015+016, 012, 002+017, 009, 013; SMOKE-CODE-001 (owner's run) | F-15 |
 
 ## T-01: Step trust records and services (2026-12-30)
 
@@ -165,12 +166,12 @@ Built by the agent `mia-implementer` on the core branch after the merge of the c
 
 - **F-14 (small, open, for Verify):** route 16 takes no version or fingerprint, so a change stored between the page's second read and the call is trusted unseen; with a read copy that is behind, the page cannot notice the change at all. Only the owner can change a graph. A closed solution needs `expected_version` in IF-104 (an amendment).
 
-## T-06: Red-team cases, smoke (2027-01-02, open until the owner's smoke run)
+## T-06: Red-team cases, smoke (2027-01-02)
 - The checks behind RT-035 to RT-040 (TC-CODE-005, 015+016, 012, 002+017, 009, 013) are green with core `90858f7`.
-- SMOKE-CODE-001 is drafted as A-424. Green on this host from the patch; red with the trust check switched off and with a sandbox that runs the code unprotected; exit 2 without a sandbox.
+- **SMOKE-CODE-001 run by the owner on their host, 2027-01-02, with core `90858f7`: green, all five parts.** Written as A-424; before the install green from the patch; red with the trust check switched off and with a sandbox that runs the code unprotected; exit 2 without a sandbox.
 - Two differences from the wording of `test-spec.md`: it uses a throw-away files store, not the stack's backend, so MIA's own stores are not touched; Core's status of the failed run is `error` (the graph runner says `failed ['C1']`), as in TC-CODE-012. Its `/etc/passwd` step is stopped by the check of the code text; the contained space itself is tested in the core's `tests/test_sandbox.py` (D-741).
 - **F-15 (open, for Verify):** `agent_check.py` still shows 12 errors for THR-013, which the plan wants gone. Six (REQ-CODE not in `requirements.md`) clear at the merge. Six (RT-035 to 040 not tagged in a suite) stay: the tool looks only into the eval suites, and the threat model says that these are deterministic tests and not suite cases. Proposal: accept the six in the verification report.
-- Open: install A-424, the owner's run, the status lines of `threat-model.md` (people). TD-95 closes at the merge.
+- Open: the status lines of `threat-model.md` (people). TD-95 closes at the merge.
 
 ## Plan amendments
 | ID | Status | What |
@@ -180,7 +181,7 @@ Built by the agent `mia-implementer` on the core branch after the merge of the c
 | A-421 | installed 2027-01-01, approved by maldun, commit `a39a5ee4` | record side of TC-CODE-016 through `Core` (new `test_code_step_record.py`); IF-203 v6: the answer of `run_check` has `ran`, with mock and suite (D-746) |
 | A-422 | installed 2027-01-01, approved by maldun, commit `ca5bc1f9`; joint table ticked by the owner | F-8 (D-747): routes 18 and 19 of IF-104 v5 with golden 24 (TC-IF-104-042), the code tool's entry at MIA's start (TC-CODE-022), the page action (TC-CODE-023); REQ-CODE-021 to 023 |
 | A-423 | installed 2027-01-01, approved by maldun, commits `0aafa354`, `beea6837`; joint table ticked by the owner | F-10 (D-748): TC-CODE-019 also checks the sync and the library export, trust shows with a read copy (TC-CODE-024); REQ-CODE-019 (criterion), REQ-CODE-024 |
-| A-424 | proposed 2027-01-02 | SMOKE-CODE-001: new `tests/smoke/smoke_code.py` (T-06) |
+| A-424 | installed 2027-01-02, approved by maldun, commit `f40f5405` | SMOKE-CODE-001: new `tests/smoke/smoke_code.py` (T-06) |
 
 ## The core pin (2027-01-02, D-749)
 
