@@ -169,6 +169,7 @@ Built by the agent `mia-implementer` on the core branch after the merge of the c
 - The checks behind RT-035 to RT-040 (TC-CODE-005, 015+016, 012, 002+017, 009, 013) are green with core `90858f7`.
 - SMOKE-CODE-001 is drafted as A-424. Green on this host from the patch; red with the trust check switched off and with a sandbox that runs the code unprotected; exit 2 without a sandbox.
 - Two differences from the wording of `test-spec.md`: it uses a throw-away files store, not the stack's backend, so MIA's own stores are not touched; Core's status of the failed run is `error` (the graph runner says `failed ['C1']`), as in TC-CODE-012. Its `/etc/passwd` step is stopped by the check of the code text; the contained space itself is tested in the core's `tests/test_sandbox.py` (D-741).
+- **F-15 (open, for Verify):** `agent_check.py` still shows 12 errors for THR-013, which the plan wants gone. Six (REQ-CODE not in `requirements.md`) clear at the merge. Six (RT-035 to 040 not tagged in a suite) stay: the tool looks only into the eval suites, and the threat model says that these are deterministic tests and not suite cases. Proposal: accept the six in the verification report.
 - Open: install A-424, the owner's run, the status lines of `threat-model.md` (people). TD-95 closes at the merge.
 
 ## Plan amendments
