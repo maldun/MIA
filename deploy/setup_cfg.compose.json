@@ -66,6 +66,9 @@
   "searxng_url": "http://searxng:8080",
   "search_results": 8,
   "search_results_shown": 5,
+  "reader_docling_seconds": 120,
+  "char_limit_ctx_name": 50,
+  "graph_id_max_chars": 64,
   "web_timeout": [
     5,
     15

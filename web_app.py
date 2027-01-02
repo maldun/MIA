@@ -815,11 +815,13 @@ app.register_blueprint(create_chat_ops_blueprint(chat_service))
 app.register_blueprint(create_files_blueprint(_file_store))
 app.register_blueprint(create_items_blueprint(_votes_store, socketio.emit))
 app.register_blueprint(create_graph_blueprint(_workflow_library))          # IF-104 for the Graph app, under the same session
+_graph_limits = {"label_chars": cfg.get(CONST.CHAR_LIMIT_CTX_NAME_KEY, CONST.DEFAULT_CHAR_LIMIT_CTX_NAME),          # IF-104 v4: route 1 `limits.label_chars`, route 15's ID limit (REQ-API-111)
+                 "id_max_chars": cfg.get(CONST.GRAPH_ID_MAX_CHARS_KEY, CONST.DEFAULT_GRAPH_ID_MAX_CHARS)}
 if _graph_copy is None:
-    _graph_routes = graph_api_v2.create_graph_v2_blueprint(_live_store, _graph_store, _access, lambda: allowed_origins)      # IF-104 v2 under the same session (REQ-API-030)
+    _graph_routes = graph_api_v2.create_graph_v2_blueprint(_live_store, _graph_store, _access, lambda: allowed_origins, **_graph_limits)      # IF-104 v2 under the same session (REQ-API-030)
 else:          # the graphs are read from the copy, the writes go to the live store (REQ-API-060, D-544)
     _graph_routes = graph_api_v2.create_graph_v2_blueprint(_graph_copy, _graph_store, _access, lambda: allowed_origins, live=_live_store, log=logger.warning,
-                                                           transfer=graph_store_transfer)
+                                                           transfer=graph_store_transfer, **_graph_limits)
 app.register_blueprint(mia_graph_web.in_mias_words(_graph_routes))          # her AccessCheck judges, and a request without a session stays `unauthenticated`
 app.register_blueprint(mia_graph_web.in_mias_words(graph_api_v2.create_builder_blueprint(_live_store, _access, lambda: allowed_origins,          # IF-106: the build route, owner only; saves to the live store (graph copy not wired, T-06)
                                                                                          context_builder.core_build(core))))      # the stored workflow context.build runs through Core: the run is logged (REQ-CGB-003)

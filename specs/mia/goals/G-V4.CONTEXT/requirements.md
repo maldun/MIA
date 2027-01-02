@@ -387,7 +387,7 @@
 - Acceptance criterion: with a table giving `topic` an ellipse and `claim` a box, the steps of `ctx.lookup` are drawn so; a step of the category `person`, not in the table, gets the default look and the label `person` (exact)
 - Verified by: TC-GA-048
 - Status: Approved
-- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28
+- History: G-V4.CONTEXT Plan step 1b, 2026-11-28, new (basis: prototype round 06, finding 9); Approved in batch in Emacs on 2026-11-28; refined by REQ-GA-215 and REQ-GA-216 (G-V4.CTXQUALITY, FB-027; amendment A-403): the label is the item's name over the category's name, the state is not in it; an item without a name shows its title (A-348)
 
 ### REQ-GA-053 – The legend of a context graph
 - Level: low   Subject: GraphApp

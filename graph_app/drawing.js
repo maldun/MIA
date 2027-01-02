@@ -2,8 +2,8 @@
 // (`window.graphViewTest`, TR-VIEW-010, 013). Colours and the font come from the design tokens as the browser resolves them (REQ-GA-016);
 // one fixed seed and solver settle a graph the same way on every opening (REQ-GA-031); a dropped step is held where it was dropped (REQ-GA-032).
 // The solver is off once the picture has settled, so a step stays where it is without `fixed`: a step handed with `fixed` (a saved place) is
-// released then and a dropped step is never fixed, so both can be dragged again (REQ-GA-064, D-670). In edit mode a drag from one step to
-// another is a connection (G-V4.EDIT page-interface-note.md section 4).
+// released then and a dropped step is never fixed, so both can be dragged again (REQ-GA-064, D-670). A drag moves the step or the view in every
+// mode (REQ-GA-219); in edit mode a drag with Shift held from one step to another is a connection and moves nothing (REQ-GA-220).
 import { layered } from './arrangement.js';
 import { THEME_CHANGED } from './theme.js';
 
@@ -83,7 +83,7 @@ function visNode(n, t) {
   const dashed = n.missing || n.change === 'removed';
   const proposed = n.shapeProperties?.borderDashes === true;      // an item still to confirm (REQ-GA-200): dashed, but in its category's colour, not the danger colour
   const node = { id: n.id, label: n.label, font: { color: n.missing ? t.muted : t.text, face: t.font, multi: false },
-    color: { background: t.fill, border: n.change ? t.marks[n.change] : untrusted ? t.danger : t.border, highlight: { background: t.fill, border: t.accent } },
+    color: { background: t.fill, border: n.change ? t.marks[n.change] : untrusted ? t.danger : t.border, highlight: { background: t.fill, border: t.accent }, hover: { background: t.fill, border: t.accent } },
     shapeProperties: { borderDashes: dashed || proposed ? [4, 3] : false }, borderWidth: n.change ? 3 : untrusted ? 2 : 1, borderWidthSelected: 3, margin: 10 };
   categoryColour(node, n, t);
   if (n.shape === 'hexagon') Object.assign(node, { shape: 'custom', ctxRenderer: hexagon(t, { dashed, untrusted }, n.change) });
@@ -91,6 +91,33 @@ function visNode(n, t) {
   for (const key of ['x', 'y', 'level']) if (n[key] !== undefined) node[key] = n[key];
   if (n.fixed) node.fixed = true;
   return node;
+}
+
+/** vis-network keeps a drag with Shift for its selection box and reports no dragStart, so on a gesture that begins on a step it is handed
+ *  events without Shift; from empty ground it gets the Shift of the start throughout, so only the Shift at the start counts (REQ-GA-220).
+ *  `begin(step, shift)` and `end(cancelled)` tell the drawing about the gesture; the move and up events are heard on the window, so also outside the picture */
+function watchGesture(container, win, network, begin, end) {
+  let seen = null;      // the Shift the library is to read for the gesture that is running
+  const mask = (event) => { Object.defineProperty(event, 'shiftKey', { value: seen }); };
+  const listen = (target, name, fn) => target.addEventListener?.(name, fn, true);       // capture: before the library's own listeners
+  listen(container, 'pointerdown', (event) => {
+    if (event.isPrimary === false) return;
+    const box = container.getBoundingClientRect();
+    const step = network.getNodeAt({ x: event.clientX - box.left, y: event.clientY - box.top });
+    const shift = event.shiftKey;
+    seen = shift && step === undefined;
+    begin(step, shift);
+    mask(event);
+  });
+  listen(win, 'pointermove', (event) => { if (seen !== null) mask(event); });
+  for (const name of ['pointerup', 'pointercancel']) {
+    listen(win, name, (event) => {
+      if (seen === null) return;
+      mask(event);
+      seen = null;
+      end(name === 'pointercancel');
+    });
+  }
 }
 
 /** start places for the solver: the steps without a place begin in their layer, left to right, so a workflow settles reading from left to
@@ -106,11 +133,12 @@ function startPlaces(nodes, edges) {
   });
 }
 
-/** a connection as vis-network takes it; one marked by the replay part is wide, in its mark's colour, and carries its word as label
- *  (G-V4.REPLAY section 2, REQ-GA-116) */
+/** a connection as vis-network takes it, with its label if it has one (REQ-GA-217); one marked by the replay part is wide, in its mark's
+ *  colour, and its label is the mark's word (G-V4.REPLAY section 2, REQ-GA-116) */
 function visEdge(e, t) {
   const edge = { id: e.id, from: e.from, to: e.to, dashes: Boolean(e.dashes) || e.change === 'removed', width: e.change ? 3 : 1 };
-  if (e.change) Object.assign(edge, { label: e.label, color: { color: t.marks[e.change], highlight: t.marks[e.change] } });
+  if (e.label) edge.label = e.label;
+  if (e.change) edge.color = { color: t.marks[e.change], highlight: t.marks[e.change] };
   return edge;
 }
 
@@ -120,7 +148,8 @@ function visOptions(o, t) {
     layout: { randomSeed: o.seed, improvedLayout: true, hierarchical: layered ? { enabled: true, direction: 'LR', sortMethod: 'directed', levelSeparation: 220 } : { enabled: false } },
     physics: { enabled: o.physics && !layered, solver: o.solver, stabilization: { enabled: true, iterations: 400, fit: true },
       barnesHut: { gravitationalConstant: -2500, springLength: 140, avoidOverlap: 0.6 } },
-    edges: { arrows: { to: { enabled: true } }, smooth: SMOOTH[o.edges] ?? SMOOTH.rounded, color: { color: t.muted, highlight: t.accent }, font: { color: t.muted, face: t.font } },
+    edges: { arrows: { to: { enabled: true } }, smooth: SMOOTH[o.edges] ?? SMOOTH.rounded, color: { color: t.muted, highlight: t.accent },
+      font: { color: t.muted, face: t.font, strokeColor: t.fill } },      // the halo in a token: the library's white one hides a label in the dark
     interaction: { hover: true, keyboard: false, selectConnectedEdges: false, multiselect: true },
   };
 }
@@ -138,10 +167,21 @@ export function visDrawing(container, vis, win = globalThis) {
   let connect = () => {};
   let connecting = false;
   let connectFrom = null;
+  let shiftDrag = false;    // the drag under way began with Shift held
   let held = new Set();     // the steps with a saved or dropped place: fixed only while the solver runs (REQ-GA-032, 064)
   const hook = { settled: false };
 
   const hold = (on) => nodes.update([...held].filter((id) => nodes.get(id)).map((id) => ({ id, fixed: on })));
+  const movable = (on) => network.setOptions({ interaction: { dragNodes: on, dragView: on } });
+  let frozen = false;       // a connecting drag moves neither the step nor the view (REQ-GA-220)
+  const freeze = (on) => { if (on !== frozen) { frozen = on; movable(!on); } };
+  watchGesture(container, win, network, (step, shift) => {
+    shiftDrag = shift;
+    freeze(connecting && shift && step !== undefined);
+  }, (cancelled) => {
+    if (cancelled) shiftDrag = false;
+    freeze(false);
+  });
   const settle = () => {
     hook.settled = true;
     network.setOptions({ physics: { enabled: false } });      // still from here on: a settled graph keeps its places (REQ-GA-031, 032)
@@ -149,9 +189,14 @@ export function visDrawing(container, vis, win = globalThis) {
     stabilized();
   };
   network.on('stabilizationIterationsDone', settle);
-  network.on('dragStart', ({ pointer }) => { connectFrom = connecting ? network.getNodeAt(pointer.DOM) ?? null : null; });
+  network.on('dragStart', ({ pointer, event }) => {
+    shiftDrag ||= Boolean(event?.srcEvent?.shiftKey);
+    connectFrom = network.getNodeAt(pointer.DOM) ?? null;
+  });
   network.on('dragEnd', ({ nodes: dragged, pointer }) => {
-    if (connecting) {
+    const linking = connecting && shiftDrag;
+    shiftDrag = false;
+    if (linking) {
       const to = network.getNodeAt(pointer.DOM);
       if (connectFrom !== null && to !== undefined && to !== connectFrom) connect({ from: connectFrom, to });
       connectFrom = null;
@@ -218,10 +263,11 @@ export function visDrawing(container, vis, win = globalThis) {
     onStabilized(fn) { stabilized = fn; },
     /** the owner's click in the picture: {step}, {connection} or {} for empty space (added to section 3 in T-12, see the log) */
     onSelect(fn) { select = fn; },
-    /** edit mode: a drag from one step to another is a connection, not a move, and the view stays still (page-interface-note.md section 4) */
+    /** edit mode: a Shift-drag from one step to another is a connection and moves nothing (REQ-GA-220); a plain drag moves the step or the
+     *  view as outside edit mode (REQ-GA-219) */
     setConnecting(on) {
       connecting = Boolean(on);
-      network.setOptions({ interaction: { dragNodes: !connecting, dragView: !connecting } });
+      movable(true);
     },
     /** the steps selected in the picture, as the editor's selection (REQ-GA-201) */
     selectSteps(ids) { network.selectNodes(ids.filter((id) => nodes.get(id))); },

@@ -19,15 +19,15 @@ const RECORDS = [{ version: 1, kind: 'before_the_record', author: 'anna', time: 
   { version: 2, kind: 'editor', from_version: 1, author: 'anna', time: 't2', entries: ENTRIES }];
 
 /** the viewer and the replay part over a stand-in api and a drawing that records what it is handed */
-function page() {
+function page({ first = V1, second = V2, records = RECORDS } = {}) {
   const doc = installDocument();
   const root = doc.createElement('div');
   doc.body.append(root);
   const shows = [];
   const api = { me: async () => ({}), store: async () => ({ store: 'files', reachable: true }), listGraphs: async () => [{ id: 'g', description: '' }],
-    readGraph: async (id, n) => ({ graph: structuredClone((n ?? 2) === 1 ? V1 : V2), version: n ?? 2, current: 2, author: 'anna', time: 't', problems: [], steps: {} }),
+    readGraph: async (id, n) => ({ graph: structuredClone((n ?? 2) === 1 ? first : second), version: n ?? 2, current: 2, author: 'anna', time: 't', problems: [], steps: {} }),
     readArrangement: async () => ({ positions: null }), versions: async () => [1, 2].map((v) => ({ version: v, author: 'anna', time: `t${v}` })),
-    changes: async () => structuredClone(RECORDS) };
+    changes: async () => structuredClone(records) };
   const makeDrawing = () => ({ show(data) { shows.push(structuredClone(data)); }, setOptions() {}, positions: () => ({}), onDragEnd() {}, onSelect() {},
     setConnecting() {}, onConnect() {} });
   const viewer = createViewer({ document: doc, root, api, storage: null, makeDrawing });
@@ -35,8 +35,8 @@ function page() {
   return { root, viewer, replay, api, last: () => shows.at(-1) };
 }
 async function settle() { for (let i = 0; i < 20; i += 1) await flush(); }
-async function started() {
-  const p = page();
+async function started(graphs) {
+  const p = page(graphs);
   await p.viewer.start();
   await p.viewer.open('g');
   await p.viewer.openHistory();
@@ -147,4 +147,19 @@ test('a refused route 4 at Start leaves the record shown and the page working (t
   p.root.querySelector('#replay-start').click();
   await settle();
   assert.deepEqual([p.replay.state().mode, p.replay.state().graph], ['record', null]);
+});
+
+test('REQ-GA-217: a playback of a context graph keeps the relations; a changed connection has its change word after the relation', async () => {
+  // Example: e1 "leads", e2 "helps" becomes "blocks" -> start: leads, helps; after the step: leads, "blocks · changed" (Verify S1b F-03, F-13)
+  const ITEM = (id) => ({ id, data: { type: 'item', name: id } });
+  const link = (id, relation) => ({ id, from: 'a', to: 'b', data: { relation } });
+  const graph = (relation) => ({ id: 'g', kind: 'context', description: '', nodes: [ITEM('a'), ITEM('b')], edges: [link('e1', 'leads'), link('e2', relation)] });
+  const { id: target, ...before } = link('e2', 'helps');
+  const { id: _, ...after } = link('e2', 'blocks');
+  const records = [RECORDS[0], { ...RECORDS[1], entries: [{ n: 1, op: 'change_connection', target, before, after, reason: null }] }];
+  const { last, press } = await started({ first: graph('helps'), second: graph('blocks'), records });
+  const labels = () => Object.fromEntries(last().edges.map((e) => [e.id, e.label]));
+  assert.deepEqual(labels(), { e1: 'leads', e2: 'helps' });
+  await press('#replay-forward');
+  assert.deepEqual(labels(), { e1: 'leads', e2: 'blocks · changed' });
 });

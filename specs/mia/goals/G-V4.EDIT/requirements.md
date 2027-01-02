@@ -245,8 +245,8 @@
 - Verification method: Test
 - Acceptance criterion: in Firefox, dragging from `var.in` to `var.out` of `cp2.multi` in edit mode opens the connection form with from `var.in` and to `var.out`; confirming it adds one connection `var.in`→`var.out` to the working copy; cancelling adds nothing; outside edit mode the same drag moves the step and opens no form (exact)
 - Verified by: TC-GA-054
-- Status: Approved
-- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-617); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28
+- Status: Superseded
+- History: G-V4.EDIT Plan step 1b, 2026-11-28, new (D-617); accepted by group EC (D-626), Status for the owner to set; Approved in batch in Emacs on 2026-11-28; superseded by REQ-GA-219 and REQ-GA-220 (G-V4.CTXQUALITY, FB-029; amendment A-401): a plain drag moves, a Shift-drag connects; Status for the owner to set
 
 ### REQ-GA-060 – Connect through the form
 - Level: low   Subject: GraphApp

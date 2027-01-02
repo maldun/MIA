@@ -22,7 +22,8 @@ PART = {"MiaSystem": "mia", "WebFrontEnd": "mia.frontEnd", "WebApplication": "mi
         "KokoroCore": "mia.kokoro", "KokoroGraphWebPart": "mia.kokoro.graphWeb"}
 # Goals may name the subject in glossary words (G-V4.GRAPHAPI.CODE); the model needs the part (D-736 questionnaire, 2026-12-29)
 WORDS = {"Workflow management": "TaskRuntime", "Pipeline runner": "TaskRuntime", "Tools and sandbox": "TaskRuntime",
-         "API and accounts": "WebApplication", "Graph app": "GraphApp", "Graph tables": "Persistence"}
+         "API and accounts": "WebApplication", "Graph app": "GraphApp", "Graph tables": "Persistence",
+         "BackendGraphApi": "WebApplication"}  # the graph routes, as in REQ-API-020 to 104 (S1b of G-V4.CTXQUALITY)
 HOW = {"test": "test", "measurement": "measurement", "inspection": "inspection", "demonstration": "demonstration"}
 
 

@@ -8,7 +8,7 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 #app { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); grid-template-rows: auto 11rem minmax(0, 1fr) auto auto auto auto;
   grid-template-areas: "list band" "list picture" "left picture" "left actions" "left msg" "history history" "status status";
   gap: var(--space-3); height: 100vh; padding: var(--space-3); box-sizing: border-box; }
-.graph-list { grid-area: list; display: flex; flex-direction: column; min-height: 0; contain: size; }      /* its entries scroll; it does not stretch the band's row */
+.graph-list { grid-area: list; position: relative; display: flex; flex-direction: column; min-height: 0; contain: size; }      /* its entries scroll; it does not stretch the band's row */
 .band { grid-area: band; display: flex; gap: var(--space-3); min-width: 0; }
 .left-column { grid-area: left; }
 .picture { grid-area: picture; }
@@ -19,7 +19,7 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .search-band { flex: 1 1 auto; }
 .other-things { flex: 0 1 auto; }
 .band .search-band h2, .area.actions-row h2 { display: inline; margin: 0 var(--space-2) 0 0; }
-.search-band .later, .actions-row .later { display: inline; }
+.search-band .later { display: inline; }
 .area { background: var(--glass-solid); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3); min-width: 0; }
 .area h2 { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); }
 .graph-entries { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 0; overflow: auto; font-size: var(--text-sm); }
@@ -56,7 +56,7 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .history-row button { font: inherit; font-size: var(--text-sm); color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); }
 .history-row button[disabled] { color: var(--text-muted); }
 .left-column { display: flex; flex-direction: column; overflow: hidden; }
-.selection { flex: 1 1 0; min-height: 4rem; overflow: auto; }
+.selection { flex: 1 1 0; min-height: 5rem; overflow: auto; }      /* room for the heading, ID and State at 1280 x 800 (REQ-GA-216, 218) */
 .left-column > h3 { flex: none; }
 .step-list { flex: 0 1 auto; min-height: 3rem; max-height: 10rem; overflow: auto; }
 
@@ -120,3 +120,16 @@ body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 
 .status-band { grid-area: msg; margin: 0; font-size: var(--text-sm); color: var(--text); overflow-wrap: anywhere; }
 .status-band:empty { margin-top: calc(-1 * var(--space-3)); }
 .band-line { margin: 0; }
+/* New graph (G-V4.CTXQUALITY, REQ-GA-212, 213): the button beside the list's heading and its form over what lies below, so the low list is not
+   squeezed; a long refusal scrolls inside the form */
+.new-graph { position: absolute; top: var(--space-2); right: var(--space-2); }
+.new-graph-form { position: absolute; z-index: 10; top: 100%; right: 0; box-sizing: border-box; width: 15rem; max-height: calc(100vh - 8rem); overflow: auto;
+  display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); font-size: var(--text-sm); background: var(--glass-solid);
+  border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow); }
+.new-graph-form[hidden] { display: none; }
+.new-graph-form label { display: flex; flex-direction: column; gap: 2px; }
+.new-graph-form .edit-message:empty { display: none; }
+.new-graph button, .new-graph input, .new-graph select { font: inherit; font-size: var(--text-sm); color: var(--text); background: var(--field); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); }
+.new-graph input, .new-graph select { box-sizing: border-box; width: 100%; }
+.new-graph button[disabled] { color: var(--text-muted); }

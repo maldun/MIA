@@ -2,6 +2,7 @@
 Complexity 2: an in-memory fake. It does not model transactions across tables, concurrent writers, backup or restore, and it refuses delete for
 the graph tables only (the real layer follows the table definitions of IF-301 and IF-302). A delete is told to the subscribers with version None (A-59)."""
 import copy
+from urllib.parse import quote
 
 try:
     from .errors import StorageError
@@ -16,8 +17,11 @@ CATEGORIES = ("answer_quality", "reactions", "character_behaviour", "service")  
 VALIDATED = ("workflows",)                       # graph rules are checked on write (TB-edit, second line of defence)
 
 
+MAX_QUOTED_ID = 250                               # IF-102 v12 (A-413): the percent-encoded id and ".json" are a file name of at most 255 bytes
+
+
 def _unstorable(record_id, doc):
-    """What IF-102 v3 refuses with invalid/schema (A-65): an id that is not text, a NUL character in a text, a number that is not finite."""
+    """What IF-102 v3 refuses with invalid/schema (A-65): an id that is not text, a NUL character or (v11, A-412) a lone surrogate in a text, a number that is not finite."""
     if not isinstance(record_id, str):
         return "an id that is not text"
     stack = [record_id, doc]
@@ -25,6 +29,8 @@ def _unstorable(record_id, doc):
         value = stack.pop()
         if isinstance(value, str) and "\x00" in value:
             return "a NUL character"
+        if isinstance(value, str) and any("\ud800" <= c <= "\udfff" for c in value):
+            return "a lone surrogate"
         if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
             return "a number that is not finite"
         if isinstance(value, dict):
@@ -32,6 +38,8 @@ def _unstorable(record_id, doc):
             stack.extend(value.values())
         elif isinstance(value, (list, tuple)):
             stack.extend(value)
+    if len(quote(record_id, safe="")) > MAX_QUOTED_ID:
+        return "an id too long"
     return None
 
 

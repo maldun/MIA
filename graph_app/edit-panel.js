@@ -4,6 +4,9 @@
 // rewritten test-first.
 import { fieldText, fieldValue, groupProblem, otherFields, withOtherFields, choiceOptions } from './edit-model.js';
 
+/** a broken rule in words: its name, its text and the parts it names */
+export const ruleText = (r) => `${r.rule}: ${r.text} (${(r.parts ?? []).join(', ')})`;
+
 /** an option of a select; its value is set as the property, which the browser reflects into the attribute */
 export function option(el, value, text) {
   const o = el('option', {}, text);

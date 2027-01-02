@@ -46,6 +46,7 @@ class FreshCheckout(unittest.TestCase):
         shutil.copy(os.path.join(REPO, "deploy", "up.sh"), os.path.join(root, "deploy"))
         shutil.copy(os.path.join(REPO, "deploy", "setup_cfg.compose.json"), os.path.join(root, "deploy"))
         shutil.copy(os.path.join(REPO, "config.py"), root)
+        shutil.copy(os.path.join(REPO, "config_constants.py"), root)
         self.env_file = os.path.join(root, "deploy", ".env")
         for name, text in (("podman", PODMAN_STUB), ("compose", COMPOSE_STUB), ("curl", CURL_STUB)):
             path = os.path.join(root, "bin", name)

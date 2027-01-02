@@ -2,7 +2,7 @@
 
 Goal: G-V4.GRAPHAPI.CODE   Line of work: goal/v4.graphapi.code   Supervision: supervised
 
-Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-worktrees/code-step-trust`, branch `goal/v4.graphapi.code` of MIA-Kokoro, on this line's pin `7cf20eb` (D-733). Since 2027-01-02 MIA pins the core at `279ce50` (D-749, approved 2027-01-01); the shared venv keeps its older core until the owner moves it, and with it the CODE checks stay red.
+Core changes are made in the worktree `/home/maldun/prog/Python/MIA-Kokoro-worktrees/code-step-trust`, branch `goal/v4.graphapi.code` of MIA-Kokoro, on this line's pin `7cf20eb` (D-733). Since 2027-01-02 MIA pins the core at `90858f7` (D-1100; before it `279ce50`, D-749); the shared venv keeps its older core until the owner moves it, and with it the CODE checks stay red.
 
 | Task | Status | Commit | Tests green (reported) | Notes |
 |---|---|---|---|---|
@@ -183,3 +183,13 @@ Built by the agent `mia-implementer` on the core branch after the merge of the c
   - Server in the container does not answer: five browser files and `test_skill_run_view_restart`. `test_skill_path_doc`: its shell block finds no `mia_kokoro`.
   - `test_checkout_untouched`: `mia.log` of a parallel test; green when run alone.
   - New: `test_delivery_on_stack` builds the image without network, and the layer of the new lock is not in the cache (`deploy/RUNBOOK.md`, 'The lock': one build with network).
+
+## Merge with `goal/v4` and the core's `main` (2027-01-02, approved by the owner)
+
+- Reason: core `279ce50` did not hold `ef8d8a7` (CTXQUALITY, Verify S1b F-19), which `goal/v4` pins. Core `90858f7` is `279ce50` merged with the core's `main`; its 53 test files and the quality gate are green.
+- Eight files conflicted here. `graph_app/panel.js`, `graph_app/viewer.js`, `tools/gen_node_requirements_model.py` and the joint table of G-V4 keep both sides; `contracts/IF-104-graph-api.md` has v5 above v4 (put in by the owner).
+- Checks on the merged state with core `90858f7`: 450 Python files, 437 green; 459 JavaScript tests green; model consistency OK; SysML parser 0 errors, 0 warnings. The four files red for `limits` or its digest are green now. The 13 red files:
+  - four only see the test set-up (the core came by PYTHONPATH, the pin was not moved yet): `test_deps_files`, `test_deps_flaw_check`, `test_kokoro_version`, `test_mia_kokoro_package`. Green with the pin at `90858f7` (D-1100), as are `test_if_101_chat_api` and all CODE suites, so every check of the map RT-035 to RT-040 (26 files in all).
+  - five browser files and `test_skill_run_view_restart`: **cause found.** `localhost/mia:latest` has an older core without `source_trust`; the tests print only the server's stdout, so the error was hidden. In a copy that names an image with core `90858f7` all six are green.
+  - `test_if_101_chat_api` (TC-IF-101-24, real side): 1 answer instead of 2 in the parallel run; alone 3 of 3 green, and 3 of 3 on `goal/v4`. Looks like timing under load; watch it in Verify.
+  - `test_checkout_untouched` (`mia.log` of a parallel test) and `test_skill_path_doc` (its shell block finds no `mia_kokoro`), as before.

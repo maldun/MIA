@@ -1,0 +1,14 @@
+diff --git a/tests/js/fake-dom.mjs b/tests/js/fake-dom.mjs
+index 26a5cb33..4419e237 100644
+--- a/tests/js/fake-dom.mjs
++++ b/tests/js/fake-dom.mjs
+@@ -106,7 +106,8 @@ export class FakeElement {
+ function attribute(node, name) {
+   if (name.startsWith('data-')) return node.dataset[camel(name.slice(5))];
+   if (name === 'id') return node.id || undefined;
+-  return node.attributes[name] ?? (node[name] === undefined || node[name] === '' ? undefined : String(node[name]));
++  // a property that is false is no attribute, as in a browser: a closed dialog does not match `dialog[open]` (A-410)
++  return node.attributes[name] ?? (node[name] === undefined || node[name] === '' || node[name] === false ? undefined : String(node[name]));
+ }
+ 
+ function compound(node, part) {

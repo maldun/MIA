@@ -34,9 +34,18 @@ export function toolActions(step, kind, info, me) {
   return ownersCode(info, me) && step.data?.toolbox_id === CODE_TOOL && info.trust !== 'trusted' ? [['trust_tool', 'Trust the code tool']] : [];
 }
 
-/** the known values of a connection: its ends and its role */
-export function connectionFields(edge) {
-  return [['from', 'from', edge.from], ['to', 'to', edge.to], ['role', 'role', edge.data?.role]].map(([name, label, value]) => [name, label, word(value)]);
+/** a step's ID as text to copy (REQ-GA-218) and, for a stored step of a context graph, its state apart from its category (REQ-GA-216) */
+export function identityFields(id, step, context) {
+  const rows = [['id', 'ID', id]];
+  if (context && step) rows.push(['state', 'State', step.data?.proposed ? 'proposed' : 'confirmed']);
+  return rows;
+}
+
+/** the known values of a connection: its ends, its role and, in a context graph, its relation in full (REQ-GA-217) */
+export function connectionFields(edge, context = false) {
+  const rows = [['from', 'from', edge.from], ['to', 'to', edge.to], ['role', 'role', edge.data?.role]];
+  if (context) rows.push(['relation', 'relation', edge.data?.relation]);
+  return rows.map(([name, label, value]) => [name, label, word(value)]);
 }
 
 /** the full stored text of a step or a connection */

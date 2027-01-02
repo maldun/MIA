@@ -23,3 +23,26 @@ Order: 01 → 02 → 03; 04 and 05 in parallel with them; 06 after 03, 04, 05; 0
 **Demonstrator after S1a:** a live review on a DevOps question finds and orders the field's studies (about half of amaro's within the screening limit instead of about one in ten), reads their PDFs with correct introduction and conclusion, and names a used-up OpenAlex budget in its report.
 
 **Needs from the owner:** approval of this task cut; pulling the docling-serve image pinned in DEP-4 (podman, before T-S1a-04's host check); the podman secret with the OpenAlex key (T-S1a-07).
+
+## Slice S1b: app and API (FB-024, FB-027, FB-029, FB-031; draft by the agent, 2026-12-29)
+
+Requirements REQ-API-105 to 112, REQ-GA-212 to 223, REQ-CTQ-055, 056 (reviewed, Status for the owner); checks TC-API-104, 105, TC-GA-213 to 216, TC-IF-104-36 to 38; test requirements TR-CTQ-019 to 026. Decisions D-1080 to D-1083; notes `s1b-plan-notes.md`. Each task is test first by `mia-implementer` with a full brief, reviewed and committed by the main session; no model runs.
+
+**Amendments first (the owner installs; nothing is installed yet):** A-400 (IF-104 v4, mocks, contract suites), A-401 (Shift-drag, REQ-GA-059 superseded), A-402 (later lines, REQ-GA-013 superseded), A-403 (labels, TC-GA-048), A-404 (TLS: creating a graph), A-405 (TLS: FR-153 source layer, built in S3), A-406 (red tests of S1b), A-407 (Docling time option, `test_read_step.py`; to draft). A-400 to A-403 are joint at G-V4 (IF-104 frozen, D-368).
+
+| Task | What | Requirements | Green when | Files it may touch | Depends on |
+|---|---|---|---|---|---|
+| T-S1b-01 | Named constants of the search and reading steps in `review_constants.py` (structure only, own commit); no behaviour change | owner's rule of 2026-12-29 | the review's and reader's existing tests green, unchanged | `review_constants.py` (new, repo root), `review_steps_core.py`, `paper_reader.py` | – |
+| T-S1b-02 | Option `reader_docling_seconds` (default 120) read at start; a bad value stops the start | REQ-CTQ-055, 056 | TC-CTQ-026 (as changed by A-407) green | `paper_reader.py`, `setup_cfg.example.json`, `deploy/setup_cfg.compose.json` | T-S1b-01, A-407 |
+| T-S1b-03 | Create route: empty graph of an editable kind, refusals in order, record of changes, rules of the kind; options `graph_id_max_chars` (64) and `char_limit_ctx_name` (50), `limits.label_chars` in route 1; the core's ID rule checked in MIA-Kokoro first (stop and report if it differs) | REQ-API-105 to 112 | TC-API-104, 105 and TC-IF-104-36 to 38 green on the real store | `graph_api_v2.py`, `setup_cfg*.json` | A-400, A-406 |
+| T-S1b-04 | Page: New graph button and form, the new graph opens, a refusal is said in the form | REQ-GA-212, 213, 214, 223 | TC-GA-213 green on the v4 mock | `graph_app/app.js`, `api.js`, `list-filter.js`, `index.html`, `graph.css` | A-400, A-406 |
+| T-S1b-05 | Labels: name, state apart from category, relation on a connection, ID in the panel; limit from route 1 | REQ-GA-215 to 218 | TC-GA-214 green; A-403's TC-GA-048 green | `graph_app/drawing.js`, `adapter.js`, `panel.js`, `theme.js` | A-403, A-406, T-S1b-03 for the limit |
+| T-S1b-06 | Edit gesture: plain drag moves, Shift-drag connects, hint in the editor panel | REQ-GA-219 to 221 | TC-GA-215 and A-401's TC-GA-054 green | `graph_app/drawing.js`, `edit-panel.js` | A-401, A-406 |
+| T-S1b-07 | Later lines only in areas still empty (EDIT and REPLAY lines removed) | REQ-GA-222 | TC-GA-216 and A-402's TC-GA-033, TC-GA-097 green | `graph_app/viewer.js`, `history.js`, `replay.js`, `index.html` | A-402, A-406 |
+| T-S1b-08 | Regression and real page: VIEW, EDIT, EDITPLUS, REPLAY, CONTEXT page suites; real Firefox on the real backend; options on the real path | TR-CTQ-020 to 023 | all of them green; Firefox part on the owner's host | none (runs only) | T-S1b-03 to 07 |
+
+Order: 01 → 02; 03; then 04, 05, 06, 07 (they share `drawing.js` and `app.js`: one after another); 08 last. Files are the expected ones; the brief names the exact ones after a search.
+
+**Demonstrator after S1b:** in the page the owner makes a new graph of a chosen kind, sees names, states and relations on the picture, connects with Shift-drag, and no longer sees the "later" lines of EDIT and REPLAY.
+
+**Needs from the owner:** install A-400 to A-406 (A-407 after it is drafted) and tick G-V4's Joint amendments table; Status lines in Emacs; approval of this task cut; the answers to the open questions in `s1b-plan-notes.md`.

@@ -16,6 +16,12 @@ import os
 import shutil
 import sys
 
+# only config_constants, never constants: this file must load without the core (deploy/up.sh runs it on the host)
+try:
+    from .config_constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_LIMIT_MAX, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN
+except ImportError:
+    from config_constants import CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_LIMIT_MAX, GRAPH_ID_MAX_CHARS_KEY, GRAPH_LIMIT_MIN, READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN
+
 NAME = "setup_cfg.json"
 EXAMPLE = "setup_cfg.example.json"
 LOCAL = "setup_cfg.local.json"        # settings of ONE machine next to a tracked configuration (the compose stack); not in git; wins key by key
@@ -56,7 +62,30 @@ def load(path):
         if not isinstance(extra, dict):
             raise ValueError("%s must be a json object" % LOCAL)
         doc.update(extra)
+    _check_reader_seconds(doc)
+    _check_graph_limits(doc)
     return doc
+
+
+def _check_reader_seconds(doc):
+    """REQ-CTQ-056: a bad Docling time limit stops the start, not a long paper later; an absent option is fine (the default applies)"""
+    if READER_DOCLING_SECONDS_KEY not in doc:
+        return
+    value = doc[READER_DOCLING_SECONDS_KEY]
+    if isinstance(value, bool) or not isinstance(value, int) or value < READER_DOCLING_SECONDS_MIN:
+        raise ValueError("%s must be a whole number of at least %d, not %r" % (READER_DOCLING_SECONDS_KEY, READER_DOCLING_SECONDS_MIN, value))
+
+
+def _check_graph_limits(doc):
+    """REQ-API-111: a bad graph limit stops the start; an absent option is fine (the default applies)"""
+    for key in (CHAR_LIMIT_CTX_NAME_KEY, GRAPH_ID_MAX_CHARS_KEY):
+        if key not in doc:
+            continue
+        value = doc[key]
+        if isinstance(value, bool) or not isinstance(value, int) or value < GRAPH_LIMIT_MIN:
+            raise ValueError("%s must be a whole number of at least %d, not %r" % (key, GRAPH_LIMIT_MIN, value))
+        if key == GRAPH_ID_MAX_CHARS_KEY and value > GRAPH_ID_LIMIT_MAX:
+            raise ValueError("%s must be a whole number from %d to %d, not %r" % (key, GRAPH_LIMIT_MIN, GRAPH_ID_LIMIT_MAX, value))
 
 
 def set_local(path, key, value):

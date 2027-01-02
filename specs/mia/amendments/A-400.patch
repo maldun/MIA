@@ -1,0 +1,560 @@
+# Amendment: A-400
+# Summary: IF-104 v4: create a graph (route 15), the label limit in route 1; mocks and contract suites (G-V4.CTXQUALITY S1b)
+# Change of the fixed set: none
+# Why: FB-024: the builder needs a context graph to build into and the editor and API cannot create one; FB-027 and the owner's answer 2026-12-29: the label limit is a setting the page reads from the backend. IF-104 is frozen at G-V4 (D-368), so the new route and the key are a joint amendment; VIEW, EDIT, EDITPLUS, REPLAY and CONTEXT agree.
+# Evidence: IF-104 v3 has no route that makes a graph (checked: routes 1 to 14 and the build route's unknown_graph); the new v4 mocks pass the new JavaScript suite (4 mock cases, 3 real cases skipped with the reason) and the Python suite's 3 mock cases; the 6 real cases (files, PostgreSQL) fail red with 405 for the missing route and the missing key limits, as intended; the v3 suites are unchanged.
+# Proposed by: Claude (agent), for the owner's approval
+# Date: 2026-12-29
+# Files:
+#   M contracts/IF-104-graph-api.md
+#   A tests/helpers/mocks/if_104_v4_graph_api.py
+#   A tests/helpers/mocks/if_104_v4_graph_api.mjs
+#   A tests/acceptance/contract/test_if_104_v4_graph_api.py
+#   A tests/acceptance/contract/test_if_104_v4_graph_api.test.mjs
+
+diff --git a/contracts/IF-104-graph-api.md b/contracts/IF-104-graph-api.md
+index a756fa9a..857f8fab 100644
+--- a/contracts/IF-104-graph-api.md
++++ b/contracts/IF-104-graph-api.md
+@@ -1,9 +1,45 @@
+-# IF-104 – Workflow and graph API (REST with the backend's session), v3
++# IF-104 – Workflow and graph API (REST with the backend's session), v4
+ 
+-Owner (provider): N-2 Backend (child N-2.1, workflow logic in N-2.3)   Consumers: N-5 Graph app   Decided by: N-0 (frozen at G-V4, D-368)   Mock complexity: 2 (fake REST server on the storage mock; for the JavaScript consumer a fake `fetch` on the routes)   Suites: v3 `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `test_if_104_v3_graph_api.test.mjs` (the v3 additions, golden 9 to 17; the v2 suites stay and keep passing); v1 `tests/acceptance/contract/test_if_104_graph_api.py` and `test_if_104_graph_api.test.mjs` (unchanged); v2 `tests/acceptance/contract/test_if_104_v2_graph_api.py` (the routes on the real backend, files and PostgreSQL) and `test_if_104_v2_graph_api.test.mjs` (the same cases on the JS mock)   Mocks: v3 `tests/helpers/mocks/if_104_v3_graph_api.py`, `.mjs` (the v2 mocks with the v3 routes, fields and refusals; v2 mocks unchanged); v1 `tests/helpers/mocks/if_104_graph_api.py`, `.mjs` (unchanged); v2 `tests/helpers/mocks/if_104_v2_graph_api.py`, `.mjs`
++Owner (provider): N-2 Backend (child N-2.1, workflow logic in N-2.3)   Consumers: N-5 Graph app   Decided by: N-0 (frozen at G-V4, D-368)   Mock complexity: 2 (fake REST server on the storage mock; for the JavaScript consumer a fake `fetch` on the routes)   Suites: v4 `tests/acceptance/contract/test_if_104_v4_graph_api.py` and `test_if_104_v4_graph_api.test.mjs` (the v4 additions, golden 18 to 20; TC-IF-104-36 to 38; the v3 suites stay and keep passing); v3 `tests/acceptance/contract/test_if_104_v3_graph_api.py` and `test_if_104_v3_graph_api.test.mjs` (the v3 additions, golden 9 to 17; the v2 suites stay and keep passing); v1 `tests/acceptance/contract/test_if_104_graph_api.py` and `test_if_104_graph_api.test.mjs` (unchanged); v2 `tests/acceptance/contract/test_if_104_v2_graph_api.py` (the routes on the real backend, files and PostgreSQL) and `test_if_104_v2_graph_api.test.mjs` (the same cases on the JS mock)   Mocks: v3 `tests/helpers/mocks/if_104_v3_graph_api.py`, `.mjs` (the v2 mocks with the v3 routes, fields and refusals; v2 mocks unchanged); v1 `tests/helpers/mocks/if_104_graph_api.py`, `.mjs` (unchanged); v2 `tests/helpers/mocks/if_104_v2_graph_api.py`, `.mjs`
+ 
+ Added by amendment 7 (D-47): the graph app has no database access and no login of its own. **v2** (A-171, G-V4.VIEW, D-425 A, D-430) adds the routes of the **stored form** (CORE: one header per graph, steps and connections as their own records, local IDs) under `/api/v2`, written from the prototype's routes (round 02, reuse map R5). **v1 stays as it is** beside v2 (D-430 (3)): its routes, mocks and suite are unchanged and are retired by the subgoal that replaces their last user. Everything below the heading "v1" is the text of v1, unchanged. **v3** (A-210, G-V4.EDIT with CONTEXT's part A-226, D-605, D-631, D-643, D-646 (1)) adds the editor's routes `kinds`, `toolbox` and `copy-step`, the header of a context graph in the graph body, the entry `change_header`, and the refusals of a kind the editor cannot change; the section "v3" says what changes, everything of v2 not named there stays as it is.
+ 
++# v4 (create a graph, the limits for the page; changes against v3)
++
++Added by amendment A-400 (G-V4.CTXQUALITY, S1b; FB-024, FB-027). A joint amendment at G-V4: IF-104 is frozen there (D-368); VIEW, EDIT, EDITPLUS, REPLAY and CONTEXT agree.
++
++## v4 Routes (added)
++| # | Operation | Route | Who | Request body | Answer (200) |
++|---|---|---|---|---|---|
++| 15 | `create` | `POST /api/v2/graphs` | owner | `{"id", "kind", "description"?}` | `{"graph", "kind", "version"}`: an empty graph of `kind` is stored as version 1 under `id`, authored by the account; `description` is the text sent, else `""`. The graph has no steps and no connections; a graph of kind `context` has the header `{"categories": [], "relations": []}`, a graph of kind `workflow` has `context_graph_id` and `testbench_id` empty. Its record of changes (route 7) has one item: version 1, `kind` `editor`, `author` the account, `entries` `[]`, `from_version` `null` |
++
++## v4 Fields
++- **`limits`** (route 1, any session): `{"label_chars": n}`, the number of characters after which the page shortens the label of a step or a connection. The backend reads it from its option `char_limit_ctx_name` (default 50). The page keeps no number of its own.
++- **The ID limit** is the option `graph_id_max_chars` (default 64); route 15 refuses a longer ID. It is not part of any answer.
++
++## v4 Order of the refusals (route 15)
++After the guards of every write route (no session `401 unauthenticated`, a foreign `Origin` `403 bad_origin`, not the owner `403 not_owner`, the store down `503 store_unreachable`), in this order: the ID (`422 invalid`, `detail: "id"`), the kind (not a text `422 invalid`, `detail: "kind"`; not in route 12's answer `422 unknown_kind` with `kind`; not editable `422 not_editable` with `kind` and `reason`), the ID in use (`409 graph_exists`), the rules and the record check as a save does (`422 rules_broken` with `rules`, `422 refused` with `rule` and `detail`). A refused request writes nothing. Two requests for one new ID at once give one `200` and one `409`.
++
++An ID is refused when it is not a text, is empty, is longer than the ID limit, contains a slash, or is `.` or `..`; `a..b` is an ID.
++
++## v4 Errors (added rows)
++| Condition | Signal | Routes |
++|---|---|---|
++| the ID is not a text, empty, too long, has a slash, or is `.` or `..` | 422 `invalid` with `detail: "id"` | 15 |
++| the kind is not a text | 422 `invalid` with `detail: "kind"` | 15 |
++| a stored graph has this ID | 409 `graph_exists` | 15 |
++| the kind is not in route 12's answer, or not editable | 422 `unknown_kind` with `kind`, 422 `not_editable` with `kind`, `reason` | 15 |
++| the empty graph breaks a rule of its kind, or a record check refuses it | 422 `rules_broken` with `rules`, 422 `refused` with `rule`, `detail` | 15 |
++
++## v4 Golden examples (added)
++On the golden store of v3 (TC-IF-104-36 to 38; `anna` is the owner, `ben` the guest):
++18. Create: `anna` posts `{"id": "tester1", "kind": "context"}`: `{"graph": "tester1", "kind": "context", "version": 1}`. Route 4 shows `tester1` as version 1 (current) of kind `context` with no steps, no connections, `categories` `[]` and `relations` `[]`; the list (route 3) names it with kind `context`, 0 steps and 0 connections; route 7 lists one item: version 1, kind `editor`, author `anna`, `entries` `[]`, `from_version` `null`. `anna` posts `{"id": "fresh.wf", "kind": "workflow", "description": "made for a test"}`: version 1, no steps, that description (the three rules of a workflow graph hold on no steps). Posting `tester1` again and posting `cp2.multi` (four versions) give `409 graph_exists` and change nothing; after a save of `tester1` with `expected_version` 1 that changes its description (version 2) posting `tester1` again is still `409` and the version is 2.
++19. Refusals: `anna` posts the IDs `""`, `"a/b"`, `"."`, `".."`, `"x/.."`, 65 times `a` and the number `123`: each `422 invalid` with `detail: "id"`; the IDs of 64 times `a` and `"a..b"` give `200`. The kind `plan` (a stored but unknown kind) and `nonsense`: `422 unknown_kind` with the kind; a kind that is not a text: `422 invalid` with `detail: "kind"`. The ID `".."` with the kind `plan`: the ID is refused first; `cp2.multi` with the kind `plan`: the kind is refused first. `ben` posting `{"id": "g1", "kind": "context"}` gets `403 not_owner`, a request with no session `401 unauthenticated`; `g1` and every refused ID are absent from the list afterwards.
++20. Limits: `anna` and `ben` each get `limits` `{"label_chars": 50}` in route 1 beside `user` and `owner`.
++
++## Not in v4
++Deleting a graph, renaming a graph, creating a graph from another (a copy of a whole graph), the check of an ID against the store's own file-name rules beyond the four above (the store may refuse more, as `422 invalid`), and the option `char_limit_ctx_name` below 10 (the backend does not start, REQ-API-111; not a route).
++
+ # v3 (editor routes, header of a context graph; changes against v2)
+ 
+ ## v3 Routes (added)
+@@ -200,3 +236,4 @@ An error answers its status with `{"error": code}`, plus `"rule"` for 422 and `"
+ | v3 (interpretation) | 2026-11-29 | the play-back of an editor's `change_header` entry (target a header field of the stored kind, `before` the stored value) and the first header field named in `bad_request`, as the real side does; both v3 mocks follow it; golden 15 and TC-IF-104-32 extended; routes, bodies and answers unchanged | A-213 (D-682) |
+ | v3 (CONTEXT) | 2026-11-29 | the `context` entry after CONTEXT's merge (REQ-API-067); route 8 names the record check's refusal as `refused` when no rule is broken (TD-120, D-656); golden 9 with the context entry, golden 13 replaced by golden 16 at CONTEXT's merge, `ctx.one` with a valid header, golden 17; both v3 mocks follow (the context rules of IF-301 v6, the record check of an empty tool); no new version of the interface (the context entry was announced, `refused` is a field added to route 8's answer) | A-230 (D-655, D-656) |
+ | v3 (A-270) | 2026-11-29 | golden 11 and 12 copy the existing step `step.write` (TC-IF-104-33, 34), `plan.b` holds the one data step `var.b`; the answer key `copy` of routes 9, 10, 11, 14 while a copy is set, and their 503 while the live store does not answer; route 14's refusals in one order (the kinds first); both v3 mocks follow the order; additive, no new number | A-270 (D-673, D-794, D-800, D-803, D-804), joint amendment of G-V4 |
++| v4 (A-400) | 2026-12-29 | route 15 `create` (`POST /api/v2/graphs`, golden 18 and 19), the key `limits` of route 1 (golden 20), the errors `graph_exists` and `invalid` with `detail: "id"`; suites TC-IF-104-36 to 38 | A-400 |
+diff --git a/tests/helpers/mocks/if_104_v4_graph_api.py b/tests/helpers/mocks/if_104_v4_graph_api.py
+new file mode 100644
+index 00000000..95233987
+--- /dev/null
++++ b/tests/helpers/mocks/if_104_v4_graph_api.py
+@@ -0,0 +1,61 @@
++"""Mock of IF-104 v4, create a graph and the limits for the page (protected, amendment A-400; the v3 mock stays unchanged beside it).
++
++Extends `if_104_v3_graph_api.GraphApiV3Mock` with what v4 adds (`contracts/IF-104-graph-api.md`, section "v4"):
++- route 15 `create`: an empty graph of an editable kind as version 1, with the refusals in the contract's order (ID, kind, ID in use, rules and
++  record check as a save does); the record of changes holds one `editor` item with no entries and `from_version` `null`;
++- the key `limits` of route 1 (`label_chars`, 50 unless a test sets `self.limits`), and the ID limit (64) as `self.limits["id_chars"]`.
++
++Fidelity (beyond the v3 mock's): the ID rule is the contract's four conditions (not a text, empty or longer than the limit, a slash, `.` or `..`);
++a test may add a kind to `self.registry` and `self.profiles` (as TC-API-073 does) to see the rules refusal; the real backend reads the two limits
++from its options, the mock from `self.limits` (the contract suite uses the defaults only; the options are checked by TC-API-105).
++Test setup (not routes): as v3.
++"""
++try:
++    from .errors import ApiError
++    from .if_104_v3_graph_api import GraphApiV3Mock, _keepable
++except ImportError:
++    from errors import ApiError
++    from if_104_v3_graph_api import GraphApiV3Mock, _keepable
++
++DEFAULT_LIMITS = {"label_chars": 50, "id_chars": 64}
++
++
++class GraphApiV4Mock(GraphApiV3Mock):
++    def __init__(self, accounts=None, store="files"):
++        super().__init__(accounts, store)
++        self.limits = dict(DEFAULT_LIMITS)
++
++    def me(self, session):
++        """route 1 with the key `limits`"""
++        out = super().me(session)
++        out["limits"] = {"label_chars": self.limits["label_chars"]}
++        return out
++
++    def _id_refused(self, graph_id):
++        return (not isinstance(graph_id, str) or not graph_id or len(graph_id) > self.limits["id_chars"]
++                or "/" in graph_id or graph_id in (".", ".."))
++
++    def create(self, session, graph_id, kind, description=None):
++        """POST /api/v2/graphs: the guards of a write route, then the ID, the kind, the ID in use, the rules and the record check"""
++        user = self._user(session, owner=True)
++        if self._id_refused(graph_id):
++            raise ApiError(422, "invalid", detail={"detail": "id"})
++        if not isinstance(kind, str):
++            raise ApiError(422, "invalid", detail={"detail": "kind"})
++        entry = self._kinds().get(kind)
++        if entry is None:
++            raise ApiError(422, "unknown_kind", detail={"kind": kind})
++        if not entry["editable"]:
++            raise ApiError(422, "not_editable", detail={"kind": kind, "reason": entry["reason"]})
++        if graph_id in self._graphs:
++            raise ApiError(409, "graph_exists")
++        graph = {"id": graph_id, "context_graph_id": "", "testbench_id": "", "description": description if isinstance(description, str) else "",
++                 "nodes": [], "edges": []}
++        if kind != "workflow":
++            graph["kind"] = kind
++        if kind == "context":
++            graph.update(categories=[], relations=[])
++        _keepable(graph)
++        version = self._put(graph_id, graph, user)
++        self._changes[(graph_id, version)] = {"from_version": None, "kind": "editor", "author": user, "time": self._entry(graph_id, version)["time"], "entries": []}
++        return {"graph": graph_id, "kind": kind, "version": version}
+diff --git a/tests/helpers/mocks/if_104_v4_graph_api.mjs b/tests/helpers/mocks/if_104_v4_graph_api.mjs
+new file mode 100644
+index 00000000..ee3707fd
+--- /dev/null
++++ b/tests/helpers/mocks/if_104_v4_graph_api.mjs
+@@ -0,0 +1,62 @@
++// Mock of IF-104 v4, create a graph and the limits for the page (protected, amendment A-400; the v3 mock stays unchanged beside it).
++// Twin of if_104_v4_graph_api.py: GraphApiV3Mock plus route 15 `create` (POST /api/v2/graphs: the guards of a write route, then the ID, the kind,
++// the ID in use, the rules and the record check, as the contract orders them) and the key `limits` of route 1 (`label_chars`, 50 unless a test sets
++// `limits`). The ID is refused when it is not a text, empty, longer than `limits.id_chars` (64), has a slash, or is `.` or `..`.
++// A test may add a kind to `registry` and `profiles` to see the rules refusal. The record of changes of the new graph holds one `editor` item with
++// no entries and `from_version` `null`.
++import { GraphApiV3Mock, recordRefusal, reportOf } from './if_104_v3_graph_api.mjs';
++
++const clone = (x) => structuredClone(x);
++
++class ApiError extends Error {
++  constructor(status, code, fields = {}) { super(code); this.status = status; this.code = code; this.fields = fields; }
++}
++
++export const DEFAULT_LIMITS = { label_chars: 50, id_chars: 64 };
++
++export class GraphApiV4Mock extends GraphApiV3Mock {
++  constructor(options = {}) {
++    super(options);
++    this.limits = { ...DEFAULT_LIMITS };
++  }
++
++  _route(method, url, body, session, origin) {
++    const parts = url.pathname.split('/').slice(1).map(decodeURIComponent);
++    if (parts[0] === 'api' && parts[1] === 'v2' && parts[2] === 'me' && parts.length === 3 && method === 'GET') {
++      const answer = super._route(method, url, body, session, origin);
++      return { ...answer, limits: { label_chars: this.limits.label_chars } };
++    }
++    if (parts[0] === 'api' && parts[1] === 'v2' && parts[2] === 'graphs' && parts.length === 3 && method === 'POST') {
++      if (!this._sessions.has(session)) throw new ApiError(401, 'unauthenticated');
++      if (origin && origin !== this.origin) throw new ApiError(403, 'bad_origin');
++      if (this._sessions.get(session) !== this.owner) throw new ApiError(403, 'not_owner');
++      if (this.unreachable) throw new ApiError(503, 'store_unreachable');
++      return this._create(this._sessions.get(session), body);
++    }
++    return super._route(method, url, body, session, origin);
++  }
++
++  _idRefused(id) {
++    return typeof id !== 'string' || id === '' || id.length > this.limits.id_chars || id.includes('/') || id === '.' || id === '..';
++  }
++
++  _create(user, body) {
++    const { id, kind, description } = body ?? {};
++    if (this._idRefused(id)) throw new ApiError(422, 'invalid', { detail: 'id' });
++    if (typeof kind !== 'string') throw new ApiError(422, 'invalid', { detail: 'kind' });
++    const entry = this._kinds()[kind];
++    if (!entry) throw new ApiError(422, 'unknown_kind', { kind });
++    if (!entry.editable) throw new ApiError(422, 'not_editable', { kind, reason: entry.reason });
++    if (this._graphs.has(id)) throw new ApiError(409, 'graph_exists');
++    const graph = { id, context_graph_id: '', testbench_id: '', description: typeof description === 'string' ? description : '', nodes: [], edges: [] };
++    if (kind !== 'workflow') graph.kind = kind;
++    if (kind === 'context') Object.assign(graph, { categories: [], relations: [] });
++    const rules = reportOf(graph);
++    if (rules.length) throw new ApiError(422, 'rules_broken', { rules });
++    const refused = recordRefusal(graph);
++    if (refused) throw new ApiError(422, 'refused', { rule: refused.rule, detail: refused.detail });
++    const version = this._put(id, graph, user);
++    this._changes.set(`${id}\u0000${version}`, { from_version: null, kind: 'editor', author: user, time: this._entry(id, version).time, entries: [] });
++    return { graph: id, kind, version };
++  }
++}
+diff --git a/tests/acceptance/contract/test_if_104_v4_graph_api.py b/tests/acceptance/contract/test_if_104_v4_graph_api.py
+new file mode 100644
+index 00000000..8f6a0613
+--- /dev/null
++++ b/tests/acceptance/contract/test_if_104_v4_graph_api.py
+@@ -0,0 +1,183 @@
++"""IF-104 v4, create a graph and the limits for the page (amendment A-400, G-V4.CTXQUALITY S1b): the contract suite (protected after the plan gate).
++
++The cases are golden 18, 19 and 20 (TC-IF-104-36, 37, 38; FB-024, FB-027; REQ-API-105 to 108, 110, 112). Every case runs three times as in the v3
++suite: against the v4 mock (`tests/helpers/mocks/if_104_v4_graph_api.py`, stage 1), and against the real provider over HTTP on the file store and
++on a throw-away PostgreSQL database (stage 2; TR-EDIT-003, TR-CTQ-020). Until the route and the key exist the real variants fail with the route that
++is missing (red). The golden store, the accounts (`anna` the owner, `ben` the guest) and the real provider's wiring are the v3 suite's, loaded from it.
++The rules refusal of route 15 and the options behind the two limits are not here: the real registry has no kind whose empty graph breaks a rule, and
++the options are read from `setup_cfg.json` (TC-API-105 of `tests/acceptance/`).
++Run with: python tests/acceptance/contract/test_if_104_v4_graph_api.py
++"""
++import importlib.util
++import os
++import sys
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++TESTS = os.path.dirname(os.path.dirname(HERE))
++REPO = os.path.dirname(TESTS)
++HELPERS = os.path.join(TESTS, "helpers")
++sys.path[:0] = [REPO, HELPERS]
++sys.path.append(os.path.join(HELPERS, "mocks"))
++
++from markers import mark                      # noqa: E402
++from errors import ApiError                   # noqa: E402
++import core_stores                            # noqa: E402
++
++
++def _load(name, path):
++    spec = importlib.util.spec_from_file_location(name, path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++V3 = _load("if_104_v3_suite", os.path.join(HERE, "test_if_104_v3_graph_api.py"))
++MOCK = _load("if_104_v4_graph_api", os.path.join(HELPERS, "mocks", "if_104_v4_graph_api.py"))
++answer_of, error_of, golden_store = V3.answer_of, V3.error_of, V3.golden_store
++
++
++class RealV4(V3.RealV3):
++    """the real provider over HTTP with the two v4 operations"""
++
++    def me(self, s):
++        return self._call(s, "GET", "/api/v2/me")
++
++    def create(self, s, graph_id, kind, description=None):
++        sent = {"id": graph_id, "kind": kind}
++        if description is not None:
++            sent["description"] = description
++        return self._call(s, "POST", "/api/v2/graphs", sent)
++
++
++def each_store(test):
++    test.v4_case = True
++    return test
++
++
++def three_ways(cls):
++    """replaces every marked case by its variants: the v4 mock, the real provider on files, the real provider on PostgreSQL"""
++    for name, test in list(vars(cls).items()):
++        if not getattr(test, "v4_case", False):
++            continue
++        delattr(cls, name)
++        for kind in ("mock", "files", "postgres"):
++            def run(self, test=test, kind=kind):
++                api = MOCK.GraphApiV4Mock(store="files") if kind == "mock" else RealV4(self, kind)
++                test(self, api)
++            run.__name__, run.__doc__ = "%s_%s" % (name, kind), test.__doc__
++            run.req_ids = getattr(test, "req_ids", ())
++            setattr(cls, run.__name__, run)
++    return cls
++
++
++def tearDownModule():
++    core_stores.stop_database()
++
++
++def ids_of(api, s):
++    return [g["id"] for g in api.list_graphs(s)]
++
++
++@three_ways
++class GraphApiV4Contract(unittest.TestCase):
++    @mark.req("IF-104", "REQ-API-105", "REQ-API-106", "REQ-API-110")
++    @each_store
++    def test_create_makes_an_empty_graph_as_version_1(self, api):
++        """TC-IF-104-36 golden 18: the owner creates an empty graph, it is version 1 with a record of its own; an ID in use is a 409 and nothing changes.
++        Example: anna posts {"id": "tester1", "kind": "context"}: version 1, no steps, categories and relations []; posting it again is 409 graph_exists."""
++        # Given the golden store and anna, the owner
++        golden_store(api)
++        anna = api.login("anna", "pw-anna")
++        # When anna creates tester1 (context), then fresh.wf (workflow, with a description)
++        made = answer_of(lambda: api.create(anna, "tester1", "context"), "create tester1")
++        wf = answer_of(lambda: api.create(anna, "fresh.wf", "workflow", "made for a test"), "create fresh.wf")
++        # Then both are version 1 and the answer names graph, kind and version
++        self.assertEqual(made, {"graph": "tester1", "kind": "context", "version": 1})
++        self.assertEqual(wf, {"graph": "fresh.wf", "kind": "workflow", "version": 1})
++        # And tester1 reads as version 1, current, of kind context, with no steps and no connections and an empty header
++        shown = api.read_graph(anna, "tester1")
++        self.assertEqual([shown["version"], shown["current"]], [1, True])
++        graph = shown["graph"]
++        self.assertEqual([graph["kind"], graph["nodes"], graph["edges"], graph["categories"], graph["relations"]], ["context", [], [], [], []])
++        # And fresh.wf has no steps and the description sent (the three rules of a workflow graph hold on no steps)
++        flow = api.read_graph(anna, "fresh.wf")["graph"]
++        self.assertEqual([flow["nodes"], flow["edges"], flow["description"]], [[], [], "made for a test"])
++        # And the list names tester1 with its kind and zero counts
++        listed = next(g for g in api.list_graphs(anna) if g["id"] == "tester1")
++        self.assertEqual([listed["kind"], listed["version"], listed["steps"], listed["connections"]], ["context", 1, 0, 0])
++        # And its record has one item: version 1, kind editor, by anna, no entries, from_version null
++        items = api.changes(anna, "tester1")
++        self.assertEqual(len(items), 1)
++        self.assertEqual([items[0]["version"], items[0]["kind"], items[0]["author"], items[0]["entries"]], [1, "editor", "anna", []])
++        self.assertIsNone(items[0]["from_version"])
++        # When anna posts tester1 again and cp2.multi (four versions)
++        again = error_of(lambda: api.create(anna, "tester1", "context"), "tester1 again")
++        taken = error_of(lambda: api.create(anna, "cp2.multi", "workflow"), "cp2.multi")
++        # Then both are 409 graph_exists and the stored graphs keep their versions
++        self.assertEqual([again.status, again.code, taken.status, taken.code], [409, "graph_exists", 409, "graph_exists"])
++        self.assertEqual(api.read_graph(anna, "cp2.multi")["version"], 4)
++        self.assertEqual(api.read_graph(anna, "tester1")["version"], 1)
++        # When anna saves tester1 with a new description (version 2) and posts it a third time
++        saved = answer_of(lambda: api.save(anna, "tester1", {"description": "now with text", "nodes": [], "edges": []}, expected_version=1), "save tester1")
++        third = error_of(lambda: api.create(anna, "tester1", "context"), "tester1 a third time")
++        # Then it is version 2, still 409, and the version stays 2
++        self.assertEqual([saved["version"], saved["changed"]], [2, True])
++        self.assertEqual([third.status, third.code, api.read_graph(anna, "tester1")["version"]], [409, "graph_exists", 2])
++
++    @mark.req("IF-104", "REQ-API-107", "REQ-API-108")
++    @each_store
++    def test_create_refusals_write_nothing_and_come_in_the_contracts_order(self, api):
++        """TC-IF-104-37 golden 19: a bad ID, an unknown kind, a guest and no session are refused, in the order of the contract, and write nothing.
++        Example: ".." is 422 invalid (id), also with the kind plan; "a..b" and 64 times a are created; ben gets 403 not_owner."""
++        # Given the golden store, anna the owner, ben the guest
++        golden_store(api)
++        anna, ben = api.login("anna", "pw-anna"), api.login("ben", "pw-ben")
++        before = ids_of(api, anna)
++        # When anna posts each bad ID with the kind context
++        bad = ["", "a/b", ".", "..", "x/..", "a" * 65, 123]
++        refused = [error_of(lambda g=g: api.create(anna, g, "context"), "ID %r" % (g,)) for g in bad]
++        # Then each is 422 invalid with detail id
++        for err, g in zip(refused, bad):
++            self.assertEqual([err.status, err.code, err.detail], [422, "invalid", {"detail": "id"}], "ID %r" % (g,))
++        # When anna posts the kinds plan (stored, unknown to the registry), nonsense and a kind that is not a text
++        unknown = [error_of(lambda k=k: api.create(anna, "k1", k), "kind %r" % (k,)) for k in ("plan", "nonsense")]
++        no_text = error_of(lambda: api.create(anna, "k1", 7), "kind 7")
++        # Then the two kinds are 422 unknown_kind naming the kind, the third is 422 invalid with detail kind
++        self.assertEqual([(e.status, e.code, e.detail) for e in unknown], [(422, "unknown_kind", {"kind": "plan"}), (422, "unknown_kind", {"kind": "nonsense"})])
++        self.assertEqual([no_text.status, no_text.code, no_text.detail], [422, "invalid", {"detail": "kind"}])
++        # And the order: the ID before the kind, the kind before an ID in use
++        first_id = error_of(lambda: api.create(anna, "..", "plan"), ".. with kind plan")
++        first_kind = error_of(lambda: api.create(anna, "cp2.multi", "plan"), "cp2.multi with kind plan")
++        self.assertEqual([first_id.code, first_kind.code], ["invalid", "unknown_kind"])
++        # When ben (guest) and a request without a session post a good ID
++        guest = error_of(lambda: api.create(ben, "g1", "context"), "guest")
++        nobody = error_of(lambda: api.create("no-such-session", "g1", "context"), "no session")
++        # Then 403 not_owner and 401 unauthenticated
++        self.assertEqual([guest.status, guest.code, nobody.status, nobody.code], [403, "not_owner", 401, "unauthenticated"])
++        # And nothing was written: the list is as before
++        self.assertEqual(ids_of(api, anna), before)
++        # When anna posts the IDs on the edge that are allowed: 64 times a, and a..b
++        edge = [answer_of(lambda g=g: api.create(anna, g, "context"), "ID %r" % g) for g in ("a" * 64, "a..b")]
++        # Then both are created as version 1 (64 characters is not longer than the limit 64; a..b holds no part ".." and no slash)
++        self.assertEqual([e["version"] for e in edge], [1, 1])
++        self.assertEqual(sorted(ids_of(api, anna)), sorted(before + ["a" * 64, "a..b"]))
++
++    @mark.req("IF-104", "REQ-API-112")
++    @each_store
++    def test_me_names_the_limit_for_the_page(self, api):
++        """TC-IF-104-38 golden 20: route 1 carries the label limit for every account.
++        Example: anna and ben each get limits {"label_chars": 50} beside user and owner."""
++        # Given the golden store and both accounts
++        golden_store(api)
++        # When each asks who they are
++        answers = [api.me(api.login(u, "pw-" + u)) for u in ("anna", "ben")]
++        # Then route 1 has user, owner and limits, with the default label limit of 50
++        for answer in answers:
++            self.assertEqual(sorted(answer), ["limits", "owner", "user"])
++            self.assertEqual(answer["limits"], {"label_chars": 50})
++        self.assertEqual([a["owner"] for a in answers], [True, False])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/acceptance/contract/test_if_104_v4_graph_api.test.mjs b/tests/acceptance/contract/test_if_104_v4_graph_api.test.mjs
+new file mode 100644
+index 00000000..e6e36fcf
+--- /dev/null
++++ b/tests/acceptance/contract/test_if_104_v4_graph_api.test.mjs
+@@ -0,0 +1,159 @@
++// IF-104 v4, create a graph and the limits for the page, on their HTTP routes (amendment A-400, G-V4.CTXQUALITY S1b): the cases of
++// test_if_104_v4_graph_api.py (golden 18, 19, 20; TC-IF-104-36 to 38), spoken over fetch as the page speaks, against the JavaScript mock of v4.
++// The real provider is checked over HTTP by the Python suite on the file store and on PostgreSQL, so the [real] cases here skip with that reason.
++// Beyond the Python suite: the guard of a foreign Origin (403 bad_origin) and the rules refusal of an added kind (mock only, TR-CTQ-021).
++// Protected after the plan gate. Accounts: anna is the owner, ben a second account (the guest).
++// Run with: node --test "tests/acceptance/contract/test_if_104_v4_graph_api.test.mjs"
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { GraphApiV4Mock } from '../../helpers/mocks/if_104_v4_graph_api.mjs';
++
++const REAL = 'real side: tests/acceptance/contract/test_if_104_v4_graph_api.py runs these cases over HTTP on the real provider (files and PostgreSQL)';
++
++function each(name, body) {
++  test(`${name} [mock]`, () => body(new GraphApiV4Mock()));
++  test(`${name} [real]`, { skip: REAL }, () => {});
++}
++
++/** cp2.multi, a workflow graph (the golden store's graph with four versions; version n names the tool t<n>) */
++function small(id, tool) {
++  return {
++    id, context_graph_id: 'ctx', testbench_id: 'tb', description: 'a small workflow',
++    nodes: [{ id: 'var.in', data: { type: 'data', value: 'x' } }, { id: 'step.write', data: { type: 'transform', toolbox_id: tool } }, { id: 'var.out', data: { type: 'data' } }],
++    edges: [{ id: 'e1', from: 'var.in', to: 'step.write', data: {} }, { id: 'e2', from: 'step.write', to: 'var.out', data: {} }],
++  };
++}
++
++const enc = encodeURIComponent;
++const G = (id, rest = '') => `/api/v2/graphs/${enc(id)}${rest}`;
++
++async function call(api, method, path, sent, extra = {}) {
++  const init = { method, credentials: 'same-origin', ...extra };
++  if (sent !== undefined) init.headers = { 'Content-Type': 'application/json', ...(extra.headers ?? {}) }, init.body = JSON.stringify(sent);
++  const response = await api.fetch(path, init);
++  return { status: response.status, body: await response.json() };
++}
++
++const login = (api, user) => call(api, 'POST', '/api/login', { user, password: `pw-${user}` });
++const create = (api, sent, extra) => call(api, 'POST', '/api/v2/graphs', sent, extra);
++const ids = async (api) => (await call(api, 'GET', '/api/v2/graphs')).body.map((g) => g.id);
++
++/** the part of the golden store that these cases need: cp2.multi with four versions (the full golden store is the v3 suite's) */
++function goldenStore(api) {
++  for (const [n, author] of [[1, 'anna'], [2, 'ben'], [3, 'anna'], [4, 'ben']]) api.seed(small('cp2.multi', `t${n}`), author);
++}
++
++// mark.req("IF-104", "REQ-API-105", "REQ-API-106", "REQ-API-110")
++each('TC-IF-104-36 golden 18: create an empty graph as version 1; an ID in use is a 409', async (api) => {
++  // Given the golden store and anna, the owner
++  goldenStore(api);
++  await login(api, 'anna');
++  // When anna creates tester1 (context), then fresh.wf (workflow, with a description)
++  const made = await create(api, { id: 'tester1', kind: 'context' });
++  const wf = await create(api, { id: 'fresh.wf', kind: 'workflow', description: 'made for a test' });
++  // Then both are version 1 and the answer names graph, kind and version
++  assert.deepEqual([made.status, made.body], [200, { graph: 'tester1', kind: 'context', version: 1 }]);
++  assert.deepEqual([wf.status, wf.body], [200, { graph: 'fresh.wf', kind: 'workflow', version: 1 }]);
++  // And tester1 reads as version 1 (also the newest) of kind context, with no steps and no connections and an empty header
++  const shown = (await call(api, 'GET', G('tester1'))).body;
++  assert.deepEqual([shown.version, shown.current], [1, 1]);
++  assert.deepEqual([shown.graph.kind, shown.graph.nodes, shown.graph.edges, shown.graph.categories, shown.graph.relations], ['context', [], [], [], []]);
++  // And fresh.wf has no steps and the description sent
++  const flow = (await call(api, 'GET', G('fresh.wf'))).body.graph;
++  assert.deepEqual([flow.nodes, flow.edges, flow.description], [[], [], 'made for a test']);
++  // And the list names tester1 with its kind and zero counts
++  const listed = (await call(api, 'GET', '/api/v2/graphs')).body.find((g) => g.id === 'tester1');
++  assert.deepEqual([listed.kind, listed.version, listed.steps, listed.connections], ['context', 1, 0, 0]);
++  // And its record has one item: version 1, kind editor, by anna, no entries, from_version null
++  const items = (await call(api, 'GET', G('tester1', '/changes'))).body;
++  assert.equal(items.length, 1);
++  assert.deepEqual([items[0].version, items[0].kind, items[0].author, items[0].entries], [1, 'editor', 'anna', []]);
++  assert.strictEqual(items[0].from_version, null);
++  // When anna posts tester1 again and cp2.multi (four versions)
++  const again = await create(api, { id: 'tester1', kind: 'context' });
++  const taken = await create(api, { id: 'cp2.multi', kind: 'workflow' });
++  // Then both are 409 graph_exists and the stored graphs keep their versions
++  assert.deepEqual([again.status, again.body, taken.status, taken.body], [409, { error: 'graph_exists' }, 409, { error: 'graph_exists' }]);
++  assert.equal((await call(api, 'GET', G('cp2.multi'))).body.version, 4);
++  assert.equal((await call(api, 'GET', G('tester1'))).body.version, 1);
++  // When anna saves tester1 with a new description (version 2) and posts it a third time
++  const saved = await call(api, 'PUT', G('tester1'), { graph: { description: 'now with text', nodes: [], edges: [] }, expected_version: 1 });
++  const third = await create(api, { id: 'tester1', kind: 'context' });
++  // Then it is version 2, still 409, and the version stays 2
++  assert.deepEqual([saved.body.version, saved.body.changed], [2, true]);
++  assert.deepEqual([third.status, third.body.error, (await call(api, 'GET', G('tester1'))).body.version], [409, 'graph_exists', 2]);
++});
++
++// mark.req("IF-104", "REQ-API-107", "REQ-API-108")
++each('TC-IF-104-37 golden 19: a bad ID, an unknown kind, a guest and no session are refused in the contract\'s order and write nothing', async (api) => {
++  // Given the golden store, anna the owner
++  goldenStore(api);
++  await login(api, 'anna');
++  const before = await ids(api);
++  // When anna posts each bad ID with the kind context
++  const bad = ['', 'a/b', '.', '..', 'x/..', 'a'.repeat(65), 123];
++  for (const id of bad) {
++    const refused = await create(api, { id, kind: 'context' });
++    // Then each is 422 invalid with detail id
++    assert.deepEqual([refused.status, refused.body], [422, { error: 'invalid', detail: 'id' }], `ID ${JSON.stringify(id)}`);
++  }
++  // When anna posts the kinds plan, nonsense and a kind that is not a text
++  const plan = await create(api, { id: 'k1', kind: 'plan' });
++  const nonsense = await create(api, { id: 'k1', kind: 'nonsense' });
++  const noText = await create(api, { id: 'k1', kind: 7 });
++  // Then the two kinds are 422 unknown_kind naming the kind, the third is 422 invalid with detail kind
++  assert.deepEqual([plan.status, plan.body, nonsense.status, nonsense.body], [422, { error: 'unknown_kind', kind: 'plan' }, 422, { error: 'unknown_kind', kind: 'nonsense' }]);
++  assert.deepEqual([noText.status, noText.body], [422, { error: 'invalid', detail: 'kind' }]);
++  // And the order: the ID before the kind, the kind before an ID in use
++  assert.equal((await create(api, { id: '..', kind: 'plan' })).body.error, 'invalid');
++  assert.equal((await create(api, { id: 'cp2.multi', kind: 'plan' })).body.error, 'unknown_kind');
++  // When a foreign Origin posts a good ID
++  const foreign = await create(api, { id: 'g1', kind: 'context' }, { headers: { Origin: 'https://evil.example' } });
++  assert.deepEqual([foreign.status, foreign.body], [403, { error: 'bad_origin' }]);
++  // When ben (guest) and a request without a session post a good ID
++  await login(api, 'ben');
++  const guest = await create(api, { id: 'g1', kind: 'context' });
++  const nobody = await create(api, { id: 'g1', kind: 'context' }, { credentials: 'omit' });
++  // Then 403 not_owner and 401 unauthenticated
++  assert.deepEqual([guest.status, guest.body, nobody.status, nobody.body], [403, { error: 'not_owner' }, 401, { error: 'unauthenticated' }]);
++  // And nothing was written: the list is as before
++  await login(api, 'anna');
++  assert.deepEqual(await ids(api), before);
++  // When anna posts the IDs on the edge that are allowed: 64 times a, and a..b
++  const edge = [await create(api, { id: 'a'.repeat(64), kind: 'context' }), await create(api, { id: 'a..b', kind: 'context' })];
++  // Then both are created as version 1
++  assert.deepEqual(edge.map((e) => [e.status, e.body.version]), [[200, 1], [200, 1]]);
++  assert.deepEqual((await ids(api)).sort(), [...before, 'a'.repeat(64), 'a..b'].sort());
++});
++
++// mark.req("IF-104", "REQ-API-112")
++each('TC-IF-104-38 golden 20: route 1 carries the label limit for every account', async (api) => {
++  // Given the golden store and both accounts
++  goldenStore(api);
++  // When each asks who they are
++  const answers = [];
++  for (const user of ['anna', 'ben']) { await login(api, user); answers.push((await call(api, 'GET', '/api/v2/me')).body); }
++  // Then route 1 has user, owner and limits, with the default label limit of 50
++  for (const answer of answers) {
++    assert.deepEqual(Object.keys(answer).sort(), ['limits', 'owner', 'user']);
++    assert.deepEqual(answer.limits, { label_chars: 50 });
++  }
++  assert.deepEqual(answers.map((a) => a.owner), [true, false]);
++});
++
++// mark.req("IF-104", "REQ-API-109")
++test('create refuses a kind whose empty graph breaks a rule as a save does, and writes nothing (mock only: the real registry has no such kind)', async () => {
++  // Given the v4 mock with the kind strict, editable, whose rule needs_a_step fails on an empty graph, and anna
++  const api = new GraphApiV4Mock();
++  api.registry.strict = { rules: ['needs_a_step'], runs: false };
++  api.profiles.strict = { editable: true, node_types: [], connection_fields: [] };
++  api.registry.fixed = { rules: [], runs: false };
++  api.profiles.fixed = { editable: false, reason: 'not for the editor', node_types: [], connection_fields: [] };
++  goldenStore(api);
++  await login(api, 'anna');
++  // When anna creates a graph of kind fixed (not editable)
++  const locked = await create(api, { id: 's0', kind: 'fixed' });
++  // Then 422 not_editable with the kind and the reason, and the graph does not exist
++  assert.deepEqual([locked.status, locked.body], [422, { error: 'not_editable', kind: 'fixed', reason: 'not for the editor' }]);
++  assert.ok(!(await ids(api)).includes('s0'));
++});

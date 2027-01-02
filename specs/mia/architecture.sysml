@@ -496,13 +496,18 @@ package MIA_Architecture {
                    G-V4.VIEW: every step and connection, what cannot be drawn, kinds and attention marks, text as text, the saved arrangement or
                    physics with a fixed seed and solver, moved steps stay, the layered reset, the settings in one place (REQ-GA-024 to 035).
                    G-V4.EDITPLUS (target, TD-92, HR-012): an untrusted step drawn with a solid `--danger` border of 2 px, a missing step with a
-                   dashed `--text-muted` border, also in the hexagon renderer (drawing.js, step-marks.js; REQ-GA-158, REQ-GA-027 as changed). */
+                   dashed `--text-muted` border, also in the hexagon renderer (drawing.js, step-marks.js; REQ-GA-158, REQ-GA-027 as changed).
+                   G-V4.CTXQUALITY S1b: a step of a context graph is labelled with its name, else its title, else its ID, a connection with
+                   its relation, both cut after the limit route 1 answers (adapter.js; REQ-GA-215, 217, A-348); a plain drag moves in every
+                   mode, a Shift-drag between two steps connects in edit mode (drawing.js; REQ-GA-219, 220). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/drawing.js", "graph_app/adapter.js", "graph_app/step-marks.js", "graph_app/problems.js", "graph_app/arrangement.js", "graph_app/settings.js", "graph_app/vendor"); }
         }
         part detailsColumn {
             doc /* Target (G-V4.VIEW): the left column: content of the selected step or connection as read-only fields and stored text, trust and lifecycle in words, empty when nothing is selected (REQ-GA-036, 037, 044).
                    G-V4.EDITPLUS (target, TD-93, HR-013): the five trust fields of every processing or loop-controlling step, also without
-                   trust data of its own, a missing field shown as "none" (panel.js; REQ-GA-037 as changed). */
+                   trust data of its own, a missing field shown as "none" (panel.js; REQ-GA-037 as changed).
+                   G-V4.CTXQUALITY S1b: the ID of a step, the state of an item as a line of its own, a connection's relation in full
+                   (REQ-GA-216, 217, 218). */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/viewer.js", "graph_app/panel.js"); }
         }
         part historyList {
@@ -572,6 +577,13 @@ package MIA_Architecture {
                    everything put in as text (REQ-GA-146 to 152). Adapted from round 03's copy-panel.js (reuse map R8).
                    Behaviour: MIA_Behavior::CopyFromForm. */
             @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/editor.js", "graph_app/api.js"); }
+        }
+        part newGraphForm {
+            doc /* G-V4.CTXQUALITY, slice S1b (FB-024): the "New graph" button beside the graph list and its form, to the owner only: an ID,
+                   a kind of those route 12 answers editable, an optional description; one route 15 request; then the list read again and
+                   the new graph opened; a refusal said in the form, what was typed kept; not offered while the live store does not
+                   answer (REQ-GA-212, 213, 214, 223). */
+            @Implementation { :>> status = ImplementationStatus::built; :>> modules = ("graph_app/new-graph.js", "graph_app/editor.js", "graph_app/api.js", "graph_app/viewer.js", "graph_app/graph.css"); }
         }
         part readOnlyNotice {
             doc /* Target (G-V4.EDITPLUS, HR-008, HR-009, FR-95): while route 2 answers `live_reachable: false`, or after a write answered
@@ -8343,7 +8355,17 @@ package MIA_NodeRequirements {
     }
     requirement def <'REQ-CTQ-044'> ReaderFallback_Ctq044 {
         subject s : ReadStep;
-        doc /* If Docling is not available or takes longer than 120 s for one document, then ReadStep shall read it with pdftotext in the sandbox and name the fallback in the record. */
+        doc /* If Docling is not available or takes longer than the reader time limit for one document, then ReadStep shall read it with pdftotext in the sandbox and name the fallback in the record. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-055'> TheReaderTimeLimitIsAnOption_Ctq055 {
+        subject s : ReadStep;
+        doc /* ReadStep shall take its Docling time limit from the option reader_docling_seconds of setup_cfg.json, and 120 seconds when the option is not set. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-CTQ-056'> ABadReaderTimeLimitStopsTheStart_Ctq056 {
+        subject s : ReadStep;
+        doc /* If the option reader_docling_seconds is not a whole number of at least 10, then the configuration loader shall refuse to start and name the option. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-CTQ-045'> SplitSmallCapsRejoined_Ctq045 {
@@ -8389,6 +8411,106 @@ package MIA_NodeRequirements {
     requirement def <'REQ-CTQ-053'> OpenAlexBudgetUsedUp_Ctq053 {
         subject s : SearchStep;
         doc /* If OpenAlex answers that the daily budget is used up, then SearchStep shall send no further OpenAlex request for the rest of the run. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-105'> CreateAnEmptyGraph_Api105 {
+        subject s : WebApplication;
+        doc /* When the owner sends a new graph's ID and kind, BackendGraphApi shall store an empty graph of that kind as version 1 and answer with its ID, kind and version. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-106'> AnIDInUseIsRefused_Api106 {
+        subject s : WebApplication;
+        doc /* If the ID sent to the create route is the ID of a stored graph, then the backend shall answer 409 graph_exists and change nothing. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-107'> AnIDOrKindTheStoreCannotKeepIsRefused_Api107 {
+        subject s : WebApplication;
+        doc /* If the ID sent to the create route is not a text of 1 to the ID limit characters, each one of the ASCII letters, digits, dot, dash, underscore and colon, or is "." or "..", then BackendGraphApi shall answer 422 invalid and change nothing. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-108'> CreateIsAnOwnerAction_Api108 {
+        subject s : WebApplication;
+        doc /* BackendGraphApi shall require the owner's session and a page Origin for the create route, as for the other write routes of IF-104. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-109'> TheEmptyGraphPassesTheRulesOfItsKind_Api109 {
+        subject s : WebApplication;
+        doc /* If the kind sent to the create route is not editable, or its empty graph breaks a rule or the record check, then BackendGraphApi shall answer as a save does and store nothing. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-110'> CreationIsInTheRecordOfChanges_Api110 {
+        subject s : WebApplication;
+        doc /* When the create route stores a graph, the backend shall list its version 1 in the record of changes as kind editor, authored by the account, with no entries. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-212'> NewGraphButton_Ga212 {
+        subject s : GraphApp;
+        doc /* While the owner is logged in and only then, GraphApp shall show a "New graph" button beside the graph list that opens a form. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-213'> NewGraphForm_Ga213 {
+        subject s : GraphApp;
+        doc /* The new graph form of GraphApp shall ask for an ID, a kind of those route 12 names as editable, and an optional description. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-214'> AfterCreatingTheGraphIsOpened_Ga214 {
+        subject s : GraphApp;
+        doc /* When the create route answers 200, GraphApp shall empty the filter of the graph list, refresh the list, open the new graph and bring its entry into the visible part of the list. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-223'> ARefusalIsSaidInTheForm_Ga223 {
+        subject s : GraphApp;
+        doc /* If the create route refuses, then GraphApp shall say the reason in words in the new graph form and keep what the owner typed. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-111'> TheGraphLimitsAreOptions_Api111 {
+        subject s : WebApplication;
+        doc /* BackendGraphApi shall read the options char_limit_ctx_name (default 50) and graph_id_max_chars (default 64) from setup_cfg.json at start and refuse a value that is not a whole number of at least 10, and for graph_id_max_chars a value above 80. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-API-112'> TheLabelLimitReachesThePage_Api112 {
+        subject s : WebApplication;
+        doc /* BackendGraphApi shall answer the label limit in route 1 as limits.label_chars. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-215'> AnItemShowsItsName_Ga215 {
+        subject s : GraphApp;
+        doc /* GraphApp shall label each step of a context graph with its name, shortened after the label limit with an ellipsis, above its category; a step without a name shows its title in the name's place, and a step with neither its ID. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-216'> StateApartFromCategory_Ga216 {
+        subject s : GraphApp;
+        doc /* GraphApp shall show the state of an item, proposed or confirmed, apart from its category: as its own line in the detail panel and never in the label. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-217'> AConnectionShowsItsRelation_Ga217 {
+        subject s : GraphApp;
+        doc /* GraphApp shall label each connection of a context graph with its relation, shortened after the label limit with an ellipsis, also in a playback, where a changed connection has its change word after the relation; a comparison shows the change words only. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-218'> TheIDStaysInThePanel_Ga218 {
+        subject s : GraphApp;
+        doc /* The detail panel of GraphApp shall show the ID of a selected step as selectable text. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-219'> PlainDragMovesInEditMode_Ga219 {
+        subject s : GraphApp;
+        doc /* While the owner edits a graph, the Graph app shall let a plain drag move a step or the view, as outside edit mode. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-220'> ShiftDragConnects_Ga220 {
+        subject s : GraphApp;
+        doc /* While the owner edits a graph, when the owner drags from one step to another with the Shift key held, the Graph app shall open the connection form with both ends filled. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-221'> TheWayToConnectIsSaid_Ga221 {
+        subject s : GraphApp;
+        doc /* While the owner edits a graph, the editor panel of GraphApp shall show a hint that names the way to connect two steps. */
+        @Trace { :>> verifiedBy = (HowVerified::test); }
+    }
+    requirement def <'REQ-GA-222'> ALaterLineOnlyWhereAnAreaIsEmpty_Ga222 {
+        subject s : GraphApp;
+        doc /* GraphApp shall show the line naming a later subgoal only in an area that no subgoal fills yet. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-DEPS-001'> NewVersionsOfThePythonPackages_Deps001 {
@@ -8799,11 +8921,6 @@ package MIA_NodeRequirements {
     requirement def <'REQ-GA-122'> AnAddedStepIsPlacedWithoutMovingTheOthers_Ga122 {
         subject s : GraphApp;
         doc /* When a playback or a comparison draws a step the start version does not have, the Graph app shall place it by the layout without moving any placed step. */
-        @Trace { :>> verifiedBy = (HowVerified::test); }
-    }
-    requirement def <'REQ-GA-123'> TheDataLaterLineStays_Ga123 {
-        subject s : GraphApp;
-        doc /* The Graph app shall keep the `[data-later=REPLAY]` line beside the replay controls as one line with no control in it. */
         @Trace { :>> verifiedBy = (HowVerified::test); }
     }
     requirement def <'REQ-GA-124'> ReplayByKeyboard_Ga124 {
@@ -10069,6 +10186,8 @@ package MIA_NodeRequirements {
     requirement r_req_ctq_042 : OneStepVersionForBothWorkflows_Ctq042;
     requirement r_req_ctq_043 : Reader_Ctq043;
     requirement r_req_ctq_044 : ReaderFallback_Ctq044;
+    requirement r_req_ctq_055 : TheReaderTimeLimitIsAnOption_Ctq055;
+    requirement r_req_ctq_056 : ABadReaderTimeLimitStopsTheStart_Ctq056;
     requirement r_req_ctq_045 : SplitSmallCapsRejoined_Ctq045;
     requirement r_req_ctq_046 : HeadingsRecognised_Ctq046;
     requirement r_req_ctq_047 : BodyEnd_Ctq047;
@@ -10078,6 +10197,26 @@ package MIA_NodeRequirements {
     requirement r_req_ctq_051 : KeyKeptOutOfURLsCacheAndLog_Ctq051;
     requirement r_req_ctq_052 : WhereTheKeyIsStored_Ctq052;
     requirement r_req_ctq_053 : OpenAlexBudgetUsedUp_Ctq053;
+    requirement r_req_api_105 : CreateAnEmptyGraph_Api105;
+    requirement r_req_api_106 : AnIDInUseIsRefused_Api106;
+    requirement r_req_api_107 : AnIDOrKindTheStoreCannotKeepIsRefused_Api107;
+    requirement r_req_api_108 : CreateIsAnOwnerAction_Api108;
+    requirement r_req_api_109 : TheEmptyGraphPassesTheRulesOfItsKind_Api109;
+    requirement r_req_api_110 : CreationIsInTheRecordOfChanges_Api110;
+    requirement r_req_ga_212 : NewGraphButton_Ga212;
+    requirement r_req_ga_213 : NewGraphForm_Ga213;
+    requirement r_req_ga_214 : AfterCreatingTheGraphIsOpened_Ga214;
+    requirement r_req_ga_223 : ARefusalIsSaidInTheForm_Ga223;
+    requirement r_req_api_111 : TheGraphLimitsAreOptions_Api111;
+    requirement r_req_api_112 : TheLabelLimitReachesThePage_Api112;
+    requirement r_req_ga_215 : AnItemShowsItsName_Ga215;
+    requirement r_req_ga_216 : StateApartFromCategory_Ga216;
+    requirement r_req_ga_217 : AConnectionShowsItsRelation_Ga217;
+    requirement r_req_ga_218 : TheIDStaysInThePanel_Ga218;
+    requirement r_req_ga_219 : PlainDragMovesInEditMode_Ga219;
+    requirement r_req_ga_220 : ShiftDragConnects_Ga220;
+    requirement r_req_ga_221 : TheWayToConnectIsSaid_Ga221;
+    requirement r_req_ga_222 : ALaterLineOnlyWhereAnAreaIsEmpty_Ga222;
     requirement r_req_deps_001 : NewVersionsOfThePythonPackages_Deps001;
     requirement r_req_deps_002 : DOMPurifyOfTheChatPage_Deps002;
     requirement r_req_deps_003 : SocketIoClientOfTheChatPage_Deps003;
@@ -10160,7 +10299,6 @@ package MIA_NodeRequirements {
     requirement r_req_ga_120 : TheLeftColumnKeepsTheSelection_Ga120;
     requirement r_req_ga_121 : PlacesKeptThroughAPlaybackAndAComparison_Ga121;
     requirement r_req_ga_122 : AnAddedStepIsPlacedWithoutMovingTheOthers_Ga122;
-    requirement r_req_ga_123 : TheDataLaterLineStays_Ga123;
     requirement r_req_ga_124 : ReplayByKeyboard_Ga124;
     requirement r_req_ga_125 : NoControlAltersAnEntry_Ga125;
     requirement r_req_ga_126 : TheReplayPartOnlyReads_Ga126;
@@ -11244,6 +11382,8 @@ package MIA_NodeRequirements {
     satisfy r_req_ctq_042 by mia.taskRuntime;
     satisfy r_req_ctq_043 by mia.taskRuntime.readStep;
     satisfy r_req_ctq_044 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_055 by mia.taskRuntime.readStep;
+    satisfy r_req_ctq_056 by mia.taskRuntime.readStep;
     satisfy r_req_ctq_045 by mia.taskRuntime.readStep;
     satisfy r_req_ctq_046 by mia.taskRuntime.readStep;
     satisfy r_req_ctq_047 by mia.taskRuntime.readStep;
@@ -11253,6 +11393,26 @@ package MIA_NodeRequirements {
     satisfy r_req_ctq_051 by mia.taskRuntime.openAlexAccess;
     satisfy r_req_ctq_052 by mia.taskRuntime.openAlexAccess;
     satisfy r_req_ctq_053 by mia.taskRuntime.searchStep;
+    satisfy r_req_api_105 by mia.webApp;
+    satisfy r_req_api_106 by mia.webApp;
+    satisfy r_req_api_107 by mia.webApp;
+    satisfy r_req_api_108 by mia.webApp;
+    satisfy r_req_api_109 by mia.webApp;
+    satisfy r_req_api_110 by mia.webApp;
+    satisfy r_req_ga_212 by mia.graphApp;
+    satisfy r_req_ga_213 by mia.graphApp;
+    satisfy r_req_ga_214 by mia.graphApp;
+    satisfy r_req_ga_223 by mia.graphApp;
+    satisfy r_req_api_111 by mia.webApp;
+    satisfy r_req_api_112 by mia.webApp;
+    satisfy r_req_ga_215 by mia.graphApp;
+    satisfy r_req_ga_216 by mia.graphApp;
+    satisfy r_req_ga_217 by mia.graphApp;
+    satisfy r_req_ga_218 by mia.graphApp;
+    satisfy r_req_ga_219 by mia.graphApp;
+    satisfy r_req_ga_220 by mia.graphApp;
+    satisfy r_req_ga_221 by mia.graphApp;
+    satisfy r_req_ga_222 by mia.graphApp;
     satisfy r_req_deps_001 by mia;
     satisfy r_req_deps_002 by mia.frontEnd;
     satisfy r_req_deps_003 by mia.frontEnd;
@@ -11335,7 +11495,6 @@ package MIA_NodeRequirements {
     satisfy r_req_ga_120 by mia.graphApp;
     satisfy r_req_ga_121 by mia.graphApp;
     satisfy r_req_ga_122 by mia.graphApp;
-    satisfy r_req_ga_123 by mia.graphApp;
     satisfy r_req_ga_124 by mia.graphApp;
     satisfy r_req_ga_125 by mia.graphApp;
     satisfy r_req_ga_126 by mia.graphApp;
@@ -12418,6 +12577,8 @@ package MIA_NodeRequirements {
     allocate r_req_ctq_042 to mia.taskRuntime;
     allocate r_req_ctq_043 to mia.taskRuntime.readStep;
     allocate r_req_ctq_044 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_055 to mia.taskRuntime.readStep;
+    allocate r_req_ctq_056 to mia.taskRuntime.readStep;
     allocate r_req_ctq_045 to mia.taskRuntime.readStep;
     allocate r_req_ctq_046 to mia.taskRuntime.readStep;
     allocate r_req_ctq_047 to mia.taskRuntime.readStep;
@@ -12427,6 +12588,26 @@ package MIA_NodeRequirements {
     allocate r_req_ctq_051 to mia.taskRuntime.openAlexAccess;
     allocate r_req_ctq_052 to mia.taskRuntime.openAlexAccess;
     allocate r_req_ctq_053 to mia.taskRuntime.searchStep;
+    allocate r_req_api_105 to mia.webApp;
+    allocate r_req_api_106 to mia.webApp;
+    allocate r_req_api_107 to mia.webApp;
+    allocate r_req_api_108 to mia.webApp;
+    allocate r_req_api_109 to mia.webApp;
+    allocate r_req_api_110 to mia.webApp;
+    allocate r_req_ga_212 to mia.graphApp;
+    allocate r_req_ga_213 to mia.graphApp;
+    allocate r_req_ga_214 to mia.graphApp;
+    allocate r_req_ga_223 to mia.graphApp;
+    allocate r_req_api_111 to mia.webApp;
+    allocate r_req_api_112 to mia.webApp;
+    allocate r_req_ga_215 to mia.graphApp;
+    allocate r_req_ga_216 to mia.graphApp;
+    allocate r_req_ga_217 to mia.graphApp;
+    allocate r_req_ga_218 to mia.graphApp;
+    allocate r_req_ga_219 to mia.graphApp;
+    allocate r_req_ga_220 to mia.graphApp;
+    allocate r_req_ga_221 to mia.graphApp;
+    allocate r_req_ga_222 to mia.graphApp;
     allocate r_req_deps_002 to mia.frontEnd;
     allocate r_req_deps_003 to mia.frontEnd;
     allocate r_req_deps_004 to mia.frontEnd;
@@ -12487,7 +12668,6 @@ package MIA_NodeRequirements {
     allocate r_req_ga_120 to mia.graphApp;
     allocate r_req_ga_121 to mia.graphApp;
     allocate r_req_ga_122 to mia.graphApp;
-    allocate r_req_ga_123 to mia.graphApp;
     allocate r_req_ga_124 to mia.graphApp;
     allocate r_req_ga_125 to mia.graphApp;
     allocate r_req_ga_126 to mia.graphApp;
@@ -13441,9 +13621,6 @@ package MIA_NodeRequirements {
     dependency from r_req_ga_122 to fr76;
     dependency from r_req_ga_122 to fr78;
     dependency from r_req_ga_122 to fr79;
-    dependency from r_req_ga_123 to fr76;
-    dependency from r_req_ga_123 to fr78;
-    dependency from r_req_ga_123 to fr79;
     dependency from r_req_ga_124 to fr76;
     dependency from r_req_ga_124 to fr78;
     dependency from r_req_ga_124 to fr79;

@@ -1,0 +1,52 @@
+diff --git a/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md b/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md
+index 64bf1e86..1e3471d1 100644
+--- a/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md
++++ b/specs/mia/goals/G-V4.CTXQUALITY/test-requirements.md
+@@ -290,18 +290,6 @@ Draft by the agent, 2026-12-20; approved by the owner in chat on 2026-12-20.
+ - Status: Approved
+ - History: G-V4.CTXQUALITY Plan, 2026-12-29, new (S1b); Draft for the owner's review
+ 
+-### TR-CTQ-027 – The IF-102 v11 and v12 cases on every backend
+-- Applies to: TC-IF-102-013, TC-IF-102-014
+-- Requirement: IF-102, REQ-API-107, REQ-API-111
+-- Group: setup
+-- Kind: setup
+-- Text: Each case shall run on the mock, on the real provider on a throw-away files store and on a throw-away PostgreSQL 16 database; the case shall fail on the files store of the core commit before its fix.
+-- Rationale: both faults were seen on the files store only; the mock and PostgreSQL took the texts, so one backend alone does not show that they are alike
+-- Credibility aspect: stand-in fidelity
+-- Verified by: the three variants of each case and a run on the earlier core commit in Verify
+-- Status: Draft
+-- History: Verify S1b, 2026-12-31, new (A-413, F-15); Draft for the owner's review
+-
+ ### TR-CTQ-026 – The IF-104 v4 contract suite on every side
+ - Applies to: TC-IF-104-36, TC-IF-104-37, TC-IF-104-38
+ - Requirement: REQ-API-105, REQ-API-106, REQ-API-107, REQ-API-108, REQ-API-110, REQ-API-112
+diff --git a/specs/mia/test-requirements.md b/specs/mia/test-requirements.md
+index 22d1b63f..83a56003 100644
+--- a/specs/mia/test-requirements.md
++++ b/specs/mia/test-requirements.md
+@@ -17,7 +17,7 @@ Requirements on the checks of `test-spec.md` (M41): under which conditions a ver
+ | 3 | Conversion exact values | hand-checked expected values of the deterministic conversion and snapshot tests | TR-CONVERT-007 |
+ | 4 | Conversion component checks | The unit and component checks of the converter, the toolbox entries and the descriptors | TR-CONVERT-008 |
+ | 5 | FI | Fault injection: what makes the interruption checks credible | TR-CORE-001, TR-CORE-002, TR-TRANSFER-004, TR-TRANSFER-006 |
+-| 6 | BK | Backends and data: the stores and the graphs the checks run on | TR-CORE-003, TR-CORE-004, TR-CORE-009, TR-TRANSFER-002, TR-TRANSFER-003, TR-TRANSFER-007 |
++| 6 | BK | Backends and data: the stores and the graphs the checks run on | TR-CORE-003, TR-CORE-004, TR-CORE-009, TR-TRANSFER-002, TR-TRANSFER-003, TR-TRANSFER-007, TR-CTQ-027 |
+ | 7 | EX | Exact values: expected names, IDs and counts, signed off as a group | TR-CORE-005, TR-CORE-007, TR-CORE-008, TR-RULES-001, TR-VIEW-018, TR-VIEW-019, TR-VIEW-020, TR-TRANSFER-001, TR-TRANSFER-005, TR-RUN-001, TR-EDIT-001, TR-CONTEXT-001, TR-MIGRATION-001, TR-EDITPLUS-001, TR-KOKORO-001 |
+ | 8 | CR | Ability to fail: the checks are shown able to fail; the older suites stay untouched (RULES) | TR-CORE-006, TR-RULES-008, TR-RULES-009, TR-VIEW-021, TR-TRANSFER-008, TR-RUN-007, TR-RUN-008, TR-RUN-010, TR-EDIT-006, TR-EDIT-007, TR-EDIT-008, TR-CONTEXT-007, TR-CONTEXT-008, TR-CONTEXT-009, TR-MIGRATION-009, TR-MIGRATION-010, TR-MIGRATION-011, TR-EDITPLUS-011, TR-EDITPLUS-012, TR-EDITPLUS-013, TR-KOKORO-005, TR-KOKORO-012, TR-KOKORO-014 |
+ | 9 | DA | Data (RULES): the graphs, the corpus and the skills the checks run on | TR-RULES-002, TR-RULES-003, TR-RULES-004, TR-RUN-002, TR-RUN-003, TR-RUN-004, TR-EDIT-002, TR-EDIT-009, TR-CONTEXT-002, TR-CONTEXT-003, TR-MIGRATION-002, TR-MIGRATION-003, TR-MIGRATION-004, TR-EDITPLUS-002, TR-EDITPLUS-003, TR-EDITPLUS-004, TR-EDITPLUS-005, TR-KOKORO-002, TR-KOKORO-007, TR-KOKORO-008, TR-KOKORO-009, TR-KOKORO-010 |
+@@ -2120,3 +2120,15 @@ From goal G-V4.KOKORO, approved at its Plan gate (A-321); this is their one plac
+ - Credibility aspect: reviewer independence
+ - Verified by: inspection (the brief of the fresh agent against this text)
+ - Status: Approved
++
++### TR-CTQ-027 – The IF-102 v11 and v12 cases on every backend
++- Applies to: TC-IF-102-013, TC-IF-102-014
++- Requirement: IF-102
++- Group: BK
++- Kind: setup
++- Text: Each case shall run on the mock, on the real provider on a throw-away files store and on a throw-away PostgreSQL 16 database; the case shall fail on the files store of the core commit before its fix.
++- Rationale: both faults were seen on the files store only; the mock and PostgreSQL took the texts, so one backend alone does not show that they are alike
++- Credibility aspect: stand-in fidelity
++- Verified by: the three variants of each case and a run on the earlier core commit in Verify
++- Status: Draft
++- History: Verify S1b, 2026-12-31, new (A-413, F-15); Draft for the owner's review; 2027-01-01 moved here from the goal's test-requirements.md, where the trace check could not match it with its checks, with IF-102 as its only requirement (A-414)

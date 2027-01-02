@@ -112,7 +112,12 @@ class EditPlusBrowserCheck(unittest.TestCase):
 
     def open(self, page, graph_id):
         page.click('[data-graph-id="%s"]' % graph_id)
-        page.wait_for_function("() => window.graphViewTest && window.graphViewTest.settled === true", timeout=STEP)
+        self.opened(page, graph_id)
+
+    def opened(self, page, graph_id):
+        """waits until `graph_id` is the open graph and its picture has settled: `settled` alone is still true from the graph before (A-412)"""
+        page.wait_for_function("""(id) => document.querySelector(`[data-graph-id="${id}"]`)?.getAttribute('aria-current') === 'true'
+            && window.graphViewTest?.settled === true""", arg=graph_id, timeout=STEP)
 
     def hook(self, page, call):
         return page.evaluate("() => window.graphViewTest.%s" % call)

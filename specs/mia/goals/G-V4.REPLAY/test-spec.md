@@ -34,7 +34,7 @@ Every check is exact: the expected value is a list of entries in order, a text t
 | TC-GA-094 | REQ-GA-115, REQ-GA-116 | page | 1 | as TC-GA-093 | the drawing is handed version 6's steps and connections plus `e2`; `var.note` carries "added", `e2` "removed", `step.write` "changed"; no other step or connection a mark | exact |
 | TC-GA-095 | REQ-GA-116 | browser | 2 | Firefox, sequence D kept on a throw-away files store, From 3, To 6, Compare; light, then dark | the colours of the three marks differ from each other in each theme and each equals a token value of that theme | exact (RGB) |
 | TC-GA-096 | REQ-GA-117 | page | 1 | sequence C; From 1, To 6; Compare | the replay part says "Version 1 and version 6 do not differ."; the list is empty; no mark | exact |
-| TC-GA-097 | REQ-GA-118, REQ-GA-123 | browser | 2 | Firefox 1280 × 800; `cp2.multi` with sequence A; history open | the list, Start, Back, Forward, End, Compare, From and To lie inside `[data-area=history-row]` and are visible; exactly one visible `[data-later=REPLAY]` with one line and no button, field or link inside it | exact |
+| TC-GA-097 (changed) | REQ-GA-118, REQ-GA-222 | browser | 2 | Firefox 1280 × 800; `cp2.multi` with sequence A; history open | the list, Start, Back, Forward, End, Compare, From and To lie inside `[data-area=history-row]` and are visible; no `[data-later=REPLAY]` is in the page | exact |
 | TC-GA-098 | REQ-GA-119 | browser | 2 | Firefox 1280 × 800; sequence B; From 4, To 7 | after Forward twice exactly entry 2 of version 5 is highlighted and inside the list's visible box; after Back twice no entry is highlighted | exact |
 | TC-GA-099 | REQ-GA-120 | page | 1 | sequence A; From 4, To 5; Start, Forward; `step.write` selected; Back; then sequence E at step 3 with `var.note` selected, Forward | after Forward the left column shows `toolbox_id` `t5`; after Back `t4`; with `var.note` gone it shows "Nothing selected" | exact |
 | TC-GA-100 | REQ-GA-121, REQ-GA-122 | browser | 2 | Firefox; sequence B kept on a throw-away files store without a saved arrangement, then with one saved for `var.in`, `step.write`, `var.out`; From 4, To 7, Forward to the end; the same span played twice | every step of version 4 at the same place in every state; `var.note` placed after step 2 without moving another step, at the same place in both plays; with the arrangement the saved places | exact, whole pixels |
@@ -50,7 +50,7 @@ Every check is exact: the expected value is a list of entries in order, a text t
 | TC-GA-110 | REQ-GA-133 | browser | 2 | Firefox; sequence D' (sequence D without the description change) kept on a throw-away files store; From 3, To 6, Compare | 3 of 3 differences listed (removed `e2`, added `var.note`, changed `step.write`), each marked with its own word | exact |
 | TC-GA-111 | REQ-GA-134 | browser | 2 | Firefox; the store of TC-GA-109 after its walk; route 7 read before; every control of the replay part listed; on a highlighted entry Delete and Backspace pressed, a double click and the context menu tried | 0 controls other than the seven named; no field opens; route 7 gives the same records after (0 differing entries); no request other than GET | 0 |
 | TC-GA-112 | REQ-GA-135 | page | 1 | a context graph whose record confirms step `a` (a `confirmed by` line) and not step `b`; `a` selected, Start, Forward until `a` is in the picture; the same with `b`; then a step missing in the picture | `a`: the left column shows `confirmed by <who>` and `at: <when>`; `b`: no such line; the missing step: "Nothing selected." | exact |
-| TC-GA-033 | REQ-GA-123 (its own requirements are VIEW's, in N-5) | browser | 2 | VIEW's protected check, unchanged, run on the page with REPLAY's controls | as in N-5's test spec | exact |
+| TC-GA-033 (changed) | REQ-GA-222 (its own requirements are VIEW's, in N-5) | browser | 2 | VIEW's protected check as changed by A-402, run on the page with REPLAY's controls | as in N-5's test spec | exact |
 | SMOKE-REPLAY-001 | REQ-GA-104 (measured, no bound) | smoke | 1 | the owner's host, the installed release, Firefox, read only | the time to show the record of the graph with the most kept versions and to play its whole history, median of five, written to the deployment record | none (measured) |
 
 ## Edge inputs
@@ -233,12 +233,12 @@ SMOKE-REPLAY-001 (above): a measured number for ASM-REPLAY-3, nothing judged, as
 - Then: the replay part says "Version 1 and version 6 do not differ."
 - And: the list is empty and nothing is marked
 
-### TC-GA-097 – The list and the controls in the replay part, the REPLAY line kept
-- Verifies: REQ-GA-118, REQ-GA-123
+### TC-GA-097 (changed) – The list and the controls in the replay part, no REPLAY line
+- Verifies: REQ-GA-118, REQ-GA-222 (replaces REQ-GA-123)
 - Given: Firefox at 1280 × 800; `cp2.multi` with sequence A; the history open
 - When: the page is inspected
 - Then: the list, Start, Back, Forward, End, Compare and the From and To choices are inside the history and replay row and visible
-- And: exactly one REPLAY line is visible, one line, with no button, field or link inside it (and VIEW's TC-GA-033 passes unchanged)
+- And: no REPLAY line is in the page (changed by A-402; and VIEW's TC-GA-033 as changed passes)
 
 ### TC-GA-098 – The current step highlighted and in view
 - Verifies: REQ-GA-119
@@ -342,11 +342,11 @@ SMOKE-REPLAY-001 (above): a measured number for ASM-REPLAY-3, nothing judged, as
 - And: `b` shows no such line; the step missing in the picture shows "Nothing selected."
 - Level: a JS test in `tests/js/` (unprotected), `tests/js/replay_confirmed_line.test.mjs`; no protected acceptance test is proposed
 
-### TC-GA-033 – The whole frame, later areas empty (VIEW's, unchanged)
-- Verifies: REQ-GA-123 (and, in N-5, its own requirements of VIEW)
+### TC-GA-033 (changed) – The whole frame, areas of later subgoals empty (VIEW's, as A-402 changed it)
+- Verifies: REQ-GA-222 (and, in N-5, its own requirements of VIEW)
 - Given: VIEW's protected check, as written in N-5's test spec
 - When: it runs on the page with REPLAY's controls in the replay part
-- Then: it passes unchanged (D-695)
+- Then: it passes as changed by A-402 (D-695 reversed)
 
 ### SMOKE-REPLAY-001 – How long showing and playing a record takes
 - Verifies: REQ-GA-104 (measured, no bound)
