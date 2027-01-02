@@ -18,7 +18,7 @@ T-01 to T-06 are done, A-420 to A-424 installed by the owner. Plan package: `goa
   python3.12 -m venv <scratch>/venv
   <scratch>/venv/bin/pip install --require-hashes -r requirements.lock
   ```
-- **Images:** the owner builds `localhost/mia:pip-cache` from this branch and tags it `localhost/mia:latest`. Check first: `podman run --rm localhost/mia:latest python -c "import mia_kokoro.source_trust"`. With the old image `test_delivery_on_stack` and six browser and restart files are red (the log names them).
+- **Images:** the owner builds `localhost/mia:pip-cache` from this branch and tags it `localhost/mia:latest`. Check first: `podman run --rm localhost/mia:latest python -c 'import mia_kokoro, os; print(os.path.exists(os.path.join(os.path.dirname(mia_kokoro.__file__), "code_steps.py")))'` must print `True`. With the old image six browser and restart files are red (the log names them); `test_delivery_on_stack` is red until this build has put the new lock into the build cache.
 - **Core tests** only through its tools: `MIA_TEST_PYTHON=<venv python> bash tools/run_tests.sh`, `bash tools/quality_gate.sh`. Run directly, its files test the installed core.
 - Before real sandbox runs: `ListAgents`, and tell the running sessions. After a stopped run look for left containers (`podman ps -a`); remove only your own.
 
